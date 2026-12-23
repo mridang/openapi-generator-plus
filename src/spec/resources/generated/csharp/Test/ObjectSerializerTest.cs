@@ -1048,6 +1048,16 @@ public static class ObjectSerializerTest
             );
 
             Assert.Contains("ReserveStockResponse", ex.Message, StringComparison.Ordinal);
+
+            var anyOf = Assert.Throws<SerializationException>(() =>
+                _serializer.Serialize(new PetTreatment("kibble"))
+            );
+
+            Assert.Contains(
+                "String is not a variant of the PetTreatment union",
+                anyOf.Message,
+                StringComparison.Ordinal
+            );
         }
 
         [Fact(

@@ -128,6 +128,17 @@ void main() {
             ),
           ),
         );
+        const composite = PetTreatment.ofValues(<Object?>['kibble']);
+        expect(
+          () => composite.toJson(),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.message,
+              'message',
+              contains('String is not a variant of PetTreatment'),
+            ),
+          ),
+        );
       },
     );
 

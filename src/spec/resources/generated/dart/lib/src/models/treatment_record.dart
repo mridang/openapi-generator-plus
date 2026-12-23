@@ -70,9 +70,23 @@ class TreatmentRecord {
 
   /// Converts this union type to a JSON value, merging the field-sets of all
   /// retained variants so co-satisfied data round-trips without loss. A lone
-  /// non-map variant is emitted verbatim.
+  /// non-map variant is emitted verbatim. A union that holds no variant, or a
+  /// value that is not one of the variants, fails with a
+  /// [SerializationException] naming the union.
   Object? toJson() {
-    if (_values.isEmpty) return null;
+    if (_values.isEmpty) {
+      throw SerializationException(
+        'Cannot serialize TreatmentRecord: it holds no variant',
+      );
+    }
+    for (final v in _values) {
+      if (v is Map) continue;
+      if (!(v is Surgery || v is Medication || false)) {
+        throw SerializationException(
+          'Cannot serialize TreatmentRecord: ${v.runtimeType} is not a variant of TreatmentRecord',
+        );
+      }
+    }
     if (_values.length == 1) {
       final v = _values.first;
       if (v == null) return null;

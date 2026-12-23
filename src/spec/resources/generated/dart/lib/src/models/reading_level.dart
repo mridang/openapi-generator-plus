@@ -52,8 +52,17 @@ class ReadingLevel {
     return v is int ? v : null;
   }
 
-  /// Converts this union type back to its JSON wire value.
-  Object? toJson() => _encodeValue(_value);
+  /// Converts this union type back to its JSON wire value. A union that
+  /// holds no variant fails with a [SerializationException] naming the union.
+  Object? toJson() {
+    final v = _value;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize ReadingLevel: it holds no variant',
+      );
+    }
+    return _encodeValue(v);
+  }
 
   /// Creates a [ReadingLevel] from a decoded JSON value.
   ///

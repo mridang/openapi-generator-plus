@@ -106,6 +106,14 @@ class TestOneOfPetFood:
             ObjectSerializer().serialize(wrapped)
         assert "PetFood" in str(exc_info.value)
 
+        composite = PetTreatment.model_construct(
+            actual_instance="kibble", matched_instances=["kibble"]
+        )
+        with pytest.raises(SerializationException) as any_of_info:
+            ObjectSerializer().serialize(composite)
+        message = str(any_of_info.value)
+        assert "PetTreatment holds a value that is not one of its variants" in message
+
     @pytest.mark.bhv("unions020")
     def test_serializes_dry_food_back_to_json(self) -> None:
         json_str = '{"foodType":"dry","weightKg":2.5}'
@@ -438,14 +446,9 @@ class TestAnyOfPetTreatment:
         assert surgeries[0].procedure_name == "Spay"
         assert surgeries[0].duration_minutes == 45
 
-        # Re-serialize: all four fields survive the round-trip (lossless).
-        serialized = ObjectSerializer().serialize(result)
-        assert "Amoxicillin" in serialized
-        assert "250mg" in serialized
-        assert "Spay" in serialized
-        assert "45" in serialized
-        for field in ("drugName", "dosage", "procedureName", "durationMinutes"):
-            assert field in serialized
+        # Re-serialize: all four fields survive the round-trip (lossless), in
+        # the order of the variants and of their properties.
+        assert ObjectSerializer().serialize(result) == json_str
 
     @pytest.mark.bhv("unions010")
     def test_any_of_shared_property_collision_keeps_the_last_variant_emitted_once(
@@ -465,11 +468,33 @@ class TestAnyOfPetTreatment:
 
         serialized = ObjectSerializer().serialize(combined)
 
-        # Surgery is the later-declared member, so its `notes` wins the collision.
-        assert "from-surgery" in serialized
-        assert "from-medication" not in serialized
-        # `notes` appears exactly once -- no duplicate key.
-        assert serialized.count('"notes"') == 1
+        # Surgery is the later-declared member, so its `notes` wins the collision,
+        # and the key is written once, at the place the first member gave it.
+        assert (
+            serialized
+            == '{"drugName":"Amoxicillin","notes":"from-surgery","procedureName":"Spay"}'
+        )
+
+    @pytest.mark.bhv("unions060")
+    def test_serializing_an_any_of_union_that_holds_no_variant_fails_with_an_error_naming_it(
+        self,
+    ) -> None:
+        for empty in (PetTreatment(), PetTreatment([])):
+            with pytest.raises(SerializationException) as exc_info:
+                ObjectSerializer().serialize(empty)
+            assert "PetTreatment has no instance to serialize" in str(exc_info.value)
+
+    @pytest.mark.bhv("unions061")
+    def test_an_any_of_keeps_every_variant_that_decodes_even_one_that_shares_no_key_with_the_payload(
+        self,
+    ) -> None:
+        from petstore_client.models.note import Note
+        from petstore_client.models.tagged import Tagged
+
+        for payload, wire in (('{"text":"x"}', '{"text":"x"}'), ('{"other":1}', "{}")):
+            value = ObjectSerializer().deserialize(payload, "Model2faSettingsValueValue")
+            assert [type(m) for m in value.matched_instances] == [Note, Tagged]
+            assert ObjectSerializer().serialize(value) == wire
 
     @pytest.mark.bhv("unions003")
     def test_a_single_variant_any_of_is_its_own_actual_and_matched_instance(

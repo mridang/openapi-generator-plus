@@ -201,6 +201,22 @@ class PhpModelViewTest {
     }
 
     @Test
+    void anAnyOfNamesItsVariantTypesWhenATestTellsEachOne() {
+        Schema<Object> schema = new Schema<>();
+        schema.setAnyOf(List.of(string(null), primitive("integer", null)));
+        Map<?, ?> union = first(first(view(model(decided(schema))), "classes"), "inclusiveUnions");
+        assertEquals(List.of("string", "int"), first(union, "variantTypeSets").get("types"));
+    }
+
+    @Test
+    void anAnyOfWithAListVariantNamesNoVariantTypes() {
+        Schema<Object> schema = new Schema<>();
+        schema.setAnyOf(List.of(array(string(null)), string(null)));
+        Map<?, ?> union = first(first(view(model(decided(schema))), "classes"), "inclusiveUnions");
+        assertEquals(List.of(), union.get("variantTypeSets"));
+    }
+
+    @Test
     void aPositionalModelIsATuple() {
         Schema<?> schema = object(props("item0", string(null), "item1", primitive("integer", null)), "item0", "item1");
         schema.addExtension(io.github.mridang.codegen.rules.NormalizePrefixItemsRule.X_TUPLE, true);

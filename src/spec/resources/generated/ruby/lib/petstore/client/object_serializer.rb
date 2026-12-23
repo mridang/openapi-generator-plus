@@ -457,6 +457,11 @@ module Petstore::Client
       # variant's fields — the co-satisfied data round-trips losslessly instead
       # of collapsing to whichever variant happened to match first.
       if object.respond_to?(:anyof_matched_instances)
+        # A composite that holds no variant has nothing to write, and is refused
+        # as a oneOf value outside its variants is.
+        empty = object.anyof_matched_instances.empty?
+        raise Errors::SerializationException, 'An anyOf value holds no variant to serialize' if empty
+
         # @type var merged: Hash[untyped, untyped]
         merged = {}
         object.anyof_matched_instances.each do |instance|

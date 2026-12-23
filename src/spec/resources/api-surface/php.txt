@@ -2311,6 +2311,7 @@ PetstoreClient\Models\Defaults::public readonly float $weight
 PetstoreClient\Models\Defaults::public readonly int $ceiling
 PetstoreClient\Models\Defaults::public readonly int $retries
 PetstoreClient\Models\Defaults::public readonly string $greeting
+PetstoreClient\Models\DefaultsMeasure::protected const VARIANT_TYPES = [ 0 => 'string', 1 => 'int']
 PetstoreClient\Models\DefaultsMeasure::public function __construct(array $matchedInstances = [)) [doc $matchedInstances: array<int,mixed>]
 PetstoreClient\Models\DefaultsMeasure::public function asInt(): ?int
 PetstoreClient\Models\DefaultsMeasure::public function asString(): ?string
@@ -2394,6 +2395,7 @@ PetstoreClient\Models\DossierClassificationTemplateEnum::public readonly string 
 PetstoreClient\Models\DossierClassificationTemplateEnum::public static function cases(): array
 PetstoreClient\Models\DossierClassificationTemplateEnum::public static function from(string|int $value): static
 PetstoreClient\Models\DossierClassificationTemplateEnum::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\DossierEither::protected const VARIANT_TYPES = [ 0 => 'PetstoreClient\\Models\\DossierLetter', 1 => 'PetstoreClient\\Models\\DossierParcel']
 PetstoreClient\Models\DossierEither::public function __construct(array $matchedInstances = [)) [doc $matchedInstances: array<int,mixed>]
 PetstoreClient\Models\DossierEither::public function asDossierLetter(): ?PetstoreClient\Models\DossierLetter
 PetstoreClient\Models\DossierEither::public function asDossierParcel(): ?PetstoreClient\Models\DossierParcel
@@ -2406,6 +2408,7 @@ PetstoreClient\Models\DossierEither::public function isDossierParcel(): bool
 PetstoreClient\Models\DossierEither::public static function build(mixed $data): PetstoreClient\Models\DossierEither
 PetstoreClient\Models\DossierEither::public static function fromDossierLetter(PetstoreClient\Models\DossierLetter $value): PetstoreClient\Models\DossierEither
 PetstoreClient\Models\DossierEither::public static function fromDossierParcel(PetstoreClient\Models\DossierParcel $value): PetstoreClient\Models\DossierEither
+PetstoreClient\Models\DossierEnvelope::protected const VARIANT_TYPES = [ 0 => 'PetstoreClient\\Models\\DossierLetter', 1 => 'PetstoreClient\\Models\\DossierParcel']
 PetstoreClient\Models\DossierEnvelope::public function __construct(array $matchedInstances = [)) [doc $matchedInstances: array<int,mixed>]
 PetstoreClient\Models\DossierEnvelope::public function asDossierLetter(): ?PetstoreClient\Models\DossierLetter
 PetstoreClient\Models\DossierEnvelope::public function asDossierParcel(): ?PetstoreClient\Models\DossierParcel
@@ -2807,6 +2810,7 @@ PetstoreClient\Models\IdOrCode::public function hash(): mixed
 PetstoreClient\Models\IdOrCode::public function isString(): bool
 PetstoreClient\Models\IdOrCode::public static function build(mixed $data): PetstoreClient\Models\IdOrCode
 PetstoreClient\Models\IdOrCode::public static function fromString(string $value): PetstoreClient\Models\IdOrCode
+PetstoreClient\Models\JournalEntry::protected const VARIANT_TYPES = [ 0 => 'PetstoreClient\\Models\\TextEntry', 1 => 'PetstoreClient\\Models\\LinesEntry']
 PetstoreClient\Models\JournalEntry::public function __construct(array $matchedInstances = [)) [doc $matchedInstances: array<int,mixed>]
 PetstoreClient\Models\JournalEntry::public function asLinesEntry(): ?PetstoreClient\Models\LinesEntry
 PetstoreClient\Models\JournalEntry::public function asTextEntry(): ?PetstoreClient\Models\TextEntry
@@ -2952,6 +2956,7 @@ PetstoreClient\Models\Metadata::public function withAdditionalProperties(Ds\Map 
 PetstoreClient\Models\Metadata::public function withCreatedAt(?DateTime $createdAt): PetstoreClient\Models\Metadata
 PetstoreClient\Models\Metadata::public readonly ?DateTime $createdAt
 PetstoreClient\Models\Metadata::public readonly Ds\Map $additionalProperties [doc Ds\Map<string,string>]
+PetstoreClient\Models\Model2faSettingsValueValue::protected const VARIANT_TYPES = [ 0 => 'PetstoreClient\\Models\\Note', 1 => 'PetstoreClient\\Models\\Tagged']
 PetstoreClient\Models\Model2faSettingsValueValue::public function __construct(array $matchedInstances = [)) [doc $matchedInstances: array<int,mixed>]
 PetstoreClient\Models\Model2faSettingsValueValue::public function asNote(): ?PetstoreClient\Models\Note
 PetstoreClient\Models\Model2faSettingsValueValue::public function asTagged(): ?PetstoreClient\Models\Tagged
@@ -3346,6 +3351,7 @@ PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecor
 PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::public function withNote(?string $note): PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::public readonly ?string $label
 PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::public readonly ?string $note
+PetstoreClient\Models\PetTreatment::protected const VARIANT_TYPES = [ 0 => 'PetstoreClient\\Models\\Medication', 1 => 'PetstoreClient\\Models\\Surgery']
 PetstoreClient\Models\PetTreatment::public function __construct(array $matchedInstances = [)) [doc $matchedInstances: array<int,mixed>]
 PetstoreClient\Models\PetTreatment::public function asMedication(): ?PetstoreClient\Models\Medication
 PetstoreClient\Models\PetTreatment::public function asSurgery(): ?PetstoreClient\Models\Surgery
@@ -3550,6 +3556,7 @@ PetstoreClient\Models\Reading::public readonly ?PetstoreClient\Models\ReadingInl
 PetstoreClient\Models\Reading::public readonly ?PetstoreClient\Models\ReadingShape $shape
 PetstoreClient\Models\Reading::public readonly PetstoreClient\Models\ReadingLevel $level
 PetstoreClient\Models\Reading::public readonly mixed $nothing
+PetstoreClient\Models\ReadingInlineLevel::protected const VARIANT_TYPES = [ 0 => 'string', 1 => 'int']
 PetstoreClient\Models\ReadingInlineLevel::public function __construct(array $matchedInstances = [)) [doc $matchedInstances: array<int,mixed>]
 PetstoreClient\Models\ReadingInlineLevel::public function asInt(): ?int
 PetstoreClient\Models\ReadingInlineLevel::public function asString(): ?string
@@ -3562,6 +3569,7 @@ PetstoreClient\Models\ReadingInlineLevel::public function isString(): bool
 PetstoreClient\Models\ReadingInlineLevel::public static function build(mixed $data): PetstoreClient\Models\ReadingInlineLevel
 PetstoreClient\Models\ReadingInlineLevel::public static function fromInt(int $value): PetstoreClient\Models\ReadingInlineLevel
 PetstoreClient\Models\ReadingInlineLevel::public static function fromString(string $value): PetstoreClient\Models\ReadingInlineLevel
+PetstoreClient\Models\ReadingLevel::protected const VARIANT_TYPES = [ 0 => 'string', 1 => 'int']
 PetstoreClient\Models\ReadingLevel::public function __construct(array $matchedInstances = [)) [doc $matchedInstances: array<int,mixed>]
 PetstoreClient\Models\ReadingLevel::public function asInt(): ?int
 PetstoreClient\Models\ReadingLevel::public function asString(): ?string
@@ -4186,6 +4194,7 @@ PetstoreClient\Models\TreatmentChoice::public function isSurgery(): bool
 PetstoreClient\Models\TreatmentChoice::public static function build(mixed $data): PetstoreClient\Models\TreatmentChoice
 PetstoreClient\Models\TreatmentChoice::public static function fromMedication(PetstoreClient\Models\Medication $value): PetstoreClient\Models\TreatmentChoice
 PetstoreClient\Models\TreatmentChoice::public static function fromSurgery(PetstoreClient\Models\Surgery $value): PetstoreClient\Models\TreatmentChoice
+PetstoreClient\Models\TreatmentRecord::protected const VARIANT_TYPES = [ 0 => 'PetstoreClient\\Models\\Surgery', 1 => 'PetstoreClient\\Models\\Medication']
 PetstoreClient\Models\TreatmentRecord::public function __construct(array $matchedInstances = [)) [doc $matchedInstances: array<int,mixed>]
 PetstoreClient\Models\TreatmentRecord::public function asMedication(): ?PetstoreClient\Models\Medication
 PetstoreClient\Models\TreatmentRecord::public function asSurgery(): ?PetstoreClient\Models\Surgery

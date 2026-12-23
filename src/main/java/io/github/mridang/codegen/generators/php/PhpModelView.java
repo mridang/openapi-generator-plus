@@ -233,7 +233,20 @@ final class PhpModelView {
                     "lists", OptionalBlock.of(list ? declared : null),
                     "plains", OptionalBlock.of(list ? null : declared)));
         }
-        return Map.of("classDocs", classDocs(model), "candidates", candidates, "accessors", accessors());
+        final List<String> types = new ArrayList<>();
+        for (final DecidedModel.Variant variant : view.variants()) {
+            final String type = variant.test() == null ? null : variant.nativeType();
+            if (type != null) {
+                types.add(type.startsWith("\\") ? type.substring(1) : type);
+            }
+        }
+        /* The serializer refuses a held value that is none of these types. */
+        final boolean checked = !types.isEmpty() && types.size() == view.variants().size();
+        return Map.of(
+                "classDocs", classDocs(model),
+                "candidates", candidates,
+                "accessors", accessors(),
+                "variantTypeSets", OptionalBlock.of(checked ? Map.of("types", types) : null));
     }
 
     private Map<String, Object> object(final CodegenModel model) {

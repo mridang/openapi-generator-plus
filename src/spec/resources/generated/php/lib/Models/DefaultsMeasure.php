@@ -18,6 +18,17 @@ namespace PetstoreClient\Models;
 
 class DefaultsMeasure implements \Ds\Hashable
 {
+    /**
+     * The type of every variant of this anyOf: the serializer refuses a held
+     * value that is none of them.
+     *
+     * @var list<string>
+     */
+    protected const array VARIANT_TYPES = [
+        'string',
+        'int',
+    ];
+
     /** @return array<callable> */
     private static function anyOfCandidates(): array
     {

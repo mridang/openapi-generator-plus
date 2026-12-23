@@ -616,16 +616,9 @@ class ComposedSchemaTest {
       assertThat(surgery.durationMinutes).isEqualTo(45);
 
       // Re-serializing emits the union of both variants' fields, so all
-      // four fields survive the round-trip with no silent drop.
-      String serialized = serializer.serialize(result);
-      assertThat(serialized).contains("drugName");
-      assertThat(serialized).contains("Amoxicillin");
-      assertThat(serialized).contains("dosage");
-      assertThat(serialized).contains("250mg");
-      assertThat(serialized).contains("procedureName");
-      assertThat(serialized).contains("Spay");
-      assertThat(serialized).contains("durationMinutes");
-      assertThat(serialized).contains("45");
+      // four fields survive the round-trip with no silent drop, in the
+      // order of the variants and of their properties.
+      assertThat(serializer.serialize(result)).isEqualTo(json);
     }
 
     @Test
@@ -654,11 +647,46 @@ class ComposedSchemaTest {
 
       String serialized = serializer.serialize(combined);
 
-      // Surgery is the later member, so its `notes` wins the collision.
-      assertThat(serialized).contains("from-surgery");
-      assertThat(serialized).doesNotContain("from-medication");
-      // `notes` appears exactly once — no duplicate key.
-      assertThat(serialized.split("\"notes\"", -1)).hasSize(2);
+      // Surgery is the later member, so its `notes` wins the collision, and
+      // the key is written once, at the place the first member gave it.
+      assertThat(serialized)
+          .isEqualTo(
+              "{\"drugName\":\"Amoxicillin\",\"notes\":\"from-surgery\","
+                  + "\"procedureName\":\"Spay\"}");
+    }
+
+    @Test
+    @Tag("unions060")
+    @DisplayName("serializing an any Of union that holds no variant fails with an error naming it")
+    void serializingAnAnyOfUnionThatHoldsNoVariantFailsWithAnErrorNamingIt() {
+      for (PetTreatment empty :
+          List.of(new PetTreatment((Object) null), new PetTreatment(List.of()))) {
+        SerializationException ex =
+            assertThrows(SerializationException.class, () -> serializer.serialize(empty));
+        assertThat(ex.getMessage()).contains("PetTreatment has no instance to serialize");
+      }
+    }
+
+    @Test
+    @Tag("unions061")
+    @DisplayName(
+        "an any Of keeps every variant that decodes even one that shares no key with the payload")
+    void anAnyOfKeepsEveryVariantThatDecodesEvenOneThatSharesNoKeyWithThePayload() {
+      for (java.util.Map.Entry<String, String> row :
+          List.of(
+              java.util.Map.entry("{\"text\":\"x\"}", "{\"text\":\"x\"}"),
+              java.util.Map.entry("{\"other\":1}", "{}"))) {
+        com.example.petstore.models.Model2faSettingsValueValue value =
+            Objects.requireNonNull(
+                serializer.deserialize(
+                    row.getKey(), com.example.petstore.models.Model2faSettingsValueValue.class));
+        assertThat(value.getMatchedInstances()).hasSize(2);
+        assertThat(value.getMatchedInstances().get(0))
+            .isInstanceOf(com.example.petstore.models.Note.class);
+        assertThat(value.getMatchedInstances().get(1))
+            .isInstanceOf(com.example.petstore.models.Tagged.class);
+        assertThat(serializer.serialize(value)).isEqualTo(row.getValue());
+      }
     }
   }
 

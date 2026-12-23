@@ -278,12 +278,9 @@ public class ComposedSchemaTest
         Assert.Equal("Spay", surgery.ProcedureName);
         Assert.Equal(45, surgery.DurationMinutes);
 
-        // Re-serialize: the co-satisfied data round-trips with no silent drop.
-        var serialized = _serializer.Serialize(result);
-        Assert.Contains("\"drugName\":\"Amoxicillin\"", serialized, StringComparison.Ordinal);
-        Assert.Contains("\"dosage\":\"250mg\"", serialized, StringComparison.Ordinal);
-        Assert.Contains("\"procedureName\":\"Spay\"", serialized, StringComparison.Ordinal);
-        Assert.Contains("\"durationMinutes\":45", serialized, StringComparison.Ordinal);
+        // Re-serialize: the co-satisfied data round-trips with no silent drop,
+        // in the order of the variants and of their properties.
+        Assert.Equal(json, _serializer.Serialize(result));
     }
 
     [Fact(DisplayName = "any of shared property collision keeps the last variant emitted once")]
@@ -304,11 +301,47 @@ public class ComposedSchemaTest
 
         var serialized = _serializer.Serialize(combined);
 
-        // Surgery is the later-declared member, so its `notes` wins the collision.
-        Assert.Contains("from-surgery", serialized, StringComparison.Ordinal);
-        Assert.DoesNotContain("from-medication", serialized, StringComparison.Ordinal);
-        // `notes` appears exactly once — no duplicate key.
-        Assert.Equal(2, serialized.Split("\"notes\"").Length);
+        // Surgery is the later-declared member, so its `notes` wins the collision,
+        // and the key is written once, at the place the first member gave it.
+        Assert.Equal(
+            "{\"drugName\":\"Amoxicillin\",\"notes\":\"from-surgery\",\"procedureName\":\"Spay\"}",
+            serialized
+        );
+    }
+
+    [Fact(
+        DisplayName = "serializing an any of union that holds no variant fails with an error naming it"
+    )]
+    [Trait("bhv", "unions060")]
+    public void SerializingAnAnyOfUnionThatHoldsNoVariantFailsWithAnErrorNamingIt()
+    {
+        var empty = new PetTreatment(new List<object>());
+
+        var ex = Assert.Throws<SerializationException>(() => _serializer.Serialize(empty));
+
+        Assert.Contains("PetTreatment", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact(
+        DisplayName = "an any of keeps every variant that decodes even one that shares no key with the payload"
+    )]
+    [Trait("bhv", "unions061")]
+    public void AnAnyOfKeepsEveryVariantThatDecodesEvenOneThatSharesNoKeyWithThePayload()
+    {
+        var rows = new Dictionary<string, string>
+        {
+            ["{\"text\":\"x\"}"] = "{\"text\":\"x\"}",
+            ["{\"other\":1}"] = "{}",
+        };
+        foreach (var (payload, wire) in rows)
+        {
+            var value = _serializer.Deserialize<Model2faSettingsValueValue>(payload)!;
+
+            Assert.Equal(2, value.MatchedInstances.Count);
+            Assert.IsType<Note>(value.MatchedInstances[0]);
+            Assert.IsType<Tagged>(value.MatchedInstances[1]);
+            Assert.Equal(wire, _serializer.Serialize(value));
+        }
     }
 
     [Fact(DisplayName = "treatment record tries variants in declaration order")]

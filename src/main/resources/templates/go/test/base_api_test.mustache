@@ -5536,7 +5536,7 @@ func TestBaseApi_ACallReturningTheFullResponseKeepsTheStatusCodeAndDecodesTheBod
 	t.Cleanup(server.Close)
 	api := retryApi(t, &scriptedServer{Server: server}, nil, nil)
 
-	result, err := api.AddPetTreatmentWithHTTPInfo(context.Background(), int64(1), models.PetTreatment{}, nil)
+	result, err := api.AddPetTreatmentWithHTTPInfo(context.Background(), int64(1), models.NewPetTreatmentFromMedication(models.Medication{DrugName: "Amoxicillin"}), nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

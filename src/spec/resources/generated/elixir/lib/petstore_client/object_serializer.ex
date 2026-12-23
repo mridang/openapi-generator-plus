@@ -228,6 +228,28 @@ defmodule PetstoreClient.ObjectSerializer do
   # Erlang keeps a map in key order up to 32 keys only, and in hash order above.
   # The sanitized tree is walked alongside the original value so nested models,
   # lists, sets and oneOf wrappers are ordered too.
+  # The merged object of an anyOf composite follows the order of its variants
+  # and of their properties: a key keeps the place the first variant gave it
+  # and takes the value of the last variant that holds it.
+  defp in_declaration_order(sanitized, %PetstoreClient.AnyOfComposite{instances: instances})
+       when is_map(sanitized) and not is_struct(sanitized) do
+    members =
+      Enum.flat_map(instances, fn instance ->
+        case instance |> sanitize_for_serialization() |> in_declaration_order(instance) do
+          %Jason.OrderedObject{values: values} -> values
+          _other -> []
+        end
+      end)
+
+    winners = Map.new(members)
+
+    members
+    |> Enum.map(fn {key, _value} -> key end)
+    |> Enum.uniq()
+    |> Enum.map(fn key -> {key, Map.fetch!(winners, key)} end)
+    |> Jason.OrderedObject.new()
+  end
+
   defp in_declaration_order(sanitized, %{__struct__: module} = struct) when is_map(sanitized) do
     cond do
       function_exported?(module, :json_key_order, 0) ->
@@ -668,6 +690,13 @@ defmodule PetstoreClient.ObjectSerializer do
   # matching the flatten order used when the composite was built.
   # A variant that is not a map (a number, a string, a list) cannot be merged with another: it is
   # the whole value, so the first retained variant is written.
+  # A composite that holds no variant has no JSON form and is refused, like a
+  # union wrapper that holds no value in the other SDKs.
+  def sanitize_for_serialization(%PetstoreClient.AnyOfComposite{instances: []}) do
+    raise PetstoreClient.Errors.SerializationException,
+      message: "An anyOf value holds no variant to serialize"
+  end
+
   def sanitize_for_serialization(%PetstoreClient.AnyOfComposite{instances: instances}) do
     sanitized = Enum.map(instances, &sanitize_for_serialization/1)
 
@@ -1523,19 +1552,15 @@ defmodule PetstoreClient.ObjectSerializer do
   # The matching half of resolve_any_of/2: `{:ok, value}` for one or more
   # matches, `:no_match` otherwise. An anyOf that also admits AnyType uses
   # this directly, since a payload no typed variant matches is still valid
-  # there and is kept raw.
+  # there and is kept raw. A variant matches when it decodes, so a key it does
+  # not declare is ignored, as in every model (D64): a variant that shares no
+  # key with the payload is kept too.
   @spec match_any_of(term(), [function()]) :: {:ok, term()} | :no_match
   def match_any_of(data, candidates) do
     matches =
       Enum.reduce(candidates, [], fn candidate, acc ->
         try do
-          result = candidate.(data)
-
-          if fields_overlap?(data, result) do
-            [result | acc]
-          else
-            acc
-          end
+          [candidate.(data) | acc]
         rescue
           _ -> acc
         end

@@ -7,6 +7,7 @@ use {{modelPackage}}\DryFood;
 use {{modelPackage}}\WetFood;
 use {{modelPackage}}\Medication;
 use {{modelPackage}}\Metadata;
+use {{modelPackage}}\Model2faSettingsValueValue;
 use {{modelPackage}}\Surgery;
 use {{modelPackage}}\PetFood;
 use {{modelPackage}}\PetTreatment;
@@ -14,6 +15,7 @@ use {{modelPackage}}\TreatmentRecord;
 use {{modelPackage}}\PetWithOwner;
 use {{modelPackage}}\SetPetAvatarThumbnailRequest;
 use {{modelPackage}}\SlotChoice;
+use {{modelPackage}}\SlotChoice2;
 use {{modelPackage}}\TextChoice;
 use {{modelPackage}}\Vehicle;
 use {{modelPackage}}\Car;
@@ -204,20 +206,9 @@ test('an any Of keeps all matching variants medication and surgery losslessly', 
     expect($surgery->durationMinutes)->toBe(45);
 
     // Re-serialize the WRAPPER: the union of all retained variants' fields must
-    // round-trip — all four fields present, nothing silently dropped.
-    $serialized = ObjectSerializer::serialize($result);
-    expect($serialized)->toContain('drugName');
-    expect($serialized)->toContain('dosage');
-    expect($serialized)->toContain('procedureName');
-    expect($serialized)->toContain('durationMinutes');
-    $roundTripped = json_decode($serialized, true);
-    \assert(is_array($roundTripped));
-    expect($roundTripped)->toMatchArray([
-        'drugName' => 'Amoxicillin',
-        'dosage' => '250mg',
-        'procedureName' => 'Spay',
-        'durationMinutes' => 45,
-    ]);
+    // round-trip, in the order of the variants and of their properties.
+    expect(ObjectSerializer::serialize($result))
+        ->toBe('{"drugName":"Amoxicillin","dosage":"250mg","procedureName":"Spay","durationMinutes":45}');
 })->group('unions009');
 
 test('any Of shared property collision keeps the last variant emitted once', function (): void {
@@ -229,14 +220,30 @@ test('any Of shared property collision keeps the last variant emitted once', fun
     $surgery = new Surgery('Spay', notes: 'from-surgery');
     $treatment = new PetTreatment([$medication, $surgery]);
 
-    $serialized = ObjectSerializer::serialize($treatment);
-
-    // Surgery is the later-declared member, so its `notes` wins the collision.
-    expect($serialized)->toContain('from-surgery');
-    expect($serialized)->not->toContain('from-medication');
-    // `notes` appears exactly once — no duplicate key.
-    expect(substr_count($serialized, '"notes"'))->toBe(1);
+    // Surgery is the later-declared member, so its `notes` wins the collision,
+    // and the key is written once, at the place the first member gave it.
+    expect(ObjectSerializer::serialize($treatment))
+        ->toBe('{"drugName":"Amoxicillin","notes":"from-surgery","procedureName":"Spay"}');
 })->group('unions010');
+
+test('serializing an any Of union that holds no variant fails with an error naming it', function (): void {
+    expect(fn () => ObjectSerializer::serialize(new PetTreatment([])))->toThrow(
+        \{{invokerPackage}}\Errors\SerializationException::class,
+        'PetTreatment has no instance to serialize'
+    );
+})->group('unions060');
+
+test('an any Of keeps every variant that decodes for a payload', function (string $payload, string $wire): void {
+    $value = Model2faSettingsValueValue::build(json_decode($payload, true));
+
+    expect($value->getMatchedInstances())->toHaveCount(2);
+    expect($value->isNote())->toBeTrue();
+    expect($value->isTagged())->toBeTrue();
+    expect(ObjectSerializer::serialize($value))->toBe($wire);
+})->group('unions061')->with([
+    'a key one variant declares' => ['{"text":"x"}', '{"text":"x"}'],
+    'a key no variant declares' => ['{"other":1}', '{}'],
+]);
 
 test('an any Of keeps its variants in declaration order not alphabetical order', function (): void {
     /* TreatmentRecord lists Surgery before Medication, the reverse of the
@@ -269,7 +276,7 @@ test('an any Of variant with only numeric additional properties serializes as an
     $secondExtra = new \Ds\Map(['1' => 'y']);
     $second = (new Metadata())->withAdditionalProperties($secondExtra);
 
-    expect(ObjectSerializer::serialize(new PetTreatment([$first, $second])))->toBe('{"0":"x","1":"y"}');
+    expect(ObjectSerializer::serialize(new SlotChoice2([$first, $second])))->toBe('{"0":"x","1":"y"}');
 })->group('langphp061');
 
 test('a single variant any Of is its own actual and matched instance', function (): void {
@@ -563,6 +570,10 @@ test('unions with equal content compare and hash equally and unequal content com
 
 test('serializing a union holding a value outside its variants fails with an error naming it', function (array $data): void {
     expect(fn () => PetFood::build($data))->toThrow(\InvalidArgumentException::class, 'PetFood');
+    expect(fn () => ObjectSerializer::serialize(new PetTreatment(['kibble'])))->toThrow(
+        \{{invokerPackage}}\Errors\SerializationException::class,
+        'string is not a variant of PetTreatment'
+    );
 })->group('misc047')->with([
     'unknown discriminator' => [['foodType' => 'raw', 'calories' => 300]],
     'missing discriminator' => [['weightKg' => 2.5]],

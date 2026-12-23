@@ -270,6 +270,11 @@ class ComposedSchemaTest {
                     json.encodeToString(PetFood(actualInstance = "raw"))
                 }
             assertTrue(ex.message!!.contains("PetFood"), ex.message)
+            val anyOfEx =
+                assertThrowsExactly(kotlinx.serialization.SerializationException::class.java) {
+                    json.encodeToString(PetTreatment(actualInstance = "raw"))
+                }
+            assertTrue(anyOfEx.message!!.contains("Unsupported PetTreatment variant"), anyOfEx.message)
         }
 
         @Test
@@ -491,12 +496,9 @@ class ComposedSchemaTest {
             )
 
             // Re-serialize: the union of all retained variants' fields must
-            // survive, so the co-satisfied payload round-trips with no drop.
-            val encoded = json.encodeToString(result)
-            assertTrue(encoded.contains("\"drugName\":\"Amoxicillin\""))
-            assertTrue(encoded.contains("\"dosage\":\"250mg\""))
-            assertTrue(encoded.contains("\"procedureName\":\"Spay\""))
-            assertTrue(encoded.contains("\"durationMinutes\":45"))
+            // survive, so the co-satisfied payload round-trips with no drop, in
+            // the order of the variants and of their properties.
+            assertEquals(both, json.encodeToString(result))
 
             // Single-variant behaviour still works: a medication-only payload
             // retains only Medication, and a surgery-only payload only Surgery.
@@ -537,11 +539,39 @@ class ComposedSchemaTest {
 
             val encoded = json.encodeToString(treatment)
 
-            // Surgery is the later-declared member, so its `notes` wins.
-            assertTrue(encoded.contains("from-surgery"))
-            assertFalse(encoded.contains("from-medication"))
-            // `notes` appears exactly once — no duplicate key.
-            assertEquals(2, encoded.split("\"notes\"").size)
+            // Surgery is the later-declared member, so its `notes` wins, and the
+            // key is written once, at the place the first member gave it.
+            assertEquals(
+                """{"drugName":"Amoxicillin","notes":"from-surgery","procedureName":"Spay"}""",
+                encoded,
+            )
+        }
+
+        @Test
+        @Tag("unions060")
+        @DisplayName("serializing an any Of union that holds no variant fails with an error naming it")
+        fun testSerializingAnEmptyAnyOfUnionFails() {
+            for (empty in listOf(PetTreatment(), PetTreatment(actualInstance = null))) {
+                val ex =
+                    assertThrowsExactly(kotlinx.serialization.SerializationException::class.java) {
+                        json.encodeToString(empty)
+                    }
+                assertTrue(ex.message!!.contains("PetTreatment has no instance to serialize"), ex.message)
+            }
+        }
+
+        @Test
+        @Tag("unions061")
+        @DisplayName("an any Of keeps every variant that decodes even one that shares no key with the payload")
+        fun testAnyOfKeepsAVariantThatSharesNoKeyWithThePayload() {
+            for ((payload, wire) in listOf("""{"text":"x"}""" to """{"text":"x"}""", """{"other":1}""" to "{}")) {
+                val value = json.decodeFromString<Model2faSettingsValueValue>(payload)
+                assertEquals(
+                    listOf(Note::class, Tagged::class),
+                    value.matchedInstances.map { it!!::class },
+                )
+                assertEquals(wire, json.encodeToString(value))
+            }
         }
     }
 

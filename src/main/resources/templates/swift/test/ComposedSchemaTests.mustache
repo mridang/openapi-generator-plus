@@ -446,13 +446,12 @@ import Testing
         #expect(surgery?.durationMinutes == 45)
 
         // Re-serialise and confirm ALL FOUR fields survive the round trip with
-        // no silent drop of the co-satisfied variant.
-        let data = try JSONEncoder().encode(treatment)
-        let roundTripped = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-        #expect(roundTripped?["drugName"] as? String == "Amoxicillin")
-        #expect(roundTripped?["dosage"] as? String == "250mg")
-        #expect(roundTripped?["procedureName"] as? String == "Spay")
-        #expect(roundTripped?["durationMinutes"] as? Int == 45)
+        // no silent drop of the co-satisfied variant. The serializer writes the
+        // keys of every object in sorted order (D85), the merged one too.
+        #expect(
+            try ObjectSerializer.serialize(treatment)
+                == "{\"dosage\":\"250mg\",\"drugName\":\"Amoxicillin\",\"durationMinutes\":45,\"procedureName\":\"Spay\"}"
+        )
     }
 
     /// An anyOf keeps every candidate that decodes and skips the candidates whose
@@ -510,6 +509,20 @@ import Testing
         }
     }
 
+    /// An anyOf keeps every variant that decodes: a key a variant does not declare is
+    /// ignored (D64), so a variant that shares no key with the payload is kept too.
+    // bhv: unions061
+    @Test("an any of keeps every variant that decodes even one that shares no key with the payload")
+    func testAnAnyOfKeepsEveryVariantThatDecodesEvenOneThatSharesNoKeyWithThePayload() throws {
+        for (json, wire) in [("{\"text\":\"x\"}", "{\"text\":\"x\"}"), ("{\"other\":1}", "{}")] {
+            let value = try #require(
+                try ObjectSerializer.deserialize(json, as: Model2faSettingsValueValue.self))
+            #expect(value.matchedInstances().count == 2)
+            #expect(value.isNote && value.isTagged)
+            #expect(try ObjectSerializer.serialize(value) == wire)
+        }
+    }
+
     // bhv: unions042
     @Test("a union wrapper built with no variant holds no instance so every is accessor is false")
     func testAUnionWrapperBuiltWithNoVariantHoldsNoInstanceSoEveryIsAccessorIsFalse() {
@@ -527,14 +540,12 @@ import Testing
         let surgery = Surgery(procedureName: "Spay", notes: "from-surgery")
         let treatment = try #require(PetTreatment([medication, surgery]))
 
-        let data = try JSONEncoder().encode(treatment)
-        let json = String(decoding: data, as: UTF8.self)
-
-        // Surgery is the later-declared member, so its `notes` wins the collision.
-        #expect(json.contains("from-surgery"))
-        #expect(!json.contains("from-medication"))
-        // `notes` appears exactly once — no duplicate key.
-        #expect(json.components(separatedBy: "\"notes\"").count == 2)
+        // Surgery is the later-declared member, so its `notes` wins the collision,
+        // and the key is written once.
+        #expect(
+            try ObjectSerializer.serialize(treatment)
+                == "{\"drugName\":\"Amoxicillin\",\"notes\":\"from-surgery\",\"procedureName\":\"Spay\"}"
+        )
     }
 
     /// TreatmentRecord declares the same members as PetTreatment in the other

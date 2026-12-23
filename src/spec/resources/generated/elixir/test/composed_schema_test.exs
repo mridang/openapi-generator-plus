@@ -408,16 +408,9 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert PetstoreClient.AnyOfComposite.get(result, :procedure_name) == "Spay"
       assert PetstoreClient.AnyOfComposite.get(result, :duration_minutes) == 45
 
-      # Re-serialize: ALL FOUR fields survive the round-trip; nothing dropped.
-      serialized = PetstoreClient.ObjectSerializer.serialize(result)
-      assert serialized =~ "drugName"
-      assert serialized =~ "Amoxicillin"
-      assert serialized =~ "dosage"
-      assert serialized =~ "250mg"
-      assert serialized =~ "procedureName"
-      assert serialized =~ "Spay"
-      assert serialized =~ "durationMinutes"
-      assert serialized =~ "45"
+      # Re-serialize: ALL FOUR fields survive the round-trip, in the order of
+      # the variants and of their properties.
+      assert PetstoreClient.ObjectSerializer.serialize(result) == json
     end
 
     @tag bhv: "unions010"
@@ -435,11 +428,29 @@ defmodule PetstoreClient.ComposedSchemaTest do
 
       serialized = PetstoreClient.ObjectSerializer.serialize(composite)
 
-      # Surgery is the later-declared member, so its `notes` wins the collision.
-      assert serialized =~ "from-surgery"
-      refute serialized =~ "from-medication"
-      # `notes` appears exactly once — no duplicate key.
-      assert length(String.split(serialized, ~s("notes"))) == 2
+      # Surgery is the later-declared member, so its `notes` wins the collision,
+      # and the key is written once, at the place the first member gave it.
+      assert serialized ==
+               ~s({"drugName":"Amoxicillin","notes":"from-surgery","procedureName":"Spay"})
+    end
+
+    @tag bhv: "unions060"
+    test "serializing an any Of union that holds no variant fails with the serialization error" do
+      assert_raise PetstoreClient.Errors.SerializationException, ~r/holds no variant/, fn ->
+        PetstoreClient.ObjectSerializer.serialize(%PetstoreClient.AnyOfComposite{})
+      end
+    end
+
+    @tag bhv: "unions061"
+    test "an any Of keeps every variant that decodes even one that shares no key with the payload" do
+      for {json, wire} <- [{~s({"text":"x"}), ~s({"text":"x"})}, {~s({"other":1}), "{}"}] do
+        result = PetstoreClient.ObjectSerializer.deserialize(json, "Model2faSettingsValueValue")
+
+        assert [%PetstoreClient.Models.Note{}, %PetstoreClient.Models.Tagged{}] =
+                 PetstoreClient.Models.Model2faSettingsValueValue.matched_instances(result)
+
+        assert PetstoreClient.ObjectSerializer.serialize(result) == wire
+      end
     end
 
     @tag bhv: "unions005"

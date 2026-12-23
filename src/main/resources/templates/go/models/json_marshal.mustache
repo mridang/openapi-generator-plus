@@ -34,6 +34,51 @@ func marshalJSON(value any) ([]byte, error) {
 	return bytes.TrimRight(buf.Bytes(), "\n"), nil
 }
 
+// mergeObjects writes the members of several JSON objects as one object. A key
+// keeps the place of its first appearance and takes the value of its last one,
+// so the members follow the order of the objects and of their keys.
+func mergeObjects(parts [][]byte) ([]byte, error) {
+	var keys []string
+	values := map[string]json.RawMessage{}
+	for _, part := range parts {
+		decoder := json.NewDecoder(bytes.NewReader(part))
+		if _, err := decoder.Token(); err != nil {
+			return nil, err
+		}
+		for decoder.More() {
+			token, err := decoder.Token()
+			if err != nil {
+				return nil, err
+			}
+			key, _ := token.(string)
+			var value json.RawMessage
+			if err := decoder.Decode(&value); err != nil {
+				return nil, err
+			}
+			if _, seen := values[key]; !seen {
+				keys = append(keys, key)
+			}
+			values[key] = value
+		}
+	}
+	var buf bytes.Buffer
+	buf.WriteByte('{')
+	for i, key := range keys {
+		if i > 0 {
+			buf.WriteByte(',')
+		}
+		name, err := marshalJSON(key)
+		if err != nil {
+			return nil, err
+		}
+		buf.Write(name)
+		buf.WriteByte(':')
+		buf.Write(values[key])
+	}
+	buf.WriteByte('}')
+	return buf.Bytes(), nil
+}
+
 // secretField names a top-level key of a JSON object that holds a secret, alone or in a list or map.
 type secretField struct {
 	Key   string

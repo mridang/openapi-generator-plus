@@ -78,6 +78,8 @@ import {
   Packet,
   EnumFlags,
   Moments,
+  PetTreatment,
+  Medication,
 } from "../src/models/index.js";
 // SetPetAvatarThumbnailRequest is a non-discriminated oneOf rendered as a
 // bare type alias (Array<Buffer> | Buffer), so it is a type-only import.
@@ -5310,6 +5312,13 @@ describe("ObjectSerializer union variants", () => {
     );
     expect(() => ObjectSerializer.serialize(wrapped)).toThrow(
       "is not a variant of PetFood",
+    );
+    const composite = new PetTreatment("kibble" as unknown as Medication);
+    expect(() => ObjectSerializer.serialize(composite)).toThrow(
+      SerializationException,
+    );
+    expect(() => ObjectSerializer.serialize(composite)).toThrow(
+      "is not a variant of PetTreatment",
     );
   });
 });

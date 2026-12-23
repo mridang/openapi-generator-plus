@@ -149,7 +149,27 @@ public record WorkspaceChannels
              * merge their properties into a single object; the last variant to
              * supply a key wins on a collision, and distinct fields from every
              * variant are preserved so a co-satisfied payload round-trips
-             * losslessly. Each key is emitted exactly once (no duplicate). */
+             * losslessly. Each key is emitted exactly once (no duplicate).
+             * A union that holds no variant, or a value that is not one of
+             * its variants, has no wire form and is refused. */
+            if (value.MatchedInstances.Count == 0)
+            {
+                throw new JsonException(
+                    "A value of type null is not a variant of the WorkspaceChannels union"
+                );
+            }
+            foreach (object? instance in value.MatchedInstances)
+            {
+                bool isVariant = false;
+                isVariant |= instance is List<string>;
+                isVariant |= instance is bool;
+                if (!isVariant)
+                {
+                    throw new JsonException(
+                        $"A value of type {instance?.GetType().Name ?? "null"} is not a variant of the WorkspaceChannels union"
+                    );
+                }
+            }
             if (value.MatchedInstances.Count == 1)
             {
                 JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);

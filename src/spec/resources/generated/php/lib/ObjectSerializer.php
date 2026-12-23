@@ -558,6 +558,7 @@ class ObjectSerializer
             if (method_exists($data, 'getMatchedInstances')) {
                 /** @var array<int, mixed> $instances */
                 $instances = $data->getMatchedInstances();
+                self::assertAnyOfVariants($data, $instances);
                 $merged = [];
                 $keyed = false;
                 foreach ($instances as $instance) {
@@ -2178,6 +2179,43 @@ class ObjectSerializer
             return [null, true];
         }
         return [$type->getValue(), $reflection->getReflectionConstant('ADDITIONAL_PROPERTIES_NULLABLE') !== false];
+    }
+
+    /**
+     * Refuse an anyOf wrapper that holds no instance, or an instance that is
+     * none of its variants, so neither is written silently. The wrapper names
+     * the type of every variant in its protected VARIANT_TYPES constant; a
+     * wrapper without the constant has a variant that takes any value of its
+     * kind, and only the empty wrapper is refused.
+     *
+     * @param array<int, mixed> $instances
+     *
+     * @throws \InvalidArgumentException when the wrapper is empty or holds a value that is no variant
+     */
+    private static function assertAnyOfVariants(object $wrapper, array $instances): void
+    {
+        $reflection = new \ReflectionClass($wrapper);
+        if ($instances === []) {
+            throw new \InvalidArgumentException($reflection->getShortName() . ' has no instance to serialize');
+        }
+        $constant = $reflection->getReflectionConstant('VARIANT_TYPES');
+        $types = $constant === false ? [] : $constant->getValue();
+        if (!is_array($types) || $types === []) {
+            return;
+        }
+        foreach ($instances as $instance) {
+            $held = false;
+            foreach ($types as $type) {
+                if (is_string($type) && (get_debug_type($instance) === $type || $instance instanceof $type)) {
+                    $held = true;
+                }
+            }
+            if (!$held) {
+                throw new \InvalidArgumentException(
+                    get_debug_type($instance) . ' is not a variant of ' . $reflection->getShortName()
+                );
+            }
+        }
     }
 
     /**

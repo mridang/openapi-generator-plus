@@ -907,6 +907,16 @@ public static class ObjectSerializerTest
             var ex = Assert.Throws<SerializationException>(() => _serializer.Serialize(new ReserveStockResponse("raw")));
 
             Assert.Contains("ReserveStockResponse", ex.Message, StringComparison.Ordinal);
+
+            var anyOf = Assert.Throws<SerializationException>(() =>
+                _serializer.Serialize(new PetTreatment("kibble"))
+            );
+
+            Assert.Contains(
+                "String is not a variant of the PetTreatment union",
+                anyOf.Message,
+                StringComparison.Ordinal
+            );
         }
 
         [Fact(DisplayName = "a union wrapper built with no variant holds no instance so every is accessor is false")]

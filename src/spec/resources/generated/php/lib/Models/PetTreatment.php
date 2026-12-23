@@ -21,6 +21,17 @@ namespace PetstoreClient\Models;
  */
 class PetTreatment implements \Ds\Hashable
 {
+    /**
+     * The type of every variant of this anyOf: the serializer refuses a held
+     * value that is none of them.
+     *
+     * @var list<string>
+     */
+    protected const array VARIANT_TYPES = [
+        'PetstoreClient\Models\Medication',
+        'PetstoreClient\Models\Surgery',
+    ];
+
     /** @return array<callable> */
     private static function anyOfCandidates(): array
     {

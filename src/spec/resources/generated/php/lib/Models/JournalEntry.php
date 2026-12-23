@@ -18,6 +18,17 @@ namespace PetstoreClient\Models;
 
 class JournalEntry implements \Ds\Hashable
 {
+    /**
+     * The type of every variant of this anyOf: the serializer refuses a held
+     * value that is none of them.
+     *
+     * @var list<string>
+     */
+    protected const array VARIANT_TYPES = [
+        'PetstoreClient\Models\TextEntry',
+        'PetstoreClient\Models\LinesEntry',
+    ];
+
     /** @return array<callable> */
     private static function anyOfCandidates(): array
     {

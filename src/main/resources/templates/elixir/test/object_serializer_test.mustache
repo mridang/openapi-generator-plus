@@ -549,7 +549,7 @@ defmodule {{moduleName}}.ObjectSerializerTest do
     @tag bhv: "langelixir094"
     test "still refuses an object none of whose keys a variant knows" do
       assert_raise {{moduleName}}.Errors.SerializationException, fn ->
-        {{moduleName}}.ObjectSerializer.resolve_any_of(%{"zzz" => 1}, [fn _ -> %URI{} end])
+        {{moduleName}}.ObjectSerializer.resolve_one_of(%{"zzz" => 1}, [fn _ -> %URI{} end])
       end
     end
   end

@@ -419,14 +419,14 @@ void main() {
         expect(surgery!.procedureName, equals('Spay'));
         expect(surgery.durationMinutes, equals(45));
 
-        // Re-serialize: the JSON still carries ALL FOUR fields, so the
-        // co-satisfied data round-trips with no silent drop.
-        final restored =
-            jsonDecode(jsonEncode(treatment.toJson())) as Map<String, dynamic>;
-        expect(restored['drugName'], equals('Amoxicillin'));
-        expect(restored['dosage'], equals('250mg'));
-        expect(restored['procedureName'], equals('Spay'));
-        expect(restored['durationMinutes'], equals(45));
+        // Re-serialize: the JSON still carries ALL FOUR fields, in the order of
+        // the variants and of their properties.
+        expect(
+          jsonEncode(treatment.toJson()),
+          equals(
+            '{"drugName":"Amoxicillin","dosage":"250mg","procedureName":"Spay","durationMinutes":45}',
+          ),
+        );
       },
     );
 
@@ -445,12 +445,61 @@ void main() {
         ]);
 
         final serialized = jsonEncode(treatment.toJson());
-        final restored = jsonDecode(serialized) as Map<String, dynamic>;
 
-        // Surgery is the later-declared member, so its `notes` wins the collision.
-        expect(restored['notes'], equals('from-surgery'));
-        // `notes` appears exactly once — no duplicate key.
-        expect('"notes"'.allMatches(serialized).length, equals(1));
+        // Surgery is the later-declared member, so its `notes` wins the collision,
+        // and the key is written once, at the place the first member gave it.
+        expect(
+          serialized,
+          equals(
+            '{"drugName":"Amoxicillin","notes":"from-surgery","procedureName":"Spay"}',
+          ),
+        );
+      },
+    );
+
+    test(
+      'serializing an any Of union that holds no variant fails with an error naming it',
+      tags: ['unions060'],
+      () {
+        const empty = PetTreatment.ofValues(<Object?>[]);
+        expect(
+          () => empty.toJson(),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.message,
+              'message',
+              contains('PetTreatment'),
+            ),
+          ),
+        );
+        const none = ReadingLevel(null);
+        expect(
+          () => none.toJson(),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.message,
+              'message',
+              contains('ReadingLevel'),
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'an any Of keeps every variant that decodes even one that shares no key with the payload',
+      tags: ['unions061'],
+      () {
+        for (final entry in <String, String>{
+          '{"text":"x"}': '{"text":"x"}',
+          '{"other":1}': '{}',
+        }.entries) {
+          final value = Model2faSettingsValueValue.fromJson(
+            jsonDecode(entry.key),
+          );
+          expect(value.matchedInstances, [isA<Note>(), isA<Tagged>()]);
+          expect(jsonEncode(value.toJson()), equals(entry.value));
+        }
       },
     );
 

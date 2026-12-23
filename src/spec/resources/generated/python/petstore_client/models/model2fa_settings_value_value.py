@@ -137,10 +137,22 @@ class Model2faSettingsValueValue(ApiModel):
         exactly once. Falls back to the single `actual_instance` when no
         retain-all set was recorded. ``exact_numbers`` is set by the
         ObjectSerializer so a ``type: number`` field keeps its exact digits.
+
+        A union that holds no variant, or a value that is not one of its
+        variants, has no wire form and is refused.
         """
         instances = self.matched_instances or (
             [self.actual_instance] if self.actual_instance is not None else []
         )
+        if not instances:
+            raise ValueError("Model2faSettingsValueValue has no instance to serialize")
+        for instance in instances:
+            try:
+                type(self).model_validate({"actual_instance": instance})
+            except ValueError as error:
+                raise ValueError(
+                    "Model2faSettingsValueValue holds a value that is not one of its variants"
+                ) from error
         merged: Dict[str, Any] = {}
         for instance in instances:
             part: Any

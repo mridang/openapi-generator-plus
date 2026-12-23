@@ -15,7 +15,7 @@ import {
   reattachAdditionalProperties,
 } from '../src/object-serializer{{importFileExtension}}';
 import { {{rootErrorClassName}}, SerializationException } from '../src/errors/index{{importFileExtension}}';
-import { GeoPoint, NativeValues, Account, Allowance, BinaryVault, Category, Department, Employee, EdgeCases, ModelError, ModelResult, Separator, DryFood, WetFood, PetFood, PetPassport, Pet, PetStatusEnum, Order, OrderStatusEnum, TreeNode, Defaults, DefaultsModeEnum, FormatDefaults, StockItem, Priority, Availability, PhotoMetadata, PhotoMetadataLocation, Metadata, PetWithOwner, StrictTag, Ledger, Roster, Tag, RequiredNullable, Tier, Rank, Stage, Subscription, SubscriptionIntervalEnum, Swatch, Reading, Audit, Shipment, Parcel, ParcelSeal, ParcelSealKeyed, Letter, Packet, EnumFlags, Moments } from '../src/models/index{{importFileExtension}}';
+import { GeoPoint, NativeValues, Account, Allowance, BinaryVault, Category, Department, Employee, EdgeCases, ModelError, ModelResult, Separator, DryFood, WetFood, PetFood, PetPassport, Pet, PetStatusEnum, Order, OrderStatusEnum, TreeNode, Defaults, DefaultsModeEnum, FormatDefaults, StockItem, Priority, Availability, PhotoMetadata, PhotoMetadataLocation, Metadata, PetWithOwner, StrictTag, Ledger, Roster, Tag, RequiredNullable, Tier, Rank, Stage, Subscription, SubscriptionIntervalEnum, Swatch, Reading, Audit, Shipment, Parcel, ParcelSeal, ParcelSealKeyed, Letter, Packet, EnumFlags, Moments, PetTreatment, Medication } from '../src/models/index{{importFileExtension}}';
 // SetPetAvatarThumbnailRequest is a non-discriminated oneOf rendered as a
 // bare type alias (Array<Buffer> | Buffer), so it is a type-only import.
 import type { SetPetAvatarThumbnailRequest } from '../src/models/index{{importFileExtension}}';
@@ -3996,6 +3996,9 @@ describe('ObjectSerializer union variants', () => {
     const wrapped = new PetFood('kibble' as unknown as DryFood);
     expect(() => ObjectSerializer.serialize(wrapped)).toThrow(SerializationException);
     expect(() => ObjectSerializer.serialize(wrapped)).toThrow('is not a variant of PetFood');
+    const composite = new PetTreatment('kibble' as unknown as Medication);
+    expect(() => ObjectSerializer.serialize(composite)).toThrow(SerializationException);
+    expect(() => ObjectSerializer.serialize(composite)).toThrow('is not a variant of PetTreatment');
   });
 
 });

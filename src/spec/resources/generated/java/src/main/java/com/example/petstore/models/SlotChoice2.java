@@ -80,15 +80,16 @@ public class SlotChoice2 {
 
   /* The wire value: the single matched variant, or the merged field-set when
    * several variants matched, so a co-satisfying payload round-trips
-   * losslessly. Kept private so it is not part of the public surface. */
+   * losslessly. A union that holds no variant has no wire value and is
+   * refused. Kept private so it is not part of the public surface. */
   @JsonValue
-  @Nullable
   @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(
       value = {"UPM_UNCALLED_PRIVATE_METHOD"},
       justification = "Jackson invokes this method through the JsonValue annotation")
   private Object jsonValue() {
     if (matchedInstances.isEmpty()) {
-      return null;
+      throw new com.example.petstore.errors.SerializationException(
+          "SlotChoice2 has no instance to serialize");
     }
     for (Object instance : matchedInstances) {
       boolean isVariant = false;

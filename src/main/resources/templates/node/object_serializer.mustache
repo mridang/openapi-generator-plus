@@ -1300,6 +1300,35 @@ export class ObjectSerializer {
   }
 
   /**
+   * Refuse an anyOf composite that holds no value, or a value that is none of
+   * its declared variants, so neither is serialized silently. A variant that
+   * names a model is matched by its class and a string, number or boolean
+   * variant by the type of the value; any other variant takes every value.
+   *
+   * @param composite the anyOf composite instance
+   * @throws SerializationException if no value is held or one matches no variant
+   */
+  private static assertAnyOfVariants(composite: object): void {
+    const union = composite.constructor as { name: string; ANY_OF_SCHEMAS?: string[] };
+    const names = union.ANY_OF_SCHEMAS ?? [];
+    const held = (composite as { getMatchedInstances(): unknown[] }).getMatchedInstances();
+    const isVariant = (value: unknown): boolean =>
+      names.some((name) => {
+        const model = (models as Record<string, unknown>)[name];
+        if (typeof model === 'function') {
+          return value instanceof model;
+        }
+        if (name === 'string' || name === 'number' || name === 'boolean') {
+          return typeof value === name;
+        }
+        return true;
+      });
+    if (held.length === 0 || !held.every(isVariant)) {
+      throw new SerializationException(`value is not a variant of ${union.name}`);
+    }
+  }
+
+  /**
    * Serialize an object to a JSON string.
    *
    * @param obj the object to serialize
@@ -1371,6 +1400,19 @@ export class ObjectSerializer {
     const underModel = new WeakSet<object>();
     try {
       return JSON.stringify(obj, function (_key, value) {
+        /**
+         * An `anyOf` composite reaches this function as the merged value its
+         * `toJSON` returned, so the composite itself is read from its holder and
+         * refused when it holds nothing, or a value that is none of its variants.
+         */
+        const composite = this[_key] as unknown;
+        if (
+          composite !== null &&
+          typeof composite === 'object' &&
+          '__isAnyOfComposite' in composite
+        ) {
+          ObjectSerializer.assertAnyOfVariants(composite);
+        }
         /**
          * Unwrap a `oneOf` wrapper to its single inner instance, at every depth,
          * the root included, so a union held by a model (AdoptionOutcome.result)

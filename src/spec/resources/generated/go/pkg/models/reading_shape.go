@@ -82,9 +82,10 @@ func (o ReadingShape) IsStringMap() bool {
 // variant is marshalled directly; several objects are merged into one JSON object so
 // that co-satisfied data round-trips losslessly. Variants that are not objects
 // cannot be merged, so the first one is marshalled. Earlier variants are merged
-// first; a key present in a later variant overrides the same key from an
+// first, so the keys keep the order of the variants and of their properties; a
+// key present in a later variant overrides the value of the same key from an
 // earlier one. A value that is not one of the declared variants is rejected
-// rather than sent.
+// rather than sent, and so is a union that holds no variant.
 func (o ReadingShape) MarshalJSON() ([]byte, error) {
 	for _, instance := range o.matchedInstances {
 		switch instance.(type) {
@@ -93,10 +94,13 @@ func (o ReadingShape) MarshalJSON() ([]byte, error) {
 			return nil, fmt.Errorf("%T is not a variant of ReadingShape", instance)
 		}
 	}
+	if len(o.matchedInstances) == 0 {
+		return nil, fmt.Errorf("<nil> is not a variant of ReadingShape")
+	}
 	if len(o.matchedInstances) == 1 {
 		return marshalJSON(o.matchedInstances[0])
 	}
-	merged := map[string]json.RawMessage{}
+	parts := make([][]byte, 0, len(o.matchedInstances))
 	for _, instance := range o.matchedInstances {
 		part, err := marshalJSON(instance)
 		if err != nil {
@@ -105,15 +109,9 @@ func (o ReadingShape) MarshalJSON() ([]byte, error) {
 		if len(part) == 0 || part[0] != '{' {
 			return marshalJSON(o.matchedInstances[0])
 		}
-		var fields map[string]json.RawMessage
-		if err := json.Unmarshal(part, &fields); err != nil {
-			return nil, err
-		}
-		for k, v := range fields {
-			merged[k] = v
-		}
+		parts = append(parts, part)
 	}
-	return marshalJSON(merged)
+	return mergeObjects(parts)
 }
 
 // UnmarshalJSON implements the json.Unmarshaler interface. It retains EVERY

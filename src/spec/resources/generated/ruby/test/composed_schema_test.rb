@@ -384,13 +384,9 @@ describe 'Composed Schema' do
       _(result.procedure_name).must_equal('Spay')
       _(result.duration_minutes).must_equal(45)
 
-      # Re-serialize: the union of ALL FOUR fields round-trips losslessly.
-      serialized = Petstore::Client::ObjectSerializer.serialize(result)
-      reparsed = JSON.parse(serialized)
-      _(reparsed['drugName']).must_equal('Amoxicillin')
-      _(reparsed['dosage']).must_equal('250mg')
-      _(reparsed['procedureName']).must_equal('Spay')
-      _(reparsed['durationMinutes']).must_equal(45)
+      # Re-serialize: the union of ALL FOUR fields round-trips, in the order of
+      # the variants and of their properties.
+      _(Petstore::Client::ObjectSerializer.serialize(result)).must_equal(json)
     end
 
     # bhv: unions010
@@ -403,13 +399,30 @@ describe 'Composed Schema' do
       surgery = Petstore::Client::Models::Surgery.new(procedure_name: 'Spay', notes: 'from-surgery')
       composite = Petstore::Client::Models::PetTreatment::Composite.new([medication, surgery])
 
-      serialized = Petstore::Client::ObjectSerializer.serialize(composite)
-      reparsed = JSON.parse(serialized)
+      # Surgery is the later-declared member, so its `notes` wins the collision,
+      # and the key is written once, at the place the first member gave it.
+      _(Petstore::Client::ObjectSerializer.serialize(composite))
+        .must_equal('{"drugName":"Amoxicillin","notes":"from-surgery","procedureName":"Spay"}')
+    end
 
-      # Surgery is the later-declared member, so its `notes` wins the collision.
-      _(reparsed['notes']).must_equal('from-surgery')
-      # `notes` appears exactly once — no duplicate key.
-      _(serialized.scan('"notes"').length).must_equal(1)
+    # bhv: unions060
+    it 'serializing an any Of value that holds no variant fails with the serialization error' do
+      composite = Petstore::Client::Models::PetTreatment::Composite.new([])
+
+      error = _ { Petstore::Client::ObjectSerializer.serialize(composite) }
+        .must_raise Petstore::Client::Errors::SerializationException
+      _(error.message).must_include('An anyOf value holds no variant to serialize')
+    end
+
+    # bhv: unions061
+    it 'an any Of keeps every variant that decodes even one that shares no key with the payload' do
+      { '{"text":"x"}' => '{"text":"x"}', '{"other":1}' => '{}' }.each do |payload, wire|
+        value = Petstore::Client::ObjectSerializer.deserialize(payload, 'Model2faSettingsValueValue')
+
+        matched = Petstore::Client::Models::Model2faSettingsValueValue.matched_instances(value)
+        _(matched.map(&:class)).must_equal([Petstore::Client::Models::Note, Petstore::Client::Models::Tagged])
+        _(Petstore::Client::ObjectSerializer.serialize(value)).must_equal(wire)
+      end
     end
 
     # bhv: misc046

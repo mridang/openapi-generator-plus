@@ -479,20 +479,9 @@ func TestComposedSchema_AnAnyOfKeepsAllMatchingVariantsMedicationAndSurgeryLossl
 	if err != nil {
 		t.Fatalf("failed to serialize co-satisfied PetTreatment: %v", err)
 	}
-	var parsed map[string]any
-	if err := json.Unmarshal(data, &parsed); err != nil {
-		t.Fatalf("failed to parse serialized JSON: %v", err)
-	}
-	for _, field := range []string{"drugName", "dosage", "procedureName", "durationMinutes"} {
-		if _, ok := parsed[field]; !ok {
-			t.Errorf("expected field %q in re-serialized JSON, got %s", field, string(data))
-		}
-	}
-	if parsed["drugName"] != "Amoxicillin" {
-		t.Errorf("expected drugName 'Amoxicillin', got %v", parsed["drugName"])
-	}
-	if parsed["procedureName"] != "Spay" {
-		t.Errorf("expected procedureName 'Spay', got %v", parsed["procedureName"])
+	// The keys follow the order of the variants and of their properties.
+	if string(data) != string(jsonData) {
+		t.Errorf("expected %s, got %s", string(jsonData), string(data))
 	}
 }
 
@@ -515,17 +504,11 @@ func TestComposedSchema_AnyOfSharedPropertyCollisionKeepsTheLastVariantEmittedOn
 		t.Fatalf("failed to serialize PetTreatment: %v", err)
 	}
 
-	var parsed map[string]any
-	if err := json.Unmarshal(data, &parsed); err != nil {
-		t.Fatalf("failed to parse serialized JSON: %v", err)
-	}
-	// Surgery is the later member, so its `notes` wins the collision.
-	if parsed["notes"] != "from-surgery" {
-		t.Errorf("expected notes 'from-surgery' (last variant wins), got %v", parsed["notes"])
-	}
-	// `notes` appears exactly once — no duplicate JSON key.
-	if n := strings.Count(string(data), `"notes"`); n != 1 {
-		t.Errorf("expected `notes` key exactly once, got %d in %s", n, string(data))
+	// Surgery is the later member, so its `notes` wins the collision, and the
+	// key is written once, at the place the first member gave it.
+	expected := `{"drugName":"Amoxicillin","notes":"from-surgery","procedureName":"Spay"}`
+	if string(data) != expected {
+		t.Errorf("expected %s, got %s", expected, string(data))
 	}
 }
 
@@ -958,6 +941,26 @@ func TestComposedSchema_SerializingAUnionHoldingAValueOutsideItsVariantsFailsWit
 		if _, err := json.Marshal(food); err == nil || !strings.Contains(err.Error(), "is not a variant of PetFood") {
 			t.Errorf("%s: expected a not-a-variant error, got %v", name, err)
 		}
+	}
+	_, err := json.Marshal(models.NewPetTreatment("kibble"))
+	if err == nil || !strings.Contains(err.Error(), "string is not a variant of PetTreatment") {
+		t.Errorf("anyOf: expected a not-a-variant error, got %v", err)
+	}
+}
+
+// bhv: unions060
+func TestComposedSchema_SerializingAnAnyOfUnionThatHoldsNoVariantFailsWithAnErrorNamingIt(t *testing.T) {
+	t.Parallel()
+	for name, treatment := range map[string]models.PetTreatment{
+		"zero union":  {},
+		"no variants": models.NewPetTreatment(),
+	} {
+		if _, err := json.Marshal(treatment); err == nil || !strings.Contains(err.Error(), "is not a variant of PetTreatment") {
+			t.Errorf("%s: expected a not-a-variant error, got %v", name, err)
+		}
+	}
+	if _, err := json.Marshal(models.Reading{}); err == nil || !strings.Contains(err.Error(), "ReadingLevel") {
+		t.Errorf("expected the zero value of a required union field refused, got %v", err)
 	}
 }
 

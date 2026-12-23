@@ -63,6 +63,17 @@ void main() {
         throwsA(isA<SerializationException>()
             .having((e) => e.message, 'message', contains('PetFood'))),
       );
+      const composite = PetTreatment.ofValues(<Object?>['kibble']);
+      expect(
+        () => composite.toJson(),
+        throwsA(
+          isA<SerializationException>().having(
+            (e) => e.message,
+            'message',
+            contains('String is not a variant of PetTreatment'),
+          ),
+        ),
+      );
     });
 
     test('an unserializable query content value raises a serialization error before any request', tags: ['misc214'], () {

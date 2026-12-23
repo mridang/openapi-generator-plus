@@ -630,7 +630,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     @tag bhv: "langelixir094"
     test "still refuses an object none of whose keys a variant knows" do
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
-        PetstoreClient.ObjectSerializer.resolve_any_of(%{"zzz" => 1}, [fn _ -> %URI{} end])
+        PetstoreClient.ObjectSerializer.resolve_one_of(%{"zzz" => 1}, [fn _ -> %URI{} end])
       end
     end
   end

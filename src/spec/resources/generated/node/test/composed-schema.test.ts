@@ -29,6 +29,7 @@ import {
   TracingConfigurationVariants,
   SlotChoice,
   TextChoice,
+  Model2faSettingsValueValue,
 } from "../src/models/index.js";
 
 describe("Composed Schema", () => {
@@ -440,14 +441,11 @@ describe("Composed Schema", () => {
     expect(surgery!.procedureName).toBe("Spay");
     expect(surgery!.durationMinutes).toBe(45);
 
-    // Re-serialize: the JSON still contains ALL FOUR fields — the
-    // co-satisfied data round-trips with no silent drop.
-    const serialized = ObjectSerializer.serialize(result!);
-    const reparsed = JSON.parse(serialized) as Record<string, unknown>;
-    expect(reparsed.drugName).toBe("Amoxicillin");
-    expect(reparsed.dosage).toBe("250mg");
-    expect(reparsed.procedureName).toBe("Spay");
-    expect(reparsed.durationMinutes).toBe(45);
+    // Re-serialize: the JSON still contains ALL FOUR fields, in the order of
+    // the variants and of their properties.
+    expect(ObjectSerializer.serialize(result!)).toBe(
+      '{"drugName":"Amoxicillin","dosage":"250mg","procedureName":"Spay","durationMinutes":45}',
+    );
   });
 
   // bhv: unions010
@@ -470,13 +468,37 @@ describe("Composed Schema", () => {
       .find((s) => s instanceof Surgery) as Surgery;
     const combined = new PetTreatment([medication, surgery]);
 
-    const serialized = ObjectSerializer.serialize(combined);
-    const reparsed = JSON.parse(serialized) as Record<string, unknown>;
+    // Surgery is the later-declared member, so its `notes` wins the collision,
+    // and the key is written once, at the place the first member gave it.
+    expect(ObjectSerializer.serialize(combined)).toBe(
+      '{"drugName":"Amoxicillin","notes":"from-surgery","procedureName":"Spay"}',
+    );
+  });
 
-    // Surgery is the later-declared member, so its `notes` wins the collision.
-    expect(reparsed.notes).toBe("from-surgery");
-    // `notes` appears exactly once — no duplicate key.
-    expect(serialized.split('"notes"').length).toBe(2);
+  // bhv: unions060
+  test("serializing an any Of union that holds no variant fails with an error naming it", () => {
+    const empty = new PetTreatment([]);
+    expect(() => ObjectSerializer.serialize(empty)).toThrow(
+      SerializationException,
+    );
+    expect(() => ObjectSerializer.serialize(empty)).toThrow(
+      "is not a variant of PetTreatment",
+    );
+  });
+
+  // bhv: unions061
+  test.each([
+    ['{"text":"x"}', '{"text":"x"}'],
+    ['{"other":1}', "{}"],
+  ])("an any Of keeps every variant that decodes for %s", (payload, wire) => {
+    const value = ObjectSerializer.deserialize(
+      ObjectSerializer.parseJson(payload),
+      Model2faSettingsValueValue,
+    )!;
+    expect(value.getMatchedInstances()).toHaveLength(2);
+    expect(value.isNote()).toBe(true);
+    expect(value.isTagged()).toBe(true);
+    expect(ObjectSerializer.serialize(value)).toBe(wire);
   });
 
   // bhv: unions002
