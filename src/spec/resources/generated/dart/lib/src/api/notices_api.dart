@@ -17,7 +17,6 @@ import '../models/notice_acknowledgement.dart';
 import 'options/acknowledge_notice_options.dart';
 import 'options/attach_notice_image_options.dart';
 
-/// NoticesApi provides methods for the Notices API group.
 /// The contract of [NoticesApi]: every operation of the Notices API group and its
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
@@ -42,6 +41,7 @@ abstract interface class NoticesApiInterface {
   ]);
 }
 
+/// NoticesApi provides methods for the Notices API group.
 class NoticesApi extends BaseApi implements NoticesApiInterface {
   NoticesApi({
     super.apiClient,

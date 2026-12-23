@@ -16,7 +16,6 @@ import '../errors/api_exception.dart';
 import '../models/document_shapes.dart';
 import 'options/search_documents_options.dart';
 
-/// DocumentsApi provides methods for the Documents API group.
 /// The contract of [DocumentsApi]: every operation of the Documents API group and its
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
@@ -28,6 +27,7 @@ abstract interface class DocumentsApiInterface {
   );
 }
 
+/// DocumentsApi provides methods for the Documents API group.
 class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   DocumentsApi({
     super.apiClient,
