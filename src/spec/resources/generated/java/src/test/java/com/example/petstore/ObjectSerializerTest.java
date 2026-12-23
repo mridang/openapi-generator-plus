@@ -67,7 +67,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject156")
-    @DisplayName("stringify bytes is padded standard base64")
+    @DisplayName("a byte array is written as padded standard base64")
     void stringifyBytesIsPaddedStandardBase64() {
       assertEquals("aGk=", ObjectSerializer.stringify(new byte[] {0x68, 0x69}));
       assertEquals("+/8=", ObjectSerializer.stringify(new byte[] {(byte) 0xFB, (byte) 0xFF}));
@@ -89,7 +89,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject091")
-    @DisplayName("integer returns string representation")
+    @DisplayName("an integer is written as its decimal string")
     void integerReturnsStringRepresentation() {
       assertEquals("42", ObjectSerializer.stringify(42));
     }
@@ -159,7 +159,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject159")
-    @DisplayName("stringify string")
+    @DisplayName("a string is written as itself")
     void stringifyString() {
       assertEquals("say \"hi\" \\ now", ObjectSerializer.stringify("say \"hi\" \\ now"));
     }
@@ -171,7 +171,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject130")
-    @DisplayName("returns empty string for nil for a path value")
+    @DisplayName("a null path value is written as an empty string")
     void returnsEmptyStringForNilForAPathValue() {
       assertEquals("", ObjectSerializer.toPathValue(null));
     }
@@ -299,21 +299,21 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject167")
-    @DisplayName("to Query Value string")
+    @DisplayName("a string is written as itself in a query value")
     void toQueryValueString() {
       assertEquals("a b/c", ObjectSerializer.toQueryValue("a b/c", null));
     }
 
     @Test
     @Tag("serializationobject168")
-    @DisplayName("to Query Value string slice CSV")
+    @DisplayName("a list of strings is joined with commas in a csv query value")
     void toQueryValueStringSliceCSV() {
       assertEquals("a,,b", ObjectSerializer.toQueryValue(Arrays.asList("a", null, "b"), "csv"));
     }
 
     @Test
     @Tag("serializationobject169")
-    @DisplayName("to Query Value string slice SSV")
+    @DisplayName("a list of strings is joined with spaces in an ssv query value")
     void toQueryValueStringSliceSSV() {
       assertEquals("a  b", ObjectSerializer.toQueryValue(Arrays.asList("a", null, "b"), "ssv"));
     }
@@ -325,7 +325,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject130")
-    @DisplayName("returns empty string for nil for a header value")
+    @DisplayName("a null header value is written as an empty string")
     void returnsEmptyStringForNilForAHeaderValue() {
       assertEquals("", ObjectSerializer.toHeaderValue(null));
     }
@@ -366,7 +366,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject130")
-    @DisplayName("returns empty string for nil for a form value")
+    @DisplayName("a null form value is written as an empty string for a form field")
     void returnsEmptyStringForNilForAFormValue() {
       assertEquals("", ObjectSerializer.toFormValue(null));
     }
@@ -401,7 +401,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject165")
-    @DisplayName("to Form Value null")
+    @DisplayName("a null form value is written as an empty string")
     void toFormValueNull() {
       assertEquals("", ObjectSerializer.toFormValue(null));
     }
@@ -413,7 +413,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject130")
-    @DisplayName("returns empty string for nil for a cookie value")
+    @DisplayName("a null cookie value is written as an empty string")
     void returnsEmptyStringForNilForACookieValue() {
       assertEquals("", ObjectSerializer.toCookieValue(null));
     }
@@ -763,7 +763,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject170")
-    @DisplayName("truncated JSON raises Serialization Error")
+    @DisplayName("truncated JSON raises a serialization error")
     void truncatedJSONRaisesSerializationError() {
       SerializationException ex =
           assertThrowsExactly(
@@ -778,7 +778,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject095")
-    @DisplayName("invalid json structure throws Serialization Exception")
+    @DisplayName("invalid JSON structure raises a serialization error")
     void invalidJsonStructureThrowsSerializationException() {
       SerializationException ex =
           assertThrowsExactly(
@@ -793,7 +793,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject162")
-    @DisplayName("thrown Serialization Error has a cause referencing original error")
+    @DisplayName("a serialization error keeps the original error as its cause")
     void thrownSerializationErrorHasACauseReferencingOriginalError() {
       SerializationException ex =
           assertThrows(
@@ -930,7 +930,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject089")
-    @DisplayName("incomplete JSON object raises Serialization Error")
+    @DisplayName("an incomplete JSON object raises a serialization error")
     void incompleteJSONObjectRaisesSerializationError() {
       SerializationException ex =
           assertThrowsExactly(
@@ -973,7 +973,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject066")
-    @DisplayName("deserialize Raw invalid JSON")
+    @DisplayName("deserializing invalid JSON raises a serialization error")
     void deserializeRawInvalidJSON() {
       SerializationException ex =
           assertThrowsExactly(
@@ -1031,7 +1031,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject172")
-    @DisplayName("unknown enum value raises Serialization Error")
+    @DisplayName("an unknown enum value raises a serialization error")
     void unknownEnumValueRaisesSerializationError() {
       // Parity regression: deserializing a payload whose enum field holds a
       // value the schema never declared (status="banana") must fail loudly
@@ -1100,7 +1100,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject180")
-    @DisplayName("wrong primitive type throws Serialization Exception")
+    @DisplayName("a JSON value of the wrong primitive type raises a serialization error")
     void wrongPrimitiveTypeThrowsSerializationException() {
       // F316: validation happens at decode. A string where an integer is declared is
       // refused with the SDK's exception, never coerced.
@@ -1156,7 +1156,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject102")
-    @DisplayName("malformed date time throws Serialization Exception")
+    @DisplayName("a malformed date-time string raises a serialization error")
     void malformedDateTimeThrowsSerializationException() {
       // Order.shipDate is format: date-time; a value that is not an
       // RFC 3339 timestamp must fail with the SDK's SerializationException.
@@ -1721,7 +1721,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject136")
-    @DisplayName("returns nil for empty input")
+    @DisplayName("deserializing empty input returns null")
     void returnsNilForEmptyInput() {
       assertNull(
           serializer.deserialize(
@@ -1732,7 +1732,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject138")
-    @DisplayName("returns nil for nil input")
+    @DisplayName("deserializing null input returns null")
     void returnsNilForNilInput() {
       assertNull(
           serializer.deserialize(
@@ -1877,7 +1877,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject082")
-    @DisplayName("from Json silently ignores unknown extra fields")
+    @DisplayName("a model decoded from JSON silently ignores unknown extra fields")
     void fromJsonSilentlyIgnoresUnknownExtraFields() {
       // Gap #14: extras must be discarded on deserialize (FAIL_ON_UNKNOWN_PROPERTIES=false).
       String json =
@@ -1903,7 +1903,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject112")
-    @DisplayName("parse Protobuf Duration parses whole seconds")
+    @DisplayName("a whole-second duration string is parsed to a duration")
     void parseProtobufDurationParsesWholeSeconds() {
       java.time.Duration d = java.time.Duration.ofHours(1).plusMinutes(30);
       assertEquals("5400s", ObjectSerializer.stringify(d));
@@ -1911,7 +1911,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject181")
-    @DisplayName("zero Duration stringifies as 0s")
+    @DisplayName("a zero duration is written as 0s")
     void zeroDurationStringifiesAs0s() {
       assertEquals("0s", ObjectSerializer.stringify(java.time.Duration.ZERO));
     }
@@ -1950,7 +1950,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject081")
-    @DisplayName("format Protobuf Duration emits whole seconds")
+    @DisplayName("a whole-second duration is written without a fraction")
     void formatProtobufDurationEmitsWholeSeconds() throws Exception {
       DurationHolder holder = new DurationHolder(java.time.Duration.ofSeconds(3600, 1));
       String json = serializer.serialize(holder);
@@ -2119,7 +2119,8 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject085")
-    @DisplayName("from Json throws when the discriminator property is missing")
+    @DisplayName(
+        "a model decoded from JSON without its discriminator property raises a serialization error")
     void fromJsonThrowsWhenTheDiscriminatorPropertyIsMissing() {
       // Gap AU-residual: a PetFood payload missing the foodType
       // discriminator property ({"weightKg":5.0}) must throw rather than
@@ -2270,7 +2271,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject128")
-    @DisplayName("resolve One Of returns first matching variant")
+    @DisplayName("a oneOf value decodes to the first matching variant")
     void resolveOneOfReturnsFirstMatchingVariant() {
       List<java.util.function.Function<String, String>> candidates =
           Arrays.asList(
@@ -2283,7 +2284,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject129")
-    @DisplayName("resolve One Of throws when no variant matches")
+    @DisplayName("a oneOf value with no matching variant raises a serialization error")
     void resolveOneOfThrowsWhenNoVariantMatches() {
       // A payload matching none of the declared variants is a contract
       // violation and must fail loudly rather than be silently returned as null.
@@ -2302,7 +2303,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject127")
-    @DisplayName("resolve Any Of throws when no variant matches")
+    @DisplayName("an anyOf value with no matching variant raises a serialization error")
     void resolveAnyOfThrowsWhenNoVariantMatches() {
       List<java.util.function.Function<String, String>> candidates = Arrays.asList(json -> null);
       assertThrows(SerializationException.class, () -> serializer.resolveAnyOf("{}", candidates));
@@ -2853,7 +2854,7 @@ class ObjectSerializerTest {
     // instead, matching python (allow_nan=False), go, node, rust and the rest.
     @Test
     @Tag("serializationobject153")
-    @DisplayName("serializing a non finite double throws Serialization Exception")
+    @DisplayName("serializing a non-finite double raises a serialization error")
     void serializingANonFiniteDoubleThrowsSerializationException() {
       assertThrows(SerializationException.class, () -> serializer.serialize(Double.NaN));
       assertThrows(
@@ -3017,7 +3018,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("models029")
-    @DisplayName("a free form additional Properties keeps accepting and returning any JSON value")
+    @DisplayName("a free-form additionalProperties keeps accepting and returning any JSON value")
     void freeFormAdditionalPropertiesKeepsAcceptingAndReturningAnyJSONValue() {
       com.example.petstore.models.Freeform freeform =
           java.util.Objects.requireNonNull(
@@ -3621,7 +3622,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject047")
-    @DisplayName("declared keys decode")
+    @DisplayName("the declared keys of a strict model decode into their fields")
     void declaredKeysDecode() {
       com.example.petstore.models.StrictTag tag =
           java.util.Objects.requireNonNull(
@@ -3646,7 +3647,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject049")
-    @DisplayName("decodes an explicit null to nil")
+    @DisplayName("an explicit JSON null decodes to null")
     void decodesAnExplicitNullToNil() {
       com.example.petstore.models.Order order =
           java.util.Objects.requireNonNull(
@@ -3864,7 +3865,7 @@ class ObjectSerializerTest {
 
   @Test
   @Tag("serializationobject147")
-  @DisplayName("serialize map to JSON")
+  @DisplayName("a map is written as a JSON object")
   void serializeMapToJSON() {
     assertEquals("{\"a\":1}", new ObjectSerializer().serialize(Map.of("a", 1)));
   }
@@ -4070,8 +4071,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serialization022")
-    @DisplayName(
-        "a top level body that is AJSON scalar decodes to a value of that scalars own type")
+    @DisplayName("a top-level body that is a JSON scalar decodes to a value of its own scalar type")
     void topLevelBodyThatIsAJSONScalarDecodesToAValueOfThatScalarsOwnType() {
       assertEquals(Integer.valueOf(42), serializer.deserialize("42", Integer.class));
       assertEquals("x", serializer.deserialize("\"x\"", String.class));
@@ -4107,7 +4107,7 @@ class ObjectSerializerTest {
     @Test
     @Tag("serialization026")
     @DisplayName(
-        "AJSON object decodes to a map of its typed values and an empty object to an empty map")
+        "a JSON object decodes to a map of its typed values and an empty object to an empty map")
     void ajsonObjectDecodesToAMapOfItsTypedValuesAndAnEmptyObjectToAnEmptyMap() {
       java.lang.reflect.Type type =
           new com.fasterxml.jackson.core.type.TypeReference<
@@ -4123,7 +4123,7 @@ class ObjectSerializerTest {
     @Test
     @Tag("serialization028")
     @DisplayName(
-        "AJSON value of the wrong kind for a model list or map is refused with a serialization"
+        "a JSON value of the wrong kind for a model, list or map is refused with a serialization"
             + " error")
     void ajsonValueOfTheWrongKindForAModelListOrMapIsRefusedWithASerializationError() {
       assertThrows(
@@ -4366,7 +4366,7 @@ class ObjectSerializerTest {
     @Test
     @Tag("serialization049")
     @DisplayName(
-        "AURI format value must be absolute and a relative empty or non URI string is refused")
+        "a URI-format value must be absolute, and a relative, empty or non-URI string is refused")
     void auriFormatValueMustBeAbsoluteAndARelativeEmptyOrNonURIStringIsRefused() {
       assertEquals(
           java.net.URI.create("https://example.com/a"),
@@ -4463,7 +4463,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serialization064")
-    @DisplayName("a collection of unique values is written as AJSON array of its members")
+    @DisplayName("a collection of unique values is written as a JSON array of its members")
     void collectionOfUniqueValuesIsWrittenAsAJSONArrayOfItsMembers() {
       assertEquals(
           "[\"a\",\"b\"]",
@@ -4734,7 +4734,7 @@ class ObjectSerializerTest {
 
   @Test
   @Tag("serialization070")
-  @DisplayName("AJSON null is accepted where a field is optional or nullable and decodes to null")
+  @DisplayName("a JSON null is accepted where a field is optional or nullable and decodes to null")
   void ajsonNullIsAcceptedWhereAFieldIsOptionalOrNullableAndDecodesToNull() throws Exception {
     com.example.petstore.models.EdgeCases edge =
         decode("{\"permissionsNote\":null}", com.example.petstore.models.EdgeCases.class);
@@ -5127,7 +5127,7 @@ class ObjectSerializerTest {
 
   @Test
   @Tag("serialization101")
-  @DisplayName("an integer backed enum is written as AJSON number and decodes back to its member")
+  @DisplayName("an integer-backed enum is written as a JSON number and decodes back to its member")
   void anIntegerBackedEnumIsWrittenAsAJSONNumberAndDecodesBackToItsMember() throws Exception {
     com.example.petstore.models.Priority priority =
         decode("2", com.example.petstore.models.Priority.class);
@@ -5161,7 +5161,7 @@ class ObjectSerializerTest {
   @Test
   @Tag("serialization104")
   @DisplayName(
-      "AUUID is written in lowercase canonical form and an uppercase one is read as lowercase")
+      "a UUID is written in lowercase canonical form and an uppercase one is read as lowercase")
   void auuidIsWrittenInLowercaseCanonicalFormAndAnUppercaseOneIsReadAsLowercase() throws Exception {
     UUID upper = UUID.fromString("0F8FAD5B-D9CB-469F-A165-8C2A9F3E4B7D");
     assertEquals("0f8fad5b-d9cb-469f-a165-8c2a9f3e4b7d", ObjectSerializer.stringify(upper));
@@ -5207,7 +5207,8 @@ class ObjectSerializerTest {
   @Test
   @Tag("misc085")
   @DisplayName(
-      "AUUID not in canonical form is refused with a type error when built or as a parameter")
+      "a UUID not in canonical form is refused with a type error when built or passed as a"
+          + " parameter")
   void auuidNotInCanonicalFormIsRefusedWithATypeErrorWhenBuiltOrAsAParameter() {
     assertThrows(
         IllegalArgumentException.class, () -> UUID.fromString("0123456789abcdef0123456789abcdef"));
@@ -5451,7 +5452,7 @@ class ObjectSerializerTest {
 
   @Test
   @Tag("misc121")
-  @DisplayName("an object with no declared schema is written as AJSON object of its properties")
+  @DisplayName("an object with no declared schema is written as a JSON object of its properties")
   void anObjectWithNoDeclaredSchemaIsWrittenAsAJSONObjectOfItsProperties() {
     Map<String, Object> properties = new java.util.LinkedHashMap<>();
     properties.put("a", 1);

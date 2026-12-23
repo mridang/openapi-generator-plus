@@ -17,7 +17,7 @@ class GenerateJavaClientTest {
    */
   @Test
   @ResourceLock(value = "generated-java", mode = ResourceAccessMode.READ_WRITE)
-  void generate() throws IOException {
+  void theGoldenJavaClientIsRegeneratedFromThePetstoreSpec() throws IOException {
     Path outputDir = Path.of("src/spec/resources/generated/java").toAbsolutePath();
     ClientGenerator.generateClient(
         "java-plus",

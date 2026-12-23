@@ -239,7 +239,7 @@ class TransportOptionsTest {
 
   @Test
   @Tag("options043")
-  @DisplayName("verify Ssl defaults to true")
+  @DisplayName("the verifySsl option defaults to true")
   void verifySslDefaultsToTrue() {
     TransportOptions opts = TransportOptions.builder().build();
     assertTrue(opts.isVerifySsl());
@@ -247,7 +247,7 @@ class TransportOptionsTest {
 
   @Test
   @Tag("options018")
-  @DisplayName("ca Cert Path defaults to null")
+  @DisplayName("the caCertPath option defaults to null")
   void caCertPathDefaultsToNull() {
     TransportOptions opts = TransportOptions.builder().build();
     assertNull(opts.getCaCertPath());
@@ -272,7 +272,7 @@ class TransportOptionsTest {
 
   @Test
   @Tag("options020")
-  @DisplayName("follow Redirects defaults to true")
+  @DisplayName("the followRedirects option defaults to true")
   void followRedirectsDefaultsToTrue() {
     TransportOptions opts = TransportOptions.builder().build();
     assertTrue(opts.isFollowRedirects());
@@ -280,7 +280,7 @@ class TransportOptionsTest {
 
   @Test
   @Tag("options025")
-  @DisplayName("max Redirects defaults to null")
+  @DisplayName("the maxRedirects option defaults to null")
   void maxRedirectsDefaultsToNull() {
     TransportOptions opts = TransportOptions.builder().build();
     assertNull(opts.getMaxRedirects());
@@ -357,7 +357,7 @@ class TransportOptionsTest {
 
   @Test
   @Tag("config010")
-  @DisplayName("builder sets all fields")
+  @DisplayName("the builder carries every field it was given onto the built object")
   void builderSetsAllFields() {
     TransportOptions opts =
         TransportOptions.builder()
@@ -385,7 +385,7 @@ class TransportOptionsTest {
 
   @Test
   @Tag("options021")
-  @DisplayName("follow Redirects defaults to true with null max Redirects")
+  @DisplayName("the followRedirects option defaults to true with a null maxRedirects")
   void followRedirectsDefaultsToTrueWithNullMaxRedirects() {
     TransportOptions opts = TransportOptions.builder().followRedirects(true).build();
 
@@ -719,7 +719,7 @@ class TransportOptionsTest {
 
   @Test
   @Tag("config006")
-  @DisplayName("builder produces independent instances")
+  @DisplayName("two objects built from one builder are separate instances")
   void builderProducesIndependentInstances() {
     TransportOptions.Builder builder = TransportOptions.builder().verifySsl(false);
     TransportOptions first = builder.build();
@@ -857,7 +857,8 @@ class TransportOptionsTest {
   @Test
   @Tag("misc186")
   @DisplayName(
-      "a non connection HTTP connection value or one with ACA bundle is refused when built")
+      "a value that is not an HTTP connection, or a ready-made connection combined with a CA"
+          + " bundle, is refused when the options are built")
   void nonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt() {
     assertThrowsExactly(
         IllegalArgumentException.class,

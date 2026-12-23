@@ -186,7 +186,7 @@ class BearerAuthenticatorTest {
    */
   @Test
   @Tag("authbearer011")
-  @DisplayName("redacts the token in to String")
+  @DisplayName("the string form of a bearer authenticator masks the token")
   void redactsTheTokenInToString() {
     BearerAuthenticator auth = new BearerAuthenticator("https://api.example.com", "xyz");
     String repr = auth.toString();

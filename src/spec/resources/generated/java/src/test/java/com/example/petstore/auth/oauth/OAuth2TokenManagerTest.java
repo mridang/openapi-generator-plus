@@ -508,7 +508,7 @@ class OAuth2TokenManagerTest {
 
   @Test
   @Tag("authoauthtwotokenmgr013")
-  @DisplayName("expires in short lived token does not storm")
+  @DisplayName("a token with a very short expires_in is not refetched on every call")
   void expiresInShortLivedTokenDoesNotStorm() {
     // Gap CM: short-lived tokens (expires_in < safety buffer) must not
     // trigger a refresh storm — a single getAccessToken call must
@@ -849,7 +849,7 @@ class OAuth2TokenManagerTest {
   @Test
   @Tag("authoauthtwotokenmgr041")
   @DisplayName(
-      "a 2 xx token response that is not AJSON object is refused and its body is not echoed")
+      "a 2xx token response that is not a JSON object is refused and its body is not echoed")
   void a2xxTokenResponseThatIsNotAJSONObjectIsRefusedAndItsBodyIsNotEchoed() {
     // A form-encoded 2xx answer carries the token itself; Jackson's parse
     // message quotes the text, so the error must not repeat it.
@@ -1061,7 +1061,7 @@ class OAuth2TokenManagerTest {
 
   @Test
   @Tag("authoauthtwotokenmgr001")
-  @DisplayName("a 2 xx token response that is not JSON raises OAuth2 token error")
+  @DisplayName("a 2xx token response that is not JSON raises the OAuth2 token error")
   void a2xxTokenResponseThatIsNotJSONRaisesOAuth2TokenError() {
     // A 2xx answer whose body is not JSON is unusable: OAuth2TokenException,
     // never a raw parser exception or a wrapping RuntimeException.

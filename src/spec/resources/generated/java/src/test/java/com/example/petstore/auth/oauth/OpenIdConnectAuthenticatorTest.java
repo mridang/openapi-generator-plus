@@ -307,7 +307,7 @@ class OpenIdConnectAuthenticatorTest {
 
   @Test
   @Tag("authoauthtwoauthcode014")
-  @DisplayName("get host returns configured host")
+  @DisplayName("the authenticator host is the configured host")
   void getHostReturnsConfiguredHost() {
     OpenIdConnectAuthenticator auth = createAuthenticator();
 
@@ -316,7 +316,7 @@ class OpenIdConnectAuthenticatorTest {
 
   @Test
   @Tag("authoidc027")
-  @DisplayName("throws when discovery returns a non 2 xx status")
+  @DisplayName("a discovery response with a non-2xx status raises an error")
   void throwsWhenDiscoveryReturnsANon2xxStatus() {
     ApiClient client =
         (method, url, headers, body) ->
@@ -338,7 +338,7 @@ class OpenIdConnectAuthenticatorTest {
 
   @Test
   @Tag("authoidc007")
-  @DisplayName("discovery 404 raises not found exception")
+  @DisplayName("a discovery response with status 404 raises the not found error")
   void discovery404RaisesNotFoundException() {
     ApiClient client =
         (method, url, headers, body) ->
@@ -983,7 +983,7 @@ class OpenIdConnectAuthenticatorTest {
    */
   @Test
   @Tag("authbasic006")
-  @DisplayName("redacts secret")
+  @DisplayName("the string form of an OpenID Connect authenticator masks the client secret")
   void redactsSecret() {
     OpenIdConnectAuthenticator auth = createAuthenticator();
     String repr = auth.toString();
@@ -1227,7 +1227,8 @@ class OpenIdConnectAuthenticatorTest {
   @Test
   @Tag("misc070")
   @DisplayName(
-      "a discovery document that is not AJSON object raises a serialization error without the body")
+      "a discovery document that is not a JSON object raises a serialization error without the"
+          + " body")
   void discoveryDocumentThatIsNotAJSONObjectRaisesASerializationErrorWithoutTheBody() {
     ApiClient client =
         (method, url, headers, body) ->

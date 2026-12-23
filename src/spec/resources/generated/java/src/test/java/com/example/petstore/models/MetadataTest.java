@@ -98,7 +98,7 @@ class MetadataTest {
 
   @Test
   @Tag("models011")
-  @DisplayName("test round trip preserves additional properties")
+  @DisplayName("a round trip preserves additional properties")
   void testRoundTripPreservesAdditionalProperties() {
     Metadata metadata =
         Metadata.builder()
@@ -283,7 +283,7 @@ class MetadataTest {
 
   @Test
   @Tag("models010")
-  @DisplayName("test declared property wins over colliding additional property")
+  @DisplayName("a declared property wins over a colliding additional property")
   void testDeclaredPropertyWinsOverCollidingAdditionalProperty() {
     Metadata metadata =
         Metadata.builder()
@@ -298,7 +298,7 @@ class MetadataTest {
 
   @Test
   @Tag("models012")
-  @DisplayName("to string dumps the fields and the additional properties map")
+  @DisplayName("the string form shows the fields and the additional properties map")
   void toStringDumpsTheFieldsAndTheAdditionalPropertiesMap() {
     Metadata metadata = Metadata.builder().putAdditionalProperty("customField", "hello").build();
 

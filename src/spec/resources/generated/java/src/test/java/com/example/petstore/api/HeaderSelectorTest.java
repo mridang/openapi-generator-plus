@@ -95,7 +95,7 @@ class HeaderSelectorTest {
 
     @Test
     @Tag("headers015")
-    @DisplayName("returns false for nil")
+    @DisplayName("a null media type is not a JSON media type")
     void returnsFalseForNil() {
       assertFalse(headerSelector.isJsonMime(null));
     }
@@ -124,7 +124,7 @@ class HeaderSelectorTest {
 
     @Test
     @Tag("headers023")
-    @DisplayName("select Headers with single accept")
+    @DisplayName("a single accept value is used as the Accept header")
     void selectHeadersWithSingleAccept() {
       Map<String, String> headers =
           headerSelector.selectHeaders(new String[] {"application/xml"}, "application/json", false);
@@ -187,7 +187,7 @@ class HeaderSelectorTest {
 
     @Test
     @Tag("headers002")
-    @DisplayName("defaults Content Type to application json when nil")
+    @DisplayName("the Content-Type defaults to application/json when none is given")
     void defaultsContentTypeToApplicationJsonWhenNil() {
       Map<String, String> headers =
           headerSelector.selectHeaders(new String[] {"application/json"}, null, false);

@@ -2255,7 +2255,6 @@ langjava039 | The README's schema constraints section says what the server valid
 langjava040 | The README's retries section documents the retry option and does not say requests are never retried.
 langjava041 | The README says every operation takes an options object.
 langjava043 | Without per-call settings a call uses the plain send path with no overrides applied.
-langjava044 | A response body with no charset is decoded as UTF-8.
 langjava045 | An unknown response charset falls back to UTF-8 decoding.
 langjava046 | An optional array query parameter is serialized in the style its specification declares.
 langjava047 | The error handling example in the skill ends with the API exception arm.
@@ -2270,7 +2269,6 @@ langjava055 | An equals sign in a path value is written unencoded.
 langjava056 | A tilde in each element of a styled array value is left unencoded.
 langjava057 | The project manifest declares a description.
 langjava058 | A composed schema with no matching branch throws a deserialization error.
-langjava060 | A generated PKCE verifier is 43 unreserved characters and differs on each call.
 langjava061 | A failed first token exchange leaves no session behind and is not repeated.
 langjava062 | An API key built from the environment alone reads the key from its variable when none is passed.
 langjava063 | A 3xx response with an unusable or missing Location is returned to the caller untouched.

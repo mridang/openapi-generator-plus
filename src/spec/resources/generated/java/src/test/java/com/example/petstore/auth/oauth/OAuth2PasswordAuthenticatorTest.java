@@ -90,7 +90,7 @@ class OAuth2PasswordAuthenticatorTest {
 
   @Test
   @Tag("authoauthtwoclientcred011")
-  @DisplayName("sends client id and secret")
+  @DisplayName("the token request sends the client id and secret")
   void sendsClientIdAndSecret() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
@@ -338,7 +338,7 @@ class OAuth2PasswordAuthenticatorTest {
 
   @Test
   @Tag("authoauthtwoauthcode014")
-  @DisplayName("get host returns configured host")
+  @DisplayName("the authenticator host is the configured host")
   void getHostReturnsConfiguredHost() {
     OAuth2PasswordAuthenticator auth = createAuthenticator();
 
@@ -596,7 +596,8 @@ class OAuth2PasswordAuthenticatorTest {
    */
   @Test
   @Tag("authbasic006")
-  @DisplayName("redacts secret")
+  @DisplayName(
+      "the string form of a password authenticator masks the client secret and the password")
   void redactsSecret() {
     OAuth2PasswordAuthenticator auth = createAuthenticator();
     String repr = auth.toString();
