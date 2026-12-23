@@ -897,6 +897,18 @@ public class ComposedSchemaTest
         Assert.Null(level.AsLong());
     }
 
+    [Fact(DisplayName = "an anyOf value is built from a variant by its typed factory")]
+    [Trait("bhv", "unions044")]
+    public void AnAnyOfValueIsBuiltFromAVariantByItsTypedFactory()
+    {
+        var level = ReadingLevel.FromLong(5L);
+
+        Assert.True(level.IsLong());
+        Assert.Equal(5L, level.AsLong());
+        Assert.Null(level.AsString());
+        Assert.Equal(new ReadingLevel(5L), level);
+    }
+
     [Fact(
         DisplayName = "two union values built from the same data compare equal decoded or built by a factory"
     )]

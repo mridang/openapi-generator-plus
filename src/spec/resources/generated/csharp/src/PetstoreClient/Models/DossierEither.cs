@@ -74,6 +74,14 @@ public record DossierEither
         MatchedInstances = matchedInstances;
     }
 
+    /// <summary>Wraps a <c>DossierLetter</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static DossierEither FromDossierLetter(DossierLetter value)
+    {
+        return new DossierEither(value);
+    }
+
     /// <summary>Whether a retained variant is a <c>DossierLetter</c>.</summary>
     /// <returns>True when one is.</returns>
     public bool IsDossierLetter()
@@ -86,6 +94,14 @@ public record DossierEither
     public DossierLetter? AsDossierLetter()
     {
         return MatchedInstances.OfType<DossierLetter>().Select(instance => (DossierLetter?)instance).FirstOrDefault();
+    }
+
+    /// <summary>Wraps a <c>DossierParcel</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static DossierEither FromDossierParcel(DossierParcel value)
+    {
+        return new DossierEither(value);
     }
 
     /// <summary>Whether a retained variant is a <c>DossierParcel</c>.</summary>

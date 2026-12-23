@@ -1438,6 +1438,8 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Decision.** Every accessor of a variant that is not held returns null, whatever the variant's type.
 
+A C# `anyOf` also has a typed factory per variant (`ReadingLevel.FromLong`), as a `oneOf` has.
+
 ## D395: The quickstart names the unset environment variable
 
 **Context.** The Java, Kotlin and Go quickstarts passed an unset variable on, and the failure did not name it ([#793](https://github.com/mridang/openapi-generator-plus/issues/793)).

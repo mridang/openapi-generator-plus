@@ -74,6 +74,14 @@ public record Model2faSettingsValueValue
         MatchedInstances = matchedInstances;
     }
 
+    /// <summary>Wraps a <c>Note</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static Model2faSettingsValueValue FromNote(Note value)
+    {
+        return new Model2faSettingsValueValue(value);
+    }
+
     /// <summary>Whether a retained variant is a <c>Note</c>.</summary>
     /// <returns>True when one is.</returns>
     public bool IsNote()
@@ -86,6 +94,14 @@ public record Model2faSettingsValueValue
     public Note? AsNote()
     {
         return MatchedInstances.OfType<Note>().Select(instance => (Note?)instance).FirstOrDefault();
+    }
+
+    /// <summary>Wraps a <c>Tagged</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static Model2faSettingsValueValue FromTagged(Tagged value)
+    {
+        return new Model2faSettingsValueValue(value);
     }
 
     /// <summary>Whether a retained variant is a <c>Tagged</c>.</summary>

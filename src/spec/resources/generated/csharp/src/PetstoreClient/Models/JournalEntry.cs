@@ -74,6 +74,14 @@ public record JournalEntry
         MatchedInstances = matchedInstances;
     }
 
+    /// <summary>Wraps a <c>TextEntry</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static JournalEntry FromTextEntry(TextEntry value)
+    {
+        return new JournalEntry(value);
+    }
+
     /// <summary>Whether a retained variant is a <c>TextEntry</c>.</summary>
     /// <returns>True when one is.</returns>
     public bool IsTextEntry()
@@ -86,6 +94,14 @@ public record JournalEntry
     public TextEntry? AsTextEntry()
     {
         return MatchedInstances.OfType<TextEntry>().Select(instance => (TextEntry?)instance).FirstOrDefault();
+    }
+
+    /// <summary>Wraps a <c>LinesEntry</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static JournalEntry FromLinesEntry(LinesEntry value)
+    {
+        return new JournalEntry(value);
     }
 
     /// <summary>Whether a retained variant is a <c>LinesEntry</c>.</summary>
