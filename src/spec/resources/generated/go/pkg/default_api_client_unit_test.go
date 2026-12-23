@@ -4868,7 +4868,7 @@ func TestDefaultApiClientUnit_ClosingAClientReturnsWithoutWaitingForARunningRequ
 }
 
 // bhv: misc186
-func TestDefaultApiClientUnit_ANonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt(t *testing.T) {
+func TestDefaultApiClientUnit_AValueThatIsNotAnHTTPConnectionOrAReadyMadeConnectionCombinedWithACABundleIsRefusedWhenTheOptionsAreBuilt(t *testing.T) {
 	t.Parallel()
 	_, err := NewTransportOptionsBuilder().HttpClient(&http.Client{}).CACertPath("/tmp/ca.pem").Build()
 	if !errors.Is(err, ErrTransportConflict) {

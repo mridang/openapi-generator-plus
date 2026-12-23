@@ -854,7 +854,7 @@ func TestApiError_A502ResponseBecomesAServerError(t *testing.T) {
 // *SerializationException is declared beside the rest of the hierarchy, satisfies
 // the brand, is re-exported by the main package and keeps its cause.
 // bhv: errors025
-func TestApiError_ASerializationExceptionIsAnSDKRootError(t *testing.T) {
+func TestApiError_ASerializationErrorIsARootErrorOfTheSDK(t *testing.T) {
 	t.Parallel()
 	cause := errors.New("unexpected end of JSON input")
 	var err error = apierrors.NewSerializationException("failed to decode", cause)

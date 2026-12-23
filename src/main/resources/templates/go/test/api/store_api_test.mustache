@@ -198,7 +198,7 @@ func TestStoreApi_GettingAnOrderByIdReturnsThatOrder(t *testing.T) {
 }
 
 // bhv: operations105
-func TestStoreApi_GetOrderByIdWithHttpInfo(t *testing.T) {
+func TestStoreApi_GetOrderByIdWithHttpInfoReturnsTheFullResultWithItsStatusCode(t *testing.T) {
 	t.Parallel()
 	api := newStoreApiForIntegration(t)
 

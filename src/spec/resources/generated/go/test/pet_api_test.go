@@ -161,7 +161,7 @@ func TestPetApi_GettingAPetByIdReturnsThatPet(t *testing.T) {
 }
 
 // bhv: operations048
-func TestPetApi_GetPetByIdWithHttpInfo(t *testing.T) {
+func TestPetApi_GetPetByIdWithHttpInfoReturnsTheFullResultWithItsStatusCode(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -347,7 +347,7 @@ func TestPetApi_FindingPetsByStatusReturnsTheMatchingPets(t *testing.T) {
 }
 
 // bhv: operations042
-func TestPetApi_FindPetsByStatusWithHttpInfo(t *testing.T) {
+func TestPetApi_FindPetsByStatusWithHttpInfoReturnsTheFullResultWithItsStatusCode(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -576,7 +576,7 @@ func TestPetApi_APassportInASecondMediaTypeWithTheSameSchemaDecodesToTheSameMode
 }
 
 // bhv: operations054
-func TestPetApi_GetPetPassportWithHttpInfo(t *testing.T) {
+func TestPetApi_GetPetPassportWithHttpInfoReturnsTheFullResultWithItsStatusCode(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 

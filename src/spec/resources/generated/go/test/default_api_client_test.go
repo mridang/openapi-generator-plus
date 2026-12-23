@@ -581,7 +581,7 @@ func TestDefaultApiClient_ReturnsRedirectResponseWhenDisabled(t *testing.T) {
 // NoRedirect set to false is the default: the call follows redirects as the
 // client does when the flag is off.
 // bhv: redirects014
-func TestDefaultApiClient_NoRedirectFalseFollowsRedirectsAsBefore(t *testing.T) {
+func TestDefaultApiClient_ACallThatDoesNotTurnRedirectsOffFollowsRedirectsAsBefore(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/start" {

@@ -1063,7 +1063,7 @@ func TestBaseApi_AnAllowEmptyValueQueryParameterIsOmittedWhenItsValueIsNull(t *t
 }
 
 // bhv: operations006
-func TestBaseApi_TheRawBodyIsANonNullStringEvenForAnEmptyBody(t *testing.T) {
+func TestBaseApi_TheRawBodyIsAStringAndNeverNullEvenForAnEmptyBody(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()

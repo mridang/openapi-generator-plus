@@ -435,7 +435,7 @@ func TestMetadata_FileHeaderPrintsTheInfoDescriptionWithoutBackslashEscapedQuote
 }
 
 // bhv: models011
-func TestMetadata_ARoundTripPreservesAdditionalProperties(t *testing.T) {
+func TestMetadata_ARoundTripPreservesTheAdditionalPropertiesOfAModel(t *testing.T) {
 	t.Parallel()
 	original := models.Metadata{AdditionalProperties: map[string]string{"customField": "hello", "anotherField": "world"}}
 
