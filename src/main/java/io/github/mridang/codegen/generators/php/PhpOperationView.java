@@ -403,7 +403,7 @@ public final class PhpOperationView {
             final Map<String, Object> out = new HashMap<>();
             out.put("content", OptionalBlock.when(d.queryContent()));
             out.put("styled", OptionalBlock.when(!d.queryContent()));
-            out.put("encoded", OptionalBlock.when(!d.pathAllowReserved()));
+            out.put("encoded", OptionalBlock.when(d.queryContent() && !d.pathAllowReserved()));
             out.put("reserved", OptionalBlock.when(d.pathAllowReserved()));
             out.put("reservedContent", OptionalBlock.when(d.pathAllowReserved() && d.queryContent()));
             out.put("pagedDescriptions", p.description == null || p.description.isEmpty()

@@ -601,7 +601,7 @@ public class BaseApi: @unchecked Sendable {
         /* Build query string */
         let queryString = Self.buildQueryString(queryParams)
         if !queryString.isEmpty {
-            requestURL = requestURL + "?" + queryString
+            requestURL = requestURL + (requestURL.contains("?") ? "&" : "?") + queryString
         }
         /* The per-call raw query goes after everything the SDK encoded, as written. */
         requestURL = Self.appendRawQuery(requestURL, params.rawQuery)

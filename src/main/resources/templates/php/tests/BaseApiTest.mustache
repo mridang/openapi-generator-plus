@@ -1250,6 +1250,35 @@ test('a text plain body for a model return is rejected naming the content type',
         );
 })->group('errors035')->with(['\{{modelPackage}}\Pet', 'int', 'array<string>']);
 
+test('a binary body for a model return is rejected naming the content type', function (string $returnType): void {
+    $client = new class implements ApiClient {
+        public function close(): void
+        {
+        }
+
+        /** @param array<string, string> $headers */
+        public function sendRequest(
+            string $method,
+            string $url,
+            array $headers,
+            mixed $body,
+            bool $noRedirect = false,
+            bool $noDefaultHeaders = false,
+        ): ApiHttpResponse {
+            return new ApiHttpResponse(200, 'AAEC', new ResponseHeaders(['Content-Type' => 'application/octet-stream']));
+        }
+    };
+    $config = new Configuration('http://localhost');
+    $testApi = new TestableApi($client, $config);
+
+    expect(fn () => $testApi->call('GET', '/test/echo', [], [], null,
+        ['application/json'], 'application/json', $returnType))
+        ->toThrow(
+            \{{invokerPackage}}\Errors\SerializationException::class,
+            "Content-Type 'application/octet-stream'"
+        );
+})->group('errors035')->with(['\{{modelPackage}}\Pet', 'int', 'array<string>']);
+
 test('an unexpected content type error names the operation rather than the HTTP verb', function (): void {
     $client = new class implements ApiClient {
         public function close(): void
