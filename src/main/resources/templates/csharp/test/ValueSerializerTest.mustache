@@ -1129,6 +1129,8 @@ public class ValueSerializerTest
     public void ReservedCharactersLeftLiteralOtherCharactersStillEncoded()
     {
         Assert.Equal("a/b?c=d&e%20f%22g", ValueSerializer.EncodeQueryAllowingReserved("a/b?c=d&e f\"g"));
+        // A percent sign is encoded like any character, so an existing triplet is not kept.
+        Assert.Equal("a%252Fb", ValueSerializer.EncodeQueryAllowingReserved("a%2Fb"));
     }
 
     [Fact(DisplayName = "a semicolon is preserved as a sub delimiter")]

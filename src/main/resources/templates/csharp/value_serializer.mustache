@@ -328,21 +328,9 @@ internal static class ValueSerializer
         {
             return value;
         }
-        /* Existing %XX escapes are kept exactly as written: only the text between
-           them is encoded, so a query that already carries %20 is not encoded
-           a second time into %2520. */
-        string[] parts = System.Text.RegularExpressions.Regex.Split(value, "(%[0-9A-Fa-f]{2})");
-        var builder = new System.Text.StringBuilder(value.Length);
-        for (int i = 0; i < parts.Length; i++)
-        {
-            builder.Append(i % 2 == 1 ? parts[i] : EncodeQueryText(parts[i]));
-        }
-        return builder.ToString();
-    }
-
-    private static string EncodeQueryText(string text)
-    {
-        string encoded = {{builtin.Uri}}.EscapeDataString(text);
+        /* A percent sign is a character like any other (D49): it is encoded as %25, so
+           the value the caller passes is the value the server reads. */
+        string encoded = {{builtin.Uri}}.EscapeDataString(value);
         return encoded
             .Replace("%3A", ":", StringComparison.Ordinal)
             .Replace("%2F", "/", StringComparison.Ordinal)
