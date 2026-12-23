@@ -27,19 +27,19 @@ const directOptions = {
 
 describe("TransportOptions", () => {
   // bhv: options043
-  test("verifySsl defaults to true", () => {
+  test("the verifySsl option defaults to true", () => {
     const opts = TransportOptions.builder().build();
     expect(opts.verifySsl).toBe(true);
   });
 
   // bhv: options018
-  test("caCertPath defaults to null", () => {
+  test("the CA certificate path is unset by default", () => {
     const opts = TransportOptions.builder().build();
     expect(opts.caCertPath).toBeNull();
   });
 
   // bhv: options032
-  test("proxy defaults to null", () => {
+  test("the proxy is unset by default", () => {
     const opts = TransportOptions.builder().build();
     expect(opts.proxy).toBeNull();
   });
@@ -51,19 +51,19 @@ describe("TransportOptions", () => {
   });
 
   // bhv: options020
-  test("followRedirects defaults to true", () => {
+  test("the followRedirects option defaults to true", () => {
     const opts = TransportOptions.builder().build();
     expect(opts.followRedirects).toBe(true);
   });
 
   // bhv: options025
-  test("maxRedirects defaults to null", () => {
+  test("the redirect limit is unset by default", () => {
     const opts = TransportOptions.builder().build();
     expect(opts.maxRedirects).toBeNull();
   });
 
   // bhv: options026
-  test("maxRetries defaults to 2", () => {
+  test("the retry limit defaults to 2", () => {
     expect(TransportOptions.builder().build().maxRetries).toBe(2);
     expect(new TransportOptions({ ...directOptions }).maxRetries).toBe(2);
   });
@@ -78,7 +78,7 @@ describe("TransportOptions", () => {
   });
 
   // bhv: options007
-  test("a negative maxRetries is rejected", () => {
+  test("a negative max Retries is rejected", () => {
     for (const value of [-1, 0.5, Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(() => TransportOptions.builder().maxRetries(value)).toThrow(
         `Invalid maxRetries: must be a non-negative integer (got ${value})`,
@@ -146,7 +146,7 @@ describe("TransportOptions", () => {
   });
 
   // bhv: options021
-  test("followRedirects defaults to true with null maxRedirects", () => {
+  test("the followRedirects option defaults to true with a null maxRedirects", () => {
     const opts = TransportOptions.builder().followRedirects(true).build();
 
     expect(opts.followRedirects).toBe(true);
@@ -191,7 +191,7 @@ describe("TransportOptions", () => {
   });
 
   // bhv: options024
-  test("invalid proxy URL throws error", () => {
+  test("an invalid proxy URL is refused", () => {
     let caught: unknown;
     try {
       TransportOptions.builder().proxy("not-a-valid-url");
@@ -472,7 +472,7 @@ describe("TransportOptions", () => {
     });
 
     // bhv: options036
-    test("setting timeout to 5000 is accessible", () => {
+    test("a timeout that is set is read back", () => {
       const opts = TransportOptions.builder().timeout(5000).build();
       expect(opts.timeout).toBe(5000);
     });

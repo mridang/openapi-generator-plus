@@ -416,7 +416,7 @@ describe("DefaultApiClient", () => {
     });
 
     // bhv: transport097
-    test("Set-Cookie lines stay unjoined and in order, and get returns the first", async () => {
+    test("each Set-Cookie response line stays its own value, in order, and get returns the first", async () => {
       const chasmUrl = process.env["CHASM_HTTP_URL"]!;
       const first = "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/";
       const second = "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/";
@@ -489,7 +489,7 @@ describe("DefaultApiClient", () => {
   });
 
   // bhv: transport012
-  test("injects custom User-Agent header", async () => {
+  test("the configured User-Agent header is sent", async () => {
     const chasmUrl = process.env["CHASM_HTTP_URL"]!;
 
     const transport = TransportOptions.builder().userAgent("MyApp/1.0").build();
@@ -667,7 +667,7 @@ describe("DefaultApiClient", () => {
   });
 
   // bhv: redirects005
-  test("redirect 303 switches to GET and drops body", async () => {
+  test("a 303 redirect switches the method to GET and drops the body", async () => {
     const chasmUrl = process.env["CHASM_HTTP_URL"]!;
 
     const transport = TransportOptions.builder()
@@ -693,7 +693,7 @@ describe("DefaultApiClient", () => {
   // RFC 7231 §6.4.7 / RFC 7538. Regression test: ensure the follow-up
   // request after a 307 still carries the multipart form parts.
   // bhv: retries012
-  test("multipart body replayed on 307 redirect", async () => {
+  test("a multipart body is replayed on a 307 redirect", async () => {
     const chasmUrl = process.env["CHASM_HTTP_URL"]!;
 
     const transport = TransportOptions.builder()
