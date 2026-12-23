@@ -347,7 +347,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
         {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/text-plain", %{}, %{}, nil, ["text/plain"], "application/json", "Pet")
       end
 
-    assert err.message =~ "is not JSON"
+    assert err.message == "Unexpected response Content-Type 'text/plain': expected a JSON body"
   end
 
   @tag bhv: "operations015"

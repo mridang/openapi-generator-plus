@@ -1555,8 +1555,8 @@ defmodule PetstoreClient.Api.BaseApi do
 
             raise PetstoreClient.Errors.SerializationException,
               message:
-                "Response Content-Type #{resp_content_type} is not JSON " <>
-                  "and cannot be decoded as #{return_type}#{operation}"
+                "Unexpected response Content-Type '#{resp_content_type}'#{operation}: " <>
+                  "expected a JSON body"
         end
       else
         nil

@@ -1425,7 +1425,7 @@ fn decode_response<T: DeserializeOwned + 'static>(
                     return Err(Box::new(
                         crate::errors::serialization_exception::SerializationException::new(
                             format!(
-                                "Unexpected response Content-Type '{}' for {}",
+                                "Unexpected response Content-Type '{}' for {}: expected a JSON body",
                                 resp_content_type.as_deref().unwrap_or(""),
                                 operation
                             ),
