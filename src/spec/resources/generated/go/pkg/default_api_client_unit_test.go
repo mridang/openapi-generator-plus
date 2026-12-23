@@ -2527,53 +2527,6 @@ func TestDefaultApiClientUnit_AMultipartPartThatCannotBeSerializedRaisesTheSeria
 	}
 }
 
-// bhv: serializationwire510
-func TestDefaultApiClientUnit_AMultipartDecimalAndSecretAreTextPartsAListOfIntegersRepeatsItsPartAndAMapIsOneJsonPart(t *testing.T) {
-	t.Parallel()
-	source, err := buildMultipartBody(map[string]any{
-		"price":  decimal.RequireFromString("12.5"),
-		"code":   secret.NewSecretString("abc"),
-		"sizes":  []int64{1, 300},
-		"labels": map[string]int64{"a": 1},
-	}, "b")
-	if err != nil {
-		t.Fatalf("buildMultipartBody failed: %v", err)
-	}
-	body := string(multipartBytes(t, source))
-	for _, part := range []string{
-		"Content-Disposition: form-data; name=\"price\"\r\n\r\n12.5\r\n",
-		"Content-Disposition: form-data; name=\"code\"\r\n\r\nabc\r\n",
-		"Content-Disposition: form-data; name=\"sizes\"\r\n\r\n1\r\n",
-		"Content-Disposition: form-data; name=\"sizes\"\r\n\r\n300\r\n",
-		"Content-Disposition: form-data; name=\"labels\"\r\nContent-Type: application/json\r\n\r\n{\"a\":1}\r\n",
-	} {
-		if !strings.Contains(body, part) {
-			t.Errorf("expected the part %q in %q", part, body)
-		}
-	}
-}
-
-// bhv: serializationwire511
-func TestDefaultApiClientUnit_AMultipartPartThatCannotBeSerializedRaisesTheSerializationErrorAndSendsNothing(t *testing.T) {
-	t.Parallel()
-	var requests atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		requests.Add(1)
-		w.WriteHeader(http.StatusNoContent)
-	}))
-	defer server.Close()
-
-	_, err := NewDefaultApiClient(nil).SendRequest("POST", server.URL+"/upload", map[string]string{},
-		map[string]any{"meta": map[string]float64{"v": math.NaN()}})
-	var failed *pkgerrors.SerializationException
-	if !errors.As(err, &failed) {
-		t.Errorf("expected a SerializationException, got %T: %v", err, err)
-	}
-	if got := requests.Load(); got != 0 {
-		t.Errorf("expected no request, got %d", got)
-	}
-}
-
 // Every primitive multipart value is a text part carrying its stringify form
 // and no part Content-Type; only an object is a JSON part, with exactly
 // Content-Type: application/json.
