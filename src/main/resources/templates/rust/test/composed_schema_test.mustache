@@ -113,7 +113,7 @@ fn a_scalar_byte_variant_serializes_to_a_base64_string_not_raw_bytes_or_an_integ
 
 #[test]
 /* bhv: unions012 */
-fn pet_food_deserialize_dry_food() {
+fn a_pet_food_payload_with_the_dry_discriminator_decodes_to_dry_food() {
     let json_data = r#"{"foodType":"dry","weightKg":2.5}"#;
 
     let food: PetFood =
@@ -127,7 +127,7 @@ fn pet_food_deserialize_dry_food() {
 
 #[test]
 /* bhv: unions013 */
-fn pet_food_deserialize_wet_food() {
+fn a_pet_food_payload_with_the_wet_discriminator_decodes_to_wet_food() {
     let json_data = r#"{"foodType":"wet","volumeMl":400}"#;
 
     let food: PetFood =
@@ -290,7 +290,7 @@ fn unknown_discriminator_error_names_the_offending_value() {
 
 #[test]
 /* bhv: unions015 */
-fn raises_serialization_error_for_missing_discriminator() {
+fn a_missing_discriminator_raises_a_serialization_error() {
     /* When the discriminator property is absent entirely, dispatch
      * cannot proceed — the hand-rolled Deserialize impl must report
      * the missing field rather than trying variants speculatively. */
@@ -306,7 +306,7 @@ fn raises_serialization_error_for_missing_discriminator() {
 
 #[test]
 /* bhv: unions024 */
-fn throws_when_discriminator_value_is_empty() {
+fn an_empty_discriminator_value_is_refused() {
     /* An empty discriminator value matches no listed variant and must be
      * rejected rather than dispatched to a structurally-fitting struct. */
     let json_data = r#"{"foodType":"","weightKg":2.5}"#;
@@ -319,7 +319,7 @@ fn throws_when_discriminator_value_is_empty() {
 
 #[test]
 /* bhv: unions020 */
-fn serializes_dry_food_back_to_json() {
+fn a_dry_food_serializes_back_to_json() {
     let json_data = r#"{"foodType":"dry","weightKg":2.5}"#;
     let food: PetFood =
         serde_json::from_str(json_data).expect("failed to set up test");
@@ -377,7 +377,7 @@ fn a_one_of_wrappers_typed_accessor_returns_the_held_variant_and_nothing_for_the
 
 #[test]
 /* bhv: unions014 */
-fn pet_treatment_deserialize_medication() {
+fn a_pet_treatment_payload_decodes_to_a_medication() {
     let json_data = r#"{"drugName":"Amoxicillin","dosage":"500mg"}"#;
 
     let treatment: PetTreatment =
@@ -397,7 +397,7 @@ fn pet_treatment_deserialize_medication() {
 
 #[test]
 /* bhv: unions006 */
-fn any_of_deserializes_surgery() {
+fn an_any_of_payload_decodes_into_the_matching_variant() {
     let json_data = r#"{"procedureName":"Spay","durationMinutes":45}"#;
 
     let treatment: PetTreatment =
@@ -566,7 +566,7 @@ fn treatment_record_tries_variants_in_declaration_order() {
 
 #[test]
 /* bhv: unions007 */
-fn any_of_no_matching_variant_throws() {
+fn an_any_of_payload_that_matches_no_variant_is_refused() {
     /* oneof-nondiscriminator-no-match-silent: a payload matching neither
      * Medication nor Surgery must surface as a deserialization error. anyOf
      * requires AT LEAST ONE member to match, so the hand-rolled Deserialize
@@ -610,7 +610,7 @@ fn an_all_of_composite_deserializes_all_of_its_properties() {
 
 #[test]
 /* bhv: unions021 */
-fn serializes_pet_with_owner_to_json() {
+fn a_pet_with_owner_serializes_to_json() {
     let pet = PetWithOwner::new(
         "Fido".to_string(),
         HashSet::from(["http://example.com/fido.jpg".to_string()]),
@@ -1519,7 +1519,7 @@ fn building_a_model_never_validates_the_values_it_is_given() {
 
 #[test]
 /* bhv: serializationobject047 */
-fn declared_keys_decode() {
+fn declared_keys_decode_into_their_fields() {
     let order: Order =
         serde_json::from_str(r#"{"id":10,"petId":198772,"quantity":2}"#).expect("failed to decode Order");
     assert_eq!(Some(10), order.id);

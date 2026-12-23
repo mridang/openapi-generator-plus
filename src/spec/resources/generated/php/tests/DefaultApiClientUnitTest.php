@@ -6,11 +6,12 @@ namespace PetstoreClient\Test;
 
 use PetstoreClient\ResponseHeaders;
 use PetstoreClient\AbstractApiClient;
+use PetstoreClient\Auth\BearerAuthenticator;
 use PetstoreClient\BodySource;
 use PetstoreClient\ByteStream;
 use PetstoreClient\CancellationScope;
 use PetstoreClient\CancellationToken;
-use PetstoreClient\CancelledException;
+use PetstoreClient\Errors\CancelledException;
 use PetstoreClient\Errors\ApiException;
 use PetstoreClient\Errors\NetworkException;
 use PetstoreClient\Errors\NetworkTimeoutException;
@@ -93,7 +94,7 @@ test('sends post with json body', function (): void {
     expect($response->body)->toContain('key');
 })->group('serializationwire052');
 
-test('returns response headers', function (): void {
+test('the transport returns the response headers with the response', function (): void {
     $mockResponse = new MockResponse('ok', [
         'http_code' => 200,
         'response_headers' => ['X-Test-Header' => 'test-value'],
@@ -106,7 +107,7 @@ test('returns response headers', function (): void {
     expect($response->headers->getFirstHeader('x-test-header'))->toBe('test-value');
 })->group('transport051');
 
-test('returns non 2xx status code', function (): void {
+test('the transport returns the status code of a non-2xx response', function (): void {
     $mockResponse = new MockResponse('not found', [
         'http_code' => 404,
     ]);
@@ -118,7 +119,7 @@ test('returns non 2xx status code', function (): void {
     expect($response->body)->toBe('not found');
 })->group('transport050');
 
-test('sends put request', function (): void {
+test('the transport sends a PUT request with its body', function (): void {
     $mockResponse = new MockResponse('{"method":"PUT"}', [
         'http_code' => 200,
     ]);
@@ -130,7 +131,7 @@ test('sends put request', function (): void {
     expect($response->body)->toContain('PUT');
 })->group('transport055');
 
-test('sends delete request', function (): void {
+test('the transport sends a DELETE request', function (): void {
     $mockResponse = new MockResponse('{"method":"DELETE"}', [
         'http_code' => 200,
     ]);
@@ -273,7 +274,57 @@ test('a request id the caller sends stays the same on every retry', function ():
     expect($ids)->toBe(['mine', 'mine']);
 })->group('retries060');
 
-test('injects custom user agent', function (): void {
+test('a retryable answer after a redirect starts the call again from its first URL with one retry count', function (): void {
+    $seen = [];
+    $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
+        $seen[] = $url;
+
+        return $url === 'http://example.com/a'
+            ? new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'http://example.com/b']])
+            : new MockResponse('', ['http_code' => 503]);
+    };
+    $transport = TransportOptions::builder()->followRedirects(true)->maxRetries(2)->build();
+    $client = new StubbedDefaultApiClient(new MockHttpClient($factory), $transport);
+
+    $response = $client->sendWithRetries('GET', 'http://example.com/a', fn (): array => [], null);
+
+    expect($response->statusCode)->toBe(503);
+    expect($seen)->toBe([
+        'http://example.com/a',
+        'http://example.com/b',
+        'http://example.com/a',
+        'http://example.com/b',
+        'http://example.com/a',
+        'http://example.com/b',
+    ]);
+})->group('retries061');
+
+test('a retry after a wait sends the authentication headers the authenticator gives then', function (): void {
+    $asked = 0;
+    $auth = new BearerAuthenticator('https://api.example.com', null, static function () use (&$asked): string {
+        return 't' . ++$asked;
+    });
+    $seen = [];
+    $responses = [new MockResponse('', ['http_code' => 503]), new MockResponse('{}', ['http_code' => 200])];
+    $factory = function (string $method, string $url, array $options) use (&$seen, &$responses): MockResponse {
+        $seen[] = strtolower(implode("\n", $options['headers']));
+        $next = array_shift($responses);
+        \assert($next instanceof MockResponse);
+
+        return $next;
+    };
+    $transport = TransportOptions::builder()->maxRetries(1)->build();
+    $client = new StubbedDefaultApiClient(new MockHttpClient($factory), $transport);
+
+    $response = $client->sendWithRetries('GET', 'https://api.example.com/items', fn (): array => $auth->getAuthHeaders(), null);
+
+    expect($response->statusCode)->toBe(200);
+    expect($seen)->toHaveCount(2);
+    expect($seen[0])->toContain('authorization: bearer t1');
+    expect($seen[1])->toContain('authorization: bearer t2');
+})->group('retries062');
+
+test('a custom user agent set in the transport options is sent in the User-Agent header', function (): void {
     $capturedHeaders = [];
     $mockClient = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$capturedHeaders): MockResponse {
@@ -444,7 +495,7 @@ test('sends the transport default headers to the server', function (): void {
     expect($capturedHeaders['X-Custom'] ?? null)->toBe('custom-value');
 })->group('transport010');
 
-test('caller headers override defaults', function (): void {
+test('a header the caller passes for a call overrides the default header of the same name', function (): void {
     $capturedHeaders = [];
     $mockClient = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$capturedHeaders): MockResponse {
@@ -480,7 +531,7 @@ test('an ISO 8859 1 error response body decodes to UTF 8 text in the error', fun
     expect($error->getResponseBody())->toBe("caf\xC3\xA9");
 })->group('misc237');
 
-test('decodes iso 8859 1 body to utf 8 when charset declared', function (): void {
+test('a response body with a declared ISO-8859-1 charset is decoded to UTF-8 text', function (): void {
     $body = "\xE9"; // ISO-8859-1 'é'
     $mockResponse = new MockResponse($body, [
         'http_code' => 200,
@@ -520,7 +571,7 @@ test('decodes response body using declared charset', function (): void {
     expect($response->body)->toBe("\xC3\xA9"); // UTF-8 'é'
 })->group('serializationwire033');
 
-test('decodes bom less utf 16 body as big endian', function (): void {
+test('a UTF-16 body without a BOM is decoded as big endian', function (): void {
     // "Tag" encoded as UTF-16 big-endian with no byte-order mark. Per
     // RFC 2781, a UTF-16 stream without a BOM defaults to big-endian, so
     // these bytes must decode to "Tag" — not to the garbage that a
@@ -541,7 +592,7 @@ test('decodes bom less utf 16 body as big endian', function (): void {
     expect(mb_convert_encoding($body, 'UTF-8', 'UTF-16LE'))->not->toBe('Tag');
 })->group('serializationwire031');
 
-test('decodes a little endian BOM utf 16 body as little endian', function (): void {
+test('a UTF-16 body with a little-endian BOM is decoded as little endian', function (): void {
     // "Tag" encoded as UTF-16 little-endian behind a little-endian byte-order mark: the BOM
     // selects the byte order and is not part of the text.
     $body = "\xFF\xFE" . "T\x00a\x00g\x00";
@@ -557,7 +608,7 @@ test('decodes a little endian BOM utf 16 body as little endian', function (): vo
     expect($response->body)->toBe('Tag');
 })->group('serializationwire054');
 
-test('decodes a big endian BOM utf 16 body as big endian', function (): void {
+test('a UTF-16 body with a big-endian BOM is decoded as big endian', function (): void {
     // "Tag" encoded as UTF-16 big-endian behind a big-endian byte-order mark: the BOM selects
     // the byte order and is not part of the text.
     $body = "\xFE\xFF\x00T\x00a\x00g";
@@ -586,7 +637,7 @@ test('a response body decodes with its declared charset falling back to UTF 8', 
     expect($response->body)->toBe($body);
 })->group('serialization119');
 
-test('falls back to utf8 when charset is unknown', function (): void {
+test('a response body with an unknown charset is decoded as UTF-8', function (): void {
     $body = "hello";
     $mockResponse = new MockResponse($body, [
         'http_code' => 200,
@@ -798,7 +849,7 @@ test('a caller supplied stream is left open after the request body is sent', fun
 
 // -- Canonical behavior #5: non-ASCII multipart field name preserved as UTF-8 --
 
-test('multipart non ascii field name preserved as utf8', function (): void {
+test('a multipart field name with non-ASCII characters stays UTF-8 in the part header', function (): void {
     /* A multipart form field whose NAME contains non-ASCII characters must
      * travel on the wire as raw UTF-8 in the Content-Disposition name=
      * directive — not transliterated to '?' and not stripped. This pins the
@@ -881,7 +932,7 @@ test('leaves proxy auth header null when no proxy configured', function (): void
 
 // -- Gap BI: RFC 5987 filename* for non-ASCII multipart filenames --
 
-test('multipart filename non ascii emits rfc 5987', function (): void {
+test('a non-ASCII multipart filename is written in the RFC 5987 form', function (): void {
     $directive = DefaultApiClient::buildFilenameDirective('日本.pdf');
     expect($directive)->toContain("filename*=UTF-8''");
     expect($directive)->toContain('%E6%97%A5%E6%9C%AC');
@@ -889,6 +940,11 @@ test('multipart filename non ascii emits rfc 5987', function (): void {
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(DefaultApiClient::buildFilenameDirective('résumé+a&b.pdf'))->toEndWith("filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf");
 })->group('serializationwire044');
+
+test('a control character in a non ASCII multipart filename becomes an underscore in the fallback', function (): void {
+    expect(DefaultApiClient::buildFilenameDirective("\u{E9}\tb.txt"))
+        ->toBe('filename="__b.txt"; filename*=UTF-8\'\'%C3%A9%09b.txt');
+})->group('serializationwire513');
 
 test('a multipart filename with an embedded quote is backslash escaped', function (): void {
     expect(DefaultApiClient::buildFilenameDirective('a"b.txt'))->toBe('filename="a\\"b.txt"');
@@ -922,12 +978,18 @@ test('multipart filename ascii only omits filename star', function (): void {
     expect($directive)->not->toContain('filename*=');
 })->group('serializationwire041');
 
+test('a multipart filename of ASCII characters with a tab has no filename star', function (): void {
+    $directive = DefaultApiClient::buildFilenameDirective("a\tb.txt");
+    expect($directive)->toBe("filename=\"a\tb.txt\"");
+    expect($directive)->not->toContain('filename*=');
+})->group('serializationwire512');
+
 test('a non BMP character in a multipart filename becomes one underscore', function (): void {
     expect(DefaultApiClient::buildFilenameDirective("\u{1F600}.png"))
         ->toBe('filename="_.png"; filename*=UTF-8\'\'%F0%9F%98%80.png');
 })->group('serializationwire028');
 
-test('a non ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 encoded form', function (): void {
+test('a non-ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 encoded form', function (): void {
     expect(DefaultApiClient::buildFilenameDirective("r\u{E9}sum\u{E9}.pdf"))
         ->toBe('filename="r_sum_.pdf"; filename*=UTF-8\'\'r%C3%A9sum%C3%A9.pdf');
 })->group('serialization124');
@@ -952,7 +1014,7 @@ test('multipart file part content type follows the filename extension', function
     'no extension' => ['blob', 'application/octet-stream'],
 ]);
 
-test('multipart filename crlf rejected', function (): void {
+test('a multipart filename with a CR or LF is refused before sending', function (): void {
     foreach (["a\rb.pdf", "a\nb.pdf", "a\r\nb.pdf", "a\x00b.pdf"] as $bad) {
         try {
             DefaultApiClient::validateMultipartFilename($bad);
@@ -970,7 +1032,7 @@ test('multipart filename crlf rejected', function (): void {
 
 // -- 3.1: sensitive-header allowlist includes API-key header names --
 
-test('sensitive header names includes static triple', function (): void {
+test('the sensitive header names include Authorization, Cookie and Proxy-Authorization', function (): void {
     $reflection = new \ReflectionClass(DefaultApiClient::class);
     /** @var list<string> $names */
     $names = $reflection->getConstant('SENSITIVE_HEADER_NAMES');
@@ -1186,7 +1248,7 @@ test('cross origin redirect strips sensitive headers', function (): void {
 
 // -- 3.2: noRedirect arg suppresses redirect following --
 
-test('no redirect returns307 response', function (): void {
+test('a redirect response is returned as is when the call turns redirects off', function (): void {
     /* When the caller requests noRedirect=true the redirect loop must
      * be bypassed even if TransportOptions.followRedirects is true. The
      * Location-bearing 302 surfaces unchanged so callers (e.g.
@@ -1203,7 +1265,7 @@ test('no redirect returns307 response', function (): void {
     expect($response->statusCode)->toBe(302);
 })->group('redirects015');
 
-test('no redirect false follows redirects as before', function (): void {
+test('a call that does not turn redirects off follows redirects as before', function (): void {
     $hop1 = new MockResponse('', [
         'http_code' => 302,
         'response_headers' => ['Location' => 'https://auth.example.com/final'],
@@ -1491,7 +1553,7 @@ test('raises Api Error when the redirect budget is exhausted', function (): void
         });
 })->group('redirects018');
 
-test('returns the last 3xx without a Location when the redirect budget is used up', function (): void {
+test('the client returns the last 3xx without a Location when the redirect budget is used up', function (): void {
     $client = new StubbedDefaultApiClient(new MockHttpClient([
         new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => '/a']]),
         new MockResponse('', ['http_code' => 302]),
@@ -1547,7 +1609,7 @@ test('the token endpoint request never carries the transports default headers', 
     expect($lines)->toContain('x-tenant: t1');
 })->group('auth010');
 
-test('no Default Headers leaves the transport default headers off a request', function (): void {
+test('a request that opts out of default headers sends none of the transport default headers', function (): void {
     $seen = [];
     $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
         $seen[] = [$url, strtolower(implode("\n", $options['headers']))];
@@ -1569,6 +1631,20 @@ test('no Default Headers leaves the transport default headers off a request', fu
     expect($seen[0][1])->not->toContain('authorization:');
     expect($seen[1][1])->not->toContain('authorization:');
 })->group('redirects016');
+
+test('a request that only refuses redirects still carries the transport default headers', function (): void {
+    $seen = '';
+    $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
+        $seen = strtolower(implode("\n", $options['headers']));
+        return new MockResponse('{}', ['http_code' => 200]);
+    };
+    $transport = TransportOptions::builder()->defaultHeaders(['Authorization' => 'Bearer api-only'])->build();
+    $client = new StubbedDefaultApiClient(new MockHttpClient($factory), $transport);
+
+    $client->sendRequest('GET', 'https://api.example.com/items', [], null, noRedirect: true);
+
+    expect($seen)->toContain('authorization: bearer api-only');
+})->group('redirects057');
 
 test('a callers lower case accept encoding suppresses the SDKs own', function (): void {
     $seen = [];
@@ -1638,7 +1714,7 @@ test('closing releases the transport at once when idle and a second close is a n
         ->toThrow(\LogicException::class);
 })->group('lifecycle022');
 
-test('non existent ca Cert Path throws Argument Error at construction', function (): void {
+test('a CA certificate path that does not exist raises an argument error at construction', function (): void {
     /* ca-cert-fail-fast: an explicitly configured CA certificate path that
      * cannot be read or parsed must fail fast at construction rather than
      * silently falling back to the system trust store (security theater). It
@@ -1652,7 +1728,7 @@ test('non existent ca Cert Path throws Argument Error at construction', function
         });
 })->group('errors041');
 
-test('malformed request URL raises Argument Error', function (): void {
+test('a malformed request URL raises an argument error', function (): void {
     /* parse_url() accepts an unterminated IPv6 literal, so the SDK checks the host itself and refuses
      * the URL before any connection is attempted; a URL with no scheme is refused the same way. It is a
      * caller mistake, so the type is \InvalidArgumentException. */
@@ -2508,7 +2584,7 @@ test('with a response size limit a small compressed body that inflates past it f
     }
 })->group('transport096');
 
-test('max Retries 0 sends the request once', function (): void {
+test('with max retries 0 a failing request is sent once', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient([503], TransportOptions::builder()->maxRetries(0)->build(), $log);
@@ -2520,7 +2596,7 @@ test('max Retries 0 sends the request once', function (): void {
     expect($client->pauses)->toBe([]);
 })->group('retries018');
 
-test('timeout and max Retries reach the transport', function (): void {
+test('a per-call timeout and max retries reach the transport', function (): void {
     /** @var list<float> $seen */
     $seen = [];
     $calls = 0;
@@ -3023,7 +3099,7 @@ test('a 3xx response without a Location header is returned unchanged instead of 
 })->group('redirects031');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('a 301 302 or 303 that turns a POST into a GET sends no Content Length or Content Type', function (int $status): void {
+test('a 301, 302 or 303 that turns a POST into a GET sends no Content-Length or Content-Type', function (int $status): void {
     $seen = [];
     $redirect = new MockResponse('', [
         'http_code' => $status,
@@ -3049,7 +3125,7 @@ test('a 301 302 or 303 that turns a POST into a GET sends no Content Length or C
     expect($seen[1]['headers'])->not->toHaveKey('content-length');
 })->group('redirects041')->with([303]);
 
-test('a 307 redirect of a bodyless POST stays a POST and sends Content Length zero', function (): void {
+test('a 307 redirect of a bodyless POST stays a POST and sends Content-Length zero', function (): void {
     $seen = [];
     $redirect = new MockResponse('', [
         'http_code' => 307,
@@ -3312,7 +3388,7 @@ test('the timeout reaches the transport for this call only', function (): void {
     expect($seen[1])->toBeLessThanOrEqual(1.0);
 })->group('transport002');
 
-test('is case insensitive on the extension', function (): void {
+test('a file extension is matched to its media type without regard to case', function (): void {
     $guess = new \ReflectionMethod(DefaultApiClient::class, 'mimeTypeForFilename');
 
     expect($guess->invoke(null, 'PHOTO.JPG'))->toBe('image/jpeg');

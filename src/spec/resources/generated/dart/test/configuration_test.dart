@@ -159,7 +159,7 @@ void main() {
       },
     );
 
-    test('base Url overrides server', tags: ['config001'], () {
+    test('baseUrl overrides server', tags: ['config001'], () {
       final config = ConfigurationBuilder()
           .baseUrl('https://original.example.com')
           .baseUrl('https://override.example.com')
@@ -292,24 +292,28 @@ void main() {
       );
     });
 
-    test('builder is fluent', tags: ['config003'], () {
-      final builder = ConfigurationBuilder();
-      final server = ServerConfiguration(urlTemplate: 'https://example.com');
+    test(
+      'each configuration builder setter returns the same builder',
+      tags: ['config003'],
+      () {
+        final builder = ConfigurationBuilder();
+        final server = ServerConfiguration(urlTemplate: 'https://example.com');
 
-      expect(
-        identical(builder.baseUrl('https://example.com'), builder),
-        isTrue,
-      );
-      expect(
-        identical(builder.defaultHeader('X-Key', 'value'), builder),
-        isTrue,
-      );
-      expect(
-        identical(builder.defaultHeaders({'X-Other': 'val'}), builder),
-        isTrue,
-      );
-      expect(identical(builder.server(server), builder), isTrue);
-    });
+        expect(
+          identical(builder.baseUrl('https://example.com'), builder),
+          isTrue,
+        );
+        expect(
+          identical(builder.defaultHeader('X-Key', 'value'), builder),
+          isTrue,
+        );
+        expect(
+          identical(builder.defaultHeaders({'X-Other': 'val'}), builder),
+          isTrue,
+        );
+        expect(identical(builder.server(server), builder), isTrue);
+      },
+    );
 
     test('configuration is immutable', tags: ['config017'], () {
       final builder = ConfigurationBuilder().defaultHeader('X-Key', 'value');

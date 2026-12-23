@@ -9,8 +9,8 @@ import Testing
 @Suite final class BasicAuthenticatorTests {
 
     // bhv: authbasic011
-    @Test("valid credentials produce basic header")
-    func testValidCredentialsProduceBasicHeader() async throws {
+    @Test("valid credentials produce a Basic Authorization header")
+    func testValidCredentialsProduceABasicAuthorizationHeader() async throws {
         let auth = try BasicAuthenticator(
             host: "https://api.example.com",
             username: "alice",
@@ -22,8 +22,8 @@ import Testing
 
     /* Non-ASCII credentials are sent as their UTF-8 bytes. */
     // bhv: authbasic004
-    @Test("non ascii credentials are encoded as utf 8")
-    func testNonAsciiCredentialsAreEncodedAsUtf8() async throws {
+    @Test("Non-ASCII credentials are encoded as UTF-8")
+    func testNonASCIICredentialsAreEncodedAsUTF8() async throws {
         let auth = try BasicAuthenticator(
             host: "https://api.example.com",
             username: "\u{FC}n\u{EF}c\u{F8}d\u{E9}",
@@ -75,8 +75,8 @@ import Testing
     }
 
     // bhv: authbasic006
-    @Test("redacts secret")
-    func testRedactsSecret() async throws {
+    @Test("the string form of the authenticator masks its secret")
+    func testTheStringFormOfTheAuthenticatorMasksItsSecret() async throws {
         let auth = try BasicAuthenticator(
             host: "https://api.example.com",
             username: "alice",
@@ -349,7 +349,7 @@ import Testing
     /* The MD5 answer to the RFC 7616 example challenge has the published
      * response and the header fields in the fixed order. */
     // bhv: authdigest700
-    @Test("the MD 5 answer to the RFC 7616 example challenge has the expected response and field order")
+    @Test("the MD5 answer to the RFC 7616 example challenge has the expected response and field order")
     func testTheMD5AnswerToTheRFC7616ExampleChallengeHasTheExpectedResponseAndFieldOrder() throws {
         let got = try digestAnswer(
             "Digest realm=\"http-auth@example.org\", qop=\"auth, auth-int\", algorithm=MD5, "

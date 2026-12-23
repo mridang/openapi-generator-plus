@@ -489,7 +489,7 @@ describe("DefaultApiClient", () => {
   });
 
   // bhv: transport012
-  test("injects custom User Agent header", async () => {
+  test("injects custom User-Agent header", async () => {
     const chasmUrl = process.env["CHASM_HTTP_URL"]!;
 
     const transport = TransportOptions.builder().userAgent("MyApp/1.0").build();
@@ -643,7 +643,7 @@ describe("DefaultApiClient", () => {
   });
 
   // bhv: redirects010
-  test("a 3xx whose Location is absent or unparseable comes back as the redirect response", async () => {
+  test("a 3xx whose location is absent or unparseable comes back as the redirect response", async () => {
     const chasmUrl = process.env["CHASM_HTTP_URL"]!;
     const client = new DefaultApiClient(
       TransportOptions.builder().followRedirects(true).build(),
@@ -864,7 +864,7 @@ describe("DefaultApiClient", () => {
   });
 
   // bhv: redirects006
-  test("respects max Redirects limit", () => {
+  test("respects maxRedirects limit", () => {
     const transport = TransportOptions.builder()
       .followRedirects(true)
       .maxRedirects(5)

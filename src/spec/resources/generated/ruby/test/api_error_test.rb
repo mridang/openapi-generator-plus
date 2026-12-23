@@ -693,11 +693,10 @@ describe Petstore::Client::Errors::ApiException do
 
   # bhv: errors026
   it 'the request method and path appear on their own line and never carry the query string' do
-    err = Petstore::Client::Errors::ApiException.from_response(500, {}, nil,
+    err = Petstore::Client::Errors::ApiException.from_response(404, {}, nil,
                                                                request_method: 'get', request_path: '/items?api_key=secret')
 
-    _(err.message.split("\n")).must_include 'Request: GET /items'
-    _(err.message).wont_include 'secret'
+    _(err.message).must_equal "API returned status code 404\nHTTP status code: 404\nRequest: GET /items"
   end
 
   # bhv: errors015

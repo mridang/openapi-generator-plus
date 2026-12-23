@@ -239,7 +239,7 @@ impl<T> std::fmt::Debug for SseStream<T> {
         match self.info.lock() {
             Ok(info) => write!(
                 f,
-                "SseStream(status={}, events_delivered={}, last_event_id={})",
+                "SseStream(status_code={}, events_delivered={}, last_event_id={})",
                 info.status_code, info.delivered, info.last_event_id
             ),
             Err(_) => write!(f, "SseStream"),
@@ -814,7 +814,7 @@ mod tests {
 
     #[tokio::test]
     /* bhv: sse009 */
-    async fn an_sse_get_stream_stops_after_five_failed_reconnects_by_default_and_raises_the_last_failure(
+    async fn an_sse_get_stream_stops_after_five_consecutive_failed_reconnects_by_default_and_raises_the_last_failure(
     ) {
         let (opener, ids) = script(vec![Connection::Text("")]);
         let failure = data_of(sse(opener, fast()).await)
@@ -855,7 +855,8 @@ mod tests {
 
     #[tokio::test]
     /* bhv: sse011 */
-    async fn an_sse_stream_does_not_reconnect_after_a_204_a_4xx_or_a_non_event_stream_response() {
+    async fn an_sse_stream_does_not_reconnect_after_a_204_a_4xx_status_or_a_response_that_is_not_text_event_stream(
+    ) {
         let (none, ids) = script(vec![Connection::NoContent]);
         assert_eq!(
             Vec::<String>::new(),

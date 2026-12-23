@@ -50,6 +50,8 @@ class _Transport(DefaultApiClient):
         no_redirect: bool = False,
         handle: Any = None,
         deadline: Optional[float] = None,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.sent.append(dict(headers))
         if self.blocking:
@@ -79,10 +81,19 @@ class _Ticking(_Transport):
         no_redirect: bool = False,
         handle: Any = None,
         deadline: Optional[float] = None,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self._fake_clock.advance(self._seconds)
         return super().send_request(
-            method, url, headers, body, no_redirect, handle, deadline
+            method,
+            url,
+            headers,
+            body,
+            no_redirect,
+            handle,
+            deadline,
+            no_default_headers=no_default_headers,
         )
 
 

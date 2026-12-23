@@ -162,7 +162,7 @@ class DefaultApiClient internal constructor(
         body: Any?,
     ): ApiHttpResponse =
         kotlinx.coroutines.withContext(CallSettings(null, 0)) {
-            sendRequest(method, url, headers, body, noRedirect = true)
+            sendRequest(method, url, headers, body, noRedirect = true, noDefaultHeaders = true)
         }
 
     /** The clock this client reads time from: the one set in its [TransportOptions]. */
@@ -199,6 +199,19 @@ class DefaultApiClient internal constructor(
         headers: Map<String, String>,
         body: Any?,
         noRedirect: Boolean,
+    ): ApiHttpResponse = sendRequest(method, url, headers, body, noRedirect, noDefaultHeaders = false)
+
+    /**
+     * Send an HTTP request with the rules of the five-argument [sendRequest]; [noDefaultHeaders]
+     * `true` leaves out the transport's default headers, whatever [noRedirect] says.
+     */
+    override suspend fun sendRequest(
+        method: String,
+        url: String,
+        headers: Map<String, String>,
+        body: Any?,
+        noRedirect: Boolean,
+        noDefaultHeaders: Boolean,
     ): ApiHttpResponse {
         inFlight.incrementAndGet()
         if (closed) {
@@ -207,7 +220,7 @@ class DefaultApiClient internal constructor(
         }
         try {
             return withClientCancellation {
-                sendWithRetries(method, url, headers, body, noRedirect, stream = false).buffered!!
+                sendWithRetries(method, url, headers, body, noRedirect, noDefaultHeaders, stream = false).buffered!!
             }
         } finally {
             finishRequest()
@@ -235,7 +248,7 @@ class DefaultApiClient internal constructor(
         var handedOver = false
         try {
             val sent = withClientCancellation {
-                sendWithRetries(method, url, headers, body, noRedirect = false, stream = true)
+                sendWithRetries(method, url, headers, body, noRedirect = false, noDefaultHeaders = false, stream = true)
             }
             handedOver = true
             return sent.streamed!!
@@ -301,6 +314,7 @@ class DefaultApiClient internal constructor(
         headers: Map<String, String>,
         body: Any?,
         noRedirect: Boolean,
+        noDefaultHeaders: Boolean,
         stream: Boolean,
     ): Sent {
         // `timeout` is one end-to-end budget for the whole call: every attempt, every redirect
@@ -311,10 +325,17 @@ class DefaultApiClient internal constructor(
          * send again: it is never retried and the first outcome is reported unchanged. */
         val maxRetries = if (!isReplayableRequestBody(body)) 0 else callSettings?.maxRetries ?: transportOptions.maxRetries
         var attempt = 0
+        var attemptHeaders = headers
         while (true) {
+            /* A retry is sent with the headers the call rebuilds now, so a credential refreshed
+             * since the first attempt is the one that goes out (the first attempt keeps the headers
+             * it was given). */
+            if (attempt > 0) {
+                callSettings?.retryHeaders?.let { attemptHeaders = it() }
+            }
             val response =
                 try {
-                    sendOnce(method, url, headers, body, noRedirect, budget, stream)
+                    sendOnce(method, url, attemptHeaders, body, noRedirect, noDefaultHeaders, budget, stream)
                 } catch (e: NetworkTimeoutException) {
                     throw e
                 } catch (e: NetworkException) {
@@ -395,13 +416,15 @@ class DefaultApiClient internal constructor(
         headers: Map<String, String>,
         body: Any?,
         noRedirect: Boolean,
+        noDefaultHeaders: Boolean,
         budget: TimeoutBudget,
         stream: Boolean,
     ): Sent {
         val mergedHeaders = mutableMapOf<String, String>()
-        /* The token POST (noRedirect) goes to the identity provider, another origin: the caller's
-         * default headers (an API Authorization or key header) are not sent there (F860). */
-        if (!noRedirect) {
+        /* A request to the identity provider (another origin) is sent without the caller's default
+         * headers (an API Authorization or key header), so they are not handed to it (F860). A
+         * refusal of redirects alone keeps them. */
+        if (!noDefaultHeaders) {
             mergedHeaders.putAll(transportOptions.defaultHeaders)
         }
         for ((name, value) in headers) {
@@ -1521,12 +1544,14 @@ private fun openDecoder(
  * [TransportOptions]. A generated API class puts it in the coroutine context of the request
  * (the per-call `timeout` and `maxRetries` of an operation's options, and the `idleTimeout` of a
  * stream call's [StreamOptions]), and [DefaultApiClient] reads it; another [ApiClient]
- * implementation keeps its own settings.
+ * implementation keeps its own settings. [retryHeaders] gives the headers of each retry, so a
+ * credential that was refreshed since the first attempt is the one a retry sends.
  */
 internal class CallSettings(
     val timeout: Long?,
     val maxRetries: Int?,
     val idleTimeout: Long? = null,
+    val retryHeaders: (suspend () -> Map<String, String>)? = null,
 ) : kotlin.coroutines.AbstractCoroutineContextElement(Key) {
     internal companion object Key : kotlin.coroutines.CoroutineContext.Key<CallSettings>
 }
@@ -2186,19 +2211,11 @@ private fun hasHeader(
     name: String,
 ): Boolean = headers.keys.any { it.equals(name, ignoreCase = true) }
 
-/** Generates a UUID v4 string without JVM-specific APIs. */
-internal fun generateRequestId(): String {
-    val rand = kotlin.random.Random.Default
-    fun hex(n: Int) = n.toString(16).padStart(2, '0')
-    val b = Array(16) { rand.nextInt(256) }
-    b[6] = (b[6] and 0x0f) or 0x40
-    b[8] = (b[8] and 0x3f) or 0x80
-    return "${hex(b[0])}${hex(b[1])}${hex(b[2])}${hex(b[3])}-" +
-        "${hex(b[4])}${hex(b[5])}-" +
-        "${hex(b[6])}${hex(b[7])}-" +
-        "${hex(b[8])}${hex(b[9])}-" +
-        "${hex(b[10])}${hex(b[11])}${hex(b[12])}${hex(b[13])}${hex(b[14])}${hex(b[15])}"
-}
+/**
+ * Generates a random UUID v4 string. The bits come from the platform's secure random source,
+ * so a request id cannot be predicted from an earlier one.
+ */
+internal fun generateRequestId(): String = java.util.UUID.randomUUID().toString()
 
 /**
  * The media type of a multipart file part, from the extension of its name. Every SDK carries the

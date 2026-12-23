@@ -46,7 +46,7 @@ public class ApiResultTest
         );
     }
 
-    [Fact(DisplayName = "allows nil data for empty responses")]
+    [Fact(DisplayName = "an API result allows null data for an empty response")]
     [Trait("bhv", "results001")]
     public void AllowsNilDataForEmptyResponses()
     {
@@ -58,7 +58,7 @@ public class ApiResultTest
         Assert.Empty(result.Headers.Names);
     }
 
-    [Fact(DisplayName = "exposes headers")]
+    [Fact(DisplayName = "an API result exposes the response headers it was built with")]
     [Trait("bhv", "results002")]
     public void ExposesHeaders()
     {

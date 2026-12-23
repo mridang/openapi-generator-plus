@@ -174,7 +174,7 @@ class PhpSupportViewTest {
     }
 
     @Test
-    void theValidatorKnowsWhetherAnyModelHasAChecK() {
+    void theValidatorKnowsWhetherAnyModelHasACheck() {
         assertEquals(1, size(view(), "unconstrained"));
         assertEquals(1, size(view("hasConstraintModels", true), "constrained"));
     }

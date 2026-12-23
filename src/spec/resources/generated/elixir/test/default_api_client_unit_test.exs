@@ -453,7 +453,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport051"
-  test "returns response headers" do
+  test "the transport returns the response headers with the response" do
     base_url = start_server(200, "application/json", "ok", [{"X-Test-Header", "test-value"}])
     client = PetstoreClient.DefaultApiClient.new()
 
@@ -465,7 +465,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport050"
-  test "returns non 2xx status code" do
+  test "the transport returns the status code of a non-2xx response" do
     base_url = start_server(404, "text/plain", "not found")
     client = PetstoreClient.DefaultApiClient.new()
 
@@ -483,7 +483,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport055"
-  test "sends put request" do
+  test "the transport sends a PUT request" do
     base_url = start_server(200, "application/json", ~s({"method":"PUT"}))
     client = PetstoreClient.DefaultApiClient.new()
 
@@ -501,7 +501,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport053"
-  test "sends delete request" do
+  test "the transport sends a DELETE request" do
     base_url = start_server(200, "application/json", ~s({"method":"DELETE"}))
     client = PetstoreClient.DefaultApiClient.new()
 
@@ -616,7 +616,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport041"
-  test "injects custom user agent" do
+  test "a custom user agent set in the transport options is sent in the User-Agent header" do
     {base_url, _port} = start_header_capture_server()
     transport = PetstoreClient.TransportOptions.new(user_agent: "MyApp/1.0")
     client = PetstoreClient.DefaultApiClient.new(transport)
@@ -730,7 +730,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport043"
-  test "injects request id" do
+  test "a request id header is injected" do
     {base_url, _port} = start_header_capture_server()
     transport = PetstoreClient.TransportOptions.new(inject_request_id: true)
     client = PetstoreClient.DefaultApiClient.new(transport)
@@ -909,7 +909,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "options005"
-  test "caller headers override defaults" do
+  test "a header the caller passes for a call overrides the default header of the same name" do
     {base_url, _port} = start_header_capture_server()
     transport = PetstoreClient.TransportOptions.new(default_headers: %{"Accept" => "text/plain"})
     client = PetstoreClient.DefaultApiClient.new(transport)
@@ -1307,6 +1307,28 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert headers["x-trace"] == "keep"
   end
 
+  @tag bhv: "redirects057"
+  test "a request that only refuses redirects still carries the transport default headers" do
+    {url, _} = start_header_capture_server()
+
+    transport =
+      PetstoreClient.TransportOptions.new(default_headers: %{"X-Api-Key" => "for-the-api"})
+
+    client = PetstoreClient.DefaultApiClient.new(transport)
+
+    PetstoreClient.DefaultApiClient.send_request(
+      client,
+      :get,
+      url <> "/test",
+      %{},
+      nil,
+      no_redirect: true
+    )
+
+    assert_receive {:captured_headers, headers}, 5000
+    assert headers["x-api-key"] == "for-the-api"
+  end
+
   @tag bhv: "redirects052"
   test "a redirect to a different origin removes Authorization Cookie and secret headers" do
     {target_url, _} = start_header_capture_server()
@@ -1596,7 +1618,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "retries016"
-  test "a body is replayed across an https to https redirect because no security is downgraded" do
+  test "a request body is replayed across an https to https redirect" do
     https = "https://api.example.com/x"
 
     refute PetstoreClient.DefaultApiClient.refuse_body_replay?(
@@ -1712,7 +1734,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "redirects017"
-  test "psr18 follows redirect when not suppressed" do
+  test "a redirect is followed when redirect following is not suppressed" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(302, "#{target_url}/echo")
 
@@ -1974,14 +1996,14 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "redirects051"
-  test "a 303 turns a follow up request into a GET except that a HEAD request stays HEAD" do
+  test "a 303 turns a follow-up request into a GET except that a HEAD request stays HEAD" do
     assert DefaultApiClient.redirect_method(303, :post) == :get
     assert DefaultApiClient.redirect_method(303, :get) == :get
     assert DefaultApiClient.redirect_method(303, :head) == :head
   end
 
   @tag bhv: "redirects053"
-  test "authorization is kept on same origin redirects and removed when the scheme changes" do
+  test "authorization is kept on same-origin redirects and removed when the scheme changes" do
     same =
       routed_client(%{
         "https://same.invalid/start" => {302, [{"location", "https://same.invalid/next"}], ""},
@@ -2073,7 +2095,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "redirects042"
-  test "a 307 redirect of a bodyless POST stays a POST and sends Content Length zero" do
+  test "a 307 redirect of a bodyless POST stays a POST and sends content length zero" do
     client =
       routed_client(%{
         "https://api.invalid/start" => {307, [{"location", "https://api.invalid/landing"}], ""},
@@ -2248,7 +2270,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "redirects026"
-  test "throws Api Exception when max Redirects is exceeded" do
+  test "exceeding the redirect limit raises an API error" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(302, "#{target_url}/echo")
 
@@ -2307,7 +2329,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   # A malformed or non-HTTP request URL is a caller mistake: ArgumentError,
   # never a NetworkException.
   @tag bhv: "errors040"
-  test "malformed request URL raises Argument Error" do
+  test "a malformed request URL raises an invalid argument error" do
     client = PetstoreClient.DefaultApiClient.new()
 
     for url <- ["http://[::1", "file:///etc/passwd", "not a url"] do
@@ -2353,7 +2375,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "errors039"
-  test "garbage PEM ca Cert Path throws Argument Error at construction" do
+  test "a CA certificate file that is not PEM is refused at construction" do
     path = Path.join(System.tmp_dir!(), "garbage-ca-#{System.unique_integer([:positive])}.pem")
     File.write!(path, "this is not a certificate")
     on_exit(fn -> File.rm(path) end)
@@ -2442,7 +2464,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport029"
-  test "a response body that stalls after the headers throws Network Timeout Exception" do
+  test "a response body that stalls after the headers raises a network timeout error" do
     base_url = start_partial_body_server(:stall)
     transport = PetstoreClient.TransportOptions.new(timeout: 300)
     client = PetstoreClient.DefaultApiClient.new(transport)
@@ -2897,7 +2919,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   # `%Finch.Error{reason: :pool_timeout}`, which used to miss the transport
   # clause entirely and surface the same expired deadline as a NetworkException.
   @tag bhv: "transport031"
-  test "connect deadline raises network timeout exception" do
+  test "a connect deadline raises a network timeout error" do
     for cause <- [
           %Req.TransportError{reason: :timeout},
           %Finch.Error{reason: :pool_timeout}
@@ -3444,7 +3466,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   # ── Multipart filename directive (Gap BI / Gap F) ──────────────────────────
 
   @tag bhv: "serializationwire044"
-  test "multipart filename non ascii emits rfc 5987" do
+  test "a non-ASCII multipart filename is sent with an RFC 5987 encoded form" do
     cd = PetstoreClient.DefaultApiClient.build_content_disposition("file", "日本.pdf")
     assert String.contains?(cd, "filename*=UTF-8''")
     assert String.contains?(cd, "%E6%97%A5%E6%9C%AC")
@@ -3452,6 +3474,15 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
     assert PetstoreClient.DefaultApiClient.build_content_disposition("file", "résumé+a&b.pdf") =~
              "filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"
+  end
+
+  @tag bhv: "serializationwire513"
+  test "a control character in a non ascii multipart filename becomes an underscore in the fallback" do
+    cd = PetstoreClient.DefaultApiClient.build_content_disposition("file", "é\tb.txt")
+
+    assert cd ==
+             ~s(Content-Disposition: form-data; name="file"; filename="__b.txt"; ) <>
+               "filename*=UTF-8''%C3%A9%09b.txt"
   end
 
   @tag bhv: "serialization124"
@@ -3484,6 +3515,12 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     refute String.contains?(cd, "filename*=")
   end
 
+  @tag bhv: "serializationwire512"
+  test "a multipart filename of ascii characters with a tab has no filename star" do
+    cd = PetstoreClient.DefaultApiClient.build_content_disposition("file", "a\tb.txt")
+    assert cd == ~s(Content-Disposition: form-data; name="file"; filename="a\tb.txt")
+  end
+
   @tag bhv: "serializationwire042"
   test "multipart filename backslash escapes quotes" do
     cd = PetstoreClient.DefaultApiClient.build_content_disposition("file", "a\"b.txt")
@@ -3491,7 +3528,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "serializationwire043"
-  test "multipart filename crlf rejected" do
+  test "a multipart filename with a CR or LF is refused before sending" do
     for bad <- ["a\rb.pdf", "a\nb.pdf", "a\r\nb.pdf"] do
       assert_raise ArgumentError, fn ->
         PetstoreClient.DefaultApiClient.build_content_disposition("file", bad)

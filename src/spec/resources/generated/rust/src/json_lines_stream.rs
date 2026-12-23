@@ -84,6 +84,11 @@ pub struct JsonLinesStream<T> {
     part_number: u64,
 }
 
+/// Whether a line, record or part holds the JSON value `null` and no item.
+fn is_null_item(text: &str) -> bool {
+    text.trim() == "null"
+}
+
 impl<T> JsonLinesStream<T> {
     /// Wraps an open response body.
     pub(crate) fn new(
@@ -281,15 +286,21 @@ impl<T> JsonLinesStream<T> {
         if text.trim().is_empty() {
             return None;
         }
-        match (self.decoder)(text) {
-            Ok(item) => Some(Ok(item)),
-            Err(error) => {
-                let message = format!("{} does not decode: {}", label, error);
-                let failure = self.failure(message, Some(Box::new(error)));
-                self.close();
-                Some(Err(failure))
+        /* A null is refused whatever the item schema: it is not an item. */
+        let (message, cause) = if is_null_item(text) {
+            (format!("{} does not decode: the item is null", label), None)
+        } else {
+            match (self.decoder)(text) {
+                Ok(item) => return Some(Ok(item)),
+                Err(error) => (
+                    format!("{} does not decode: {}", label, error),
+                    Some(Box::new(error) as Box<dyn std::error::Error + Send + Sync>),
+                ),
             }
-        }
+        };
+        let failure = self.failure(message, cause);
+        self.close();
+        Some(Err(failure))
     }
 
     /// Aborts the connection and ends the stream; the next read finds it ended.
@@ -377,6 +388,15 @@ impl<T> Stream for JsonLinesStream<T> {
                 }
                 if line.trim().is_empty() {
                     continue;
+                }
+                if is_null_item(&line) {
+                    let message = format!(
+                        "Line {} of the JSON Lines response does not decode: the item is null",
+                        this.line_number
+                    );
+                    let failure = this.failure(message, None);
+                    this.close();
+                    return Poll::Ready(Some(Err(failure)));
                 }
                 return match (this.decoder)(&line) {
                     Ok(item) => Poll::Ready(Some(Ok(item))),
@@ -473,7 +493,7 @@ impl<T> std::fmt::Debug for JsonLinesStream<T> {
         };
         write!(
             f,
-            "JsonLinesStream(status={}, lines_read={})",
+            "JsonLinesStream(status_code={}, lines_read={})",
             self.source.status_code(),
             read
         )
@@ -577,8 +597,63 @@ mod tests {
             "the stream ended at the bad line"
         );
         assert_eq!(
-            "JsonLinesStream(status=200, lines_read=3)",
+            "JsonLinesStream(status_code=200, lines_read=3)",
             format!("{stream}")
+        );
+    }
+
+    #[tokio::test]
+    /* bhv: streaming801 */
+    async fn a_null_item_of_a_json_lines_or_json_sequence_stream_raises_the_serialization_error_naming_its_line_or_record(
+    ) {
+        let mut lines = text_lines(bytes("{\"a\":1}\nnull\n"), 1024);
+        assert_eq!(
+            "{\"a\":1}",
+            lines.next().await.expect("item").expect("decoded")
+        );
+        let failure = lines
+            .next()
+            .await
+            .expect("the failure")
+            .expect_err("line 2 is null");
+        let failure = failure
+            .downcast::<SerializationException>()
+            .expect("a serialization error");
+        assert!(
+            failure
+                .to_string()
+                .contains("Line 2 of the JSON Lines response does not decode: the item is null"),
+            "{}",
+            failure
+        );
+        assert!(
+            lines.next().await.is_none(),
+            "the stream ended at the null item"
+        );
+
+        let mut sequence = records("\u{1e}{\"a\":1}\n\u{1e}null\n");
+        assert_eq!(
+            "{\"a\":1}",
+            sequence.next().await.expect("item").expect("decoded")
+        );
+        let failure = sequence
+            .next()
+            .await
+            .expect("the failure")
+            .expect_err("record 2 is null");
+        let failure = failure
+            .downcast::<SerializationException>()
+            .expect("a serialization error");
+        assert!(
+            failure.to_string().contains(
+                "Record 2 of the JSON sequence response does not decode: the item is null"
+            ),
+            "{}",
+            failure
+        );
+        assert!(
+            sequence.next().await.is_none(),
+            "the stream ended at the null record"
         );
     }
 

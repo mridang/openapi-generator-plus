@@ -1301,7 +1301,7 @@ class BetterDartCodegenTest {
   }
 
   @Test
-  void serverSelectorPlacement() {
+  void theServerSelectorIsPlacedAfterTheOptionsArgument() {
     org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.OPTIONS_MOVED_AFTER, new BetterDartCodegen().serverPlacement());
   }
 

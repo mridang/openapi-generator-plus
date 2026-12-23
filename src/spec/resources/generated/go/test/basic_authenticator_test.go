@@ -36,7 +36,7 @@ func mustBasic(t *testing.T, host, username, password string) *auth.BasicAuthent
 }
 
 // bhv: authbasic011
-func TestBasicAuthenticator_ValidCredentialsProduceBasicHeader(t *testing.T) {
+func TestBasicAuthenticator_ValidCredentialsProduceABasicAuthorizationHeader(t *testing.T) {
 	t.Parallel()
 	a := mustBasic(t, "https://api.example.com", "alice", "s3cret")
 	headers := a.AuthHeaders()
@@ -81,7 +81,7 @@ func TestBasicAuthenticator_RejectsUsernameWithColonAtConstruction(t *testing.T)
 }
 
 // bhv: authbasic006
-func TestBasicAuthenticator_RedactsSecret(t *testing.T) {
+func TestBasicAuthenticator_TheStringFormOfTheAuthenticatorMasksItsSecret(t *testing.T) {
 	t.Parallel()
 	a := mustBasic(t, "https://api.example.com", "alice", "s3cret")
 	for _, s := range []string{a.String(), fmt.Sprintf("%v", a), fmt.Sprintf("%+v", a), fmt.Sprintf("%#v", a), fmt.Sprintf("%v", *a), fmt.Sprintf("%+v", *a), fmt.Sprintf("%#v", *a)} {
@@ -97,7 +97,7 @@ func TestBasicAuthenticator_RedactsSecret(t *testing.T) {
 // Credentials are encoded as UTF-8 before the base64 step (RFC 7617 §2.1), so a
 // non-ASCII pair yields the same header in every SDK.
 // bhv: authbasic004
-func TestBasicAuthenticator_NonAsciiCredentialsAreEncodedAsUtf8(t *testing.T) {
+func TestBasicAuthenticator_NonASCIICredentialsAreEncodedAsUTF8(t *testing.T) {
 	t.Parallel()
 	a := mustBasic(t, "https://api.example.com", "ünïcødé", "pässwörd")
 	headers := a.AuthHeaders()
@@ -264,7 +264,7 @@ func TestBasicAuthenticator_TheMD5AnswerToTheRFC7616ExampleChallengeHasTheExpect
 // The SHA-256 answer to the RFC 7616 example has the published response, and
 // the -sess variants hash the first value again with the nonce and the cnonce.
 // bhv: authdigest701
-func TestBasicAuthenticator_TheSHA256DigestAnswerToTheRFC7616ExampleChallengeHasTheExpectedResponse(t *testing.T) {
+func TestBasicAuthenticator_TheSHA256AnswerToTheRFC7616ExampleChallengeHasTheExpectedResponse(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		algorithm string

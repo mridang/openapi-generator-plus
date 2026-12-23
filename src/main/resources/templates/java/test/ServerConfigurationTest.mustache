@@ -293,7 +293,7 @@ class ServerConfigurationTest {
 
     @Test
     @Tag("servers015")
-    @DisplayName("allows a null description")
+    @DisplayName("a null description is allowed")
     void allowsANullDescription() {
         ServerConfiguration config =
                 new ServerConfiguration("https://api.example.com", null, Map.of());

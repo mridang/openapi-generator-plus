@@ -11,7 +11,7 @@ use {{packageName}}::ConfigurationException;
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authapikey014 */
-async fn valid_header_key_passes() {
+async fn a_valid_header_api_key_is_accepted() {
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
         "X-API-Key",
@@ -25,7 +25,7 @@ async fn valid_header_key_passes() {
 
 #[test]
 /* bhv: authapikey016 */
-fn valid_query_key_passes() {
+fn a_valid_query_api_key_is_accepted() {
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
         "api_key",
@@ -39,7 +39,7 @@ fn valid_query_key_passes() {
 
 #[test]
 /* bhv: authapikey013 */
-fn valid_cookie_key_passes() {
+fn a_valid_cookie_api_key_is_accepted() {
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
         "session",
@@ -53,7 +53,7 @@ fn valid_cookie_key_passes() {
 
 #[test]
 /* bhv: authapikey009 */
-fn query_location_accepts_a_non_ascii_key() {
+fn the_query_location_accepts_a_non_ascii_api_key() {
     // Non-header locations accept arbitrary chars.
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
@@ -99,7 +99,7 @@ fn an_empty_or_control_character_key_or_token_is_refused_however_it_is_supplied(
 /// value must be absent and a `***` redaction marker present.
 #[test]
 /* bhv: authapikey010 */
-fn redacts_the_api_key_in_to_string() {
+fn the_string_form_of_the_api_key_authenticator_masks_the_key() {
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
         "X-API-Key",
@@ -292,31 +292,31 @@ fn refusal_reason(key: &str, location: ApiKeyLocation) -> String {
 
 #[test]
 /* bhv: authapikey002 */
-fn crlf_in_cookie_key_throws_at_construction() {
+fn a_cr_or_lf_in_a_cookie_api_key_is_refused_at_construction() {
     assert!(refusal_reason("abc\r\n", ApiKeyLocation::Cookie).contains("control characters"));
 }
 
 #[test]
 /* bhv: authapikey003 */
-fn crlf_in_query_key_throws_at_construction() {
+fn a_cr_or_lf_in_a_query_api_key_is_refused_at_construction() {
     assert!(refusal_reason("abc\r\n", ApiKeyLocation::Query).contains("control characters"));
 }
 
 #[test]
 /* bhv: authapikey004 */
-fn empty_key_cookie_throws_at_construction() {
+fn an_empty_cookie_api_key_is_refused_at_construction() {
     assert!(refusal_reason("", ApiKeyLocation::Cookie).contains("must not be empty"));
 }
 
 #[test]
 /* bhv: authapikey005 */
-fn empty_key_header_throws_at_construction() {
+fn an_empty_header_api_key_is_refused_at_construction() {
     assert!(refusal_reason("", ApiKeyLocation::Header).contains("must not be empty"));
 }
 
 #[test]
 /* bhv: authapikey006 */
-fn empty_key_query_throws_at_construction() {
+fn an_empty_query_api_key_is_refused_at_construction() {
     assert!(refusal_reason("", ApiKeyLocation::Query).contains("must not be empty"));
 }
 
@@ -340,7 +340,7 @@ fn rejects_a_key_made_only_of_ascii_whitespace_such_as_a_vertical_tab() {
 
 #[test]
 /* bhv: authapikey015 */
-fn valid_query_key_is_exposed_in_query_params() {
+fn a_valid_query_api_key_is_exposed_in_the_query_parameters() {
     let auth = ApiKeyAuthenticator::new("https://api.example.com", "api_key", "abc123", ApiKeyLocation::Query)
         .unwrap();
     assert_eq!(auth.query_params().get("api_key").map(|s| s.as_str()), Some("abc123"));
@@ -349,7 +349,7 @@ fn valid_query_key_is_exposed_in_query_params() {
 
 #[test]
 /* bhv: authapikey017 */
-fn whitespace_only_key_throws_at_construction() {
+fn an_api_key_made_only_of_whitespace_is_refused_at_construction() {
     assert!(refusal_reason("   ", ApiKeyLocation::Cookie).contains("must not be empty"));
 }
 

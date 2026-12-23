@@ -168,7 +168,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoauthcode007"
-    test "builds authorization url with state" do
+    test "the authorization URL carries the state value" do
       auth = create_authenticator()
 
       url =
@@ -446,7 +446,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoauthcode002"
-    test "a rejected refresh surfaces OAuth2 Server Exception after one POST" do
+    test "a rejected refresh surfaces the OAuth2 server error after one POST" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -666,7 +666,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoauthcode023"
-    test "the authorization url carries a PKCE S256 challenge that the code exchange proves" do
+    test "the authorization URL carries a PKCE S256 challenge that the code exchange proves" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -833,7 +833,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
     end
 
     @tag bhv: "auth020"
-    test "a PKCE code verifier is sent only with the first code exchange never with a refresh" do
+    test "a PKCE code verifier is sent only with the first code exchange and never with a refresh" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -909,7 +909,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoauthcode010"
-    test "exchange code rejects empty code" do
+    test "exchanging an empty authorization code is refused" do
       auth = create_authenticator()
 
       err =
@@ -930,7 +930,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoauthcode027"
-    test "throws before exchange code called" do
+    test "a request made before the authorization code is exchanged fails" do
       auth = create_authenticator()
 
       assert_raise RuntimeError, fn ->
@@ -976,7 +976,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoauthcode014"
-    test "get host returns configured host" do
+    test "the authenticator reports the host it was configured with" do
       auth = create_authenticator()
 
       assert PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.host(auth) ==
@@ -1079,7 +1079,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
     end
 
     @tag bhv: "authbasic006"
-    test "redacts secret" do
+    test "the string form of the authenticator masks its secret" do
       auth = create_authenticator()
 
       refute inspect(auth) =~ "my-client-secret"
@@ -1096,7 +1096,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
     end
 
     @tag bhv: "auth008"
-    test "the PKCE S256 challenge matches the RFC 7636 appendix B value" do
+    test "the S256 PKCE challenge matches the RFC 7636 appendix B value" do
       verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
 
       assert Base.url_encode64(:crypto.hash(:sha256, verifier), padding: false) ==
@@ -1110,7 +1110,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
     end
 
     @tag bhv: "auth014"
-    test "the authorization URL encodes spaces between scopes as 20 never as a plus sign" do
+    test "the authorization URL encodes spaces between scopes as %20 and never as a plus sign" do
       url =
         PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.build_authorization_url(
           create_authenticator(),

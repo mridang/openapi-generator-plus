@@ -37,7 +37,7 @@ async fn already_prefixed_token_is_not_doubled() {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authbearer007 */
-async fn lowercase_bearer_prefix_is_stripped() {
+async fn a_lowercase_bearer_prefix_on_the_token_is_stripped() {
     let auth = BearerAuthenticator::new("https://api.example.com", "bearer xyz").unwrap();
     let headers = auth.auth_headers().await;
     assert_eq!(
@@ -181,11 +181,26 @@ async fn token_that_merely_begins_with_the_word_bearer_is_kept_whole() {
     );
 }
 
+/// A token with an inner space or tab is sent unchanged: only its ends are refused.
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authbearer029 */
+async fn a_bearer_token_with_an_inner_space_or_tab_is_sent_as_it_is() {
+    let inner = BearerAuthenticator::new("https://api.example.com", "abc def\tghi").unwrap();
+    assert_eq!(
+        inner
+            .auth_headers()
+            .await
+            .get("Authorization")
+            .map(|s| s.as_str()),
+        Some("Bearer abc def\tghi")
+    );
+}
+
 /// The default Debug representation must mask the stored token: the secret
 /// value must be absent and a `***` redaction marker present.
 #[test]
 /* bhv: authbearer011 */
-fn redacts_the_token_in_to_string() {
+fn the_string_form_of_the_bearer_authenticator_masks_the_token() {
     let auth = BearerAuthenticator::new("https://api.example.com", "xyz").unwrap();
     let debug = format!("{:?}", auth);
     assert!(!debug.contains("token: \"xyz\""));
@@ -318,7 +333,7 @@ async fn a_provider_result_is_validated_like_a_fixed_token() {
 
 #[test]
 /* bhv: lifecycle005 */
-fn bearer_rejects_empty_token() {
+fn a_bearer_authenticator_refuses_an_empty_token() {
     for token in ["", " \t "] {
         match BearerAuthenticator::new("https://api.example.com", token) {
             Err(ConfigurationException::InvalidArgument(reason)) => {
@@ -334,7 +349,7 @@ fn bearer_rejects_empty_token() {
 
 #[test]
 /* bhv: lifecycle006 */
-fn the_bearer_authenticator_rejects_cr_lf_and_non_ascii_characters_per_rfc_7230() {
+fn a_bearer_authenticator_refuses_a_token_with_cr_lf_or_non_ascii_characters() {
     for token in ["tok\r\n", "tokén"] {
         match BearerAuthenticator::new("https://api.example.com", token) {
             Err(ConfigurationException::InvalidArgument(reason)) => {

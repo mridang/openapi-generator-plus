@@ -90,6 +90,43 @@ describe {{moduleName}}::Auth::OAuth::OpenIdConnectAuthenticator do
     { status: 200, body: { 'access_token' => 'oidc_tok', 'refresh_token' => 'oidc_ref', 'expires_in' => 3600 } }
   end
 
+  # bhv: authoidc054
+  it 'discovery follows a redirect and carries none of the transport default headers' do
+    seen = []
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      stub.get('/.well-known/openid-configuration') do |env|
+        seen << env.request_headers.to_h.transform_keys(&:downcase)
+        [302, { 'location' => '/v2/.well-known/openid-configuration' }, '']
+      end
+      stub.get('/v2/.well-known/openid-configuration') do |env|
+        seen << env.request_headers.to_h.transform_keys(&:downcase)
+        document = {
+          'issuer' => 'http://localhost',
+          'authorization_endpoint' => 'http://localhost/authorize',
+          'token_endpoint' => 'http://localhost/token'
+        }
+        [200, { 'content-type' => 'application/json' }, document.to_json]
+      end
+    end
+    connection = Faraday.new('http://localhost') { |f| f.adapter :test, stubs }
+    transport = {{moduleName}}::TransportOptions.builder.connection(connection).follow_redirects(true)
+                                                 .default_headers({ 'Authorization' => 'Bearer api-token', 'X-Default' => 'default' })
+                                                 .build
+    auth = {{moduleName}}::Auth::OAuth::OpenIdConnectAuthenticator.new(
+      'http://localhost', 'http://localhost/.well-known/openid-configuration', 'my_client_id', 'my_client_secret',
+      'http://localhost/callback', %w[openid profile]
+    )
+    auth.api_client = {{moduleName}}::DefaultApiClient.new(transport)
+
+    url = auth.build_authorization_url('state_abc')
+    _(url).must_include 'http://localhost/authorize?'
+    _(seen.length).must_equal 2
+    seen.each do |headers|
+      _(headers).wont_include 'authorization'
+      _(headers).wont_include 'x-default'
+    end
+  end
+
   # bhv: authoidc002
   it 'builds authorization url from discovery' do
     client = FakeOidcClient.new([discovery_response])

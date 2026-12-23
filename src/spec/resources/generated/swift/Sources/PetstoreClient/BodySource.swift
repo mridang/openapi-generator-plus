@@ -213,7 +213,7 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible,
         return was
       }
       guard first else {
-        throw ConfigurationException.invalidState("A single-use BodySource can be sent only once")
+        throw ConfigurationException.invalidState("A single use request body can be sent only once")
       }
       return pump(chunks, length: declaredLength)
     case .multipart(let pieces):
@@ -250,7 +250,7 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible,
         return was
       }
       guard first else {
-        throw ConfigurationException.invalidState("A single-use BodySource can be sent only once")
+        throw ConfigurationException.invalidState("A single use request body can be sent only once")
       }
       return chunks
     case .multipart(let pieces):

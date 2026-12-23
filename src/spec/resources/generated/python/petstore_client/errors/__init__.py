@@ -115,7 +115,9 @@ class ApiException(OpenAPIException):
         self._response_body = response_body
         self._error_body = error_body
         self._request_method = request_method
-        self._request_path = request_path
+        self._request_path = (
+            request_path.split("?", 1)[0] if request_path is not None else None
+        )
         # Same chaining a `raise ... from cause` produces, so the cause is
         # reachable as `__cause__` however the error was constructed.
         if cause is not None:
@@ -375,10 +377,10 @@ class ApiException(OpenAPIException):
         """
         msg = self.message or "Error message: the server returns an error"
 
-        if self.request_method and self.request_path:
-            msg += f"\nRequest: {self.request_method} {self.request_path}"
         if self.status_code:
             msg += f"\nHTTP status code: {self.status_code}"
+        if self.request_method and self.request_path:
+            msg += f"\nRequest: {self.request_method} {self.request_path}"
         if self.response_headers:
             # Compact JSON with sorted keys and literal non-ASCII (D17), so the
             # line reads the same in all twelve SDKs.

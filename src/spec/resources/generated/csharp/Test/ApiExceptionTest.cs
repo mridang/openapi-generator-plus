@@ -159,9 +159,9 @@ public class ApiExceptionTest
         Assert.IsType<NotFoundException>(ex);
         Assert.Equal("GET", ex.RequestMethod);
         Assert.Equal("/items/7", ex.RequestPath);
-        Assert.Equal("API returned status code 404 for GET /items/7", ex.Message);
+        Assert.Equal("API returned status code 404", ex.Message);
         Assert.StartsWith(
-            "API returned status code 404 for GET /items/7",
+            "API returned status code 404\nHTTP status code: 404\nRequest: GET /items/7",
             ex.ToString(),
             StringComparison.Ordinal
         );
@@ -221,7 +221,7 @@ public class ApiExceptionTest
 
         Assert.Equal("POST", ex.RequestMethod);
         Assert.Equal("/orders", ex.RequestPath);
-        Assert.Equal($"API returned status code {status} for POST /orders", ex.Message);
+        Assert.Equal($"API returned status code {status}", ex.Message);
     }
 
     [Fact(
@@ -236,7 +236,7 @@ public class ApiExceptionTest
     }
 
     [Fact(
-        DisplayName = "a message truncates a body only above 1 ki b and the full body stays on the error"
+        DisplayName = "a message truncates a body only above 1 KiB and the full body stays on the error"
     )]
     [Trait("bhv", "errors086")]
     public void AMessageTruncatesABodyOnlyAbove1KiBAndTheFullBodyStaysOnTheError()
@@ -312,7 +312,7 @@ public class ApiExceptionTest
 
         Assert.Equal("GET", ex.RequestMethod);
         Assert.Equal("/items/7", ex.RequestPath);
-        Assert.Contains("GET /items/7", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("\nRequest: GET /items/7", ex.ToString(), StringComparison.Ordinal);
     }
 
     [Fact(
@@ -346,7 +346,7 @@ public class ApiExceptionTest
     }
 
     [Fact(
-        DisplayName = "a typed error for a 4 xx or 5 xx status is found by its status class family check"
+        DisplayName = "a typed error for a 4xx or 5xx status is found by its status class family check"
     )]
     [Trait("bhv", "errors095")]
     public void ATypedErrorForA4xxOr5xxStatusIsFoundByItsStatusClassFamilyCheck()
@@ -369,7 +369,7 @@ public class ApiExceptionTest
         Assert.Equal(typeof(ApiException), ex.GetType());
     }
 
-    [Fact(DisplayName = "an unrecognised 4 xx status raises the generic client error")]
+    [Fact(DisplayName = "an unrecognised 4xx status raises the generic client error")]
     [Trait("bhv", "errors097")]
     public void AnUnrecognised4xxStatusRaisesTheGenericClientError()
     {
@@ -385,18 +385,20 @@ public class ApiExceptionTest
     public void TheRequestMethodAndPathAppearOnTheirOwnLineAndNeverCarryTheQueryString()
     {
         var ex = ApiException.FromResponse(
-            400,
+            404,
             ResponseHeaders.Empty,
             null,
             "GET",
             "/items?key=secret#frag"
         );
 
-        Assert.Equal("/items", ex.RequestPath);
-        Assert.DoesNotContain("secret", ex.Message, StringComparison.Ordinal);
+        Assert.Equal(
+            "API returned status code 404\nHTTP status code: 404\nRequest: GET /items",
+            ex.ToString()
+        );
     }
 
-    [Fact(DisplayName = "from response without a request keeps the plain message")]
+    [Fact(DisplayName = "an error built from a response with no request keeps the plain message")]
     [Trait("bhv", "errors012")]
     public void FromResponseWithoutARequestKeepsThePlainMessage()
     {
@@ -433,7 +435,7 @@ public class ApiExceptionTest
         Assert.IsType<System.Text.Json.JsonElement>(ex.ErrorBody);
     }
 
-    [Fact(DisplayName = "ABOM prefixed error body is parsed")]
+    [Fact(DisplayName = "an error body that starts with a BOM is parsed")]
     [Trait("bhv", "errors008")]
     public void ABOMPrefixedErrorBodyIsParsed()
     {
@@ -443,7 +445,9 @@ public class ApiExceptionTest
         Assert.Equal(1, body.GetProperty("code").GetInt32());
     }
 
-    [Fact(DisplayName = "from response keeps a scalar json body as the error body")]
+    [Fact(
+        DisplayName = "an error built from a response keeps a scalar JSON body as its error body"
+    )]
     [Trait("bhv", "errors010")]
     public void FromResponseKeepsAScalarJsonBodyAsTheErrorBody()
     {
@@ -453,7 +457,7 @@ public class ApiExceptionTest
         Assert.Equal("just text", body.GetString());
     }
 
-    [Fact(DisplayName = "get typed error body returns null for an empty response body")]
+    [Fact(DisplayName = "the typed error body is null for an empty response body")]
     [Trait("bhv", "errors016")]
     public void GetTypedErrorBodyReturnsNullForAnEmptyResponseBody()
     {
@@ -503,7 +507,9 @@ public class ApiExceptionTest
         Assert.Equal("Error message: the server returns an error", ex.ToString());
     }
 
-    [Fact(DisplayName = "get typed error body throws serialization exception for malformed JSON")]
+    [Fact(
+        DisplayName = "reading the typed error body raises a serialization error for malformed JSON"
+    )]
     [Trait("bhv", "errors017")]
     public void GetTypedErrorBodyThrowsSerializationExceptionForMalformedJSON()
     {
@@ -530,7 +536,7 @@ public class ApiExceptionTest
         Assert.Equal(7L, typed!.Id);
     }
 
-    [Fact(DisplayName = "get typed error body returns null when there is no response body")]
+    [Fact(DisplayName = "the typed error body is null when there is no response body")]
     [Trait("bhv", "errors015")]
     public void GetTypedErrorBodyReturnsNullWhenThereIsNoResponseBody()
     {
@@ -605,7 +611,7 @@ public class ApiExceptionTest
         Assert.Same(cause, timeout.InnerException);
     }
 
-    [Fact(DisplayName = "serialization exception is a open API exception")]
+    [Fact(DisplayName = "a serialization error is an OpenAPI error")]
     [Trait("bhv", "errors025")]
     public void SerializationExceptionIsAOpenAPIException()
     {
@@ -751,7 +757,7 @@ public class ApiExceptionTest
     }
 
     [Fact(
-        DisplayName = "the error text cuts a long response body at 1 ki b and counts the bytes left out"
+        DisplayName = "the error text cuts a long response body at 1 KiB and counts the bytes left out"
     )]
     [Trait("bhv", "errors065")]
     public void TheErrorTextCutsALongResponseBodyAt1KiBAndCountsTheBytesLeftOut()
@@ -977,13 +983,15 @@ public class ApiExceptionTest
         Assert.Equal(507, ex.StatusCode);
     }
 
-    [Fact(DisplayName = "from response names the request in the message and the fields")]
+    [Fact(
+        DisplayName = "an error built from a response names the request in its message and fields"
+    )]
     [Trait("bhv", "errors011")]
     public void FromResponseNamesTheRequestInTheMessageAndTheFields()
     {
         var ex = ApiException.FromResponse(409, ResponseHeaders.Empty, null, "DELETE", "/orders/9");
 
-        Assert.Equal("API returned status code 409 for DELETE /orders/9", ex.Message);
+        Assert.Equal("API returned status code 409", ex.Message);
         Assert.Equal("DELETE", ex.RequestMethod);
         Assert.Equal("/orders/9", ex.RequestPath);
     }
@@ -1005,7 +1013,7 @@ public class ApiExceptionTest
         );
     }
 
-    [Fact(DisplayName = "get typed error body returns null for empty body")]
+    [Fact(DisplayName = "the typed error body is null for an empty body")]
     [Trait("bhv", "errors028")]
     public void GetTypedErrorBodyReturnsNullForEmptyBody()
     {
@@ -1317,7 +1325,7 @@ public class ApiExceptionTest
     }
 
     [Theory(
-        DisplayName = "a 5 xx status with no specific class is a generic server error other statuses a generic error"
+        DisplayName = "a 5xx status with no specific class is a generic server error and any other status is a generic error"
     )]
     [Trait("bhv", "misc023")]
     [InlineData(507, typeof(ServerException))]

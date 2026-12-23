@@ -138,6 +138,8 @@ int _number(String text) {
   return value;
 }
 
+int? _nullableNumber(String text) => text == 'null' ? null : _number(text);
+
 void main() {
   group('EventStream', () {
     test(
@@ -186,6 +188,59 @@ void main() {
           await reader.moveNext(),
           isFalse,
           reason: 'the stream ended at the bad line',
+        );
+      },
+    );
+
+    test(
+      'a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record',
+      tags: ['streaming801'],
+      () async {
+        final lines = JsonLinesStream<int?>(
+          _bytes('1\nnull\n3\n'),
+          _nullableNumber,
+          1024,
+          'GET',
+          '/items',
+        );
+        final lineReader = StreamIterator(lines);
+        expect(await lineReader.moveNext(), isTrue);
+        expect(lineReader.current, equals(1));
+        await expectLater(
+          lineReader.moveNext(),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.message,
+              'message',
+              equals(
+                'Line 2 of the JSON Lines response does not decode: the item is null',
+              ),
+            ),
+          ),
+        );
+
+        final records = JsonLinesStream<int?>(
+          _bytes('\u001e1\n\u001enull\n'),
+          _nullableNumber,
+          1024,
+          'GET',
+          '/items',
+          true,
+        );
+        final recordReader = StreamIterator(records);
+        expect(await recordReader.moveNext(), isTrue);
+        expect(recordReader.current, equals(1));
+        await expectLater(
+          recordReader.moveNext(),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.message,
+              'message',
+              equals(
+                'Record 2 of the JSON sequence response does not decode: the item is null',
+              ),
+            ),
+          ),
         );
       },
     );
@@ -575,7 +630,7 @@ void main() {
     );
 
     test(
-      'an SSE GET stream stops after five failed reconnects by default and raises the last failure',
+      'an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure',
       tags: ['sse009'],
       () async {
         final script = _Script(['']);
@@ -617,7 +672,7 @@ void main() {
     );
 
     test(
-      'an SSE stream does not reconnect after a 204 a 4xx or a non event stream response',
+      'an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream',
       tags: ['sse011'],
       () async {
         final none = _Script([_noContent()]);

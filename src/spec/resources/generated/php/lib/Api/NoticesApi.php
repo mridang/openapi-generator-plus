@@ -40,7 +40,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function acknowledgeNotice(?AcknowledgeNoticeOptions $options = null): \PetstoreClient\Models\NoticeAcknowledgement
@@ -70,7 +70,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     public function acknowledgeNoticeWithHttpInfo(?AcknowledgeNoticeOptions $options = null): ApiResult
     {
@@ -124,7 +124,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function attachNoticeImage(\PetstoreClient\BodySource $body, ?AttachNoticeImageOptions $options = null, ?string $requestContentType = null): void
@@ -140,7 +140,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function attachNoticeImageWithHttpInfo(\PetstoreClient\BodySource $body, ?AttachNoticeImageOptions $options = null, ?string $requestContentType = null): ApiResult

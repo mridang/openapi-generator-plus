@@ -21,11 +21,15 @@ use petstore::auth::oauth::{OpenIdConnectAuthenticator, SsoAuthAuthenticator};
 use petstore::auth::Authenticator;
 use petstore::auth::HttpAwareAuthenticator;
 use petstore::{
-    ApiException, ConfigurationException, InternalServerErrorException, NetworkException,
-    NetworkTimeoutException, NotFoundException, OAuth2AuthorizationCodeException,
-    OAuth2TokenException, SerializationException,
+    ApiException, ConfigurationException, DefaultApiClient, InternalServerErrorException,
+    NetworkException, NetworkTimeoutException, NotFoundException, OAuth2AuthorizationCodeException,
+    OAuth2TokenException, SerializationException, TransportOptionsBuilder,
 };
 use petstore::{Clock, SystemClock};
+
+mod raw_server;
+
+use raw_server::RawServer;
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -75,7 +79,7 @@ struct FakeApiClient {
     last_url: Mutex<Option<String>>,
     last_body: Mutex<Option<String>>,
     last_method: Mutex<Option<String>>,
-    discovery_no_redirect: Mutex<Option<bool>>,
+    discovery_options: Mutex<Option<(bool, bool)>>,
     get_count: Mutex<u32>,
     gate_posts: AtomicBool,
     post_entered: AtomicBool,
@@ -94,7 +98,7 @@ impl FakeApiClient {
             last_url: Mutex::new(None),
             last_body: Mutex::new(None),
             last_method: Mutex::new(None),
-            discovery_no_redirect: Mutex::new(None),
+            discovery_options: Mutex::new(None),
             get_count: Mutex::new(0),
             gate_posts: AtomicBool::new(false),
             post_entered: AtomicBool::new(false),
@@ -157,8 +161,8 @@ impl FakeApiClient {
         self.last_method.lock().unwrap().clone()
     }
 
-    fn discovery_no_redirect(&self) -> Option<bool> {
-        *self.discovery_no_redirect.lock().unwrap()
+    fn discovery_options(&self) -> Option<(bool, bool)> {
+        *self.discovery_options.lock().unwrap()
     }
 }
 
@@ -182,7 +186,8 @@ impl ApiClient for FakeApiClient {
         >,
     > {
         if method == "GET" {
-            *self.discovery_no_redirect.lock().unwrap() = Some(options.no_redirect);
+            *self.discovery_options.lock().unwrap() =
+                Some((options.no_redirect, options.no_default_headers));
         }
         self.send_request(method, url, headers, body)
     }
@@ -321,7 +326,7 @@ async fn the_authorization_url_always_requests_the_openid_scope_once() {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc010 */
-async fn fetches_discovery_document() {
+async fn the_discovery_document_is_fetched() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
         r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
@@ -345,9 +350,66 @@ async fn fetches_discovery_document() {
 /// oauth-oidc-discovery-no-status-check: a non-2xx discovery response (e.g. a
 /// 500 returning an HTML error page) must surface as a status error, NOT a
 /// misleading "invalid JSON" parse error.
-/* F860: discovery is sent without following redirects, which also keeps the
- * transport's default headers (an API credential) away from the identity
- * provider. */
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoidc054 */
+async fn discovery_follows_a_redirect_and_carries_none_of_the_transport_default_headers() {
+    let server = RawServer::serve(|conn| {
+        if conn
+            .head
+            .starts_with("GET /start/.well-known/openid-configuration ")
+        {
+            let _ = conn.head(
+                302,
+                &[
+                    "Location: /final/.well-known/openid-configuration",
+                    "Content-Length: 0",
+                ],
+            );
+            return;
+        }
+        /* The issuer must equal the configured discovery URL minus its well-known suffix. */
+        let head = conn.head.to_lowercase();
+        let host = head
+            .lines()
+            .find_map(|line| line.strip_prefix("host: "))
+            .unwrap_or_default();
+        let body = r#"{"issuer":"http://HOST/start","authorization_endpoint":"http://HOST/authorize","token_endpoint":"http://HOST/token"}"#
+            .replace("HOST", host);
+        let _ = conn.head(200, &[&format!("Content-Length: {}", body.len())]);
+        let _ = conn.write(body.as_bytes());
+    });
+
+    let transport = TransportOptionsBuilder::new()
+        .default_header("Authorization", "Bearer secret")
+        .build()
+        .expect("valid transport options");
+    let client = Arc::new(DefaultApiClient::new(Some(transport)));
+    let mut auth = OpenIdConnectAuthenticator::new(
+        "https://api.example.com",
+        &server.url("/start/.well-known/openid-configuration"),
+        "my-client-id",
+        "my-client-secret",
+        "https://app.example.com/callback",
+        vec!["openid".to_string()],
+    );
+    auth.set_api_client(client);
+
+    let url = auth
+        .build_authorization_url("state")
+        .await
+        .expect("discovery succeeds");
+
+    assert!(url.starts_with(&server.url("/authorize")), "got: {}", url);
+    let heads = server.heads();
+    assert_eq!(2, heads.len(), "the discovery GET and its redirect target");
+    for head in &heads {
+        assert!(!head.to_lowercase().contains("authorization:"), "{}", head);
+    }
+}
+
+/* F860: discovery is sent without the transport's default headers, which
+ * keeps an API credential away from the identity provider, and it follows
+ * redirects. */
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc008 */
 async fn does_not_send_the_transport_default_headers_to_the_discovery_endpoint() {
@@ -363,12 +425,12 @@ async fn does_not_send_the_transport_default_headers_to_the_discovery_endpoint()
         .await
         .expect("should succeed");
 
-    assert_eq!(Some(true), client.discovery_no_redirect());
+    assert_eq!(Some((false, true)), client.discovery_options());
 }
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc027 */
-async fn throws_when_discovery_returns_a_non_2xx_status() {
+async fn discovery_that_returns_a_non_2xx_status_raises_an_error() {
     let client = Arc::new(FakeApiClient::new());
     // Server returns 500 with an HTML body that is not valid discovery JSON.
     client.enqueue("<html><body>Internal Server Error</body></html>", 500);
@@ -389,7 +451,7 @@ async fn throws_when_discovery_returns_a_non_2xx_status() {
 /// A 404 from discovery is a `NotFoundException`.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc007 */
-async fn discovery404_raises_not_found_exception() {
+async fn a_404_from_the_discovery_endpoint_raises_a_not_found_error() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue("missing", 404);
     let mut auth = create_authenticator();
@@ -560,7 +622,7 @@ async fn get_auth_headers_returns_bearer_after_exchange() {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc025 */
-async fn throws_when_discovery_missing_authorization_endpoint() {
+async fn a_discovery_document_without_an_authorization_endpoint_is_refused() {
     let client = Arc::new(FakeApiClient::new());
     // Missing authorization_endpoint must produce an error rather than build a
     // delegate with a null/empty endpoint URL.
@@ -595,7 +657,7 @@ async fn throws_when_discovery_missing_authorization_endpoint() {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc026 */
-async fn throws_when_discovery_missing_token_endpoint() {
+async fn a_discovery_document_without_a_token_endpoint_is_refused() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
         r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize"}"#,
@@ -684,14 +746,14 @@ async fn a_max_age_beyond_one_year_is_clamped_to_one_year() {
 
 #[test]
 /* bhv: authoauthtwoauthcode014 */
-fn get_host_returns_configured_host() {
+fn the_authenticator_reports_the_host_it_was_configured_with() {
     let auth = create_authenticator();
     assert_eq!("https://api.example.com", auth.host());
 }
 
 #[test]
 /* bhv: authbasic006 */
-fn redacts_secret() {
+fn the_string_form_of_the_authenticator_masks_its_secret() {
     let auth = create_authenticator();
     let debug = format!("{:?}", auth);
     assert!(!debug.contains("my-client-secret"));
@@ -1084,7 +1146,7 @@ async fn rediscovery_keeps_the_pkce_verifier_of_the_authorization_url() {
  * (trailing slash aside), is accepted. */
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc024 */
-async fn throws_when_discovery_issuer_does_not_match_the_discovery_url() {
+async fn a_discovery_issuer_that_does_not_match_the_discovery_url_is_refused() {
     for (issuer, accepted) in [
         (Some("https://auth.example.com"), true),
         (Some("https://auth.example.com/"), true),
@@ -1393,7 +1455,7 @@ async fn a_failed_discovery_request_reports_its_method_and_path_in_the_error() {
         .downcast_ref::<InternalServerErrorException>()
         .unwrap_or_else(|| panic!("expected InternalServerErrorException, got: {}", err));
     assert_eq!(
-        "API returned status code 500 for GET /.well-known/openid-configuration",
+        "API returned status code 500",
         internal.server_error().api_error().message()
     );
 }
@@ -1610,7 +1672,7 @@ async fn a_failed_oidc_discovery_request_reports_its_request_path_without_the_qu
         .downcast_ref::<InternalServerErrorException>()
         .unwrap_or_else(|| panic!("expected InternalServerErrorException, got: {}", err));
     assert_eq!(
-        "API returned status code 500 for GET /.well-known/openid-configuration",
+        "API returned status code 500",
         internal.server_error().api_error().message()
     );
 }

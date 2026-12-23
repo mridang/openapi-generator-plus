@@ -193,7 +193,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoclientcred011"
-    test "sends client id and secret" do
+    test "the token request carries the client id and client secret" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -242,7 +242,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoclientcred013"
-    test "sends scopes" do
+    test "the token request sends the configured scopes" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -295,7 +295,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoclientcred008"
-    test "returns authorization bearer header" do
+    test "the access token is returned as a Bearer Authorization header" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -341,7 +341,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoauthcode014"
-    test "get host returns configured host" do
+    test "the authenticator reports the host it was configured with" do
       auth = create_authenticator()
 
       assert PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.host(auth) ==
@@ -376,7 +376,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoclientcred003"
-    test "caches token across calls" do
+    test "a fetched token is reused across calls" do
       # The token manager caches the access token until expiry, so two
       # consecutive header requests reuse the same token and issue only a
       # single token request. Only one response is queued; a second token
@@ -601,7 +601,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticatorTest do
     end
 
     @tag bhv: "authbasic006"
-    test "redacts secret" do
+    test "the string form of the authenticator masks its secret" do
       auth = create_authenticator()
 
       refute inspect(auth) =~ "my-client-secret"

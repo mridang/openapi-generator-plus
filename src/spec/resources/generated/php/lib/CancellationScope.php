@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace PetstoreClient;
 
 use Psr\Clock\ClockInterface;
+use PetstoreClient\Errors\CancelledException;
 
 /**
  * The SDK's plumbing around {@see CancellationToken}: the cancellation of the call that is

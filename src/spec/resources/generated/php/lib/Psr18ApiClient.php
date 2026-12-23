@@ -19,6 +19,7 @@ namespace PetstoreClient;
 use PetstoreClient\Errors\NetworkException;
 use PetstoreClient\Errors\NetworkTimeoutException;
 use PetstoreClient\Errors\StreamException;
+use PetstoreClient\Errors\CancelledException;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;

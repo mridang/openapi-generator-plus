@@ -143,7 +143,7 @@ describe('OpenTelemetryCallHook', () => {
   });
 
   // bhv: telemetry002
-  test('a 2xx response sets the method URL template server address and status code span unset', () => {
+  test('a 2xx response sets the method, URL template, server address and status code on the span and leaves the span status unset', () => {
     const { hook, exporter } = telemetry();
 
     run(hook, ok);

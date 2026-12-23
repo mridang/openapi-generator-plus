@@ -53,6 +53,15 @@ class BearerAuthenticatorTest {
     }
 
     @Test
+    @Tag("authbearer029")
+    @DisplayName("a bearer token with an inner space or tab is sent as it is")
+    void bearerTokenWithInnerSpaceOrTabIsSentAsItIs() {
+        BearerAuthenticator auth = new BearerAuthenticator("https://api.example.com", "abc def\tghi");
+        Map<String, String> headers = auth.getAuthHeaders();
+        assertEquals("Bearer abc def\tghi", headers.get("Authorization"));
+    }
+
+    @Test
     @Tag("authbearer005")
     @DisplayName("empty token is rejected at construction")
     void emptyTokenIsRejectedAtConstruction() {
@@ -153,7 +162,7 @@ class BearerAuthenticatorTest {
      */
     @Test
     @Tag("authbearer011")
-    @DisplayName("redacts the token in to String")
+    @DisplayName("the string form of a bearer authenticator masks the token")
     void redactsTheTokenInToString() {
         BearerAuthenticator auth = new BearerAuthenticator("https://api.example.com", "xyz");
         String repr = auth.toString();

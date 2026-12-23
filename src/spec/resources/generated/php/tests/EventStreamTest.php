@@ -195,6 +195,35 @@ test('a JSON Lines line that does not decode raises a serialization error naming
     expect($stream->valid())->toBeFalse();
 })->group('streaming004');
 
+test('a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record', function (): void {
+    $decoder = static fn (string $text): mixed => json_decode($text, true, 512, JSON_THROW_ON_ERROR);
+    $lines = EventStream::jsonLines(eventBytes("{\"a\":1}\nnull\n{\"b\":2}\n"), $decoder, 1024, 'GET', '/items');
+    $seen = [];
+
+    try {
+        foreach ($lines as $item) {
+            $seen[] = $item;
+        }
+        test()->fail('Expected the null item to raise');
+    } catch (SerializationException $failure) {
+        expect($failure->getMessage())->toBe('Line 2 of the JSON Lines response does not decode: the item is null');
+    }
+    expect($seen)->toBe([['a' => 1]]);
+
+    $records = EventStream::jsonLines(eventBytes("\x1e{\"a\":1}\n\x1enull\n\x1e{\"b\":2}\n"), $decoder, 1024, 'GET', '/items', true);
+    $seen = [];
+
+    try {
+        foreach ($records as $item) {
+            $seen[] = $item;
+        }
+        test()->fail('Expected the null record to raise');
+    } catch (SerializationException $failure) {
+        expect($failure->getMessage())->toBe('Record 2 of the JSON sequence response does not decode: the item is null');
+    }
+    expect($seen)->toBe([['a' => 1]]);
+})->group('streaming801');
+
 test('a JSON sequence stream yields one decoded item per record', function (): void {
     expect(recordItems("\x1e{\"a\":1}\n\x1e{\"b\":2}\n"))->toBe(['{"a":1}', '{"b":2}']);
 })->group('streaming034');
@@ -373,7 +402,8 @@ test('an SSE reconnect waits the server retry value else a delay that doubles up
     expect(SseStream::reconnectWaitMillis(1, 1000, null, 5000, 0.0))->toBe(5000);
 })->group('sse008');
 
-test('an SSE GET stream stops after five failed reconnects by default and raises the last failure', function (): void {
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure', function (): void {
     $ids = [];
     $stream = openEvents(scriptedOpener([''], $ids));
 
@@ -400,7 +430,8 @@ test('an SSE reconnect counter resets after an event is received', function (): 
     expect($seen)->toBe(['a', 'b', 'c']);
 })->group('sse010');
 
-test('an SSE stream does not reconnect after a 204 a 4xx or a non event stream response', function (): void {
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream', function (): void {
     $none = [];
     expect(eventData(openEvents(scriptedOpener([noContentStream()], $none))))->toBe([]);
     expect($none)->toHaveCount(1);

@@ -16,7 +16,7 @@ namespace Test;
 
 public class TransportOptionsTest
 {
-    [Fact(DisplayName = "verify ssl defaults to true")]
+    [Fact(DisplayName = "the verifySsl option defaults to true")]
     [Trait("bhv", "options043")]
     public void VerifySslDefaultsToTrue()
     {
@@ -24,7 +24,7 @@ public class TransportOptionsTest
         Assert.True(opts.VerifySsl);
     }
 
-    [Fact(DisplayName = "ca cert path defaults to null")]
+    [Fact(DisplayName = "the caCertPath option defaults to null")]
     [Trait("bhv", "options018")]
     public void CaCertPathDefaultsToNull()
     {
@@ -64,7 +64,7 @@ public class TransportOptionsTest
         Assert.Null(opts.Timeout);
     }
 
-    [Fact(DisplayName = "follow redirects defaults to true")]
+    [Fact(DisplayName = "the followRedirects option defaults to true")]
     [Trait("bhv", "options020")]
     public void FollowRedirectsDefaultsToTrue()
     {
@@ -72,7 +72,7 @@ public class TransportOptionsTest
         Assert.True(opts.FollowRedirects);
     }
 
-    [Fact(DisplayName = "max redirects defaults to null")]
+    [Fact(DisplayName = "the maxRedirects option defaults to null")]
     [Trait("bhv", "options025")]
     public void MaxRedirectsDefaultsToNull()
     {
@@ -187,7 +187,7 @@ public class TransportOptionsTest
         Assert.False(opts.InjectRequestId);
     }
 
-    [Fact(DisplayName = "builder sets all fields")]
+    [Fact(DisplayName = "the builder carries every field it was given onto the built object")]
     [Trait("bhv", "config010")]
     public void BuilderSetsAllFields()
     {
@@ -215,7 +215,7 @@ public class TransportOptionsTest
         Assert.True(opts.InjectRequestId);
     }
 
-    [Fact(DisplayName = "follow redirects defaults to true with null max redirects")]
+    [Fact(DisplayName = "the followRedirects option defaults to true with a null maxRedirects")]
     [Trait("bhv", "options021")]
     public void FollowRedirectsDefaultsToTrueWithNullMaxRedirects()
     {
@@ -474,7 +474,7 @@ public class TransportOptionsTest
         Assert.False(opts.DefaultHeaders.ContainsKey("X-Added"));
     }
 
-    [Fact(DisplayName = "builder produces independent instances")]
+    [Fact(DisplayName = "two objects built from one builder are separate instances")]
     [Trait("bhv", "config006")]
     public void BuilderProducesIndependentInstances()
     {
@@ -800,7 +800,7 @@ public class TransportOptionsTest
     }
 
     [Fact(
-        DisplayName = "a non connection HTTP connection value or one with ACA bundle is refused when built"
+        DisplayName = "a value that is not an HTTP connection, or a ready-made connection combined with a CA bundle, is refused when the options are built"
     )]
     [Trait("bhv", "misc186")]
     public void ANonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt()

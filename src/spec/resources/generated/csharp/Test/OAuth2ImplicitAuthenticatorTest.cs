@@ -186,7 +186,7 @@ public class OAuth2ImplicitAuthenticatorTest
         );
     }
 
-    [Fact(DisplayName = "get host returns configured host")]
+    [Fact(DisplayName = "the authenticator host is the configured host")]
     [Trait("bhv", "authoauthtwoauthcode014")]
     public void GetHostReturnsConfiguredHost()
     {
@@ -199,7 +199,7 @@ public class OAuth2ImplicitAuthenticatorTest
     /// ToString() must redact the access token: the raw value must be absent
     /// and the masked placeholder present.
     /// </summary>
-    [Fact(DisplayName = "redacts secret")]
+    [Fact(DisplayName = "the string form of an implicit authenticator masks the access token")]
     [Trait("bhv", "authbasic006")]
     public void RedactsSecret()
     {

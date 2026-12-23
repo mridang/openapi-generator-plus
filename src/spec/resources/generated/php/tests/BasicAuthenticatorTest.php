@@ -72,7 +72,7 @@ test('a basic authenticator masks the password in its debug output', function ()
  * __debugInfo(): the literal secret is absent and the masked '***'
  * placeholder is present.
  */
-test('redacts secret', function (): void {
+test('the string form of a basic authenticator masks the password', function (): void {
     $auth = new BasicAuthenticator('https://api.example.com', 'alice', 's3cret');
 
     $printR = print_r($auth, true);
@@ -102,7 +102,7 @@ test('a secret constructor parameter is marked sensitive and hidden from traces 
     }
 })->group('langphp048');
 
-test('non ascii credentials are encoded as utf8', function (): void {
+test('non-ASCII credentials are encoded as UTF-8', function (): void {
     $auth = new BasicAuthenticator('https://api.example.com', 'ünïcødé', 'pässwörd');
 
     expect($auth->getAuthHeaders()['Authorization'])->toBe('Basic w7xuw69jw7hkw6k6cMOkc3N3w7ZyZA==');
@@ -229,7 +229,7 @@ test('the base authenticator class reads no environment variable', function (): 
     }
 })->group('langphp050');
 
-test('password is not leaked in default to string', function (): void {
+test('the string form of a basic authenticator never contains the password', function (): void {
     $auth = new BasicAuthenticator('https://api.example.com', 'alice', 's3cret-pass');
     expect(json_encode($auth))->not->toContain('s3cret-pass');
     expect(print_r($auth, true))->not->toContain('s3cret-pass');

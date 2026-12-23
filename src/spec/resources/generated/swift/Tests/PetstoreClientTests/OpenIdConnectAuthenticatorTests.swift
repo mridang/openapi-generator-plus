@@ -156,8 +156,8 @@ import Testing
 
   /* Discovery 1.0 section 4.3: the issuer must match the discovery URL. */
   // bhv: authoidc024
-  @Test("throws when discovery issuer does not match the discovery url")
-  func testThrowsWhenDiscoveryIssuerDoesNotMatchTheDiscoveryUrl() async throws {
+  @Test("a discovery issuer that does not match the discovery URL is refused")
+  func testADiscoveryIssuerThatDoesNotMatchTheDiscoveryURLIsRefused() async throws {
     let client = MockApiClient()
     client.responses.append(
       .success(makeResponse(body: discoveryWith(issuer: "https://evil.example.com"))))
@@ -319,8 +319,8 @@ import Testing
   }
 
   // bhv: authoidc010
-  @Test("fetches discovery document")
-  func testFetchesDiscoveryDocument() async throws {
+  @Test("the discovery document is fetched")
+  func testTheDiscoveryDocumentIsFetched() async throws {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: Self.discoveryJSON)))
 
@@ -432,8 +432,8 @@ import Testing
   // must throw a status-based error rather than attempt to JSON-decode the
   // body and surface a misleading "invalid JSON" failure.
   // bhv: authoidc027
-  @Test("throws when discovery returns a non 2 xx status")
-  func testThrowsWhenDiscoveryReturnsANon2xxStatus() async {
+  @Test("discovery that returns a non-2xx status raises an error")
+  func testDiscoveryThatReturnsANon2xxStatusRaisesAnError() async {
     let client = MockApiClient()
     // A 500 with an HTML body that is NOT valid discovery JSON.
     client.responses.append(
@@ -452,8 +452,8 @@ import Testing
   }
 
   // bhv: authoidc025
-  @Test("throws when discovery missing authorization endpoint")
-  func testThrowsWhenDiscoveryMissingAuthorizationEndpoint() async {
+  @Test("a discovery document without an authorization endpoint is refused")
+  func testADiscoveryDocumentWithoutAnAuthorizationEndpointIsRefused() async {
     let client = MockApiClient()
     // Missing authorization_endpoint must throw rather than build a
     // delegate with a null/empty endpoint URL.
@@ -475,8 +475,8 @@ import Testing
   }
 
   // bhv: authoidc026
-  @Test("throws when discovery missing token endpoint")
-  func testThrowsWhenDiscoveryMissingTokenEndpoint() async {
+  @Test("a discovery document without a token endpoint is refused")
+  func testADiscoveryDocumentWithoutATokenEndpointIsRefused() async {
     let client = MockApiClient()
     client.responses.append(
       .success(
@@ -741,16 +741,16 @@ import Testing
   }
 
   // bhv: authoauthtwoauthcode014
-  @Test("get host returns configured host")
-  func testGetHostReturnsConfiguredHost() {
+  @Test("the authenticator reports the host it was configured with")
+  func testTheAuthenticatorReportsTheHostItWasConfiguredWith() {
     let auth = createAuthenticator()
 
     #expect(auth.host() == "https://api.example.com")
   }
 
   // bhv: authbasic006
-  @Test("redacts secret")
-  func testRedactsSecret() async {
+  @Test("the string form of the authenticator masks its secret")
+  func testTheStringFormOfTheAuthenticatorMasksItsSecret() async {
     let auth = createAuthenticator()
     let description = String(describing: auth)
     #expect(!description.contains("my-client-secret"))
@@ -764,8 +764,8 @@ import Testing
   }
 
   // bhv: authoidc007
-  @Test("discovery 404 raises not found exception")
-  func testDiscovery404RaisesNotFoundException() async throws {
+  @Test("a 404 from the discovery endpoint raises a not-found error")
+  func testA404FromTheDiscoveryEndpointRaisesANotFoundError() async throws {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: "missing", statusCode: 404)))
     let auth = createAuthenticator()
@@ -827,6 +827,45 @@ import Testing
 
     #expect(discoveryHeaders["Authorization"] == nil)
     #expect(discoveryHeaders["Accept"] == "application/json")
+  }
+
+  /* Discovery that is redirected on the same origin is followed, and neither request carries the default headers. */
+  // bhv: authoidc054
+  @Test("discovery follows a redirect and carries none of the transport default headers")
+  func testDiscoveryFollowsARedirectAndCarriesNoneOfTheTransportDefaultHeaders() async throws {
+    var seenHeaders: [[String: String]] = []
+    var issuer = ""
+    let server = try scriptedServer { request in
+      seenHeaders.append(request.allHTTPHeaderFields ?? [:])
+      if request.url?.path == "/.well-known/openid-configuration" {
+        let target = (request.url?.absoluteString ?? "").replacingOccurrences(
+          of: "/.well-known/openid-configuration", with: "/target")
+        return (Data(), 302, ["Location": target])
+      }
+      let document = Self.discoveryJSON.replacingOccurrences(
+        of: "\"issuer\":\"https://auth.example.com\"", with: "\"issuer\":\"\(issuer)\"")
+      return (Data(document.utf8), 200, ["Content-Type": "application/json"])
+    }
+    defer { server.stop() }
+    issuer = server.origin
+    let transport = try TransportOptionsBuilder()
+      .defaultHeader(name: "Authorization", value: "Bearer api-token")
+      .maxRetries(0)
+      .build()
+    let auth = OpenIdConnectAuthenticator(
+      host: "https://api.example.com",
+      openIDConnectURL: server.origin + "/.well-known/openid-configuration",
+      clientID: "my-client-id",
+      clientSecret: "my-client-secret",
+      redirectURI: "https://app.example.com/callback",
+      scopes: ["openid", "profile"]
+    )
+    auth.setApiClient(try DefaultApiClient(transportOptions: transport))
+
+    _ = try await auth.buildAuthorizationURL()
+
+    #expect(seenHeaders.count == 2)
+    #expect(seenHeaders.allSatisfy { $0["Authorization"] == nil })
   }
 
   /* A failed rediscovery leaves the delegate in place: the session exchanged
@@ -903,7 +942,7 @@ import Testing
   /* A discovery document that is not a JSON object keeps no cause and does not repeat the body. */
   // bhv: misc070
   @Test(
-    "a discovery document that is not AJSON object raises a serialization error without the body")
+    "a discovery document that is not a JSON object raises a serialization error without the body")
   func testADiscoveryDocumentThatIsNotAJSONObjectRaisesASerializationErrorWithoutTheBody()
     async throws
   {

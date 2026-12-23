@@ -415,7 +415,7 @@ public final class DefaultApiClient implements ApiClient {
    * for this single request. OAuth2 token POSTs pass {@code noRedirect=true} so a 307/308 from the
    * IdP cannot replay the credentialed body to an attacker-controlled URL. When {@code noRedirect}
    * is true the redirect loop below is skipped entirely and the first 3xx is surfaced to the caller
-   * as-is.
+   * as-is. The default headers are still sent.
    */
   @Override
   public ApiHttpResponse sendRequest(
@@ -424,7 +424,7 @@ public final class DefaultApiClient implements ApiClient {
       Map<String, String> headers,
       @Nullable Object body,
       boolean noRedirect) {
-    return send(method, url, headers, body, noRedirect, noRedirect, null, null);
+    return send(method, url, headers, body, noRedirect, false, null, null, null);
   }
 
   /**
@@ -441,7 +441,7 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Object body,
       boolean noRedirect,
       boolean noDefaultHeaders) {
-    return send(method, url, headers, body, noRedirect, noDefaultHeaders, null, null);
+    return send(method, url, headers, body, noRedirect, noDefaultHeaders, null, null, null);
   }
 
   /**
@@ -456,7 +456,24 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Object body,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries) {
-    return send(method, url, headers, body, false, false, timeoutMillis, maxRetries);
+    return send(method, url, headers, body, false, false, timeoutMillis, maxRetries, null);
+  }
+
+  /**
+   * Send an HTTP request with per-call overrides of the timeout and the retry count, and with a
+   * supplier of the authentication headers for each retry. The supplier is asked only when a retry
+   * is about to be sent, after its wait; its headers replace those of the same name.
+   */
+  @Override
+  public ApiHttpResponse sendRequest(
+      String method,
+      String url,
+      Map<String, String> headers,
+      @Nullable Object body,
+      @Nullable Integer timeoutMillis,
+      @Nullable Integer maxRetries,
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders) {
+    return send(method, url, headers, body, false, false, timeoutMillis, maxRetries, retryHeaders);
   }
 
   /**
@@ -466,7 +483,7 @@ public final class DefaultApiClient implements ApiClient {
   @Override
   public ApiHttpResponse sendTokenRequest(
       String method, String url, Map<String, String> headers, @Nullable Object body) {
-    return send(method, url, headers, body, true, true, null, 0);
+    return send(method, url, headers, body, true, true, null, 0, null);
   }
 
   /**
@@ -485,10 +502,36 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis) {
+    return sendStreaming(
+        method, url, headers, body, timeoutMillis, maxRetries, idleTimeoutMillis, null);
+  }
+
+  /**
+   * The streaming call with renewed retry headers: the {@code retryHeaders} supplier is asked after
+   * each wait, and what it returns replaces the headers of the same name, except the SDK's own
+   * ones. No lock is held while the supplier runs, so it may make a request of its own.
+   */
+  @Override
+  public ApiStreamResponse sendStreaming(
+      String method,
+      String url,
+      Map<String, String> headers,
+      @Nullable Object body,
+      @Nullable Integer timeoutMillis,
+      @Nullable Integer maxRetries,
+      @Nullable Integer idleTimeoutMillis,
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders) {
     return withClientCancellation(
         () ->
             sendStreamingAdmitted(
-                method, url, headers, body, timeoutMillis, maxRetries, idleTimeoutMillis));
+                method,
+                url,
+                headers,
+                body,
+                timeoutMillis,
+                maxRetries,
+                idleTimeoutMillis,
+                retryHeaders));
   }
 
   private ApiStreamResponse sendStreamingAdmitted(
@@ -498,7 +541,8 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Object body,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
-      @Nullable Integer idleTimeoutMillis) {
+      @Nullable Integer idleTimeoutMillis,
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders) {
     beginRequest();
     boolean handedOver = false;
     PreparedCall call = null;
@@ -506,7 +550,10 @@ public final class DefaultApiClient implements ApiClient {
       call = prepare(method, url, headers, body, false, false, timeoutMillis, maxRetries, true);
       HttpResponse<InputStream> response =
           sendHeaderPhase(
-              call, HttpResponse.BodyHandlers.ofInputStream(), DefaultApiClient::closeQuietly);
+              call,
+              HttpResponse.BodyHandlers.ofInputStream(),
+              DefaultApiClient::closeQuietly,
+              retryHeaders);
       Integer idle =
           idleTimeoutMillis != null
               ? (idleTimeoutMillis == 0 ? null : idleTimeoutMillis)
@@ -1015,7 +1062,8 @@ public final class DefaultApiClient implements ApiClient {
       boolean noRedirect,
       boolean noDefaultHeaders,
       @Nullable Integer timeoutOverride,
-      @Nullable Integer maxRetriesOverride) {
+      @Nullable Integer maxRetriesOverride,
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders) {
     beginRequest();
     try {
       return withClientCancellation(
@@ -1028,11 +1076,15 @@ public final class DefaultApiClient implements ApiClient {
                   noRedirect,
                   noDefaultHeaders,
                   timeoutOverride,
-                  maxRetriesOverride));
+                  maxRetriesOverride,
+                  retryHeaders));
     } finally {
       endRequest();
     }
   }
+
+  /** The token of the client-level cancellation whose call runs on this thread, if any. */
+  private static final ThreadLocal<CancellationToken> ACTIVE_CANCELLATION = new ThreadLocal<>();
 
   /**
    * Runs one call so that cancelling the client-level {@link
@@ -1050,6 +1102,10 @@ public final class DefaultApiClient implements ApiClient {
     if (token.isCancelled()) {
       throw new java.util.concurrent.CancellationException("The call was cancelled");
     }
+    if (token == ACTIVE_CANCELLATION.get()) {
+      /* A call made from inside an outer call of this token rides on its interrupt. */
+      return call.get();
+    }
     final Thread caller = Thread.currentThread();
     final Object lock = new Object();
     final boolean[] state = {true, false};
@@ -1063,9 +1119,12 @@ public final class DefaultApiClient implements ApiClient {
                 }
               }
             });
+    final CancellationToken previous = ACTIVE_CANCELLATION.get();
     try {
+      ACTIVE_CANCELLATION.set(token);
       return call.get();
     } finally {
+      ACTIVE_CANCELLATION.set(previous);
       registration.run();
       synchronized (lock) {
         state[0] = false;
@@ -1084,7 +1143,8 @@ public final class DefaultApiClient implements ApiClient {
       boolean noRedirect,
       boolean noDefaultHeaders,
       @Nullable Integer timeoutOverride,
-      @Nullable Integer maxRetriesOverride) {
+      @Nullable Integer maxRetriesOverride,
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders) {
     final PreparedCall call =
         prepare(
             method,
@@ -1099,7 +1159,8 @@ public final class DefaultApiClient implements ApiClient {
     try {
       final Long maxResponseBytes = transportOptions.getMaxResponseBytes();
       HttpResponse<byte[]> response =
-          sendHeaderPhase(call, bufferedBodyHandler(method, maxResponseBytes), ignored -> {});
+          sendHeaderPhase(
+              call, bufferedBodyHandler(method, maxResponseBytes), ignored -> {}, retryHeaders);
 
       /* Header names are lower-cased and every repeated line is kept as its own value,
       in order: firstValue() returns the first and allValues() every one. Nothing is
@@ -1392,10 +1453,9 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Integer maxRetriesOverride,
       boolean streamed) {
 
-    /* A no-redirect request is an OAuth2 token request, and a no-default-headers
-     * request is OpenID Connect discovery: both go to the identity provider, a
-     * different origin, so they carry only the SDK's own headers, never the
-     * caller's default headers (which may hold the API credentials). */
+    /* A no-default-headers request goes to the identity provider, a different origin: it
+     * carries only the SDK's own headers, never the caller's default headers (which may
+     * hold the API credentials). */
     Map<String, String> mergedHeaders =
         noDefaultHeaders ? new HashMap<>() : new HashMap<>(transportOptions.getDefaultHeaders());
     final Integer timeoutMillis =
@@ -1513,17 +1573,7 @@ public final class DefaultApiClient implements ApiClient {
       mergedHeaders.put("Proxy-Authorization", proxyAuthHeader);
     }
 
-    for (Map.Entry<String, String> header : mergedHeaders.entrySet()) {
-      if (body == null && "content-type".equalsIgnoreCase(header.getKey())) {
-        continue;
-      }
-      try {
-        builder.header(header.getKey(), header.getValue());
-      } catch (IllegalArgumentException refused) {
-        /* The JDK message quotes the refused value, so only the header name is named. */
-        throw new IllegalArgumentException("Invalid value for header '" + header.getKey() + "'");
-      }
-    }
+    applyHeaders(builder, mergedHeaders, body == null);
 
     return new PreparedCall(
         method,
@@ -1547,30 +1597,90 @@ public final class DefaultApiClient implements ApiClient {
    * buffered and the streaming call run it, so retries, redirects, the budget and the header
    * stripping are one set of rules. A response that is retried or followed is handed to {@code
    * discard}, which releases its body; the response returned is the caller's.
+   *
+   * <p>One retry loop covers the whole call. A retryable answer at any redirect hop, or a dropped
+   * connection of an idempotent method, waits and starts again from the first request, so the
+   * retries of a call are counted once and every hop of an attempt carries that attempt's
+   * X-Request-ID. The {@code retryHeaders} supplier, when given, renews the headers of each retry.
    */
   private <T> HttpResponse<T> sendHeaderPhase(
       PreparedCall call,
+      HttpResponse.BodyHandler<T> handler,
+      java.util.function.Consumer<HttpResponse<T>> discard,
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders)
+      throws IOException, InterruptedException {
+    final int maxRetries = call.replayable ? call.maxRetries : 0;
+    int retries = 0;
+    Attempt attempt = new Attempt(call.mergedHeaders, call.request);
+    while (true) {
+      final int attemptNumber = retries;
+      HttpResponse<T> response;
+      try {
+        response = followRedirects(call, attempt, handler, discard);
+      } catch (HttpTimeoutException | javax.net.ssl.SSLException notRetried) {
+        throw notRetried;
+      } catch (IOException e) {
+        /* D138: a body over maxResponseBytes is never retried. */
+        if (tooLarge(e) != null
+            || isTlsFailure(e)
+            || attemptNumber >= maxRetries
+            || !isIdempotentMethod(call.method)) {
+          throw e;
+        }
+        Attempt next =
+            nextAttempt(call, backoffMillis(attemptNumber, jitterSample()), retryHeaders);
+        if (next == null) {
+          throw e;
+        }
+        attempt = next;
+        retries++;
+        continue;
+      }
+      if (attemptNumber >= maxRetries || !isRetryableStatus(response.statusCode())) {
+        return response;
+      }
+      long delay =
+          response
+              .headers()
+              .firstValue("retry-after")
+              .map(value -> retryAfterMillis(value, clock().instant()))
+              .filter(millis -> millis >= 0L)
+              .orElseGet(() -> backoffMillis(attemptNumber, jitterSample()));
+      Attempt next;
+      try {
+        next = nextAttempt(call, delay, retryHeaders);
+      } catch (RuntimeException | InterruptedException failure) {
+        discard.accept(response);
+        throw failure;
+      }
+      if (next == null) {
+        return response;
+      }
+      discard.accept(response);
+      attempt = next;
+      retries++;
+    }
+  }
+
+  /**
+   * Sends one attempt: its first request, then the redirect hops that the answers lead to. Every
+   * hop carries the headers of the attempt, so the X-Request-ID of the attempt is the same on all
+   * of them. The answer returned is the last one, and the caller decides what to do with it.
+   */
+  private <T> HttpResponse<T> followRedirects(
+      PreparedCall call,
+      Attempt attempt,
       HttpResponse.BodyHandler<T> handler,
       java.util.function.Consumer<HttpResponse<T>> discard)
       throws IOException, InterruptedException {
     final String method = call.method;
     final String url = call.url;
     final boolean noRedirect = call.noRedirect;
-    final Map<String, String> mergedHeaders = call.mergedHeaders;
+    final Map<String, String> mergedHeaders = attempt.headers();
     final HttpRequest.BodyPublisher bodyPublisher = call.bodyPublisher;
     final Integer timeoutMillis = call.timeoutMillis;
     final long deadlineNanos = call.deadlineNanos;
-    final boolean replayable = call.replayable;
-    final int maxRetries = call.maxRetries;
-    HttpResponse<T> response =
-        sendWithBackoff(
-            call.request,
-            deadlineNanos,
-            replayable,
-            maxRetries,
-            call.ownRequestId,
-            handler,
-            discard);
+    HttpResponse<T> response = sendBounded(attempt.request(), handler);
 
     /*
      * Manual redirect handling when maxRedirects is configured. The
@@ -1701,15 +1811,7 @@ public final class DefaultApiClient implements ApiClient {
         }
         HttpRequest followUp = buildRequest(redirectBuilder, nextMethod, nextBody);
         discard.accept(response);
-        response =
-            sendWithBackoff(
-                followUp,
-                deadlineNanos,
-                replayable,
-                maxRetries,
-                call.ownRequestId,
-                handler,
-                discard);
+        response = sendBounded(followUp, handler);
         currentMethod = nextMethod;
         currentBody = nextBody;
         currentHeaders = redirectHeaders;
@@ -1752,109 +1854,104 @@ public final class DefaultApiClient implements ApiClient {
   private static final long RETRY_AFTER_MAX_MILLIS = 60_000L;
 
   /**
-   * Send a request, retrying a network error that happened before any response arrived and a
-   * retryable status up to {@code maxRetries} times.
-   *
-   * <p>A retry waits the backoff delay (or the server's {@code Retry-After}) and is a fresh {@link
-   * HttpRequest} built from the original, so it carries the same headers, authentication included.
-   * The wait and the retry draw from the one end-to-end deadline: when the remaining budget cannot
-   * cover the wait, the last outcome is returned (or thrown) unchanged, so retrying never extends
-   * the timeout. A dropped connection is retried only for an idempotent method (RFC 9110 section
-   * 9.2.2), since the server may already have acted on a POST or PATCH. A timeout, a TLS or
-   * certificate failure and an interrupt are never retried.
+   * One attempt of a call: the headers it is sent with, its X-Request-ID included, and its first
+   * request.
    */
-  private <T> HttpResponse<T> sendWithBackoff(
-      HttpRequest request,
-      long deadlineNanos,
-      boolean replayable,
-      int configuredRetries,
-      boolean ownRequestId,
-      HttpResponse.BodyHandler<T> handler,
-      java.util.function.Consumer<HttpResponse<T>> discard)
-      throws IOException, InterruptedException {
-    final int maxRetries = replayable ? configuredRetries : 0;
-    int retries = 0;
-    HttpRequest current = request;
-    while (true) {
-      final int attempt = retries;
-      HttpResponse<T> response;
-      try {
-        response = sendBounded(current, handler);
-      } catch (HttpTimeoutException | javax.net.ssl.SSLException notRetried) {
-        throw notRetried;
-      } catch (IOException e) {
-        if (tooLarge(e) != null) {
-          /* D138: a body over maxResponseBytes is never retried. */
-          throw e;
+  private record Attempt(Map<String, String> headers, HttpRequest request) {}
+
+  /**
+   * Waits for the next attempt of a call and builds its first request. The wait must fit in the
+   * end-to-end budget. The retry headers are renewed after the wait, and the budget is measured
+   * again then, because the supplier may itself have made a request.
+   *
+   * @return the next attempt, or {@code null} when the budget cannot cover the wait
+   */
+  @Nullable
+  private Attempt nextAttempt(
+      PreparedCall call,
+      long delayMillis,
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders)
+      throws InterruptedException {
+    if (call.timeoutMillis != null
+        && call.deadlineNanos - clock().nanoTime()
+            <= java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(delayMillis)) {
+      return null;
+    }
+    clock().sleep(Duration.ofMillis(delayMillis));
+    Map<String, String> headers = new HashMap<>(call.mergedHeaders);
+    if (call.ownRequestId) {
+      /* An id the SDK chose identifies one attempt, so a retry never repeats it. */
+      headers.put("X-Request-ID", UUID.randomUUID().toString());
+    }
+    if (retryHeaders != null) {
+      for (Map.Entry<String, String> renewed : retryHeaders.get().entrySet()) {
+        if (isKeptOnRetry(call, renewed.getKey())) {
+          continue;
         }
-        if (isTlsFailure(e) || attempt >= maxRetries || !isIdempotentMethod(current.method())) {
-          throw e;
-        }
-        HttpRequest next =
-            waitAndRebuild(
-                request, backoffMillis(attempt, jitterSample()), deadlineNanos, ownRequestId);
-        if (next == null) {
-          throw e;
-        }
-        current = next;
-        retries++;
+        headers.keySet().removeIf(name -> name.equalsIgnoreCase(renewed.getKey()));
+        headers.put(renewed.getKey(), renewed.getValue());
+      }
+    }
+    HttpRequest request = buildAttempt(call, headers);
+    return request == null ? null : new Attempt(headers, request);
+  }
+
+  /**
+   * Headers a renewal leaves alone: the SDK's own identifiers and agent, and a multipart
+   * Content-Type.
+   */
+  private static boolean isKeptOnRetry(PreparedCall call, String name) {
+    if (name.equalsIgnoreCase("User-Agent")
+        || name.equalsIgnoreCase("X-Request-ID")
+        || name.equalsIgnoreCase("Proxy-Authorization")) {
+      return true;
+    }
+    return name.equalsIgnoreCase("Content-Type")
+        && call.mergedHeaders.entrySet().stream()
+            .anyMatch(
+                header ->
+                    header.getKey().equalsIgnoreCase("Content-Type")
+                        && header.getValue().startsWith("multipart/"));
+  }
+
+  /**
+   * Builds one attempt from its headers, with the timeout set to what is left of the budget.
+   *
+   * @return the request, or {@code null} when the budget is spent
+   */
+  @Nullable
+  private HttpRequest buildAttempt(PreparedCall call, Map<String, String> headers) {
+    HttpRequest.Builder builder =
+        HttpRequest.newBuilder(URI.create(call.url)).method(call.method, call.bodyPublisher);
+    if (call.timeoutMillis != null) {
+      long remainingNanos = call.deadlineNanos - clock().nanoTime();
+      if (remainingNanos <= 0L) {
+        return null;
+      }
+      builder.timeout(Duration.ofNanos(remainingNanos));
+    }
+    applyHeaders(builder, headers, call.bodyPublisher == NO_BODY);
+    return buildRequest(builder, call.method, call.bodyPublisher);
+  }
+
+  /** Sets the headers on a request; a request without a body sends no Content-Type. */
+  private static void applyHeaders(
+      HttpRequest.Builder builder, Map<String, String> headers, boolean noBody) {
+    for (Map.Entry<String, String> header : headers.entrySet()) {
+      if (noBody && "content-type".equalsIgnoreCase(header.getKey())) {
         continue;
       }
-      if (attempt >= maxRetries || !isRetryableStatus(response.statusCode())) {
-        return response;
+      try {
+        builder.header(header.getKey(), header.getValue());
+      } catch (IllegalArgumentException refused) {
+        /* The JDK message quotes the refused value, so only the header name is named. */
+        throw new IllegalArgumentException("Invalid value for header '" + header.getKey() + "'");
       }
-      long delay =
-          response
-              .headers()
-              .firstValue("retry-after")
-              .map(value -> retryAfterMillis(value, clock().instant()))
-              .filter(millis -> millis >= 0L)
-              .orElseGet(() -> backoffMillis(attempt, jitterSample()));
-      HttpRequest next = waitAndRebuild(request, delay, deadlineNanos, ownRequestId);
-      if (next == null) {
-        return response;
-      }
-      discard.accept(response);
-      current = next;
-      retries++;
     }
   }
 
   private double jitterSample() {
     return jitter() ? java.util.concurrent.ThreadLocalRandom.current().nextDouble() : 0.0;
-  }
-
-  /**
-   * Wait {@code delayMillis} and build the next attempt as a fresh request, with the timeout set to
-   * what is left of the end-to-end budget.
-   *
-   * @return the request to send, or {@code null} when the budget cannot cover the wait
-   */
-  @Nullable
-  private HttpRequest waitAndRebuild(
-      HttpRequest request, long delayMillis, long deadlineNanos, boolean ownRequestId)
-      throws InterruptedException {
-    HttpRequest.Builder next = HttpRequest.newBuilder(request, (name, value) -> true);
-    if (ownRequestId) {
-      /* An id the SDK chose identifies one attempt, so a retry never repeats it. An id
-       * the caller sent is the caller's and stays the same on every attempt. */
-      next.setHeader("X-Request-ID", UUID.randomUUID().toString());
-    }
-    if (request.timeout().isPresent()) {
-      long remainingNanos = deadlineNanos - clock().nanoTime();
-      if (remainingNanos <= java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(delayMillis)) {
-        return null;
-      }
-      clock().sleep(Duration.ofMillis(delayMillis));
-      remainingNanos = deadlineNanos - clock().nanoTime();
-      if (remainingNanos <= 0L) {
-        return null;
-      }
-      next.timeout(Duration.ofNanos(remainingNanos));
-    } else {
-      clock().sleep(Duration.ofMillis(delayMillis));
-    }
-    return request.bodyPublisher().isEmpty() ? new BodylessRequest(next.build()) : next.build();
   }
 
   /** Build the request, without a body publisher when the method declares no empty body. */

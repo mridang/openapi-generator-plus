@@ -1014,6 +1014,7 @@ public abstract class BaseApi {
           returnType,
           renewableAuth,
           sentAuthHeaders,
+          headerParams,
           timeoutMillis,
           maxRetries,
           idleTimeoutMillis,
@@ -1034,6 +1035,7 @@ public abstract class BaseApi {
               returnType,
               renewableAuth,
               sentAuthHeaders,
+              headerParams,
               timeoutMillis,
               maxRetries,
               idleTimeoutMillis,
@@ -1149,6 +1151,7 @@ public abstract class BaseApi {
       @Nullable Type returnType,
       @Nullable Authenticator effectiveAuth,
       Map<String, String> sentAuthHeaders,
+      @Nullable Map<String, String> headerParams,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis,
@@ -1249,6 +1252,7 @@ public abstract class BaseApi {
           requestBody,
           effectiveAuth,
           sentAuthHeaders,
+          headerParams,
           timeoutMillis,
           maxRetries,
           idleTimeoutMillis,
@@ -1263,6 +1267,7 @@ public abstract class BaseApi {
             requestBody,
             effectiveAuth,
             sentAuthHeaders,
+            headerParams,
             timeoutMillis,
             maxRetries);
 
@@ -1393,6 +1398,7 @@ public abstract class BaseApi {
       @Nullable Object requestBody,
       @Nullable Authenticator auth,
       Map<String, String> sentAuthHeaders,
+      @Nullable Map<String, String> headerParams,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis,
@@ -1405,6 +1411,7 @@ public abstract class BaseApi {
             requestBody,
             auth,
             sentAuthHeaders,
+            headerParams,
             timeoutMillis,
             maxRetries,
             idleTimeoutMillis);
@@ -1430,12 +1437,20 @@ public abstract class BaseApi {
       @Nullable Object requestBody,
       @Nullable Authenticator auth,
       Map<String, String> sentAuthHeaders,
+      @Nullable Map<String, String> headerParams,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis) {
     ApiStreamResponse response =
         apiClient.sendStreaming(
-            method, url, headers, requestBody, timeoutMillis, maxRetries, idleTimeoutMillis);
+            method,
+            url,
+            headers,
+            requestBody,
+            timeoutMillis,
+            maxRetries,
+            idleTimeoutMillis,
+            retryAuth(auth, sentAuthHeaders, headers, headerParams));
     if (response.statusCode() == 401 && auth instanceof ChallengeAuthenticator challenged) {
       String answer = answerChallenge(challenged, response.headers(), method, url, requestBody);
       if (answer == null) {
@@ -1445,7 +1460,14 @@ public abstract class BaseApi {
       headers.keySet().removeIf(name -> name.equalsIgnoreCase("Authorization"));
       headers.put("Authorization", answer);
       return apiClient.sendStreaming(
-          method, url, headers, requestBody, timeoutMillis, maxRetries, idleTimeoutMillis);
+          method,
+          url,
+          headers,
+          requestBody,
+          timeoutMillis,
+          maxRetries,
+          idleTimeoutMillis,
+          retryAuth(auth, sentAuthHeaders, headers, headerParams));
     }
     if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
       return response;
@@ -1467,7 +1489,14 @@ public abstract class BaseApi {
     headers.keySet().removeIf(name -> fresh.keySet().stream().anyMatch(name::equalsIgnoreCase));
     headers.putAll(fresh);
     return apiClient.sendStreaming(
-        method, url, headers, requestBody, timeoutMillis, maxRetries, idleTimeoutMillis);
+        method,
+        url,
+        headers,
+        requestBody,
+        timeoutMillis,
+        maxRetries,
+        idleTimeoutMillis,
+        retryAuth(auth, fresh, headers, headerParams));
   }
 
   /**
@@ -1581,9 +1610,18 @@ public abstract class BaseApi {
       @Nullable Object requestBody,
       @Nullable Authenticator auth,
       Map<String, String> sentAuthHeaders,
+      @Nullable Map<String, String> headerParams,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries) {
-    ApiHttpResponse response = send(method, url, headers, requestBody, timeoutMillis, maxRetries);
+    ApiHttpResponse response =
+        send(
+            method,
+            url,
+            headers,
+            requestBody,
+            timeoutMillis,
+            maxRetries,
+            retryAuth(auth, sentAuthHeaders, headers, headerParams));
     if (response.statusCode() == 401 && auth instanceof ChallengeAuthenticator challenged) {
       String answer = answerChallenge(challenged, response.headers(), method, url, requestBody);
       if (answer == null) {
@@ -1591,7 +1629,14 @@ public abstract class BaseApi {
       }
       headers.keySet().removeIf(name -> name.equalsIgnoreCase("Authorization"));
       headers.put("Authorization", answer);
-      return send(method, url, headers, requestBody, timeoutMillis, maxRetries);
+      return send(
+          method,
+          url,
+          headers,
+          requestBody,
+          timeoutMillis,
+          maxRetries,
+          retryAuth(auth, sentAuthHeaders, headers, headerParams));
     }
     if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
       return response;
@@ -1611,7 +1656,14 @@ public abstract class BaseApi {
     }
     headers.keySet().removeIf(name -> fresh.keySet().stream().anyMatch(name::equalsIgnoreCase));
     headers.putAll(fresh);
-    return send(method, url, headers, requestBody, timeoutMillis, maxRetries);
+    return send(
+        method,
+        url,
+        headers,
+        requestBody,
+        timeoutMillis,
+        maxRetries,
+        retryAuth(auth, fresh, headers, headerParams));
   }
 
   /**
@@ -1663,6 +1715,59 @@ public abstract class BaseApi {
     return target;
   }
 
+  /**
+   * The renewal of the authentication headers for the retries of one send. The headers the request
+   * carries are copied here, before the send, so that the renewal can tell which of them the call
+   * hook changed.
+   */
+  @Nullable
+  private static java.util.function.Supplier<Map<String, String>> retryAuth(
+      @Nullable Authenticator auth,
+      Map<String, String> sentAuthHeaders,
+      Map<String, String> headers,
+      @Nullable Map<String, String> headerParams) {
+    if (auth == null) {
+      return null;
+    }
+    Map<String, String> sent = Map.copyOf(headers);
+    return () -> renewedAuthHeaders(auth.getAuthHeaders(), sentAuthHeaders, sent, headerParams);
+  }
+
+  /**
+   * The authentication headers that the authenticator gives now, to replace the ones sent before. A
+   * header the caller gave for this call is left out, and so is one the call hook changed or
+   * removed.
+   */
+  private static Map<String, String> renewedAuthHeaders(
+      Map<String, String> fresh,
+      Map<String, String> sentAuthHeaders,
+      Map<String, String> sent,
+      @Nullable Map<String, String> headerParams) {
+    Map<String, String> renewed = new java.util.HashMap<>();
+    for (Map.Entry<String, String> entry : fresh.entrySet()) {
+      String name = entry.getKey();
+      if (headerParams != null && headerNamed(headerParams, name) != null) {
+        continue;
+      }
+      String sentValue = headerNamed(sent, name);
+      String sentAuthValue = headerNamed(sentAuthHeaders, name);
+      if (java.util.Objects.equals(sentValue, sentAuthValue)) {
+        renewed.put(name, entry.getValue());
+      }
+    }
+    return renewed;
+  }
+
+  @Nullable
+  private static String headerNamed(Map<String, String> headers, String name) {
+    for (Map.Entry<String, String> header : headers.entrySet()) {
+      if (header.getKey().equalsIgnoreCase(name)) {
+        return header.getValue();
+      }
+    }
+    return null;
+  }
+
   /** Send through the client, passing the per-call overrides only when there are any. */
   private ApiHttpResponse send(
       String method,
@@ -1670,11 +1775,13 @@ public abstract class BaseApi {
       Map<String, String> headers,
       @Nullable Object requestBody,
       @Nullable Integer timeoutMillis,
-      @Nullable Integer maxRetries) {
-    if (timeoutMillis == null && maxRetries == null) {
+      @Nullable Integer maxRetries,
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders) {
+    if (timeoutMillis == null && maxRetries == null && retryHeaders == null) {
       return apiClient.sendRequest(method, url, headers, requestBody);
     }
-    return apiClient.sendRequest(method, url, headers, requestBody, timeoutMillis, maxRetries);
+    return apiClient.sendRequest(
+        method, url, headers, requestBody, timeoutMillis, maxRetries, retryHeaders);
   }
 
   /**

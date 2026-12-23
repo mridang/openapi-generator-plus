@@ -22,6 +22,9 @@ use PetstoreClient\Errors\SerializationException;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator;
 use PetstoreClient\Auth\OAuth\SsoAuthAuthenticator;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
+use PetstoreClient\TransportOptions;
 
 function makeOpenIdConnectMockClientWithDiscovery(): MockTokenApiClient
 {
@@ -93,6 +96,43 @@ test('builds authorization url from discovery', function (): void {
     expect($url)->toContain('state=state-123');
     expect($url)->toContain('scope=openid%20profile');
 })->group('authoidc002');
+
+test('discovery follows a redirect and carries none of the transport default headers', function (): void {
+    $seen = [];
+    $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
+        $seen[] = [$url, strtolower(implode("\n", $options['headers']))];
+        if ($url === 'https://auth.example.com/.well-known/openid-configuration') {
+            return new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'https://auth.example.com/discovery/v1']]);
+        }
+        return new MockResponse((string) json_encode([
+            'issuer' => 'https://auth.example.com',
+            'authorization_endpoint' => 'https://auth.example.com/authorize',
+            'token_endpoint' => 'https://auth.example.com/token',
+        ]), ['http_code' => 200, 'response_headers' => ['content-type' => 'application/json']]);
+    };
+    $transport = TransportOptions::builder()
+        ->defaultHeaders(['Authorization' => 'Bearer api-only'])
+        ->followRedirects(true)
+        ->build();
+    $authenticator = new OpenIdConnectAuthenticator(
+        'https://api.example.com',
+        'https://auth.example.com/.well-known/openid-configuration',
+        'my-client-id',
+        'my-client-secret',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient(new StubbedDefaultApiClient(new MockHttpClient($factory), $transport));
+
+    $url = $authenticator->buildAuthorizationUrl('state-123');
+
+    expect($url)->toContain('https://auth.example.com/authorize?');
+    expect($seen)->toHaveCount(2);
+    expect($seen[0][0])->toBe('https://auth.example.com/.well-known/openid-configuration');
+    expect($seen[1][0])->toBe('https://auth.example.com/discovery/v1');
+    expect($seen[0][1])->not->toContain('authorization:');
+    expect($seen[1][1])->not->toContain('authorization:');
+})->group('authoidc054');
 
 test('the authorization url always requests the openid scope once', function (array $scopes, string $expected): void {
     $client = makeOpenIdConnectMockClientWithDiscovery();
@@ -482,7 +522,7 @@ test('a failed discovery request reports its method and path in the error', func
     });
 })->group('authoidc033');
 
-test('throws when discovery returns a non 2xx status', function (): void {
+test('a discovery response with a non-2xx status raises an error', function (): void {
     $client = new MockTokenApiClient();
     // A non-2xx discovery response (e.g. a 500 HTML error page) must surface
     // as a clear error, not as an "invalid JSON" parse failure of the body.
@@ -526,7 +566,7 @@ function makeOpenIdConnectAuthenticatorForErrors(MockTokenApiClient $client): Op
     return $authenticator;
 }
 
-test('discovery404 raises not found exception', function (): void {
+test('a discovery response with status 404 raises the not found error', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(404, 'not found', new ResponseHeaders([])));
     $authenticator = makeOpenIdConnectAuthenticatorForErrors($client);
@@ -580,7 +620,7 @@ test('throws when no api client injected', function (): void {
         });
 })->group('authoauthtwotokenmgr030');
 
-test('get host returns configured host', function (): void {
+test('the authenticator host is the configured host', function (): void {
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
         'https://auth.example.com/.well-known/openid-configuration',
@@ -664,7 +704,7 @@ test('throws when discovery missing token endpoint', function (): void {
  * __debugInfo(): the literal secret is absent and the masked '***'
  * placeholder is present.
  */
-test('redacts secret', function (): void {
+test('the string form of an OpenID Connect authenticator masks the client secret', function (): void {
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
         'https://auth.example.com/.well-known/openid-configuration',

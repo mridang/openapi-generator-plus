@@ -421,7 +421,7 @@ final class LinkWalker<T: Sendable, B: Sendable>: PageWalker<T, Void> {
       throw error
     }
     let list = result.data.flatMap { items($0) } ?? []
-    guard let link = nextLink(result), !link.trimmingCharacters(in: .whitespaces).isEmpty else {
+    guard let link = nextLink(result), !link.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
       finished = true
       return Page(items: list, nextCursor: nil, result: Self.erased(result))
     }
@@ -449,7 +449,7 @@ final class LinkWalker<T: Sendable, B: Sendable>: PageWalker<T, Void> {
     }
     let current = url.flatMap { URL(string: $0) } ?? base
     guard
-      let target = URL(string: link.trimmingCharacters(in: .whitespaces), relativeTo: current)?
+      let target = URL(string: link.trimmingCharacters(in: .whitespacesAndNewlines), relativeTo: current)?
         .absoluteURL
     else {
       throw PaginationException(

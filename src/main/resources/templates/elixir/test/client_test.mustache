@@ -4,7 +4,7 @@ defmodule {{moduleName}}.ClientTest do
   alias {{moduleName}}.ServerConfiguration
 
   @tag bhv: "lifecycle012"
-  test "construct with authenticator only" do
+  test "a client is built with an authenticator alone" do
     authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "test-token")
 
     client = {{moduleName}}.{{clientClassName}}.new(authenticator)
@@ -514,7 +514,7 @@ defmodule {{moduleName}}.ClientTest do
   end
 
   @tag bhv: "lifecycle006"
-  test "the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230" do
+  test "a bearer authenticator refuses a token with CR, LF or non-ASCII characters" do
     assert_raise ArgumentError, fn ->
       {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "tok\r\nInjected: yes")
     end
@@ -525,7 +525,7 @@ defmodule {{moduleName}}.ClientTest do
   end
 
   @tag bhv: "lifecycle005"
-  test "bearer rejects empty token" do
+  test "a bearer authenticator refuses an empty token" do
     # bearer-no-empty-token-guard: an empty/whitespace token would emit a
     # bare "Authorization: Bearer " header, sending the request
     # unauthenticated, so new/2 must reject it.
@@ -625,7 +625,7 @@ defmodule {{moduleName}}.ClientTest do
   end
 
   @tag bhv: "lifecycle001"
-  test "api groups are accessible" do
+  test "the client exposes every API group" do
     authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "test-token")
 
     client = {{moduleName}}.{{clientClassName}}.new(authenticator)

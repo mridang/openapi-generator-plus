@@ -20,6 +20,8 @@ import { NetworkException } from "../src/errors/network-exception.js";
 import { OAuth2TokenException } from "../src/errors/oauth2-token-exception.js";
 import { SerializationException } from "../src/errors/serialization-exception.js";
 import type { ApiClient } from "../src/api-client.js";
+import { DefaultApiClient } from "../src/default-api-client.js";
+import { TransportOptions } from "../src/transport-options.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
 import { FakeClock } from "./fake-clock.js";
 
@@ -87,7 +89,7 @@ describe("OpenIdConnectAuthenticator", () => {
   });
 
   // bhv: authbasic006
-  it("redacts secret", () => {
+  it("the OpenID Connect authenticator hides its secrets when printed", () => {
     expect(util.inspect(authenticator)).not.toContain("my-client-secret");
     expect(JSON.stringify(authenticator)).not.toContain("my-client-secret");
     expect(util.inspect(authenticator)).toContain("***");
@@ -242,7 +244,7 @@ describe("OpenIdConnectAuthenticator", () => {
   });
 
   // bhv: authoidc027
-  test("throws when discovery returns a non 2xx status", async () => {
+  test("discovery that returns a non-2xx status raises an error", async () => {
     mockClient.responses = [
       {
         statusCode: 500,
@@ -446,7 +448,7 @@ describe("OpenIdConnectAuthenticator", () => {
   });
 
   // bhv: authoidc010
-  test("fetches discovery document", async () => {
+  test("the OpenID Connect authenticator fetches the discovery document", async () => {
     mockClient.responses = [
       {
         statusCode: 200,
@@ -659,7 +661,7 @@ describe("OpenIdConnectAuthenticator", () => {
     }
 
     // bhv: authoidc003
-    test("caches the discovery document for the Cache Control max age", async () => {
+    test("caches the discovery document for the Cache-Control max age", async () => {
       const [first, second] = await urlsAfter(59, "public, max-age=60");
 
       expect(first).toContain("https://auth.example.com/authorize-1?");
@@ -1331,5 +1333,64 @@ describe("OpenIdConnectAuthenticator id_token validation", () => {
     await expect(auth.getAuthHeadersAsync()).rejects.toThrow(
       "Must call exchangeCode() before making API requests",
     );
+  });
+
+  // bhv: authoidc054
+  test("discovery follows a redirect and carries none of the transport default headers", async () => {
+    const originalFetch = global.fetch;
+    const discovery = "https://idp.example/.well-known/openid-configuration";
+    const seen: Array<{ url: string; headers: Record<string, string> }> = [];
+    global.fetch = (async (
+      url: unknown,
+      init: { headers: Record<string, string> },
+    ) => {
+      seen.push({ url: String(url), headers: init.headers });
+      if (String(url) === discovery) {
+        return new Response(null, {
+          status: 302,
+          headers: { Location: "/moved/openid-configuration" },
+        });
+      }
+      return new Response(
+        JSON.stringify({
+          issuer: "https://idp.example",
+          authorization_endpoint: "https://idp.example/authorize",
+          token_endpoint: "https://idp.example/token",
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }) as unknown as typeof fetch;
+    const client = new DefaultApiClient(
+      TransportOptions.builder()
+        .defaultHeaders({ Authorization: "Bearer api-only", "X-Default": "on" })
+        .build(),
+    );
+    const authenticator = new OpenIdConnectAuthenticator(
+      "https://idp.example",
+      discovery,
+      "client-id",
+      "client-secret",
+      "https://app.example/callback",
+      ["profile"],
+    );
+    authenticator.setApiClient(client);
+
+    const url = await authenticator.buildAuthorizationUrl().finally(() => {
+      global.fetch = originalFetch;
+    });
+
+    expect(url).toContain("https://idp.example/authorize?");
+    expect(seen.map((request) => request.url)).toEqual([
+      discovery,
+      "https://idp.example/moved/openid-configuration",
+    ]);
+    for (const request of seen) {
+      expect(
+        Object.keys(request.headers).map((key) => key.toLowerCase()),
+      ).not.toContain("authorization");
+      expect(
+        Object.keys(request.headers).map((key) => key.toLowerCase()),
+      ).not.toContain("x-default");
+    }
   });
 });

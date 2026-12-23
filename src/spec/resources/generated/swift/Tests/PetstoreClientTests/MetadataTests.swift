@@ -15,8 +15,8 @@ import Testing
 @Suite final class MetadataTests {
 
   // bhv: models008
-  @Test("serialize empty metadata")
-  func testSerializeEmptyMetadata() throws {
+  @Test("a model with no fields set serializes without error")
+  func testAModelWithNoFieldsSetSerializesWithoutError() throws {
     let original = Metadata()
 
     let data = try JSONEncoder().encode(original)
@@ -224,8 +224,8 @@ import Testing
   /* A colliding additionalProperties key never overrides the declared
    * property: the declared value wins and the key is written once. */
   // bhv: models010
-  @Test("test declared property wins over colliding additional property")
-  func testTestDeclaredPropertyWinsOverCollidingAdditionalProperty() throws {
+  @Test("a declared property wins over a colliding additional property")
+  func testADeclaredPropertyWinsOverACollidingAdditionalProperty() throws {
     let when = Date(timeIntervalSince1970: 1_705_315_800)
     let metadata = Metadata(createdAt: when, additionalProperties: ["createdAt": "x"])
     let json = try ObjectSerializer.serialize(metadata)
@@ -234,8 +234,8 @@ import Testing
   }
 
   // bhv: models011
-  @Test("test round trip preserves additional properties")
-  func testTestRoundTripPreservesAdditionalProperties() throws {
+  @Test("a round trip preserves additional properties")
+  func testARoundTripPreservesAdditionalProperties() throws {
     let original = Metadata(additionalProperties: ["customField": "hello", "anotherField": "world"])
 
     let data = try ObjectSerializer.serialize(original)
@@ -441,7 +441,7 @@ import Testing
   func testTheREADMENamesTheRequestContextThatErrorsCarry() throws {
     let text = try readme()
     #expect(text.contains("`requestMethod` and `requestPath`"))
-    #expect(text.contains("API returned status code 404 for GET /items/7"))
+    #expect(text.contains("Request: GET /items/7"))
   }
 
   @Test(arguments: [

@@ -142,7 +142,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     }
 
     [Fact(
-        DisplayName = "a 2 xx response sets the method URL template server address and status code span unset"
+        DisplayName = "a 2xx response sets the method, URL template, server address and status code and leaves the span status unset"
     )]
     [Trait("bhv", "telemetry002")]
     public void A2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeSpanUnset()
@@ -162,7 +162,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     }
 
     [Theory(
-        DisplayName = "a 4 xx or 5 xx response sets the error type to the status code and marks the span as an error"
+        DisplayName = "a 4xx or 5xx response sets the error type to the status code and marks the span as an error"
     )]
     [Trait("bhv", "telemetry003")]
     [InlineData(404)]

@@ -77,8 +77,8 @@ import Testing
   }
 
   // bhv: authoauthtwoclientcred011
-  @Test("sends client id and secret")
-  func testSendsClientIdAndSecret() async throws {
+  @Test("the token request carries the client id and client secret")
+  func testTheTokenRequestCarriesTheClientIdAndClientSecret() async throws {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok1\",\"expires_in\":3600}"))
 
@@ -217,8 +217,8 @@ import Testing
   }
 
   // bhv: authoauthtwoclientcred013
-  @Test("sends scopes")
-  func testSendsScopes() async throws {
+  @Test("the token request sends the configured scopes")
+  func testTheTokenRequestSendsTheConfiguredScopes() async throws {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok1\",\"expires_in\":3600}"))
 
@@ -233,8 +233,8 @@ import Testing
   }
 
   // bhv: authoauthtwoclientcred008
-  @Test("returns authorization bearer header")
-  func testReturnsAuthorizationBearerHeader() async throws {
+  @Test("the access token is returned as a Bearer Authorization header")
+  func testTheAccessTokenIsReturnedAsABearerAuthorizationHeader() async throws {
     let client = MockApiClient()
     client.responses.append(
       makeResponse(body: "{\"access_token\":\"tok-abc\",\"expires_in\":3600}"))
@@ -305,8 +305,8 @@ import Testing
   }
 
   // bhv: authoauthtwoauthcode014
-  @Test("get host returns configured host")
-  func testGetHostReturnsConfiguredHost() {
+  @Test("the authenticator reports the host it was configured with")
+  func testTheAuthenticatorReportsTheHostItWasConfiguredWith() {
     let auth = createAuthenticator()
 
     #expect(auth.host() == "https://api.example.com")
@@ -340,8 +340,8 @@ import Testing
   }
 
   // bhv: authoauthtwoclientcred003
-  @Test("caches token across calls")
-  func testCachesTokenAcrossCalls() async throws {
+  @Test("a fetched token is reused across calls")
+  func testAFetchedTokenIsReusedAcrossCalls() async throws {
     // The token manager caches the access token until expiry, so two
     // consecutive header requests reuse the same token and issue only a
     // single token request. Only one response is enqueued; a second token
@@ -440,8 +440,8 @@ import Testing
   }
 
   // bhv: authbasic006
-  @Test("redacts secret")
-  func testRedactsSecret() async {
+  @Test("the string form of the authenticator masks its secret")
+  func testTheStringFormOfTheAuthenticatorMasksItsSecret() async {
     let auth = createAuthenticator()
     let description = String(describing: auth)
     #expect(!description.contains("my-client-secret"))

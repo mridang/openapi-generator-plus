@@ -99,7 +99,7 @@ fn mutating_the_returned_default_headers_does_not_change_the_configuration() {
 
 #[test]
 /* bhv: config005 */
-fn builder_produces_correct_defaults() {
+fn a_configuration_built_with_no_settings_has_the_documented_defaults() {
     let config = ConfigurationBuilder::new().build();
 
     assert_eq!(config.base_url(), "/api/v3");
@@ -125,7 +125,7 @@ fn a_configuration_built_through_the_builder_returns_the_base_url_set_on_the_bui
 
 #[test]
 /* bhv: config011 */
-fn builder_sets_base_url() {
+fn the_base_url_that_is_set_is_read_back() {
     let config = ConfigurationBuilder::new()
         .base_url("https://custom.example.com")
         .build();
@@ -312,7 +312,7 @@ fn builder_merges_single_and_bulk_headers() {
 
 #[test]
 /* bhv: config016 */
-fn invalid_server_variable_enum_value_throws() {
+fn a_server_variable_value_outside_its_enum_is_refused() {
     let mut variables = HashMap::new();
     variables.insert(
         "env".to_string(),
@@ -345,7 +345,7 @@ fn invalid_server_variable_enum_value_throws() {
 
 #[test]
 /* bhv: config006 */
-fn builder_produces_independent_instances() {
+fn two_instances_built_separately_are_independent_of_each_other() {
     let first = ConfigurationBuilder::new()
         .base_url("https://first.example.com")
         .build();
@@ -410,7 +410,7 @@ fn inspect_masks_sensitive_default_headers() {
 /// headers on one configuration.
 #[test]
 /* bhv: config010 */
-fn builder_sets_all_fields() {
+fn every_field_that_is_set_is_read_back() {
     let mut bulk = HashMap::new();
     bulk.insert("X-Trace".to_string(), "abc".to_string());
 

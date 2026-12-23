@@ -121,10 +121,41 @@ public interface ApiClient extends AutoCloseable {
   }
 
   /**
+   * Send an HTTP request like the 6-argument overload, and renew the authentication headers for
+   * each retry.
+   *
+   * <p>The {@code retryHeaders} supplier is asked for the headers only when a retry is about to be
+   * sent, after its wait. What it returns replaces the headers of the same name in the request the
+   * retry sends. The default implementation ignores the supplier and delegates to the 6-argument
+   * overload.
+   *
+   * @param method HTTP method
+   * @param url Fully qualified URL
+   * @param headers HTTP headers
+   * @param body Request body (may be null)
+   * @param timeoutMillis end-to-end timeout in milliseconds for this call, or {@code null}
+   * @param maxRetries retry count for this call (0 disables retries), or {@code null}
+   * @param retryHeaders supplier of the renewed headers for a retry, or {@code null}
+   * @return ApiHttpResponse containing status code, body, and headers
+   * @throws ApiException if the request fails
+   */
+  default ApiHttpResponse sendRequest(
+      String method,
+      String url,
+      Map<String, String> headers,
+      @Nullable Object body,
+      @Nullable Integer timeoutMillis,
+      @Nullable Integer maxRetries,
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders) {
+    return sendRequest(method, url, headers, body, timeoutMillis, maxRetries);
+  }
+
+  /**
    * Send an OAuth2 token-endpoint request. It never follows a redirect, so the credentials in the
    * body are not replayed to another origin, and it is sent once and never retried. The default
-   * implementation delegates to {@link #sendRequest(String, String, Map, Object, boolean)} with no
-   * retry control; a transport that owns the retry loop should override this method.
+   * implementation delegates to {@link #sendRequest(String, String, Map, Object, boolean, boolean)}
+   * with both flags set and no retry control; a transport that owns the retry loop should override
+   * this method.
    *
    * @param method HTTP method
    * @param url Fully qualified URL
@@ -177,6 +208,38 @@ public interface ApiClient extends AutoCloseable {
         getClass().getName()
             + " cannot stream: it does not implement sendStreaming, so an operation"
             + " that returns a stream cannot be called through it");
+  }
+
+  /**
+   * Send a streaming request like the 7-argument overload, and renew the authentication headers for
+   * each retry, as {@link #sendRequest(String, String, Map, Object, Integer, Integer,
+   * java.util.function.Supplier)} does.
+   *
+   * <p>The default implementation delegates to the 7-argument overload and ignores the supplier.
+   *
+   * @param method HTTP method
+   * @param url Fully qualified URL
+   * @param headers HTTP headers
+   * @param body Request body (may be null)
+   * @param timeoutMillis timeout in milliseconds up to the response headers, or {@code null}
+   * @param maxRetries retry count for this call (0 disables retries), or {@code null}
+   * @param idleTimeoutMillis the longest silence in the body, {@code 0} to disable it, or {@code
+   *     null}
+   * @param retryHeaders supplier of the renewed headers for a retry, or {@code null}
+   * @return the status, the lower-cased headers and the open body
+   * @throws UnsupportedOperationException if this transport cannot stream
+   * @throws ApiException if the request fails
+   */
+  default ApiStreamResponse sendStreaming(
+      String method,
+      String url,
+      Map<String, String> headers,
+      @Nullable Object body,
+      @Nullable Integer timeoutMillis,
+      @Nullable Integer maxRetries,
+      @Nullable Integer idleTimeoutMillis,
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders) {
+    return sendStreaming(method, url, headers, body, timeoutMillis, maxRetries, idleTimeoutMillis);
   }
 
   /**

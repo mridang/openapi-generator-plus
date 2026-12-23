@@ -320,20 +320,24 @@ void main() {
       },
     );
 
-    test('redacts secret', tags: ['authbasic006'], () {
-      final auth = BasicAuthenticator(
-        host: 'https://api.example.com',
-        username: 'alice',
-        password: 's3cret',
-      );
-      expect(auth.toString(), isNot(contains('s3cret')));
-      expect(auth.toString(), contains('***'));
-    });
+    test(
+      'the basic authenticator hides its secrets when printed',
+      tags: ['authbasic006'],
+      () {
+        final auth = BasicAuthenticator(
+          host: 'https://api.example.com',
+          username: 'alice',
+          password: 's3cret',
+        );
+        expect(auth.toString(), isNot(contains('s3cret')));
+        expect(auth.toString(), contains('***'));
+      },
+    );
   });
 
   group('BasicAuthenticator encoding', () {
     test(
-      'non ascii credentials are encoded as utf8',
+      'non-ASCII credentials are encoded as UTF-8',
       tags: ['authbasic004'],
       () {
         final auth = BasicAuthenticator(

@@ -25,13 +25,13 @@ beforeEach(function (): void {
     $this->authenticator = new BearerAuthenticator('/api/v3', 'test-token');
 });
 
-test('construct with authenticator only', function (): void {
+test('a client can be built with an authenticator alone', function (): void {
     $client = new Client($this->authenticator);
 
     expect($client)->toBeInstanceOf(Client::class);
 })->group('lifecycle012');
 
-test('construct with authenticator and nil transport options', function (): void {
+test('a client can be built with an authenticator and null transport options', function (): void {
     // A null transport must fall back to the default builder output, so
     // constructing with an explicit null is equivalent to omitting it.
     $client = new Client($this->authenticator);
@@ -57,7 +57,7 @@ test('the bearer authenticator rejects CR LF and non ASCII characters per RFC 72
         ->toThrow(\InvalidArgumentException::class);
 })->group('lifecycle006');
 
-test('bearer rejects empty token', function (): void {
+test('a bearer authenticator refuses an empty token', function (): void {
     // An empty / whitespace-only token would emit "Authorization: Bearer "
     // (no credential), so it must be rejected at construction.
     expect(fn () => new BearerAuthenticator('/api/v3', ''))
@@ -66,7 +66,7 @@ test('bearer rejects empty token', function (): void {
         ->toThrow(\InvalidArgumentException::class);
 })->group('lifecycle005');
 
-test('api key header rejects crlf and non ascii', function (): void {
+test('an API key in header mode rejects CRLF and non-ASCII characters', function (): void {
     // RFC 7230 §3.2.6 — header field-value is HTAB / SP / VCHAR.
     // ApiKeyAuthenticator's HEADER location must reject anything
     // outside printable ASCII + TAB to prevent header injection
@@ -75,12 +75,12 @@ test('api key header rejects crlf and non ascii', function (): void {
         ->toThrow(\InvalidArgumentException::class);
 })->group('lifecycle002');
 
-test('the API key authenticator in header mode rejects CR LF and non ASCII characters', function (): void {
+test('the API key authenticator in header mode rejects CRLF and non-ASCII characters', function (): void {
     expect(fn () => new ApiKeyAuthenticator('/api/v3', 'X-Api-Key', 'kéy', ApiKeyLocation::HEADER))
         ->toThrow(\InvalidArgumentException::class);
 })->group('lifecycle004');
 
-test('api key query accepts non ascii', function (): void {
+test('the API key authenticator in query mode accepts non-ASCII characters', function (): void {
     // Non-header locations accept arbitrary chars.
     $auth = new ApiKeyAuthenticator('/api/v3', 'api_key', 'kéy', ApiKeyLocation::QUERY);
     expect($auth->getQueryParams())->toBe(['api_key' => 'kéy']);
@@ -140,7 +140,7 @@ test('an injected API client is shared by every API group of a client', function
     expect($property->getValue($client->tasks))->toBe($stub);
 })->group('langphp055');
 
-test('with Token takes a token provider instead of a token', function (): void {
+test('a client built with a token provider asks it for the token', function (): void {
     /* The facade's withToken() takes a static string; a rotating token goes
      * through a provider on the bearer authenticator handed to withAuthenticator(). */
     $tokens = new \ArrayIterator(['one', 'two']);
@@ -967,7 +967,8 @@ test('a custom HTTP connection with TLS verification disabled is refused when op
         ->toThrow(\InvalidArgumentException::class, 'verifySsl');
 })->group('misc042');
 
-test('a non connection HTTP connection value or one with a CA bundle is refused when built', function (): void {
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a value that is not an HTTP connection, or a ready-made connection combined with a CA bundle, is refused when the options are built', function (): void {
     expect(fn () => newUnchecked(Client::class, [$this->authenticator, null, new \stdClass()]))
         ->toThrow(\TypeError::class);
 

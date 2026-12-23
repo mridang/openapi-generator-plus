@@ -362,7 +362,7 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "elixir", "error:cancelled", "client-level cancellation (D202)");
     allow(ALLOWED_EXTRA, "ruby", "error:cancelled", "client-level cancellation (D202)");
     allow(ALLOWED_EXTRA, "rust", "error:cancelled", "client-level cancellation (D202)");
-    allow(ALLOWED_EXTRA, "php", "cancelledexception", "client-level cancellation (D202)");
+    allow(ALLOWED_EXTRA, "php", "error:cancelled", "client-level cancellation (D202)");
     allow(ALLOWED_FILE, "go", "pkg/models/json_marshal.go", "go JSON marshalling helper of the models");
     allow(
         ALLOWED_FILE,

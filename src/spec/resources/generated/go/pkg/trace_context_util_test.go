@@ -24,7 +24,7 @@ import (
 )
 
 // bhv: tracing007
-func TestTraceContextUtil_NoOpWithoutTracer(t *testing.T) {
+func TestTraceContextUtil_AddingTraceContextDoesNothingWhenNoTracerIsActive(t *testing.T) {
 	t.Parallel()
 	headers := map[string]string{
 		"X-Existing": "value",
@@ -40,7 +40,7 @@ func TestTraceContextUtil_NoOpWithoutTracer(t *testing.T) {
 }
 
 // bhv: tracing003
-func TestTraceContextUtil_EmptyHeadersDoNotCauseException(t *testing.T) {
+func TestTraceContextUtil_EmptyHeadersAreAccepted(t *testing.T) {
 	t.Parallel()
 	headers := make(map[string]string)
 

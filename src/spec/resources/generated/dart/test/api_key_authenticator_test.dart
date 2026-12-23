@@ -248,7 +248,7 @@ void main() {
       expect(queryAuth.queryParams(), equals({'api_key': 'kéy'}));
     });
 
-    test('redacts the API key in to String', tags: ['authapikey010'], () {
+    test('redacts the API key in toString', tags: ['authapikey010'], () {
       // authenticator-secret-in-default-string-repr: the default toString()
       // must never expose the stored API key.
       final auth = ApiKeyAuthenticator(
@@ -478,19 +478,27 @@ void main() {
       },
     );
 
-    test('valid cookie key passes', tags: ['authapikey013'], () {
-      expect(
-        build('abc', ApiKeyLocation.cookie).cookieParams(),
-        equals({'k': 'abc'}),
-      );
-    });
+    test(
+      'a valid cookie API key is accepted at construction',
+      tags: ['authapikey013'],
+      () {
+        expect(
+          build('abc', ApiKeyLocation.cookie).cookieParams(),
+          equals({'k': 'abc'}),
+        );
+      },
+    );
 
-    test('valid query key passes', tags: ['authapikey016'], () {
-      expect(
-        build('abc', ApiKeyLocation.query).queryParams(),
-        equals({'k': 'abc'}),
-      );
-    });
+    test(
+      'a valid query API key is accepted at construction',
+      tags: ['authapikey016'],
+      () {
+        expect(
+          build('abc', ApiKeyLocation.query).queryParams(),
+          equals({'k': 'abc'}),
+        );
+      },
+    );
 
     test(
       'whitespace only key throws at construction',
@@ -503,13 +511,17 @@ void main() {
       },
     );
 
-    test('valid header key passes', tags: ['authapikey014'], () {
-      final auth = build('abc', ApiKeyLocation.header);
+    test(
+      'a valid header API key is accepted at construction',
+      tags: ['authapikey014'],
+      () {
+        final auth = build('abc', ApiKeyLocation.header);
 
-      expect(auth.authHeaders(), equals({'k': 'abc'}));
-      expect(auth.queryParams(), isEmpty);
-      expect(auth.cookieParams(), isEmpty);
-    });
+        expect(auth.authHeaders(), equals({'k': 'abc'}));
+        expect(auth.queryParams(), isEmpty);
+        expect(auth.cookieParams(), isEmpty);
+      },
+    );
 
     test(
       'the redacted repr shows the non secret fields and masks the key',

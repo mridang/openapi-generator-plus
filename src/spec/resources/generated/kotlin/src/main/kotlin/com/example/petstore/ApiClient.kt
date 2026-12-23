@@ -45,6 +45,26 @@ interface ApiClient : AutoCloseable {
     ): ApiHttpResponse
 
     /**
+     * Send an HTTP request like [sendRequest], and say on its own whether the transport's default
+     * headers are sent: [noDefaultHeaders] `true` sends only [headers]. Refusing redirects does not
+     * drop the defaults, so a caller that needs both switches sets both.
+     *
+     * The default implementation has no default headers of its own to skip, so it calls the
+     * five-argument [sendRequest] and ignores [noDefaultHeaders].
+     *
+     * @param noRedirect when `true`, do not follow 3xx responses
+     * @param noDefaultHeaders when `true`, send only [headers], never the transport's default headers
+     */
+    suspend fun sendRequest(
+        method: String,
+        url: String,
+        headers: Map<String, String>,
+        body: Any?,
+        noRedirect: Boolean,
+        noDefaultHeaders: Boolean,
+    ): ApiHttpResponse = sendRequest(method, url, headers, body, noRedirect)
+
+    /**
      * Send an HTTP request and return as soon as the response headers are accepted, with the body
      * not read yet.
      *
@@ -87,7 +107,7 @@ interface ApiClient : AutoCloseable {
         url: String,
         headers: Map<String, String>,
         body: Any?,
-    ): ApiHttpResponse = sendRequest(method, url, headers, body, noRedirect = true)
+    ): ApiHttpResponse = sendRequest(method, url, headers, body, noRedirect = true, noDefaultHeaders = true)
 
     /**
      * Releases any resources held by this client (connection pool, executor

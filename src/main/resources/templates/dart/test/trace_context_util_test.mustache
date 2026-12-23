@@ -25,7 +25,7 @@ void main() {
       TraceContextUtil.propagator = null;
     });
 
-    test('no op without tracer', tags: ['tracing007'], () {
+    test('adding trace context does nothing when no tracer is active', tags: ['tracing007'], () {
       final headers = {'X-Existing': 'value'};
 
       // InjectTraceContext should be a no-op when no tracing is configured.
@@ -66,7 +66,7 @@ void main() {
       expect(headers['Authorization'], equals('Bearer token123'));
     });
 
-    test('preserves Content Type header', tags: ['tracing011'], () {
+    test('preserves Content-Type header', tags: ['tracing011'], () {
       final headers = {'Content-Type': 'application/json'};
 
       TraceContextUtil.injectTraceContext(headers);

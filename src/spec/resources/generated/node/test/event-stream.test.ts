@@ -241,6 +241,47 @@ describe("the line splitter and the JSON Lines stream", () => {
     expect((await stream.next()).done).toBe(true);
   });
 
+  // bhv: streaming801
+  test("a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record", async () => {
+    const decode = (text: string): unknown => JSON.parse(text);
+    const lineStream = new JsonLinesStream<unknown>(
+      bytes('{"a":1}\nnull\n'),
+      decode,
+      1024,
+      "GET",
+      "/items",
+    );
+
+    expect((await lineStream.next()).value).toEqual({ a: 1 });
+    const lineFailure = await lineStream
+      .next()
+      .catch((error: unknown) => error);
+    expect(lineFailure).toBeInstanceOf(SerializationException);
+    expect((lineFailure as SerializationException).message).toBe(
+      "Line 2 of the JSON Lines response does not decode: the item is null",
+    );
+    expect((await lineStream.next()).done).toBe(true);
+
+    const recordStream = new JsonLinesStream<unknown>(
+      bytes('\u001e{"a":1}\n\u001enull\n'),
+      decode,
+      1024,
+      "GET",
+      "/items",
+      true,
+    );
+
+    expect((await recordStream.next()).value).toEqual({ a: 1 });
+    const recordFailure = await recordStream
+      .next()
+      .catch((error: unknown) => error);
+    expect(recordFailure).toBeInstanceOf(SerializationException);
+    expect((recordFailure as SerializationException).message).toBe(
+      "Record 2 of the JSON sequence response does not decode: the item is null",
+    );
+    expect((await recordStream.next()).done).toBe(true);
+  });
+
   // bhv: streaming034
   test("a JSON sequence stream yields one decoded item per record", async () => {
     expect(await records('\u001e{"a":1}\n\u001e{"b":2}\n')).toEqual([
@@ -489,7 +530,7 @@ describe("the server-sent events parser and stream", () => {
   });
 
   // bhv: sse009
-  test("an SSE GET stream stops after five failed reconnects by default and raises the last failure", async () => {
+  test("an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure", async () => {
     const script = new Script("");
     const stream = await sse(script, fast);
 
@@ -515,7 +556,7 @@ describe("the server-sent events parser and stream", () => {
   });
 
   // bhv: sse011
-  test("an SSE stream does not reconnect after a 204 a 4xx or a non event stream response", async () => {
+  test("an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream", async () => {
     const none = new Script(noContent());
     expect(await dataOf(await sse(none, fast))).toEqual([]);
     expect(none.lastIds).toHaveLength(1);

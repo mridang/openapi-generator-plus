@@ -35,7 +35,7 @@ interface HealthApiInterface
      * pong
      * @param PingHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     public function pingHealth(?PingHealthOptions $options = null): string;
 
@@ -43,7 +43,7 @@ interface HealthApiInterface
      * @param PingHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @return ApiResult<string>
      * @throws \PetstoreClient\Errors\ApiException
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     public function pingHealthWithHttpInfo(?PingHealthOptions $options = null): ApiResult;
 
@@ -54,7 +54,7 @@ interface HealthApiInterface
      * ok
      * @param ProbeHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     public function probeHealth(ProbeHealthProbeParameter $probe, ?ProbeHealthOptions $options = null): string;
 
@@ -62,7 +62,7 @@ interface HealthApiInterface
      * @param ProbeHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @return ApiResult<string>
      * @throws \PetstoreClient\Errors\ApiException
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function probeHealthWithHttpInfo(ProbeHealthProbeParameter $probe, ?ProbeHealthOptions $options = null): ApiResult;

@@ -21,7 +21,7 @@ public class ComposedSchemaTest
 
     // -- oneOf with discriminator: PetFood --
 
-    [Fact(DisplayName = "pet food deserialize dry food")]
+    [Fact(DisplayName = "a oneOf value with a dry food payload decodes to its dry food variant")]
     [Trait("bhv", "unions012")]
     public void PetFoodDeserializeDryFood()
     {
@@ -32,7 +32,7 @@ public class ComposedSchemaTest
         Assert.Equal("dry", ((DryFood)result!).FoodType);
     }
 
-    [Fact(DisplayName = "pet food deserialize wet food")]
+    [Fact(DisplayName = "a oneOf value with a wet food payload decodes to its wet food variant")]
     [Trait("bhv", "unions013")]
     public void PetFoodDeserializeWetFood()
     {
@@ -260,7 +260,9 @@ public class ComposedSchemaTest
 
     // -- anyOf without discriminator: PetTreatment --
 
-    [Fact(DisplayName = "pet treatment deserialize medication")]
+    [Fact(
+        DisplayName = "an anyOf value with a medication payload decodes to its medication variant"
+    )]
     [Trait("bhv", "unions014")]
     public void PetTreatmentDeserializeMedication()
     {
@@ -272,7 +274,7 @@ public class ComposedSchemaTest
         Assert.Equal("Amoxicillin", ((Medication)result.ActualInstance!).DrugName);
     }
 
-    [Fact(DisplayName = "any of deserializes surgery")]
+    [Fact(DisplayName = "an anyOf value with a surgery payload decodes to its surgery variant")]
     [Trait("bhv", "unions006")]
     public void AnyOfDeserializesSurgery()
     {
@@ -283,7 +285,7 @@ public class ComposedSchemaTest
         Assert.IsType<Surgery>(result.ActualInstance);
     }
 
-    [Fact(DisplayName = "any of serialize round trip")]
+    [Fact(DisplayName = "an anyOf value survives a serialize and deserialize round trip")]
     [Trait("bhv", "unions008")]
     public void AnyOfSerializeRoundTrip()
     {
@@ -586,7 +588,7 @@ public class ComposedSchemaTest
         );
     }
 
-    [Fact(DisplayName = "set pet avatar thumbnail byte one of round trips through base 64")]
+    [Fact(DisplayName = "a byte variant of a oneOf round trips through base64")]
     [Trait("bhv", "unions023")]
     public void SetPetAvatarThumbnailByteOneOfRoundTripsThroughBase64()
     {
@@ -657,7 +659,7 @@ public class ComposedSchemaTest
         Assert.DoesNotContain("[", json, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "set pet avatar thumbnail array byte one of round trips through base 64")]
+    [Fact(DisplayName = "an array-of-byte variant of a oneOf round trips through base64")]
     [Trait("bhv", "unions022")]
     public void SetPetAvatarThumbnailArrayByteOneOfRoundTripsThroughBase64()
     {

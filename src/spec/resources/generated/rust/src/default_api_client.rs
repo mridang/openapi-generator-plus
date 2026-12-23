@@ -202,7 +202,9 @@ impl DefaultApiClient {
                     "ApiClient has been closed and can no longer send requests".to_string(),
                 )) as Box<dyn std::error::Error + Send + Sync>
             })?;
-        let mut merged: HashMap<String, String> = if options.no_redirect {
+        /* Default headers are dropped only on request, so a call that merely
+         * refuses redirects keeps them. */
+        let mut merged: HashMap<String, String> = if options.no_default_headers {
             HashMap::new()
         } else {
             self.transport_options.default_headers()
@@ -673,6 +675,8 @@ impl ApiClient for DefaultApiClient {
     /// redirect following entirely; the first 3xx response is returned to the
     /// caller as-is. The token manager inspects and rejects the 3xx itself, so
     /// the credentialed body is never silently replayed to a redirect target.
+    /// Set `options.no_default_headers=true` as well to leave the transport's
+    /// default headers out of the request.
     fn send_request_with_options(
         &self,
         method: &str,
@@ -2392,7 +2396,7 @@ mod tests {
     /* A 307 or 308 that keeps the body across an HTTPS to HTTPS hop is replayed. */
     #[test]
     /* bhv: retries016 */
-    fn a_body_is_replayed_across_an_https_to_https_redirect_because_no_security_is_downgraded() {
+    fn a_request_body_is_replayed_across_an_https_to_https_redirect() {
         let https = reqwest::Url::parse("https://example.com/x").unwrap();
         let https2 = reqwest::Url::parse("https://example.com/y").unwrap();
         assert!(!is_https_to_http_body_replay(
@@ -3081,7 +3085,7 @@ mod tests {
     /// rather than raw UTF-8 inside the quoted filename="" form.
     #[test]
     /* bhv: serializationwire044 */
-    fn multipart_filename_non_ascii_emits_rfc_5987() {
+    fn a_non_ascii_multipart_filename_is_sent_with_an_rfc_5987_encoded_form() {
         let directive = build_filename_directive("日本.pdf");
         assert!(
             directive.contains("filename*=UTF-8''"),
@@ -3103,6 +3107,27 @@ mod tests {
             reserved.ends_with("filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"),
             "got: {}",
             reserved
+        );
+    }
+
+    /// A tab is ASCII, so a filename holding one is sent raw, with no filename*= parameter.
+    #[test]
+    /* bhv: serializationwire512 */
+    fn multipart_filename_ascii_with_a_tab_has_no_filename_star() {
+        let directive = build_filename_directive("a\tb.txt");
+        assert_eq!(directive, "filename=\"a\tb.txt\"");
+        assert!(!directive.contains("filename*="), "got: {}", directive);
+    }
+
+    /// A control character in a non-ASCII filename becomes an underscore in the
+    /// fallback filename only; the RFC 5987 value keeps it percent-encoded.
+    #[test]
+    /* bhv: serializationwire513 */
+    fn multipart_filename_non_ascii_with_a_control_character_falls_back_to_an_underscore() {
+        let directive = build_filename_directive("é\tb.txt");
+        assert_eq!(
+            directive,
+            "filename=\"__b.txt\"; filename*=UTF-8''%C3%A9%09b.txt"
         );
     }
 
@@ -3131,7 +3156,7 @@ mod tests {
     /// Content-Disposition header injection.
     #[test]
     /* bhv: serializationwire043 */
-    fn multipart_filename_crlf_rejected() {
+    fn a_multipart_filename_with_a_cr_or_lf_is_refused_before_sending() {
         for bad in &["a\rb.pdf", "a\nb.pdf", "a\r\nb.pdf", "a\0b.pdf"] {
             assert!(
                 validate_multipart_filename(bad).is_err(),
@@ -3187,7 +3212,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationwire032 */
-    fn decodes_iso_8859_1_body_to_utf_8_when_charset_declared() {
+    fn a_response_body_with_a_declared_iso_8859_1_charset_is_decoded_to_utf_8_text() {
         /* 0xE9 is "é" in ISO-8859-1. */
         let decoded = decode_text_body(&[0xE9], "text/plain; charset=ISO-8859-1");
         assert_eq!(decoded, "é");

@@ -36,8 +36,8 @@ import Testing
   }
 
   // bhv: authbearer007
-  @Test("lowercase bearer prefix is stripped")
-  func testLowercaseBearerPrefixIsStripped() async throws {
+  @Test("a lowercase bearer prefix on the token is stripped")
+  func testALowercaseBearerPrefixOnTheTokenIsStripped() async throws {
     let auth = try BearerAuthenticator(host: "https://api.example.com", token: "bearer xyz")
     let headers = try await auth.authHeaders()
     #expect(headers["Authorization"] == "Bearer xyz")
@@ -51,12 +51,20 @@ import Testing
     #expect(headers["Authorization"] == "Bearer xyz")
   }
 
+  // bhv: authbearer029
+  @Test("a bearer token with an inner space or tab is sent as it is")
+  func testABearerTokenWithAnInnerSpaceOrTabIsSentAsItIs() async throws {
+    let auth = try BearerAuthenticator(host: "https://api.example.com", token: "abc def\tghi")
+    let headers = try await auth.authHeaders()
+    #expect(headers["Authorization"] == "Bearer abc def\tghi")
+  }
+
   /* authenticator-secret-in-default-string-repr: the default string
    * representation must never expose the stored token and must show the
    * `***` redaction marker. */
   // bhv: authbearer011
-  @Test("redacts the token in to string")
-  func testRedactsTheTokenInToString() async throws {
+  @Test("the string form of the bearer authenticator masks the token")
+  func testTheStringFormOfTheBearerAuthenticatorMasksTheToken() async throws {
     let auth = try BearerAuthenticator(host: "https://api.example.com", token: "xyz")
     let description = String(describing: auth)
     #expect(!description.contains("token=xyz"))

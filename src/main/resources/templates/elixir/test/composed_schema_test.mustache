@@ -7,7 +7,7 @@ defmodule {{moduleName}}.ComposedSchemaTest do
 
   describe "oneOf with discriminator PetFood" do
     @tag bhv: "unions012"
-    test "pet Food deserialize dry food" do
+    test "a PetFood payload with the dry discriminator decodes to DryFood" do
       json = ~s({"foodType":"dry","weightKg":2.5})
       result = {{moduleName}}.ObjectSerializer.deserialize(json, "PetFood")
 
@@ -15,7 +15,7 @@ defmodule {{moduleName}}.ComposedSchemaTest do
     end
 
     @tag bhv: "unions013"
-    test "pet Food deserialize wet food" do
+    test "a PetFood payload with the wet discriminator decodes to WetFood" do
       json = ~s({"foodType":"wet","volumeMl":400})
       result = {{moduleName}}.ObjectSerializer.deserialize(json, "PetFood")
 
@@ -23,7 +23,7 @@ defmodule {{moduleName}}.ComposedSchemaTest do
     end
 
     @tag bhv: "unions016"
-    test "raises Serialization Error for unknown discriminator value" do
+    test "an unknown discriminator value raises a serialization error" do
       # Gap L: union deserialise with an unmapped discriminator now
       # raises instead of silently returning nil. Aligns Elixir with
       # Python / Swift / Dart / Go / Rust.
@@ -35,7 +35,7 @@ defmodule {{moduleName}}.ComposedSchemaTest do
     end
 
     @tag bhv: "unions015"
-    test "raises Serialization Error for missing discriminator" do
+    test "a missing discriminator raises a serialization error" do
       # A payload omitting the discriminator field entirely cannot route to
       # any variant; the union build raises instead of silently returning nil.
       # Aligns Elixir with Python / Swift / PHP / Ruby / Dart / Rust.
@@ -57,7 +57,7 @@ defmodule {{moduleName}}.ComposedSchemaTest do
     end
 
     @tag bhv: "unions024"
-    test "throws when discriminator value is empty" do
+    test "an empty discriminator value is refused" do
       # An empty discriminator value matches no listed mapping and must raise
       # rather than route to a structurally-fitting variant.
       json = ~s({"foodType":"","weightKg":2.5})
@@ -82,7 +82,7 @@ defmodule {{moduleName}}.ComposedSchemaTest do
     end
 
     @tag bhv: "unions020"
-    test "serializes Dry Food back to JSON" do
+    test "a DryFood serializes back to JSON" do
       json = ~s({"foodType":"dry","weightKg":2.5})
       result = {{moduleName}}.ObjectSerializer.deserialize(json, "PetFood")
       serialized = {{moduleName}}.ObjectSerializer.serialize(result)
@@ -269,7 +269,7 @@ defmodule {{moduleName}}.ComposedSchemaTest do
 
   describe "anyOf PetTreatment" do
     @tag bhv: "unions014"
-    test "pet Treatment deserialize medication" do
+    test "a PetTreatment payload decodes to a Medication" do
       json = ~s({"drugName":"Amoxicillin","dosage":"500mg"})
       result = {{moduleName}}.ObjectSerializer.deserialize(json, "PetTreatment")
 
@@ -278,7 +278,7 @@ defmodule {{moduleName}}.ComposedSchemaTest do
     end
 
     @tag bhv: "unions006"
-    test "any of deserializes surgery" do
+    test "an anyOf payload decodes into the matching variant" do
       json = ~s({"procedureName":"Spay","durationMinutes":45})
       result = {{moduleName}}.ObjectSerializer.deserialize(json, "PetTreatment")
 
@@ -449,7 +449,7 @@ defmodule {{moduleName}}.ComposedSchemaTest do
     end
 
     @tag bhv: "unions007"
-    test "any of no matching variant throws" do
+    test "an anyOf payload that matches no variant is refused" do
       # oneof-nondiscriminator-no-match-silent: a body matching neither
       # Medication nor Surgery must raise rather than return a silently-empty
       # union. resolve_any_of raises SerializationException on union no-match.
@@ -629,7 +629,7 @@ defmodule {{moduleName}}.ComposedSchemaTest do
     end
 
     @tag bhv: "unions021"
-    test "serializes Pet With Owner to JSON" do
+    test "a PetWithOwner serializes to JSON" do
       json =
         ~s({"name":"Fido","photoUrls":["http://example.com/fido.jpg"],"ownerName":"John Doe"})
 

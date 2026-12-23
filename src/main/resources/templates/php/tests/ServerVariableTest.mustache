@@ -10,7 +10,7 @@ test('a server variable exposes its default value', function (): void {
     expect($variable->defaultValue)->toBe('v3');
 })->group('langphp066');
 
-test('allows a null description', function (): void {
+test('a null description is allowed', function (): void {
     $variable = new ServerVariable(defaultValue: 'v3');
 
     expect($variable->description)->toBeNull();

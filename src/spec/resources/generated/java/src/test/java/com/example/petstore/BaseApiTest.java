@@ -497,6 +497,57 @@ public class BaseApiTest {
     }
 
     @Test
+    @Tag("retries062")
+    @DisplayName(
+        "a retry after a wait sends the authentication headers the authenticator gives then")
+    void retryAfterAWaitSendsTheAuthenticationHeadersTheAuthenticatorGivesThen() throws Exception {
+      List<String> sent = new java.util.concurrent.CopyOnWriteArrayList<>();
+      com.sun.net.httpserver.HttpServer server =
+          com.sun.net.httpserver.HttpServer.create(
+              new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+      server.createContext(
+          "/test/echo",
+          exchange -> {
+            sent.add(String.valueOf(exchange.getRequestHeaders().getFirst("Authorization")));
+            exchange.sendResponseHeaders(sent.size() == 1 ? 503 : 200, -1);
+            exchange.close();
+          });
+      server.start();
+      try {
+        String base = "http://127.0.0.1:" + server.getAddress().getPort();
+        java.util.concurrent.atomic.AtomicInteger issued =
+            new java.util.concurrent.atomic.AtomicInteger();
+        Authenticator auth =
+            new Authenticator() {
+              @Override
+              public String getHost() {
+                return base;
+              }
+
+              @Override
+              public Map<String, String> getAuthHeaders() {
+                return Map.of("Authorization", "Bearer t" + issued.incrementAndGet());
+              }
+            };
+        new TestableApi(
+                new DefaultApiClient(TransportOptions.builder().maxRetries(1).build()), base, auth)
+            .call(
+                "GET",
+                "/test/echo",
+                new HashMap<>(),
+                new HashMap<>(),
+                null,
+                new String[] {"application/json"},
+                "application/json",
+                null,
+                auth);
+        assertEquals(List.of("Bearer t1", "Bearer t2"), sent);
+      } finally {
+        server.stop(0);
+      }
+    }
+
+    @Test
     @Tag("authintegration021")
     @DisplayName(
         "a 401 replays with the token another call has renewed and drops only the refused one")
@@ -629,7 +680,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("retries007")
-    @DisplayName("does not replay other statuses")
+    @DisplayName("a status other than 401 is not replayed")
     void doesNotReplayOtherStatuses() {
       var client = new ScriptedApiClient(403, 200);
       var auth = new RotatingTokenAuthenticator(true);
@@ -641,7 +692,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("retries002")
-    @DisplayName("a bearer authenticator never replays")
+    @DisplayName("a 401 is not replayed when the authenticator cannot refresh its token")
     void bearerAuthenticatorNeverReplays() {
       var client = new ScriptedApiClient(401, 200);
       var auth = new BearerAuthenticator("http://localhost", "static-token");
@@ -955,7 +1006,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("errors048")
-    @DisplayName("a 418 throws Client Exception")
+    @DisplayName("a 418 response raises the generic client error")
     void a418ThrowsClientException() {
       var ex =
           assertThrowsExactly(
@@ -1004,7 +1055,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("errors033")
-    @DisplayName("not Found Error is Client Error is Api Error")
+    @DisplayName("a not-found error is a client error and an API error")
     void notFoundErrorIsClientErrorIsApiError() {
       var ex =
           assertThrowsExactly(
@@ -1028,7 +1079,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("errors031")
-    @DisplayName("internal Server Error Exception is a Server Exception")
+    @DisplayName("an internal server error is a server error")
     void internalServerErrorExceptionIsAServerException() {
       var ex =
           assertThrowsExactly(
@@ -1057,7 +1108,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("errors034")
-    @DisplayName("parses JSON error body")
+    @DisplayName("a JSON error body is parsed and kept as structured data on the error")
     void parsesJSONErrorBody() {
       var ex =
           assertThrows(
@@ -1084,7 +1135,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serializationwire004")
-    @DisplayName("deserializes JSON response")
+    @DisplayName("a JSON response body is deserialized into the declared return type")
     void deserializesJSONResponse() throws ApiException {
       JsonNode result =
           api()
@@ -1158,7 +1209,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("operations006")
-    @DisplayName("the raw body is a non nil string even for an empty body")
+    @DisplayName("the raw body is a non-null string even for an empty body")
     void theRawBodyIsANonNilStringEvenForAnEmptyBody() throws ApiException {
       com.example.petstore.ApiResult<JsonNode> result =
           api()
@@ -1223,7 +1274,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("operations015")
-    @DisplayName("returns nil when the return type is nil")
+    @DisplayName("a call with no return type returns null")
     void returnsNilWhenTheReturnTypeIsNil() throws ApiException {
       Object result =
           api()
@@ -1289,7 +1340,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serializationwire009")
-    @DisplayName("expands array query params")
+    @DisplayName("an array query parameter is expanded into one pair per element")
     void expandsArrayQueryParams() throws ApiException {
       var client = new CapturingApiClient();
       var testApi = new TestableApi(client, "http://localhost");
@@ -1406,7 +1457,8 @@ public class BaseApiTest {
 
     @Test
     @Tag("operations007")
-    @DisplayName("collapses double slash when base Url has trailing slash")
+    @DisplayName(
+        "a base URL with a trailing slash does not produce a double slash in the request URL")
     void collapsesDoubleSlashWhenBaseUrlHasTrailingSlash() throws ApiException {
       // baseUrl='http://x/' + path='/v1/thing' must produce
       // 'http://x/v1/thing', not 'http://x//v1/thing' which most
@@ -1435,7 +1487,7 @@ public class BaseApiTest {
   class AllowEmptyValueQueryParams {
 
     @Test
-    @DisplayName("null options omits allowEmptyValue param")
+    @DisplayName("null options omit an allowEmptyValue query parameter")
     /* This regression test deliberately passes null to a @NonNull parameter
      * to assert the URL omits the param. Passing null is the exact thing
      * NullAway forbids, so the violation is intrinsic to what the test
@@ -1463,7 +1515,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serializationwire001")
-    @DisplayName("allow Empty Value param omitted when value is null in options")
+    @DisplayName("an allowEmptyValue query parameter is omitted when its value is null")
     void allowEmptyValueParamOmittedWhenValueIsNullInOptions() {
       var client = new CapturingApiClient();
       var config = new Configuration("http://localhost", Map.of());
@@ -1483,7 +1535,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("operations003")
-    @DisplayName("allow Empty Value param included when value is empty string")
+    @DisplayName("an allowEmptyValue query parameter is sent when its value is an empty string")
     void allowEmptyValueParamIncludedWhenValueIsEmptyString() {
       var client = new CapturingApiClient();
       var config = new Configuration("http://localhost", Map.of());
@@ -1554,7 +1606,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("retries009")
-    @DisplayName("timeout and max Retries reach the transport")
+    @DisplayName("a per-call timeout and max retries reach the transport")
     void timeoutAndMaxRetriesReachTheTransport() {
       var client = new OverrideCapturingClient();
       try {
@@ -1890,7 +1942,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("authintegration010")
-    @DisplayName("forwards auth headers")
+    @DisplayName("the headers an authenticator supplies are sent with the call")
     void forwardsAuthHeaders() throws Exception {
       var auth = new TestAuthenticator(Map.of("X-Custom", "auth-value"), Map.of(), Map.of());
       JsonNode result =
@@ -1911,7 +1963,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("authintegration017")
-    @DisplayName("sets Cookie header from auth cookies")
+    @DisplayName("authentication cookies are sent in the Cookie header")
     void setsCookieHeaderFromAuthCookies() throws Exception {
       var auth = new TestAuthenticator(Map.of(), Map.of(), Map.of("session", "abc123"));
       JsonNode result =
@@ -2585,7 +2637,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serializationwire012")
-    @DisplayName("a form urlencoded body encodes a space as plus not 20")
+    @DisplayName("a form-urlencoded body encodes a space as a plus sign and never as %20")
     void formUrlencodedBodyEncodesASpaceAsPlusNot20() throws ApiException {
       // form-urlencoded-space-plus-vs-pct20: application/x-www-form-urlencoded
       // is defined by the WHATWG/HTML form-encoding standard, which mandates
@@ -3309,7 +3361,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("operations010")
-    @DisplayName("empty body yields null")
+    @DisplayName("an empty response body yields a null result")
     void emptyBodyYieldsNull() {
       var client =
           new CapturingApiClient() {
@@ -3338,7 +3390,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serializationwire032")
-    @DisplayName("decodes iso 8859 1 body to utf 8 when charset declared")
+    @DisplayName("a response body with a declared ISO-8859-1 charset is decoded to UTF-8 text")
     void decodesIso88591BodyToUtf8WhenCharsetDeclared() throws Exception {
       // 0xE9 is "é" in ISO-8859-1 (would be invalid as UTF-8)
       byte[] bytes = new byte[] {(byte) 0xE9};
@@ -3348,16 +3400,6 @@ public class BaseApiTest {
       java.nio.charset.Charset cs = java.nio.charset.Charset.forName("ISO-8859-1");
       String decoded = new String(bytes, cs);
       assertEquals("é", decoded, "ISO-8859-1 charset must decode 0xE9 as é");
-    }
-
-    @Test
-    @Tag("langjava044")
-    @DisplayName("defaults to UTF-8 when Content-Type has no charset")
-    void responseBodyWithNoCharsetIsDecodedAsUTF8() {
-      byte[] utf8Bytes = "héllo".getBytes(java.nio.charset.StandardCharsets.UTF_8);
-      // UTF-8 default produces the original string
-      String decoded = new String(utf8Bytes, java.nio.charset.StandardCharsets.UTF_8);
-      assertEquals("héllo", decoded);
     }
 
     @Test
@@ -3602,7 +3644,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("operations013")
-    @DisplayName("null body POST does not send Content Type")
+    @DisplayName("a POST with a null body sends no Content-Type header")
     void nullBodyPOSTDoesNotSendContentType() throws ApiException {
       var client =
           new CapturingApiClient() {
@@ -3636,7 +3678,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("operations131")
-    @DisplayName("a request with no body sends no Content Type header")
+    @DisplayName("a request with no body sends no Content-Type header")
     void requestWithNoBodySendsNoContentTypeHeader() throws ApiException {
       var client =
           new CapturingApiClient() {
@@ -3757,7 +3799,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("errors029")
-    @DisplayName("get Typed Error Body deserializes the raw body into the requested type")
+    @DisplayName("the typed error body is the raw body deserialized into the requested type")
     void getTypedErrorBodyDeserializesTheRawBodyIntoTheRequestedType() {
       var ex =
           new BadRequestException(
@@ -3864,7 +3906,7 @@ public class BaseApiTest {
   @Test
   @Tag("serialization007")
   @DisplayName(
-      "a literal plus sign is sent as 2 b and non ASCII text as percent encoded UTF 8 bytes")
+      "a literal plus sign is sent as %2B and non-ASCII text as percent-encoded UTF-8 bytes")
   void literalPlusSignIsSentAs2BAndNonASCIITextAsPercentEncodedUTF8Bytes() throws Exception {
     assertEquals("a%2Bb%20%C3%A9", encodeQueryComponent("a+b é"));
   }
@@ -5146,7 +5188,7 @@ public class BaseApiTest {
 
   @Test
   @Tag("misc211")
-  @DisplayName("a date time inside AJSON query parameter keeps its wire date time form")
+  @DisplayName("a date-time inside a JSON query parameter keeps its wire date-time form")
   void dateTimeInsideAJSONQueryParameterKeepsItsWireDateTimeForm() throws ApiException {
     var client = new CapturingApiClient();
     var since = java.time.OffsetDateTime.of(2024, 1, 15, 10, 30, 0, 0, java.time.ZoneOffset.UTC);
@@ -6375,6 +6417,27 @@ public class BaseApiTest {
               "/items");
       assertEquals(List.of("i1", "i2"), pages.stream().toList());
       assertEquals(List.of("null", "http://localhost/items?page=2"), asked);
+    }
+
+    @Test
+    @Tag("pagination035")
+    @DisplayName("white space around a next link is trimmed, line breaks included")
+    void whiteSpaceAroundANextLinkIsTrimmedLineBreaksIncluded() {
+      List<String> asked = new java.util.ArrayList<>();
+      Paginator<String, Void> pages =
+          Paginator.ofNextUrl(
+              "http://localhost/items",
+              url -> {
+                asked.add(String.valueOf(url));
+                return new ApiResult<>(
+                    200, List.of("i" + asked.size()), "", ApiHttpResponse.ResponseHeaders.empty());
+              },
+              body -> body,
+              body -> asked.size() == 1 ? " \r\n/items?page=2\n " : "",
+              "/items");
+      assertEquals(List.of("i1", "i2"), pages.stream().toList());
+      assertEquals(2, asked.size());
+      assertTrue(asked.get(1).endsWith("/items?page=2"), asked.get(1));
     }
 
     @Test

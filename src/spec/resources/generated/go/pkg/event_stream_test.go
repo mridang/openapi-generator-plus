@@ -199,8 +199,39 @@ func TestEventStream_AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNam
 		t.Errorf("expected the items before the bad line, got %v", items)
 	}
 	var serialization *pkgerrors.SerializationException
-	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "line 3 of the JSON Lines response does not decode: ") {
+	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "Line 3 of the JSON Lines response does not decode: ") {
 		t.Errorf("expected a *SerializationException naming line 3, got %v", failure)
+	}
+}
+
+// bhv: streaming801
+func TestEventStream_ANullItemOfAJSONLinesOrJSONSequenceStreamRaisesTheSerializationErrorNamingItsLineOrRecord(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		body    string
+		records bool
+		want    string
+	}{
+		{body: "{\"a\":1}\nnull\n", want: "Line 2 of the JSON Lines response does not decode: the item is null"},
+		{body: "\x1e{\"a\":1}\n\x1enull\n", records: true, want: "Record 2 of the JSON sequence response does not decode: the item is null"},
+	}
+	for _, tc := range cases {
+		stream := newJsonLinesStream(eventsResponse(tc.body), decodeText, 1024, "GET", "/items")
+		stream.recordSeparated = tc.records
+		var items []string
+		var failure error
+		for item, err := range stream.All() {
+			if err != nil {
+				failure = err
+				continue
+			}
+			items = append(items, item)
+		}
+		wantStrings(t, items, "{\"a\":1}")
+		var serialization *pkgerrors.SerializationException
+		if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), tc.want) {
+			t.Errorf("expected a *SerializationException saying %q, got %v", tc.want, failure)
+		}
 	}
 }
 
@@ -249,7 +280,7 @@ func TestEventStream_AJSONSequenceRecordThatDoesNotDecodeNamesItsRecordNumberAnd
 		t.Errorf("expected the items before the bad record, got %v", items)
 	}
 	var serialization *pkgerrors.SerializationException
-	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "record 3 of the JSON sequence response does not decode: ") {
+	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "Record 3 of the JSON sequence response does not decode: ") {
 		t.Errorf("expected a *SerializationException naming record 3, got %v", failure)
 	}
 }
@@ -267,7 +298,7 @@ func TestEventStream_AJSONSequenceBodyWithNoRecordSeparatorIsASerializationError
 		}
 	}
 	var serialization *pkgerrors.SerializationException
-	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "record 1") {
+	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "Record 1") {
 		t.Errorf("expected a *SerializationException naming record 1, got %v", failure)
 	}
 }
@@ -378,7 +409,7 @@ func TestEventStream_ALineOrEventLongerThanTheLimitRaisesASerializationErrorAndE
 	}
 	var serialization *pkgerrors.SerializationException
 	if !errors.As(lineFailure, &serialization) ||
-		!strings.Contains(lineFailure.Error(), "line 2 of the JSON Lines response is too long: a line is longer than 10 bytes") {
+		!strings.Contains(lineFailure.Error(), "Line 2 of the JSON Lines response is too long: a line is longer than 10 bytes") {
 		t.Errorf("expected a *SerializationException for a long line, got %v", lineFailure)
 	}
 	wantStrings(t, items, "ok")
@@ -516,7 +547,7 @@ func TestEventStream_AnSSEReconnectWaitsTheServerRetryValueElseADelayThatDoubles
 }
 
 // bhv: sse009
-func TestEventStream_AnSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure(t *testing.T) {
+func TestEventStream_AnSSEGETStreamStopsAfterFiveConsecutiveFailedReconnectsByDefaultAndRaisesTheLastFailure(t *testing.T) {
 	t.Parallel()
 	script := scripted("")
 	stream := sseOf(t, script.open, fast())

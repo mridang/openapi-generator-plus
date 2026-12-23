@@ -59,12 +59,12 @@ describe("HeaderSelector", () => {
     });
 
     // bhv: headers015
-    test("returns false for nil", () => {
+    test("a null media type is not a JSON media type", () => {
       expect(headerSelector.isJsonMime(null)).toBe(false);
     });
 
     // bhv: headers014
-    test("returns false for empty string", () => {
+    test("an empty media type is not a JSON media type", () => {
       expect(headerSelector.isJsonMime("")).toBe(false);
     });
   });
@@ -123,7 +123,7 @@ describe("HeaderSelector", () => {
     });
 
     // bhv: headers025
-    test("sets Content Type header when not multipart", () => {
+    test("sets Content-Type header when not multipart", () => {
       const headers = headerSelector.selectHeaders(
         ["application/json"],
         "application/json",
@@ -133,7 +133,7 @@ describe("HeaderSelector", () => {
     });
 
     // bhv: headers007
-    test("does not set Content Type header when multipart", () => {
+    test("does not set Content-Type header when multipart", () => {
       const headers = headerSelector.selectHeaders(
         ["application/json"],
         "application/json",
@@ -143,7 +143,7 @@ describe("HeaderSelector", () => {
     });
 
     // bhv: headers001
-    test("defaults Content Type to application json when empty", () => {
+    test("defaults Content-Type to application json when empty", () => {
       const headers = headerSelector.selectHeaders(
         ["application/json"],
         "",
@@ -153,7 +153,7 @@ describe("HeaderSelector", () => {
     });
 
     // bhv: headers002
-    test("defaults Content Type to application json when nil", () => {
+    test("defaults Content-Type to application json when null", () => {
       const headers = headerSelector.selectHeaders(
         ["application/json"],
         null,
@@ -204,7 +204,7 @@ describe("HeaderSelector", () => {
     });
 
     // bhv: headers023
-    test("select Headers with single accept", () => {
+    test("a single accept type is sent as the Accept header", () => {
       const headers = headerSelector.selectHeaders(
         ["application/json"],
         "application/json",

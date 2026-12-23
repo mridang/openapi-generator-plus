@@ -107,6 +107,8 @@ class CapturingApiClient:
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.captured_url = url
         self.captured_headers = headers
@@ -541,6 +543,8 @@ class _FailingApiClient(ApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         if self._error is not None:
             raise self._error
@@ -664,6 +668,8 @@ class _BlockingApiClient(ApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.release.wait(5)
         return ApiHttpResponse(status_code=200, body="{}", headers=ResponseHeaders({}))
@@ -767,6 +773,8 @@ class _ScriptedApiClient(ApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.sent.append(dict(headers))
         return (
@@ -795,6 +803,8 @@ class _DeadlineCapturingClient(DefaultApiClient):
         no_redirect: bool = False,
         handle: Any = None,
         deadline: Optional[float] = None,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.deadline = deadline
         return ApiHttpResponse(
@@ -1023,6 +1033,8 @@ class TestPerCallOptions:
                 no_redirect: bool = False,
                 handle: Any = None,
                 deadline: Any = None,
+                *,
+                no_default_headers: bool = False,
             ) -> ApiHttpResponse:
                 seen["handle"] = handle
                 seen["headers"] = dict(headers)
@@ -1893,6 +1905,8 @@ class TestAuthInjection:
                 headers: dict[str, str],
                 body: Any = None,
                 no_redirect: bool = False,
+                *,
+                no_default_headers: bool = False,
             ) -> ApiHttpResponse:
                 started.set()
                 release.wait(5)
@@ -2997,6 +3011,8 @@ class PlainTextApiClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -3016,6 +3032,8 @@ class MalformedJsonApiClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -3035,6 +3053,8 @@ class VendorJsonApiClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -3057,6 +3077,8 @@ class TestContentTypeDeserialization:
                 headers: dict[str, str],
                 body: Any = None,
                 no_redirect: bool = False,
+                *,
+                no_default_headers: bool = False,
             ) -> ApiHttpResponse:
                 super().send_request(method, url, headers, body)
                 return ApiHttpResponse(
@@ -3207,6 +3229,8 @@ class ByteJsonApiClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -3771,6 +3795,8 @@ class BinaryOctetStreamApiClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -3794,6 +3820,8 @@ class ImagePngApiClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -3817,6 +3845,8 @@ class _ScriptedJsonClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -3836,6 +3866,8 @@ class EmptyBinaryApiClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -4107,6 +4139,8 @@ class JsonReplyApiClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -4450,6 +4484,7 @@ class ScriptedServer:
         self.script = script
         self.requests: list[dict[str, str]] = []
         self.bodies: list[str] = []
+        self.paths: list[str] = []
         self._lock = threading.Lock()
         owner = self
 
@@ -4462,6 +4497,7 @@ class ScriptedServer:
                         {k.lower(): v for k, v in self.headers.items()}
                     )
                     owner.bodies.append(received)
+                    owner.paths.append(self.path)
                     reply = owner.script[
                         min(len(owner.requests), len(owner.script)) - 1
                     ]
@@ -4552,7 +4588,70 @@ class _AdvancesClockOnRetry(StubAuthenticator):
         return {}
 
 
+class _NumberedTokenAuthenticator(StubAuthenticator):
+    """Gives ``Bearer t1``, ``Bearer t2`` and so on, one token for each header build."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._builds = 0
+
+    def get_auth_headers(self) -> dict[str, str]:
+        self._builds += 1
+        return {"Authorization": f"Bearer t{self._builds}"}
+
+
 class TestAutomaticRetries:
+    @pytest.mark.bhv("retries061")
+    async def test_a_retryable_answer_after_a_redirect_starts_the_call_again_from_its_first_url_with_one_retry_count(
+        self, scripted: Any
+    ) -> None:
+        server = scripted(
+            (302, {"Location": "/b"}, ""),
+            (503, _SOON, "{}"),
+            (302, {"Location": "/b"}, ""),
+            (503, _SOON, "{}"),
+            (302, {"Location": "/b"}, ""),
+            (503, _SOON, "{}"),
+        )
+
+        with pytest.raises(ApiException) as failure:
+            await _retry_api(server, max_retries=2).call(
+                "GET",
+                "/a",
+                {},
+                {},
+                None,
+                ["application/json"],
+                "application/json",
+                None,
+            )
+
+        assert failure.value.status_code == 503
+        assert server.paths == ["/a", "/b", "/a", "/b", "/a", "/b"]
+
+    @pytest.mark.bhv("retries062")
+    async def test_a_retry_after_a_wait_sends_the_authentication_headers_the_authenticator_gives_then(
+        self, scripted: Any
+    ) -> None:
+        server = scripted((503, _SOON, "{}"), _OK)
+
+        await _retry_api(server).call(
+            "GET",
+            "/x",
+            {},
+            {},
+            None,
+            ["application/json"],
+            "application/json",
+            None,
+            _NumberedTokenAuthenticator(),
+        )
+
+        assert [request["authorization"] for request in server.requests] == [
+            "Bearer t1",
+            "Bearer t2",
+        ]
+
     @pytest.mark.bhv("retries048")
     async def test_the_default_client_retries_a_503_over_a_real_connection_and_returns_the_later_success(
         self, scripted: Any
@@ -6510,6 +6609,8 @@ class _ScriptedStreamingClient:
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         return ApiHttpResponse(
             status_code=200,
@@ -6550,6 +6651,8 @@ class _BufferedOnlyClient:
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.sent_url = url
         return ApiHttpResponse(
@@ -6824,6 +6927,8 @@ class _EventStreamClient:
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         raise NotImplementedError
 
@@ -7740,6 +7845,28 @@ class TestPagedLists:
         assert [item async for item in pages] == ["i0"]
         assert asked == [None]
 
+    @pytest.mark.bhv("pagination035")
+    async def test_white_space_around_a_next_link_is_trimmed_line_breaks_included(
+        self,
+    ) -> None:
+        asked: list[Optional[str]] = []
+
+        async def fetch(url: Optional[str]) -> ApiResult[list[str]]:
+            asked.append(url)
+            if url is None:
+                return ApiResult(200, ["i0"], "", ResponseHeaders())
+            return ApiResult(200, ["i1"], "", ResponseHeaders())
+
+        pages = Paginator.of_next_url(
+            "http://localhost/items",
+            fetch,
+            lambda body: body,
+            lambda body: None if body == ["i1"] else " \r\n/items?page=2\n ",
+            "/items",
+        )
+        assert [item async for item in pages] == ["i0", "i1"]
+        assert asked == [None, "http://localhost/items?page=2"]
+
     @pytest.mark.bhv("pagination029")
     async def test_a_next_url_in_the_body_is_followed_and_a_next_url_on_another_origin_is_refused(
         self, raw_server: Any
@@ -7829,6 +7956,8 @@ class _CountingApiClient:
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.sends += 1
         self.body = body

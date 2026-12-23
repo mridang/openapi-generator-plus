@@ -249,7 +249,7 @@ class StoreApiTest {
 
   @Test
   @Tag("operations122")
-  @DisplayName("test get by swatch sends the enum wire value in path query and header")
+  @DisplayName("get by swatch sends the enum wire value in the path, query and header")
   void testGetBySwatchSendsTheEnumWireValueInPathQueryAndHeader() throws Exception {
     // A named enum ($ref) parameter must ride the wire as its value
     // ("red"), never as the language's enum constant name ("RED").
@@ -641,7 +641,7 @@ class StoreApiTest {
   @Test
   @Tag("operations127")
   @DisplayName(
-      "a malformed 2 xx body fails with a serialization error instead of returning the raw string")
+      "a malformed 2xx body fails with a serialization error instead of returning the raw string")
   void malformed2xxBodyFailsWithASerializationErrorInsteadOfReturningTheRawString()
       throws Exception {
     StoreApi mockApi = newStoreApiForMock(200, "application/json", "plain words, not json");
@@ -951,7 +951,7 @@ class StoreApiTest {
 
   @Test
   @Tag("operations166")
-  @DisplayName("APATCHHEADOPTIONS or TRACE operation is sent with its own HTTP method")
+  @DisplayName("a PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method")
   void apatchheadoptionsOrTRACEOperationIsSentWithItsOwnHTTPMethod() throws Exception {
     List<String> methods = new java.util.ArrayList<>();
     ApiClient recording =

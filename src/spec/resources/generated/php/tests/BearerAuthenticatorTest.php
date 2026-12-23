@@ -287,7 +287,7 @@ test('token that merely begins with the word bearer is kept whole', function ():
     expect($auth->getAuthHeaders())->toBe(['Authorization' => 'Bearer bearerxyz']);
 })->group('authbearer015');
 
-test('redacts the token in to String', function (): void {
+test('the string form of a bearer authenticator masks the token', function (): void {
     /* PHP has no __toString here, so the string forms are the JSON encoding
      * and the debug dump; neither may carry the live credential. */
     $auth = new BearerAuthenticator('https://api.example.com', 'secret-xyz');
@@ -390,6 +390,11 @@ test('a bearer authenticator rejects a whitespace only token', function (): void
     expect(fn () => new BearerAuthenticator('https://api.example.com', " \t "))
         ->toThrow(\InvalidArgumentException::class);
 })->group('authbearer027');
+
+test('a bearer token with an inner space or tab is sent as it is', function (): void {
+    $auth = new BearerAuthenticator('https://api.example.com', "abc def\tghi");
+    expect($auth->getAuthHeaders())->toBe(['Authorization' => "Bearer abc def\tghi"]);
+})->group('authbearer029');
 
 test('an empty or control character key or token is refused however it is supplied', function (string $token): void {
     expect(fn () => new BearerAuthenticator('https://api.example.com', $token))

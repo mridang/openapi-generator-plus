@@ -54,7 +54,7 @@ public class TraceContextUtilTest
         }
     }
 
-    [Fact(DisplayName = "no op without tracer")]
+    [Fact(DisplayName = "adding trace context does nothing when no tracer is active")]
     [Trait("bhv", "tracing007")]
     public void NoOpWithoutTracer()
     {
@@ -206,7 +206,7 @@ public class TraceContextUtilTest
         Assert.False(headers.ContainsKey("tracestate"));
     }
 
-    [Fact(DisplayName = "preserves authorization header")]
+    [Fact(DisplayName = "adding trace context preserves the Authorization header")]
     [Trait("bhv", "tracing010")]
     public void PreservesAuthorizationHeader()
     {
@@ -218,7 +218,7 @@ public class TraceContextUtilTest
         Assert.Equal("Bearer token123", headers["Authorization"]);
     }
 
-    [Fact(DisplayName = "preserves content type header")]
+    [Fact(DisplayName = "adding trace context preserves the Content-Type header")]
     [Trait("bhv", "tracing011")]
     public void PreservesContentTypeHeader()
     {
@@ -242,7 +242,7 @@ public class TraceContextUtilTest
         Assert.Equal("req-12345", headers["X-Request-ID"]);
     }
 
-    [Fact(DisplayName = "preserves all existing headers")]
+    [Fact(DisplayName = "adding trace context preserves all existing headers")]
     [Trait("bhv", "tracing009")]
     public void PreservesAllExistingHeaders()
     {

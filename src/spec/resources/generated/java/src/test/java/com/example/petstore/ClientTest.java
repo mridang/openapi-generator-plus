@@ -41,7 +41,7 @@ class ClientTest {
 
   @Test
   @Tag("lifecycle012")
-  @DisplayName("construct with authenticator only")
+  @DisplayName("a client can be built with an authenticator alone")
   void constructWithAuthenticatorOnly() throws ApiException {
     Client client = new Client(authenticator);
 
@@ -288,7 +288,7 @@ class ClientTest {
 
   @Test
   @Tag("lifecycle005")
-  @DisplayName("bearer rejects empty token")
+  @DisplayName("a bearer authenticator refuses an empty token")
   void bearerRejectsEmptyToken() {
     // bearer-no-empty-token-guard: an empty or whitespace-only token would
     // emit a bare "Authorization: Bearer " header and send the request
@@ -305,7 +305,7 @@ class ClientTest {
 
   @Test
   @Tag("lifecycle002")
-  @DisplayName("api key header rejects crlf and non ascii")
+  @DisplayName("an API key in header mode rejects CRLF and non-ASCII characters")
   void apiKeyHeaderRejectsCrlfAndNonAscii() {
     // RFC 7230 §3.2.6 — header field-value is HTAB / SP / VCHAR.
     // ApiKeyAuthenticator's HEADER location must reject any value
@@ -333,7 +333,7 @@ class ClientTest {
 
   @Test
   @Tag("lifecycle003")
-  @DisplayName("api key query accepts non ascii")
+  @DisplayName("the API key authenticator in query mode accepts non-ASCII characters")
   void apiKeyQueryAcceptsNonAscii() {
     // The QUERY location is URL-encoded downstream, so it must accept a
     // non-ASCII key value verbatim and surface it through getQueryParams.
@@ -399,7 +399,7 @@ class ClientTest {
 
   @Test
   @Tag("lifecycle010")
-  @DisplayName("construct with authenticator and nil transport options")
+  @DisplayName("a client can be built with an authenticator and null transport options")
   void constructWithAuthenticatorAndNilTransportOptions() {
     try (Client client = Client.withToken("/api/v3", "test-token", null)) {
       assertNotNull(client);
@@ -461,7 +461,7 @@ class ClientTest {
 
   @Test
   @Tag("lifecycle017")
-  @DisplayName("with token takes a token provider instead of a token")
+  @DisplayName("a client built with a token provider asks it for the token")
   void withTokenTakesATokenProviderInsteadOfAToken() throws Exception {
     java.util.Iterator<String> tokens = List.of("one", "two").iterator();
     List<String> seen = new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -488,7 +488,7 @@ class ClientTest {
 
   @Test
   @Tag("lifecycle004")
-  @DisplayName("the API key authenticator in header mode rejects CRLF and non ASCII characters")
+  @DisplayName("the API key authenticator in header mode rejects CRLF and non-ASCII characters")
   void theAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacters() {
     for (String key : new String[] {"abc\r\ndef", "töken"}) {
       assertThrows(

@@ -1985,7 +1985,7 @@ mod tests {
 
     #[test]
     /* bhv: retries022 */
-    fn retry_after_as_an_http_date_is_honoured() {
+    fn a_retry_after_header_given_as_an_http_date_is_honoured() {
         /* 784111777 is the Unix time of "Sun, 06 Nov 1994 08:49:37 GMT", the wall clock of this test. */
         let now = UNIX_EPOCH + Duration::from_secs(784_111_777);
         assert_eq!(Some(Duration::from_secs(7)), parse_retry_after(" 7 ", now));
@@ -2157,7 +2157,7 @@ mod tests {
 
     #[test]
     /* bhv: retries023 */
-    fn retry_after_is_capped_at_60_seconds() {
+    fn a_retry_after_delay_is_capped_at_60_seconds() {
         use std::time::Duration;
         assert_eq!(
             Duration::from_secs(3),
@@ -2731,7 +2731,7 @@ mod tests {
         let text = err.to_string();
         assert!(
             text.starts_with(
-                "API returned status code 404 for GET /items/7\nHTTP status code: 404"
+                "API returned status code 404\nHTTP status code: 404\nRequest: GET /items/7"
             ),
             "{text}"
         );
@@ -3406,7 +3406,7 @@ mod tests {
      * as `+`, not `%20`. */
     #[test]
     /* bhv: serializationwire012 */
-    fn a_form_urlencoded_body_encodes_a_space_as_plus_not_20() {
+    fn a_form_urlencoded_body_encodes_a_space_as_a_plus_and_not_as_percent_20() {
         let json_bytes = encode_form_pairs(&[("full name", serde_json::json!("Ada Lovelace"))]);
         let result = serialize_body(Some(json_bytes), "application/x-www-form-urlencoded").unwrap();
         let body_str = String::from_utf8(result.unwrap()).unwrap();
@@ -3454,7 +3454,7 @@ mod tests {
      * with no empty `note=` pair on the wire. */
     #[test]
     /* bhv: serializationwire011 */
-    fn form_optional_null_field_is_omitted() {
+    fn an_optional_form_field_that_is_null_is_left_out_of_the_form_body() {
         let json_bytes = encode_form_pairs(&[
             ("nickname", serde_json::json!("Rex")),
             ("note", serde_json::Value::Null),
@@ -3516,7 +3516,7 @@ mod tests {
 
     #[test]
     /* bhv: operations016 */
-    fn sends_no_body_when_null() {
+    fn a_null_body_sends_no_request_body() {
         let result = serialize_body(None, "application/json").unwrap();
         assert!(result.is_none());
     }
@@ -3899,7 +3899,8 @@ mod tests {
 
     #[tokio::test]
     /* bhv: hooks003 */
-    async fn server_address_is_the_host_without_port_and_without_the_brackets_of_an_ipv6_literal() {
+    async fn the_server_address_is_the_host_without_the_port_and_without_the_brackets_of_an_ipv6_literal(
+    ) {
         for (base, address) in [
             ("http://[::1]:8080", "::1"),
             ("HTTP://Example.COM:81", "example.com"),

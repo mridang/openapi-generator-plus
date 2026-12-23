@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiHttpResponse;
+import com.example.petstore.DefaultApiClient;
+import com.example.petstore.TransportOptions;
 import com.example.petstore.errors.ApiException;
 import com.example.petstore.errors.InternalServerErrorException;
 import com.example.petstore.errors.NetworkException;
@@ -165,6 +167,54 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
+  @Tag("authoidc054")
+  @DisplayName("discovery follows a redirect and carries none of the transport default headers")
+  void discoveryFollowsARedirectAndCarriesNoneOfTheTransportDefaultHeaders() throws Exception {
+    List<String> defaultHeaders = new java.util.concurrent.CopyOnWriteArrayList<>();
+    com.sun.net.httpserver.HttpServer server =
+        com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+    String base = "http://127.0.0.1:" + server.getAddress().getPort();
+    server.createContext(
+        "/.well-known/openid-configuration",
+        exchange -> {
+          defaultHeaders.add(String.valueOf(exchange.getRequestHeaders().getFirst("X-Default")));
+          exchange.getResponseHeaders().set("Location", "/moved/openid-configuration");
+          exchange.sendResponseHeaders(302, -1);
+          exchange.close();
+        });
+    server.createContext(
+        "/moved/openid-configuration",
+        exchange -> {
+          defaultHeaders.add(String.valueOf(exchange.getRequestHeaders().getFirst("X-Default")));
+          byte[] body =
+              ("{\"issuer\":\""
+                      + base
+                      + "\",\"authorization_endpoint\":\""
+                      + base
+                      + "/authorize\",\"token_endpoint\":\""
+                      + base
+                      + "/token\"}")
+                  .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+          exchange.sendResponseHeaders(200, body.length);
+          exchange.getResponseBody().write(body);
+          exchange.close();
+        });
+    server.start();
+    try {
+      ApiClient client =
+          new DefaultApiClient(
+              TransportOptions.builder().defaultHeader("X-Default", "yes").build());
+      OpenIdConnectAuthenticator auth =
+          createAuthenticator(base + "/.well-known/openid-configuration");
+      auth.setApiClient(client);
+      assertTrue(auth.buildAuthorizationUrl(null).startsWith(base + "/authorize?"));
+      assertEquals(List.of("null", "null"), defaultHeaders);
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @Test
   @Tag("authoidc033")
   @DisplayName("a failed discovery request reports its method and path in the error")
   void failedDiscoveryRequestReportsItsMethodAndPathInTheError() {
@@ -257,7 +307,7 @@ class OpenIdConnectAuthenticatorTest {
 
   @Test
   @Tag("authoauthtwoauthcode014")
-  @DisplayName("get host returns configured host")
+  @DisplayName("the authenticator host is the configured host")
   void getHostReturnsConfiguredHost() {
     OpenIdConnectAuthenticator auth = createAuthenticator();
 
@@ -266,7 +316,7 @@ class OpenIdConnectAuthenticatorTest {
 
   @Test
   @Tag("authoidc027")
-  @DisplayName("throws when discovery returns a non 2 xx status")
+  @DisplayName("a discovery response with a non-2xx status raises an error")
   void throwsWhenDiscoveryReturnsANon2xxStatus() {
     ApiClient client =
         (method, url, headers, body) ->
@@ -288,7 +338,7 @@ class OpenIdConnectAuthenticatorTest {
 
   @Test
   @Tag("authoidc007")
-  @DisplayName("discovery 404 raises not found exception")
+  @DisplayName("a discovery response with status 404 raises the not found error")
   void discovery404RaisesNotFoundException() {
     ApiClient client =
         (method, url, headers, body) ->
@@ -933,7 +983,7 @@ class OpenIdConnectAuthenticatorTest {
    */
   @Test
   @Tag("authbasic006")
-  @DisplayName("redacts secret")
+  @DisplayName("the string form of an OpenID Connect authenticator masks the client secret")
   void redactsSecret() {
     OpenIdConnectAuthenticator auth = createAuthenticator();
     String repr = auth.toString();
@@ -1177,7 +1227,8 @@ class OpenIdConnectAuthenticatorTest {
   @Test
   @Tag("misc070")
   @DisplayName(
-      "a discovery document that is not AJSON object raises a serialization error without the body")
+      "a discovery document that is not a JSON object raises a serialization error without the"
+          + " body")
   void discoveryDocumentThatIsNotAJSONObjectRaisesASerializationErrorWithoutTheBody() {
     ApiClient client =
         (method, url, headers, body) ->

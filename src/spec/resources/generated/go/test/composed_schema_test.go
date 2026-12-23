@@ -116,7 +116,7 @@ func TestComposedSchema_AnAllOfSubtypeOfABaseWithAnOptionalDiscriminatorWritesIt
 // ── oneOf with discriminator: PetFood ──
 
 // bhv: unions012
-func TestComposedSchema_PetFoodDeserializeDryFood(t *testing.T) {
+func TestComposedSchema_APetFoodPayloadWithTheDryDiscriminatorDecodesToDryFood(t *testing.T) {
 	t.Parallel()
 	jsonData := []byte(`{"foodType":"dry","weightKg":2.5}`)
 
@@ -136,7 +136,7 @@ func TestComposedSchema_PetFoodDeserializeDryFood(t *testing.T) {
 }
 
 // bhv: unions013
-func TestComposedSchema_PetFoodDeserializeWetFood(t *testing.T) {
+func TestComposedSchema_APetFoodPayloadWithTheWetDiscriminatorDecodesToWetFood(t *testing.T) {
 	t.Parallel()
 	jsonData := []byte(`{"foodType":"wet","volumeMl":400}`)
 
@@ -239,7 +239,7 @@ func TestComposedSchema_ADiscriminatorValueNotListedInTheMappingFailsToDeseriali
 }
 
 // bhv: unions016
-func TestComposedSchema_RaisesSerializationErrorForUnknownDiscriminatorValue(t *testing.T) {
+func TestComposedSchema_AnUnknownDiscriminatorValueRaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	// Gap AU: SDK now throws on unknown discriminator values for parity
 	// with the other 11 SDKs. Previously this test asserted silent nil.
@@ -259,7 +259,7 @@ func TestComposedSchema_RaisesSerializationErrorForUnknownDiscriminatorValue(t *
 }
 
 // bhv: unions015
-func TestComposedSchema_RaisesSerializationErrorForMissingDiscriminator(t *testing.T) {
+func TestComposedSchema_AMissingDiscriminatorRaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	// A payload omitting the discriminator field entirely cannot route to any
 	// variant; UnmarshalJSON surfaces an error rather than leaving the union
@@ -277,7 +277,7 @@ func TestComposedSchema_RaisesSerializationErrorForMissingDiscriminator(t *testi
 }
 
 // bhv: unions024
-func TestComposedSchema_ThrowsWhenDiscriminatorValueIsEmpty(t *testing.T) {
+func TestComposedSchema_AnEmptyDiscriminatorValueIsRefused(t *testing.T) {
 	t.Parallel()
 	// An empty discriminator value matches no listed variant and must error
 	// rather than silently leaving the union nil.
@@ -308,7 +308,7 @@ func TestComposedSchema_UnknownDiscriminatorErrorNamesTheOffendingValue(t *testi
 }
 
 // bhv: unions020
-func TestComposedSchema_SerializesDryFoodBackToJSON(t *testing.T) {
+func TestComposedSchema_ADryFoodSerializesBackToJSON(t *testing.T) {
 	t.Parallel()
 	food := models.PetFood{}
 	// Manually set via deserialization first
@@ -390,7 +390,7 @@ func TestComposedSchema_ASingleVariantAnyOfIsItsOwnActualAndMatchedInstance(t *t
 }
 
 // bhv: unions014
-func TestComposedSchema_PetTreatmentDeserializeMedication(t *testing.T) {
+func TestComposedSchema_APetTreatmentPayloadDecodesToAMedication(t *testing.T) {
 	t.Parallel()
 	// Single-variant payload: only the Medication variant validates, so only
 	// it is retained and no other variant is kept.
@@ -415,7 +415,7 @@ func TestComposedSchema_PetTreatmentDeserializeMedication(t *testing.T) {
 }
 
 // bhv: unions006
-func TestComposedSchema_AnyOfDeserializesSurgery(t *testing.T) {
+func TestComposedSchema_AnAnyOfPayloadDecodesIntoTheMatchingVariant(t *testing.T) {
 	t.Parallel()
 	// Single-variant payload: only the Surgery variant validates (the Medication
 	// variant requires drugName, which is absent), so only Surgery is retained.
@@ -616,7 +616,7 @@ func TestComposedSchema_ASharedPropertyKeepsTheValueOfTheLaterDeclaredVariantEmi
 }
 
 // bhv: unions007
-func TestComposedSchema_AnyOfNoMatchingVariantThrows(t *testing.T) {
+func TestComposedSchema_AnAnyOfPayloadThatMatchesNoVariantIsRefused(t *testing.T) {
 	t.Parallel()
 	// oneof-nondiscriminator-no-match-silent: a payload matching neither
 	// Medication nor Surgery must surface as an error rather than silently
@@ -669,7 +669,7 @@ func TestComposedSchema_AnAllOfCompositeDeserializesAllOfItsProperties(t *testin
 }
 
 // bhv: unions021
-func TestComposedSchema_SerializesPetWithOwnerToJSON(t *testing.T) {
+func TestComposedSchema_APetWithOwnerSerializesToJSON(t *testing.T) {
 	t.Parallel()
 	pet := models.NewPetWithOwner("Fido", []string{"http://example.com/fido.jpg"}, "John Doe")
 

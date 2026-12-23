@@ -678,7 +678,7 @@ class StoreApiTest {
 
         @Test
         @Tag("operations122")
-        @DisplayName("test get by swatch sends the enum wire value in path query and header")
+        @DisplayName("get by swatch sends the enum wire value in the path, query and header")
         fun testGetBySwatchSendsEnumWireValues() {
             var capturedPath: String? = null
             var capturedQuery: String? = null
@@ -746,7 +746,7 @@ class StoreApiTest {
 
         @Test
         @Tag("operations006")
-        @DisplayName("the raw body is a non nil string even for an empty body")
+        @DisplayName("the raw body is a non-null string even for an empty body")
         fun theRawBodyIsANonNilStringEvenForAnEmptyBody() {
             val result = runBlocking { capturingStoreApi("", HttpStatusCode.NoContent).deleteOrderWithHttpInfo(1L) }
 
@@ -888,7 +888,7 @@ class StoreApiTest {
 
         @Test
         @Tag("operations166")
-        @DisplayName("a PATCH HEAD OPTIONS or TRACE operation is sent with its own HTTP method")
+        @DisplayName("a PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method")
         fun apatchheadoptionsOrTRACEOperationIsSentWithItsOwnHTTPMethod() {
             val methods = mutableListOf<String>()
             val engine =

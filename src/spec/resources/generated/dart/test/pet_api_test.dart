@@ -344,20 +344,27 @@ void main() {
       },
     );
 
-    test('add pet with http info', tags: ['operations025'], () async {
-      final api = _newPetApiForIntegration(
-        schemes: {'petStoreBearer': _TestAuth()},
-      );
+    test(
+      'add pet with http info returns the full result with its status code',
+      tags: ['operations025'],
+      () async {
+        final api = _newPetApiForIntegration(
+          schemes: {'petStoreBearer': _TestAuth()},
+        );
 
-      final result = await api.addPetWithHttpInfo(
-        Pet(name: 'Buddy', photoUrls: <String>{'http://example.com/buddy.jpg'}),
-        null,
-      );
-      expect(result.statusCode, greaterThanOrEqualTo(200));
-      expect(result.statusCode, lessThan(300));
-      expect(result.data, isNotNull);
-      expect(result.rawBody, isNotEmpty);
-    });
+        final result = await api.addPetWithHttpInfo(
+          Pet(
+            name: 'Buddy',
+            photoUrls: <String>{'http://example.com/buddy.jpg'},
+          ),
+          null,
+        );
+        expect(result.statusCode, greaterThanOrEqualTo(200));
+        expect(result.statusCode, lessThan(300));
+        expect(result.data, isNotNull);
+        expect(result.rawBody, isNotEmpty);
+      },
+    );
 
     test(
       'getting a pet by id returns that pet',
@@ -370,14 +377,18 @@ void main() {
       },
     );
 
-    test('get pet by id with http info', tags: ['operations048'], () async {
-      final api = _newPetApiForIntegration();
+    test(
+      'get pet by id with http info returns the full result with its status code',
+      tags: ['operations048'],
+      () async {
+        final api = _newPetApiForIntegration();
 
-      final result = await api.getPetByIdWithHttpInfo(1, null, null);
-      expect(result.statusCode, equals(200));
-      expect(result.rawBody, isNotEmpty);
-      expect(result.headers, isNotNull);
-    });
+        final result = await api.getPetByIdWithHttpInfo(1, null, null);
+        expect(result.statusCode, equals(200));
+        expect(result.rawBody, isNotEmpty);
+        expect(result.headers, isNotNull);
+      },
+    );
 
     test(
       'finding pets by status returns the matching pets',
@@ -393,7 +404,7 @@ void main() {
     );
 
     test(
-      'find pets by status with http info',
+      'find pets by status with http info returns the full result with its status code',
       tags: ['operations042'],
       () async {
         final api = _newPetApiForIntegration();
@@ -423,20 +434,24 @@ void main() {
       },
     );
 
-    test('update pet with http info', tags: ['operations088'], () async {
-      final api = _newPetApiForIntegration();
+    test(
+      'update pet with http info returns the full result with its status code',
+      tags: ['operations088'],
+      () async {
+        final api = _newPetApiForIntegration();
 
-      final result = await api.updatePetWithHttpInfo(
-        1,
-        Pet(
-          name: 'UpdatedFido',
-          photoUrls: <String>{'http://example.com/fido-updated.jpg'},
-        ),
-        null,
-      );
-      expect(result.statusCode, greaterThanOrEqualTo(200));
-      expect(result.statusCode, lessThan(300));
-    });
+        final result = await api.updatePetWithHttpInfo(
+          1,
+          Pet(
+            name: 'UpdatedFido',
+            photoUrls: <String>{'http://example.com/fido-updated.jpg'},
+          ),
+          null,
+        );
+        expect(result.statusCode, greaterThanOrEqualTo(200));
+        expect(result.statusCode, lessThan(300));
+      },
+    );
 
     test(
       'deleting a pet sends the delete request and returns nothing',
@@ -450,15 +465,19 @@ void main() {
       },
     );
 
-    test('delete pet with http info', tags: ['operations031'], () async {
-      final api = _newPetApiForIntegration(
-        schemes: {'adminBasic': _TestAuth()},
-      );
+    test(
+      'delete pet with http info returns the full result with its status code',
+      tags: ['operations031'],
+      () async {
+        final api = _newPetApiForIntegration(
+          schemes: {'adminBasic': _TestAuth()},
+        );
 
-      final result = await api.deletePetWithHttpInfo(1, null);
-      expect(result.statusCode, greaterThanOrEqualTo(200));
-      expect(result.statusCode, lessThan(300));
-    });
+        final result = await api.deletePetWithHttpInfo(1, null);
+        expect(result.statusCode, greaterThanOrEqualTo(200));
+        expect(result.statusCode, lessThan(300));
+      },
+    );
 
     test(
       'getting a pet passport returns the passport with its fields',
@@ -471,12 +490,16 @@ void main() {
       },
     );
 
-    test('get pet passport with http info', tags: ['operations054'], () async {
-      final api = _newPetApiForIntegration();
+    test(
+      'get pet passport with http info returns the full result with its status code',
+      tags: ['operations054'],
+      () async {
+        final api = _newPetApiForIntegration();
 
-      final result = await api.getPetPassportWithHttpInfo(1, null);
-      expect(result.statusCode, equals(200));
-    });
+        final result = await api.getPetPassportWithHttpInfo(1, null);
+        expect(result.statusCode, equals(200));
+      },
+    );
 
     test(
       'setting a pet avatar uploads the avatar bytes',
@@ -493,7 +516,7 @@ void main() {
     );
 
     test(
-      'set Pet Avatar Thumbnail still sends a byte body as a base64 json string',
+      'setPetAvatarThumbnail still sends a byte body as a base64 json string',
       tags: ['operations077'],
       () async {
         String? requestBody;
@@ -882,7 +905,7 @@ void main() {
     /* A primitive multipart value is a text part with no part Content-Type
      * carrying the canonical stringify form; only objects are JSON parts. */
     test(
-      'upload Pet Document sends primitive fields as plain text parts',
+      'uploadPetDocument sends primitive fields as plain text parts',
       tags: ['operations095'],
       () async {
         String body = '';
@@ -1052,7 +1075,7 @@ void main() {
      * body). This guards against the raw-body fix collapsing the multipart
      * path. */
     test(
-      'upload Pet Document default selection still sends a multipart body',
+      'uploadPetDocument default selection still sends a multipart body',
       tags: ['operations094'],
       () async {
         List<int>? capturedBody;
@@ -1260,7 +1283,7 @@ void main() {
     );
 
     test(
-      'get External Pet Info uses the per operation server',
+      'getExternalPetInfo uses the per operation server',
       tags: ['operations061'],
       () async {
         // The operation's own server wins over the client's base URL: the client
@@ -1480,7 +1503,7 @@ void main() {
     );
 
     test(
-      'empty body on a body returning op throws Api Error',
+      'empty body on a body returning op throws ApiError',
       tags: ['operations036'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2056,7 +2079,7 @@ void main() {
     );
 
     test(
-      'get Pet Avatar Thumbnail decodes a JSON string literal as base64 bytes',
+      'getting a pet avatar thumbnail decodes a JSON string literal as base64 bytes',
       tags: ['operations062'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2083,7 +2106,7 @@ void main() {
     );
 
     test(
-      'an allow Reserved tag value keeps reserved characters and percent encodes the hash sign',
+      'an allowReserved tag value keeps reserved characters and percent encodes the hash sign',
       tags: ['operations066'],
       () async {
         String? capturedQuery;
@@ -2122,7 +2145,7 @@ void main() {
      * back the raw string. getPetById deserializes into Pet, so a garbage body
      * must surface loudly. */
     test(
-      'get Pet Avatar Thumbnail rejects malformed base64 with a Serialization Error',
+      'getPetAvatarThumbnail rejects malformed base64 with a SerializationError',
       tags: ['operations063'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2258,7 +2281,7 @@ void main() {
      * header carries one token, the scheme credential another, and the scheme
      * credential wins on the wire. */
     test(
-      'test add pet uses the credential of the scheme the spec requires',
+      'add pet uses the credential of the scheme the spec requires',
       tags: ['operations079'],
       () async {
         String? capturedAuth;
@@ -2347,7 +2370,7 @@ void main() {
      * credentials (here a default Authorization header) rather than sending
      * no credentials at all. */
     test(
-      'test add pet uses configured credentials when no scheme credential is held',
+      'add pet uses the client credentials when no scheme credential is held',
       tags: ['operations078'],
       () async {
         String? capturedAuth;
@@ -2585,7 +2608,7 @@ void main() {
     );
 
     test(
-      'a request with no body sends no Content Type header whatever the default headers case',
+      'a request with no body sends no Content-Type header whatever the default headers case',
       tags: ['operations163'],
       () async {
         Map<String, String> received = {};
@@ -2629,7 +2652,7 @@ void main() {
      * The observable, reachable contract we assert here is that a supplied
      * category is REQUIRED to be present and is serialised onto the wire. */
     test(
-      'get Pet By Name sends the required query param on the wire',
+      'getPetByName sends the required query param on the wire',
       tags: ['operations065'],
       () async {
         String? capturedQuery;
@@ -2674,7 +2697,7 @@ void main() {
      * correctly. We capture the outbound query against a local mock and assert
      * the styled values are present and the debug blob is absent. */
     test(
-      'get Pet Tag serializes optional array query params as styled values',
+      'getPetTag serializes optional array query params as styled values',
       tags: ['operations068'],
       () async {
         String? capturedQuery;
@@ -2760,7 +2783,7 @@ void main() {
     /* A deepObject query parameter with an additionalProperties schema is sent
      * as one bracketed pair per entry. */
     test(
-      'find Pets By Status sends the deep Object filter as bracketed pairs',
+      'findPetsByStatus sends the deepObject filter as bracketed pairs',
       tags: ['operations044'],
       () async {
         String? capturedQuery;
@@ -2828,7 +2851,7 @@ void main() {
     );
 
     test(
-      'add pet treatment sends the chosen any Of variant as the body',
+      'add pet treatment sends the chosen anyOf variant as the body',
       tags: ['operations024'],
       () async {
         String? requestBody;
@@ -2878,7 +2901,7 @@ void main() {
      * a single comma-joined value, the deepObject a bracketed key per
      * property, and the simple-style header a comma-joined list. */
     test(
-      'get Pet Tag sends object valued query and header parameters in their styles',
+      'getPetTag sends object valued query and header parameters in their styles',
       tags: ['operations067'],
       () async {
         String? capturedQuery;
@@ -3041,7 +3064,7 @@ void main() {
     );
 
     test(
-      'get Pet By Name keeps a name that only contains dots',
+      'getPetByName keeps a name that only contains dots',
       tags: ['operations064'],
       () async {
         String? capturedPath;
@@ -3365,7 +3388,7 @@ void main() {
     /* The `options` argument is documented on every operation that takes
      * it, by what the Options class carries (no authenticator: F857). */
     test(
-      'test no operation options offers a per call authenticator',
+      'no operation options object offers a per call authenticator',
       tags: ['operations082'],
       () {
         expect(
@@ -3446,7 +3469,7 @@ void main() {
     );
 
     test(
-      'a nil required query parameter raises the languages argument error naming the parameter',
+      'a null required query parameter raises the languages argument error naming the parameter',
       tags: ['operations125'],
       () {
         expect(
@@ -3473,7 +3496,7 @@ void main() {
     );
 
     test(
-      'a call with a missing or nil required parameter raises an argument error and sends nothing',
+      'a call with a missing or null required parameter raises an argument error and sends nothing',
       tags: ['operations164'],
       () async {
         await expectLater(
@@ -3484,7 +3507,7 @@ void main() {
     );
 
     test(
-      'a call whose required argument is nil raises an argument error naming it and nothing is sent',
+      'a call whose required argument is null raises an argument error naming it and nothing is sent',
       tags: ['misc012'],
       () {
         expect(
@@ -3584,7 +3607,7 @@ void main() {
     );
 
     test(
-      'passing nil for an enum variable is rejected with an error instead of being substituted',
+      'passing null for an enum variable is rejected with an error instead of being substituted',
       tags: ['misc260'],
       () {
         expect(

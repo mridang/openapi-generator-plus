@@ -381,7 +381,7 @@ async fn a_3xx_whose_location_is_absent_or_unparseable_comes_back_as_the_redirec
 /// A 3xx that does carry a Location still fails once the budget is spent.
 #[tokio::test]
 /* bhv: redirects026 */
-async fn throws_api_exception_when_max_redirects_is_exceeded() {
+async fn exceeding_the_redirect_limit_raises_an_api_error() {
     let base_url = start_fixed_response_server(
         "HTTP/1.1 302 Found\r\nLocation: /next\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
     );
@@ -404,12 +404,12 @@ async fn throws_api_exception_when_max_redirects_is_exceeded() {
     );
 }
 
-/// F860, F1181: a no-redirect request (the token POST) is sent without the
-/// transport's default headers, while an ordinary request carries them.
+/// F860, F1181: a request that opts out of the default headers (the token POST
+/// and OIDC discovery) is sent without them, while an ordinary request carries them.
 #[tokio::test]
 /* bhv: redirects016 */
 async fn no_default_headers_leaves_the_transport_default_headers_off_a_request() {
-    for (no_redirect, expected) in [(true, None), (false, Some("kept".to_string()))] {
+    for (no_default_headers, expected) in [(true, None), (false, Some("kept".to_string()))] {
         let (base_url, head) = start_head_capture_server();
         let transport = TransportOptionsBuilder::new()
             .default_header("X-Default", "kept")
@@ -425,7 +425,7 @@ async fn no_default_headers_leaves_the_transport_default_headers_off_a_request()
                 &format!("{}/x", base_url),
                 &headers,
                 None,
-                &RequestOptions::new().no_redirect(no_redirect),
+                &RequestOptions::new().no_default_headers(no_default_headers),
             )
             .await
             .expect("request succeeds");
@@ -436,11 +436,45 @@ async fn no_default_headers_leaves_the_transport_default_headers_off_a_request()
         assert_eq!(
             expected,
             head_header(&head, "X-Default"),
-            "no_redirect={}",
-            no_redirect
+            "no_default_headers={}",
+            no_default_headers
         );
         assert_eq!(Some("sent".to_string()), head_header(&head, "X-Caller"));
     }
+}
+
+/// F1181: a request that only refuses redirects still carries the transport's
+/// default headers; only `no_default_headers` takes them off.
+#[tokio::test]
+/* bhv: redirects057 */
+async fn a_request_that_only_refuses_redirects_still_carries_the_transport_default_headers() {
+    let (base_url, head) = start_head_capture_server();
+    let transport = TransportOptionsBuilder::new()
+        .default_header("X-Default", "kept")
+        .build()
+        .expect("valid transport options");
+    let client = DefaultApiClient::new(Some(transport));
+
+    client
+        .send_request_with_options(
+            "GET",
+            &format!("{}/x", base_url),
+            &HashMap::new(),
+            None,
+            &RequestOptions::new().no_redirect(true),
+        )
+        .await
+        .expect("request succeeds");
+
+    let head = head
+        .recv_timeout(std::time::Duration::from_secs(5))
+        .expect("a captured request");
+    assert_eq!(
+        Some("kept".to_string()),
+        head_header(&head, "X-Default"),
+        "{}",
+        head
+    );
 }
 
 /// F1044: two spellings of one header are sent once, the later layer winning,
@@ -1649,7 +1683,7 @@ async fn sends_post_with_json_body() {
 
 #[tokio::test]
 /* bhv: transport051 */
-async fn returns_response_headers() {
+async fn the_transport_returns_the_response_headers_with_the_response() {
     let base_url = start_method_echo_server();
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
@@ -1670,7 +1704,7 @@ async fn returns_response_headers() {
 
 #[tokio::test]
 /* bhv: transport050 */
-async fn returns_non_2xx_status_code() {
+async fn the_transport_returns_the_status_code_of_a_non_2xx_response() {
     let base_url = start_404_server();
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
@@ -1684,7 +1718,7 @@ async fn returns_non_2xx_status_code() {
 
 #[tokio::test]
 /* bhv: transport055 */
-async fn sends_put_request() {
+async fn the_transport_sends_a_put_request() {
     let base_url = start_method_echo_server();
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
@@ -1703,7 +1737,7 @@ async fn sends_put_request() {
 
 #[tokio::test]
 /* bhv: transport053 */
-async fn sends_delete_request() {
+async fn the_transport_sends_a_delete_request() {
     let base_url = start_method_echo_server();
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
@@ -2749,7 +2783,7 @@ async fn connect_deadline_raises_network_timeout_exception() {
 /// silent success, and not a foreign reqwest error.
 #[tokio::test]
 /* bhv: lifecycle023 */
-async fn calling_send_after_close_throws_the_invalid_state_error() {
+async fn sending_a_request_after_the_client_is_closed_raises_the_invalid_state_error() {
     let base_url = start_method_echo_server();
     let client = DefaultApiClient::new(None);
     assert!(!client.is_closed(), "client must start open");
@@ -3015,7 +3049,7 @@ async fn the_intermediate_response_of_a_refused_redirect_is_released() {
 /// InvalidArgument`, not a `NetworkException`.
 #[tokio::test]
 /* bhv: errors040 */
-async fn malformed_request_url_raises_argument_error() {
+async fn a_malformed_request_url_raises_an_invalid_argument_error() {
     let client = DefaultApiClient::new(None);
     let err = client
         .send_request("GET", "http://[::1", &HashMap::new(), None)
@@ -3496,7 +3530,7 @@ fn start_stalling_body_server() -> String {
 /// NetworkTimeoutException with status 0 once the timeout passes.
 #[tokio::test]
 /* bhv: transport029 */
-async fn a_response_body_that_stalls_after_the_headers_throws_network_timeout_exception() {
+async fn a_response_body_that_stalls_after_the_headers_raises_a_network_timeout_error() {
     let base_url = start_stalling_body_server();
     let transport = TransportOptionsBuilder::new()
         .timeout(Some(300))
@@ -3587,7 +3621,7 @@ async fn returns_redirect_response_when_disabled() {
 /// Location target without any option being set.
 #[tokio::test]
 /* bhv: redirects017 */
-async fn psr18_follows_redirect_when_not_suppressed() {
+async fn a_redirect_is_followed_when_redirect_following_is_not_suppressed() {
     let (base_url, head) = start_redirect_server(302);
     let client = DefaultApiClient::new(None);
 
@@ -3628,7 +3662,7 @@ async fn returns_the_last_3xx_without_a_location_when_the_redirect_budget_is_use
 /// Gap 3.2 variant: `no_redirect` returns a 307 as the response.
 #[tokio::test]
 /* bhv: redirects015 */
-async fn no_redirect_returns307_response() {
+async fn a_307_is_returned_as_the_response_when_redirects_are_off() {
     let base_url = start_fixed_response_server(
         "HTTP/1.1 307 Temporary Redirect\r\nLocation: /next\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
     );
@@ -4275,7 +4309,8 @@ async fn a_redirect_refusal_in_one_request_does_not_change_the_outcome_of_concur
 /// a 301 or 302 turns a POST into a bodyless GET, while PUT, PATCH, DELETE, HEAD and GET keep their method.
 #[tokio::test]
 /* bhv: redirects048 */
-async fn a_301_or_302_turns_a_post_follow_up_into_a_get_with_no_body_other_methods_keep_theirs() {
+async fn a_301_or_302_turns_a_post_follow_up_into_a_get_with_no_body_and_other_methods_keep_theirs(
+) {
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
         .build()
@@ -5097,7 +5132,7 @@ async fn a_request_opting_out_of_default_headers_sends_none_and_the_next_request
             &format!("{}/token", opted_out_url),
             &HashMap::new(),
             Some(&body),
-            &RequestOptions::new().no_redirect(true),
+            &RequestOptions::new().no_default_headers(true),
         )
         .await
         .expect("the opted-out request succeeds");
@@ -6223,7 +6258,10 @@ async fn the_string_form_of_a_stream_hides_credentials_the_query_and_the_data() 
         assert!(!shown.contains("token"), "{shown}");
         assert!(!shown.contains("items"), "{shown}");
     }
-    assert_eq!("ByteStream(status=200, bytes=7)", format!("{stream:?}"));
+    assert_eq!(
+        "ByteStream(status_code=200, bytes=7)",
+        format!("{stream:?}")
+    );
 
     let once = BodySource::once(futures_util::stream::empty()).with_length(12);
     assert_eq!("BodySource[single use, 12 bytes]", format!("{once:?}"));
@@ -6263,7 +6301,7 @@ async fn the_read_all_helper_of_a_byte_stream_returns_every_byte_in_order_and_cl
     );
 
     assert_eq!(
-        "ByteStream(status=200, bytes=100000)",
+        "ByteStream(status_code=200, bytes=100000)",
         format!("{stream:?}")
     );
     assert!(stream.is_closed(), "the helper left the stream closed");

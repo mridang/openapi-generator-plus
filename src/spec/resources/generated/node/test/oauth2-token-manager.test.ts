@@ -122,7 +122,7 @@ describe("OAuth2TokenManager", () => {
   });
 
   // bhv: authoauthtwotokenmgr028
-  test("stores refresh token", async () => {
+  test("the token manager stores the refresh token from a token response", async () => {
     mockClient.responseBody = JSON.stringify({
       access_token: "access-123",
       refresh_token: "refresh-456",
@@ -625,7 +625,7 @@ describe("OAuth2TokenManager", () => {
   });
 
   // bhv: authoauthtwotokenmgr001
-  test("a 2xx token response that is not JSON raises OAuth2 Token Error", async () => {
+  test("a 2xx token response that is not JSON raises the OAuth2 token error", async () => {
     mockClient.responseStatus = 200;
     mockClient.responseBody = "<html>not json</html>";
 
@@ -1077,7 +1077,7 @@ describe("OAuth2TokenManager", () => {
   });
 
   // bhv: authoauthtwotokenmgr029
-  test("the refresh grant goes to the refresh Url", async () => {
+  test("the refresh grant goes to the refreshUrl", async () => {
     const { client, urls } = scripted([
       {
         status: 200,

@@ -133,15 +133,23 @@ _STRICT_LEAF_ADAPTERS: dict[str, TypeAdapter[Any]] = {
 # A uuid leaf is read in its canonical text only, like a uuid model field. Its null is refused.
 _UUID_LEAF: Any = CanonicalUuid
 _UUID_ADAPTER: TypeAdapter[Any] = TypeAdapter(CanonicalUuid)
-# Plain leaves whose array elements keep a null in its own position on decode
-# (catalogue serialization065). Model elements are not listed, so they reject it.
-_PLAIN_LEAF_TYPES: tuple[Any, ...] = (
-    int,
-    float,
+# Text and timestamp leaves whose array elements and map values keep a null in its own
+# position on decode (catalogue serialization065). Numbers and booleans refuse it, as they
+# do in a map and in a nested list (serializationobject122), so a list and a map agree.
+_NULLABLE_LEAF_TYPES: tuple[Any, ...] = (
     str,
-    bool,
-    *_STRICT_LEAF_TYPES.values(),
+    StrictStr,
+    Ipv4Address,
+    Ipv6Address,
+    datetime.date,
+    datetime.datetime,
+    datetime.time,
 )
+
+
+def _leaf_element(inner: Any) -> Any:
+    """The element type of a list or map of ``inner``; only a text or timestamp leaf takes a null."""
+    return Optional[inner] if inner in _NULLABLE_LEAF_TYPES else inner
 
 
 class _SortedSet(set[Any]):
@@ -624,8 +632,11 @@ class ObjectSerializer:
         The typed-adapter path already rejects a ``null`` element, so the
         element-wise path of a nested container (``List[List[Int32]]``)
         must too, instead of letting ``null`` through untouched.
+        A timestamp keeps its null, as a text element does (serialization065).
         """
         if item is None:
+            if klass in ("datetime", "AwareDatetime"):
+                return None
             raise ValueError(f"a null element is not allowed in {klass}")
         return self._deserialize(item, klass)
 
@@ -648,7 +659,7 @@ class ObjectSerializer:
                 # Falls back to the element-wise recursion only for inner
                 # types the adapter can't express (e.g. nested 'List[X]').
                 if inner is not None:
-                    element = Optional[inner] if inner in _PLAIN_LEAF_TYPES else inner
+                    element = _leaf_element(inner)
                     return _list_adapter(element).validate_python(
                         data,
                         by_alias=True,
@@ -675,7 +686,7 @@ class ObjectSerializer:
                 sub_kls = m.group(2)
                 inner = self._resolve_klass_name(sub_kls)
                 if inner is not None:
-                    return _dict_adapter(inner).validate_python(
+                    return _dict_adapter(_leaf_element(inner)).validate_python(
                         data,
                         by_alias=True,
                         by_name=False,

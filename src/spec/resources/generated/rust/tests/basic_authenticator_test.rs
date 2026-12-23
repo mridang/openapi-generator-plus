@@ -15,7 +15,7 @@ use petstore::ConfigurationException;
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authbasic011 */
-async fn valid_credentials_produce_basic_header() {
+async fn valid_credentials_produce_a_basic_authorization_header() {
     let auth = BasicAuthenticator::new("https://api.example.com", "alice", "s3cret").unwrap();
     let headers = auth.auth_headers().await;
     assert_eq!(
@@ -75,7 +75,7 @@ fn rejects_username_with_colon_at_construction() {
 
 #[test]
 /* bhv: authbasic006 */
-fn redacts_secret() {
+fn the_string_form_of_the_authenticator_masks_its_secret() {
     let auth = BasicAuthenticator::new("https://api.example.com", "alice", "s3cret").unwrap();
     let debug = format!("{:?}", auth);
     assert!(!debug.contains("s3cret"));
@@ -106,7 +106,7 @@ fn printing_dumping_or_debugging_an_authenticator_never_reveals_its_secret() {
 /// Latin-1 or the platform encoding.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authbasic004 */
-async fn non_ascii_credentials_are_encoded_as_utf8() {
+async fn non_ascii_credentials_are_encoded_as_utf_8() {
     let auth = BasicAuthenticator::new("https://api.example.com", "ünïcødé", "pässwörd").unwrap();
     let headers = auth.auth_headers().await;
     assert_eq!(
@@ -265,7 +265,7 @@ fn the_md5_answer_to_the_rfc_7616_example_challenge_has_the_expected_response_an
 /// the -sess variants hash the first value again with the nonce and the cnonce.
 #[test]
 /* bhv: authdigest701 */
-fn the_sha_256_digest_answer_to_the_rfc_7616_example_challenge_has_the_expected_response() {
+fn the_sha_256_answer_to_the_rfc_7616_example_challenge_has_the_expected_response() {
     for (algorithm, response) in [
         (
             "SHA-256",

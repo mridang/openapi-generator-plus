@@ -25,7 +25,7 @@ describe("BasicAuthenticator", () => {
   });
 
   // bhv: authbasic004
-  it("non ascii credentials are encoded as utf8", () => {
+  it("non-ASCII credentials are encoded as UTF-8", () => {
     const auth = new BasicAuthenticator(
       "https://api.example.com",
       "ünïcødé",
@@ -110,7 +110,7 @@ describe("BasicAuthenticator", () => {
   });
 
   // bhv: authbasic006
-  it("redacts secret", () => {
+  it("the basic authenticator hides its secrets when printed", () => {
     // authenticator-secret-in-default-string-repr: the default inspect/JSON
     // representation must never expose the stored password.
     const auth = new BasicAuthenticator(

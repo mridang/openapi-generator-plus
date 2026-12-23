@@ -59,8 +59,8 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   // bhv: lifecycle012
-  @Test("construct with authenticator only")
-  func testConstructWithAuthenticatorOnly() throws {
+  @Test("a client is built with an authenticator alone")
+  func testAClientIsBuiltWithAnAuthenticatorAlone() throws {
     _ = try Client(authenticator: authenticator)
   }
 
@@ -1738,8 +1738,8 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   // bhv: lifecycle001
-  @Test("api groups are accessible")
-  func testApiGroupsAreAccessible() throws {
+  @Test("the client exposes every API group")
+  func testTheClientExposesEveryAPIGroup() throws {
     let client = try Client(authenticator: authenticator)
 
     _ = client.adoptions

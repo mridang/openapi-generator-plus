@@ -713,7 +713,7 @@ class DefaultApiClientTest {
     inner class RedirectHandling {
         @Test
         @Tag("redirects004")
-        @DisplayName("follows redirects when enabled")
+        @DisplayName("a redirect response is followed when redirects are enabled")
         fun followsRedirectsWhenEnabled() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val transport =
@@ -1109,7 +1109,7 @@ class DefaultApiClientTest {
 
         @Test
         @Tag("redirects048")
-        @DisplayName("a 301 or 302 turns a POST follow up into a GET with no body other methods keep theirs")
+        @DisplayName("a 301 or 302 turns a POST follow-up into a GET with no body, and other methods keep theirs")
         fun a301Or302TurnsAPOSTFollowUpIntoAGETWithNoBodyOtherMethodsKeepTheirs() {
             for (status in listOf(HttpStatusCode.MovedPermanently, HttpStatusCode.Found)) {
                 for (method in listOf("POST", "PUT", "PATCH", "DELETE", "HEAD", "GET")) {
@@ -1180,7 +1180,7 @@ class DefaultApiClientTest {
 
         @Test
         @Tag("redirects051")
-        @DisplayName("a 303 turns a follow up request into a GET except that a HEAD request stays HEAD")
+        @DisplayName("a 303 turns a follow-up request into a GET except that a HEAD request stays HEAD")
         fun a303TurnsAFollowUpRequestIntoAGETExceptThatAHEADRequestStaysHEAD() = redirect303TurnsEveryMethodExceptHeadIntoGet()
 
         @Test
@@ -1342,7 +1342,7 @@ class DefaultApiClientTest {
     }
 
     @Nested
-    @DisplayName("concurrent redirects share no per-request state (Wave E)")
+    @DisplayName("concurrent redirects share no per-request state")
     inner class ConcurrentRedirects {
         /*
          * Wave E parity test: redirect counting and the "too many redirects"
@@ -1681,7 +1681,7 @@ class DefaultApiClientTest {
          */
         @Test
         @Tag("redirects053")
-        @DisplayName("authorization is kept on same origin redirects and removed when the scheme changes")
+        @DisplayName("Authorization is kept on same-origin redirects and removed when the scheme changes")
         fun authorizationIsKeptOnSameOriginRedirectsAndRemovedWhenTheSchemeChanges() {
             assertFalse(
                 sameOrigin(
@@ -1745,7 +1745,7 @@ class DefaultApiClientTest {
     }
 
     @Nested
-    @DisplayName("client lifecycle (Gap T6)")
+    @DisplayName("client lifecycle")
     inner class ClientLifecycle {
         @Test
         @Tag("lifecycle018")

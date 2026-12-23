@@ -358,18 +358,18 @@ func compactHeadersJSON(headers ResponseHeaders) string {
 }
 
 // Error builds a human-readable error message from the stored attributes: the
-// message, then the request method and path, the HTTP status code, response
+// message, then the HTTP status code, the request method and path, response
 // headers and response body where present.
 func (e *ApiException) Error() string {
 	msg := e.msg
 	if msg == "" {
 		msg = "Error message: the server returns an error"
 	}
-	if e.requestMethod != "" && e.requestPath != "" {
-		msg += "\nRequest: " + e.requestMethod + " " + e.requestPath
-	}
 	if e.statusCode != 0 {
 		msg += fmt.Sprintf("\nHTTP status code: %d", e.statusCode)
+	}
+	if e.requestMethod != "" && e.requestPath != "" {
+		msg += "\nRequest: " + e.requestMethod + " " + e.requestPath
 	}
 	if len(e.responseHeaders.values) > 0 {
 		msg += "\nResponse headers: " + compactHeadersJSON(e.responseHeaders)

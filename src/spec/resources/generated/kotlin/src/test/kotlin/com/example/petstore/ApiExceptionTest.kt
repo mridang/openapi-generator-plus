@@ -86,7 +86,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("misc023")
-    @DisplayName("a 5xx status with no specific class is a generic server error other statuses a generic error")
+    @DisplayName("a 5xx status with no specific class is a generic server error and any other status is a generic error")
     fun a5xxStatusWithNoSpecificClassIsAGenericServerErrorOtherStatusesAGenericError() {
         assertEquals(ServerException::class.java, ApiException.fromResponse(520, null, null).javaClass)
         assertEquals(ApiException::class.java, ApiException.fromResponse(399, null, null).javaClass)
@@ -282,7 +282,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors012")
-    @DisplayName("from response without a request keeps the plain message")
+    @DisplayName("an error built from a response with no request keeps the plain message")
     fun fromResponseWithoutARequestKeepsThePlainMessage() {
         val ex = ApiException(statusCode = 500, message = "boom", responseHeaders = null, responseBody = null)
 
@@ -358,7 +358,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors065")
-    @DisplayName("the error text cuts a long response body at 1 Ki B and counts the bytes left out")
+    @DisplayName("the error text cuts a long response body at 1 KiB and counts the bytes left out")
     fun theErrorTextCutsALongResponseBodyAt1KiBAndCountsTheBytesLeftOut() {
         val ex = ApiException(502, "bad gateway", ResponseHeaders.of(emptyMap()), "a".repeat(3000))
 
@@ -453,7 +453,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors025")
-    @DisplayName("serialization exception is a open API exception")
+    @DisplayName("a serialization error is an OpenAPI error")
     fun serializationExceptionIsAOpenAPIException() {
         // SerializationException is-a OpenAPI, so callers can catch the whole
         // SDK error surface via the single branded root.
@@ -479,7 +479,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors015")
-    @DisplayName("get typed error body returns null when there is no response body")
+    @DisplayName("the typed error body is null when there is no response body")
     fun getTypedErrorBodyReturnsNullWhenThereIsNoResponseBody() {
         val ex = ApiException.fromResponse(500, ResponseHeaders.of(emptyMap()), null)
 
@@ -564,7 +564,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors008")
-    @DisplayName("ABOM prefixed error body is parsed")
+    @DisplayName("an error body that starts with a BOM is parsed")
     fun abomPrefixedErrorBodyIsParsed() {
         val ex = ApiException.fromResponse(404, ResponseHeaders.of(emptyMap()), "\uFEFF{\"code\":1}")
 
@@ -660,7 +660,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors086")
-    @DisplayName("a message truncates a body only above 1 ki b and the full body stays on the error")
+    @DisplayName("a message truncates a body only above 1 KiB and the full body stays on the error")
     fun aMessageTruncatesABodyOnlyAbove1KiBAndTheFullBodyStaysOnTheError() {
         val body = "x".repeat(1030)
 
@@ -718,7 +718,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors010")
-    @DisplayName("from response keeps a scalar json body as the error body")
+    @DisplayName("an error built from a response keeps a scalar JSON body as its error body")
     fun fromResponseKeepsAScalarJsonBodyAsTheErrorBody() {
         val ex = ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "\"quota exceeded\"")
 
@@ -817,7 +817,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors011")
-    @DisplayName("from Response names the request in the message and the fields")
+    @DisplayName("an error built from a response names the request in its message and fields")
     fun fromResponseNamesTheRequestInTheRenderedForm() {
         val ex = ApiException.fromResponse(404, ResponseHeaders.of(emptyMap()), null, "PUT", "/items/3")
 
@@ -829,7 +829,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors017")
-    @DisplayName("get Typed Error Body throws Serialization Exception for malformed JSON")
+    @DisplayName("reading the typed error body raises a serialization error for malformed JSON")
     fun getTypedErrorBodyThrowsForMalformedJson() {
         val ex = ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "{\"id\":")
 
@@ -855,14 +855,14 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors028")
-    @DisplayName("get typed error body returns null for empty body")
+    @DisplayName("the typed error body is null for an empty body")
     fun getTypedErrorBodyIsNullForAnEmptyBody() {
         assertNull(ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "").getTypedErrorBody<com.example.petstore.models.Category>())
     }
 
     @Test
     @Tag("errors016")
-    @DisplayName("get Typed Error Body returns null for an empty response body")
+    @DisplayName("the typed error body is null for an empty response body")
     fun errorBodyIsNullForAnEmptyResponseBody() {
         assertNull(ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "").errorBody)
     }
@@ -1083,7 +1083,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("misc284")
-    @DisplayName("a typed error status such as 400404409422 or 500 raises that typed error")
+    @DisplayName("a typed error status such as 400, 404, 409, 422 or 500 raises that typed error")
     fun aTypedErrorStatusSuchAs400404409422Or500RaisesThatTypedError() =
         runBlocking<Unit> {
             val expected =

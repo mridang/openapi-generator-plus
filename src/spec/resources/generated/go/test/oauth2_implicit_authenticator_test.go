@@ -116,7 +116,7 @@ func TestOAuth2ImplicitAuthenticator_GeneratedSchemeWrapperUsesItsSpecUrlAndScop
 }
 
 // bhv: authoauthtwoauthcode007
-func TestOAuth2ImplicitAuthenticator_BuildsAuthorizationUrlWithState(t *testing.T) {
+func TestOAuth2ImplicitAuthenticator_TheAuthorizationURLCarriesTheStateValue(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 
@@ -145,7 +145,7 @@ func TestOAuth2ImplicitAuthenticator_GetAuthHeadersReturnsBearerAfterSetAccessTo
 // A request made before SetAccessToken is a wrong call order: the sentinel is
 // returned, never a panic, and AuthHeaders degrades to an empty map.
 // bhv: authoauthtwoimplicit012
-func TestOAuth2ImplicitAuthenticator_ThrowsWhenAccessTokenNotSet(t *testing.T) {
+func TestOAuth2ImplicitAuthenticator_ARequestFailsWhenTheAccessTokenIsNotSet(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 
@@ -209,7 +209,7 @@ func TestOAuth2ImplicitAuthenticator_ThrowsWhenAccessTokenSetToEmpty(t *testing.
 }
 
 // bhv: authbasic006
-func TestOAuth2ImplicitAuthenticator_RedactsSecret(t *testing.T) {
+func TestOAuth2ImplicitAuthenticator_TheStringFormOfTheAuthenticatorMasksItsSecret(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 	if err := auth.SetAccessToken("implicit-tok"); err != nil {
@@ -226,7 +226,7 @@ func TestOAuth2ImplicitAuthenticator_RedactsSecret(t *testing.T) {
 }
 
 // bhv: authoauthtwoauthcode014
-func TestOAuth2ImplicitAuthenticator_GetHostReturnsConfiguredHost(t *testing.T) {
+func TestOAuth2ImplicitAuthenticator_TheAuthenticatorReportsTheHostItWasConfiguredWith(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 

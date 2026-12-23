@@ -78,7 +78,7 @@ test('deserializes additional string properties', function (): void {
     expect($metadata->additionalProperties->get('customField'))->toBe('hello');
 })->group('models004');
 
-test('test round trip preserves additional properties', function (): void {
+test('a round trip preserves additional properties', function (): void {
     /** @var \Ds\Map<string, string> $additionalProperties */
     $additionalProperties = new \Ds\Map(['customField' => 'hello', 'anotherField' => 'world']);
     $metadata = (new Metadata(new \DateTime('2024-01-01T00:00:00+00:00')))
@@ -149,7 +149,7 @@ test('a typed additional property is written back at the top level after the dec
     expect(ObjectSerializer::serialize($blobs))->toBe('{"b":"aGk="}');
 })->group('models028');
 
-test('a free form additional Properties keeps accepting and returning any JSON value', function (): void {
+test('a free-form additionalProperties keeps accepting and returning any JSON value', function (): void {
     /** @var \PetstoreClient\Models\Freeform $freeform */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $freeform = ObjectSerializer::deserialize('{"a":1,"b":"x","c":[true],"d":null}', \PetstoreClient\Models\Freeform::class);
@@ -221,7 +221,7 @@ test('no generated model carries a literal example null doc line', function (): 
     }
 })->group('models007');
 
-test('test declared property wins over colliding additional property', function (): void {
+test('a declared property wins over a colliding additional property', function (): void {
     /** @var \Ds\Map<string, string> $additionalProperties */
     $additionalProperties = new \Ds\Map(['createdAt' => 'x', 'other' => 'y']);
     $metadata = (new Metadata(new \DateTime('2024-01-15T10:30:00+00:00')))
@@ -253,7 +253,7 @@ test('a copy can set or clear an optional field and the original model keeps its
     expect($category->name)->toBe('Dogs');
 })->group('models017');
 
-test('to String dumps the fields and the additional Properties map', function (): void {
+test('the string form shows the fields and the additional properties map', function (): void {
     /** @var \Ds\Map<string, string> $extra */
     $extra = new \Ds\Map(['customField' => 'hello']);
     $dump = print_r((new Metadata())->withAdditionalProperties($extra), true);

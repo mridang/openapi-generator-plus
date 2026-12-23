@@ -24,7 +24,7 @@ void main() {
       expect(variable.description, isEmpty);
     });
 
-    test('enum Values are exposed for validation', tags: ['servers018'], () {
+    test('enumValues are exposed for validation', tags: ['servers018'], () {
       // ServerConfiguration validates overrides against this set, so the
       // enum list must surface exactly the allowed values.
       const variable = ServerVariable(

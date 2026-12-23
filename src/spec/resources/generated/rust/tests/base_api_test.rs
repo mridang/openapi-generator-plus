@@ -144,7 +144,7 @@ async fn a_502_response_becomes_a_server_error() {
 
 #[tokio::test]
 /* bhv: errors034 */
-async fn parses_json_error_body() {
+async fn a_json_error_body_is_parsed_and_kept_as_structured_data_on_the_error() {
     let base_url = format!(
         "{}/test/status/400",
         testcontainers_helper::chasm_http_url()
@@ -245,7 +245,7 @@ async fn returns_raw_string_for_non_json_response() {
 
 #[tokio::test]
 /* bhv: operations015 */
-async fn returns_nil_when_the_return_type_is_nil() {
+async fn an_operation_with_no_return_type_returns_nothing() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -265,7 +265,7 @@ async fn returns_nil_when_the_return_type_is_nil() {
 
 #[tokio::test]
 /* bhv: operations007 */
-async fn collapses_double_slash_when_base_url_has_trailing_slash() {
+async fn a_base_url_with_a_trailing_slash_does_not_produce_a_double_slash_in_the_request_url() {
     // baseUrl='http://x/' + path='/y' must produce 'http://x/y', not
     // 'http://x//y' which most servers route to 404.
     let client = Arc::new(CapturingApiClient::new());
@@ -1106,7 +1106,7 @@ async fn a_date_only_form_field_serializes_as_yyyy_mm_dd() {
 
 #[tokio::test]
 /* bhv: errors048 */
-async fn a_418_throws_client_exception() {
+async fn a_418_response_raises_the_generic_client_error() {
     let base_url = format!(
         "{}/test/status/418",
         testcontainers_helper::chasm_http_url()
@@ -1129,7 +1129,7 @@ async fn a_418_throws_client_exception() {
 
 #[tokio::test]
 /* bhv: errors033 */
-async fn not_found_error_is_client_error_is_api_error() {
+async fn a_not_found_error_is_a_client_error_and_an_api_error() {
     let base_url = format!(
         "{}/test/status/404",
         testcontainers_helper::chasm_http_url()
@@ -1150,7 +1150,7 @@ async fn not_found_error_is_client_error_is_api_error() {
 
 #[tokio::test]
 /* bhv: errors031 */
-async fn internal_server_error_exception_is_a_server_exception() {
+async fn an_internal_server_error_is_a_server_error() {
     let base_url = format!(
         "{}/test/status/500",
         testcontainers_helper::chasm_http_url()
@@ -1199,7 +1199,7 @@ impl petstore::auth::Authenticator for CookieAuthenticator {
 
 #[tokio::test]
 /* bhv: authintegration017 */
-async fn sets_cookie_header_from_auth_cookies() {
+async fn authentication_cookies_are_sent_in_the_cookie_header() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -1442,7 +1442,7 @@ async fn query_parameters_are_serialized_into_the_request_url_in_the_declared_st
 
 #[tokio::test]
 /* bhv: serializationwire009 */
-async fn expands_array_query_params() {
+async fn an_array_query_parameter_is_expanded_into_one_pair_per_element_by_default() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -1478,7 +1478,7 @@ async fn handles_empty_query_params() {
 
 #[tokio::test]
 /* bhv: serializationwire001 */
-async fn allow_empty_value_param_omitted_when_value_is_null_in_options() {
+async fn an_allow_empty_value_query_parameter_is_omitted_when_its_value_is_null() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -1513,7 +1513,7 @@ async fn omitting_an_optional_status_array_sends_no_status_key_in_the_query() {
 
 #[tokio::test]
 /* bhv: options002 */
-async fn null_options_omits_allow_empty_value_param() {
+async fn options_with_no_value_leave_out_the_allow_empty_value_parameter() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -1534,7 +1534,7 @@ async fn null_options_omits_allow_empty_value_param() {
 
 #[tokio::test]
 /* bhv: operations003 */
-async fn allow_empty_value_param_included_when_value_is_empty_string() {
+async fn an_allow_empty_value_query_parameter_is_sent_when_its_value_is_an_empty_string() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -1646,7 +1646,7 @@ fn default_server_variables_produce_correct_base_url() {
 
 #[test]
 /* bhv: errors032 */
-fn invalid_enum_value_throws_error() {
+fn an_invalid_enum_value_raises_an_error() {
     let mut vars = HashMap::new();
     vars.insert("environment".to_string(), "invalid".to_string());
     let result = ConfigurationBuilder::new().server(&petstore::servers::server_1(), &vars);
@@ -1985,7 +1985,7 @@ async fn an_unexpected_content_type_error_names_the_operation_rather_than_the_ht
 
 #[tokio::test]
 /* bhv: operations010 */
-async fn empty_body_yields_null() {
+async fn an_empty_response_body_yields_no_value() {
     let client = Arc::new(BinaryResponseApiClient {
         body: "".to_string(),
         content_type: "application/octet-stream".to_string(),
@@ -2056,7 +2056,7 @@ impl petstore::api_client::ApiClient for HeaderCapturingApiClient {
 
 #[tokio::test]
 /* bhv: serializationwire006 */
-async fn empty_binary_body_yields_null() {
+async fn an_empty_binary_response_body_yields_no_value() {
     let client = Arc::new(BinaryResponseApiClient {
         body: String::new(),
         content_type: "application/octet-stream".to_string(),
@@ -2074,7 +2074,7 @@ async fn empty_binary_body_yields_null() {
 
 #[tokio::test]
 /* bhv: operations014 */
-async fn passes_binary_body_as_is() {
+async fn a_binary_request_body_is_sent_as_is() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -2095,7 +2095,7 @@ async fn passes_binary_body_as_is() {
 
 #[tokio::test]
 /* bhv: operations013 */
-async fn null_body_post_does_not_send_content_type() {
+async fn a_request_with_a_null_body_sends_no_content_type_header() {
     let client = Arc::new(HeaderCapturingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -2349,7 +2349,7 @@ fn get_typed_error_body_returns_null_when_there_is_no_response_body() {
 
 #[test]
 /* bhv: errors028 */
-fn get_typed_error_body_returns_null_for_empty_body() {
+fn the_typed_error_body_of_an_empty_body_is_nothing() {
     let err = petstore::ApiException::new(500, "boom".to_string(), None, None);
     let parsed: Result<Option<serde_json::Value>, _> = err.typed_error_body();
     assert!(
@@ -3344,7 +3344,7 @@ async fn stops_after_max_retries_and_returns_the_last_response() {
 
 #[tokio::test]
 /* bhv: retries007 */
-async fn does_not_replay_other_statuses() {
+async fn statuses_outside_the_retryable_set_are_not_replayed() {
     for status in [400, 404, 422, 501] {
         let client = ScriptedApiClient::new(
             vec![
@@ -3584,11 +3584,112 @@ async fn a_multipart_body_is_not_retried() {
     assert_eq!(1, client.calls());
 }
 
+/// Hands out the tokens in order, one for each request the call makes.
+struct TokenSequenceAuthenticator {
+    tokens: Mutex<Vec<&'static str>>,
+}
+
+impl petstore::auth::Authenticator for TokenSequenceAuthenticator {
+    fn host(&self) -> &str {
+        "http://localhost"
+    }
+
+    fn auth_headers<'a>(
+        &'a self,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = HashMap<String, String>> + Send + 'a>>
+    {
+        Box::pin(async move {
+            let token = self.tokens.lock().unwrap().remove(0);
+            let mut headers = HashMap::new();
+            headers.insert("Authorization".to_string(), format!("Bearer {}", token));
+            headers
+        })
+    }
+
+    fn inject_api_client(&self, _client: Arc<dyn petstore::api_client::ApiClient>) {}
+
+    fn invalidate_access_token<'a>(
+        &'a self,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = bool> + Send + 'a>> {
+        Box::pin(async move { false })
+    }
+}
+
+#[tokio::test]
+/* bhv: retries062 */
+async fn a_retry_after_a_wait_sends_the_authentication_headers_the_authenticator_gives_then() {
+    let client = ScriptedApiClient::new(
+        vec![
+            Scripted::Status(503, Some("0")),
+            Scripted::Status(200, None),
+        ],
+        2,
+        None,
+    );
+    let auth = Arc::new(TokenSequenceAuthenticator {
+        tokens: Mutex::new(vec!["t1", "t2"]),
+    });
+
+    retrying_api_with(&client, auth)
+        .delete_pet(1, None)
+        .await
+        .expect("the retry succeeds");
+
+    assert_eq!(
+        vec![Some("Bearer t1".to_string()), Some("Bearer t2".to_string())],
+        *client.authorizations.lock().unwrap()
+    );
+}
+
+#[tokio::test]
+/* bhv: retries061 */
+async fn a_retryable_answer_after_a_redirect_starts_the_call_again_from_its_first_url_with_one_retry_count(
+) {
+    let server = RawServer::serve(|conn| {
+        if conn.head.starts_with("GET /pet/1 ") {
+            let _ = conn.head(302, &["Location: /pet/1/moved", "Content-Length: 0"]);
+        } else {
+            let _ = conn.head(503, &["Retry-After: 0", "Content-Length: 0"]);
+        }
+    });
+
+    let err = raw_server_api(&server, 2)
+        .get_pet_by_id(1, None, None)
+        .await
+        .expect_err("the final 503 is the result");
+
+    let unavailable = err
+        .downcast_ref::<ServiceUnavailableException>()
+        .unwrap_or_else(|| panic!("got: {err}"));
+    assert_eq!(503, unavailable.server_error().api_error().status_code());
+    let paths: Vec<String> = server
+        .heads()
+        .iter()
+        .map(|head| {
+            head.split_whitespace()
+                .nth(1)
+                .unwrap_or_default()
+                .to_string()
+        })
+        .collect();
+    assert_eq!(
+        vec![
+            "/pet/1",
+            "/pet/1/moved",
+            "/pet/1",
+            "/pet/1/moved",
+            "/pet/1",
+            "/pet/1/moved"
+        ],
+        paths
+    );
+}
+
 /// A bearer token cannot be renewed, so a 401 is reported after one attempt and
 /// the request is not sent again.
 #[tokio::test]
 /* bhv: retries002 */
-async fn a_bearer_authenticator_never_replays() {
+async fn a_401_with_a_static_bearer_authenticator_is_not_replayed() {
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(401, None), Scripted::Status(200, None)],
         2,
@@ -3628,7 +3729,7 @@ async fn does_not_replay_a_multipart_body() {
 /// reported.
 #[tokio::test]
 /* bhv: retries018 */
-async fn max_retries_0_sends_the_request_once() {
+async fn a_retry_limit_of_0_sends_the_request_once() {
     let client = ScriptedApiClient::new(
         vec![
             Scripted::Status(503, Some("0")),
@@ -3648,7 +3749,7 @@ async fn max_retries_0_sends_the_request_once() {
 /// measured from when it starts rather than from the first call.
 #[tokio::test]
 /* bhv: retries019 */
-async fn psr18_timeout_budget_starts_afresh_for_every_call() {
+async fn the_timeout_budget_starts_afresh_for_every_call() {
     let budget = std::time::Duration::from_secs(30);
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(200, None), Scripted::Status(200, None)],
@@ -4525,7 +4626,7 @@ async fn finish_gets_the_status_headers_and_the_same_typed_api_error_the_caller_
 
 #[tokio::test]
 /* bhv: hooks013 */
-async fn finish_gets_status_0_null_headers_and_the_network_error_when_no_response_arrived() {
+async fn the_finish_hook_gets_status_0_no_headers_and_the_network_error_when_no_response_arrived() {
     let client = HookClient::new(vec![HookStep::Network], 0);
     let (hook, log) = RecordingHook::new();
 
@@ -7820,6 +7921,43 @@ async fn a_next_url_in_the_body_is_followed_and_a_next_url_on_another_origin_is_
         "got: {failure}"
     );
     assert_eq!(0, elsewhere.hits(), "nothing is sent to the other origin");
+}
+
+#[tokio::test]
+/* bhv: pagination035 */
+async fn white_space_around_a_next_link_is_trimmed_line_breaks_included() {
+    let asked = Arc::new(Mutex::new(Vec::new()));
+    let seen = asked.clone();
+    let pages: petstore::Paginator<String, (), Vec<String>> = petstore::Paginator::of_next_url(
+        "http://localhost/items".to_string(),
+        move |url: Option<String>| {
+            let item = if url.is_none() { "i0" } else { "i1" };
+            seen.lock().unwrap().push(url);
+            Box::pin(async move {
+                Ok(petstore::ApiResult::new(
+                    200,
+                    Some(vec![item.to_string()]),
+                    String::new(),
+                    petstore::ResponseHeaders::default(),
+                ))
+            })
+        },
+        |body: &Vec<String>| body.clone(),
+        |body: &Vec<String>| (body[0] == "i0").then(|| " \r\n/items?page=2\n ".to_string()),
+        "/items".to_string(),
+    );
+
+    let items: Vec<String> = futures_util::StreamExt::collect::<Vec<_>>(pages.items())
+        .await
+        .into_iter()
+        .map(|item| item.expect("a page"))
+        .collect();
+
+    assert_eq!(vec!["i0", "i1"], items);
+    assert_eq!(
+        vec![None, Some("http://localhost/items?page=2".to_string())],
+        *asked.lock().unwrap()
+    );
 }
 
 #[tokio::test]

@@ -663,7 +663,7 @@ class DefaultApiClientTest {
 
     @Test
     @Tag("redirects004")
-    @DisplayName("follows redirects when enabled")
+    @DisplayName("a redirect response is followed when redirects are enabled")
     void followsRedirectsWhenEnabled() throws ApiException {
       String chasmUrl = ChasmContainer.getBaseUrl();
 
@@ -903,7 +903,7 @@ class DefaultApiClientTest {
      */
     @Test
     @Tag("redirects047")
-    @DisplayName("a redirect-limit refusal on one request does not surface on another (Wave E)")
+    @DisplayName("a redirect-limit refusal on one request does not surface on another")
     void redirectRefusalInOneRequestDoesNotChangeTheOutcomeOfConcurrentRequests() throws Exception {
       String chasmUrl = ChasmContainer.getBaseUrl();
 
@@ -1068,7 +1068,7 @@ class DefaultApiClientTest {
   }
 
   @Nested
-  @DisplayName("client lifecycle (Gap T6)")
+  @DisplayName("client lifecycle")
   class ClientLifecycle {
     @Test
     @Tag("lifecycle018")
@@ -1183,7 +1183,8 @@ class DefaultApiClientTest {
      */
     @Test
     @Tag("redirects053")
-    @DisplayName("https_to_http_same_host_strips_authorization")
+    @DisplayName(
+        "Authorization is kept on same-origin redirects and removed when the scheme changes")
     void authorizationIsKeptOnSameOriginRedirectsAndRemovedWhenTheSchemeChanges() throws Exception {
       java.lang.reflect.Method method =
           DefaultApiClient.class.getDeclaredMethod(
@@ -1223,7 +1224,7 @@ class DefaultApiClientTest {
   }
 
   @Nested
-  @DisplayName("redirect body-replay status guard (Gap N1)")
+  @DisplayName("redirect body-replay status guard")
   class RedirectBodyReplayStatusGuard {
 
     /*

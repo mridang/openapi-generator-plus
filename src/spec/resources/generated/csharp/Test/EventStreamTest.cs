@@ -173,7 +173,7 @@ public class EventStreamTest
     }
 
     [Fact(
-        DisplayName = "AJSON lines stream yields one decoded item per line and skips blank lines"
+        DisplayName = "a JSON Lines stream yields one decoded item per line and skips blank lines"
     )]
     [Trait("bhv", "streaming002")]
     public async global::System.Threading.Tasks.Task AJSONLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines()
@@ -182,7 +182,7 @@ public class EventStreamTest
     }
 
     [Fact(
-        DisplayName = "AJSON lines stream accepts CRLF line ends and a last line without a newline"
+        DisplayName = "a JSON Lines stream accepts CRLF line ends and a last line without a newline"
     )]
     [Trait("bhv", "streaming003")]
     public async global::System.Threading.Tasks.Task AJSONLinesStreamAcceptsCRLFLineEndsAndALastLineWithoutANewline()
@@ -191,7 +191,7 @@ public class EventStreamTest
     }
 
     [Fact(
-        DisplayName = "AJSON lines line that does not decode raises a serialization error naming its line"
+        DisplayName = "a JSON Lines line that does not decode raises a serialization error naming its line"
     )]
     [Trait("bhv", "streaming004")]
     public async global::System.Threading.Tasks.Task AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingItsLine()
@@ -228,6 +228,45 @@ public class EventStreamTest
             StringComparison.Ordinal
         );
         Assert.False(await stream.MoveNextAsync(default), "the stream ended at the bad line");
+    }
+
+    [Fact(DisplayName = "a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record")]
+    [Trait("bhv", "streaming801")]
+    public async global::System.Threading.Tasks.Task ANullItemOfAJSONLinesOrJSONSequenceStreamRaisesTheSerializationErrorNamingItsLineOrRecord()
+    {
+        using JsonLinesStream<string> lines = new(
+            Bytes("{\"a\":1}\nnull\n"),
+            line => line == "null" ? null : line,
+            1024,
+            "GET",
+            "/items");
+        Assert.True(await lines.MoveNextAsync(default));
+        Assert.Equal("{\"a\":1}", lines.Current);
+
+        SerializationException lineFailure = await Assert.ThrowsAsync<SerializationException>(async () =>
+        {
+            _ = await lines.MoveNextAsync(default);
+        });
+
+        Assert.Equal("Line 2 of the JSON Lines response does not decode: the item is null", lineFailure.Message);
+        Assert.False(await lines.MoveNextAsync(default), "the stream ended at the null item");
+
+        using JsonLinesStream<string> records = new(
+            Bytes("\u001e{\"a\":1}\n\u001enull\n"),
+            value => value == "null" ? null : value,
+            1024,
+            "GET",
+            "/items",
+            true);
+        Assert.True(await records.MoveNextAsync(default));
+        Assert.Equal("{\"a\":1}", records.Current);
+
+        SerializationException recordFailure = await Assert.ThrowsAsync<SerializationException>(async () =>
+        {
+            _ = await records.MoveNextAsync(default);
+        });
+
+        Assert.Equal("Record 2 of the JSON sequence response does not decode: the item is null", recordFailure.Message);
     }
 
     [Fact(DisplayName = "a JSON sequence stream yields one decoded item per record")]
@@ -604,7 +643,7 @@ public class EventStreamTest
     }
 
     [Fact(
-        DisplayName = "an SSEGET stream stops after five failed reconnects by default and raises the last failure"
+        DisplayName = "an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure"
     )]
     [Trait("bhv", "sse009")]
     public async global::System.Threading.Tasks.Task AnSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure()
@@ -640,7 +679,7 @@ public class EventStreamTest
     }
 
     [Fact(
-        DisplayName = "an SSE stream does not reconnect after a 204 a 4 xx or a non event stream response"
+        DisplayName = "an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream"
     )]
     [Trait("bhv", "sse011")]
     public async global::System.Threading.Tasks.Task AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse()

@@ -227,6 +227,40 @@ class TestJsonLines:
         with pytest.raises(StopAsyncIteration):
             await stream.__anext__()
 
+    @pytest.mark.bhv("streaming801")
+    @pytest.mark.parametrize(
+        ("text", "record_separated", "message"),
+        [
+            (
+                '{"a":1}\nnull\n',
+                False,
+                "Line 2 of the JSON Lines response does not decode: the item is null",
+            ),
+            (
+                '\x1e{"a":1}\n\x1enull\n',
+                True,
+                "Record 2 of the JSON sequence response does not decode: the item is null",
+            ),
+        ],
+    )
+    async def test_a_null_item_of_a_json_lines_or_json_sequence_stream_raises_the_serialization_error_naming_its_line_or_record(
+        self, text: str, record_separated: bool, message: str
+    ) -> None:
+        stream = JsonLinesStream(
+            _bytes(text),
+            lambda item: None if item == "null" else item,
+            1024,
+            "GET",
+            "/items",
+            record_separated,
+        )
+        assert await stream.__anext__() == '{"a":1}'
+        with pytest.raises(SerializationException) as failure:
+            await stream.__anext__()
+        assert failure.value.message == message
+        with pytest.raises(StopAsyncIteration):
+            await stream.__anext__()
+
     @pytest.mark.bhv("streaming038")
     async def test_a_json_sequence_body_with_no_record_separator_is_a_serialization_error_naming_record_one(
         self,

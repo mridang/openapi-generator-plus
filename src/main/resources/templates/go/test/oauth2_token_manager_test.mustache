@@ -235,7 +235,7 @@ func TestOAuth2TokenManager_ExtractsAccessTokenFromResponse(t *testing.T) {
 }
 
 // bhv: authoauthtwotokenmgr028
-func TestOAuth2TokenManager_StoresRefreshToken(t *testing.T) {
+func TestOAuth2TokenManager_TheRefreshTokenFromTheTokenResponseIsStored(t *testing.T) {
 	t.Parallel()
 	client := newFakeTokenClient(fakeResponse{
 		body:       `{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}`,
@@ -340,7 +340,7 @@ func TestOAuth2TokenManager_AnInjectedClockDecidesWhenACachedTokenExpires(t *tes
 }
 
 // bhv: authoauthtwotokenmgr021
-func TestOAuth2TokenManager_RefetchesTokenWhenExpired(t *testing.T) {
+func TestOAuth2TokenManager_AnExpiredTokenIsFetchedAgainOnTheNextCall(t *testing.T) {
 	t.Parallel()
 	client := newFakeTokenClient(
 		fakeResponse{body: `{"access_token":"tok1","expires_in":0}`, statusCode: 200},
@@ -524,7 +524,7 @@ func TestOAuth2TokenManager_ThrowsWhenNoApiClientInjected(t *testing.T) {
 // transport failure is returned unchanged as the *NetworkException /
 // *NetworkTimeoutException it already is.
 // bhv: authoauthtwotokenmgr037
-func TestOAuth2TokenManager_TokenTransportFailurePropagatesNetworkException(t *testing.T) {
+func TestOAuth2TokenManager_ATransportFailureDuringTheTokenRequestSurfacesAsANetworkError(t *testing.T) {
 	t.Parallel()
 	params := map[string]string{"grant_type": "client_credentials"}
 
@@ -855,7 +855,7 @@ func TestOAuth2TokenManager_AnExpiresInBeyondOneYearIsClampedToOneYear(t *testin
 }
 
 // bhv: authoauthtwotokenmgr011
-func TestOAuth2TokenManager_ExpiresInNegativeSkipsCaching(t *testing.T) {
+func TestOAuth2TokenManager_ATokenResponseWithANegativeLifetimeIsNotCached(t *testing.T) {
 	t.Parallel()
 	// D1: a negative expires_in (e.g. -1) must mark the token as
 	// immediately stale so the very next call refetches.
@@ -885,7 +885,7 @@ func TestOAuth2TokenManager_ExpiresInNegativeSkipsCaching(t *testing.T) {
 }
 
 // bhv: authoauthtwotokenmgr031
-func TestOAuth2TokenManager_ThrowsWhenTokenRequestFails(t *testing.T) {
+func TestOAuth2TokenManager_AFailedTokenRequestRaisesAnError(t *testing.T) {
 	t.Parallel()
 	client := newFakeTokenClient(fakeResponse{
 		body:       `{"error":"invalid_client"}`,
@@ -904,7 +904,7 @@ func TestOAuth2TokenManager_ThrowsWhenTokenRequestFails(t *testing.T) {
 }
 
 // bhv: authoauthtwotokenmgr036
-func TestOAuth2TokenManager_TokenResponseMissingAccessTokenThrowsTypedError(t *testing.T) {
+func TestOAuth2TokenManager_ATokenResponseWithoutAnAccessTokenRaisesTheTypedTokenError(t *testing.T) {
 	t.Parallel()
 	// A 2xx response whose body omits access_token must surface as the
 	// typed *OAuth2TokenException, not silently cache an empty token.
@@ -1475,7 +1475,7 @@ func TestOAuth2TokenManager_FailedExchangeRestoresThePreviousSession(t *testing.
 
 // A 2xx token response that is not JSON is an OAuth2TokenException, not a raw parse error.
 // bhv: authoauthtwotokenmgr001
-func TestOAuth2TokenManager_A2xxTokenResponseThatIsNotJSONRaisesOAuth2TokenError(t *testing.T) {
+func TestOAuth2TokenManager_A2xxTokenResponseThatIsNotJSONRaisesTheOAuth2TokenError(t *testing.T) {
 	t.Parallel()
 	manager := oauth.NewOAuth2TokenManager()
 	manager.SetApiClient(newFakeTokenClient(fakeResponse{body: "not json at all", statusCode: 200}))

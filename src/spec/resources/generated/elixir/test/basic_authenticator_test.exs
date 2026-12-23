@@ -37,7 +37,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
     end
 
     @tag bhv: "authbasic011"
-    test "valid credentials produce basic header" do
+    test "valid credentials produce a Basic Authorization header" do
       auth = BasicAuthenticator.new("https://api.example.com", "alice", "s3cret")
       headers = BasicAuthenticator.auth_headers(auth)
       assert headers["Authorization"] == "Basic YWxpY2U6czNjcmV0"
@@ -130,7 +130,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
     end
 
     @tag bhv: "authbasic004"
-    test "non ascii credentials are encoded as utf8" do
+    test "Non-ASCII credentials are encoded as UTF-8" do
       auth = BasicAuthenticator.new("https://api.example.com", "ünïcødé", "pässwörd")
       headers = BasicAuthenticator.auth_headers(auth)
       assert headers["Authorization"] == "Basic w7xuw69jw7hkw6k6cMOkc3N3w7ZyZA=="
@@ -196,7 +196,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
     end
 
     @tag bhv: "authbasic006"
-    test "redacts secret" do
+    test "the string form of the authenticator masks its secret" do
       auth = BasicAuthenticator.new("https://api.example.com", "alice", "s3cret")
 
       refute inspect(auth) =~ "s3cret"
@@ -347,7 +347,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
     end
 
     @tag bhv: "authdigest701"
-    test "the SHA 256 digest answer to the RFC 7616 example challenge has the expected response" do
+    test "the SHA-256 answer to the RFC 7616 example challenge has the expected response" do
       auth = rfc_digest()
       assert DigestAuthenticator.accept_challenge(auth, rfc_challenge("SHA-256"))
 

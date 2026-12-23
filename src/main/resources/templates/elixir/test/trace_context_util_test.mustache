@@ -29,14 +29,14 @@ defmodule {{moduleName}}.TraceContextUtilTest do
 
   describe "inject_trace_context/1" do
     @tag bhv: "tracing007"
-    test "no op without tracer" do
+    test "adding trace context does nothing when no tracer is active" do
       headers = %{}
       result = {{moduleName}}.TraceContextUtil.inject_trace_context(headers)
       assert result == %{}
     end
 
     @tag bhv: "tracing003"
-    test "empty headers do not cause exception" do
+    test "empty headers are accepted" do
       headers = %{}
       result = {{moduleName}}.TraceContextUtil.inject_trace_context(headers)
       assert result == %{}

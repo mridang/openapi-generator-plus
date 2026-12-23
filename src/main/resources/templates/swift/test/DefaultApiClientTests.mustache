@@ -1188,8 +1188,8 @@ private final class HopCounter: @unchecked Sendable {
     }
 
     // bhv: transport012
-    @Test("injects custom user agent header")
-    func testInjectsCustomUserAgentHeader() async throws {
+    @Test("the configured User-Agent header is sent")
+    func testTheConfiguredUserAgentHeaderIsSent() async throws {
         let transport = try TransportOptionsBuilder().userAgent("MyApp/1.0").build()
         let client = try DefaultApiClient(transportOptions: transport)
         let response = try await client.sendRequest(
@@ -1264,8 +1264,8 @@ private final class HopCounter: @unchecked Sendable {
 
     /* A client built with the default options follows a redirect, because nothing suppresses it. */
     // bhv: redirects017
-    @Test("psr 18 follows redirect when not suppressed")
-    func testPsr18FollowsRedirectWhenNotSuppressed() async throws {
+    @Test("a redirect is followed when redirect following is not suppressed")
+    func testARedirectIsFollowedWhenRedirectFollowingIsNotSuppressed() async throws {
         let client = try DefaultApiClient(transportOptions: nil)
         let response = try await client.sendRequest(
             method: "GET", url: chasmHttpUrl + "/test/redirect/302", headers: [:], body: nil)
@@ -1286,8 +1286,8 @@ private final class HopCounter: @unchecked Sendable {
     /* The chain /test/redirect/chain/1 takes three hops: a limit of one is
        exhausted and throws, a limit of five completes. */
     // bhv: redirects026
-    @Test("throws api exception when max redirects is exceeded")
-    func testThrowsApiExceptionWhenMaxRedirectsIsExceeded() async throws {
+    @Test("exceeding the redirect limit raises an API error")
+    func testExceedingTheRedirectLimitRaisesAnAPIError() async throws {
         let tight = try TransportOptionsBuilder().followRedirects(true).maxRedirects(1).build()
         let tightClient = try DefaultApiClient(transportOptions: tight)
         let error = await #expect(throws: ApiException.self) {
@@ -1766,8 +1766,8 @@ private final class HopCounter: @unchecked Sendable {
 
     /* A 303 turns a POST into a GET and drops its body. */
     // bhv: redirects005
-    @Test("redirect 303 switches to GET and drops body")
-    func testRedirect303SwitchesToGETAndDropsBody() async throws {
+    @Test("a 303 redirect switches the method to GET and drops the body")
+    func testA303RedirectSwitchesTheMethodToGETAndDropsTheBody() async throws {
         let response = try await client().sendRequest(
             method: "POST", url: chasmHttpUrl + "/test/redirect/303",
             headers: ["Content-Type": "application/json"], body: "hello-body")
@@ -1779,8 +1779,8 @@ private final class HopCounter: @unchecked Sendable {
 
     /* A 307 replays a multipart body to the redirected location. */
     // bhv: retries012
-    @Test("multipart body replayed on 307 redirect")
-    func testMultipartBodyReplayedOn307Redirect() async throws {
+    @Test("a multipart body is replayed on a 307 redirect")
+    func testAMultipartBodyIsReplayedOnA307Redirect() async throws {
         let formFields: [String: Any] = [
             "description": "hello",
             "file": Data("file-content-bytes".utf8),
@@ -1849,7 +1849,7 @@ private final class HopCounter: @unchecked Sendable {
 
     /* A 307 redirect of a bodyless POST keeps the request a POST and sends Content-Length zero. */
     // bhv: redirects042
-    @Test("a 307 redirect of a bodyless POST stays APOST and sends content length zero")
+    @Test("a 307 redirect of a bodyless POST stays a POST and sends content length zero")
     func testA307RedirectOfABodylessPOSTStaysAPOSTAndSendsContentLengthZero() async throws {
         let landed = try await followUp(status: 307, method: "POST") { source, _ in
             source.origin + "/landing"
@@ -1932,7 +1932,7 @@ private final class HopCounter: @unchecked Sendable {
 
     /* A HEAD request that receives a 303 is followed as HEAD rather than converted to GET. */
     // bhv: misc126
-    @Test("AHEAD request redirected with a 303 is followed as HEAD rather than converted to GET")
+    @Test("a HEAD request redirected with a 303 is followed as HEAD rather than converted to GET")
     func testAHEADRequestRedirectedWithA303IsFollowedAsHEADRatherThanConvertedToGET() async throws {
         let landed = try await followUp(status: 303, method: "HEAD") { source, _ in
             source.origin + "/elsewhere"
@@ -2391,7 +2391,7 @@ private final class HopCounter: @unchecked Sendable {
 
     /* Authorization stays on a same-origin redirect and goes when the scheme changes, in either direction. */
     // bhv: redirects053
-    @Test("authorization is kept on same origin redirects and removed when the scheme changes")
+    @Test("authorization is kept on same-origin redirects and removed when the scheme changes")
     func testAuthorizationIsKeptOnSameOriginRedirectsAndRemovedWhenTheSchemeChanges() throws {
         let headers = ["Authorization": "Bearer secret"]
         let same = try decide(

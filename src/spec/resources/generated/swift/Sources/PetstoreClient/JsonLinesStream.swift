@@ -174,6 +174,11 @@ public final class JsonLinesStream<T: Sendable>: AsyncSequence, @unchecked Senda
         if text.allSatisfy({ $0.isWhitespace }) {
           continue
         }
+        if isNullItem(text) {
+          throw failure(
+            "Line \(number) of the JSON Lines response does not decode: the item is null",
+            cause: nil)
+        }
         do {
           return try decode(text)
         } catch let broken as SerializationException {
@@ -291,10 +296,21 @@ public final class JsonLinesStream<T: Sendable>: AsyncSequence, @unchecked Senda
     return failure("Part \(number) of the multipart response is too long: \(message)", cause: nil)
   }
 
+  /// A JSON `null` item is refused whatever the item schema says, so a
+  /// nullable schema cannot turn a stray null into a silent value.
+  private func isNullItem(_ text: String) -> Bool {
+    return text.trimmingCharacters(in: .whitespacesAndNewlines) == "null"
+  }
+
   /// Decodes one finished part; nil for a part with a blank body.
   private func decodePart(_ text: String, number: Int) throws -> T? {
     if text.allSatisfy({ $0.isWhitespace }) {
       return nil
+    }
+    if isNullItem(text) {
+      throw failure(
+        "Part \(number) of the multipart response does not decode: the item is null",
+        cause: nil)
     }
     do {
       return try decode(text)
@@ -362,6 +378,11 @@ public final class JsonLinesStream<T: Sendable>: AsyncSequence, @unchecked Senda
   private func decodeRecord(_ text: String, number: Int) throws -> T? {
     if text.allSatisfy({ $0.isWhitespace }) {
       return nil
+    }
+    if isNullItem(text) {
+      throw failure(
+        "Record \(number) of the JSON sequence response does not decode: the item is null",
+        cause: nil)
     }
     do {
       return try decode(text)

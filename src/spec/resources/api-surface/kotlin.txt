@@ -1,12 +1,14 @@
 com/example/petstore/ApiClient$DefaultImpls: public static fun close (Lcom/example/petstore/ApiClient;)V
 com/example/petstore/ApiClient$DefaultImpls: public static fun getClock (Lcom/example/petstore/ApiClient;)Lcom/example/petstore/Clock;
 com/example/petstore/ApiClient$DefaultImpls: public static fun getJitter (Lcom/example/petstore/ApiClient;)Z
+com/example/petstore/ApiClient$DefaultImpls: public static fun sendRequest (Lcom/example/petstore/ApiClient;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient$DefaultImpls: public static fun sendStreaming (Lcom/example/petstore/ApiClient;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient$DefaultImpls: public static fun sendTokenRequest (Lcom/example/petstore/ApiClient;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient: public abstract fun sendRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient: public fun close ()V
 com/example/petstore/ApiClient: public fun getClock ()Lcom/example/petstore/Clock;
 com/example/petstore/ApiClient: public fun getJitter ()Z
+com/example/petstore/ApiClient: public fun sendRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient: public fun sendStreaming (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient: public fun sendTokenRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiHttpResponse: public final fun component1 ()I
@@ -150,6 +152,7 @@ com/example/petstore/DefaultApiClient: public fun close ()V
 com/example/petstore/DefaultApiClient: public fun getClock ()Lcom/example/petstore/Clock;
 com/example/petstore/DefaultApiClient: public fun getJitter ()Z
 com/example/petstore/DefaultApiClient: public fun sendRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/DefaultApiClient: public fun sendRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/DefaultApiClient: public fun sendStreaming (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/DefaultApiClient: public fun sendTokenRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/HeaderSelector: public final fun isJsonMime (Ljava/lang/String;)Z

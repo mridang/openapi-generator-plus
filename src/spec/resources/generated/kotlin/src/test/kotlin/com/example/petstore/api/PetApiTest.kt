@@ -398,7 +398,7 @@ class PetApiTest {
 
         @Test
         @Tag("operations081")
-        @DisplayName("test add pet using configured credentials")
+        @DisplayName("add pet sends the configured credentials")
         fun testAddPetUsingConfiguredCredentials() {
             // No scheme credential is held: the call falls back to the
             // credentials configured on the client (the default Authorization
@@ -2013,7 +2013,7 @@ class PetApiTest {
 
         @Test
         @Tag("operations079")
-        @DisplayName("test add pet uses the credential of the scheme the spec requires")
+        @DisplayName("add pet uses the credential of the scheme the spec requires")
         fun testSchemeCredentialIsUsed() {
             val captured = Captured()
             val api =
@@ -2140,7 +2140,7 @@ class PetApiTest {
 
         @Test
         @Tag("operations078")
-        @DisplayName("test add pet uses configured credentials when no scheme credential is held")
+        @DisplayName("add pet uses configured credentials when no scheme credential is held")
         fun testAddPetUsesConfiguredCredentialsWhenAuthOmitted() {
             // When the client holds no scheme credential, the call falls back to
             // the credentials configured on the
@@ -2998,7 +2998,7 @@ class PetApiTest {
 
         @Test
         @Tag("operations082")
-        @DisplayName("test no operation options offers a per call authenticator")
+        @DisplayName("no operation options class offers a per-call authenticator")
         fun testNoOperationOptionsOffersAPerCallAuthenticator() {
             for (options in listOf(AddPetOptions::class.java, DeletePetOptions::class.java)) {
                 assertFalse(options.declaredFields.any { it.name == "auth" }, "${options.simpleName} must have no auth field")
@@ -3121,7 +3121,7 @@ class PetApiTest {
 
         @Test
         @Tag("operations062")
-        @DisplayName("get Pet Avatar Thumbnail decodes a JSON string literal as base64 bytes")
+        @DisplayName("get pet avatar thumbnail decodes a JSON string literal as base64 bytes")
         fun testGetPetAvatarThumbnailByteOverJson() {
             // Case 13: a top-level `format: byte` response is a JSON string
             // literal. The SDK must JSON-parse it (dropping the quotes) and then

@@ -26,7 +26,7 @@ class ApiKeyAuthenticatorTest {
 
   @Test
   @Tag("authapikey014")
-  @DisplayName("valid header key passes")
+  @DisplayName("a valid header API key is added to the request headers")
   void validHeaderKeyPasses() {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator(
@@ -37,7 +37,7 @@ class ApiKeyAuthenticatorTest {
 
   @Test
   @Tag("authapikey016")
-  @DisplayName("valid query key passes")
+  @DisplayName("a valid query API key is added to the query parameters")
   void validQueryKeyPasses() {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator(
@@ -48,7 +48,7 @@ class ApiKeyAuthenticatorTest {
 
   @Test
   @Tag("authapikey013")
-  @DisplayName("valid cookie key passes")
+  @DisplayName("a valid cookie API key is added to the request cookies")
   void validCookieKeyPasses() {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator(
@@ -278,7 +278,7 @@ class ApiKeyAuthenticatorTest {
    */
   @Test
   @Tag("authapikey010")
-  @DisplayName("redacts the API key in to String")
+  @DisplayName("the string form of an API key authenticator masks the key")
   void redactsTheAPIKeyInToString() {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator(
@@ -294,7 +294,7 @@ class ApiKeyAuthenticatorTest {
 
   @Test
   @Tag("authapikey015")
-  @DisplayName("valid query key is exposed in query params")
+  @DisplayName("a valid query API key is exposed in the query parameters and not in the headers")
   void validQueryKeyIsExposedInQueryParams() {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator(

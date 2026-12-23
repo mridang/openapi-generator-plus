@@ -25,6 +25,15 @@ public class BearerAuthenticatorTest
         Assert.Equal("Bearer xyz", headers["Authorization"]);
     }
 
+    [Fact(DisplayName = "a bearer token with an inner space or tab is sent as it is")]
+    [Trait("bhv", "authbearer029")]
+    public void ABearerTokenWithAnInnerSpaceOrTabIsSentAsItIs()
+    {
+        var auth = new BearerAuthenticator("https://api.example.com", "abc def\tghi");
+        var headers = auth.GetAuthHeaders();
+        Assert.Equal("Bearer abc def\tghi", headers["Authorization"]);
+    }
+
     [Fact(DisplayName = "already prefixed token is not doubled")]
     [Trait("bhv", "authbearer003")]
     public void AlreadyPrefixedTokenIsNotDoubled()
@@ -129,7 +138,7 @@ public class BearerAuthenticatorTest
     /// The default ToString() must mask the stored token: the secret value
     /// must be absent and a *** redaction marker present.
     /// </summary>
-    [Fact(DisplayName = "redacts the token in to string")]
+    [Fact(DisplayName = "the string form of a bearer authenticator masks the token")]
     [Trait("bhv", "authbearer011")]
     public void RedactsTheTokenInToString()
     {
@@ -168,7 +177,7 @@ public class BearerAuthenticatorTest
         Assert.Equal("Bearer t2", second["Authorization"]);
     }
 
-    [Fact(DisplayName = "with token takes a token provider instead of a token")]
+    [Fact(DisplayName = "a client built with a token provider asks it for the token")]
     [Trait("bhv", "lifecycle017")]
     public async global::System.Threading.Tasks.Task WithTokenTakesATokenProviderInsteadOfAToken()
     {

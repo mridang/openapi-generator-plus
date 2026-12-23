@@ -258,7 +258,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions012")
-        @DisplayName("pet Food deserialize dry food")
+        @DisplayName("a oneOf value with a dry food payload decodes to its dry food variant")
         void petFoodDeserializeDryFood() {
             String json = "{\"foodType\":\"dry\",\"weightKg\":2.5}";
             Object result = Objects.requireNonNull(serializer.deserialize(json, PET_FOOD_TYPE));
@@ -269,7 +269,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions013")
-        @DisplayName("pet Food deserialize wet food")
+        @DisplayName("a oneOf value with a wet food payload decodes to its wet food variant")
         void petFoodDeserializeWetFood() {
             String json = "{\"foodType\":\"wet\",\"volumeMl\":400}";
             Object result = Objects.requireNonNull(serializer.deserialize(json, PET_FOOD_TYPE));
@@ -457,7 +457,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions014")
-        @DisplayName("pet Treatment deserialize medication")
+        @DisplayName("an anyOf value with a medication payload decodes to its medication variant")
         void petTreatmentDeserializeMedication() {
             String json = "{\"drugName\":\"Amoxicillin\",\"dosage\":\"500mg\"}";
             PetTreatment result =
@@ -492,7 +492,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions006")
-        @DisplayName("any of deserializes surgery")
+        @DisplayName("an anyOf value with a surgery payload decodes to its surgery variant")
         void anyOfDeserializesSurgery() {
             String json = "{\"procedureName\":\"Spay\",\"durationMinutes\":45}";
             PetTreatment result =
@@ -503,7 +503,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions008")
-        @DisplayName("any of serialize round trip")
+        @DisplayName("an anyOf value survives a serialize and deserialize round trip")
         void anyOfSerializeRoundTrip() {
             String json = "{\"drugName\":\"Amoxicillin\",\"dosage\":\"500mg\"}";
             PetTreatment result =
@@ -719,7 +719,7 @@ class ComposedSchemaTest {
         {{! [1,2,3,4], never the raw bytes, never a toString() of byte[]. }}
         @Test
         @Tag("unions023")
-        @DisplayName("set Pet Avatar Thumbnail byte one Of round trips through base64")
+        @DisplayName("a byte variant of a oneOf round trips through base64")
         void setPetAvatarThumbnailByteOneOfRoundTripsThroughBase64() {
             byte[] payload = new byte[] {0x01, 0x02, 0x03, 0x04};
             SetPetAvatarThumbnailRequest request = new SetPetAvatarThumbnailRequest(payload);
@@ -748,7 +748,7 @@ class ComposedSchemaTest {
         {{! back to the same two payloads. }}
         @Test
         @Tag("unions022")
-        @DisplayName("set Pet Avatar Thumbnail array byte one Of round trips through base64")
+        @DisplayName("an array-of-byte variant of a oneOf round trips through base64")
         void setPetAvatarThumbnailArrayByteOneOfRoundTripsThroughBase64() {
             byte[] first = new byte[] {0x01, 0x02, 0x03, 0x04};
             byte[] second = new byte[] {0x05, 0x06};

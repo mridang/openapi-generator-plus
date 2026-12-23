@@ -54,7 +54,7 @@ import (
 )
 
 // bhv: transport041
-func TestDefaultApiClientUnit_InjectsCustomUserAgent(t *testing.T) {
+func TestDefaultApiClientUnit_ACustomUserAgentSetInTheTransportOptionsIsSentInTheUserAgentHeader(t *testing.T) {
 	t.Parallel()
 	var receivedUA string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -113,7 +113,7 @@ func TestDefaultApiClientUnit_InjectsDefaultUserAgentWhenNotExplicitlySet(t *tes
 }
 
 // bhv: transport043
-func TestDefaultApiClientUnit_InjectsRequestId(t *testing.T) {
+func TestDefaultApiClientUnit_ARequestIdHeaderIsInjected(t *testing.T) {
 	t.Parallel()
 	var receivedRequestID string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -245,7 +245,7 @@ func TestDefaultApiClientUnit_SendsTheTransportDefaultHeadersToTheServer(t *test
 }
 
 // bhv: options005
-func TestDefaultApiClientUnit_CallerHeadersOverrideDefaults(t *testing.T) {
+func TestDefaultApiClientUnit_AHeaderTheCallerPassesForACallOverridesTheDefaultHeaderOfTheSameName(t *testing.T) {
 	t.Parallel()
 	var receivedCustom string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -403,7 +403,7 @@ func TestDefaultApiClientUnit_SendsPostWithJsonBody(t *testing.T) {
 }
 
 // bhv: transport051
-func TestDefaultApiClientUnit_ReturnsResponseHeaders(t *testing.T) {
+func TestDefaultApiClientUnit_TheTransportReturnsTheResponseHeadersWithTheResponse(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Test-Header", "test-value")
@@ -427,7 +427,7 @@ func TestDefaultApiClientUnit_ReturnsResponseHeaders(t *testing.T) {
 }
 
 // bhv: transport050
-func TestDefaultApiClientUnit_ReturnsNon2xxStatusCode(t *testing.T) {
+func TestDefaultApiClientUnit_TheTransportReturnsTheStatusCodeOfANon2xxResponse(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(404)
@@ -449,7 +449,7 @@ func TestDefaultApiClientUnit_ReturnsNon2xxStatusCode(t *testing.T) {
 }
 
 // bhv: transport055
-func TestDefaultApiClientUnit_SendsPutRequest(t *testing.T) {
+func TestDefaultApiClientUnit_TheTransportSendsAPUTRequest(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -472,7 +472,7 @@ func TestDefaultApiClientUnit_SendsPutRequest(t *testing.T) {
 }
 
 // bhv: transport053
-func TestDefaultApiClientUnit_SendsDeleteRequest(t *testing.T) {
+func TestDefaultApiClientUnit_TheTransportSendsADELETERequest(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -644,7 +644,7 @@ func TestDefaultApiClientUnit_FallsBackToUtf8WhenCharsetIsUnknown(t *testing.T) 
 // every 3xx response, even when the transport itself follows redirects.
 // Pins the protection used by OAuth2TokenManager on token endpoint POSTs.
 // bhv: redirects015
-func TestDefaultApiClientUnit_NoRedirectReturns307Response(t *testing.T) {
+func TestDefaultApiClientUnit_A307IsReturnedAsTheResponseWhenRedirectsAreOff(t *testing.T) {
 	t.Parallel()
 	var followUpHit bool
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1059,7 +1059,7 @@ func TestDefaultApiClientUnit_ARegisteredDecoderIsAdvertisedInAcceptEncodingAfte
 }
 
 // bhv: serializationwire044
-func TestDefaultApiClientUnit_MultipartFilenameNonAsciiEmitsRfc5987(t *testing.T) {
+func TestDefaultApiClientUnit_ANonASCIIMultipartFilenameIsSentWithAnRFC5987EncodedForm(t *testing.T) {
 	t.Parallel()
 	directive := buildFilenameDirective("日本.pdf")
 	if !strings.Contains(directive, "filename*=UTF-8''") {
@@ -1076,12 +1076,35 @@ func TestDefaultApiClientUnit_MultipartFilenameNonAsciiEmitsRfc5987(t *testing.T
 	}
 }
 
+// A control character in a non-ASCII multipart filename becomes an underscore in the ASCII fallback.
+// bhv: serializationwire513
+func TestDefaultApiClientUnit_AControlCharacterInANonASCIIMultipartFilenameBecomesAnUnderscoreInTheFallback(t *testing.T) {
+	t.Parallel()
+	directive := buildFilenameDirective("é\tb.txt")
+	if want := "filename=\"__b.txt\"; filename*=UTF-8''%C3%A9%09b.txt"; directive != want {
+		t.Errorf("expected %q, got %q", want, directive)
+	}
+}
+
 // bhv: serializationwire041
 func TestDefaultApiClientUnit_MultipartFilenameAsciiOnlyOmitsFilenameStar(t *testing.T) {
 	t.Parallel()
 	directive := buildFilenameDirective("file.png")
 	if directive != `filename="file.png"` {
 		t.Errorf("expected filename=\"file.png\", got: %q", directive)
+	}
+	if strings.Contains(directive, "filename*=") {
+		t.Errorf("ASCII-only filename must not emit filename*=, got: %q", directive)
+	}
+}
+
+// A multipart filename of ASCII characters with a tab is sent raw, with no filename*.
+// bhv: serializationwire512
+func TestDefaultApiClientUnit_AMultipartFilenameOfASCIICharactersWithATabHasNoFilenameStar(t *testing.T) {
+	t.Parallel()
+	directive := buildFilenameDirective("a\tb.txt")
+	if want := "filename=\"a\tb.txt\""; directive != want {
+		t.Errorf("expected %q, got %q", want, directive)
 	}
 	if strings.Contains(directive, "filename*=") {
 		t.Errorf("ASCII-only filename must not emit filename*=, got: %q", directive)
@@ -1118,7 +1141,7 @@ func TestDefaultApiClientUnit_AMultipartFilenameWithAnEmbeddedQuoteIsBackslashEs
 }
 
 // bhv: serializationwire043
-func TestDefaultApiClientUnit_MultipartFilenameCrlfRejected(t *testing.T) {
+func TestDefaultApiClientUnit_AMultipartFilenameWithACROrLFIsRefusedBeforeSending(t *testing.T) {
 	t.Parallel()
 	for _, bad := range []string{"a\rb.pdf", "a\nb.pdf", "a\r\nb.pdf"} {
 		if err := validateMultipartFilename(bad); err == nil {
@@ -1424,6 +1447,29 @@ func TestDefaultApiClientUnit_ARedirectToADifferentOriginRemovesAuthorizationCoo
 	}
 }
 
+// A request that only refuses redirects still carries the transport default headers.
+// bhv: redirects057
+func TestDefaultApiClientUnit_ARequestThatOnlyRefusesRedirectsStillCarriesTheTransportDefaultHeaders(t *testing.T) {
+	t.Parallel()
+	var got string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Header.Get("X-Default-Header")
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer server.Close()
+	transport, err := NewTransportOptionsBuilder().DefaultHeader("X-Default-Header", "transport-default").Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := NewDefaultApiClient(transport)
+	if _, err := client.SendRequestWithOptions("GET", server.URL, map[string]string{}, nil, &RequestOptions{NoRedirect: true}); err != nil {
+		t.Fatal(err)
+	}
+	if got != "transport-default" {
+		t.Errorf("expected the transport default header, got %q", got)
+	}
+}
+
 // The static credential headers are always stripped across origins, whatever
 // the spec declares: Authorization, Cookie and Proxy-Authorization.
 // bhv: transport057
@@ -1517,7 +1563,7 @@ func TestDefaultApiClientUnit_ApiKeyHeaderStrippedOnCrossOriginRedirect(t *testi
 // mistake. It fails with the ErrClientClosed sentinel, not an SDK error, and
 // never silently succeeds or leaks a foreign library error.
 // bhv: lifecycle023
-func TestDefaultApiClientUnit_CallingSendAfterCloseThrowsTheInvalidStateError(t *testing.T) {
+func TestDefaultApiClientUnit_SendingARequestAfterTheClientIsClosedRaisesTheInvalidStateError(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(200)
@@ -1545,7 +1591,7 @@ func TestDefaultApiClientUnit_CallingSendAfterCloseThrowsTheInvalidStateError(t 
 // A malformed request URL is a caller mistake: ErrInvalidRequest, not an SDK
 // error.
 // bhv: errors040
-func TestDefaultApiClientUnit_MalformedRequestURLRaisesArgumentError(t *testing.T) {
+func TestDefaultApiClientUnit_AMalformedRequestURLRaisesAnInvalidArgumentError(t *testing.T) {
 	t.Parallel()
 	client := NewDefaultApiClient(nil)
 	_, err := client.SendRequest("GET", "http://[::1", map[string]string{}, nil)
@@ -1798,7 +1844,7 @@ func TestDefaultApiClientUnit_RedirectRefusalMessagesNeverCarryAQueryParameterCr
 
 // Past maxRedirects the refusal reads "too many redirects (exceeded N)".
 // bhv: redirects026
-func TestDefaultApiClientUnit_ThrowsApiExceptionWhenMaxRedirectsIsExceeded(t *testing.T) {
+func TestDefaultApiClientUnit_ExceedingTheRedirectLimitRaisesAnAPIError(t *testing.T) {
 	t.Parallel()
 	var server *httptest.Server
 	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1884,7 +1930,7 @@ func (r *redirectingTripper) assertEveryRedirectResponseWasClosed(t *testing.T) 
 }
 
 // bhv: redirects017
-func TestDefaultApiClientUnit_Psr18FollowsRedirectWhenNotSuppressed(t *testing.T) {
+func TestDefaultApiClientUnit_ARedirectIsFollowedWhenRedirectFollowingIsNotSuppressed(t *testing.T) {
 	t.Parallel()
 	tripper := &redirectingTripper{location: "https://example.test/next", redirects: 1}
 	transport, err := NewTransportOptionsBuilder().FollowRedirects(true).RoundTripper(tripper).Build()
@@ -2293,7 +2339,7 @@ func TestDefaultApiClientUnit_TimeoutRaisesNetworkTimeoutError(t *testing.T) {
 // io.ReadAll, a different call site from the one above, and it must classify
 // as the same *NetworkTimeoutException rather than a bare *NetworkException.
 // bhv: transport029
-func TestDefaultApiClientUnit_AResponseBodyThatStallsAfterTheHeadersThrowsNetworkTimeoutException(t *testing.T) {
+func TestDefaultApiClientUnit_AResponseBodyThatStallsAfterTheHeadersRaisesANetworkTimeoutError(t *testing.T) {
 	t.Parallel()
 	release := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3457,7 +3503,7 @@ func TestDefaultApiClientUnit_StopsAfterMaxRetriesAndReturnsTheLastResponse(t *t
 // A Retry-After in seconds or as an HTTP date is honoured, capped at 60 seconds,
 // and an unusable one is ignored.
 // bhv: retries023
-func TestDefaultApiClientUnit_RetryAfterIsCappedAt60Seconds(t *testing.T) {
+func TestDefaultApiClientUnit_ARetryAfterDelayIsCappedAt60Seconds(t *testing.T) {
 	t.Parallel()
 	now := time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)
 	cases := []struct {
@@ -3982,7 +4028,7 @@ func TestDefaultApiClientUnit_DecodesABigEndianBOMUtf16BodyAsBigEndian(t *testin
 }
 
 // bhv: serializationwire032
-func TestDefaultApiClientUnit_DecodesIso88591BodyToUtf8WhenCharsetDeclared(t *testing.T) {
+func TestDefaultApiClientUnit_AResponseBodyWithADeclaredISO88591CharsetIsDecodedToUTF8Text(t *testing.T) {
 	t.Parallel()
 	/* "Café" in ISO-8859-1: the lower-case charset label must still select the decoder. */
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

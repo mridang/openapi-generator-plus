@@ -65,7 +65,7 @@ class DefaultApiClientUnitTest {
     inner class UserAgentInjection {
         @Test
         @Tag("transport041")
-        @DisplayName("injects custom user agent")
+        @DisplayName("a custom user agent set in the transport options is sent in the User-Agent header")
         fun injectsCustomUserAgent() {
             var capturedUserAgent: String? = null
             val client =
@@ -477,7 +477,7 @@ class DefaultApiClientUnitTest {
     inner class MultipartFilenameDirective {
         @Test
         @Tag("serializationwire044")
-        @DisplayName("multipart filename non ascii emits rfc 5987")
+        @DisplayName("a non-ASCII multipart filename is written in the RFC 5987 form")
         fun multipartFilenameNonAsciiEmitsRFC5987() {
             val directive = buildFilenameDirective("日本.pdf")
             assertTrue(
@@ -496,6 +496,16 @@ class DefaultApiClientUnitTest {
         }
 
         @Test
+        @Tag("serializationwire513")
+        @DisplayName("a control character in a non ASCII multipart filename becomes an underscore in the fallback")
+        fun aControlCharacterInANonAsciiFilenameBecomesAnUnderscoreInTheFallback() {
+            assertEquals(
+                "filename=\"__b.txt\"; filename*=UTF-8''%C3%A9%09b.txt",
+                buildFilenameDirective("é\tb.txt"),
+            )
+        }
+
+        @Test
         @Tag("serializationwire041")
         @DisplayName("multipart filename ascii only omits filename star")
         fun multipartFilenameAsciiOnlyOmitsFilenameStar() {
@@ -505,6 +515,15 @@ class DefaultApiClientUnitTest {
                 directive.contains("filename*="),
                 "ASCII-only filename must not emit filename*=, got: $directive",
             )
+        }
+
+        @Test
+        @Tag("serializationwire512")
+        @DisplayName("a multipart filename of ASCII characters with a tab has no filename star")
+        fun aMultipartFilenameOfAsciiCharactersWithATabHasNoFilenameStar() {
+            val directive = buildFilenameDirective("a\tb.txt")
+            assertEquals("filename=\"a\tb.txt\"", directive)
+            assertFalse(directive.contains("filename*="), directive)
         }
 
         @Test
@@ -563,7 +582,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("serializationwire043")
-        @DisplayName("multipart filename crlf rejected")
+        @DisplayName("a multipart filename with a CR or LF is refused before sending")
         fun multipartFilenameCRLFRejected() {
             for (bad in listOf("a\rb.pdf", "a\nb.pdf", "a\r\nb.pdf")) {
                 assertThrows(IllegalArgumentException::class.java) {
@@ -587,7 +606,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("serialization124")
-        @DisplayName("a non ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 encoded form")
+        @DisplayName("a non-ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 encoded form")
         fun aNonASCIIMultipartFilenameIsSentWithAnASCIIFallbackAndAnRFC5987EncodedForm() {
             val directive = buildFilenameDirective("日本.pdf")
             assertTrue(directive.contains("filename*=UTF-8''%E6%97%A5%E6%9C%AC"), directive)
@@ -665,7 +684,7 @@ class DefaultApiClientUnitTest {
     inner class MultipartFieldNameEncoding {
         @Test
         @Tag("serializationwire046")
-        @DisplayName("multipart non ascii field name preserved as utf8")
+        @DisplayName("a multipart field name with non-ASCII characters stays UTF-8 in the part header")
         fun nonAsciiFieldNamePreserved() {
             // Parity rule 5: a multipart field NAME containing non-ASCII
             // codepoints must be transmitted as raw UTF-8 in `name="..."`,
@@ -895,7 +914,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("serialization126")
-        @DisplayName("a non ASCII multipart field name is preserved as UTF 8 in the part header")
+        @DisplayName("a non-ASCII multipart field name is preserved as UTF-8 in the part header")
         fun aNonASCIIMultipartFieldNameIsPreservedAsUTF8InThePartHeader() {
             var bodyBytes: ByteArray? = null
             val client =
@@ -1043,7 +1062,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("options005")
-        @DisplayName("caller headers override defaults")
+        @DisplayName("a header the caller passes for a call overrides the default header of the same name")
         fun callerHeadersOverrideDefaults() {
             var capturedAccept: String? = null
             val client =
@@ -1091,7 +1110,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("redirects016")
-        @DisplayName("no Default Headers leaves the transport default headers off a request")
+        @DisplayName("a request that opts out of default headers sends none of the transport default headers")
         fun noRedirectRequestSkipsDefaultHeaders() {
             val seen = mutableListOf<String?>()
             val client =
@@ -1101,10 +1120,23 @@ class DefaultApiClientUnitTest {
             val transport = TransportOptions.builder().defaultHeader("X-Api-Secret", "api-only").build()
             val apiClient = DefaultApiClient(client, transport)
             runBlocking {
-                apiClient.sendRequest("POST", "http://localhost/token", emptyMap(), "a=b", noRedirect = true)
+                apiClient.sendRequest("POST", "http://localhost/token", emptyMap(), "a=b", noRedirect = true, noDefaultHeaders = true)
                 apiClient.sendRequest("GET", "http://localhost/test", emptyMap(), null)
             }
             assertEquals(listOf<String?>(null, "api-only"), seen)
+        }
+
+        @Test
+        @Tag("redirects057")
+        @DisplayName("a request that only refuses redirects still carries the transport default headers")
+        fun aRequestThatOnlyRefusesRedirectsStillCarriesTheDefaultHeaders() {
+            var sent: String? = null
+            val client = mockClient(requestCapture = { req -> sent = req.headers["X-Api-Secret"] })
+            val transport = TransportOptions.builder().defaultHeader("X-Api-Secret", "api-only").build()
+            runBlocking {
+                DefaultApiClient(client, transport).sendRequest("POST", "http://localhost/token", emptyMap(), "a=b", noRedirect = true)
+            }
+            assertEquals("api-only", sent)
         }
 
         @Test
@@ -1161,7 +1193,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("transport051")
-        @DisplayName("returns response headers")
+        @DisplayName("the transport returns the response headers with the response")
         fun returnsResponseHeaders() {
             val engine =
                 FakeEngine { _ ->
@@ -1183,7 +1215,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("transport050")
-        @DisplayName("returns non 2xx status code")
+        @DisplayName("the transport returns the status code of a non-2xx response")
         fun returnsNon2xxStatusCode() {
             val client = mockClient(statusCode = HttpStatusCode.NotFound, body = "not found")
             val apiClient = DefaultApiClient(client)
@@ -1197,7 +1229,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("transport055")
-        @DisplayName("sends put request")
+        @DisplayName("the transport sends a PUT request with its body")
         fun sendsPutRequest() {
             val client = mockClient(body = "{\"method\":\"PUT\"}")
             val apiClient = DefaultApiClient(client)
@@ -1211,7 +1243,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("transport053")
-        @DisplayName("sends delete request")
+        @DisplayName("the transport sends a DELETE request")
         fun sendsDeleteRequest() {
             val client = mockClient(body = "{\"method\":\"DELETE\"}")
             val apiClient = DefaultApiClient(client)
@@ -1268,7 +1300,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("serializationwire030")
-        @DisplayName("decodes a big endian BOM utf 16 body as big endian")
+        @DisplayName("a UTF-16 body with a big-endian BOM is decoded as big endian")
         fun decodesBigEndianBomUtf16AsBigEndian() {
             val bigEndianWithBom = byteArrayOf(0xFE.toByte(), 0xFF.toByte(), 0x00, 0x44, 0x00, 0x6F, 0x00, 0x63)
             val engine =
@@ -1289,7 +1321,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("serializationwire031")
-        @DisplayName("decodes bom less utf 16 body as big endian")
+        @DisplayName("a UTF-16 body without a BOM is decoded as big endian")
         fun decodesBomlessUtf16AsBigEndian() {
             // A response declaring charset=utf-16 with NO byte-order mark must
             // decode as UTF-16 BIG-ENDIAN per RFC 2781. The bytes 00 44 00 6F
@@ -1326,7 +1358,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("serializationwire054")
-        @DisplayName("decodes a little endian BOM utf 16 body as little endian")
+        @DisplayName("a UTF-16 body with a little-endian BOM is decoded as little endian")
         fun decodesLittleEndianBomUtf16AsLittleEndian() {
             val littleEndianWithBom = byteArrayOf(0xFF.toByte(), 0xFE.toByte(), 0x44, 0x00, 0x6F, 0x00, 0x63, 0x00)
             val engine =
@@ -1368,7 +1400,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("serializationwire034")
-        @DisplayName("defaults to UTF 8 when no charset is declared")
+        @DisplayName("a response body with no declared charset is decoded as UTF-8")
         fun defaultsToUtf8WhenNoCharset() {
             val engine =
                 FakeEngine { _ ->
@@ -1388,7 +1420,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("serializationwire035")
-        @DisplayName("falls back to utf8 when charset is unknown")
+        @DisplayName("a response body with an unknown charset is decoded as UTF-8")
         fun fallsBackToUtf8ForUnknownCharset() {
             val engine =
                 FakeEngine { _ ->
@@ -1438,7 +1470,7 @@ class DefaultApiClientUnitTest {
     inner class RedirectGuards {
         @Test
         @Tag("transport057")
-        @DisplayName("sensitive header names includes static triple")
+        @DisplayName("the sensitive header names include Authorization, Cookie and Proxy-Authorization")
         fun sensitiveHeaderNamesIncludesStaticSet() {
             // The constant must always contain the three RFC-standard sensitive
             // headers regardless of whether the spec declared any apiKey schemes.
@@ -1566,7 +1598,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("redirects015")
-        @DisplayName("no redirect returns307 response")
+        @DisplayName("a redirect response is returned as is when the call turns redirects off")
         fun noRedirectReturns302() {
             var hopCount = 0
             val engine =
@@ -1931,7 +1963,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("redirects008")
-        @DisplayName("returns redirect when disabled")
+        @DisplayName("a redirect response is returned to the caller when following redirects is disabled")
         fun returnsRedirectWhenFollowingIsDisabled() {
             var hopCount = 0
             val engine =
@@ -1955,7 +1987,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("redirects017")
-        @DisplayName("psr18 follows redirect when not suppressed")
+        @DisplayName("a redirect is followed when the call does not suppress redirects")
         fun defaultSendRequestOverloadFollowsRedirects() {
             var hopCount = 0
             val engine =
@@ -1983,7 +2015,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("redirects014")
-        @DisplayName("no redirect false follows redirects as before")
+        @DisplayName("a call that does not turn redirects off follows redirects as before")
         fun noRedirectFalseFollowsRedirects() {
             var hopCount = 0
             val engine =
@@ -2143,7 +2175,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("redirects023")
-        @DisplayName("returns the last 3xx without a Location when the redirect budget is used up")
+        @DisplayName("the client returns the last 3xx without a Location when the redirect budget is used up")
         fun exhaustedBudgetWithoutLocationReturnsTheResponse() {
             var hop = 0
             val engine =
@@ -2222,6 +2254,26 @@ class DefaultApiClientUnitTest {
                 }
             assertEquals(200, response.statusCode)
             assertEquals(2, hopCount, "HTTPS->HTTPS body replay must be followed")
+        }
+
+        @Test
+        @Tag("retries061")
+        @DisplayName("a retryable answer after a redirect starts the call again from its first URL with one retry count")
+        fun aRetryableAnswerAfterARedirectStartsTheCallAgainFromItsFirstUrl() {
+            val seen = mutableListOf<String>()
+            val engine = FakeEngine { request ->
+                seen.add(request.url.encodedPath)
+                if (request.url.encodedPath == "/a") {
+                    respond("", HttpStatusCode.Found, headersOf("Location", "http://localhost/b"))
+                } else {
+                    respond("", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "0"))
+                }
+            }
+            val transport = TransportOptions.builder().followRedirects(true).maxRetries(2).build()
+            val apiClient = DefaultApiClient(HttpClient(engine) { followRedirects = false }, transport)
+            val response = runBlocking { apiClient.sendRequest("GET", "http://localhost/a", emptyMap(), null) }
+            assertEquals(503, response.statusCode)
+            assertEquals(listOf("/a", "/b", "/a", "/b", "/a", "/b"), seen)
         }
 
         @Test
@@ -2926,7 +2978,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("serializationwire032")
-        @DisplayName("decodes iso 8859 1 body to utf 8 when charset declared")
+        @DisplayName("a response body with a declared ISO-8859-1 charset is decoded to UTF-8 text")
         fun decodesAMixedCaseCharsetParameter() {
             val engine =
                 FakeEngine { _ ->
@@ -3480,7 +3532,7 @@ class DefaultApiClientUnitTest {
     inner class CaCertificate {
         @Test
         @Tag("errors041")
-        @DisplayName("non existent ca Cert Path throws Argument Error at construction")
+        @DisplayName("a CA certificate path that does not exist raises an argument error at construction")
         fun nonexistentCaCertPathFailsFast() {
             // An explicitly configured CA certificate path that cannot be read
             // or parsed must fail fast at construction rather than silently
@@ -3966,7 +4018,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("retries018")
-        @DisplayName("max Retries 0 sends the request once")
+        @DisplayName("with max retries 0 a failing request is sent once")
         fun maxRetriesZeroDisablesRetries() {
             val apiClient = retrying(listOf(503, 200), maxRetries = 0)
 
@@ -4193,7 +4245,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("retries019")
-        @DisplayName("psr18 timeout budget starts afresh for every call")
+        @DisplayName("the timeout budget starts afresh for every call")
         fun timeoutBudgetStartsAfreshForEveryCall() {
             // Each call's 1 s budget is spent to 600 ms by its own wait. A budget shared across
             // calls would have 400 ms left for the second call and stop its retry.
@@ -4701,7 +4753,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("redirects041")
-        @DisplayName("a 301 302 or 303 that turns a POST into a GET sends no Content Length or Content Type")
+        @DisplayName("a 301, 302 or 303 that turns a POST into a GET sends no Content-Length or Content-Type")
         fun postTurnedIntoGetSendsNoBodyHeaders() {
             val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
             val apiClient =
@@ -4719,7 +4771,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("redirects042")
-        @DisplayName("a 307 redirect of a bodyless POST stays a POST and sends Content Length zero")
+        @DisplayName("a 307 redirect of a bodyless POST stays a POST and sends Content-Length zero")
         fun temporaryRedirectKeepsBodylessPost() {
             val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
             val apiClient =
@@ -5586,7 +5638,7 @@ class DefaultApiClientUnitTest {
 
     @Test
     @Tag("misc223")
-    @DisplayName("a redirect that turns the follow up into a GET drops the body and its length")
+    @DisplayName("a redirect that turns the follow-up into a GET drops the body and its length")
     fun aRedirectThatTurnsTheFollowUpIntoAGETDropsTheBodyAndItsLength() =
         runBlocking<Unit> {
             val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()

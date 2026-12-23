@@ -5,6 +5,12 @@ import * as util from 'node:util';
 import { BearerAuthenticator } from '../src/auth/bearer-authenticator{{importFileExtension}}';
 
 describe('BearerAuthenticator', () => {
+  // bhv: authbearer029
+  it('a bearer token with an inner space or tab is sent as it is', () => {
+    const auth = new BearerAuthenticator('https://api.example.com', 'abc def\tghi');
+    expect(auth.getAuthHeaders()['Authorization']).toBe('Bearer abc def\tghi');
+  });
+
   // bhv: authbearer009
   it('raw token is prefixed with bearer', () => {
     const auth = new BearerAuthenticator('https://api.example.com', 'xyz');
@@ -112,7 +118,7 @@ describe('BearerAuthenticator', () => {
   });
 
   // bhv: authbearer011
-  it('redacts the token in to String', () => {
+  it('redacts the token in toString', () => {
     // authenticator-secret-in-default-string-repr: console.log / util.inspect
     // / JSON.stringify must never leak the live credential.
     const auth = new BearerAuthenticator('https://api.example.com', 'super-secret-token');

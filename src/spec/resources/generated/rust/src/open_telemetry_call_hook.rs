@@ -462,7 +462,8 @@ mod tests {
 
     #[test]
     /* bhv: telemetry002 */
-    fn a_2xx_response_sets_the_method_url_template_server_address_and_status_code_span_unset() {
+    fn a_2xx_response_sets_the_method_url_template_server_address_and_status_code_on_the_span_and_leaves_the_span_status_unset(
+    ) {
         let h = harness();
         run(&h, 200, None);
 
@@ -725,7 +726,7 @@ mod tests {
 
     #[tokio::test]
     /* bhv: telemetry013 */
-    async fn the_span_ends_exactly_once_also_when_the_call_throws() {
+    async fn the_span_ends_exactly_once_also_when_the_call_fails() {
         let h = harness();
         api(&h, vec![200], false)
             .invoke_api(params())

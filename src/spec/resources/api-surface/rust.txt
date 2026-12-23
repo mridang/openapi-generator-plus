@@ -939,6 +939,7 @@ field petstore::api_client::PartEncoding::headers: &'static [(&'static str, &'st
 field petstore::api_client::RequestOptions::cancellation_token: Option<tokio_util::CancellationToken>
 field petstore::api_client::RequestOptions::deadline: Option<Instant>
 field petstore::api_client::RequestOptions::idle_timeout: Option<Duration>
+field petstore::api_client::RequestOptions::no_default_headers: bool
 field petstore::api_client::RequestOptions::no_redirect: bool
 field petstore::auth::oauth::DeviceAuthorization::device_code: String
 field petstore::auth::oauth::DeviceAuthorization::expires_in: u64
@@ -2628,6 +2629,7 @@ fn petstore::api_client::RequestOptions::cancellation_token(self, Option<tokio_u
 fn petstore::api_client::RequestOptions::deadline(self, Option<Instant>) -> Self
 fn petstore::api_client::RequestOptions::idle_timeout(self, Option<Duration>) -> Self
 fn petstore::api_client::RequestOptions::new() -> Self
+fn petstore::api_client::RequestOptions::no_default_headers(self, bool) -> Self
 fn petstore::api_client::RequestOptions::no_redirect(self, bool) -> Self
 fn petstore::api_client::ordered_multipart_part(petstore::api_client::MultipartValue, usize, &[petstore::api_client::PartEncoding], Option<&petstore::api_client::PartEncoding>) -> petstore::api_client::MultipartValue
 fn petstore::auth::AdminBasicAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>

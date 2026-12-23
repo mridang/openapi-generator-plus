@@ -692,12 +692,40 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <inheritdoc/>
+    public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
+        string method,
+        Uri url,
+        Dictionary<string, string> headers,
+        object? body,
+        bool noRedirect,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
+        int? timeout,
+        int? maxRetries,
+        CancellationToken cancellationToken
+    )
+    {
+        return SendRequestAsync(
+            method,
+            url,
+            headers,
+            body,
+            noRedirect,
+            false,
+            refreshHeaders,
+            timeout,
+            maxRetries,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
     public async global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
         object? body,
         bool noRedirect,
+        bool noDefaultHeaders,
         Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
         int? timeout,
         int? maxRetries,
@@ -720,6 +748,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     headers,
                     body,
                     noRedirect,
+                    noDefaultHeaders,
                     refreshHeaders,
                     timeout,
                     maxRetries,
@@ -768,6 +797,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         Dictionary<string, string> headers,
         object? body,
         bool noRedirect,
+        bool noDefaultHeaders,
         Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
         int? timeout,
         int? maxRetries,
@@ -789,6 +819,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     attemptHeaders,
                     body,
                     noRedirect,
+                    noDefaultHeaders,
                     timeoutSource,
                     state,
                     timeoutToken
@@ -955,6 +986,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         Dictionary<string, string> headers,
         object? body,
         bool noRedirect,
+        bool noDefaultHeaders,
         HttpCompletionOption completion,
         bool streamed,
         CancellationTokenSource? timeoutSource,
@@ -966,11 +998,12 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
          * header replaces a default of the same name whatever its casing and
          * both are never sent as two headers. */
         Dictionary<string, string> mergedHeaders = new(StringComparer.OrdinalIgnoreCase);
-        /* A no-redirect request is the OAuth2 token POST, which goes to the
-         * authorization server and not to the API: the caller's default
-         * headers (an Authorization or API-key header meant for the API) are
-         * not sent there. */
-        if (!noRedirect)
+        /* A request to an authorization server (the OAuth2 token POST and the
+         * OIDC discovery document) must not carry the caller's default
+         * headers: an Authorization or API-key header meant for the API is
+         * not sent there. Redirect hops reuse these merged headers, so they
+         * stay off too. */
+        if (!noDefaultHeaders)
         {
             foreach (KeyValuePair<string, string> header in _transportOptions.DefaultHeaders)
             {
@@ -1415,6 +1448,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         Dictionary<string, string> headers,
         object? body,
         bool noRedirect,
+        bool noDefaultHeaders,
         CancellationTokenSource? timeoutSource,
         AttemptState state,
         CancellationToken timeoutToken
@@ -1429,6 +1463,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 headers,
                 body,
                 noRedirect,
+                noDefaultHeaders,
                 maxResponseBytes.HasValue
                     ? HttpCompletionOption.ResponseHeadersRead
                     : HttpCompletionOption.ResponseContentRead,
@@ -1799,6 +1834,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 url,
                 headers,
                 body,
+                false,
                 false,
                 HttpCompletionOption.ResponseHeadersRead,
                 true,

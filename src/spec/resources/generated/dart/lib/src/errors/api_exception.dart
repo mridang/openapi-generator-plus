@@ -128,10 +128,10 @@ class ApiException extends OpenAPIException {
   /// returns the status exception of this method with the raw body, and the
   /// decoding failure as its [cause].
   ///
-  /// [requestMethod] and [requestPath] name the request that failed; when both
-  /// are given the message is `<METHOD> <path> returned status code <n>`,
-  /// otherwise `API returned status code <n>`. [requestPath] is cut at the
-  /// first `?` or `#`, so a query string never reaches the message.
+  /// The message is always `API returned status code <n>`. [requestMethod] and
+  /// [requestPath] name the request that failed and are written on a `Request:`
+  /// line by [toString], so the message never carries them. [requestPath] is
+  /// cut at the first `?` or `#`, so a query string never reaches the text.
   static ApiException fromResponse(
     int statusCode,
     ResponseHeaders? responseHeaders,
@@ -152,9 +152,7 @@ class ApiException extends OpenAPIException {
       );
     }
     final path = requestPath == null ? null : stripQuery(requestPath);
-    final message = requestMethod != null && path != null
-        ? '$requestMethod $path returned status code $statusCode'
-        : 'API returned status code $statusCode';
+    final message = 'API returned status code $statusCode';
     Object? errorBody;
     if (responseBody != null && responseBody.isNotEmpty) {
       try {
@@ -521,6 +519,11 @@ class ApiException extends OpenAPIException {
     );
     if (statusCode != 0) {
       buf.write('\nHTTP status code: $statusCode');
+    }
+    final method = requestMethod;
+    final path = requestPath;
+    if (method != null && path != null) {
+      buf.write('\nRequest: $method $path');
     }
     final headers = responseHeaders;
     if (headers != null && headers.names.isNotEmpty) {

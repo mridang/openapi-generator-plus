@@ -11,6 +11,7 @@
 using PetstoreClient;
 using PetstoreClient.Auth.OAuth;
 using PetstoreClient.Errors;
+using System.Net;
 using Xunit;
 
 namespace Test;
@@ -76,6 +77,31 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     private static readonly string[] Scopes = new[] { "openid", "profile" };
+
+    private sealed class RedirectingDiscoveryHandler : HttpMessageHandler
+    {
+        public List<(string Url, string? Authorization)> Requests { get; } = [];
+
+        protected override global::System.Threading.Tasks.Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            Requests.Add((request.RequestUri!.ToString(), request.Headers.Authorization?.ToString()));
+            if (request.RequestUri!.AbsolutePath == "/.well-known/openid-configuration")
+            {
+                var redirect = new HttpResponseMessage(HttpStatusCode.Found) { Content = new StringContent("") };
+                redirect.Headers.Location = new Uri("https://auth.example.com/discovery.json");
+                return global::System.Threading.Tasks.Task.FromResult(redirect);
+            }
+            return global::System.Threading.Tasks.Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(
+                    "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\"," +
+                    "\"token_endpoint\":\"https://auth.example.com/token\"}"),
+            });
+        }
+    }
 
     private static OpenIdConnectAuthenticator CreateAuthenticator(
         string discoveryUrl = "https://auth.example.com/.well-known/openid-configuration"
@@ -147,6 +173,22 @@ public class OpenIdConnectAuthenticatorTest
         Uri url = await auth.BuildAuthorizationUrlAsync("");
 
         Assert.DoesNotContain("state", url.OriginalString, StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "discovery follows a redirect and carries none of the transport default headers")]
+    [Trait("bhv", "authoidc054")]
+    public async global::System.Threading.Tasks.Task DiscoveryFollowsARedirectAndCarriesNoneOfTheTransportDefaultHeaders()
+    {
+        var handler = new RedirectingDiscoveryHandler();
+        var transport = TransportOptions.Builder().DefaultHeader("Authorization", "Bearer api-only").Build();
+        var auth = CreateAuthenticator();
+        auth.SetApiClient(new DefaultApiClient(new HttpClient(handler), transport));
+
+        Uri url = await auth.BuildAuthorizationUrlAsync("my-state");
+
+        Assert.StartsWith("https://auth.example.com/authorize?", url.ToString(), StringComparison.Ordinal);
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.All(handler.Requests, request => Assert.Null(request.Authorization));
     }
 
     [Fact(DisplayName = "fetches discovery document")]
@@ -506,7 +548,7 @@ public class OpenIdConnectAuthenticatorTest
         Assert.IsAssignableFrom<OpenAPIException>(ex);
     }
 
-    [Fact(DisplayName = "discovery 404 raises not found exception")]
+    [Fact(DisplayName = "a discovery response with status 404 raises the not found error")]
     [Trait("bhv", "authoidc007")]
     public async global::System.Threading.Tasks.Task Discovery404RaisesNotFoundException()
     {
@@ -657,7 +699,7 @@ public class OpenIdConnectAuthenticatorTest
         Assert.Same(failure, ex);
     }
 
-    [Fact(DisplayName = "get host returns configured host")]
+    [Fact(DisplayName = "the authenticator host is the configured host")]
     [Trait("bhv", "authoauthtwoauthcode014")]
     public void GetHostReturnsConfiguredHost()
     {
@@ -666,7 +708,7 @@ public class OpenIdConnectAuthenticatorTest
         Assert.Equal("https://api.example.com", auth.GetHost());
     }
 
-    [Fact(DisplayName = "throws when discovery returns a non 2 xx status")]
+    [Fact(DisplayName = "a discovery response with a non-2xx status raises an error")]
     [Trait("bhv", "authoidc027")]
     public async global::System.Threading.Tasks.Task ThrowsWhenDiscoveryReturnsANon2xxStatus()
     {
@@ -768,7 +810,9 @@ public class OpenIdConnectAuthenticatorTest
         }
     }
 
-    [Fact(DisplayName = "redacts secret")]
+    [Fact(
+        DisplayName = "the string form of an OpenID Connect authenticator masks the client secret"
+    )]
     [Trait("bhv", "authbasic006")]
     public void RedactsSecret()
     {
@@ -1235,7 +1279,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact(
-        DisplayName = "a discovery document that is not AJSON object raises a serialization error without the body"
+        DisplayName = "a discovery document that is not a JSON object raises a serialization error without the body"
     )]
     [Trait("bhv", "misc070")]
     public async global::System.Threading.Tasks.Task ADiscoveryDocumentThatIsNotAJSONObjectRaisesASerializationErrorWithoutTheBody()

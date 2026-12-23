@@ -517,7 +517,7 @@ class ObjectSerializerTest {
     inner class DeserializationErrorWrappingTests {
         @Test
         @Tag("serializationobject170")
-        @DisplayName("truncated JSON raises Serialization Error")
+        @DisplayName("truncated JSON raises a serialization error")
         fun truncatedJsonThrowsSerializationException() {
             // Fully qualified: the SDK type, never kotlinx's SerializationException.
             val ex =
@@ -534,7 +534,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject095")
-        @DisplayName("invalid json structure throws Serialization Exception")
+        @DisplayName("invalid JSON structure raises a serialization error")
         fun typeMismatchThrowsSerializationException() {
             val ex =
                 assertThrowsExactly(com.example.petstore.errors.SerializationException::class.java) {
@@ -568,7 +568,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject172")
-        @DisplayName("unknown enum value raises Serialization Error")
+        @DisplayName("an unknown enum value raises a serialization error")
         fun unknownEnumValueRaisesSerializationError() {
             val ex =
                 assertThrowsExactly(com.example.petstore.errors.SerializationException::class.java) {
@@ -601,7 +601,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject102")
-        @DisplayName("malformed date time throws Serialization Exception")
+        @DisplayName("a malformed date-time string raises a serialization error")
         fun malformedDateTimeThrowsSerializationException() {
             val ex =
                 assertThrowsExactly(com.example.petstore.errors.SerializationException::class.java) {
@@ -612,7 +612,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject162")
-        @DisplayName("thrown Serialization Error has a cause referencing original error")
+        @DisplayName("a serialization error keeps the original error as its cause")
         fun serializationExceptionHasMessage() {
             val ex =
                 assertThrows(SerializationException::class.java) {
@@ -723,7 +723,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serialization049")
-        @DisplayName("a URI format value must be absolute and a relative empty or non URI string is refused")
+        @DisplayName("a URI-format value must be absolute, and a relative, empty or non-URI string is refused")
         fun uriFormatRequiresAnAbsoluteUri() {
             assertEquals(
                 "https://example.com/a",
@@ -855,7 +855,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject147")
-        @DisplayName("serialize map to JSON")
+        @DisplayName("a map is written as a JSON object")
         fun serializesMapToJson() {
             val json = serializer.serialize(mapOf("a" to "x", "n" to 1))
             assertEquals("{\"a\":\"x\",\"n\":1}", json)
@@ -1025,7 +1025,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject136")
-        @DisplayName("returns nil for empty input")
+        @DisplayName("deserializing empty input returns null")
         fun returnsNullForEmptyString() {
             val result: String? = serializer.deserialize("")
             assertNull(result)
@@ -1033,7 +1033,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject049")
-        @DisplayName("decodes an explicit null to nil")
+        @DisplayName("an explicit JSON null decodes to null")
         fun explicitNullDecodesToNil() {
             val decoded = serializer.deserialize<com.example.petstore.models.Category>("{\"id\":null,\"name\":null}")
             assertNotNull(decoded)
@@ -1071,7 +1071,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject066")
-        @DisplayName("deserialize Raw invalid JSON")
+        @DisplayName("deserializing invalid JSON raises a serialization error")
         fun invalidJsonRaisesSerializationException() {
             assertThrows(SerializationException::class.java) {
                 serializer.deserialize<com.example.petstore.models.Category>("not json")
@@ -1089,7 +1089,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject089")
-        @DisplayName("incomplete JSON object raises Serialization Error")
+        @DisplayName("an incomplete JSON object raises a serialization error")
         fun incompleteObjectRaisesSerializationException() {
             assertThrows(SerializationException::class.java) {
                 serializer.deserialize<com.example.petstore.models.Category>("{\"id\":1,\"name\":\"Dogs\"")
@@ -1098,7 +1098,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject138")
-        @DisplayName("returns nil for nil input")
+        @DisplayName("deserializing null input returns null")
         fun returnsNullForNullInput() {
             val result: String? = serializer.deserialize(null)
             assertNull(result)
@@ -1181,7 +1181,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject082")
-        @DisplayName("from Json silently ignores unknown extra fields")
+        @DisplayName("a model decoded from JSON silently ignores unknown extra fields")
         fun ignoresUnknownFieldsOnDeserialize() {
             val jsonWithExtras = "{\"id\":1,\"name\":\"Dogs\",\"unknownField\":\"x\",\"another\":42}"
             val result = serializer.deserialize<com.example.petstore.models.Category>(jsonWithExtras)
@@ -1501,7 +1501,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject180")
-        @DisplayName("wrong primitive type throws Serialization Exception")
+        @DisplayName("a JSON value of the wrong primitive type raises a serialization error")
         fun unquotedScalarOnStringFieldThrows() {
             // isLenient=true accepts an unquoted bare literal as a string value
             // ({"name":Dogs}), coercing malformed JSON into a valid object and
@@ -1680,7 +1680,10 @@ class ObjectSerializerTest {
                 serializer.deserialize<Map<String, Int>>("{\"a\":null}")
             }
             assertThrowsExactly(SerializationException::class.java) {
-                serializer.deserialize<List<List<Int>>>("[[null]]")
+                serializer.deserialize<List<List<Int>>>("[[1,null]]")
+            }
+            assertThrowsExactly(SerializationException::class.java) {
+                serializer.deserialize<List<Int>>("[1,null]")
             }
         }
 
@@ -1832,7 +1835,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject156")
-        @DisplayName("stringify bytes is padded standard base64")
+        @DisplayName("a byte array is written as padded standard base64")
         fun byteArrayReturnsBase64() {
             assertEquals("aGk=", serializer.stringify("hi".toByteArray(Charsets.UTF_8)))
             assertEquals("+/8=", serializer.stringify(byteArrayOf(0xFB.toByte(), 0xFF.toByte())))
@@ -1848,7 +1851,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject181")
-        @DisplayName("zero Duration stringifies as 0s")
+        @DisplayName("a zero duration is written as 0s")
         fun zeroDurationStringifiesAsZeroSeconds() {
             assertEquals("0s", serializer.stringify(java.time.Duration.ZERO))
         }
@@ -1884,14 +1887,14 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject159")
-        @DisplayName("stringify string")
+        @DisplayName("a string is written as itself")
         fun stringStringifiesUnchanged() {
             assertEquals("a \"quoted\" \\ value", serializer.stringify("a \"quoted\" \\ value"))
         }
 
         @Test
         @Tag("serializationobject091")
-        @DisplayName("integer returns string representation")
+        @DisplayName("an integer is written as its decimal string")
         fun integerReturnsString() {
             assertEquals("42", serializer.stringify(42))
         }
@@ -1958,7 +1961,7 @@ class ObjectSerializerTest {
     inner class ToPathValueTests {
         @Test
         @Tag("serializationobject130")
-        @DisplayName("returns empty string for nil for a path value")
+        @DisplayName("a null path value is written as an empty string")
         fun returnsEmptyStringForNull() {
             assertEquals("", serializer.toPathValue(null))
         }
@@ -2084,7 +2087,7 @@ class ObjectSerializerTest {
     inner class ToCookieValueTests {
         @Test
         @Tag("serializationobject130")
-        @DisplayName("returns empty string for nil for a cookie value")
+        @DisplayName("a null cookie value is written as an empty string")
         fun returnsEmptyStringForNull() {
             assertEquals("", serializer.toCookieValue(null))
         }
@@ -2109,7 +2112,7 @@ class ObjectSerializerTest {
     inner class ToHeaderValueTests {
         @Test
         @Tag("serializationobject130")
-        @DisplayName("returns empty string for nil for a header value")
+        @DisplayName("a null header value is written as an empty string")
         fun returnsEmptyStringForNull() {
             assertEquals("", serializer.toHeaderValue(null))
         }
@@ -2149,7 +2152,7 @@ class ObjectSerializerTest {
     inner class ToFormValueTests {
         @Test
         @Tag("serializationobject130")
-        @DisplayName("returns empty string for nil for a form value")
+        @DisplayName("a null form value is written as an empty string for a form field")
         fun returnsEmptyStringForNull() {
             assertEquals("", serializer.toFormValue(null))
         }
@@ -2269,7 +2272,7 @@ class ObjectSerializerTest {
     inner class OneOfNoMatch {
         @Test
         @Tag("serializationobject129")
-        @DisplayName("resolve One Of throws when no variant matches")
+        @DisplayName("a oneOf value with no matching variant raises a serialization error")
         fun resolveOneOfThrowsOnNoMatch() {
             // Every candidate fails to decode the payload. The resolver must
             // throw rather than silently return null/store the raw value, so a
@@ -2287,7 +2290,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject128")
-        @DisplayName("resolve One Of returns first matching variant")
+        @DisplayName("a oneOf value decodes to the first matching variant")
         fun resolveOneOfReturnsFirstMatch() {
             val candidates: List<(String) -> Any?> =
                 listOf(
@@ -2300,7 +2303,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject127")
-        @DisplayName("resolve Any Of throws when no variant matches")
+        @DisplayName("an anyOf value with no matching variant raises a serialization error")
         fun resolveAnyOfThrowsOnNoMatch() {
             val candidates: List<(String) -> Any?> =
                 listOf(
@@ -2328,7 +2331,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject085")
-        @DisplayName("from Json throws when the discriminator property is missing")
+        @DisplayName("a model decoded from JSON without its discriminator property raises a serialization error")
         fun missingDiscriminatorThrows() {
             // A discriminated payload that omits the `foodType` discriminator
             // property must fail loud rather than be silently wrapped in a union
@@ -3259,7 +3262,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject112")
-        @DisplayName("parse Protobuf Duration parses whole seconds")
+        @DisplayName("a whole-second duration string is parsed to a duration")
         fun wholeSecondProtobufDurationParses() {
             val edge = serializer.deserialize<com.example.petstore.models.EdgeCases>("{\"retryAfter\":\"3600s\"}")
             assertEquals(java.time.Duration.ofHours(1), edge!!.retryAfter)
@@ -3281,7 +3284,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject081")
-        @DisplayName("format Protobuf Duration emits whole seconds")
+        @DisplayName("a whole-second duration is written without a fraction")
         fun durationFieldIsWrittenAsWholeSeconds() {
             val wire =
                 serializer.serialize(
@@ -3370,7 +3373,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject047")
-        @DisplayName("declared keys decode")
+        @DisplayName("the declared keys of a strict model decode into their fields")
         fun declaredKeysDecode() {
             val tag = serializer.deserialize<com.example.petstore.models.StrictTag>("{\"id\":7,\"name\":\"x\"}")
             assertNotNull(tag)
@@ -3649,7 +3652,7 @@ class ObjectSerializerTest {
         // which serialize() surfaces as the SDK's SerializationException.
         @Test
         @Tag("serializationobject153")
-        @DisplayName("serializing a non finite double throws Serialization Exception")
+        @DisplayName("serializing a non-finite double raises a serialization error")
         fun nonFiniteDoubleThrowsOnSerialize() {
             assertThrows(SerializationException::class.java) { serializer.serialize(Double.NaN) }
             assertThrows(SerializationException::class.java) {
@@ -3929,7 +3932,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serialization022")
-        @DisplayName("a top level body that is a JSON scalar decodes to a value of that scalars own type")
+        @DisplayName("a top-level body that is a JSON scalar decodes to a value of its own scalar type")
         fun topLevelScalarDecodesToItsOwnType() {
             assertEquals("text", serializer.deserialize<String>("\"text\""))
             assertEquals(7, serializer.deserialize<Int>("7"))
@@ -3989,7 +3992,7 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serialization028")
-        @DisplayName("a JSON value of the wrong kind for a model list or map is refused with a serialization error")
+        @DisplayName("a JSON value of the wrong kind for a model, list or map is refused with a serialization error")
         fun wrongKindForModelListOrMapIsRefused() {
             assertThrows(SerializationException::class.java) { serializer.deserialize<com.example.petstore.models.Pet>("[]") }
             assertThrows(SerializationException::class.java) { serializer.deserialize<List<Int>>("{}") }
@@ -4727,7 +4730,7 @@ class ObjectSerializerTest {
     inner class WireFormAndKeyTests {
         @Test
         @Tag("misc085")
-        @DisplayName("a UUID not in canonical form is refused with a type error when built or as a parameter")
+        @DisplayName("a UUID not in canonical form is refused with a type error when built or passed as a parameter")
         fun auuidNotInCanonicalFormIsRefusedWithATypeErrorWhenBuiltOrAsAParameter() {
             assertThrows(IllegalArgumentException::class.java) {
                 Uuid.parse("550e8400-e29b-41d4-a716-44665544000")
@@ -5109,7 +5112,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serialization070")
-    @DisplayName("AJSON null is accepted where a field is optional or nullable and decodes to null")
+    @DisplayName("a JSON null is accepted where a field is optional or nullable and decodes to null")
     fun ajsonNullIsAcceptedWhereAFieldIsOptionalOrNullableAndDecodesToNull() =
         runBlocking<Unit> {
             val holder = serializer.deserialize<MetadataHolder>("{\"label\":null,\"meta\":null}")
@@ -5409,7 +5412,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serialization101")
-    @DisplayName("an integer backed enum is written as AJSON number and decodes back to its member")
+    @DisplayName("an integer-backed enum is written as a JSON number and decodes back to its member")
     fun anIntegerBackedEnumIsWrittenAsAJSONNumberAndDecodesBackToItsMember() =
         runBlocking<Unit> {
             val item =
@@ -5432,7 +5435,7 @@ class ObjectSerializerTest {
     @Test
     @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
     @Tag("serialization104")
-    @DisplayName("AUUID is written in lowercase canonical form and an uppercase one is read as lowercase")
+    @DisplayName("a UUID is written in lowercase canonical form and an uppercase one is read as lowercase")
     fun auuidIsWrittenInLowercaseCanonicalFormAndAnUppercaseOneIsReadAsLowercase() =
         runBlocking<Unit> {
             val upper = serializer.deserialize<Uuid>("\"ABCDEF01-2345-6789-ABCD-EF0123456789\"")

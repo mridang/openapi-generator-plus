@@ -39,7 +39,7 @@ use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\ByteStream;
 use PetstoreClient\CancellationScope;
 use PetstoreClient\CancellationToken;
-use PetstoreClient\CancelledException;
+use PetstoreClient\Errors\CancelledException;
 use PetstoreClient\SseStream;
 use PetstoreClient\StreamingApiClient;
 use PetstoreClient\StreamOptions;
@@ -134,7 +134,7 @@ test('a 401 response surfaces as an unauthorized error', function (): void {
     ))->toThrow(UnauthorizedException::class);
 })->group('errors071');
 
-test('get Typed Error Body deserializes the raw body into the requested type', function (): void {
+test('the typed error body is the raw body deserialized into the requested type', function (): void {
     $ex = new ApiException(400, 'boom', new ResponseHeaders([]), '{"id":42,"name":"Dogs"}');
     $typed = $ex->getTypedErrorBody(Category::class);
 
@@ -144,7 +144,7 @@ test('get Typed Error Body deserializes the raw body into the requested type', f
     expect($typed->name)->toBe('Dogs');
 })->group('errors029');
 
-test('get typed error body returns null for empty body', function (): void {
+test('the typed error body is null for an empty body', function (): void {
     $ex = new ApiException(400, 'boom', new ResponseHeaders([]), '');
     expect($ex->getTypedErrorBody(Category::class))->toBeNull();
 })->group('errors028');
@@ -154,7 +154,7 @@ test('the typed error body accessor returns null without a response body', funct
     expect($ex->getTypedErrorBody(Category::class))->toBeNull();
 })->group('errors015');
 
-test('parses JSON error body', function (): void {
+test('a JSON error body is parsed and kept as structured data on the error', function (): void {
     try {
         makeBaseApiTestableApi()->call(
             'GET',
@@ -171,7 +171,7 @@ test('parses JSON error body', function (): void {
     }
 })->group('errors034');
 
-test('not Found Error is Client Error is Api Error', function (): void {
+test('a not-found error is a client error and an API error', function (): void {
     try {
         makeBaseApiTestableApi()->call(
             'GET',
@@ -191,7 +191,7 @@ test('not Found Error is Client Error is Api Error', function (): void {
     }
 })->group('errors033');
 
-test('internal Server Error Exception is a Server Exception', function (): void {
+test('an internal server error is a server error', function (): void {
     try {
         makeBaseApiTestableApi()->call(
             'GET',
@@ -211,7 +211,7 @@ test('internal Server Error Exception is a Server Exception', function (): void 
     }
 })->group('errors031');
 
-test('deserializes JSON response', function (): void {
+test('a JSON response body is deserialized into the declared return type', function (): void {
     $result = makeBaseApiTestableApi()->call(
         'GET',
         '/test/echo',
@@ -242,7 +242,7 @@ test('returns raw string for non JSON response', function (): void {
     expect($result)->not->toBeEmpty();
 })->group('serializationwire019');
 
-test('returns nil when the return type is nil', function (): void {
+test('a call with no return type returns null', function (): void {
     $result = makeBaseApiTestableApi()->call(
         'GET',
         '/test/echo',
@@ -391,7 +391,7 @@ test('query names and values percent encode reserved and space characters so a v
     expect($client->capturedUrl)->toBe('http://localhost/test/echo?a%26b%3Dc=x%26y%3Dz%20d');
 })->group('serialization006');
 
-test('a literal plus sign is sent as 2 B and non ASCII text as percent encoded UTF 8 bytes', function (): void {
+test('a literal plus sign is sent as %2B and non-ASCII text as percent-encoded UTF-8 bytes', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
 
@@ -432,7 +432,7 @@ test('a body is sent with exactly the content type the caller declared with no c
     expect($headers['content-type'] ?? null)->toBe('text/plain');
 })->group('serialization010');
 
-test('forwards auth headers', function (): void {
+test('the headers an authenticator supplies are sent with the call', function (): void {
     $auth = new TestAuthenticator(headers: ['X-Custom' => 'auth-value']);
     $result = makeBaseApiTestableApi()->call(
         'GET',
@@ -471,7 +471,7 @@ test('a query value keeps only unreserved characters literal and percent encodes
     expect($client->capturedUrl)->toBe('http://localhost/test/echo?k%2A%27=a~b%2Ac%21d%27e%28f%29g%20h');
 })->group('serializationparam107');
 
-test('sets Cookie header from auth cookies', function (): void {
+test('authentication cookies are sent in the Cookie header', function (): void {
     $auth = new TestAuthenticator(cookies: ['session' => 'abc123']);
     $result = makeBaseApiTestableApi()->call(
         'GET',
@@ -992,7 +992,7 @@ test('find pets by status omitting status sends no status key in query', functio
     expect($client->capturedUrl)->not->toContain('status=');
 })->group('operations041');
 
-test('null options omits allow Empty Value param', function (): void {
+test('null options omit an allowEmptyValue query parameter', function (): void {
     $client = new CapturingApiClient();
     $api = new PetApi($client, new Configuration('http://localhost'));
     try {
@@ -1003,7 +1003,7 @@ test('null options omits allow Empty Value param', function (): void {
     expect($client->capturedUrl)->not->toContain('status=');
 })->group('options002');
 
-test('allow Empty Value param omitted when value is null in options', function (): void {
+test('an allowEmptyValue query parameter is omitted when its value is null', function (): void {
     // Same wire contract as the serializationwire 010 test below: a null value in the options object
     // is omitted from the query, and the allowEmptyValue flag does not force an empty key.
     $client = new CapturingApiClient();
@@ -1034,7 +1034,7 @@ test('omitting an optional status array sends no status key in the query', funct
     expect($client->capturedUrl)->not->toContain('status=');
 })->group('serializationwire010');
 
-test('allow Empty Value param included when value is empty string', function (): void {
+test('an allowEmptyValue query parameter is sent when its value is an empty string', function (): void {
     // When the caller explicitly supplies an empty value for the
     // allowEmptyValue param, the key IS present with an empty value: `status=`.
     $client = new CapturingApiClient();
@@ -1076,7 +1076,7 @@ test('includes empty value param in query string when value is empty string', fu
     expect($client->capturedUrl)->toBe('http://localhost/test/echo?filter=');
 })->group('serializationwire016');
 
-test('expands array query params', function (): void {
+test('an array query parameter is expanded into one pair per element', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $testApi = new TestableApi($client, $config);
@@ -1141,7 +1141,7 @@ test('handles empty query params', function (): void {
     expect($client->capturedUrl)->not->toContain('?');
 })->group('serializationwire015');
 
-test('collapses double slash when base Url has trailing slash', function (): void {
+test('a base URL with a trailing slash does not produce a double slash in the request URL', function (): void {
     // baseUrl='http://host/' + path='/v1/thing' must produce
     // 'http://host/v1/thing', not 'http://host//v1/thing' which most
     // servers route to 404.
@@ -1399,7 +1399,7 @@ test('serializes form urlencoded body', function (): void {
     expect($client->capturedBody)->toContain('name=alice');
 })->group('serializationwire021');
 
-test('a form urlencoded body encodes a space as plus not 20', function (): void {
+test('a form-urlencoded body encodes a space as a plus sign and never as %20', function (): void {
     // application/x-www-form-urlencoded bodies encode a space as '+'
     // (WHATWG form-encoding), matching the other 11 SDKs, not '%20'.
     $client = new CapturingApiClient();
@@ -2137,7 +2137,7 @@ test('a text plain response returns a string', function (): void {
     expect($result)->toBe('hello world');
 })->group('operations017');
 
-test('empty body yields null', function (): void {
+test('an empty response body yields a null result', function (): void {
     $client = new class implements ApiClient {
         public function close(): void
         {
@@ -2170,7 +2170,7 @@ test('empty body yields null', function (): void {
 
 // -- NullBodyContentTypeTests --
 
-test('null body POST does not send Content Type', function (): void {
+test('a POST with a null body sends no Content-Type header', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $testApi = new TestableApi($client, $config);
@@ -2186,7 +2186,7 @@ test('null body POST does not send Content Type', function (): void {
     expect($client->capturedHeaders)->not->toHaveKey('Content-Type');
 })->group('operations013');
 
-test('a request with no body sends no Content Type header', function (): void {
+test('a request with no body sends no Content-Type header', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $testApi = new TestableApi($client, $config);
@@ -2469,7 +2469,7 @@ test('a streamed request body is sent once so after a 401 that invalidates the t
     expect($apiCalls)->toHaveCount(1);
 })->group('retries045');
 
-test('a bearer authenticator never replays', function (): void {
+test('a 401 is not replayed when the authenticator cannot refresh its token', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();
     $client = alwaysUnauthorizedApiClient($requests, 0);
@@ -3178,7 +3178,8 @@ test('with several schemes the client uses the first it holds and sends none whe
     expect($none->capturedHeaders)->not->toHaveKey('X-API-Key');
 })->group('auth047');
 
-test('a request with no body sends no Content Type header whatever the default headers case', function (): void {
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a request with no body sends no Content-Type header, whatever the case of a default header name', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost', ['content-type' => 'application/json']);
     $api = new PetApi($client, $config);
@@ -3493,7 +3494,7 @@ test('an unmarked query value percent encodes reserved characters such as slash 
     expect($client->capturedUrl)->toBe('http://localhost/test/echo?q=a%2Fb%3Ac');
 })->group('misc254');
 
-test('separate query parameters encode a space as 20', function (): void {
+test('separate query parameters encode a space as %20', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
 

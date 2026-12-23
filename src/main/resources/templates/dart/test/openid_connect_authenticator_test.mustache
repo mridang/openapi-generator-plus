@@ -1,6 +1,7 @@
 {{>api_info}}
 {{#dartTests}}
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
@@ -181,7 +182,7 @@ void main() {
       expect(url, contains('state=my-state'));
     });
 
-    test('fetches discovery document', tags: ['authoidc010'], () async {
+    test('the OpenID Connect authenticator fetches the discovery document', tags: ['authoidc010'], () async {
       final client = _FakeApiClient();
       client.enqueue(
           '{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize",'
@@ -198,6 +199,51 @@ void main() {
         equals(
             'https://auth.example.com/.well-known/openid-configuration'),
       );
+    });
+
+    test('discovery follows a redirect and carries none of the transport default headers', tags: ['authoidc054'], () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      final origin = 'http://localhost:${server.port}';
+      final seen = <String?>[];
+      server.listen((request) {
+        seen.add(request.headers.value('x-default'));
+        final response = request.response;
+        if (request.uri.path == '/.well-known/openid-configuration') {
+          response.statusCode = HttpStatus.found;
+          response.headers.set('location', '/discovery.json');
+        } else {
+          response.statusCode = HttpStatus.ok;
+          response.headers.contentType = ContentType.json;
+          response.write(jsonEncode({
+            'issuer': origin,
+            'authorization_endpoint': '$origin/authorize',
+            'token_endpoint': '$origin/token',
+          }));
+        }
+        response.close();
+      });
+
+      try {
+        final client = DefaultApiClient(
+            transportOptions: TransportOptionsBuilder().defaultHeader('X-Default', 'default-value').build());
+        final auth = OpenIdConnectAuthenticator(
+          host: 'https://api.example.com',
+          openIdConnectUrl: '$origin/.well-known/openid-configuration',
+          clientId: 'my-client-id',
+          clientSecret: 'my-client-secret',
+          redirectUri: 'https://app.example.com/callback',
+          scopes: ['openid', 'profile'],
+        );
+        auth.setApiClient(client);
+
+        final url = await auth.buildAuthorizationUrl('s');
+
+        expect(url, startsWith('$origin/authorize?'));
+        expect(seen, hasLength(2));
+        expect(seen, everyElement(isNull));
+      } finally {
+        await server.close();
+      }
     });
 
     test('does not send the transport default headers to the discovery endpoint', tags: ['authoidc008'], () async {
@@ -545,7 +591,7 @@ void main() {
       );
     });
 
-    test('throws when discovery returns a non 2xx status', tags: ['authoidc027'], () async {
+    test('discovery that returns a non-2xx status raises an error', tags: ['authoidc027'], () async {
       final client = _FakeApiClient();
       client.enqueue('<html>internal server error</html>', statusCode: 500);
 
@@ -609,7 +655,7 @@ void main() {
       expect(client.getCount, equals(1));
     });
 
-    test('redacts secret', tags: ['authbasic006'], () {
+    test('the OpenID Connect authenticator hides its secrets when printed', tags: ['authbasic006'], () {
       final auth = _createAuthenticator();
 
       expect(auth.toString(), isNot(contains('my-client-secret')));
@@ -756,7 +802,7 @@ void main() {
       expect(client.getCount, equals(2));
     });
 
-    test('caches the discovery document for the Cache Control max age', tags: ['authoidc003'], () async {
+    test('caches the discovery document for the Cache-Control max age', tags: ['authoidc003'], () async {
       final client = _FakeApiClient();
       client.enqueue(document, headers: {'cache-control': 'max-age=3600'});
       final auth = _createAuthenticator();

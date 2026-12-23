@@ -65,7 +65,7 @@ describe("Web (portable) transport", () => {
   });
 
   // bhv: transport003
-  it("a caller header in any letter case suppresses the injected User Agent and X Request ID", async () => {
+  it("a caller header in any letter case suppresses the injected User-Agent and X Request ID", async () => {
     const transport = TransportOptions.builder().userAgent("Edge/1.0").build();
     const client = new WebApiClient(transport);
     const response = await client.sendRequest(
@@ -101,7 +101,7 @@ describe("Web (portable) transport", () => {
   });
 
   // bhv: langnode103
-  it("plain requests are still honoured when max Redirects is set", async () => {
+  it("plain requests are still honoured when maxRedirects is set", async () => {
     const transport = TransportOptions.builder().maxRedirects(3).build();
     const client = new WebApiClient(transport);
     const response = await client.sendRequest(

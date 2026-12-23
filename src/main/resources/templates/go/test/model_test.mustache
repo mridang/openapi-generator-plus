@@ -192,7 +192,7 @@ func TestModel_CopyingAModelNeverValidatesTheValuesItIsGiven(t *testing.T) {
 }
 
 // bhv: serializationobject182
-func TestModel_UnknownEnumValueOnDeserializeThrows(t *testing.T) {
+func TestModel_DecodingAnUnknownEnumValueFails(t *testing.T) {
 	t.Parallel()
 	var item models.StockItem
 	if err := json.Unmarshal([]byte(`{"priority":1,"availability":"not-a-member"}`), &item); err == nil {

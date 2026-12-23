@@ -218,7 +218,7 @@ func TestOpenIdConnectAuthenticator_TheAuthorizationUrlAlwaysRequestsTheOpenidSc
 }
 
 // bhv: authoidc010
-func TestOpenIdConnectAuthenticator_FetchesDiscoveryDocument(t *testing.T) {
+func TestOpenIdConnectAuthenticator_TheDiscoveryDocumentIsFetched(t *testing.T) {
 	t.Parallel()
 	client := &fakeOIDCClient{
 		responses: []fakeOIDCResponse{
@@ -365,7 +365,7 @@ func TestOpenIdConnectAuthenticator_DiscoveryTransportFailurePropagatesNetworkEx
 // authorization_endpoint or token_endpoint must produce an error rather than a
 // delegate built with empty endpoint URLs.
 // bhv: authoidc025
-func TestOpenIdConnectAuthenticator_ThrowsWhenDiscoveryMissingAuthorizationEndpoint(t *testing.T) {
+func TestOpenIdConnectAuthenticator_ADiscoveryDocumentWithoutAnAuthorizationEndpointIsRefused(t *testing.T) {
 	t.Parallel()
 	client := &fakeOIDCClient{
 		responses: []fakeOIDCResponse{
@@ -389,7 +389,7 @@ func TestOpenIdConnectAuthenticator_ThrowsWhenDiscoveryMissingAuthorizationEndpo
 }
 
 // bhv: authoidc026
-func TestOpenIdConnectAuthenticator_ThrowsWhenDiscoveryMissingTokenEndpoint(t *testing.T) {
+func TestOpenIdConnectAuthenticator_ADiscoveryDocumentWithoutATokenEndpointIsRefused(t *testing.T) {
 	t.Parallel()
 	client := &fakeOIDCClient{
 		responses: []fakeOIDCResponse{
@@ -416,7 +416,7 @@ func TestOpenIdConnectAuthenticator_ThrowsWhenDiscoveryMissingTokenEndpoint(t *t
 // fetched from is refused, as is one without an issuer; one with a matching
 // issuer (trailing slash aside) is accepted.
 // bhv: authoidc024
-func TestOpenIdConnectAuthenticator_ThrowsWhenDiscoveryIssuerDoesNotMatchTheDiscoveryUrl(t *testing.T) {
+func TestOpenIdConnectAuthenticator_ADiscoveryIssuerThatDoesNotMatchTheDiscoveryURLIsRefused(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		issuer   string
@@ -737,7 +737,7 @@ func TestOpenIdConnectAuthenticator_AFailedDiscoveryRequestReportsItsMethodAndPa
 // oauth-oidc-discovery-no-status-check: a non-2xx discovery response must
 // surface as a status error, not a misleading JSON-parse failure.
 // bhv: authoidc027
-func TestOpenIdConnectAuthenticator_ThrowsWhenDiscoveryReturnsANon2xxStatus(t *testing.T) {
+func TestOpenIdConnectAuthenticator_DiscoveryThatReturnsANon2xxStatusRaisesAnError(t *testing.T) {
 	t.Parallel()
 	client := &fakeOIDCClient{
 		responses: []fakeOIDCResponse{
@@ -761,7 +761,7 @@ func TestOpenIdConnectAuthenticator_ThrowsWhenDiscoveryReturnsANon2xxStatus(t *t
 }
 
 // bhv: authoidc007
-func TestOpenIdConnectAuthenticator_Discovery404RaisesNotFoundException(t *testing.T) {
+func TestOpenIdConnectAuthenticator_A404FromTheDiscoveryEndpointRaisesANotFoundError(t *testing.T) {
 	t.Parallel()
 	notFound := &fakeOIDCClient{responses: []fakeOIDCResponse{
 		{body: `missing`, statusCode: 404},
@@ -776,7 +776,7 @@ func TestOpenIdConnectAuthenticator_Discovery404RaisesNotFoundException(t *testi
 }
 
 // bhv: authoauthtwoauthcode014
-func TestOpenIdConnectAuthenticator_GetHostReturnsConfiguredHost(t *testing.T) {
+func TestOpenIdConnectAuthenticator_TheAuthenticatorReportsTheHostItWasConfiguredWith(t *testing.T) {
 	t.Parallel()
 	authObj := createOpenIdConnectAuthenticator()
 
@@ -786,7 +786,7 @@ func TestOpenIdConnectAuthenticator_GetHostReturnsConfiguredHost(t *testing.T) {
 }
 
 // bhv: authbasic006
-func TestOpenIdConnectAuthenticator_RedactsSecret(t *testing.T) {
+func TestOpenIdConnectAuthenticator_TheStringFormOfTheAuthenticatorMasksItsSecret(t *testing.T) {
 	t.Parallel()
 	authObj := createOpenIdConnectAuthenticator()
 	for _, s := range []string{authObj.String(), fmt.Sprintf("%v", authObj), fmt.Sprintf("%+v", authObj), fmt.Sprintf("%#v", authObj)} {
@@ -1496,6 +1496,52 @@ func TestOpenIdConnectAuthenticator_ARejectedIdTokenLeavesNoSessionBehind(t *tes
 
 	if _, err := authObj.AuthHeadersOrError(); !errors.Is(err, oauth.ErrAuthCodeNotExchanged) {
 		t.Errorf("expected ErrAuthCodeNotExchanged, got %v", err)
+	}
+}
+
+// A discovery request that is redirected to the same origin carries none of the transport default headers, on the request or on the redirect.
+// bhv: authoidc054
+func TestOpenIdConnectAuthenticator_ADiscoveryRedirectCarriesNoTransportDefaultHeaders(t *testing.T) {
+	t.Parallel()
+	seen := make(chan http.Header, 4)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen <- r.Header.Clone()
+		if r.URL.Path != "/target" {
+			w.Header().Set("Location", "/target")
+			w.WriteHeader(http.StatusFound)
+			return
+		}
+		base := "http://" + r.Host
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = fmt.Fprintf(w, `{"issuer":%q,"authorization_endpoint":%q,"token_endpoint":%q}`, base, base+"/authorize", base+"/token")
+	}))
+	defer server.Close()
+
+	transport, err := petstore.NewTransportOptionsBuilder().DefaultHeader("X-Default-Header", "transport-default").Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	authenticator := oauth.NewOpenIdConnectAuthenticator(
+		"https://api.example.com",
+		server.URL+"/.well-known/openid-configuration",
+		"client-id",
+		"client-secret",
+		"http://127.0.0.1/callback",
+		[]string{"openid"},
+	)
+	client := petstore.NewClient(authenticator, transport)
+	defer func() { _ = client.Close() }()
+	if _, err := authenticator.BuildAuthorizationURL("state"); err != nil {
+		t.Fatalf("unexpected error from discovery: %v", err)
+	}
+
+	if got := len(seen); got != 2 {
+		t.Fatalf("expected the discovery request and its redirect, got %d requests", got)
+	}
+	for i := 0; i < 2; i++ {
+		if got := (<-seen).Get("X-Default-Header"); got != "" {
+			t.Errorf("expected no transport default header on request %d, got %q", i+1, got)
+		}
 	}
 }
 

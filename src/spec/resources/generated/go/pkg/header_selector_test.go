@@ -159,7 +159,7 @@ func TestHeaderSelector_FiltersOutEmptyAndBlankEntries(t *testing.T) {
 }
 
 // bhv: headers008
-func TestHeaderSelector_DropsWhitespaceOnlyEntries(t *testing.T) {
+func TestHeaderSelector_WhitespaceOnlyEntriesAreDropped(t *testing.T) {
 	t.Parallel()
 	hs := newHeaderSelector()
 
@@ -171,7 +171,7 @@ func TestHeaderSelector_DropsWhitespaceOnlyEntries(t *testing.T) {
 }
 
 // bhv: headers027
-func TestHeaderSelector_ReturnsEmptyStringForEmptyAcceptArray(t *testing.T) {
+func TestHeaderSelector_AnEmptyAcceptListYieldsAnEmptyString(t *testing.T) {
 	t.Parallel()
 	if accept := newHeaderSelector().selectAcceptHeader([]string{}); accept != "" {
 		t.Errorf("expected an empty Accept header, got %q", accept)
@@ -277,7 +277,7 @@ func TestHeaderSelector_ReturnsSingleNonJSONAcceptAsIs(t *testing.T) {
 }
 
 // bhv: headers010
-func TestHeaderSelector_FiltersOutEmptyEntries(t *testing.T) {
+func TestHeaderSelector_EmptyEntriesAreDropped(t *testing.T) {
 	t.Parallel()
 	hs := newHeaderSelector()
 

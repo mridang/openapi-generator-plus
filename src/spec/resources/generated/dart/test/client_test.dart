@@ -219,7 +219,7 @@ void main() {
     });
 
     test(
-      'construct with authenticator and nil transport options',
+      'a client can be built with an authenticator and no transport options',
       tags: ['lifecycle010'],
       () {
         final authenticator = BearerAuthenticator(
@@ -462,16 +462,20 @@ void main() {
       },
     );
 
-    test('api key query accepts non ascii', tags: ['lifecycle003'], () {
-      final queryAuth = ApiKeyAuthenticator(
-        host: '/api/v3',
-        keyParamName: 'api_key',
-        apiKey: 'naïve',
-        location: ApiKeyLocation.query,
-      );
+    test(
+      'the API key authenticator in query mode accepts non-ASCII characters',
+      tags: ['lifecycle003'],
+      () {
+        final queryAuth = ApiKeyAuthenticator(
+          host: '/api/v3',
+          keyParamName: 'api_key',
+          apiKey: 'naïve',
+          location: ApiKeyLocation.query,
+        );
 
-      expect(queryAuth.queryParams(), equals({'api_key': 'naïve'}));
-    });
+        expect(queryAuth.queryParams(), equals({'api_key': 'naïve'}));
+      },
+    );
 
     test(
       'a client built without a token reads it from the environment',

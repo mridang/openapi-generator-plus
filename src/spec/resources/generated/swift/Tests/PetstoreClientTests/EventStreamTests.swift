@@ -132,21 +132,21 @@ import Testing
 
   /* A JSON Lines stream yields one decoded item per line and skips blank lines. */
   // bhv: streaming002
-  @Test("AJSON lines stream yields one decoded item per line and skips blank lines")
+  @Test("a JSON Lines stream yields one decoded item per line and skips blank lines")
   func testAJSONLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines() async throws {
     #expect(try await lines("a\n\n  \nb\nc\n") == ["a", "b", "c"])
   }
 
   /* A JSON Lines stream accepts CRLF line ends and a last line without a newline. */
   // bhv: streaming003
-  @Test("AJSON lines stream accepts CRLF line ends and a last line without a newline")
+  @Test("a JSON Lines stream accepts CRLF line ends and a last line without a newline")
   func testAJSONLinesStreamAcceptsCRLFLineEndsAndALastLineWithoutANewline() async throws {
     #expect(try await lines("a\r\nb\r\nc") == ["a", "b", "c"])
   }
 
   /* A JSON Lines line that does not decode raises a serialization error naming the 1-based line and ends the stream after the items before it. */
   // bhv: streaming004
-  @Test("AJSON lines line that does not decode raises a serialization error naming its line")
+  @Test("a JSON Lines line that does not decode raises a serialization error naming its line")
   func testAJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingItsLine() async throws {
     let stream = JsonLinesStream<Int>(
       source: bytes("1\n2\nnope\n4\n"), decode: { [self] in try number($0) }, maxLineBytes: 1024,
@@ -192,6 +192,31 @@ import Testing
   @Test("an empty JSON sequence record is skipped")
   func testAnEmptyJSONSequenceRecordIsSkipped() async throws {
     #expect(try await records("\u{1E}\n\u{1E}{\"a\":1}\n\u{1E}  \n") == ["{\"a\":1}"])
+  }
+
+  /* A null item is refused in a JSON Lines line and in a JSON sequence record, whatever the item schema says. */
+  // bhv: streaming801
+  @Test("a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record")
+  func testANullItemOfAJSONLinesOrJSONSequenceStreamRaisesTheSerializationErrorNamingItsLineOrRecord() async throws {
+    let lines = JsonLinesStream<Int>(
+      source: bytes("1\nnull\n"), decode: { [self] in try number($0) }, maxLineBytes: 1024,
+      method: "GET", path: "/items")
+    #expect(try await nextElement(of: lines) == 1)
+    let lineFailure = await #expect(throws: SerializationException.self) {
+      _ = try await nextElement(of: lines)
+    }
+    #expect(
+      lineFailure?.message.contains("Line 2 of the JSON Lines response does not decode: the item is null") == true)
+    let sequence = JsonLinesStream<Int>(
+      source: bytes("\u{1E}1\n\u{1E}null\n"), decode: { [self] in try number($0) }, maxLineBytes: 1024,
+      method: "GET", path: "/items", recordSeparated: true)
+    #expect(try await nextElement(of: sequence) == 1)
+    let recordFailure = await #expect(throws: SerializationException.self) {
+      _ = try await nextElement(of: sequence)
+    }
+    #expect(
+      recordFailure?.message.contains("Record 2 of the JSON sequence response does not decode: the item is null")
+        == true)
   }
 
   /* A JSON text sequence record that does not decode names its record number and ends the stream. */

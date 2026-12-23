@@ -116,7 +116,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations081")
-  @DisplayName("test add pet using configured credentials")
+  @DisplayName("add pet sends the configured credentials")
   void testAddPetUsingConfiguredCredentials() throws Exception {
     // The Options arg is optional: omitting it sends the configured credentials
     // (the default Authorization header set in setUp), which must satisfy the
@@ -526,7 +526,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations130")
-  @DisplayName("a malformed 2 xx JSON body propagates the deserialization error")
+  @DisplayName("a malformed 2xx JSON body propagates the deserialization error")
   void malformed2xxJSONBodyPropagatesTheDeserializationError() throws Exception {
     // A 200 whose body is not valid JSON for the declared return type must
     // surface the deserialization failure loudly rather than handing back
@@ -568,7 +568,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations079")
-  @DisplayName("test add pet uses the credential of the scheme the spec requires")
+  @DisplayName("add pet uses the credential of the scheme the spec requires")
   void testAddPetUsesTheCredentialOfTheSchemeTheSpecRequires() throws Exception {
     // addPet lists the apiKeyHeader and petStoreBearer schemes. The client holds only a
     // bearer credential, so it is the one on the wire, and it replaces the default header.
@@ -728,7 +728,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations082")
-  @DisplayName("test no operation options offers a per call authenticator")
+  @DisplayName("no operation options class offers a per-call authenticator")
   void testNoOperationOptionsOffersAPerCallAuthenticator() {
     for (Class<?> options : List.of(AddPetOptions.class, DeletePetOptions.class)) {
       assertThat(
@@ -743,7 +743,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations078")
-  @DisplayName("test add pet uses configured credentials when no scheme credential is held")
+  @DisplayName("add pet uses configured credentials when no scheme credential is held")
   void testAddPetUsesConfiguredCredentialsWhenNoSchemeCredentialIsHeld() throws Exception {
     // When the client holds no credential for the operation's scheme, the
     // credentials configured on the Configuration (the default Authorization
@@ -1999,7 +1999,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations062")
-  @DisplayName("get pet avatar thumbnail decodes AJSON string literal as base 64 bytes")
+  @DisplayName("get pet avatar thumbnail decodes a JSON string literal as base64 bytes")
   void getPetAvatarThumbnailDecodesAJSONStringLiteralAsBase64Bytes() throws Exception {
     // Deterministic (no live server) guard for the byte-over-JSON path: the
     // body is the JSON string literal "dGVzdC1pbWFnZQ==". It must be
@@ -2859,7 +2859,8 @@ class PetApiTest {
   @Test
   @Tag("operations163")
   @DisplayName(
-      "a request with no body sends no content type header whatever the default headers case")
+      "a request with no body sends no Content-Type header, whatever the case of a default header"
+          + " name")
   void requestWithNoBodySendsNoContentTypeHeaderWhateverTheDefaultHeadersCase() {
     Map<String, String> sent = new HashMap<>();
     ApiClient recording =

@@ -1356,6 +1356,25 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 **Decision.** Option (b). A flag stands only around several lines or a partial, never inside another flag, and never negated. It adds a block or leaves it out; it does not choose between texts. One line behind a flag is a text that Java decides. When there are two blocks, the view names both cases and the template reads each name. An optional value (`opt.<name>`) prints the value it holds.
 
 **Consequences.** `ThinTemplateScanner` counts every other use as a violation and the baseline stays empty. `DecidedFlags` has no negated form. A block with an inner condition is a partial, so each file reads as plain text and lists. `TemplatesStayThinTest` prints how many optional blocks each language has.
+## D334: Redirects, default headers and retries are independent
+
+**Context.** Five SDKs had one switch for refusing redirects and for leaving out the default headers of the transport, so OpenID Connect discovery could not follow a redirect in four of them ([#686](https://github.com/mridang/openapi-generator-plus/issues/686), [#687](https://github.com/mridang/openapi-generator-plus/issues/687)). Java counted retries for each redirect hop ([#688](https://github.com/mridang/openapi-generator-plus/issues/688)), and Java and Kotlin sent the first authentication headers again on a retry ([#689](https://github.com/mridang/openapi-generator-plus/issues/689)).
+
+**Decision.** The two switches are independent. A token request refuses redirects and leaves out the default headers. Discovery follows redirects and leaves out the default headers, and the issuer is still checked against the configured URL. One call has one retry count; a retry starts from the first URL and asks the authenticator for its headers again. A header that the caller gave for the call, or that the call hook changed, stays as it was.
+
+**Consequences.** A caller who used the no-redirect switch to keep the default headers off a request now sets the second switch too.
+
+## D335: A null item ends a stream
+
+**Context.** An item of a JSON Lines, JSON sequence or multipart stream that is only `null` had four outcomes ([#701](https://github.com/mridang/openapi-generator-plus/issues/701)).
+
+**Decision.** It raises the serialization error, and the message names the line, the record or the part. The rule holds for a nullable item schema too, because a decoder in a dynamic language cannot see that the schema is nullable, and an iterator cannot give null in every language.
+
+## D336: One text for an API error
+
+**Context.** The text of an API error named the request in three places ([#695](https://github.com/mridang/openapi-generator-plus/issues/695)).
+
+**Decision.** The message is `API returned status code 404`. The text has the HTTP status line, the `Request:` line without the query string, the response headers and the response body, in this order.
 
 ## Decision numbers in use
 

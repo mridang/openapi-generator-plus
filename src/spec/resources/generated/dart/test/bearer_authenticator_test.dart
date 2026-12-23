@@ -386,7 +386,7 @@ void main() {
       },
     );
 
-    test('redacts the token in to String', tags: ['authbearer011'], () {
+    test('redacts the token in toString', tags: ['authbearer011'], () {
       // authenticator-secret-in-default-string-repr: the default toString()
       // must never expose the stored token.
       final auth = BearerAuthenticator(host: '/api/v3', token: 'xyz');
@@ -433,6 +433,22 @@ void main() {
         expect(
           auth.authHeaders(),
           equals({'Authorization': 'Bearer bearerxyz'}),
+        );
+      },
+    );
+
+    test(
+      'a bearer token with an inner space or tab is sent as it is',
+      tags: ['authbearer029'],
+      () {
+        final auth = BearerAuthenticator(
+          host: '/api/v3',
+          token: 'abc def\tghi',
+        );
+
+        expect(
+          auth.authHeaders(),
+          equals({'Authorization': 'Bearer abc def\tghi'}),
         );
       },
     );

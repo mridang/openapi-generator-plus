@@ -121,7 +121,7 @@ func TestApiResult_AResultExposesTheRawResponseBody(t *testing.T) {
 }
 
 // bhv: results002
-func TestApiResult_ExposesHeaders(t *testing.T) {
+func TestApiResult_AResultExposesTheResponseHeaders(t *testing.T) {
 	t.Parallel()
 	source := map[string][]string{"Content-Type": {"application/json"}}
 

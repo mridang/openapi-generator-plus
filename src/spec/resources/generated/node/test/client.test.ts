@@ -91,7 +91,7 @@ describe("Client", () => {
   });
 
   // bhv: lifecycle010
-  test("construct with authenticator and nil transport options", () => {
+  test("a client can be built with an authenticator and no transport options", () => {
     const client = new Client(authenticator, undefined, {});
 
     expect(client).toBeDefined();
@@ -841,7 +841,7 @@ describe("Client", () => {
   });
 
   // bhv: lifecycle003
-  test("api key query accepts non ascii", () => {
+  test("the API key authenticator in query mode accepts non-ASCII characters", () => {
     const query = new ApiKeyQueryAuthenticator("/api/v3", "kéy");
     expect(query.getQueryParams()).toEqual({ api_key: "kéy" });
   });
@@ -1325,7 +1325,7 @@ describe("generated documentation", () => {
   });
 
   // bhv: langnode044
-  test("the generated README documents schema constraints unique Items order and cancellation", () => {
+  test("the generated README documents schema constraints uniqueItems order and cancellation", () => {
     const readme = fs.readFileSync(
       path.join(process.cwd(), "README.md"),
       "utf8",
@@ -1395,7 +1395,7 @@ describe("generated documentation", () => {
   });
 
   // bhv: options044
-  test("README names the builder setter that rejects a SOCKS proxy", () => {
+  test("the README names the builder setter that rejects a SOCKS proxy", () => {
     const readme = fs.readFileSync(
       path.join(process.cwd(), "README.md"),
       "utf8",
