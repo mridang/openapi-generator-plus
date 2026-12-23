@@ -18,7 +18,6 @@
         <type fullname="PetstoreClient.Models.AdoptionOutcome" preserve="all" />
         <type fullname="PetstoreClient.Models.AdoptionResult" preserve="all" />
         <type fullname="PetstoreClient.Models.AliasContainers" preserve="all" />
-        <type fullname="PetstoreClient.Models.AliasOfUnion" preserve="all" />
         <type fullname="PetstoreClient.Models.Allowance" preserve="all" />
         <type fullname="PetstoreClient.Models.AllowanceTier" preserve="all" />
         <type fullname="PetstoreClient.Models.ApiResponse" preserve="all" />

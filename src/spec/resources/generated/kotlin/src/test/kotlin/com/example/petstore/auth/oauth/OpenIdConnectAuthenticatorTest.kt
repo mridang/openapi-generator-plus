@@ -78,7 +78,6 @@ class OpenIdConnectAuthenticatorTest {
     @Tag("authoidc002")
     @DisplayName("builds authorization url from discovery")
     fun buildsAuthorizationUrlFromDiscovery() {
-        @Suppress("ktlint:standard:max-line-length")
         val client = FakeApiClient()
         client.enqueue(
             """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
@@ -99,7 +98,6 @@ class OpenIdConnectAuthenticatorTest {
     @Tag("authoauthtwoauthcode018")
     @DisplayName("omits an empty state from the authorization url")
     fun omitsAnEmptyStateFromTheAuthorizationUrl() {
-        @Suppress("ktlint:standard:max-line-length")
         val client = FakeApiClient()
         client.enqueue(
             """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
@@ -120,7 +118,6 @@ class OpenIdConnectAuthenticatorTest {
     @Tag("authoidc010")
     @DisplayName("fetches discovery document")
     fun fetchesDiscoveryDocument() {
-        @Suppress("ktlint:standard:max-line-length")
         val client = FakeApiClient()
         client.enqueue(
             """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
@@ -139,7 +136,6 @@ class OpenIdConnectAuthenticatorTest {
     @Tag("authoidc008")
     @DisplayName("does not send the transport default headers to the discovery endpoint")
     fun doesNotSendTheTransportDefaultHeadersToTheDiscoveryEndpoint() {
-        @Suppress("ktlint:standard:max-line-length")
         val client = FakeApiClient()
         client.enqueue(
             """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
@@ -171,7 +167,6 @@ class OpenIdConnectAuthenticatorTest {
     @Tag("authoidc017")
     @DisplayName("obtains token after code exchange")
     fun obtainsTokenAfterCodeExchange() {
-        @Suppress("ktlint:standard:max-line-length")
         val client = FakeApiClient()
         // Discovery document
         client.enqueue(
@@ -193,7 +188,6 @@ class OpenIdConnectAuthenticatorTest {
     @Tag("authoidc013")
     @DisplayName("get auth headers returns bearer after exchange")
     fun getAuthHeadersReturnsBearerAfterExchange() {
-        @Suppress("ktlint:standard:max-line-length")
         val client = FakeApiClient()
         // Discovery document
         client.enqueue(
@@ -461,7 +455,6 @@ class OpenIdConnectAuthenticatorTest {
     @Tag("authoidc011")
     @DisplayName("fetches discovery document only once")
     fun fetchesDiscoveryDocumentOnlyOnce() {
-        @Suppress("ktlint:standard:max-line-length")
         val client = FakeApiClient()
         client.enqueue(
             """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
@@ -482,7 +475,6 @@ class OpenIdConnectAuthenticatorTest {
     @Test
     @Tag("authoidc024")
     @DisplayName("throws when discovery issuer does not match the discovery url")
-    @Suppress("ktlint:standard:max-line-length")
     fun throwsWhenDiscoveryIssuerDoesNotMatchTheDiscoveryUrl() {
         // F859: a document served under one issuer must not name another.
         for (doc in listOf(
@@ -506,7 +498,6 @@ class OpenIdConnectAuthenticatorTest {
     @Tag("authoidc004")
     @DisplayName("discovery accepts a matching issuer with a trailing slash")
     fun discoveryAcceptsAMatchingIssuerWithATrailingSlash() {
-        @Suppress("ktlint:standard:max-line-length")
         val client = FakeApiClient()
         client.enqueue(
             """{"issuer":"https://auth.example.com/","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
@@ -530,7 +521,6 @@ class OpenIdConnectAuthenticatorTest {
             "http://[::1]:8080/token" to true,
             "http://idp.example.com/token" to false,
         )) {
-            @Suppress("ktlint:standard:max-line-length")
             val client = FakeApiClient()
             client.enqueue(
                 """{"issuer":"https://auth.example.com","authorization_endpoint":"http://localhost:8080/authorize","token_endpoint":"$tokenEndpoint"}""",
@@ -586,7 +576,6 @@ class OpenIdConnectAuthenticatorTest {
     @DisplayName("a discovered endpoint that is not https is rejected")
     fun aDiscoveredEndpointThatIsNotHttpsIsRejected() {
         // F859: the token endpoint receives the client secret and the code.
-        @Suppress("ktlint:standard:max-line-length")
         val client = FakeApiClient()
         client.enqueue(
             """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"http://auth.example.com/token"}""",
@@ -611,7 +600,6 @@ class OpenIdConnectAuthenticatorTest {
         assertTrue(rendered.contains("***"))
     }
 
-    @Suppress("ktlint:standard:max-line-length")
     private fun discovery(authorizeUrl: String) =
         """{"issuer":"https://auth.example.com","authorization_endpoint":"$authorizeUrl","token_endpoint":"https://auth.example.com/token"}"""
 
@@ -903,7 +891,6 @@ class OpenIdConnectAuthenticatorTest {
     @Tag("misc200")
     @DisplayName("a discovery document whose issuer names another server is rejected")
     fun aDiscoveryDocumentWhoseIssuerNamesAnotherServerIsRejected() {
-        @Suppress("ktlint:standard:max-line-length")
         val client = FakeApiClient()
         client.enqueue(
             """{"issuer":"https://evil.example.net","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",

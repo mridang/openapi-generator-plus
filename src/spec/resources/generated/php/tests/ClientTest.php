@@ -288,7 +288,6 @@ test('closing the client cancels open streams and the next read raises the close
 
     expect(microtime(true) - $started)->toBeLessThan(5.0);
     expect(fn (): string => $stream->read(1))->toThrow(\LogicException::class, 'client closed');
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(fn (): mixed => $open->invoke($api, 'GET', '/items/events', [], [], null, ['application/octet-stream'], null))
         ->toThrow(\LogicException::class, 'client closed');
 })->group('streaming021');
@@ -379,7 +378,6 @@ test('a supplied HTTP client conflicts with sdk proxy and tls settings', functio
     'tls verification off' => [fn () => TransportOptions::builder()->verifySsl(false)->build()],
 ]);
 
-/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a caller HTTP client or connection is refused at construction when a proxy is also configured', function (): void {
     $factory = new Psr17Factory();
     $stub = new StubPsr18Client();
@@ -581,21 +579,17 @@ test('an empty base URL or token environment value counts as unset and fails nam
 })->group('config025');
 
 test('every API group has an interface listing its operations and the with http info variants', function (): void {
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect((new \ReflectionClass(\PetstoreClient\Api\AdoptionsApi::class))->implementsInterface(\PetstoreClient\Api\AdoptionsApiInterface::class))->toBeTrue();
     $adoptionsListed = get_class_methods(\PetstoreClient\Api\AdoptionsApiInterface::class);
     expect($adoptionsListed)->toContain('createAdoption')->toContain('createAdoptionWithHttpInfo');
     expect($adoptionsListed)->toContain('getAdoption')->toContain('getAdoptionWithHttpInfo');
     expect($adoptionsListed)->toContain('uploadAdoptionContract')->toContain('uploadAdoptionContractWithHttpInfo');
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect((new \ReflectionClass(\PetstoreClient\Api\DocumentsApi::class))->implementsInterface(\PetstoreClient\Api\DocumentsApiInterface::class))->toBeTrue();
     $documentsListed = get_class_methods(\PetstoreClient\Api\DocumentsApiInterface::class);
     expect($documentsListed)->toContain('searchDocuments')->toContain('searchDocumentsWithHttpInfo');
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect((new \ReflectionClass(\PetstoreClient\Api\HealthApi::class))->implementsInterface(\PetstoreClient\Api\HealthApiInterface::class))->toBeTrue();
     $healthListed = get_class_methods(\PetstoreClient\Api\HealthApiInterface::class);
     expect($healthListed)->toContain('pingHealth')->toContain('pingHealthWithHttpInfo');
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect((new \ReflectionClass(\PetstoreClient\Api\PetApi::class))->implementsInterface(\PetstoreClient\Api\PetApiInterface::class))->toBeTrue();
     $petListed = get_class_methods(\PetstoreClient\Api\PetApiInterface::class);
     expect($petListed)->toContain('addPet')->toContain('addPetWithHttpInfo');
@@ -649,7 +643,6 @@ test('every API group has an interface listing its operations and the with http 
     expect($petListed)->toContain('uploadPetDocument')->toContain('uploadPetDocumentWithHttpInfo');
     expect($petListed)->toContain('uploadPetDocumentOctet')->toContain('uploadPetDocumentOctetWithHttpInfo');
     expect($petListed)->toContain('uploadPetScan')->toContain('uploadPetScanWithHttpInfo');
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect((new \ReflectionClass(\PetstoreClient\Api\ProblemsApi::class))->implementsInterface(\PetstoreClient\Api\ProblemsApiInterface::class))->toBeTrue();
     $problemsListed = get_class_methods(\PetstoreClient\Api\ProblemsApiInterface::class);
     expect($problemsListed)->toContain('getFallback')->toContain('getFallbackWithHttpInfo');
@@ -658,7 +651,6 @@ test('every API group has an interface listing its operations and the with http 
     expect($problemsListed)->toContain('getRange')->toContain('getRangeWithHttpInfo');
     expect($problemsListed)->toContain('getUpstream')->toContain('getUpstreamWithHttpInfo');
     expect($problemsListed)->toContain('takeLock')->toContain('takeLockWithHttpInfo');
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect((new \ReflectionClass(\PetstoreClient\Api\StoreApi::class))->implementsInterface(\PetstoreClient\Api\StoreApiInterface::class))->toBeTrue();
     $storeListed = get_class_methods(\PetstoreClient\Api\StoreApiInterface::class);
     expect($storeListed)->toContain('createAccount')->toContain('createAccountWithHttpInfo');
@@ -695,7 +687,6 @@ test('every API group has an interface listing its operations and the with http 
     expect($storeListed)->toContain('watchNoticesStream');
     expect($storeListed)->toContain('watchOrderEnvelopesStream');
     expect($storeListed)->toContain('watchOrdersStream');
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect((new \ReflectionClass(\PetstoreClient\Api\TasksApi::class))->implementsInterface(\PetstoreClient\Api\TasksApiInterface::class))->toBeTrue();
     $tasksListed = get_class_methods(\PetstoreClient\Api\TasksApiInterface::class);
     expect($tasksListed)->toContain('getCurrentTask')->toContain('getCurrentTaskWithHttpInfo');
@@ -877,7 +868,6 @@ test('closing the SDK client does not close an HTTP client or session the caller
     expect($counts->closes)->toBe(0);
 })->group('lifecycle045');
 
-/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict', function (TransportOptions $options): void {
     $factory = new Psr17Factory();
     $stub = new StubPsr18Client();
@@ -925,7 +915,6 @@ test('calling close on a client that is already closed does nothing and raises n
     expect($client->isClosed())->toBeTrue();
 })->group('misc203');
 
-/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a client built without a required host or token fails at once with a missing credential error', function (): void {
     $name = 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN';
     $previous = getenv($name);
@@ -968,7 +957,6 @@ test('a credential not passed to the constructor is read from the matching envir
     }
 })->group('misc207');
 
-/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('an environment variable set to an empty value is treated as unset by the implicit authenticator', function (): void {
     $name = 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN';
     $previous = getenv($name);
@@ -1026,7 +1014,6 @@ test('the client provides a generated wrapper class for every security scheme th
     expect(class_exists(\PetstoreClient\Auth\OAuth\DeviceAuthDeviceAuthorizationAuthenticator::class))->toBeTrue();
     expect(class_exists(\PetstoreClient\Auth\OAuth\AdoptionAuthAuthorizationCodeAuthenticator::class))->toBeTrue();
     expect(class_exists(\PetstoreClient\Auth\OAuth\PkceAuthAuthorizationCodeAuthenticator::class))->toBeTrue();
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(class_exists(\PetstoreClient\Auth\OAuth\AdoptionClientAuthClientCredentialsAuthenticator::class))->toBeTrue();
     expect(class_exists(\PetstoreClient\Auth\OAuth\SsoAuthAuthenticator::class))->toBeTrue();
 })->group('misc073');

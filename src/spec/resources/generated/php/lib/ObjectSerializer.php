@@ -2,7 +2,6 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -108,7 +107,6 @@ class ObjectSerializer
     /** @var string|null the per-process marker of a number-shaped decimal on its way to json_encode */
     private static ?string $decimalMarker = null;
 
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     /** @var array<class-string, array<string, array{0: string, 1: string, 2: bool}>> the decimal and model properties of each class */
     private static array $decimalPlans = [];
 
@@ -141,22 +139,18 @@ class ObjectSerializer
                     }
 
                     /** @param array<string, mixed> $context */
-                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
                     {
-                        /* phpcs:ignore Generic.Files.LineLength.TooLong */
                         return $data instanceof \UnitEnum && !$data instanceof \BackedEnum && method_exists($data, 'value');
                     }
 
                     /** @param array<string, mixed> $context */
-                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): \UnitEnum
                     {
                         return ValueSerializer::pureEnumFromWire($type, $data);
                     }
 
                     /** @param array<string, mixed> $context */
-                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
                     {
                         $class = ltrim($type, '\\');
@@ -296,19 +290,16 @@ class ObjectSerializer
                         return (array) ObjectSerializer::tupleToWire($data);
                     }
 
-                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
                     {
                         return ObjectSerializer::isTupleValue($data);
                     }
 
-                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
                     {
                         return ObjectSerializer::deserialize($data, ltrim($type, '\\'));
                     }
 
-                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
                     {
                         return ObjectSerializer::isTupleClass(ltrim($type, '\\'));
@@ -605,7 +596,6 @@ class ObjectSerializer
                 $normalized[$wireName] = $day->format('Y-m-d');
             } elseif ($day instanceof \Ds\Collection) {
                 $normalized[$wireName] = array_map(
-                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     static fn (mixed $each): mixed => $each instanceof \DateTimeInterface ? $each->format('Y-m-d') : $each,
                     $day->toArray()
                 );
@@ -2909,7 +2899,6 @@ class ObjectSerializer
                     if ($kind === 'decimals') {
                         $value[$key] = self::readDecimal($item, $stringShaped, $itemAt, $wireName);
                     } elseif (is_array($item)) {
-                        /* phpcs:ignore Generic.Files.LineLength.TooLong */
                         $value[$key] = self::liftDecimals($item, self::concreteClass($target, $item), $itemAt, $depth + 1);
                     }
                 }
@@ -2983,7 +2972,6 @@ class ObjectSerializer
             }
             if (str_starts_with($typeName, 'Ds\\')) {
                 $doc = (string) $property->getDocComment();
-                /* phpcs:ignore Generic.Files.LineLength.TooLong */
                 if (preg_match('/@var\s+\\\\?Ds\\\\(?:Vector|Set|Map)<(?:[^<>,]+,\s*)?\\\\?([A-Za-z0-9_\\\\]+)>/', $doc, $inner) !== 1) {
                     continue;
                 }

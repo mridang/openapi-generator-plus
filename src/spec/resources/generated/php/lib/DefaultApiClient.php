@@ -2,7 +2,6 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -284,7 +283,6 @@ class DefaultApiClient extends AbstractApiClient
             return new RawHttpResponse($statusCode, $responseBody, $rawHeaders);
         } catch (TimeoutExceptionInterface $e) {
             $this->throwIfCancelledBy($cancellation, $e);
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             throw new NetworkTimeoutException("API Request timed out: " . $this->redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
         } catch (TransportExceptionInterface $e) {
             $this->throwIfCancelledBy($cancellation, $e);
@@ -294,12 +292,10 @@ class DefaultApiClient extends AbstractApiClient
              * NetworkException or NetworkTimeoutException depending on which
              * timer fired first. Classify that message as the timeout it is. */
             if (preg_match('/max duration|timed? ?out/i', $e->getMessage()) === 1) {
-                /* phpcs:ignore Generic.Files.LineLength.TooLong */
                 throw new NetworkTimeoutException("API Request timed out: " . $this->redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
             }
 
             /* Connection refused, DNS, TLS handshake, reset: no HTTP response. */
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             throw new NetworkException("API Request failed: " . $this->redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
         }
     }
@@ -398,16 +394,13 @@ class DefaultApiClient extends AbstractApiClient
             $rawHeaders = $response->getHeaders(false);
         } catch (TimeoutExceptionInterface $e) {
             $this->throwIfCancelledBy($cancellation, $e);
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             throw new NetworkTimeoutException("API Request timed out: " . $this->redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
         } catch (TransportExceptionInterface $e) {
             $this->throwIfCancelledBy($cancellation, $e);
             if (preg_match('/max duration|timed? ?out/i', $e->getMessage()) === 1) {
-                /* phpcs:ignore Generic.Files.LineLength.TooLong */
                 throw new NetworkTimeoutException("API Request timed out: " . $this->redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
             }
 
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             throw new NetworkException("API Request failed: " . $this->redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
         }
 
@@ -417,7 +410,6 @@ class DefaultApiClient extends AbstractApiClient
         $started = false;
         $finished = false;
         $clockWatchdog = !($this->clock instanceof SystemClock);
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $pull = function () use ($client, $response, $idleSeconds, $clockWatchdog, $method, $url, $path, $cancellation, &$chunks, &$started, &$finished): ?string {
             if ($finished) {
                 return null;
@@ -432,7 +424,6 @@ class DefaultApiClient extends AbstractApiClient
              * clock and on the real clock, and the real clock is the outer safety net. */
             $silentOnClock = $this->monotonic();
             $silentSince = microtime(true);
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             $chunks ??= $client->stream($response, $idleSeconds === null ? \INF : ($clockWatchdog ? self::STREAM_SELECT_SECONDS : $idleSeconds));
             try {
                 /* The chunk handed out by the previous call is left current until now: moving
@@ -446,7 +437,6 @@ class DefaultApiClient extends AbstractApiClient
                     /* isTimeout() comes first: on a chunk that carries a transport failure (the abort
                      * of a cancellation among them) it raises that failure, handled below. */
                     if ($chunk->isTimeout()) {
-                        /* phpcs:ignore Generic.Files.LineLength.TooLong */
                         if ($cancellation instanceof \PetstoreClient\CancellationToken && $cancellation->isCancelled()) {
                             $finished = true;
                             $response->cancel();
@@ -455,7 +445,6 @@ class DefaultApiClient extends AbstractApiClient
                         if ($clockWatchdog && $idleSeconds !== null) {
                             $silent = max($this->monotonic() - $silentOnClock, microtime(true) - $silentSince);
                             if ($silent < $idleSeconds) {
-                                /* phpcs:ignore Generic.Files.LineLength.TooLong */
                                 /* The watchdog tick: the client's sleeper moves the clock on (a fake sleeper does it at once). */
                                 try {
                                     $this->pause(self::STREAM_POLL_SECONDS);
@@ -464,7 +453,6 @@ class DefaultApiClient extends AbstractApiClient
                                     $response->cancel();
                                     throw $e;
                                 }
-                                /* phpcs:ignore Generic.Files.LineLength.TooLong */
                                 /* A new stream after each tick: a timed-out stream may end, so the next look must not depend on it. */
                                 $chunks = $client->stream($response, self::STREAM_SELECT_SECONDS);
                                 continue;

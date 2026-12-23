@@ -16,7 +16,6 @@ from petstore_client.models.adoption import Adoption as Adoption
 from petstore_client.models.adoption_outcome import AdoptionOutcome as AdoptionOutcome
 from petstore_client.models.adoption_result import AdoptionResult as AdoptionResult
 from petstore_client.models.alias_containers import AliasContainers as AliasContainers
-from petstore_client.models.alias_of_union import AliasOfUnion as AliasOfUnion
 from petstore_client.models.allowance import Allowance as Allowance
 from petstore_client.models.allowance_tier import AllowanceTier as AllowanceTier
 from petstore_client.models.api_response import ApiResponse as ApiResponse

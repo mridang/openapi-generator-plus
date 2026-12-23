@@ -72,7 +72,6 @@ class Paginator<T, C> private constructor(
          * @param requestPath the path of the operation, for errors
          * @return the paginator
          */
-        @Suppress("ktlint:standard:max-line-length")
         fun <T, C : Any, B> ofCursor(
             start: C?,
             fetch: suspend (C?) -> ApiResult<B>,

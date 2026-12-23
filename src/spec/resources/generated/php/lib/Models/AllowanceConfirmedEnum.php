@@ -2,7 +2,6 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -34,7 +33,6 @@ enum AllowanceConfirmedEnum
     /** Returns the case whose wire value is $value, or throws a ValueError when no case has it. */
     public static function from(bool $value): self
     {
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         return self::tryFrom($value) ?? throw new \ValueError(json_encode($value) . ' is not a valid value for ' . self::class);
     }
 

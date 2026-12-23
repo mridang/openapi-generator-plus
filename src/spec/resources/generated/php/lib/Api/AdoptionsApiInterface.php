@@ -2,7 +2,6 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -35,7 +34,6 @@ interface AdoptionsApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function createAdoption(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): \PetstoreClient\Models\Adoption;
 
     /**
@@ -44,7 +42,6 @@ interface AdoptionsApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function createAdoptionWithHttpInfo(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): ApiResult;
 
     /**
@@ -55,7 +52,6 @@ interface AdoptionsApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getAdoption(\Symfony\Component\Uid\Uuid $adoptionId, ?GetAdoptionOptions $options = null): \PetstoreClient\Models\AdoptionResult;
 
     /**
@@ -65,7 +61,6 @@ interface AdoptionsApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getAdoptionWithHttpInfo(\Symfony\Component\Uid\Uuid $adoptionId, ?GetAdoptionOptions $options = null): ApiResult;
 
     /**
@@ -75,7 +70,6 @@ interface AdoptionsApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadAdoptionContract(\Symfony\Component\Uid\Uuid $adoptionId, \PetstoreClient\BodySource $body, ?UploadAdoptionContractOptions $options = null): void;
 
     /**
@@ -85,6 +79,5 @@ interface AdoptionsApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadAdoptionContractWithHttpInfo(\Symfony\Component\Uid\Uuid $adoptionId, \PetstoreClient\BodySource $body, ?UploadAdoptionContractOptions $options = null): ApiResult;
 }

@@ -211,7 +211,6 @@ abstract class BaseApi {
      * @return ApiHttpResponse containing status code, body, and headers
      * @throws ApiException if the API call fails
      */
-    @Suppress("ktlint:standard:max-line-length")
     protected suspend fun invokeApi(
         method: String,
         path: String,
@@ -475,7 +474,6 @@ abstract class BaseApi {
                 // parsers don't URL-decode, so `=` (base64 padding) would
                 // arrive as literal `%3D` and break JWT/session cookies.
                 // Validate and pass through raw instead.
-                @Suppress("ktlint:standard:max-line-length")
                 val cookieStr =
                     cookies.entries.joinToString("; ") { (name, value) ->
                         require(isValidCookieName(name)) {
@@ -958,7 +956,6 @@ abstract class BaseApi {
      * @return the result whose data is the open [ByteStream]; its raw body is empty
      * @throws ApiException if the API call fails
      */
-    @Suppress("ktlint:standard:max-line-length")
     protected suspend fun invokeApiForStream(
         method: String,
         path: String,
@@ -1034,7 +1031,6 @@ abstract class BaseApi {
      * @return the open stream of items
      * @throws ApiException if the API call fails
      */
-    @Suppress("ktlint:standard:max-line-length")
     protected suspend fun <T> invokeApiForJsonLines(
         method: String,
         path: String,
@@ -1115,7 +1111,6 @@ abstract class BaseApi {
      * @return the open stream of events
      * @throws ApiException if the first request fails
      */
-    @Suppress("ktlint:standard:max-line-length")
     protected suspend fun <T> invokeApiForSse(
         method: String,
         path: String,

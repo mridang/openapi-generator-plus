@@ -16,7 +16,6 @@ class PkceAuthAuthorizationCodeAuthenticator : OAuth2AuthorizationCodeAuthentica
      * @param redirectUri the redirectUri credential; left out, it is read once from `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI` (an empty value counts as unset)
      * @throws IllegalArgumentException if a credential is neither passed nor set in its variable
      */
-    @Suppress("ktlint:standard:max-line-length")
     constructor(
         host: String,
         clientId: String? = null,

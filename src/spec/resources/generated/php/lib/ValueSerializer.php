@@ -2,7 +2,6 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -737,7 +736,6 @@ final class ValueSerializer
         }
         $case = $type::tryFrom($data);
         if ($case === null) {
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             throw new NotNormalizableValueException(sprintf('%s is not a valid value for enum %s.', json_encode($data), $type));
         }
 

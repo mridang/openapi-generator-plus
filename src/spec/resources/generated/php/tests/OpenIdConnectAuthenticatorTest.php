@@ -2,7 +2,6 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -108,7 +107,6 @@ test('throws when discovery issuer does not match the discovery url', function (
     $authenticator->setApiClient($client);
 
     expect(fn () => $authenticator->buildAuthorizationUrl())
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         ->toThrow(SerializationException::class, "issuer 'https://evil.example.com' does not match 'https://auth.example.com'");
 })->group('authoidc024');
 
@@ -132,7 +130,6 @@ test('discovery accepts a matching issuer with a trailing slash', function (): v
     expect($authenticator->buildAuthorizationUrl())->toContain('https://auth.example.com/authorize?');
 })->group('authoidc004');
 
-/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('discovery rejects a clear text endpoint unless it is loopback', function (string $endpoint, bool $accepted): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
@@ -180,7 +177,6 @@ test('omits an empty state from the authorization url', function (): void {
 
     expect($url)->not->toContain('state');
     // Each URL carries its own PKCE challenge, so everything else must match.
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $withoutChallenge = static fn (string $u): string => (string) preg_replace('/(code_challenge|nonce)=[^&]*/', '', $u);
     expect($withoutChallenge($url))->toBe($withoutChallenge($authenticator->buildAuthorizationUrl()));
 })->group('authoauthtwoauthcode018');
@@ -300,9 +296,7 @@ test('a cached discovery document is fetched again once its max age has elapsed'
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
     ]);
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders(['Cache-Control' => 'max-age=60'])));
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders(['Cache-Control' => 'max-age=60'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
@@ -520,7 +514,6 @@ test('throws when discovery missing authorization endpoint', function (): void {
     $authenticator->setApiClient($client);
 
     expect(fn () => $authenticator->buildAuthorizationUrl())
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         ->toThrow(\PetstoreClient\Errors\SerializationException::class, "OIDC discovery document is missing 'authorization_endpoint'");
 })->group('authoidc025');
 
@@ -542,7 +535,6 @@ test('throws when discovery missing token endpoint', function (): void {
     $authenticator->setApiClient($client);
 
     expect(fn () => $authenticator->buildAuthorizationUrl())
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         ->toThrow(\PetstoreClient\Errors\SerializationException::class, "OIDC discovery document is missing 'token_endpoint'");
 })->group('authoidc026');
 
@@ -573,9 +565,7 @@ test('a discovery document served with max age of zero is fetched again on every
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
     ]);
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders(['Cache-Control' => 'public, max-age=0'])));
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders(['Cache-Control' => 'public, max-age=0'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
@@ -637,9 +627,7 @@ function oidcDiscoveryFor(string $host): string
 
 test('failed rediscovery keeps the old delegate', function (): void {
     $client = new MockTokenApiClient();
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('auth'), new ResponseHeaders(['Cache-Control' => 'max-age=0'])));
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(200, '{"access_token":"oidc-tok","expires_in":3600}', new ResponseHeaders([])));
     $client->enqueueResponse(new ApiHttpResponse(500, '{}', new ResponseHeaders([])));
     $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('auth'), new ResponseHeaders([])));
@@ -669,9 +657,7 @@ test('failed rediscovery keeps the old delegate', function (): void {
 test('invalidate access token keeps the session and the refresh token', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('auth'), new ResponseHeaders([])));
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(200, '{"access_token":"at1","refresh_token":"rt","expires_in":3600}', new ResponseHeaders([])));
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(200, '{"access_token":"at2","refresh_token":"rt","expires_in":3600}', new ResponseHeaders([])));
 
     $authenticator = new OpenIdConnectAuthenticator(
@@ -698,11 +684,8 @@ test('invalidate access token keeps the session and the refresh token', function
 
 test('rediscovery keeps the pkce verifier of the authorization url', function (): void {
     $client = new MockTokenApiClient();
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('auth'), new ResponseHeaders(['Cache-Control' => 'max-age=0'])));
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('login'), new ResponseHeaders(['Cache-Control' => 'max-age=0'])));
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(200, '{"access_token":"oidc-tok","expires_in":3600}', new ResponseHeaders([])));
 
     $authenticator = new OpenIdConnectAuthenticator(
@@ -812,7 +795,6 @@ test('the redacted repr shows the non secret fields', function (): void {
     expect($printR)->toContain('[redirectUri] => https://app.example.com/callback');
 })->group('authoauthtwoauthcode025');
 
-/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a discovery response without a usable max age is cached for the default lifetime', function (array $headers): void {
     $client = new MockTokenApiClient();
     $discovery = (string) json_encode([
@@ -874,7 +856,6 @@ test('after the cached discovery document expires later calls use the newly fetc
 
 test('a discovery document that is not a JSON object raises a serialization error without the body', function (): void {
     $client = new MockTokenApiClient();
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(200, '"leaked-body"', new ResponseHeaders(['Content-Type' => 'application/json'])));
     $authenticator = makeOpenIdConnectAuthenticatorForErrors($client);
 
@@ -921,9 +902,7 @@ test('OIDC discovery runs again when the cached document expires or its max age 
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
     ]);
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders(['Cache-Control' => 'max-age=0'])));
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders(['Cache-Control' => 'max-age=0'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
@@ -948,7 +927,6 @@ test('a discovery document whose issuer names another server is rejected', funct
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
     ]);
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
@@ -988,9 +966,7 @@ test('a failed OIDC discovery request reports its request path without the query
 })->group('misc201');
 test('a call made during a code exchange reuses the discovered configuration', function (): void {
     $client = makeOpenIdConnectMockClientWithDiscovery();
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueFailure(new \PetstoreClient\Errors\NetworkException('connection dropped', new \RuntimeException('dropped')));
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode(['access_token' => 'tok', 'expires_in' => 3600]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',

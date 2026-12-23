@@ -83,7 +83,6 @@ __all__ = [
     "AdoptionOutcome",
     "AdoptionResult",
     "AliasContainers",
-    "AliasOfUnion",
     "Allowance",
     "AllowanceTier",
     "ApiResponse",
@@ -343,9 +342,6 @@ from petstore_client.models.adoption_result import (
 )
 from petstore_client.models.alias_containers import (
     AliasContainers as AliasContainers,
-)
-from petstore_client.models.alias_of_union import (
-    AliasOfUnion as AliasOfUnion,
 )
 from petstore_client.models.allowance import (
     Allowance as Allowance,

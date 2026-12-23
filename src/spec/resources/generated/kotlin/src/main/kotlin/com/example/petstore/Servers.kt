@@ -47,7 +47,6 @@ object Servers {
      * # A line that starts with a hash mark, which a comment reads as a marker.
      * A line that closes * / early, and one that holds """ triple quotes.
      */
-    @Suppress("ktlint:standard:max-line-length")
     val SERVER_1: ServerConfiguration =
         ServerConfiguration(
             "https://{environment}.example.com/api/{version}",

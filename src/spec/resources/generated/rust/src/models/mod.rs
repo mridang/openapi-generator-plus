@@ -10,8 +10,6 @@ mod adoption_result;
 pub use adoption_result::*;
 mod alias_containers;
 pub use alias_containers::*;
-mod alias_of_union;
-pub use alias_of_union::*;
 mod allowance;
 pub use allowance::*;
 mod allowance_tier;

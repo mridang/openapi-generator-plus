@@ -118,7 +118,6 @@ export 'src/models/adoption.dart';
 export 'src/models/adoption_outcome.dart';
 export 'src/models/adoption_result.dart';
 export 'src/models/alias_containers.dart';
-export 'src/models/alias_of_union.dart';
 export 'src/models/allowance.dart';
 export 'src/models/allowance_tier.dart';
 export 'src/models/api_response.dart';

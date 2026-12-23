@@ -13,7 +13,6 @@ export * from "./adoption.js";
 export * from "./adoption-outcome.js";
 export * from "./adoption-result.js";
 export * from "./alias-containers.js";
-export * from "./alias-of-union.js";
 export * from "./allowance.js";
 export * from "./allowance-tier.js";
 export * from "./api-response.js";
