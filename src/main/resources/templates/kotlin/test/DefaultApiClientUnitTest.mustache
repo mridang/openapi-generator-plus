@@ -4573,6 +4573,12 @@ class DefaultApiClientUnitTest {
                 )
             }
             assertTrue(contentType!!.startsWith("multipart/mixed; boundary="), contentType)
+            // The boundary is a lower-case UUID with dashes, as in every SDK.
+            assertTrue(
+                Regex("^multipart/mixed; boundary=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+                    .matches(contentType),
+                contentType,
+            )
         }
     }
     @Nested

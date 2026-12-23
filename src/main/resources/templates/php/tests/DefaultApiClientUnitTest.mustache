@@ -3896,6 +3896,8 @@ test('a multipart request keeps its declared subtype with a boundary or falls ba
 
     [, $value] = explode(': ', $capturedHeaders['content-type'][0], 2);
     expect($value)->toStartWith('multipart/form-data; boundary=');
+    /* The boundary is a lower-case UUID with dashes, as in every SDK. */
+    expect($value)->toMatch('/^multipart\/form-data; boundary=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/');
 })->group('misc100');
 
 test('all attempts and their waits stay within the callers timeout and an overrunning wait is skipped', function (): void {

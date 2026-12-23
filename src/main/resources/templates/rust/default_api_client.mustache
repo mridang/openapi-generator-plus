@@ -230,7 +230,7 @@ impl DefaultApiClient {
              * is sent as it is read and never buffered. */
             Some(RequestBody::Source(source)) => Some(Payload::Source(source.clone())),
             Some(RequestBody::OrderedMultipart(parts)) => {
-                let boundary = format!("----RustFormBoundary{}", Uuid::new_v4().simple());
+                let boundary = Uuid::new_v4().to_string();
                 let source = ordered_multipart_source(parts, &boundary)
                     .map_err(|e| Box::new(e) as Box<dyn std::error::Error + Send + Sync>)?;
                 let subtype = merged
@@ -253,7 +253,7 @@ impl DefaultApiClient {
                 Some(Payload::Source(source))
             }
             Some(RequestBody::Multipart(fields)) => {
-                let boundary = format!("----RustFormBoundary{}", Uuid::new_v4().simple());
+                let boundary = Uuid::new_v4().to_string();
                 /* The file parts are streamed from their sources as the request
                  * is sent, so the body is never built in memory whole. */
                 let source = multipart_source(fields, &boundary)
@@ -1518,7 +1518,7 @@ fn append_multipart_part(
                         "a nested encoding needs a multipart Content-Type on its part".to_string(),
                     )
                 })?;
-            let inner = format!("----RustFormBoundary{}", Uuid::new_v4().simple());
+            let inner = Uuid::new_v4().to_string();
             let nested_type = format!("{declared}; boundary={inner}");
             out.extend_from_slice(b"--");
             out.extend_from_slice(boundary.as_bytes());

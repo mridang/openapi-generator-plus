@@ -662,14 +662,14 @@ public class BaseApi: @unchecked Sendable {
         } else if params.contentType.lowercased().hasPrefix("multipart/"),
             let ordered = params.body as? ValueSerializer.OrderedParts
         {
-            let boundary = UUID().uuidString
+            let boundary = UUID().uuidString.lowercased()
             /* The declared subtype (form-data, related, mixed) is kept; only the boundary is added. */
             headers["Content-Type"] = "\(Self.multipartMediaType(params.contentType)); boundary=\(boundary)"
             serializedBody = try Self.buildOrderedMultipartSource(ordered, boundary: boundary)
         } else if params.contentType.lowercased().hasPrefix("multipart/"),
             let formFields = Self.formFields(params.body)
         {
-            let boundary = UUID().uuidString
+            let boundary = UUID().uuidString.lowercased()
             /* The declared subtype (form-data, related, mixed) is kept; only the boundary is added. */
             headers["Content-Type"] = "\(Self.multipartMediaType(params.contentType)); boundary=\(boundary)"
             serializedBody = try Self.buildMultipartSource(ordered: formFields, boundary: boundary)
@@ -1434,7 +1434,7 @@ public class BaseApi: @unchecked Sendable {
         _ pieces: inout [MultipartPiece], _ body: inout Data, boundary: String, dispositionName: String,
         declared: String, headers: [(name: String, value: String)], value: Any, nested: ValueSerializer.NestedEncoding
     ) throws {
-        let inner = UUID().uuidString
+        let inner = UUID().uuidString.lowercased()
         var lines = "\r\nContent-Type: \(declared); boundary=\(inner)"
         for header in headers {
             lines += "\r\n\(header.name): \(header.value)"

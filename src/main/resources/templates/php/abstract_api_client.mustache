@@ -1838,7 +1838,11 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      */
     protected function multipartSource(array|OrderedParts $body): array
     {
-        $boundary = '----OpenAPIPhp' . bin2hex(random_bytes(16));
+        /* A lower-case UUID with dashes, the boundary every SDK writes. */
+        $bytes = random_bytes(16);
+        $bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
+        $bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+        $boundary = vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
         $crlf = "\r\n";
         /** @var list<string|BodySource> $pieces */
         $pieces = [];
