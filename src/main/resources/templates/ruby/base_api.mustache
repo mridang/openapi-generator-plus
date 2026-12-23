@@ -556,7 +556,7 @@ module {{moduleName}}
       # that a hook set or removed is the hook's, not the authenticator's, so it
       # names no token either.
       def drop_refused_token(auth, headers, hook_delta)
-        hooked = hook_delta ? hook_delta[:set].keys + hook_delta[:removed] : []
+        hooked = hook_delta ? hook_delta[:set].keys + hook_delta[:removed] : [] # : Array[String]
         value = headers.find { |name, _| name.casecmp?('Authorization') }&.last.to_s
         value = '' if hooked.any? { |name| name.casecmp?('Authorization') }
         if value.start_with?('Bearer ') && auth.respond_to?(:invalidate_refused_token)
