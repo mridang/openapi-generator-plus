@@ -1376,6 +1376,66 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Decision.** The message is `API returned status code 404`. The text has the HTTP status line, the `Request:` line without the query string, the response headers and the response body, in this order.
 
+## D360: A path value is encoded once, and a content path value is encoded as a path segment
+
+**Context.** PHP encoded every styled path value twice, so `a b` reached the server as `a%2520b` ([#717](https://github.com/mridang/openapi-generator-plus/issues/717)). Python and Elixir encoded a `content:` path value with the unreserved set where the other ten kept the path-segment characters literal ([#722](https://github.com/mridang/openapi-generator-plus/issues/722)).
+
+**Decision.** A path value is encoded exactly once, by the serializer of its style. A `content:` path value is the JSON text of the serializer encoded as a path segment, which keeps `;=,:@!$&'()*+` literal, in all twelve SDKs.
+
+## D361: A percent sign in an allowReserved query value is encoded
+
+**Context.** Node and C# kept an existing percent triplet in an `allowReserved` query value and ten SDKs wrote `%25` ([#723](https://github.com/mridang/openapi-generator-plus/issues/723)), so the value `a%2Fb` reached the server as two different values.
+
+**Decision.** D49 lists the characters that stay literal and `%` is not one of them. A percent sign is encoded as `%25` in all twelve SDKs, whether or not two digits follow it.
+
+## D362: A text response keeps a leading byte order mark, and its charset parameter is found by its exact name
+
+**Context.** Node, Dart and Rust removed a leading U+FEFF from a UTF-8 text body where the others kept it ([#732](https://github.com/mridang/openapi-generator-plus/issues/732)). Node, Dart, PHP and Ruby found `charset` anywhere in the `Content-Type`, so `xcharset` was honoured and `charset = x` was not ([#731](https://github.com/mridang/openapi-generator-plus/issues/731)).
+
+**Decision.** D18 removes the mark on JSON paths only; a text body keeps it in all twelve SDKs. The `charset` parameter is the parameter of that exact name, matched without case and with white space around the equals sign allowed.
+
+## D363: A response header of type integer is 32 bits, and a list header reads every line
+
+**Context.** A plain integer response header was limited to 32 bits in six SDKs, to 64 bits in three and not at all in three ([#849](https://github.com/mridang/openapi-generator-plus/issues/849)). Ruby, Node and Rust read only the first line of a repeated list header ([#848](https://github.com/mridang/openapi-generator-plus/issues/848)).
+
+**Decision.** D168 lists integer and long as separate kinds: an integer header outside the 32-bit range is a serialization error and a long header is held to 64 bits. A list header reads every line of the header and splits each line on its commas, keeping empty items.
+
+## D364: A negative body length is refused with one text
+
+**Context.** A negative length given to a `BodySource` was refused four ways, accepted by Go and written as `Content-Length: -5` by Swift, and the text form of the type had four shapes ([#823](https://github.com/mridang/openapi-generator-plus/issues/823)).
+
+**Decision.** Every SDK that can receive a negative length refuses it with the text `The length of a body cannot be negative` and the argument error of its language (a panic in Go and a precondition in Swift). The text form is `BodySource[kind, N bytes]` or `BodySource[kind, length unknown]`, with `single use` as the kind of a body that is read once.
+
+## D365: A multipart body has one boundary format and one reading of a null item
+
+**Context.** The boundary had five formats ([#854](https://github.com/mridang/openapi-generator-plus/issues/854)), a `multipart/mixed` response with two `boundary` parameters was split on a different one per SDK ([#730](https://github.com/mridang/openapi-generator-plus/issues/730)), a null item of a list field had three outcomes ([#847](https://github.com/mridang/openapi-generator-plus/issues/847)) and a nested part ended differently in three SDKs ([#850](https://github.com/mridang/openapi-generator-plus/issues/850)).
+
+**Decision.** The boundary of a request is a lower-case UUID with dashes. A response uses the first `boundary` parameter, and a quote is removed only as a pair. A null item of a list field is no part. The inner body of a nested part ends with its closing delimiter and then the line break that ends the part.
+
+## D366: An unset secret prints as null, and a secret is not written by the native serialisation
+
+**Context.** A `format: password` property that was not set printed as `***` in four SDKs ([#858](https://github.com/mridang/openapi-generator-plus/issues/858)), and `serialize()` and `Marshal.dump` wrote the raw value in PHP and Ruby ([#785](https://github.com/mridang/openapi-generator-plus/issues/785)).
+
+**Decision.** A set secret prints the placeholder and an unset one prints null (Rust and Swift print the optional as it is), so a log shows whether a secret was present. PHP and Ruby refuse the native serialisation of a secret like Python refuses to pickle one. The JSON form of the Rust and Swift type stays the codec of the SDK and is left open in #785.
+
+## D367: An event stream read after close ends with no items
+
+**Context.** Elixir raised when a server-sent event stream was read after it was closed and the other eleven SDKs ended the iteration ([#786](https://github.com/mridang/openapi-generator-plus/issues/786)).
+
+**Decision.** Reading a closed event stream ends with no items in all twelve SDKs. A `ByteStream` read after close stays an error (`streaming019`).
+
+## D368: A success body of a type the operation cannot decode is the Content-Type error
+
+**Context.** Elixir and Rust used their own text for the refusal of a non-JSON success body ([#734](https://github.com/mridang/openapi-generator-plus/issues/734)), PHP returned base64-decoded bytes in place of a model ([#852](https://github.com/mridang/openapi-generator-plus/issues/852)) and treated a body of white space as no data ([#735](https://github.com/mridang/openapi-generator-plus/issues/735)).
+
+**Decision.** D32 holds in all twelve SDKs: a non-JSON success body for a return that is not a string, text or binary is a serialization error with the text `Unexpected response Content-Type '<media-type>' for <Api>.<operation>: expected a JSON body`. A body of only white space is a body and goes to the decoder.
+
+## D369: An empty object in a non-exploded form query is sent as an empty value
+
+**Context.** Python and Go left the parameter out where nine SDKs sent `name=` ([#721](https://github.com/mridang/openapi-generator-plus/issues/721)).
+
+**Decision.** An object with no set field in a query parameter of `form` style with `explode: false` is written as `name=`, like an empty array.
+
 ## Decision numbers in use
 
-D293, D309, D313 to D319, D321 to D324, D326 to D329, D332, D333 and D337 onward are free on this branch. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D313 to D319, D321 to D324, D326 to D329, D332, D333, D341 to D359 and D370 onward are free on this branch; D360 to D369 are the decisions of the second review stack. D337 to D340 belong to the first. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
