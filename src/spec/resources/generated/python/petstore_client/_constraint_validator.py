@@ -14,6 +14,7 @@ is not exported from the package.
 """
 
 import re
+from decimal import Decimal
 from typing import Any, Callable, Dict, NoReturn, Optional, Pattern
 
 from petstore_client.models.allowance import Allowance
@@ -71,7 +72,7 @@ def _join(prefix: str, name: str) -> str:
 
 def _is_number(value: Any) -> bool:
     """Whether a value is a number the numeric keywords apply to."""
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    return isinstance(value, (int, float, Decimal)) and not isinstance(value, bool)
 
 
 def _size(value: Any) -> int:
@@ -81,7 +82,7 @@ def _size(value: Any) -> int:
 
 def _is_multiple_of(value: Any, limit: float) -> bool:
     """Whether a number is a multiple of a limit, within 1e-9 of a whole quotient."""
-    quotient = value / limit
+    quotient = float(value) / limit
     return bool(abs(quotient - round(quotient)) < 1e-9)
 
 

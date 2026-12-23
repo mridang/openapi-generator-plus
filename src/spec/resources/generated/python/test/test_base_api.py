@@ -16,6 +16,7 @@ import socket
 import threading
 import time
 from dataclasses import dataclass, field
+from decimal import Decimal
 from email.utils import formatdate
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, Iterator, Optional, Union
@@ -8022,6 +8023,11 @@ class TestConstraintValidation:
             ("pattern", {"label": "ab1"}, "label must match the pattern ^[a-z]+$"),
             ("minimum", {"count": 0}, "count must be greater than or equal to 1"),
             ("maximum", {"count": 11}, "count must be less than or equal to 10"),
+            (
+                "maximum of a plain number",
+                {"fee": Decimal("150")},
+                "fee must be less than or equal to 100",
+            ),
             ("exclusiveMinimum", {"ratio": 0.0}, "ratio must be greater than 0"),
             ("exclusiveMaximum", {"ratio": 1.0}, "ratio must be less than 1"),
             ("multipleOf", {"step": 7}, "step must be a multiple of 5"),
