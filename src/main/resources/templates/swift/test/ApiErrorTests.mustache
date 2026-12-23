@@ -849,16 +849,8 @@ import Testing
 
     /* An error for a response names the request it answered, without the query string. */
     // bhv: errors011
-<<<<<<< HEAD
-    @Test("from response keeps the request in the fields and shows it on a request line")
-    func testFromResponseKeepsTheRequestInTheFieldsAndShowsItOnARequestLine() {
-||||||| 9e10ae5635
-    @Test("from response names the request in the message and the fields")
-    func testFromResponseNamesTheRequestInTheMessageAndTheFields() {
-=======
     @Test("an error built from a response names the request in its message and fields")
     func testAnErrorBuiltFromAResponseNamesTheRequestInItsMessageAndFields() {
->>>>>>> origin/fix/test-names-c
         let err = ApiException.fromResponse(
             statusCode: 404, headers: [:], body: "", requestMethod: "GET",
             requestPath: "/v1/items/7?key=secret#top")

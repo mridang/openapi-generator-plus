@@ -7304,7 +7304,6 @@ void main() {
     );
 
     test(
-<<<<<<< HEAD
       'a request without a body carries no content length unless its method is POST PUT or PATCH',
       tags: ['headers810'],
       () async {
@@ -7334,12 +7333,7 @@ void main() {
     );
 
     test(
-      'a body shorter than its Content Length raises a network error never a silent short success',
-||||||| 358ba58860
-      'a body shorter than its Content Length raises a network error never a silent short success',
-=======
       'a body shorter than its Content-Length raises a network error never a silent short success',
->>>>>>> origin/fix/test-names-b-dart
       tags: ['streaming013'],
       () async {
         final server = await RawServer.serve((self, socket, hit, head) async {

@@ -5806,7 +5806,6 @@ void main() {
       }
     });
 
-<<<<<<< HEAD
     test('a request without a body carries no content length unless its method is POST PUT or PATCH', tags: ['headers810'], () async {
       final lengths = <String?>[];
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -5828,12 +5827,7 @@ void main() {
       }
     });
 
-    test('a body shorter than its Content Length raises a network error never a silent short success', tags: ['streaming013'], () async {
-||||||| 358ba58860
-    test('a body shorter than its Content Length raises a network error never a silent short success', tags: ['streaming013'], () async {
-=======
     test('a body shorter than its Content-Length raises a network error never a silent short success', tags: ['streaming013'], () async {
->>>>>>> origin/fix/test-names-b-dart
       final server = await RawServer.serve((self, socket, hit, head) async {
         await rawHead(socket, 200, ['Content-Length: 10']);
         await rawBytes(socket, utf8.encode('abcd'));

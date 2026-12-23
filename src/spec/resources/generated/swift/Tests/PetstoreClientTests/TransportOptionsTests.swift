@@ -112,22 +112,12 @@ import Testing
   }
 
   // bhv: options007
-<<<<<<< HEAD
-  @Test("a negative max retries is rejected")
-  func testANegativeMaxRetriesIsRejected() throws {
+  @Test("a negative retry limit is refused")
+  func testANegativeRetryLimitIsRefused() throws {
     #expect(
       ConfigurationException.invalidMaxRetries(-1).errorDescription
         == "Invalid maxRetries: must be a non-negative integer (got -1)")
     #expect(throws: ConfigurationException.invalidMaxRetries(-1)) {
-||||||| 9e10ae5635
-  @Test("a negative max retries is rejected")
-  func testANegativeMaxRetriesIsRejected() throws {
-    #expect(throws: ConfigurationException.self) {
-=======
-  @Test("a negative retry limit is refused")
-  func testANegativeRetryLimitIsRefused() throws {
-    #expect(throws: ConfigurationException.self) {
->>>>>>> origin/fix/test-names-c
       try TransportOptionsBuilder().maxRetries(-1).build()
     }
   }

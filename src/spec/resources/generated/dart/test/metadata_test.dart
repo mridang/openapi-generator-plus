@@ -836,7 +836,6 @@ void main() {
     );
 
     test(
-<<<<<<< HEAD
       'models that differ only in a secret field are not equal',
       tags: ['equality010'],
       () {
@@ -853,12 +852,7 @@ void main() {
     );
 
     test(
-      'to String dumps the fields and the additional Properties map',
-||||||| 358ba58860
-      'to String dumps the fields and the additional Properties map',
-=======
       'toString dumps the fields and the additionalProperties map',
->>>>>>> origin/fix/test-names-b-dart
       tags: ['models012'],
       () {
         final metadata = Freeform(

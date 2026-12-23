@@ -380,13 +380,7 @@ fn every_status_specific_error_accepts_an_optional_cause() {
 /// FromResponse puts the method and the path on a Request line of the text, and into the error's fields.
 #[test]
 /* bhv: errors011 */
-<<<<<<< HEAD
-fn from_response_names_the_request_in_the_text_and_the_fields() {
-||||||| 9e10ae5635
-fn from_response_names_the_request_in_the_message_and_the_fields() {
-=======
 fn an_error_built_from_a_response_names_the_request_in_its_message_and_fields() {
->>>>>>> origin/fix/test-names-c
     let err = ApiException::from_response(409, &{{packageName}}::ResponseHeaders::default(), "", Some("DELETE"), Some("/pets/9?force=1"));
 
     let text = err.to_string();

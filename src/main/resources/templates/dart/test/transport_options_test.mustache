@@ -94,8 +94,7 @@ void main() {
       expect(TransportOptionsBuilder().maxRetries(5).build().maxRetries, equals(5));
     });
 
-<<<<<<< HEAD
-    test('a negative max Retries is rejected', tags: ['options007'], () {
+    test('a negative maxRetries is rejected', tags: ['options007'], () {
       expect(
         () => TransportOptionsBuilder().maxRetries(-1),
         throwsA(isA<ArgumentError>().having(
@@ -104,13 +103,6 @@ void main() {
           'Invalid maxRetries: must be a non-negative integer (got -1)',
         )),
       );
-||||||| 358ba58860
-    test('a negative max Retries is rejected', tags: ['options007'], () {
-      expect(() => TransportOptionsBuilder().maxRetries(-1), throwsArgumentError);
-=======
-    test('a negative maxRetries is rejected', tags: ['options007'], () {
-      expect(() => TransportOptionsBuilder().maxRetries(-1), throwsArgumentError);
->>>>>>> origin/fix/test-names-b-dart
     });
 
     test('the default client exposes the retry policy of its options', tags: ['langdart079'], () {
