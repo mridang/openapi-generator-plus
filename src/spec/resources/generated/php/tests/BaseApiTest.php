@@ -1125,7 +1125,7 @@ test('serializes number query params', function (): void {
     expect($client->capturedUrl)->not->toContain('limit=10.0');
 })->group('serializationwire023');
 
-test('handles empty query params', function (): void {
+test('a call with no query parameters sends no query string', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $testApi = new TestableApi($client, $config);

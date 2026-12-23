@@ -540,7 +540,7 @@ namespace {
         expect(ValueSerializer::serialize('', 'path', 'string'))->toBe('');
     })->group('serializationparam034');
 
-    test('path encoding parity null returns empty', function (): void {
+    test('a null path value is written as an empty string', function (): void {
         expect(ValueSerializer::serialize(null, 'path', 'string'))->toBe('');
     })->group('serializationparam070');
 
