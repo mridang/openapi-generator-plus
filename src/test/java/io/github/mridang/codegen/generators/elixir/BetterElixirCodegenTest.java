@@ -548,7 +548,7 @@ class BetterElixirCodegenTest {
         param.paramName = "id";
         param.dataType = "String.t()";
         param.isPathParam = true;
-        param.setContent(Map.of("application/json", new io.swagger.v3.oas.models.media.MediaType()));
+        param.setContent(Map.of("application/json", new org.openapitools.codegen.CodegenMediaType(null, null, null)));
         param.vendorExtensions.put("wireLiteral", "q");
         param.vendorExtensions.put("decided",
                 io.github.mridang.codegen.generators.operation.DecidedParameter.of(param, "String.t()", "Id", false));
