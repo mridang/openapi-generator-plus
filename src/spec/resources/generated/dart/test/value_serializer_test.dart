@@ -1642,6 +1642,8 @@ void main() {
           // Space is illegal in a URL and must still be percent-encoded even
           // when reserved characters are preserved.
           expect(encodeQueryAllowingReserved('a b:c'), equals('a%20b:c'));
+        // A percent sign is encoded like any character, so an existing triplet is not kept.
+        expect(encodeQueryAllowingReserved('a%2Fb'), equals('a%252Fb'));
         },
       );
 

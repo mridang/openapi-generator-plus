@@ -501,16 +501,31 @@ class PhpOperationViewTest {
     }
 
     @Test
-    void aPathParameterIsStyledOrContentAndEncodedUnlessReserved() {
+    void aPathParameterIsStyledOrContentAndTheTemplateDoesNotEncodeAStyledValueAgain() {
         CodegenParameter id = describedId();
         op.pathParams.add(id);
         view();
         assertEquals(YES, view(id).get("styled"));
         assertEquals(NO, view(id).get("content"));
-        assertEquals(YES, view(id).get("encoded"));
+        // The styled serializer encodes a path value once, so the template must not encode it again (#717).
+        assertEquals(NO, view(id).get("encoded"));
         assertEquals(NO, view(id).get("reserved"));
         assertEquals(NO, view(id).get("reservedContent"));
         assertEquals(List.of("The id"), view(id).get("pagedDescriptions"));
+    }
+
+    @Test
+    void aContentPathParameterIsEncodedByTheTemplateBecauseNoSerializerEncodesIt() {
+        CodegenParameter id = describedId();
+        final java.util.LinkedHashMap<String, org.openapitools.codegen.CodegenMediaType> content =
+                new java.util.LinkedHashMap<>();
+        content.put("application/json", new org.openapitools.codegen.CodegenMediaType(null, null, null));
+        id.setContent(content);
+        id.vendorExtensions.put("decided", DecidedParameter.of(id, null, "id", false));
+        op.pathParams.add(id);
+        view();
+        assertEquals(YES, view(id).get("content"));
+        assertEquals(YES, view(id).get("encoded"));
     }
 
     @Test

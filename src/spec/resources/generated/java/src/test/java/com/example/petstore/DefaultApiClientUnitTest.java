@@ -4176,6 +4176,17 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
+  @Tag("streaming046")
+  @DisplayName("a negative body length is refused with one text and the argument error")
+  void aNegativeBodyLengthIsRefusedWithOneTextAndTheArgumentError() {
+    var stream = new java.io.ByteArrayInputStream(new byte[0]);
+    var error =
+        org.junit.jupiter.api.Assertions.assertThrows(
+            IllegalArgumentException.class, () -> BodySource.once(stream, -5));
+    assertEquals("The length of a body cannot be negative", error.getMessage());
+  }
+
+  @Test
   @Tag("misc163")
   @DisplayName(
       "a one shot stream body is not replayed on retry while text bytes and absent bodies are")
@@ -5106,7 +5117,7 @@ class DefaultApiClientUnitTest {
   @Tag("misc097")
   @DisplayName("each element of a multipart array field is sent as its own part in order")
   void eachElementOfAMultipartArrayFieldIsSentAsItsOwnPartInOrder() throws Exception {
-    String body = renderMultipartBody(Map.of("tag", List.of("first", "second")));
+    String body = renderMultipartBody(Map.of("tag", java.util.Arrays.asList("first", null, "second")));
     assertEquals(2, body.split("name=\"tag\"", -1).length - 1, body);
     assertTrue(body.indexOf("first") < body.indexOf("second"), body);
   }

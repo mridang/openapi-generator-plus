@@ -50,8 +50,14 @@ defmodule PetstoreClient.Api.ResponseHeaders.GetMemo404ResponseHeaders do
   defp with_value(value, parse), do: parse.(value)
 
   defp parse_integer(value, wire_name, kind) do
+    # A plain integer is 32 bits wide in every SDK; a long is 64 bits.
+    {low, high} =
+      if kind == "integer",
+        do: {-2_147_483_648, 2_147_483_647},
+        else: {-9_223_372_036_854_775_808, 9_223_372_036_854_775_807}
+
     case Integer.parse(value) do
-      {number, ""} -> number
+      {number, ""} when number >= low and number <= high -> number
       _ -> invalid!(wire_name, kind, value)
     end
   end

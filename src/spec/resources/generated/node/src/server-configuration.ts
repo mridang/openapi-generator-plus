@@ -106,21 +106,18 @@ export class ServerConfiguration {
     const resolved = new Map<string, string>();
     for (const [varName, variable] of Object.entries(this.variables)) {
       const supplied = overrides[varName];
-      const value =
-        supplied === null && variable.enumValues.length > 0
-          ? null
-          : (supplied ?? variable.defaultValue);
+      const value = supplied ?? variable.defaultValue;
 
       if (
         variable.enumValues.length > 0 &&
-        (value === null || !variable.enumValues.includes(value))
+        !variable.enumValues.includes(value)
       ) {
         throw new TypeError(
           `Invalid value '${value}' for server variable '${varName}'. Allowed values: [${variable.enumValues.join(", ")}]`,
         );
       }
 
-      resolved.set(varName, value ?? variable.defaultValue);
+      resolved.set(varName, value);
     }
     /* Substitute in a single pass so a value that itself contains a
      * placeholder such as {other} is never expanded a second time. */

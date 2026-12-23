@@ -311,8 +311,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         final Map<String, String> text = new HashMap<>();
         if (param.isPathParam) {
             text.put("value", decided.queryContent()
-                    ? "URI.encode(" + moduleName + ".ObjectSerializer.serialize(" + param.paramName
-                            + "), &URI.char_unreserved?/1)"
+                    ? values + ".encode_path_segment(" + moduleName + ".ObjectSerializer.serialize("
+                            + param.paramName + "))"
                     : styled + encodedValue(param, moduleName, param.paramName) + ", :path, \"" + decided.schemaTag()
                             + "\", nil" + tail + " |> to_string()"
                             + (decided.pathAllowReserved() ? " |> " + values + ".allow_reserved_in_path()" : ""));

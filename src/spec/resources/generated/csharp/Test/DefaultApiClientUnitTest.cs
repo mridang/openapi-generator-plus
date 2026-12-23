@@ -1590,6 +1590,15 @@ public class DefaultApiClientUnitTest
         );
     }
 
+    [Fact(DisplayName = "a negative body length is refused with one text and the argument error")]
+    [Trait("bhv", "streaming046")]
+    public void ANegativeBodyLengthIsRefusedWithOneTextAndTheArgumentError()
+    {
+        using var stream = new MemoryStream();
+        var error = Assert.Throws<ArgumentOutOfRangeException>(() => BodySource.Once(stream, -5));
+        Assert.StartsWith("The length of a body cannot be negative", error.Message, StringComparison.Ordinal);
+    }
+
     [Fact(DisplayName = "a caller supplied stream is left open after the request body is sent")]
     [Trait("bhv", "transport061")]
     public async global::System.Threading.Tasks.Task ACallerSuppliedStreamIsLeftOpenAfterTheRequestBodyIsSent()

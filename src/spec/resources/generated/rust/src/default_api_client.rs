@@ -250,7 +250,7 @@ impl DefaultApiClient {
              * is sent as it is read and never buffered. */
             Some(RequestBody::Source(source)) => Some(Payload::Source(source.clone())),
             Some(RequestBody::OrderedMultipart(parts)) => {
-                let boundary = format!("----RustFormBoundary{}", Uuid::new_v4().simple());
+                let boundary = Uuid::new_v4().to_string();
                 let source = ordered_multipart_source(parts, &boundary)
                     .map_err(|e| Box::new(e) as Box<dyn std::error::Error + Send + Sync>)?;
                 let subtype = merged
@@ -281,7 +281,7 @@ impl DefaultApiClient {
                 Some(Payload::Source(source))
             }
             Some(RequestBody::Multipart(fields)) => {
-                let boundary = format!("----RustFormBoundary{}", Uuid::new_v4().simple());
+                let boundary = Uuid::new_v4().to_string();
                 /* The file parts are streamed from their sources as the request
                  * is sent, so the body is never built in memory whole. */
                 let source = multipart_source(fields, &boundary)
@@ -1664,7 +1664,7 @@ fn append_multipart_part(
                         "a nested encoding needs a multipart Content-Type on its part".to_string(),
                     )
                 })?;
-            let inner = format!("----RustFormBoundary{}", Uuid::new_v4().simple());
+            let inner = Uuid::new_v4().to_string();
             let nested_type = format!("{declared}; boundary={inner}");
             out.extend_from_slice(b"--");
             out.extend_from_slice(boundary.as_bytes());
@@ -1732,7 +1732,8 @@ fn append_multipart_part(
                     }
                 }
             }
-            out.extend_from_slice(format!("--{inner}--\r\n").as_bytes());
+            /* The closing delimiter of the inner body, then the line break that ends the part. */
+            out.extend_from_slice(format!("--{inner}--\r\n\r\n").as_bytes());
         }
         MultipartValue::Encoded {
             value,
@@ -1979,6 +1980,11 @@ pub fn decode_text_body(bytes: &[u8], content_type: &str) -> String {
                     || (bytes[0] == 0xFF && bytes[1] == 0xFE));
             if normalized == "utf16" && !has_utf16_bom {
                 let (decoded, _, _) = encoding_rs::UTF_16BE.decode(bytes);
+                return decoded.into_owned();
+            }
+            /* A leading byte order mark of a UTF-8 text stays in the string, as in every other SDK. */
+            if encoding == encoding_rs::UTF_8 {
+                let (decoded, _) = encoding.decode_without_bom_handling(bytes);
                 return decoded.into_owned();
             }
             let (decoded, _, _) = encoding.decode(bytes);
@@ -3342,6 +3348,19 @@ mod tests {
             names
         );
     }
+    #[test]
+    /* bhv: langrust095 */
+    fn a_leading_byte_order_mark_stays_in_a_utf_8_text_body() {
+        assert_eq!(
+            decode_text_body(&[0xEF, 0xBB, 0xBF, b'h', b'i'], "text/plain"),
+            "\u{FEFF}hi"
+        );
+        assert_eq!(
+            decode_text_body(&[0xEF, 0xBB, 0xBF, b'h', b'i'], "text/plain; charset=utf-8"),
+            "\u{FEFF}hi"
+        );
+    }
+
     #[test]
     /* bhv: misc095 */
     fn a_response_body_with_bytes_invalid_in_its_charset_decodes_each_bad_byte_to_u_fffd() {

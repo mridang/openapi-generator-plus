@@ -2665,6 +2665,18 @@ class TestBodySerialization:
         )
         assert client.captured_body == "true"
 
+    @pytest.mark.bhv("serializationwire024")
+    @pytest.mark.parametrize(('value', 'text'), [(True, 'true'), (False, 'false'), (1.5, '1.5'), (7, '7')])
+    async def test_a_text_plain_body_that_is_not_a_string_is_written_as_the_shared_text(
+        self, value: Any, text: str
+    ) -> None:
+        client = CapturingApiClient()
+        config = Configuration(base_url='http://localhost')
+        stub = StubApi(api_client=client, config=config)
+        await stub.call('POST', '/test/echo', {}, {}, value,
+                        ['application/json'], 'text/plain', None)
+        assert client.captured_body == text
+
     @pytest.mark.bhv("serializationwire021")
     async def test_serializes_form_urlencoded_body(self) -> None:
         client = CapturingApiClient()

@@ -3235,6 +3235,8 @@ void main() {
     test('a password property is masked in the string and debug forms of a model', tags: ['serialization112'], () {
       const account = Account(username: 'u', password: {{secretTypeName}}('p-secret-value'));
       expect(account.toString(), isNot(contains('p-secret-value')));
+      expect(account.toString(), contains('password: {{secretPlaceholder}}'));
+      expect(const Account(username: 'u').toString(), contains('password: null'));
       expect(serialize(account), contains('"password":"p-secret-value"'));
     });
 

@@ -1185,6 +1185,27 @@ func TestPetApi_GetPetTagSendsByteParametersAsStandardPaddedBase64(t *testing.T)
 	}
 }
 
+// An empty object in a non-exploded form query is sent as an empty value, like an empty array.
+// bhv: operations067
+func TestPetApi_GetPetTagSendsAnEmptyObjectInANonExplodedFormQueryAsAnEmptyValue(t *testing.T) {
+	t.Parallel()
+	var query string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		query = r.URL.RawQuery
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(200)
+		_, _ = w.Write([]byte(`{}`))
+	}))
+	defer server.Close()
+	api := newPetApiForMock(t, server)
+
+	criteria := models.PetCriteria{}
+	_, _ = api.GetPetTag(context.Background(), int64(5), "cute", &options.GetPetTagOptions{CriteriaCsv: &criteria})
+	if !strings.Contains(query, "criteriaCsv=") || strings.Contains(query, "criteriaCsv=b") {
+		t.Errorf("expected an empty criteriaCsv value, got %q", query)
+	}
+}
+
 // D47/F1143, F1158: the PetCriteria parameters go out as exploded form, comma
 // form, deepObject and a simple header, and the path parameters keep their
 // matrix and label styles.

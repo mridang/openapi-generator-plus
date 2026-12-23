@@ -1602,6 +1602,9 @@ defmodule PetstoreClient.ValueSerializerTest do
       # Space is illegal in a URL and must still be percent-encoded (as %20, not
       # +) even when reserved characters are preserved.
       assert PetstoreClient.ValueSerializer.encode_query_allowing_reserved("a b:c") == "a%20b:c"
+
+      # A percent sign is encoded like any character, so an existing triplet is not kept.
+      assert PetstoreClient.ValueSerializer.encode_query_allowing_reserved("a%2Fb") == "a%252Fb"
     end
 
     @tag bhv: "serializationparam060"

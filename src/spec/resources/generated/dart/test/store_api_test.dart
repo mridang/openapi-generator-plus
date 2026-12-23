@@ -674,6 +674,18 @@ void main() {
             ),
           ),
         );
+        expect(
+          () => GetMemoResponseHeaders.from(
+            ResponseHeaders.fromMap({'x-revision': '3000000000'}),
+          ),
+          throwsA(
+            isA<SerializationException>().having(
+              (error) => error.message,
+              'message',
+              "Response header 'X-Revision' is not a valid integer: '3000000000'",
+            ),
+          ),
+        );
       },
     );
 

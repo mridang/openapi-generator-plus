@@ -1420,8 +1420,7 @@ class BaseApi
         if ($mediaType !== '' && !$this->isTextMediaType($mediaType)) {
             return base64_encode($bytes);
         }
-        if (
-            preg_match('/charset\s*=\s*"?([^";\s]+)/i', $contentType, $found) === 1
+        if (preg_match('/(?:^|;)\s*charset\s*=\s*"?([^";\s]+)/i', $contentType, $found) === 1
             && !in_array(strtolower($found[1]), ['utf-8', 'utf8'], true)
             && function_exists('mb_convert_encoding')
         ) {
@@ -1558,7 +1557,7 @@ class BaseApi
     private function decodeSuccessBody(ApiHttpResponse $response, ?string $returnType, array $successTypes, ?string $operationId = null): mixed
     {
         $data = null;
-        if (trim($response->body) !== '') {
+        if ($response->body !== '') {
             $respContentType = null;
             $contentTypeLine = $response->headers->getFirstHeader('content-type');
             if ($contentTypeLine !== null) {
@@ -1570,9 +1569,9 @@ class BaseApi
 
             if ($isNonJson && $returnType !== null && $returnType !== 'string') {
                 /* A model, number or collection cannot be built from a
-                 * non-JSON body, text or binary, and handing back the raw string
-                 * or the decoded bytes in its place would give the caller the
-                 * wrong type. */
+                 * non-JSON body, and handing back the raw string or its
+                 * base64-decoded bytes in its place would give the caller the
+                 * wrong type (D32). */
                 throw new SerializationException(
                     "Unexpected response Content-Type '" . $respContentType
                         . "' for " . (new \ReflectionClass($this))->getShortName() . '.' . ($operationId ?? '')

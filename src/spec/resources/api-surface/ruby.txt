@@ -3998,6 +3998,7 @@ Petstore::Client::SecretString#eql?(other)
 Petstore::Client::SecretString#expose() [doc return: String]
 Petstore::Client::SecretString#hash() [doc return: Integer]
 Petstore::Client::SecretString#inspect()
+Petstore::Client::SecretString#marshal_dump()
 Petstore::Client::SecretString#pretty_print(pp)
 Petstore::Client::SecretString#to_json(*_args)
 Petstore::Client::SecretString#to_s()

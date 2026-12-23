@@ -12,6 +12,7 @@ import { ResponseHeaders } from "../../src/response-headers.js";
 import * as http from "node:http";
 import { GetMemoServerMemos, StoreApi } from "../../src/api/store-api.js";
 import {
+  GetAdoptionOptions,
   GetMemo404ResponseHeaders,
   GetMemoResponseHeaders,
   GetMemoServerResponseHeaders,
@@ -48,7 +49,8 @@ import {
   UnprocessableEntityException,
 } from "../../src/errors/index.js";
 
-import { uuid, type UUID } from "../../src/brand.js";
+import { Decimal, uuid, type UUID } from "../../src/brand.js";
+import { ValueSerializer } from "../../src/value-serializer.js";
 import { Temporal } from "temporal-polyfill";
 import type { ApiClient } from "../../src/api-client.js";
 import type { ApiHttpResponse } from "../../src/api-http-response.js";
@@ -70,6 +72,25 @@ describe("StoreApi", () => {
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
     }
+  });
+
+  // bhv: serializationparam106
+  test("a plain number query parameter is an exact Decimal", () => {
+    const options: GetAdoptionOptions = {
+      maxFee: new Decimal("10.12345678901234567890123"),
+    };
+
+    expect(
+      ValueSerializer.serializeStyled(
+        "maxFee",
+        options.maxFee,
+        "query",
+        "number",
+        null,
+        "form",
+        true,
+      ),
+    ).toBe("10.12345678901234567890123");
   });
 
   // bhv: headers501
@@ -94,6 +115,15 @@ describe("StoreApi", () => {
     ).toEqual(["a", "b", ""]);
   });
 
+  // bhv: headers501
+  test("a declared list header reads every line of a repeated header", () => {
+    const headers = GetMemoResponseHeaders.from(
+      new ResponseHeaders({ "X-Labels": ["a", "b, c", ""] }),
+    );
+
+    expect(headers.xLabels).toEqual(["a", "b", "c", ""]);
+  });
+
   // bhv: headers502
   test("a response header that does not parse as its declared type raises a serialization error", () => {
     let failure: unknown;
@@ -108,6 +138,14 @@ describe("StoreApi", () => {
     expect(failure).toBeInstanceOf(SerializationException);
     expect((failure as SerializationException).message).toBe(
       "Response header 'X-Revision' is not a valid integer: 'seven'",
+    );
+
+    expect(() =>
+      GetMemoResponseHeaders.from(
+        new ResponseHeaders({ "x-revision": "3000000000" }),
+      ),
+    ).toThrow(
+      "Response header 'X-Revision' is not a valid integer: '3000000000'",
     );
   });
 

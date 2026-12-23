@@ -22,7 +22,8 @@ defmodule {{moduleName}}.ServerSentEvent do
 
   defstruct id: nil, event: "message", data: nil, retry: nil, raw: ""
 
-  # The event name and the id only: the data and the raw text of an event never show.
+  # The text form shows the event name and the id only: the data is a payload the
+  # caller may not want in a log.
   defimpl Inspect do
     def inspect(%{event: event, id: id}, _opts) do
       "#{{moduleName}}.ServerSentEvent<event: #{Kernel.inspect(event)}, id: #{Kernel.inspect(id)}>"

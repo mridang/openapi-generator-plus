@@ -227,10 +227,13 @@ public final class DartModelView {
         return field.equality().content() ? "const DeepCollectionEquality().hash(" + name + ")" : name;
     }
 
-    /** The text one declared field prints in toString; a redacted field prints as stars. */
+    /**
+     * The text one declared field prints in toString. A redacted field is printed through its secret type,
+     * which writes the mask when it is set and null when it is not.
+     */
     static String dumpTerm(DecidedModel.Field field) {
         final String name = text(field.name());
-        return field.redacted() ? name + ": ***" : name + ": $" + name;
+        return name + ": $" + name;
     }
 
     static Map<String, Object> field(DecidedModel.Field field) {

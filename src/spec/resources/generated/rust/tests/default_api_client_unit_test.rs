@@ -4617,6 +4617,15 @@ async fn a_multipart_request_keeps_its_declared_subtype_with_a_boundary_or_falls
             declared,
             value
         );
+        /* The boundary is a lower-case UUID with dashes, as in every SDK. */
+        let boundary = value.split("boundary=").nth(1).expect("a boundary");
+        assert_eq!(boundary.len(), 36, "{boundary}");
+        assert!(
+            boundary
+                .chars()
+                .all(|c| c == '-' || c.is_ascii_digit() || ('a'..='f').contains(&c)),
+            "{boundary}"
+        );
     }
 }
 

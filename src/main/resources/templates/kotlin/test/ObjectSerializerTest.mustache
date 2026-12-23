@@ -4822,6 +4822,8 @@ class ObjectSerializerTest {
     fun aPasswordPropertyIsMaskedInTheStringAndDebugFormsOfAModel() = runBlocking<Unit> {
         val user = {{modelPackage}}.Account(username = "u", password = {{secretTypeName}}("hunter2"))
         assertFalse(user.toString().contains("hunter2"), user.toString())
+        assertTrue(user.toString().contains("password={{secretPlaceholder}}"), user.toString())
+        assertTrue({{modelPackage}}.Account(username = "u").toString().contains("password=null"))
         assertTrue(serializer.serialize(user).contains("hunter2"))
     }
 

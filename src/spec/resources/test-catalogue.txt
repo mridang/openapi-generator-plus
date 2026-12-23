@@ -627,6 +627,7 @@ langcsharp074 | Every HTTP status maps to the exception class for that status
 langcsharp075 | An item holding a comma stays one item of a repeated query value
 langcsharp076 | A call that joined a token request outlives the cancellation of the call that started it, and a joiner that is cancelled leaves the request running
 langcsharp077 | A call that waited for a failed exchange is served by the session the exchange kept
+langcsharp078 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
 langdart001 | a path or query value holding reserved punctuation is refused before any request is sent
 langdart002 | operation prose from the spec appears verbatim in the generated documentation
 langdart003 | a server variant substitutes each of its variables into the URL when selected
@@ -712,6 +713,8 @@ langdart087 | A call made during an exchange waits for it, and is served by the 
 langdart088 | Two exchanges at the same time run one after the other, and the failure of the second keeps the session of the first
 langdart089 | The instant of a wall clock time at a positive offset is kept and written in UTC
 langdart090 | The instant of a wall clock time at a negative offset is kept and written in UTC
+langdart091 | The public cancellation token has cancel and isCancelled only, and its cancellation future is private.
+langdart092 | A leading byte order mark stays in a UTF-8 text body.
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
 langelixir002 | A server variable must declare a default value, and omitting it is an error.
 langelixir003 | An array body where an object is expected raises a serialization error rather than an access error.
@@ -807,6 +810,10 @@ langelixir095 | Closing an SSE stream frees its table and ends a read that is in
 langelixir096 | A call on the token manager waits as long as the token request in flight takes instead of exiting after five seconds
 langelixir097 | The debug text of a JSON Lines stream names its lines read and its status code
 langelixir098 | A later hook of a chain that exits or throws from start is reported to the observers already started as an exit or throw tuple
+langelixir099 | The text form of a server-sent event shows its name and id and never its data.
+langelixir100 | The helper modules of the SDK are hidden from the documentation of its public surface.
+langelixir101 | An SSE stream read after it was closed ends with no items and never raises.
+langelixir102 | A nested multipart part ends with the closing delimiter of its body and the line break that ends the part.
 langgo001 | Multipart model part uses wire keys.
 langgo002 | A multipart file part takes the field name as its filename and its content type from that name's extension, application/octet-stream when it has none.
 langgo003 | Upload field accepts an io reader.
@@ -930,6 +937,7 @@ langgo137 | A Nullable field whose key is absent from the JSON stays unset
 langgo138 | A call that waits for the token request of another call leaves when its own context ends, and Stop does not wait for that request
 langgo139 | A request signed by a security requirement that names several schemes renews the token of the scheme that caches one when it is refused with 401, and sends the request again
 langgo140 | A call that waits for the discovery request of another call leaves when its own context ends, and the session is read and changed without waiting for that request
+langgo141 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
 langjava001 | Closing a client leaves a transport the caller injected open, so another client can reuse it.
 langjava002 | A default header the caller sets wins over the SDK header of the same name, whatever the case of the name.
 langjava003 | The sensitive header names the SDK masks are stored lowercased so that lookups ignore case.
@@ -991,6 +999,7 @@ langjava063 | A 3xx response with an unusable or missing Location is returned to
 langjava064 | A null path parameter beside a null required options object is the first violation reported.
 langjava065 | A key made only of control characters reports as empty, not as a control-character failure.
 langjava066 | A client credentials wrapper reads both of its credentials from its own environment variables when none are passed.
+langjava067 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
 langkotlin001 | The generated scheme wrapper reads each of its credentials from its own environment variable
 langkotlin002 | A generated scheme wrapper with no credential of its own falls back to the authenticator it was built with
 langkotlin003 | An API key containing a line break or a NUL character is refused when the authenticator is built
@@ -1045,6 +1054,7 @@ langkotlin052 | The client routes each operation to the first declared scheme it
 langkotlin053 | A partial time value is sent in its shortened form
 langkotlin054 | A password grant wrapper whose refresh is rejected falls back to the original grant
 langkotlin055 | An invalidate that lands while a refresh stores its token never leaves that token without its expiry
+langkotlin056 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
 langnode001 | An HTTP date in Retry-After is read as the seconds left until that moment
 langnode002 | An error constructor accepts an optional cause
 langnode003 | Reading an error's message property returns the rendered text
@@ -1223,6 +1233,7 @@ langnode179 | An int64 that is a fraction, quoted or out of range is refused
 langnode180 | Stringify writes a bigint as its decimal digits
 langnode181 | The bigint leaf reads the digits of the number, refusing a fraction and a string
 langnode182 | A pet with an int64 above 2^53 round-trips exactly through the request and the response
+langnode183 | A leading byte order mark stays in a UTF-8 text body.
 langphp001 | An object without a string form is stringified through its fallback rather than failing.
 langphp002 | A forward slash in a serialized string is written without escaping.
 langphp003 | A string leaf inside a container keeps its text and is never parsed as JSON again.
@@ -1292,6 +1303,7 @@ langphp077 | A format byte model field holding malformed base64 fails decoding w
 langphp078 | A format byte list element of a model holding malformed base64 fails decoding with a serialization error.
 langphp079 | A format byte model field holding url-safe base64 fails decoding with a serialization error.
 langphp080 | A request signed by a security requirement that names several schemes renews the token of the scheme that caches one when it is refused with 401, and sends the request again
+langphp081 | The native serialisation of a secret is refused, so the value is never written by serialize().
 langpython001 | Operation prose reaches the docstring verbatim.
 langpython002 | Path parameter doc carries the required label.
 langpython003 | Every constructor chains the given cause.
@@ -1486,7 +1498,7 @@ langpython194 | Variables are read only.
 langpython195 | All is an immutable tuple.
 langpython196 | Repr keeps other default header values.
 langpython197 | A datetime for a styled date parameter sends only the date.
-langpython198 | Path value is fully percent encoded.
+langpython198 | A content path value is encoded as a path segment, with the same character set as every other SDK.
 langpython199 | Header value is sent verbatim.
 langpython200 | Query value is left for the query builder.
 langpython201 | Simple exploded assigns each property.
@@ -1502,6 +1514,7 @@ langpython216 | Python accepts a value outside the declared constraints at decod
 langpython217 | A canonical uuid given as a string to a uuid parameter is written in lower case.
 langpython218 | A refused token is dropped on a worker thread, so the event loop never waits for a token request of another call
 langpython219 | A custom authenticator receives the scopes of an operation through a public with_scopes method.
+langpython220 | The public cancellation token has a cancel method and an is_cancelled flag, and its listener hook is private.
 langruby001 | The generated YARD documentation shows operation prose without literal escape sequences
 langruby002 | The generated YARD options documentation shows prose without literal escape sequences
 langruby003 | A generated server class built from enum-valued variables resolves its URL from those values
@@ -1594,6 +1607,7 @@ langruby099 | Closing the client closes the kept-alive socket it holds.
 langruby100 | A body shorter than its Content-Length on a kept-alive connection is a network error, not a short success.
 langruby101 | The gemspec does not depend on the set gem, because Set is a core class.
 langruby102 | The gemspec requires Ruby 4.0 or later and refuses Ruby 3.4.
+langruby103 | The native serialisation of a secret is refused, so the value is never written by Marshal.dump.
 langrust001 | A body that is already serialized JSON text is sent without being serialized a second time
 langrust002 | Inserting a header replaces an existing header whose name differs only in letter case
 langrust003 | A date-time accepts every accepted ISO-8601 variant on input while only the canonical form is written
@@ -1680,6 +1694,7 @@ langrust083 | A token provider is called for every request, not once at construc
 langrust085 | A panic in one observer's finish does not stop the other observers from finishing.
 langrust087 | Configuration carries its call hook and has none by default.
 langrust094 | The operation error sorts a boxed error into the variant that names its type, and any other error into Other with its text kept
+langrust095 | A leading byte order mark stays in a UTF-8 text body.
 langswift001 | An API error conforms to the platform error protocol and reports a non-empty description
 langswift002 | An OAuth2 token error's localized description is exactly its message
 langswift003 | A refused loopback connection with no response raises a network error with status zero that keeps the transport error
@@ -1767,6 +1782,7 @@ langswift093 | A call that waited for a failed exchange asks for a token of its 
 langswift094 | A positive offset keeps the instant and is written in UTC
 langswift095 | A single use request body refuses a second send with an invalid state error
 langswift096 | A negative offset keeps the instant and is written in UTC
+langswift097 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
 lifecycle001 | The client exposes every API group
 lifecycle002 | An API key in header mode rejects CRLF and non-ASCII characters
 lifecycle003 | The API key authenticator in query mode accepts non-ASCII characters
@@ -3178,6 +3194,7 @@ streaming042 | A multipart part that does not decode names its 1-based part numb
 streaming043 | A multipart body whose last part has no closing delimiter is still decoded
 streaming044 | A multipart/mixed response with no boundary is a serialization error
 streaming045 | A JSON stream is read in the framing of its response Content-Type, and in the declared one when the type names none
+streaming046 | A negative length given to a request body is refused with one text and the argument error of the language.
 streaming800 | Cancelling the client-level cancellation token while a streamed body is open aborts the next read with the cancellation error, never a timeout
 streaming801 | A null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record | multi
 telemetry001 | The span is named with the spec operation id and has kind client

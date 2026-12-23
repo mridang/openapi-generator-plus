@@ -2027,11 +2027,11 @@ import Testing
       #expect(!upload.chunked)
       #expect(upload.bytes == payload, "source \(index)")
     }
-    #expect(sources[0].description == "BodySource(kind: bytes, length: 100000 bytes)")
-    #expect(sources[3].description == "BodySource(kind: single use, length: 100000 bytes)")
+        #expect(sources[0].description == "BodySource[bytes, 100000 bytes]")
+        #expect(sources[3].description == "BodySource[single use, 100000 bytes]")
     #expect(
       BodySource.fromFactory { AsyncStream<Data> { $0.finish() } }.description
-        == "BodySource(kind: factory, length: unknown)")
+        == "BodySource[factory, length unknown]")
   }
 
   /* A stream the caller passed is read to its end and never closed by the SDK. */
@@ -4331,6 +4331,11 @@ import Testing
     #expect(contentTypes.count == 2)
     #expect(contentTypes[0].hasPrefix("multipart/related; boundary="))
     #expect(contentTypes[1].hasPrefix("multipart/form-data; boundary="))
+        /* The boundary is a lower-case UUID with dashes, as in every SDK. */
+        for type in contentTypes {
+            let boundary = String(type.split(separator: "=", maxSplits: 1).last ?? "")
+            #expect(boundary == boundary.lowercased() && UUID(uuidString: boundary) != nil, "\(boundary)")
+        }
     for (type, body) in zip(contentTypes, bodies) {
       let boundary = String(type.split(separator: "=", maxSplits: 1).last ?? "")
       #expect(body.contains("--\(boundary)\r\n"), "\(body)")

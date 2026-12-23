@@ -1896,7 +1896,11 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      */
     protected function multipartSource(array|OrderedParts $body): array
     {
-        $boundary = '----OpenAPIPhp' . bin2hex(random_bytes(16));
+        /* A lower-case UUID with dashes, the boundary every SDK writes. */
+        $bytes = random_bytes(16);
+        $bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
+        $bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+        $boundary = vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
         $crlf = "\r\n";
         /** @var list<string|BodySource> $pieces */
         $pieces = [];
@@ -1916,8 +1920,13 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             }
             $quotedName = $name === null ? '' : self::escapeMultipartFieldName((string) $name);
             /* A list is one part per item; an array with keys is a map, which is one JSON part. */
-            $values = $ordered || !is_array($value) || !array_is_list($value) ? [$value] : $value;
+            $isList = !$ordered && is_array($value) && array_is_list($value);
+            $values = $isList ? $value : [$value];
             foreach ($values as $v) {
+                /* A null item of a list field is no part, as in the other SDKs. */
+                if ($isList && $v === null) {
+                    continue;
+                }
                 /* A part whose Encoding Object declares a Content-Type or part headers. */
                 $encoding = null;
                 if ($v instanceof EncodedPart) {

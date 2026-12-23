@@ -81,7 +81,7 @@ extension Account: CustomReflectable {
       children: [
         (label: "id", value: id as Any),
         (label: "username", value: username as Any),
-        (label: "password", value: "***" as Any),
+                (label: "password", value: password.map { _ in "***" } as Any),
       ],
       displayStyle: .struct)
   }

@@ -58,4 +58,14 @@ final class SecretString implements \JsonSerializable, \Stringable
     {
         return '***';
     }
+
+    /**
+     * A secret is never written by serialize(), so a cached model cannot leak it.
+     *
+     * @return array<string, string>
+     */
+    public function __serialize(): array
+    {
+        throw new \LogicException('SecretString cannot be serialized');
+    }
 }

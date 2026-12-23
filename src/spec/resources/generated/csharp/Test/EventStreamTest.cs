@@ -374,6 +374,16 @@ public class EventStreamTest
         );
     }
 
+    [Fact(DisplayName = "the first boundary parameter is used and a lone quote stays in the boundary")]
+    [Trait("bhv", "langcsharp078")]
+    public async global::System.Threading.Tasks.Task TheFirstBoundaryParameterIsUsedAndALoneQuoteStaysInTheBoundary()
+    {
+        Assert.Equal(
+            ["a"],
+            await PartsAsync("--A\n\na\n--A--\n--B\n\nb\n--B--\n", "multipart/mixed; boundary=A; boundary=B"));
+        Assert.Equal(["a"], await PartsAsync("--\"A\n\na\n--\"A--\n", "multipart/mixed; boundary=\"A"));
+    }
+
     [Fact(DisplayName = "an empty multipart part is skipped")]
     [Trait("bhv", "streaming041")]
     public async global::System.Threading.Tasks.Task AnEmptyMultipartPartIsSkipped()

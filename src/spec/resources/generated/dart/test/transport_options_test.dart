@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
 import 'package:petstore_client/petstore_client.dart';
+import 'package:petstore_client/src/cancellation_token.dart' as internal;
 
 void main() {
   group('TransportOptions', () {
@@ -25,6 +26,26 @@ void main() {
             .build();
 
         expect(identical(options.cancellationToken, cancellation), isTrue);
+      },
+    );
+
+    test(
+      'the cancellation future of a token is an internal helper that completes on cancel',
+      tags: ['langdart091'],
+      () async {
+        final cancellation = CancellationToken();
+        var completed = false;
+        final waiting = internal
+            .whenCancelled(cancellation)
+            .then((_) => completed = true);
+
+        await Future<void>.delayed(Duration.zero);
+        expect(completed, isFalse);
+        cancellation.cancel();
+        await waiting;
+
+        expect(completed, isTrue);
+        expect(cancellation.isCancelled, isTrue);
       },
     );
 

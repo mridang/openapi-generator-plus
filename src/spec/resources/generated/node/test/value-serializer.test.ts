@@ -1751,6 +1751,10 @@ describe("ValueSerializer", () => {
       expect(ValueSerializer.encodeQueryAllowingReserved("a b:c")).toBe(
         "a%20b:c",
       );
+      // A percent sign is encoded like any character, so an existing triplet is not kept.
+      expect(ValueSerializer.encodeQueryAllowingReserved("a%2Fb")).toBe(
+        "a%252Fb",
+      );
     });
 
     // bhv: serializationparam002

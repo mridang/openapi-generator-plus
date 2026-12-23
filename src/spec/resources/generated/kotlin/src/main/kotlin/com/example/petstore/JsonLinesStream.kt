@@ -88,7 +88,7 @@ class JsonLinesStream<T>(
         contentType
             .drop(1)
             .map { it.trim() }
-            .lastOrNull { it.substringBefore('=').trim().equals("boundary", ignoreCase = true) && it.contains('=') }
+            .firstOrNull { it.substringBefore('=').trim().equals("boundary", ignoreCase = true) && it.contains('=') }
             ?.substringAfter('=')
             ?.trim()
             ?.removeSurrounding("\"")
