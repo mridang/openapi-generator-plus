@@ -18,7 +18,7 @@ auth016 | Every string, debug or repr form of an authenticator or token manager 
 auth017 | A form-encoded token request body writes a space as a plus sign, keeps only RFC 3986 unreserved characters literal, and percent-encodes other reserved punctuation.
 auth018 | A secret passed to an authenticator, or rejected at construction, never appears in a stack trace, error message or dump, and secret constructor arguments are flagged as sensitive.
 auth019 | The authorization URL and token request bodies list their parameters in one fixed order and encoding, so the exact string is the same on every build.
-auth020 | A PKCE code verifier is sent only with the first code exchange and never with a refresh
+auth020 | A PKCE code verifier is sent with a code exchange until one succeeds, so a retry after a failed exchange carries it again, then it is forgotten; a refresh never sends it.
 auth021 | A request made with no client-level or operation-level credential is sent with no Authorization header and is not refused.
 auth022 | An explicit argument is used first, then the token provider, then the environment variable, which fills only a credential that was not passed.
 auth023 | An explicitly passed empty credential is kept as given and refused, and is not replaced by the environment value.
