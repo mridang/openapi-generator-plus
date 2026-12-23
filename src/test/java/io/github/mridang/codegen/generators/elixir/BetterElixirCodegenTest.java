@@ -548,7 +548,10 @@ class BetterElixirCodegenTest {
         param.paramName = "id";
         param.dataType = "String.t()";
         param.isPathParam = true;
-        param.setContent(Map.of("application/json", new org.openapitools.codegen.CodegenMediaType(null, null, null)));
+        final java.util.LinkedHashMap<String, org.openapitools.codegen.CodegenMediaType> content =
+                new java.util.LinkedHashMap<>();
+        content.put("application/json", new org.openapitools.codegen.CodegenMediaType(null, null, null));
+        param.setContent(content);
         param.vendorExtensions.put("wireLiteral", "q");
         param.vendorExtensions.put("decided",
                 io.github.mridang.codegen.generators.operation.DecidedParameter.of(param, "String.t()", "Id", false));
