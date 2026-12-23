@@ -3027,7 +3027,7 @@ mod tests {
     /* serialize of a None option emits the literal JSON null. */
     #[test]
     /* bhv: serializationobject087 */
-    fn serializing_undefined_writes_the_json_literal_null() {
+    fn serializing_null_writes_the_json_literal_null() {
         let json =
             object_serializer::serialize(&Option::<i32>::None).expect("serialize must succeed");
         assert_eq!(json, "null");
