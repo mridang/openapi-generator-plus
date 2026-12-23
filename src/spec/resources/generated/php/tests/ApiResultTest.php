@@ -33,7 +33,7 @@ test('an API result exposes the deserialized data', function (): void {
     expect($result->data)->toBe($data);
 })->group('results004');
 
-test('allows nil data for empty responses', function (): void {
+test('an API result allows null data for an empty response', function (): void {
     $result = new ApiResult(statusCode: 204, data: null, rawBody: '', headers: new ResponseHeaders([]));
 
     expect($result->data)->toBeNull();
@@ -45,7 +45,7 @@ test('a result exposes the raw response body', function (): void {
     expect($result->rawBody)->toBe('{"id":1}');
 })->group('results005');
 
-test('exposes headers', function (): void {
+test('an API result exposes the response headers it was built with', function (): void {
     $headers = ['Content-Type' => 'application/json', 'X-Request-Id' => 'abc'];
     $result = new ApiResult(statusCode: 200, data: null, rawBody: '', headers: new ResponseHeaders($headers));
 

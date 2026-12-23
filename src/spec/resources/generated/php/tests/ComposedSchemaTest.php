@@ -24,7 +24,7 @@ use PetstoreClient\Models\Circle;
 
 // -- oneOf with discriminator: PetFood --
 
-test('pet Food deserialize dry food', function (): void {
+test('a oneOf value with a dry food payload decodes to its dry food variant', function (): void {
     $data = ['foodType' => 'dry', 'weightKg' => 2.5];
     $result = PetFood::build($data);
     $instance = $result->getActualInstance();
@@ -33,7 +33,7 @@ test('pet Food deserialize dry food', function (): void {
     expect($instance->foodType)->toBe('dry');
 })->group('unions012');
 
-test('pet Food deserialize wet food', function (): void {
+test('a oneOf value with a wet food payload decodes to its wet food variant', function (): void {
     $data = ['foodType' => 'wet', 'volumeMl' => 400];
     $result = PetFood::build($data);
     $instance = $result->getActualInstance();
@@ -110,7 +110,7 @@ test('a one Of wrapper built from a variant holds it and serializes it with its 
 
 // -- anyOf without discriminator: PetTreatment --
 
-test('pet Treatment deserialize medication', function (): void {
+test('an anyOf value with a medication payload decodes to its medication variant', function (): void {
     $data = ['drugName' => 'Amoxicillin', 'dosage' => '500mg'];
     $result = PetTreatment::build($data);
     $instance = $result->getActualInstance();
@@ -119,13 +119,13 @@ test('pet Treatment deserialize medication', function (): void {
     expect($instance->drugName)->toBe('Amoxicillin');
 })->group('unions014');
 
-test('any of deserializes surgery', function (): void {
+test('an anyOf value with a surgery payload decodes to its surgery variant', function (): void {
     $data = ['procedureName' => 'Spay', 'durationMinutes' => 45];
     $result = PetTreatment::build($data);
     expect($result->getActualInstance())->toBeInstanceOf(Surgery::class);
 })->group('unions006');
 
-test('any of serialize round trip', function (): void {
+test('an anyOf value survives a serialize and deserialize round trip', function (): void {
     $data = ['drugName' => 'Amoxicillin', 'dosage' => '500mg'];
     $result = PetTreatment::build($data);
     $serialized = ObjectSerializer::serialize($result->getActualInstance());
@@ -395,7 +395,7 @@ test('a union body that cannot be decoded raises the serialization error such as
 // STRING is resolved to the SCALAR variant rather than mis-parsed
 // element-by-element into a list.
 
-test('set Pet Avatar Thumbnail byte one Of round trips through base64', function (): void {
+test('a byte variant of a oneOf round trips through base64', function (): void {
     // (1) SCALAR variant: constructed from raw bytes [0x01,0x02,0x03,0x04].
     $raw = "\x01\x02\x03\x04";
     $request = new SetPetAvatarThumbnailRequest($raw);
@@ -412,7 +412,7 @@ test('set Pet Avatar Thumbnail byte one Of round trips through base64', function
     expect($restored->getActualInstance())->toBe($raw);
 })->group('unions023');
 
-test('set Pet Avatar Thumbnail array byte one Of round trips through base64', function (): void {
+test('an array-of-byte variant of a oneOf round trips through base64', function (): void {
     // (2) ARRAY variant: a list of two raw byte payloads. Both payloads are
     // chosen so their base64 contains no '/' (json_encode escapes '/' to '\/'
     // by default) to keep the literal assertion exact.

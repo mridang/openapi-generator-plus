@@ -44,13 +44,13 @@ test('returns false for empty string', function (): void {
     expect($this->headerSelector->isJsonMime(''))->toBeFalse();
 })->group('headers014');
 
-test('returns false for nil', function (): void {
+test('a null media type is not a JSON media type', function (): void {
     expect($this->headerSelector->isJsonMime(null))->toBeFalse();
 })->group('headers015');
 
 // selectHeaders tests
 
-test('defaults Content Type to application json when nil', function (): void {
+test('the Content-Type defaults to application/json when none is given', function (): void {
     $headers = $this->headerSelector->selectHeaders(['application/json'], null, false);
     expect($headers['Content-Type'])->toEqual('application/json');
 })->group('headers002');
@@ -114,7 +114,7 @@ test('does not set Accept header when all entries are blank', function (): void 
     expect($headers)->not->toHaveKey('Accept');
 })->group('headers006');
 
-test('select Headers with single accept', function (): void {
+test('a single accept value is used as the Accept header', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['application/json'],
         'application/json',

@@ -522,7 +522,7 @@ test('a failed discovery request reports its method and path in the error', func
     });
 })->group('authoidc033');
 
-test('throws when discovery returns a non 2xx status', function (): void {
+test('a discovery response with a non-2xx status raises an error', function (): void {
     $client = new MockTokenApiClient();
     // A non-2xx discovery response (e.g. a 500 HTML error page) must surface
     // as a clear error, not as an "invalid JSON" parse failure of the body.
@@ -566,7 +566,7 @@ function makeOpenIdConnectAuthenticatorForErrors(MockTokenApiClient $client): Op
     return $authenticator;
 }
 
-test('discovery404 raises not found exception', function (): void {
+test('a discovery response with status 404 raises the not found error', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(404, 'not found', new ResponseHeaders([])));
     $authenticator = makeOpenIdConnectAuthenticatorForErrors($client);
@@ -620,7 +620,7 @@ test('throws when no api client injected', function (): void {
         });
 })->group('authoauthtwotokenmgr030');
 
-test('get host returns configured host', function (): void {
+test('the authenticator host is the configured host', function (): void {
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
         'https://auth.example.com/.well-known/openid-configuration',
@@ -704,7 +704,7 @@ test('throws when discovery missing token endpoint', function (): void {
  * __debugInfo(): the literal secret is absent and the masked '***'
  * placeholder is present.
  */
-test('redacts secret', function (): void {
+test('the string form of an OpenID Connect authenticator masks the client secret', function (): void {
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
         'https://auth.example.com/.well-known/openid-configuration',

@@ -195,7 +195,7 @@ test('the authorization code exchange body uses a fixed parameter order', functi
     );
 })->group('authoauthtwoauthcode032');
 
-test('throws before exchange code called', function (): void {
+test('asking for headers before the code is exchanged raises an error', function (): void {
     $client = makeOAuth2AuthCodeMockClient();
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
@@ -216,7 +216,7 @@ test('throws before exchange code called', function (): void {
         });
 })->group('authoauthtwoauthcode027');
 
-test('get host returns configured host', function (): void {
+test('the authenticator host is the configured host', function (): void {
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
         'my-client-id',
@@ -314,7 +314,7 @@ test('authorize url with existing query string uses amp separator', function ():
  * __debugInfo(): the literal secret is absent and the masked '{{secretPlaceholder}}'
  * placeholder is present.
  */
-test('redacts secret', function (): void {
+test('the string form of an authorization code authenticator masks the client secret', function (): void {
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
         'my-client-id',
@@ -394,7 +394,7 @@ test('the authorization URL percent encodes reserved punctuation and keeps tilde
     );
 })->group('authoauthtwoauthcode004');
 
-test('the authorization url carries a PKCE S256 challenge that the code exchange proves', function (): void {
+test('the authorization URL carries a PKCE S256 challenge that the code exchange proves', function (): void {
     $client = makeOAuth2AuthCodeMockClient();
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
@@ -818,7 +818,7 @@ test('the PKCE S256 challenge matches the RFC 7636 appendix B value', function (
         ->toBe('E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM');
 })->group('auth008');
 
-test('the authorization URL encodes spaces between scopes as 20 never as a plus sign', function (): void {
+test('the authorization URL encodes spaces between scopes as %20 and never as a plus sign', function (): void {
     $url = makePkceAuthenticator('v')->buildAuthorizationUrl('s');
 
     expect($url)->toContain('scope=read%20write');
@@ -837,7 +837,7 @@ test('the authorization URL and token request bodies keep one fixed parameter or
     );
 })->group('auth019');
 
-test('a PKCE code verifier is sent only with the first code exchange never with a refresh', function (): void {
+test('a PKCE code verifier is sent only with the first code exchange and never with a refresh', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'access1',

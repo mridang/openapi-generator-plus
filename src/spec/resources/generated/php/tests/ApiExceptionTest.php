@@ -44,7 +44,8 @@ test('a server error is an SDK root error whose cause is the API error it wraps'
     expect($err)->toBeInstanceOf(OpenAPIException::class);
 })->group('misc022');
 
-test('a 5xx status with no specific class is a generic server error other statuses a generic error', function (): void {
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a 5xx status with no specific class is a generic server error and any other status is a generic error', function (): void {
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(ApiException::fromResponse(520, new ResponseHeaders([]), null))->toBeInstanceOf(\PetstoreClient\Errors\ServerException::class);
     expect(ApiException::fromResponse(399, new ResponseHeaders([]), null)::class)->toBe(ApiException::class);
@@ -154,7 +155,7 @@ test('a typed error is caught by a catch of the SDK base exception class', funct
     expect($caught->getStatusCode())->toBe(401);
 })->group('langphp053');
 
-test('serialization Exception is a Open APIException', function (): void {
+test('a serialization error is an OpenAPI error', function (): void {
     /* Unified hierarchy: serialization failures must also be catchable via
      * the single OpenAPIException root, not just the native \RuntimeException. */
     $ex = new SerializationException('serialize failed');
@@ -271,7 +272,7 @@ test('get typed error body deserializes the body into the given class', function
     expect($typed->name)->toBe('Dogs');
 })->group('errors013');
 
-test('get typed error body returns null when there is no response body', function (): void {
+test('the typed error body is null when there is no response body', function (): void {
     $ex = ApiException::fromResponse(500, new ResponseHeaders([]), null);
 
     expect($ex->getTypedErrorBody(Category::class))->toBeNull();
@@ -481,7 +482,7 @@ test('a status at or above 600 yields the base error and not a server error', fu
     expect($ex->getStatusCode())->toBe(600);
 })->group('errors056');
 
-test('from Response without a request keeps the plain message', function (): void {
+test('an error built from a response with no request keeps the plain message', function (): void {
     $ex = new ApiException(500, 'boom');
 
     expect($ex->getRequestMethod())->toBeNull();
@@ -507,7 +508,7 @@ test('from response leaves the error body null when the body is not json', funct
     expect($ex->getErrorBody())->toBeNull();
 })->group('errors005');
 
-test('a BOM prefixed error body is parsed', function (): void {
+test('an error body that starts with a BOM is parsed', function (): void {
     $e = \PetstoreClient\Errors\ApiException::fromResponse(400, new ResponseHeaders([]), "\xEF\xBB\xBF{\"code\":7}");
 
     expect($e->getErrorBody())->toBe(['code' => 7]);
@@ -559,7 +560,8 @@ test('every error lives in the errors package and the package root exports it', 
     \PetstoreClient\Errors\OAuth2TokenException::class,
 ]);
 
-test('from Response keeps a scalar json body as the error body', function (string $body, string|int $expected): void {
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('an error built from a response keeps a scalar JSON body as its error body', function (string $body, string|int $expected): void {
     $ex = ApiException::fromResponse(500, new ResponseHeaders([]), $body);
 
     expect($ex->getResponseBody())->toBe($body);
@@ -569,7 +571,7 @@ test('from Response keeps a scalar json body as the error body', function (strin
     'json number' => ['42', 42],
 ]);
 
-test('get Typed Error Body throws Serialization Exception for malformed JSON', function (): void {
+test('reading the typed error body raises a serialization error for malformed JSON', function (): void {
     $ex = ApiException::fromResponse(502, new ResponseHeaders([]), '<html>bad gateway</html>');
 
     expect(fn () => $ex->getTypedErrorBody(Category::class))
@@ -615,20 +617,20 @@ test('every status exception carries the request context', function (int $status
     '503' => [503],
 ]);
 
-test('a 418 throws Client Exception', function (): void {
+test('a 418 response raises the generic client error', function (): void {
     $ex = ApiException::fromResponse(418, new ResponseHeaders([]), '{}');
 
     expect($ex)->toBeInstanceOf(\PetstoreClient\Errors\ClientException::class);
 })->group('errors048');
 
-test('from Response names the request in the message and the fields', function (): void {
+test('an error built from a response names the request in its message and fields', function (): void {
     $ex = ApiException::fromResponse(404, null, null, 'get', '/items?x=1');
     expect($ex->getRequestMethod())->toBe('GET');
     expect($ex->getRequestPath())->toBe('/items');
     expect((string) $ex)->toContain("\nRequest: GET /items");
 })->group('errors011');
 
-test('get Typed Error Body returns null for an empty response body', function (): void {
+test('the typed error body is null for an empty response body', function (): void {
     $ex = new ApiException(404, 'not found', null, '');
     expect($ex->getTypedErrorBody(Category::class))->toBeNull();
 })->group('errors016');
@@ -653,7 +655,7 @@ test('the OAuth2 errors are rooted at the branded base not at Api Error', functi
 })->group('errors045');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('oauth2 server exception message has three forms', function (?string $code, ?string $description, string $rawBody, string $expected): void {
+test('an OAuth2 server exception message takes one of three forms by which fields the response carries', function (?string $code, ?string $description, string $rawBody, string $expected): void {
     $error = new \PetstoreClient\Errors\OAuth2ServerException(400, $code, $description, null, $rawBody);
 
     expect($error->getMessage())->toBe($expected);
@@ -701,7 +703,7 @@ test('an empty error message renders the default text like a missing one', funct
     expect((string) new ApiException(500, ''))->toBe($default . "\nHTTP status code: 500");
 })->group('errors064');
 
-test('the error text cuts a long response body at 1 Ki B and counts the bytes left out', function (): void {
+test('the error text cuts a long response body at 1 KiB and counts the bytes left out', function (): void {
     $ex = new ApiException(502, 'bad gateway', null, str_repeat('a', 3000));
 
     expect((string) $ex)->toBe(
@@ -794,7 +796,7 @@ test('an error built without an HTTP response reports a status code of zero by d
     expect((new ApiException())->getStatusCode())->toBe(0);
 })->group('errors084');
 
-test('a message truncates a body only above 1 Ki B and the full body stays on the error', function (): void {
+test('a message truncates a body only above 1 KiB and the full body stays on the error', function (): void {
     $exact = new ApiException(500, 'boom', null, str_repeat('a', 1024));
     $over = new ApiException(500, 'boom', null, str_repeat('a', 1025));
 
@@ -898,7 +900,7 @@ test('an unrecognised 4xx status raises the generic client error', function (): 
     expect($ex::class)->toBe(\PetstoreClient\Errors\ClientException::class);
 })->group('errors097');
 
-test('a typed error status such as 400 404 409 422 or 500 raises that typed error', function (): void {
+test('a typed error status such as 400, 404, 409, 422 or 500 raises that typed error', function (): void {
     $cases = [
         400 => \PetstoreClient\Errors\BadRequestException::class,
         403 => \PetstoreClient\Errors\ForbiddenException::class,

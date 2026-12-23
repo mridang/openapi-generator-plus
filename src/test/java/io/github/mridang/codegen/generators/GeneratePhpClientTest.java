@@ -11,7 +11,7 @@ class GeneratePhpClientTest {
 
   @Test
   @ResourceLock(value = "generated-php", mode = ResourceAccessMode.READ_WRITE)
-  void generate() throws IOException {
+  void theGoldenPhpClientIsRegeneratedFromThePetstoreSpec() throws IOException {
     Path outputDir = Path.of("src/spec/resources/generated/php").toAbsolutePath();
     ClientGenerator.generateClient("php-plus", Map.of("invokerPackage", "PetstoreClient"), outputDir);
   }
