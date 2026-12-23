@@ -696,7 +696,7 @@ class BaseApi:
                     else:
                         serialized_body = body
                 elif content_type == 'text/plain':
-                    serialized_body = str(body)
+                    serialized_body = self._object_serializer.stringify(body)
                 elif content_type == 'application/x-www-form-urlencoded':
                     # Build a (key, value) pair list so array values become
                     # repeated keys (`tags=a&tags=b`) rather than a single
