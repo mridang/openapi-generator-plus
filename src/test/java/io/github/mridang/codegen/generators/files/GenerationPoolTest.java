@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CancellationException;
@@ -344,6 +345,44 @@ class GenerationPoolTest {
         if (System.getProperty(GenerationThreads.PROPERTY) == null) {
             assertEquals(Runtime.getRuntime().availableProcessors(), GenerationPool.shared().parallelism());
         }
+    }
+
+    @Test
+    void aCallThatAsksForThreeThreadsNeverRunsOnMoreThanThree() {
+        final AtomicInteger running = new AtomicInteger();
+        final AtomicInteger most = new AtomicInteger();
+        final List<Integer> results = GenerationPool.withThreads(3, () -> GenerationPool.shared().map(range(64), i -> {
+            most.accumulateAndGet(running.incrementAndGet(), Math::max);
+            try {
+                Thread.sleep(5);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            running.decrementAndGet();
+            return i;
+        }));
+        assertEquals(range(64), results);
+        assertTrue(most.get() <= 3, "at most 3 at once, saw " + most.get());
+    }
+
+    @Test
+    void aCallThatAsksForOneThreadRunsEveryUnitOnTheCallingThread() {
+        final Thread caller = Thread.currentThread();
+        final List<Boolean> same = GenerationPool.withThreads(1,
+                () -> GenerationPool.shared().map(range(20), i -> Thread.currentThread() == caller));
+        assertEquals(Collections.nCopies(20, true), same);
+    }
+
+    @Test
+    void aCallThatAsksForAnotherSizeLeavesTheSharedPoolForTheNextCall() {
+        final int shared = GenerationPool.shared().parallelism();
+        assertEquals(3, GenerationPool.withThreads(3, () -> GenerationPool.shared().parallelism()));
+        assertEquals(shared, GenerationPool.shared().parallelism());
+    }
+
+    @Test
+    void aCallThatAsksForNoThreadsIsRefused() {
+        assertThrows(IllegalArgumentException.class, () -> GenerationPool.withThreads(0, () -> 1));
     }
 
     @Test
