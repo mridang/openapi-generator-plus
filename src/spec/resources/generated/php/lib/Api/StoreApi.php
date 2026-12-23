@@ -2014,7 +2014,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        $queryParams = ValueSerializer::putQueryParam($queryParams, 'since', ValueSerializer::serializeStyled('since', $options->since, 'query', 'string', null, 'form', true));
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'since', ValueSerializer::serializeStyled('since', $options->since, 'query', 'string', null, 'form', true), $allowReservedKeys);
         $headerParams = [];
         $requestBody = null;
 

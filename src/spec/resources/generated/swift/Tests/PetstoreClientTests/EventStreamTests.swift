@@ -248,9 +248,9 @@ import Testing
     #expect(failure?.message.contains("Record 1") == true)
   }
 
-    private func parts(_ text: String, contentType: String = "multipart/mixed; boundary=XYZ") async throws -> [String] {
+  private func parts(_ text: String, contentType: String = "multipart/mixed; boundary=XYZ") async throws -> [String] {
     let stream = JsonLinesStream<String>(
-      source: multipartBytes("multipart/mixed; boundary=XYZ", text),
+      source: multipartBytes(contentType, text),
       decode: { (line: String) -> String in line }, maxLineBytes: 1024, method: "GET",
       path: "/items")
     var items: [String] = []
@@ -281,16 +281,18 @@ import Testing
   func testAMultipartPartMaySpanSeveralLines() async throws {
     #expect(try await parts("--XYZ\n\n{\"a\":\n1}\n--XYZ--\n") == ["{\"a\":\n1}"])
   }
-    /* The first boundary parameter is used and a lone quote stays in the boundary. */
-    // bhv: langswift097
-    @Test("the first boundary parameter is used and a lone quote stays in the boundary")
-    func testTheFirstBoundaryParameterIsUsedAndALoneQuoteStaysInTheBoundary() async throws {
-        #expect(
-            try await parts("--A\n\na\n--A--\n--B\n\nb\n--B--\n", contentType: "multipart/mixed; boundary=A; boundary=B")
-                == ["a"])
-        #expect(try await parts("--\"A\n\na\n--\"A--\n", contentType: "multipart/mixed; boundary=\"A") == ["a"])
-    }
 
+  /* The first boundary parameter is used and a lone quote stays in the boundary. */
+  // bhv: langswift097
+  @Test("the first boundary parameter is used and a lone quote stays in the boundary")
+  func testTheFirstBoundaryParameterIsUsedAndALoneQuoteStaysInTheBoundary() async throws {
+    #expect(
+      try await parts(
+        "--A\n\na\n--A--\n--B\n\nb\n--B--\n", contentType: "multipart/mixed; boundary=A; boundary=B")
+        == ["a"])
+    #expect(
+      try await parts("--\"A\n\na\n--\"A--\n", contentType: "multipart/mixed; boundary=\"A") == ["a"])
+  }
 
   /* An empty multipart part is skipped. */
   // bhv: streaming041

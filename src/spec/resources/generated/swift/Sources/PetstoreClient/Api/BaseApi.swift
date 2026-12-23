@@ -1138,7 +1138,7 @@ public class BaseApi: @unchecked Sendable {
               withAllowedCharacters: BaseApi.queryComponentAllowed) ?? field.name
           let value =
             field.value.addingPercentEncoding(
-              withAllowedCharacters: BaseApi.queryComponentAllowed) ?? field.value
+              withAllowedCharacters: allowedForField) ?? field.value
           parts.append("\(name)=\(value)")
         }
         continue

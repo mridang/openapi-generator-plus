@@ -2031,7 +2031,7 @@ import Testing
         #expect(sources[3].description == "BodySource[single use, 100000 bytes]")
     #expect(
       BodySource.fromFactory { AsyncStream<Data> { $0.finish() } }.description
-        == "BodySource(kind: factory, length: unknown)")
+        == "BodySource[factory, length unknown]")
   }
 
   /* A stream the caller passed is read to its end and never closed by the SDK. */

@@ -1552,13 +1552,11 @@ defmodule PetstoreClient.Api.BaseApi do
             # raw string as that type would be type confusion.
             # The error names the operation, never the HTTP verb (errors054).
             operation = if operation_id == "", do: "", else: " for #{operation_id}"
-              bare = resp_content_type |> String.split(";", parts: 2) |> hd() |> String.trim()
 
+            bare = resp_content_type |> String.split(";", parts: 2) |> hd() |> String.trim()
 
             raise PetstoreClient.Errors.SerializationException,
-              message:
-                "Unexpected response Content-Type '#{resp_content_type}'#{operation}: " <>
-                  "expected a JSON body"
+              message: "Unexpected response Content-Type '#{bare}'#{operation}: expected a JSON body"
         end
       else
         nil

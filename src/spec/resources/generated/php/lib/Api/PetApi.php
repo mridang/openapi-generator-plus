@@ -1975,7 +1975,7 @@ class PetApi extends BaseApi implements PetApiInterface
             $queryParams['rank'] = '';
         } else {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            $queryParams = ValueSerializer::putQueryParam($queryParams, 'rank', ValueSerializer::serializeStyled('rank', $options->rank, 'query', 'integer', null, 'form', true));
+            $queryParams = ValueSerializer::putQueryParam($queryParams, 'rank', ValueSerializer::serializeStyled('rank', $options->rank, 'query', 'integer', null, 'form', true), $allowReservedKeys);
         }
         $headerParams = [];
         $requestBody = null;
@@ -2641,7 +2641,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 'ssv',
                 'spaceDelimited',
                 false,
-            ));
+            ), $allowReservedKeys);
         }
         /* Optional allowEmptyValue query param: allowEmptyValue means the server
          * tolerates an empty value IF the key is sent, not that the key must
@@ -2649,7 +2649,7 @@ class PetApi extends BaseApi implements PetApiInterface
          * so no spurious 'filter=' appears on the wire. */
         if ($options instanceof \PetstoreClient\Api\Options\GetPetTagOptions && $options->filter !== null) {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            $queryParams = ValueSerializer::putQueryParam($queryParams, 'filter', ValueSerializer::serializeStyled('filter', $options->filter, 'query', 'string', null, 'form', true));
+            $queryParams = ValueSerializer::putQueryParam($queryParams, 'filter', ValueSerializer::serializeStyled('filter', $options->filter, 'query', 'string', null, 'form', true), $allowReservedKeys);
         }
         if ($options instanceof \PetstoreClient\Api\Options\GetPetTagOptions && $options->revision !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'revision', ValueSerializer::serializeStyled(
@@ -4548,13 +4548,13 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ));
+            ), $allowReservedKeys);
         }
         /* Required query param: always present (non-nullable on the Options
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        $queryParams = ValueSerializer::putQueryParam($queryParams, 'channel', ValueSerializer::serializeStyled('channel', $options->channel, 'query', 'string', null, 'form', true));
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'channel', ValueSerializer::serializeStyled('channel', $options->channel, 'query', 'string', null, 'form', true), $allowReservedKeys);
         $headerParams = [];
         $requestBody = $petLabel;
 
