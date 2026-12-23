@@ -269,7 +269,9 @@ class TestExceptionDispatch:
         assert exc_info.value.response_body is not None
         assert len(exc_info.value.response_body) > 0
 
-    @pytest.mark.parametrize("status", [400, 401, 403, 404, 409, 422, 429, 500, 502])
+    @pytest.mark.parametrize(
+        "status", [302, 304, 400, 401, 403, 404, 409, 422, 429, 500, 502]
+    )
     @pytest.mark.bhv("misc264")
     async def test_each_listed_error_status_from_the_server_raises_the_sdk_api_error_with_that_status(
         self, status: int
@@ -6480,11 +6482,11 @@ class TestRetryOutcomesAndBodyReplay:
     ) -> None:
         server = scripted((302, {}, "{}"))
 
-        result = await _retry_api(server).call_result(
-            "GET", "/x", {}, {}, None, ["application/json"], "application/json", None
+        response = await asyncio.to_thread(
+            _retry_api(server)._api_client.send_request, "GET", server.url + "/x", {}
         )
 
-        assert result.status_code == 302
+        assert response.status_code == 302
 
     @pytest.mark.bhv("misc226")
     async def test_with_redirects_followed_a_302_is_followed_to_its_target_and_the_final_200_is_returned(

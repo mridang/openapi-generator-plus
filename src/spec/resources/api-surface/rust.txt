@@ -1666,6 +1666,7 @@ fn petstore::TransportOptions::verify_ssl(&self) -> bool
 fn petstore::TransportOptionsBuilder::build(self) -> Result<petstore::TransportOptions, petstore::errors::ConfigurationException>
 fn petstore::TransportOptionsBuilder::ca_cert_path(self, &str) -> Self
 fn petstore::TransportOptionsBuilder::cancellation_token(self, Option<tokio_util::CancellationToken>) -> Self
+fn petstore::TransportOptionsBuilder::clear_proxy(self) -> Self
 fn petstore::TransportOptionsBuilder::clock(self, Arc<dyn petstore::Clock>) -> Self
 fn petstore::TransportOptionsBuilder::content_decoder<F>(self, &str, F) -> Self where F: Fn(&[u8]) -> Result<Vec<u8>> + Send + Sync + 'static
 fn petstore::TransportOptionsBuilder::default_header(self, &str, &str) -> Self
