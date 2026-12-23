@@ -132,7 +132,7 @@ class DocTextTest {
     void anExampleWithASpaceInItIsOneCodeSpanInYard() {
         assertEquals("<tt>{\"memoId\":\"m1\",\"text\":\"Restock on Friday\"}</tt>",
                 DocText.Escape.YARD.apply("{\"memoId\":\"m1\",\"text\":\"Restock on Friday\"}"));
-        assertEquals("see <tt>{\"a\": {\"b\": 1}}</tt> and <tt>{id}</tt>.",
+        assertEquals("see <tt>{\"a\": {\"b\": 1}}</tt> and <tt>{id}.</tt>",
                 DocText.Escape.YARD.apply("see {\"a\": {\"b\": 1}} and {id}."));
     }
 

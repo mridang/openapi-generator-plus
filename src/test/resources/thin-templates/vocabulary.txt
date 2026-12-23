@@ -160,6 +160,7 @@ collection dartRepositoryUrl
 collection dartRequired
 collection dartSchemeDescriptions
 collection dartSchemes
+collection dartScopeRows
 collection dartServerSections
 collection dartServers
 collection dartSetCookie

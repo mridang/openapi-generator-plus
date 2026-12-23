@@ -5,7 +5,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log"
 	"os"
@@ -22,11 +21,11 @@ func main() {
 func run() error {
 	host := os.Getenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
 	if host == "" {
-		return errors.New("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL is not set")
+		log.Fatal("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL is not set")
 	}
 	token := os.Getenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
 	if token == "" {
-		return errors.New("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set")
+		log.Fatal("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set")
 	}
 	client, err := petstore.NewClientWithToken(host, token, nil)
 	if err != nil {
