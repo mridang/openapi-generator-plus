@@ -424,9 +424,8 @@ defmodule PetstoreClient.CallHookRecipeTest do
 
     assert next_span().attributes["error.type"] == "serialization_error"
 
-    token = PetstoreClient.CancellationToken.new()
-    PetstoreClient.CancellationToken.cancel(token)
-    assert {:error, %PetstoreClient.Errors.CancelledException{}} = call(ok_client(), template("t004"), cancellation_token: token)
+    cancelled = AnsweringApiClient.new(fn -> raise PetstoreClient.Errors.CancelledException end)
+    assert {:error, %PetstoreClient.Errors.CancelledException{}} = call(cancelled, template("t004"), max_retries: 0)
     assert next_span().attributes["error.type"] == "cancelled"
 
     assert catch_exit(call(ExitingApiClient, template("t004"))) == :shutdown

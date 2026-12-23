@@ -253,9 +253,8 @@ defmodule {{moduleName}}.CallHookRecipeTest do
 
     assert next_span().attributes["error.type"] == "serialization_error"
 
-    token = {{moduleName}}.CancellationToken.new()
-    {{moduleName}}.CancellationToken.cancel(token)
-    assert {:error, %{{moduleName}}.Errors.CancelledException{}} = call(ok_client(), template("t004"), cancellation_token: token)
+    cancelled = AnsweringApiClient.new(fn -> raise {{moduleName}}.Errors.CancelledException end)
+    assert {:error, %{{moduleName}}.Errors.CancelledException{}} = call(cancelled, template("t004"), max_retries: 0)
     assert next_span().attributes["error.type"] == "cancelled"
 
     assert catch_exit(call(ExitingApiClient, template("t004"))) == :shutdown
