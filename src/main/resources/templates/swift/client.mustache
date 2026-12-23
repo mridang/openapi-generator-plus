@@ -159,8 +159,8 @@ public final class {{clientClassName}}: {{swiftClient.protocolNames}}, Sendable 
     /// Creates a client from explicit arguments first and the environment second.
     ///
     /// The host is the `host` argument, else the environment variable
-    /// `{{envBaseUrlVariable}}`; the credential is the `tokenProvider` callback, else the
-    /// `token` argument, else `{{envTokenVariable}}`. The environment is read once, here,
+    /// `{{envBaseUrlVariable}}`; the credential is the `tokenProvider` callback or the
+    /// `token` argument (never both), else `{{envTokenVariable}}`. The environment is read once, here,
     /// and an empty value counts as unset. A missing host or credential fails the call
     /// that builds the client, not a later request. The callback runs before every
     /// request, so a token refreshed elsewhere is picked up.
@@ -212,6 +212,9 @@ public final class {{clientClassName}}: {{swiftClient.protocolNames}}, Sendable 
         if let token = token, token.isEmpty {
             throw ConfigurationException.invalidArgument(
                 "The token passed is empty: pass a non-empty token, or leave it out to read the {{envTokenVariable}} environment variable")
+        }
+        if token != nil && tokenProvider != nil {
+            throw ConfigurationException.invalidArgument("Pass either token or tokenProvider, not both")
         }
         if let tokenProvider = tokenProvider {
             return try {{clientClassName}}(

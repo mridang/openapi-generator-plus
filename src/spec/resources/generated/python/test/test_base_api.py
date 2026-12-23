@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from email.utils import formatdate
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Callable, Dict, Iterator, Optional, Union
+from typing import Any, Callable, Dict, Iterator, Optional, Union, cast
 from urllib.parse import parse_qsl, urlsplit
 
 from urllib3._collections import HTTPHeaderDict
@@ -447,6 +447,30 @@ class TestExceptionDispatch:
                 "application/json",
                 "str",
             )
+
+
+class TestScopeHook:
+    @pytest.mark.bhv("langpython219")
+    def test_a_custom_authenticator_receives_the_scopes_of_an_operation_through_a_public_with_scopes(
+        self,
+    ) -> None:
+        received: list[tuple[str, ...]] = []
+
+        class ScopedAuthenticator:
+            def with_scopes(self, scopes: Any) -> "ScopedAuthenticator":
+                received.append(tuple(scopes))
+                return self
+
+        api = StubApi(
+            api_client=_ScriptedApiClient(_json(200, "{}")),
+            config=Configuration(base_url="https://example.test"),
+        )
+        authenticator = ScopedAuthenticator()
+
+        scoped = api._scoped_authenticator(cast(Any, authenticator), ["read", "write"])
+
+        assert scoped is authenticator
+        assert received == [("read", "write")]
 
 
 class TestErrorBodyParsing:
@@ -2634,6 +2658,11 @@ class TestBodySerialization:
         )
         assert client.captured_body is not None
         assert "hello world" in str(client.captured_body)
+        # A body that is not a string is written as the SDKs write a scalar: true, not True.
+        await stub.call(
+            "POST", "/test/echo", {}, {}, True, ["application/json"], "text/plain", None
+        )
+        assert client.captured_body == "true"
 
     @pytest.mark.bhv("serializationwire021")
     async def test_serializes_form_urlencoded_body(self) -> None:

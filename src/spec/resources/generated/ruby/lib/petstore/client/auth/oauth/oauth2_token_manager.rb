@@ -34,7 +34,14 @@ module Petstore::Client
         # expiry arithmetic.
         MAX_EXPIRES_IN_S = 31_536_000
 
-        private_constant :EXPIRY_SAFETY_MARGIN_S, :MAX_EXPIRES_IN_S
+        # The fixed order of the token request body keys shared by every SDK;
+        # keys outside it follow, sorted.
+        TOKEN_FORM_KEY_ORDER = %w[
+          grant_type code refresh_token username password
+          client_id client_secret redirect_uri scope
+        ].freeze
+
+        private_constant :EXPIRY_SAFETY_MARGIN_S, :MAX_EXPIRES_IN_S, :TOKEN_FORM_KEY_ORDER
 
         # The refresh token last issued by the authorization server.
         #
@@ -301,7 +308,7 @@ module Petstore::Client
           # reverse of the RFC 3986 unreserved set (A-Za-z0-9-._~) — so
           # normalise both ('*' -> %2A, %7E -> '~') so every SDK emits
           # byte-identical bodies (space stays '+' for the form).
-          body = URI.encode_www_form(params).gsub('%7E', '~').gsub('*', '%2A')
+          body = URI.encode_www_form(token_form_pairs(params)).gsub('%7E', '~').gsub('*', '%2A')
           response = if client.is_a?(::Petstore::Client::DefaultApiClient)
                        # The token endpoint belongs to the identity provider: the
                        # transport's default headers (meant for the API) stay off it.
@@ -330,6 +337,12 @@ module Petstore::Client
         # token: surface it as OAuth2TokenException rather than a raw parser error.
         # The parser's message quotes the input, which may hold a token, so it
         # is neither put in the message nor kept as the cause.
+        def token_form_pairs(params)
+          known = TOKEN_FORM_KEY_ORDER.select { |key| params.key?(key) }
+          rest = (params.keys - TOKEN_FORM_KEY_ORDER).sort
+          (known + rest).map { |key| [key, params[key]] }
+        end
+
         def parse_token_response(body)
           parsed = JSON.parse(body.to_s)
           raise ::Petstore::Client::Errors::OAuth2TokenException, 'Token response is not a JSON object' unless parsed.is_a?(Hash)

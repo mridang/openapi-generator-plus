@@ -548,7 +548,7 @@ func (m *OAuth2TokenManager) fetchToken(ctx context.Context, tokenURL string, pa
 // by every SDK; keys outside it follow, sorted.
 var tokenFormKeyOrder = []string{
 	"grant_type", "code", "refresh_token", "username", "password",
-	"client_id", "client_secret", "redirect_uri", "code_verifier", "scope",
+	"client_id", "client_secret", "redirect_uri", "scope",
 }
 
 // encodeTokenForm form-urlencodes the token-request params in the shared key

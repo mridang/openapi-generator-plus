@@ -1373,7 +1373,7 @@ abstract class AbstractApiClient
   static String _charsetOf(String contentType) {
     if (contentType.isEmpty) return '';
     final match =
-        RegExp(r'charset=([^;]+)', caseSensitive: false).firstMatch(contentType);
+        RegExp(r'(?:^|;)\s*charset\s*=\s*([^;]+)', caseSensitive: false).firstMatch(contentType);
     var value = match?.group(1)?.trim().toLowerCase() ?? '';
     if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
       value = value.substring(1, value.length - 1).trim();

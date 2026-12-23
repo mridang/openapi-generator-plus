@@ -143,7 +143,7 @@ func TestOAuth2ImplicitAuthenticator_ARequestFailsWhenTheAccessTokenIsNotSet(t *
 	if !errors.Is(err, oauth.ErrAccessTokenNotSet) {
 		t.Fatalf("expected ErrAccessTokenNotSet, got %v", err)
 	}
-	if !strings.Contains(err.Error(), "oauth2 implicit: must set the access token before making API requests") {
+	if err.Error() != "must set the access token before making API requests" {
 		t.Errorf("expected harmonized not-set message, got %v", err)
 	}
 	if headers != nil {

@@ -55,7 +55,7 @@ final class OAuth2TokenManager
      */
     private const array TOKEN_FORM_KEY_ORDER = [
         'grant_type', 'code', 'refresh_token', 'username', 'password',
-        'client_id', 'client_secret', 'redirect_uri', 'code_verifier', 'scope',
+        'client_id', 'client_secret', 'redirect_uri', 'scope',
     ];
 
     /** @var ApiClient|null The shared API client for making token requests. */

@@ -965,6 +965,11 @@ describe Petstore::Client::Api::StoreApi do
       _(headers.x_revision).must_equal 7
       _(headers.x_labels).must_equal %w[a b]
       _(headers.x_archived).must_be_nil
+      # A list header arriving on two lines is read from both, and a trailing comma keeps its empty item.
+      lines = Petstore::Client::Api::Options::GetMemoResponseHeaders.from_headers({ 'x-labels' => %w[a b] })
+      _(lines.x_labels).must_equal %w[a b]
+      trailing = Petstore::Client::Api::Options::GetMemoResponseHeaders.from_headers({ 'x-labels' => 'a,b,' })
+      _(trailing.x_labels).must_equal ['a', 'b', '']
     end
 
     # bhv: headers502

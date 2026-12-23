@@ -88,7 +88,13 @@ defmodule {{moduleName}}.CallHook do
     start_one(hook, info, headers)
   catch
     kind, reason ->
-      error = if kind == :error, do: Exception.normalize(kind, reason, __STACKTRACE__), else: reason
+      error =
+        case kind do
+          :error -> Exception.normalize(kind, reason, __STACKTRACE__)
+          :exit -> {:exit, reason}
+          :throw -> {:throw, reason}
+        end
+
       finish(observers, %CallOutcome{status_code: 0, headers: nil, error: error, duration: %Duration{}})
       :erlang.raise(kind, reason, __STACKTRACE__)
   end

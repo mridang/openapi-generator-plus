@@ -84,15 +84,9 @@ void main() {
 
     test('an environment credential that is set but empty counts as unset and an empty value is refused', tags: ['misc068'], () {
       const host = '{{{basePathLiteral}}}';
-      if ({{builtin.Platform}}.environment[BearerAuthenticator.defaultEnvironmentVariable] != null) {
-        expect(() => {{clientClassName}}.withToken(host: host, accessToken: ''), returnsNormally);
-        return;
-      }
-
       expect(
         () => {{clientClassName}}.withToken(host: host, accessToken: ''),
-        throwsA(isA<ArgumentError>().having((e) => '${e.message}', 'message',
-            contains(BearerAuthenticator.defaultEnvironmentVariable))),
+        throwsA(isA<ArgumentError>().having((e) => '${e.message}', 'message', 'Bearer token must not be empty')),
       );
     });
 

@@ -1376,6 +1376,38 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Decision.** The message is `API returned status code 404`. The text has the HTTP status line, the `Request:` line without the query string, the response headers and the response body, in this order.
 
+## D360: An operation parameter overrides a referenced path-level parameter
+
+**Context.** A parameter of an operation replaces the path-level parameter with the same `name` and `in`, but the stock generator compared a path-level `$ref` before following it, so the two stayed side by side or the wrong one won ([#833](https://github.com/mridang/openapi-generator-plus/issues/833)).
+
+**Decision.** A shared rule follows the reference first, gives each operation the path-level parameters it does not override and clears the path-level list. All twelve SDKs therefore have one argument for the header. An OpenAPI 3.0 document, where the parser has already merged the two and dropped the operation's own parameter, is not covered yet and stays open on the issue.
+
+## D361: A list response header is read from every line it arrives on
+
+**Context.** Ruby, Node and Rust read a declared array header from its first line only, where the other nine read all lines ([#848](https://github.com/mridang/openapi-generator-plus/issues/848)).
+
+**Decision.** In every SDK the lines of a declared list header are joined with a comma and the result is split on the commas, so `X-Labels: a` and `X-Labels: b` give `["a", "b"]` and `a,b,` keeps its empty last item. A `Set-Cookie` list still takes one item per line and is never split.
+
+## D362: The charset parameter of a response is found by its exact name
+
+**Context.** Node and Dart found `charset` by a substring search ([#731](https://github.com/mridang/openapi-generator-plus/issues/731)).
+
+**Decision.** The parameter is matched by its exact name, without case, with optional spaces around the equals sign, so `xcharset=` is not a charset and `charset = iso-8859-1` is. Java, Kotlin, C#, Python, Go, Rust, Swift and Elixir already did this; Node and Dart now do. PHP's error path and Ruby's streamed text still use the loose pattern and stay open on the issue.
+
+## D363: The built query joins a URL that already has a query with an ampersand
+
+**Context.** Swift joined the query with a second question mark to a paged link that already carried one ([#726](https://github.com/mridang/openapi-generator-plus/issues/726)).
+
+**Decision.** The query the SDK builds is appended with `&` when the URL has a `?`, in every SDK, exactly as the raw query already was.
+
+## D313: The https to http body refusal covers 301, 302, 307 and 308
+
+**Context.** D70 said the refusal of a request body on a redirect from https to http fired only for 307 and 308, while all twelve SDKs also refuse it for 301 and 302 and let only 303 through ([#728](https://github.com/mridang/openapi-generator-plus/issues/728)).
+
+**Decision.** A request with a non-empty body that is answered by 301, 302, 307 or 308 with an `http` Location from an `https` URL fails with `Refusing to replay request body across HTTPS->HTTP redirect`. A 303 is followed because the next request carries no body. Catalogue rows `misc124` and `redirects040` test this in all twelve.
+
+**Consequences.** The text of D70 now matches the code, so nobody changes the code to match the old text.
+
 ## D390: A declared property never shares the name of the additional-properties holder
 
 **Context.** A model that takes undeclared properties holds them in a member with a fixed name (`additionalProperties`, `AdditionalProperties`, `additional_properties`), and a declared property of that name got the same identifier ([#863](https://github.com/mridang/openapi-generator-plus/issues/863)).
@@ -1414,4 +1446,4 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## Decision numbers in use
 
-D293, D309, D313 to D319, D321 to D324, D326 to D329, D332, D333 and D337 onward are free on this branch. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D337 onward are free on this branch. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

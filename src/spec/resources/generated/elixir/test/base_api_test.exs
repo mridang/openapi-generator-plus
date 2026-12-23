@@ -511,7 +511,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
         )
       end
 
-    assert err.message =~ "is not JSON"
+    assert err.message == "Unexpected response Content-Type 'text/plain': expected a JSON body"
   end
 
   @tag bhv: "operations015"

@@ -29,7 +29,7 @@ function assertValidProxy(proxy: string | null): void {
   } catch {
     /* The parser's own error carries the raw input (and so its userinfo),
      * which is why it is not chained as the cause. */
-    throw new TypeError(`Invalid proxy URL (unparseable): ${proxyForMessage(proxy)}`);
+    throw new TypeError(`Invalid proxy URL: ${proxyForMessage(proxy)}`);
   }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
     throw new TypeError(`Invalid proxy URL (must use http or https scheme): ${proxyForMessage(proxy)}`);
@@ -534,17 +534,14 @@ export class TransportOptionsBuilder {
   }
 
   /**
-   * Set the HTTP/HTTPS proxy URL.
+   * Set the HTTP/HTTPS proxy URL. An invalid URL, and an empty string, are refused when
+   * the options are built; clear a proxy with null.
    *
    * @param proxy proxy URL (e.g. "http://proxy:3128"), or null
    * @returns this builder
-   * @throws TypeError if the URL cannot be parsed or is not an http(s) URL with a host
    */
   proxy(proxy: string | null): this {
-    /* An empty string clears a proxy set earlier, like null. */
-    const value = proxy === '' ? null : proxy;
-    assertValidProxy(value);
-    this._proxy = value;
+    this._proxy = proxy;
     return this;
   }
 

@@ -29,8 +29,11 @@ export class GetMemoResponseHeaders {
     this.xRevision = readHeader(headers, "X-Revision", (value) =>
       parseIntegerHeader("X-Revision", "integer", value),
     );
-    this.xLabels = readHeader(headers, "X-Labels", (value) =>
-      value.split(",").map((item) => item.trim()),
+    this.xLabels = readHeader(
+      headers,
+      "X-Labels",
+      (value) => value.split(",").map((item) => item.trim()),
+      true,
     );
     this.xArchived = readHeader(headers, "X-Archived", (value) =>
       parseBooleanHeader("X-Archived", "boolean", value),
@@ -54,13 +57,21 @@ export class GetMemoResponseHeaders {
   }
 }
 
-/** The value of the header with this name in any case, parsed, or undefined when it is absent. */
+/**
+ * The value of the header with this name in any case, parsed, or undefined when it is absent. A list header
+ * (`everyLine`) is read from every line it arrives on, joined with commas; any other header from its first line.
+ */
 function readHeader<T>(
   headers: ResponseHeaders,
   wireName: string,
   parse: (value: string) => T,
+  everyLine = false,
 ): T | undefined {
-  const value = headers.get(wireName);
+  const lines = headers.getAll(wireName);
+  if (lines.length === 0) {
+    return undefined;
+  }
+  const value = everyLine ? lines.join(",") : headers.get(wireName);
   return value === undefined ? undefined : parse(value);
 }
 

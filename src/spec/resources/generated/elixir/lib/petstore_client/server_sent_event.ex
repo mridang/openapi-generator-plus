@@ -29,4 +29,11 @@ defmodule PetstoreClient.ServerSentEvent do
         }
 
   defstruct id: nil, event: "message", data: nil, retry: nil, raw: ""
+
+  # The event name and the id only: the data and the raw text of an event never show.
+  defimpl Inspect do
+    def inspect(%{event: event, id: id}, _opts) do
+      "#PetstoreClient.ServerSentEvent<event: #{Kernel.inspect(event)}, id: #{Kernel.inspect(id)}>"
+    end
+  end
 end

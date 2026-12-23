@@ -2669,16 +2669,18 @@ final class PetApiTests {
     let server = try scriptedServer { _ in (Data(), 401, [:]) }
     defer { server.stop() }
     let transport = try TransportOptionsBuilder().maxRetries(2).build()
+    let auth = TokenDroppingAuth()
     let api = PetApi(
       apiClient: try DefaultApiClient(transportOptions: transport),
       config: ConfigurationBuilder().baseURL(server.origin).build(),
-      authenticator: TokenDroppingAuth())
+      authenticator: auth)
     let error = await #expect(throws: ApiException.self) {
       try await api.setPetAvatarJpeg(
         petId: 1, body: BodySource.once(InputStream(data: Data("payload".utf8))))
     }
     #expect(error?.statusCode == 401)
     #expect(server.requests.count == 1)
+    #expect(auth.invalidations == 0)
   }
 
   /// The query a raw-query call sent: the text after `?` of the URL the fake received.
@@ -2703,6 +2705,14 @@ final class PetApiTests {
     _ = try await api.findPetsByStatus(
       options: FindPetsByStatusOptions(status: "sold", rawQuery: "a=1&a=2&b=%20x%2B&c=%7E"))
     #expect(querySent(mockClient) == "status=sold&a=1&a=2&b=%20x%2B&c=%7E")
+    /* A base URL that already has a query takes the built query after an ampersand, not a second question mark. */
+    let mockWithQuery = MockApiClient()
+    mockWithQuery.responseStatusCode = 200
+    mockWithQuery.responseBody = "[]"
+    let withQuery = PetApi(
+      apiClient: mockWithQuery, config: ConfigurationBuilder().baseURL("http://localhost/v2?cursor=2").build())
+    _ = try await withQuery.findPetsByStatus(options: FindPetsByStatusOptions(status: "sold"))
+    #expect(querySent(mockWithQuery) == "cursor=2&status=sold")
   }
 
   /* A raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message. */
@@ -2906,9 +2916,11 @@ private final class TokenDroppingAuth: BaseAuthenticator, AccessTokenInvalidatin
   @unchecked Sendable
 {
   private var generation = 1
+  private(set) var invalidations = 0
 
   func invalidateAccessToken() {
     generation += 1
+    invalidations += 1
   }
   override func host() -> String { return "" }
   override func authHeaders() async -> [String: String] {
