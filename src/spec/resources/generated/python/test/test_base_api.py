@@ -2659,6 +2659,11 @@ class TestBodySerialization:
         )
         assert client.captured_body is not None
         assert "hello world" in str(client.captured_body)
+        # A body that is not a string is written as the SDKs write a scalar: true, not True.
+        await stub.call(
+            "POST", "/test/echo", {}, {}, True, ["application/json"], "text/plain", None
+        )
+        assert client.captured_body == "true"
 
     @pytest.mark.bhv("serializationwire024")
     @pytest.mark.parametrize(('value', 'text'), [(True, 'true'), (False, 'false'), (1.5, '1.5'), (7, '7')])

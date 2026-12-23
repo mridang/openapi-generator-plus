@@ -1531,6 +1531,10 @@ import Testing
       #expect(str != nil)
       #expect(str!.contains("name=alice"))
     }
+    // A byte field is a scalar: its base64 text, never a quoted JSON string.
+    let bytes = try? BaseApi.serializeBody(
+      ["thumb": Data("hi".utf8)] as [String: Any], contentType: "application/x-www-form-urlencoded")
+    #expect(bytes.flatMap { String(data: $0, encoding: .utf8) } == "thumb=aGk%3D")
   }
 
   // form-urlencoded-space-plus-vs-pct20: application/x-www-form-urlencoded

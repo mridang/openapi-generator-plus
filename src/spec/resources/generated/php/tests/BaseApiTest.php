@@ -1260,7 +1260,7 @@ test('skips deserialization for non json content type', function (): void {
     expect($result)->toBe('hello');
 })->group('serializationwire025');
 
-test('a text plain body for a model return is rejected naming the content type', function (string $returnType): void {
+test('a text plain body for a model return is rejected naming the content type', function (string $returnType, string $contentType): void {
     $client = new class implements ApiClient {
         public function close(): void
         {
@@ -1275,8 +1275,7 @@ test('a text plain body for a model return is rejected naming the content type',
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            return new ApiHttpResponse(200, 'hello', new ResponseHeaders(['Content-Type' => 'text/plain; charset=utf-8']));
+            return new ApiHttpResponse(200, 'hello', new ResponseHeaders(['Content-Type' => $contentType]));
         }
     };
     $config = new Configuration('http://localhost');
@@ -1294,9 +1293,11 @@ test('a text plain body for a model return is rejected naming the content type',
     ))
         ->toThrow(
             \PetstoreClient\Errors\SerializationException::class,
-            "Content-Type 'text/plain'"
+            "Content-Type '" . explode(';', $contentType)[0] . "'"
         );
-})->group('errors035')->with([\PetstoreClient\Models\Pet::class, 'int', 'array<string>']);
+})->group('errors035')
+    ->with([\PetstoreClient\Models\Pet::class, 'int', 'array<string>'])
+    ->with(['text/plain; charset=utf-8', 'application/octet-stream', 'image/png']);
 
 test('a binary body for a model return is rejected naming the content type', function (string $returnType): void {
     $client = new class implements ApiClient {

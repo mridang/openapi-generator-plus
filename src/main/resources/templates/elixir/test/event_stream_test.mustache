@@ -267,6 +267,9 @@ defmodule {{moduleName}}.EventStreamTest do
     {stream, _agent} = sse(["id: 7\nevent: tick\nretry: 250\ndata: one\n\n"])
 
     assert [%ServerSentEvent{id: "7", event: "tick", data: "one", retry: 250, raw: "one"}] = Enum.take(stream, 1)
+    # An event prints its name and id, never its data.
+    shown = inspect(%ServerSentEvent{id: "7", event: "tick", data: "secret", raw: "secret"})
+    assert shown == ~s(#{{moduleName}}.ServerSentEvent<event: "tick", id: "7">)
   end
 
   @tag bhv: "langelixir099"

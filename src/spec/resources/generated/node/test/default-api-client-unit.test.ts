@@ -1352,6 +1352,16 @@ describe("DefaultApiClient.decodeBody charset handling", () => {
     expect(
       DefaultApiClient.decodeBody(buf, "text/plain; charset=ISO-8859-1"),
     ).toBe("é");
+    // The parameter is found by its exact name, with optional spaces around the equals sign.
+    expect(
+      DefaultApiClient.decodeBody(buf, "text/plain; charset = ISO-8859-1"),
+    ).toBe("é");
+    expect(
+      DefaultApiClient.decodeBody(
+        Buffer.from([0xc3, 0xa9]),
+        "text/plain; xcharset=ISO-8859-1",
+      ),
+    ).toBe("é");
   });
 
   // bhv: serializationwire034

@@ -1179,6 +1179,19 @@ fn typed_response_headers_read_each_declared_header_in_its_type_leaving_absent_o
             headers.x_archived()
         )
     );
+
+    /* A list header arriving on two lines is read from both. */
+    let two_lines = petstore::ResponseHeaders::from(HashMap::from([
+        ("X-Labels".to_string(), "a".to_string()),
+        ("x-labels".to_string(), "b".to_string()),
+    ]));
+    let mut items = GetMemoResponseHeaders::from_headers(&two_lines)
+        .expect("the headers parse")
+        .x_labels()
+        .expect("the labels are present")
+        .to_vec();
+    items.sort();
+    assert_eq!(vec!["a".to_string(), "b".to_string()], items);
 }
 
 /* a declared response header that does not parse is a SerializationException. */

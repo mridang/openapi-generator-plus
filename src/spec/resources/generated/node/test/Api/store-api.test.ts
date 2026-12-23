@@ -104,6 +104,15 @@ describe("StoreApi", () => {
       ["a", "b"],
       undefined,
     ]);
+    /* A list header arriving on two lines is read from both, and a trailing comma keeps its empty item. */
+    expect(
+      GetMemoResponseHeaders.from(new ResponseHeaders({ "x-labels": ["a", "b"] }))
+        .xLabels,
+    ).toEqual(["a", "b"]);
+    expect(
+      GetMemoResponseHeaders.from(new ResponseHeaders({ "x-labels": "a,b," }))
+        .xLabels,
+    ).toEqual(["a", "b", ""]);
   });
 
   // bhv: headers501

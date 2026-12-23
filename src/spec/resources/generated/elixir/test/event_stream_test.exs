@@ -303,6 +303,9 @@ defmodule PetstoreClient.EventStreamTest do
 
     assert [%ServerSentEvent{id: "7", event: "tick", data: "one", retry: 250, raw: "one"}] =
              Enum.take(stream, 1)
+    # An event prints its name and id, never its data.
+    shown = inspect(%ServerSentEvent{id: "7", event: "tick", data: "secret", raw: "secret"})
+    assert shown == ~s(#PetstoreClient.ServerSentEvent<event: "tick", id: "7">)
   end
 
   @tag bhv: "langelixir099"

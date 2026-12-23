@@ -4062,6 +4062,17 @@ public class BaseApiTest
         );
         Assert.NotNull(client.CapturedBody);
         Assert.Contains("hello world", client.CapturedBody.ToString()!, StringComparison.Ordinal);
+        // A body that is not a string is written as the SDKs write a scalar: true, not True.
+        await testApi.CallAsync<object>(
+            "POST",
+            "/test/echo",
+            new Dictionary<string, object?>(),
+            new Dictionary<string, string>(),
+            true,
+            ["application/json"],
+            "text/plain"
+        );
+        Assert.Equal("true", client.CapturedBody!.ToString());
     }
 
     [Fact(DisplayName = "a text plain body that is not a string is written as the shared text")]
