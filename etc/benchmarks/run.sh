@@ -45,7 +45,18 @@ echo "version:  $(grep -m1 -oE '"?openapi"?[[:space:]]*:[[:space:]]*"?[0-9.]+' "
 # The names the generator derives from the document title (see BenchmarkRunner): the package and
 # module names of each language are these words in its own convention, so the build and smoke
 # commands below never name the fixture.
-title="$(grep -m1 -E '^[[:space:]]*"?title"?[[:space:]]*:' "$spec" | sed -E 's/^[^:]*:[[:space:]]*//; s/^"//; s/",?[[:space:]]*$//; s/,?[[:space:]]*$//')"
+# Only info.title counts: a schema's title can come first, as in a JSON document with sorted keys.
+title="$(awk '
+  match($0, /^[[:space:]]*/) && in_info == 0 && $0 ~ /^[[:space:]]*"?info"?[[:space:]]*:/ {
+    info = RLENGTH; in_info = 1; next
+  }
+  in_info == 1 && $0 !~ /^[[:space:]]*$/ {
+    match($0, /^[[:space:]]*/)
+    if (child == 0) child = RLENGTH
+    if (RLENGTH <= info) exit
+    if (RLENGTH == child && $0 ~ /^[[:space:]]*"?title"?[[:space:]]*:/) { print; exit }
+  }
+' "$spec" | sed -E 's/^[^:]*:[[:space:]]*//; s/^"//; s/",?[[:space:]]*$//; s/,?[[:space:]]*$//')"
 words="$(printf '%s' "$title" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9' ' ')"
 snake="$(printf '%s\n' $words | paste -sd_ -)"
 kebab="$(printf '%s\n' $words | paste -sd- -)"
