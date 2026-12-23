@@ -1444,6 +1444,14 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Decision.** All twelve quickstarts stop with `<NAME> is not set` before they build the client.
 
+## D396: A field name the language cannot hold as written
+
+**Context.** A property whose wire name starts with an underscore kept it in Python, where pydantic refuses to register such a field ([#862](https://github.com/mridang/openapi-generator-plus/issues/862)).
+
+**Decision.** A Python field loses the leading underscores of its name (`_id` is `id`) and keeps the wire name as its alias. A Python field named like a member of pydantic's `BaseModel` (`model_config`, `model_dump` and the others) takes the reserved-word escape.
+
+**Consequences.** The wire is unchanged. A model with both `_id` and `id` has the Python fields `id` and `id2`.
+
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D337 onward are free on this branch. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D337 onward, except D396, are free on this branch. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
