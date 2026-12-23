@@ -1495,7 +1495,7 @@ langpython194 | Variables are read only.
 langpython195 | All is an immutable tuple.
 langpython196 | Repr keeps other default header values.
 langpython197 | A datetime for a styled date parameter sends only the date.
-langpython198 | Path value is fully percent encoded.
+langpython198 | A content path value is encoded as a path segment, with the same character set as every other SDK.
 langpython199 | Header value is sent verbatim.
 langpython200 | Query value is left for the query builder.
 langpython201 | Simple exploded assigns each property.
