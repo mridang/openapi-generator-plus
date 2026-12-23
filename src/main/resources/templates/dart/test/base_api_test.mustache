@@ -2033,7 +2033,7 @@ void main() {
       }
     });
 
-    test('handles empty query params', tags: ['serializationwire015'], () async {
+    test('a call with no query parameters sends no query string', tags: ['serializationwire015'], () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       String capturedUrl = '';
       server.listen((request) {

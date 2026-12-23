@@ -898,7 +898,7 @@ void main() {
       expect(serializeValue('a;b', 'path', 'string', ''), equals('a;b'));
     });
 
-    test('path encoding parity null returns empty', tags: ['serializationparam070'], () {
+    test('a null path value is written as an empty string', tags: ['serializationparam070'], () {
       expect(serializeValue(null, 'path', 'string', ''), equals(''));
     });
 
