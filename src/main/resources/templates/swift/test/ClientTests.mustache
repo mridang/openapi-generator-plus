@@ -442,6 +442,16 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         #expect(try await auth.authHeaders() == ["Authorization": "Bearer provided-2"])
     }
 
+    // bhv: auth039
+    @Test("a token passed together with a token provider is refused")
+    func testATokenPassedTogetherWithATokenProviderIsRefused() {
+        #expect(throws: ConfigurationException.invalidArgument("Pass either token or tokenProvider, not both")) {
+            _ = try environmentClient(
+                host: "https://explicit.example.com", token: "t", tokenProvider: { "p" },
+                environment: [:])
+        }
+    }
+
     /* A token provider's value is the bearer credential on an authenticated request. */
     // bhv: misc066
     @Test("a token providers value is sent as the bearer credential on the authenticated request")
