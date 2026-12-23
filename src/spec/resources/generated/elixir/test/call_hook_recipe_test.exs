@@ -110,6 +110,7 @@ defmodule PetstoreClient.CallHookRecipeTest do
     defp error_type(%{error: %PetstoreClient.Errors.SerializationException{}}),
       do: "serialization_error"
 
+    defp error_type(%{error: %PetstoreClient.Errors.CancelledException{}}), do: "cancelled"
     defp error_type(%{error: {:exit, _reason}}), do: "cancelled"
     defp error_type(_outcome), do: "_OTHER"
   end
@@ -422,6 +423,11 @@ defmodule PetstoreClient.CallHookRecipeTest do
     end
 
     assert next_span().attributes["error.type"] == "serialization_error"
+
+    token = PetstoreClient.CancellationToken.new()
+    PetstoreClient.CancellationToken.cancel(token)
+    assert {:error, %PetstoreClient.Errors.CancelledException{}} = call(ok_client(), template("t004"), cancellation_token: token)
+    assert next_span().attributes["error.type"] == "cancelled"
 
     assert catch_exit(call(ExitingApiClient, template("t004"))) == :shutdown
     assert next_span().attributes["error.type"] == "cancelled"

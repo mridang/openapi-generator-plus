@@ -252,6 +252,7 @@ class TestSpan:
         [
             (NetworkTimeoutException("budget"), "timeout"),
             (NetworkException("refused"), "network_error"),
+            (RuntimeError("The call was cancelled"), "cancelled"),
             (RuntimeError("boom"), "_OTHER"),
             (
                 ApiHttpResponse(
