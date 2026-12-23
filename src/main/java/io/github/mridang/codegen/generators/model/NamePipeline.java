@@ -283,6 +283,9 @@ public final class NamePipeline {
             name = descriptor.memberDigitWord() + name;
         }
         String cased = caseField(name, descriptor);
+        if (descriptor.fieldsDropLeadingUnderscore()) {
+            cased = Regexes.replaceFirst(cased, "^_+(?=.)", "");
+        }
         if (!cased.isEmpty() && Character.isDigit(cased.charAt(0))) {
             // Casing drops a leading underscore, so a sanitised "_1" can come out of casing as "1". The
             // digit word goes in front and the name is cased again, as the type and member paths do.
