@@ -1,4 +1,12 @@
-client, err := {{packageName}}.New{{clientClassName}}WithToken(os.Getenv("{{envBaseUrlVariable}}"), os.Getenv("{{envTokenVariable}}"), nil)
+host := os.Getenv("{{envBaseUrlVariable}}")
+if host == "" {
+	return errors.New("{{envBaseUrlVariable}} is not set")
+}
+token := os.Getenv("{{envTokenVariable}}")
+if token == "" {
+	return errors.New("{{envTokenVariable}} is not set")
+}
+client, err := {{packageName}}.New{{clientClassName}}WithToken(host, token, nil)
 if err != nil {
 	return err
 }

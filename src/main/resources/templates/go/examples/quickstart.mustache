@@ -6,6 +6,9 @@ package main
 import (
 {{#goClient.when.clientHasExampleOperation}}
 	"context"
+{{/goClient.when.clientHasExampleOperation}}
+	"errors"
+{{#goClient.when.clientHasExampleOperation}}
 	"fmt"
 {{/goClient.when.clientHasExampleOperation}}
 	"log"

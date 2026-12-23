@@ -27,7 +27,13 @@ public final class Quickstart {
    */
   public static void main(String[] args) {
     String host = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL");
+    if (host == null) {
+        throw new IllegalStateException("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL is not set");
+    }
     String token = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN");
+    if (token == null) {
+        throw new IllegalStateException("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set");
+    }
     try (Client client = Client.withToken(host, token)) {
       var result = client.documents.searchDocuments();
       System.out.println(result);
