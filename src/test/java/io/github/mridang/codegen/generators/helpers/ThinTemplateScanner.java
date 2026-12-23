@@ -164,6 +164,11 @@ public final class ThinTemplateScanner {
         .collect(Collectors.toSet());
   }
 
+  /** The partials a template includes. */
+  public static Set<String> partials(String template) {
+    return tags(template).stream().filter(tag -> tag.kind() == '>').map(Tag::name).collect(Collectors.toSet());
+  }
+
   /** How many optional blocks a template holds: the sections on a flag that the rule lets stay. */
   public long optionalBlocks(String template) {
     return tags(template).stream().filter(tag -> tag.kind() == '#' && isFlag(tag.name())).count();

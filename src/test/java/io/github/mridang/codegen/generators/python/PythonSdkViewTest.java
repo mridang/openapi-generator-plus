@@ -344,10 +344,11 @@ class PythonSdkViewTest {
         assertEquals(List.of(), view.exampleCallAssertions());
         data.put("hasExampleOperation", true);
         data.put("exampleOperationGroup", Map.of("clientPropertyName", "pets"));
-        data.put("exampleOperation", Map.of("operationId", "list"));
+        final CodegenOperation operation = new CodegenOperation();
+        operation.operationId = "list";
+        data.put("exampleOperation", operation);
         assertEquals(NO, view.exampleCallAbsentPass());
-        assertEquals(1, view.exampleCallAssertions().size());
-        assertEquals(true, view.exampleCallAssertions().get(0).startsWith("assert 'await client."));
-        assertEquals(true, view.exampleCallAssertions().get(0).endsWith("' in quickstart"));
+        assertEquals(
+                List.of("assert 'await client.pets.list(' in quickstart"), view.exampleCallAssertions());
     }
 }

@@ -92,6 +92,27 @@ public class TemplatesStayThinTest {
             + String.join("\n  ", unfinished));
   }
 
+  /**
+   * The engine leaves the line break after a partial that is the first tag of another partial, so an empty
+   * one prints a blank line there. The template that includes the outer partial opens the inner one instead.
+   */
+  @Test
+  void noPartialOpensWithAPartial() throws IOException {
+    final Map<String, String> texts = templateTexts();
+    final Set<String> included = new HashSet<>();
+    texts.forEach(
+        (path, text) -> {
+          final String language = path.substring(0, path.indexOf('/') + 1);
+          ThinTemplateScanner.partials(text).forEach(name -> included.add(language + name + ".mustache"));
+        });
+    final List<String> found =
+        texts.entrySet().stream()
+            .filter(entry -> included.contains(entry.getKey()) && entry.getValue().startsWith("{{>"))
+            .map(Map.Entry::getKey)
+            .toList();
+    assertTrue(found.isEmpty(), "Move the first partial to the template that includes the file:\n  " + String.join("\n  ", found));
+  }
+
   @Test
   void noGeneratorClassWritesLayoutForATemplate() throws IOException {
     final List<String> problems =

@@ -1,4 +1,3 @@
-{{>api/deprecation}}
     public func {{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeParameter}}}) async throws{{{vendorExtensions.swiftView.returnClause}}} {
         let result = try await {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeArgument}}})
 {{#vendorExtensions.swiftView.returns}}

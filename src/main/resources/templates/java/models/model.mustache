@@ -125,6 +125,7 @@ public record {{classname}}(
 }
 {{/vendorExtensions.javaModel.when.tupleFlag}}
 {{#vendorExtensions.javaModel.when.exclusiveUnionFlag}}
+{{>models/model_doc}}
 {{>models/model_exclusive_union}}
 {{/vendorExtensions.javaModel.when.exclusiveUnionFlag}}
 {{#vendorExtensions.javaModel.when.inclusiveUnionFlag}}
@@ -383,6 +384,7 @@ public class {{classname}} {
 }
 {{/vendorExtensions.javaModel.when.inclusiveUnionFlag}}
 {{#vendorExtensions.javaModel.when.objectFlag}}
+{{>models/model_doc}}
 {{>models/model_object}}
 {{/vendorExtensions.javaModel.when.objectFlag}}
 {{/javaModels}}
