@@ -69,7 +69,8 @@ public record ReservationReceipt : global::System.Text.Json.Serialization.IJsonO
     {
         if (_receiptCode is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "receiptCode",
                 "Required property 'receiptCode' on ReservationReceipt was null"
             );
         }

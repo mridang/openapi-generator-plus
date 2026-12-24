@@ -60,7 +60,8 @@ public record UploadPetCertificateRequest
     {
         if (_file is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "file",
                 "Required property 'file' on UploadPetCertificateRequest was null"
             );
         }

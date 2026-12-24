@@ -60,7 +60,8 @@ public record GetWorkspaceWindowParameter
     {
         if (_from is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "from",
                 "Required property 'from' on GetWorkspaceWindowParameter was null"
             );
         }

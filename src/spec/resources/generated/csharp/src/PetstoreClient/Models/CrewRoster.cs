@@ -59,7 +59,8 @@ public record CrewRoster : global::System.Text.Json.Serialization.IJsonOnDeseria
     {
         if (_names is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "names",
                 "Required property 'names' on CrewRoster was null"
             );
         }

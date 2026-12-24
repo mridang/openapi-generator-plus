@@ -33,10 +33,7 @@ public record DocumentShapes
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
-                ref reader,
-                options
-            );
+            string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "email" => SignersEnum.Email,
@@ -87,10 +84,7 @@ public record DocumentShapes
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
-                ref reader,
-                options
-            );
+            string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "on" => ModeEnum.On,
@@ -147,10 +141,7 @@ public record DocumentShapes
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
-                ref reader,
-                options
-            );
+            string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "ASC" => DirectionEnum.ASC,

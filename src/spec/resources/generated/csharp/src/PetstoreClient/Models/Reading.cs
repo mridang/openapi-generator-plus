@@ -68,7 +68,8 @@ public record Reading : global::System.Text.Json.Serialization.IJsonOnDeserializ
     {
         if (_level is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "level",
                 "Required property 'level' on Reading was null"
             );
         }

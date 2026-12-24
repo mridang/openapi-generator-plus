@@ -30,6 +30,7 @@ namespace PetstoreClient;
 ///   <item><description>Caller-provided headers (from <see cref="Api.BaseApi"/> -- includes config defaults, auth, operation headers)</description></item>
 ///   <item><description><see cref="TransportOptions.UserAgent"/> -- injected if not already set</description></item>
 ///   <item><description><see cref="TransportOptions.InjectRequestId"/> -- injected if not already set</description></item>
+///   <item><description><see cref="TransportOptions.IdempotencyHeader"/> -- one key per operation call</description></item>
 /// </list>
 /// </summary>
 public sealed partial class DefaultApiClient : IApiClient, IDisposable
@@ -78,6 +79,18 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             || name.Contains("token", StringComparison.OrdinalIgnoreCase);
     }
 
+    /* The idempotency key belongs to the call and not to an origin, so every hop carries it
+       although its name says key (D405). */
+    private bool IsIdempotencyHeader(string name)
+    {
+        return !SensitiveHeaderNames.Contains(name)
+            && string.Equals(
+                name,
+                _transportOptions.IdempotencyHeader,
+                StringComparison.OrdinalIgnoreCase
+            );
+    }
+
     private readonly HttpClient _httpClient;
     private readonly TransportOptions _transportOptions;
 
@@ -86,6 +99,13 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
 
     /// <inheritdoc/>
     public bool Jitter => _transportOptions.Jitter;
+
+    /// <inheritdoc/>
+    public string? IdempotencyHeader =>
+        _transportOptions.IdempotencyHeader is { } name
+        && !_transportOptions.DefaultHeaders.Keys.Contains(name, StringComparer.OrdinalIgnoreCase)
+            ? name
+            : null;
 
     /// <summary>
     /// The SDK's configured JSON serializer. A multipart JSON model part MUST
@@ -759,7 +779,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <inheritdoc/>
-    public async global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
+    public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
@@ -769,6 +789,64 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
         int? timeout,
         int? maxRetries,
+        CancellationToken cancellationToken
+    )
+    {
+        return SendEnteredAsync(
+            method,
+            url,
+            headers,
+            body,
+            noRedirect,
+            noDefaultHeaders,
+            refreshHeaders,
+            timeout,
+            maxRetries,
+            null,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
+        string method,
+        Uri url,
+        Dictionary<string, string> headers,
+        object? body,
+        bool noRedirect,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
+        int? timeout,
+        int? maxRetries,
+        Action<RetryInfo>? onRetry,
+        CancellationToken cancellationToken
+    )
+    {
+        return SendEnteredAsync(
+            method,
+            url,
+            headers,
+            body,
+            noRedirect,
+            false,
+            refreshHeaders,
+            timeout,
+            maxRetries,
+            onRetry,
+            cancellationToken
+        );
+    }
+
+    private async global::System.Threading.Tasks.Task<ApiHttpResponse> SendEnteredAsync(
+        string method,
+        Uri url,
+        Dictionary<string, string> headers,
+        object? body,
+        bool noRedirect,
+        bool noDefaultHeaders,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
+        int? timeout,
+        int? maxRetries,
+        Action<RetryInfo>? onRetry,
         CancellationToken cancellationToken
     )
     {
@@ -792,6 +870,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     refreshHeaders,
                     timeout,
                     maxRetries,
+                    onRetry,
                     cancellationToken
                 )
                 .ConfigureAwait(false);
@@ -841,6 +920,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
         int? timeout,
         int? maxRetries,
+        Action<RetryInfo>? onRetry,
         CancellationToken cancellationToken
     )
     {
@@ -852,6 +932,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             refreshHeaders,
             timeout,
             maxRetries,
+            onRetry,
             (attemptHeaders, timeoutSource, state, timeoutToken) =>
                 SendAttemptAsync(
                     method,
@@ -885,6 +966,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
         int? timeout,
         int? maxRetries,
+        Action<RetryInfo>? onRetry,
         Func<
             Dictionary<string, string>,
             CancellationTokenSource?,
@@ -935,6 +1017,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         {
             AttemptState state = new();
             TimeSpan delay;
+            RetryInfo retry;
             try
             {
                 T result = await send(attemptHeaders, timeoutSource, state, timeoutToken)
@@ -958,6 +1041,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     return result;
                 }
                 discard(result);
+                retry = new RetryInfo(attempt + 1, delay, statusOf(result), null);
             }
             catch (Errors.NetworkException ex)
                 when (canRetry
@@ -978,8 +1062,10 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 {
                     throw;
                 }
+                retry = new RetryInfo(attempt + 1, delay, 0, ex);
             }
 
+            onRetry?.Invoke(retry);
             try
             {
                 await global::System
@@ -1357,7 +1443,11 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     );
                     foreach (KeyValuePair<string, string> header in currentHeaders)
                     {
-                        if (crossOrigin && IsCredentialHeader(header.Key))
+                        if (
+                            crossOrigin
+                            && IsCredentialHeader(header.Key)
+                            && !IsIdempotencyHeader(header.Key)
+                        )
                         {
                             continue;
                         }
@@ -1759,6 +1849,33 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <inheritdoc/>
+    public global::System.Threading.Tasks.Task<ApiStreamResponse> SendStreamingAsync(
+        string method,
+        Uri url,
+        Dictionary<string, string> headers,
+        object? body,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
+        int? timeout,
+        int? maxRetries,
+        int? idleTimeout,
+        CancellationToken cancellationToken
+    )
+    {
+        return SendStreamingAsync(
+            method,
+            url,
+            headers,
+            body,
+            refreshHeaders,
+            timeout,
+            maxRetries,
+            idleTimeout,
+            null,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
     public async global::System.Threading.Tasks.Task<ApiStreamResponse> SendStreamingAsync(
         string method,
         Uri url,
@@ -1768,6 +1885,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         int? timeout,
         int? maxRetries,
         int? idleTimeout,
+        Action<RetryInfo>? onRetry,
         CancellationToken cancellationToken
     )
     {
@@ -1797,6 +1915,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     refreshHeaders,
                     timeout,
                     maxRetries,
+                    onRetry,
                     (attemptHeaders, timeoutSource, state, timeoutToken) =>
                         OpenStreamAttemptAsync(
                             method,

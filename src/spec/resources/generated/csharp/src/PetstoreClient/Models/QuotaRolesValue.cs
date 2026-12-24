@@ -36,10 +36,7 @@ internal sealed class QuotaRolesValueConverter : JsonConverter<QuotaRolesValue>
         JsonSerializerOptions options
     )
     {
-        string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
-            ref reader,
-            options
-        );
+        string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
         {
             "admin" => QuotaRolesValue.Admin,

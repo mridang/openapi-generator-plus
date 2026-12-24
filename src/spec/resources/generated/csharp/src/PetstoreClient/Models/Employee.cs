@@ -62,7 +62,8 @@ public record Employee : global::System.Text.Json.Serialization.IJsonOnDeseriali
     {
         if (_name is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "name",
                 "Required property 'name' on Employee was null"
             );
         }

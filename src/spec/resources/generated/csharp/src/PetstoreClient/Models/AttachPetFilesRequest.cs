@@ -62,7 +62,8 @@ public record AttachPetFilesRequest : global::System.Text.Json.Serialization.IJs
     {
         if (_file is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "file",
                 "Required property 'file' on AttachPetFilesRequest was null"
             );
         }

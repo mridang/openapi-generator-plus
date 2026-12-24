@@ -110,8 +110,11 @@ public class TicketProof(object value)
                     : null;
             object? variant = found switch
             {
-                "key" => JsonSerializer.Deserialize<TicketKeyProof>(raw, options),
-                "none" => JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options),
+                "key" => global::PetstoreClient.DecodePath.Read<TicketKeyProof>(raw, options),
+                "none" => global::PetstoreClient.DecodePath.Read<Dictionary<string, object>>(
+                    raw,
+                    options
+                ),
                 null => throw new JsonException("Missing discriminator property 'method'"),
                 _ => throw new JsonException(
                     $"Unknown discriminator value for TicketProof: '{found}'"

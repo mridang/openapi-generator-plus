@@ -59,7 +59,8 @@ public record PostNoteRequest : global::System.Text.Json.Serialization.IJsonOnDe
     {
         if (_text is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "text",
                 "Required property 'text' on PostNoteRequest was null"
             );
         }

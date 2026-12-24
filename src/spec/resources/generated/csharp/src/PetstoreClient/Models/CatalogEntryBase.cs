@@ -61,7 +61,8 @@ public record CatalogEntryBase : global::System.Text.Json.Serialization.IJsonOnD
     {
         if (_legacyCode is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "legacyCode",
                 "Required property 'legacyCode' on CatalogEntryBase was null"
             );
         }

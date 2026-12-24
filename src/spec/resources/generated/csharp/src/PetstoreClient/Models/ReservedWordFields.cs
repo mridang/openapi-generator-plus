@@ -59,7 +59,8 @@ public record ReservedWordFields : global::System.Text.Json.Serialization.IJsonO
     {
         if (_default is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "default",
                 "Required property 'default' on ReservedWordFields was null"
             );
         }

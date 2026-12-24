@@ -67,10 +67,7 @@ public record PetWithOwner : global::System.Text.Json.Serialization.IJsonOnDeser
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
-                ref reader,
-                options
-            );
+            string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "available" => StatusEnum.Available,
@@ -211,19 +208,22 @@ public record PetWithOwner : global::System.Text.Json.Serialization.IJsonOnDeser
     {
         if (_name is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "name",
                 "Required property 'name' on PetWithOwner was null"
             );
         }
         if (_photoUrls is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "photoUrls",
                 "Required property 'photoUrls' on PetWithOwner was null"
             );
         }
         if (_ownerName is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "ownerName",
                 "Required property 'ownerName' on PetWithOwner was null"
             );
         }

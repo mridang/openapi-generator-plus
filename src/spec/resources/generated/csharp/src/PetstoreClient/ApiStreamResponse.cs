@@ -13,7 +13,7 @@ namespace PetstoreClient;
 /// <summary>
 /// An HTTP response whose body has not been read yet: the status code, the
 /// lower-cased headers and the open body. It is what
-/// <see cref="IApiClient.SendStreamingAsync"/> returns. The caller owns the body
+/// <see cref="IApiClient"/>.<c>SendStreamingAsync</c> returns. The caller owns the body
 /// and must dispose it; disposing aborts the connection instead of draining it.
 ///
 /// A non-2xx response is returned like any other, with its body open; a caller

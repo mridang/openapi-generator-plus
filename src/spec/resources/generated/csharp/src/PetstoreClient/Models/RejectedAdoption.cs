@@ -69,7 +69,8 @@ public record RejectedAdoption
     {
         if (_reason is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "reason",
                 "Required property 'reason' on RejectedAdoption was null"
             );
         }

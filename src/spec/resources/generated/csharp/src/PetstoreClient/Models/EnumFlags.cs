@@ -58,10 +58,7 @@ public record EnumFlags
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            bool? value = global::System.Text.Json.JsonSerializer.Deserialize<bool>(
-                ref reader,
-                options
-            );
+            bool? value = global::PetstoreClient.DecodePath.Read<bool>(ref reader, options);
             return value switch
             {
                 true => FlagEnum.True,
@@ -112,10 +109,7 @@ public record EnumFlags
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            double? value = global::System.Text.Json.JsonSerializer.Deserialize<double>(
-                ref reader,
-                options
-            );
+            double? value = global::PetstoreClient.DecodePath.Read<double>(ref reader, options);
             return value switch
             {
                 1.5 => RatioEnum.Number1Dot5,

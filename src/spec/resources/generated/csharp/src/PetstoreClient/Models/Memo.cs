@@ -68,7 +68,10 @@ public record Memo : global::System.Text.Json.Serialization.IJsonOnDeserialized
     {
         if (_memoId is null)
         {
-            throw new System.Text.Json.JsonException("Required property 'memoId' on Memo was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "memoId",
+                "Required property 'memoId' on Memo was null"
+            );
         }
     }
 

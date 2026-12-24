@@ -70,13 +70,15 @@ public record AddPetPhotosRequest : global::System.Text.Json.Serialization.IJson
     {
         if (_files is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "files",
                 "Required property 'files' on AddPetPhotosRequest was null"
             );
         }
         if (_metadata is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "metadata",
                 "Required property 'metadata' on AddPetPhotosRequest was null"
             );
         }

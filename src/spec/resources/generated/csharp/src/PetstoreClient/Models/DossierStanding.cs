@@ -59,7 +59,8 @@ public record DossierStanding : global::System.Text.Json.Serialization.IJsonOnDe
     {
         if (_credit is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "credit",
                 "Required property 'credit' on DossierStanding was null"
             );
         }

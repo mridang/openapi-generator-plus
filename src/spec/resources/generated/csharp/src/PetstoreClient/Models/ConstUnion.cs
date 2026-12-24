@@ -41,8 +41,14 @@ public abstract record ConstUnion
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "thread_item" => JsonSerializer.Deserialize<ConstChildA>(raw, options),
-                    "other_item" => JsonSerializer.Deserialize<ConstChildB>(raw, options),
+                    "thread_item" => global::PetstoreClient.DecodePath.Read<ConstChildA>(
+                        raw,
+                        options
+                    ),
+                    "other_item" => global::PetstoreClient.DecodePath.Read<ConstChildB>(
+                        raw,
+                        options
+                    ),
                     _ => throw new JsonException(
                         $"Unknown discriminator value for ConstUnion: '{discValue}'"
                     ),
