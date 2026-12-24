@@ -18,6 +18,7 @@ import io.swagger.v3.parser.core.models.ParseOptions;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
 import io.swagger.v3.parser.util.ClasspathHelper;
 import io.swagger.v3.parser.util.RemoteUrl;
+import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -347,15 +348,34 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         }
         final URI selfUri = URI.create(self.asText().trim());
         if (selfUri.isAbsolute()) {
-            return "file".equals(selfUri.getScheme())
-                    ? Paths.get(selfUri).toString()
-                    : selfUri.toString();
+            return written(selfUri, File.separatorChar);
         }
         if (location == null) {
             return null;
         }
-        final URI resolved = locationUri(location).resolve(selfUri).normalize();
-        return "file".equals(resolved.getScheme()) ? Paths.get(resolved).toString() : resolved.toString();
+        return written(locationUri(location).resolve(selfUri).normalize(), File.separatorChar);
+    }
+
+    /**
+     * Returns an absolute URI in the form a reference has in the tree: a file is written as its path, because the
+     * stock reader takes one, and as a URI where a path holds backslashes, because the stock reader reads every
+     * reference as a URI and drops the schema of one that is none.
+     *
+     * @param uri the absolute URI
+     * @param separator the character between the folders of a path
+     * @return the path or the URI
+     */
+    static String written(final URI uri, final char separator) {
+        if (!"file".equals(uri.getScheme())) {
+            return uri.toString();
+        }
+        // One spelling, since file:/a and file:///a name one file and the locations are compared as text.
+        return separator == '/' ? Paths.get(uri).toString() : "file:" + uri.getRawPath();
+    }
+
+    /** The location of the document itself in the form {@link #written} gives a reference to it. */
+    @Nullable static String ownLocation(@Nullable final String location, final char separator) {
+        return location == null || separator == '/' ? location : written(locationUri(location), separator);
     }
 
     /**
@@ -382,7 +402,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         root.put("openapi", READ_AS_VERSION);
         root.remove("$self");
         final ArrayNode warnings = root.arrayNode();
-        final ExternalObjects externals = new ExternalObjects(reader, base);
+        final ExternalObjects externals = new ExternalObjects(reader, ownLocation(base, File.separatorChar));
         if (base != null) {
             resolveReferences(root, locationUri(base), "");
             externals.inline(root);
@@ -968,10 +988,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         if (sameDocument(target, base)) {
             return fragment.isEmpty() ? "#" : fragment;
         }
-        if (!"file".equals(target.getScheme())) {
-            return target + fragment;
-        }
-        return Paths.get(target).toString() + fragment;
+        return written(target, File.separatorChar) + fragment;
     }
 
     private static boolean sameDocument(final URI a, final URI b) {

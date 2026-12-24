@@ -50,7 +50,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     # A best effort target does not hold back the release of the others.
     continue-on-error: ${{ matrix.best-effort || false }}
-    timeout-minutes: 60
+    # The macOS runners have little memory for native-image and take several times as long as the others.
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -99,6 +100,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '9.1.0'
+          # By default only the default branch saves the cache. A repeated run of a pull request would fetch
+          # everything again on every platform, and Maven Central answers 429 to that.
+          cache-read-only: false
 
       - name: Build Binary
         run: >-
@@ -131,6 +135,14 @@ jobs:
       # The packed copy, away from the libraries native-image leaves beside the one it built.
       - name: Run Smoke Test
         run: etc/native-smoke.sh "$binary"
+
+      - name: Upload Smoke Test Logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-logs-${{ matrix.target }}
+          path: build/native-smoke/*.log
+          if-no-files-found: ignore
 
       - name: Upload Binary
         uses: actions/upload-artifact@v7

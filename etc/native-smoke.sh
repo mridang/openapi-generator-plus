@@ -25,16 +25,18 @@ else
   native=("$1")
 fi
 
-# generate <folder> <command...>
+failed=0
+
+# generate <folder> <command...>. A failure is remembered, so that the JVM still runs and shows whether it fails too.
 generate() {
   local out="$work/$1"
   shift
   "$@" generate -i "$spec" -g "$languages" -o "$out/all" --skip-validate-spec > "$out.log" 2>&1 \
     && "$@" generate -i "$spec" -g go-plus -o "$out/script" --skip-validate-spec --openapi-normalizer "$rules" \
       >> "$out.log" 2>&1 || {
-    echo "generation failed:" >&2
-    grep -vE 'INFO|WARN' "$out.log" | tail -n 40 >&2
-    exit 1
+    echo "generation failed, the whole log is $out.log:" >&2
+    grep -A 60 'was not generated' "$out.log" >&2 || tail -n 40 "$out.log" >&2
+    failed=1
   }
 }
 
@@ -45,18 +47,21 @@ for language in ${languages//,/ }; do
 done
 
 generate native "${native[@]}"
-grep -rq '/scripted/' "$work/native/script" || { echo "the normaliser script changed nothing" >&2; exit 1; }
-# Without Docker a formatter is skipped, and the log must say so.
-grep -q 'Skipping golang[^ ]* formatting' "$work/native.log" \
-  || { echo "the log does not say that the Go formatter was skipped" >&2; exit 1; }
-echo "native: $(find "$work/native" -type f | wc -l | tr -d ' ') files"
-
 if [ "$1" != docker ]; then
   separator=:
   [ "${OS:-}" != Windows_NT ] || separator=';'
   # The jars nativeCompile put into the binary, the JavaScript engine included.
   classpath="$(tr '\n' "$separator" < build/native/classpath.txt)"
   generate jvm "${JAVA_HOME:?}/bin/java" -cp "$classpath" io.github.mridang.codegen.Main
+fi
+[ "$failed" -eq 0 ] || exit 1
+
+grep -rq '/scripted/' "$work/native/script" || { echo "the normaliser script changed nothing" >&2; exit 1; }
+# Without Docker a formatter is skipped, and the log must say so.
+grep -q 'Skipping golang[^ ]* formatting' "$work/native.log" \
+  || { echo "the log does not say that the Go formatter was skipped" >&2; exit 1; }
+echo "native: $(find "$work/native" -type f | wc -l | tr -d ' ') files"
+if [ "$1" != docker ]; then
   diff -r "$work/jvm" "$work/native"
   echo "the JVM wrote the same bytes"
 fi
