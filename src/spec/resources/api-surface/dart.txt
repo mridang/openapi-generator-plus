@@ -1,7 +1,8 @@
 (String, int) letterRouteFromJson(Object? json)
 (double, double, String) geoPointFromJson(Object? json)
-AUDITR153Options::AUDITR153Options({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AUDITR153Options::AUDITR153Options({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 AUDITR153Options::final CancellationToken? cancellationToken
+AUDITR153Options::final Map<String, Object?>? rawBody
 AUDITR153Options::final Map<String, String>? headers
 AUDITR153Options::final String? rawQuery
 AUDITR153Options::final int? maxRetries
@@ -61,8 +62,9 @@ Account::final SecretString? password
 Account::final String username
 Account::final int? id
 Account::int get hashCode
-AcknowledgeNoticeOptions::AcknowledgeNoticeOptions({String? reference, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AcknowledgeNoticeOptions::AcknowledgeNoticeOptions({String? reference, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 AcknowledgeNoticeOptions::final CancellationToken? cancellationToken
+AcknowledgeNoticeOptions::final Map<String, Object?>? rawBody
 AcknowledgeNoticeOptions::final Map<String, String>? headers
 AcknowledgeNoticeOptions::final String? rawQuery
 AcknowledgeNoticeOptions::final String? reference
@@ -76,28 +78,32 @@ AcknowledgeNoticeRequest::String toString()
 AcknowledgeNoticeRequest::bool ==(Object other)
 AcknowledgeNoticeRequest::final String? reference
 AcknowledgeNoticeRequest::int get hashCode
-AddPetLabelFormOptions::AddPetLabelFormOptions({required String label, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AddPetLabelFormOptions::AddPetLabelFormOptions({required String label, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 AddPetLabelFormOptions::final CancellationToken? cancellationToken
+AddPetLabelFormOptions::final Map<String, Object?>? rawBody
 AddPetLabelFormOptions::final Map<String, String>? headers
 AddPetLabelFormOptions::final String label
 AddPetLabelFormOptions::final String? rawQuery
 AddPetLabelFormOptions::final int? maxRetries
 AddPetLabelFormOptions::final int? timeout
-AddPetLabelOptions::AddPetLabelOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AddPetLabelOptions::AddPetLabelOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 AddPetLabelOptions::final CancellationToken? cancellationToken
+AddPetLabelOptions::final Map<String, Object?>? rawBody
 AddPetLabelOptions::final Map<String, String>? headers
 AddPetLabelOptions::final String? rawQuery
 AddPetLabelOptions::final int? maxRetries
 AddPetLabelOptions::final int? timeout
-AddPetOptions::AddPetOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AddPetOptions::AddPetOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 AddPetOptions::final CancellationToken? cancellationToken
+AddPetOptions::final Map<String, Object?>? rawBody
 AddPetOptions::final Map<String, String>? headers
 AddPetOptions::final String? rawQuery
 AddPetOptions::final int? maxRetries
 AddPetOptions::final int? timeout
-AddPetPhotosOptions::AddPetPhotosOptions({required List<BodySource> files, required PhotoMetadata metadata, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AddPetPhotosOptions::AddPetPhotosOptions({required List<BodySource> files, required PhotoMetadata metadata, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 AddPetPhotosOptions::final CancellationToken? cancellationToken
 AddPetPhotosOptions::final List<BodySource> files
+AddPetPhotosOptions::final Map<String, Object?>? rawBody
 AddPetPhotosOptions::final Map<String, String>? headers
 AddPetPhotosOptions::final PhotoMetadata metadata
 AddPetPhotosOptions::final String? rawQuery
@@ -112,8 +118,9 @@ AddPetPhotosRequest::bool ==(Object other)
 AddPetPhotosRequest::final List<Uint8List> files
 AddPetPhotosRequest::final PhotoMetadata metadata
 AddPetPhotosRequest::int get hashCode
-AddPetTreatmentOptions::AddPetTreatmentOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AddPetTreatmentOptions::AddPetTreatmentOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 AddPetTreatmentOptions::final CancellationToken? cancellationToken
+AddPetTreatmentOptions::final Map<String, Object?>? rawBody
 AddPetTreatmentOptions::final Map<String, String>? headers
 AddPetTreatmentOptions::final String? rawQuery
 AddPetTreatmentOptions::final int? maxRetries
@@ -362,8 +369,9 @@ ApiStreamResponse::String toString()
 ApiStreamResponse::final ResponseHeaders headers
 ApiStreamResponse::final Stream<List<int>> body
 ApiStreamResponse::final int statusCode
-AppendPetNoteOptions::AppendPetNoteOptions({String? note, bool? pinned, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AppendPetNoteOptions::AppendPetNoteOptions({String? note, bool? pinned, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 AppendPetNoteOptions::final CancellationToken? cancellationToken
+AppendPetNoteOptions::final Map<String, Object?>? rawBody
 AppendPetNoteOptions::final Map<String, String>? headers
 AppendPetNoteOptions::final String? note
 AppendPetNoteOptions::final String? rawQuery
@@ -390,15 +398,17 @@ ApprovedAdoption::final String outcome
 ApprovedAdoption::final UuidValue adoptionId
 ApprovedAdoption::int get hashCode
 ArchiveDigestAuthenticator::ArchiveDigestAuthenticator({required String host, String? username, String? password, Map<String, String>? environment})
-AttachNoticeImageOptions::AttachNoticeImageOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AttachNoticeImageOptions::AttachNoticeImageOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 AttachNoticeImageOptions::final CancellationToken? cancellationToken
+AttachNoticeImageOptions::final Map<String, Object?>? rawBody
 AttachNoticeImageOptions::final Map<String, String>? headers
 AttachNoticeImageOptions::final String? rawQuery
 AttachNoticeImageOptions::final int? maxRetries
 AttachNoticeImageOptions::final int? timeout
-AttachPetFilesOptions::AttachPetFilesOptions({required BodySource file, String? caption, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AttachPetFilesOptions::AttachPetFilesOptions({required BodySource file, String? caption, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 AttachPetFilesOptions::final BodySource file
 AttachPetFilesOptions::final CancellationToken? cancellationToken
+AttachPetFilesOptions::final Map<String, Object?>? rawBody
 AttachPetFilesOptions::final Map<String, String>? headers
 AttachPetFilesOptions::final String? caption
 AttachPetFilesOptions::final String? rawQuery
@@ -413,9 +423,10 @@ AttachPetFilesRequest::bool ==(Object other)
 AttachPetFilesRequest::final String? caption
 AttachPetFilesRequest::final Uint8List file
 AttachPetFilesRequest::int get hashCode
-AttachPetImageOptions::AttachPetImageOptions({required BodySource image, String? note, String? imageContentType, String? noteXNoteId, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AttachPetImageOptions::AttachPetImageOptions({required BodySource image, String? note, String? imageContentType, String? noteXNoteId, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 AttachPetImageOptions::final BodySource image
 AttachPetImageOptions::final CancellationToken? cancellationToken
+AttachPetImageOptions::final Map<String, Object?>? rawBody
 AttachPetImageOptions::final Map<String, String>? headers
 AttachPetImageOptions::final String? imageContentType
 AttachPetImageOptions::final String? note
@@ -442,8 +453,9 @@ Audit::final List<String>? tags
 Audit::final String? payload
 Audit::final int? score
 Audit::int get hashCode
-AuditShelvesOptions::AuditShelvesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AuditShelvesOptions::AuditShelvesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 AuditShelvesOptions::final CancellationToken? cancellationToken
+AuditShelvesOptions::final Map<String, Object?>? rawBody
 AuditShelvesOptions::final Map<String, String>? headers
 AuditShelvesOptions::final String? rawQuery
 AuditShelvesOptions::final int? maxRetries
@@ -624,6 +636,7 @@ Circle::final double radius
 Circle::int get hashCode
 Client::Client({Authenticator? authenticator, Authenticator? petStoreBasic, Authenticator? adminBasic, Authenticator? archiveDigest, Authenticator? petStoreBearer, Authenticator? serviceToken, Authenticator? apiKeyHeader, Authenticator? internalApiKey, Authenticator? apiKeyQuery, Authenticator? sessionCookie, Authenticator? apiKey, Authenticator? machineAuth, Authenticator? legacyAuth, Authenticator? userAuth, Authenticator? browserAuth, Authenticator? deviceAuth, Authenticator? adoptionAuth, Authenticator? pkceAuth, Authenticator? adoptionClientAuth, Authenticator? ssoAuth, Authenticator? partnerAuth, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
 Client::Client.withToken({required String host, String? accessToken, FutureOr<String> Function()? tokenProvider, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
+Client::Future<ApiResult<Object?>> request(String method, String path, {Map<String, Object?>? query, Map<String, String>? headers, Object? body, RequestOptions? options})
 Client::final AdoptionsApi adoptions
 Client::final DocumentsApi documents
 Client::final HealthApi health
@@ -737,8 +750,9 @@ ConstUnion::bool ==(Object other)
 ConstUnion::bool get isConstChildA
 ConstUnion::bool get isConstChildB
 ConstUnion::int get hashCode
-CountShelvesOptions::CountShelvesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+CountShelvesOptions::CountShelvesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 CountShelvesOptions::final CancellationToken? cancellationToken
+CountShelvesOptions::final Map<String, Object?>? rawBody
 CountShelvesOptions::final Map<String, String>? headers
 CountShelvesOptions::final String? rawQuery
 CountShelvesOptions::final int? maxRetries
@@ -771,14 +785,16 @@ Coverage::enum value gold
 Coverage::enum value try_
 Coverage::final String value
 Coverage::static Coverage fromJson(String value)
-CreateAccountOptions::CreateAccountOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+CreateAccountOptions::CreateAccountOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 CreateAccountOptions::final CancellationToken? cancellationToken
+CreateAccountOptions::final Map<String, Object?>? rawBody
 CreateAccountOptions::final Map<String, String>? headers
 CreateAccountOptions::final String? rawQuery
 CreateAccountOptions::final int? maxRetries
 CreateAccountOptions::final int? timeout
-CreateAdoptionOptions::CreateAdoptionOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+CreateAdoptionOptions::CreateAdoptionOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 CreateAdoptionOptions::final CancellationToken? cancellationToken
+CreateAdoptionOptions::final Map<String, Object?>? rawBody
 CreateAdoptionOptions::final Map<String, String>? headers
 CreateAdoptionOptions::final String? rawQuery
 CreateAdoptionOptions::final int? maxRetries
@@ -879,14 +895,16 @@ DefaultsModesEnum::enum value low
 DefaultsModesEnum::enum value medium
 DefaultsModesEnum::final String value
 DefaultsModesEnum::static DefaultsModesEnum fromJson(String value)
-DeleteOrderOptions::DeleteOrderOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+DeleteOrderOptions::DeleteOrderOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 DeleteOrderOptions::final CancellationToken? cancellationToken
+DeleteOrderOptions::final Map<String, Object?>? rawBody
 DeleteOrderOptions::final Map<String, String>? headers
 DeleteOrderOptions::final String? rawQuery
 DeleteOrderOptions::final int? maxRetries
 DeleteOrderOptions::final int? timeout
-DeletePetOptions::DeletePetOptions({String? apiKey, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+DeletePetOptions::DeletePetOptions({String? apiKey, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 DeletePetOptions::final CancellationToken? cancellationToken
+DeletePetOptions::final Map<String, Object?>? rawBody
 DeletePetOptions::final Map<String, String>? headers
 DeletePetOptions::final String? apiKey
 DeletePetOptions::final String? rawQuery
@@ -1200,8 +1218,9 @@ DossierVerdict::bool ==(Object other)
 DossierVerdict::bool get isString
 DossierVerdict::bool get isString2
 DossierVerdict::int get hashCode
-DownloadPetDocumentOptions::DownloadPetDocumentOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+DownloadPetDocumentOptions::DownloadPetDocumentOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 DownloadPetDocumentOptions::final CancellationToken? cancellationToken
+DownloadPetDocumentOptions::final Map<String, Object?>? rawBody
 DownloadPetDocumentOptions::final Map<String, String>? headers
 DownloadPetDocumentOptions::final String? rawQuery
 DownloadPetDocumentOptions::final int? maxRetries
@@ -1307,26 +1326,30 @@ EpisodeEntryTypeEnum::String toString()
 EpisodeEntryTypeEnum::enum value episode
 EpisodeEntryTypeEnum::final String value
 EpisodeEntryTypeEnum::static EpisodeEntryTypeEnum fromJson(String value)
-ExportOrderLinesOptions::ExportOrderLinesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ExportOrderLinesOptions::ExportOrderLinesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ExportOrderLinesOptions::final CancellationToken? cancellationToken
+ExportOrderLinesOptions::final Map<String, Object?>? rawBody
 ExportOrderLinesOptions::final Map<String, String>? headers
 ExportOrderLinesOptions::final String? rawQuery
 ExportOrderLinesOptions::final int? maxRetries
 ExportOrderLinesOptions::final int? timeout
-ExportOrderPartsOptions::ExportOrderPartsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ExportOrderPartsOptions::ExportOrderPartsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ExportOrderPartsOptions::final CancellationToken? cancellationToken
+ExportOrderPartsOptions::final Map<String, Object?>? rawBody
 ExportOrderPartsOptions::final Map<String, String>? headers
 ExportOrderPartsOptions::final String? rawQuery
 ExportOrderPartsOptions::final int? maxRetries
 ExportOrderPartsOptions::final int? timeout
-ExportOrdersOptions::ExportOrdersOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ExportOrdersOptions::ExportOrdersOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ExportOrdersOptions::final CancellationToken? cancellationToken
+ExportOrdersOptions::final Map<String, Object?>? rawBody
 ExportOrdersOptions::final Map<String, String>? headers
 ExportOrdersOptions::final String? rawQuery
 ExportOrdersOptions::final int? maxRetries
 ExportOrdersOptions::final int? timeout
-ExportOrdersSequenceOptions::ExportOrdersSequenceOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ExportOrdersSequenceOptions::ExportOrdersSequenceOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ExportOrdersSequenceOptions::final CancellationToken? cancellationToken
+ExportOrdersSequenceOptions::final Map<String, Object?>? rawBody
 ExportOrdersSequenceOptions::final Map<String, String>? headers
 ExportOrdersSequenceOptions::final String? rawQuery
 ExportOrdersSequenceOptions::final int? maxRetries
@@ -1347,16 +1370,18 @@ File::String toString()
 File::bool ==(Object other)
 File::final int? size
 File::int get hashCode
-FindPetsBornOnOptions::FindPetsBornOnOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+FindPetsBornOnOptions::FindPetsBornOnOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 FindPetsBornOnOptions::final CancellationToken? cancellationToken
+FindPetsBornOnOptions::final Map<String, Object?>? rawBody
 FindPetsBornOnOptions::final Map<String, String>? headers
 FindPetsBornOnOptions::final String? rawQuery
 FindPetsBornOnOptions::final int? maxRetries
 FindPetsBornOnOptions::final int? timeout
-FindPetsByStatusOptions::FindPetsByStatusOptions({String? status, Map<String, String>? filter, DateTime? bornAfter, int? n2ndPage, DateTime? reportDate, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+FindPetsByStatusOptions::FindPetsByStatusOptions({String? status, Map<String, String>? filter, DateTime? bornAfter, int? n2ndPage, DateTime? reportDate, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 FindPetsByStatusOptions::final CancellationToken? cancellationToken
 FindPetsByStatusOptions::final DateTime? bornAfter
 FindPetsByStatusOptions::final DateTime? reportDate
+FindPetsByStatusOptions::final Map<String, Object?>? rawBody
 FindPetsByStatusOptions::final Map<String, String>? filter
 FindPetsByStatusOptions::final Map<String, String>? headers
 FindPetsByStatusOptions::final String? rawQuery
@@ -1364,8 +1389,9 @@ FindPetsByStatusOptions::final String? status
 FindPetsByStatusOptions::final int? maxRetries
 FindPetsByStatusOptions::final int? n2ndPage
 FindPetsByStatusOptions::final int? timeout
-FollowOrdersOptions::FollowOrdersOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+FollowOrdersOptions::FollowOrdersOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 FollowOrdersOptions::final CancellationToken? cancellationToken
+FollowOrdersOptions::final Map<String, Object?>? rawBody
 FollowOrdersOptions::final Map<String, String>? headers
 FollowOrdersOptions::final String? rawQuery
 FollowOrdersOptions::final int? maxRetries
@@ -1406,48 +1432,55 @@ FulfilmentState::enum value shipped
 FulfilmentState::final String value
 FulfilmentState::static FulfilmentState fromJson(String value)
 GatewayTimeoutException::GatewayTimeoutException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
-GetAdoptionOptions::GetAdoptionOptions({double? maxFee, double? minFee, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetAdoptionOptions::GetAdoptionOptions({double? maxFee, double? minFee, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetAdoptionOptions::final CancellationToken? cancellationToken
+GetAdoptionOptions::final Map<String, Object?>? rawBody
 GetAdoptionOptions::final Map<String, String>? headers
 GetAdoptionOptions::final String? rawQuery
 GetAdoptionOptions::final double? maxFee
 GetAdoptionOptions::final double? minFee
 GetAdoptionOptions::final int? maxRetries
 GetAdoptionOptions::final int? timeout
-GetAuditTrailOptions::GetAuditTrailOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetAuditTrailOptions::GetAuditTrailOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetAuditTrailOptions::final CancellationToken? cancellationToken
+GetAuditTrailOptions::final Map<String, Object?>? rawBody
 GetAuditTrailOptions::final Map<String, String>? headers
 GetAuditTrailOptions::final String? rawQuery
 GetAuditTrailOptions::final int? maxRetries
 GetAuditTrailOptions::final int? timeout
-GetBySwatchOptions::GetBySwatchOptions({Swatch? querySwatch, Swatch? preferredSwatch, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetBySwatchOptions::GetBySwatchOptions({Swatch? querySwatch, Swatch? preferredSwatch, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetBySwatchOptions::final CancellationToken? cancellationToken
+GetBySwatchOptions::final Map<String, Object?>? rawBody
 GetBySwatchOptions::final Map<String, String>? headers
 GetBySwatchOptions::final String? rawQuery
 GetBySwatchOptions::final Swatch? preferredSwatch
 GetBySwatchOptions::final Swatch? querySwatch
 GetBySwatchOptions::final int? maxRetries
 GetBySwatchOptions::final int? timeout
-GetCurrentTaskOptions::GetCurrentTaskOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetCurrentTaskOptions::GetCurrentTaskOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetCurrentTaskOptions::final CancellationToken? cancellationToken
+GetCurrentTaskOptions::final Map<String, Object?>? rawBody
 GetCurrentTaskOptions::final Map<String, String>? headers
 GetCurrentTaskOptions::final String? rawQuery
 GetCurrentTaskOptions::final int? maxRetries
 GetCurrentTaskOptions::final int? timeout
-GetDefaultsOptions::GetDefaultsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetDefaultsOptions::GetDefaultsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetDefaultsOptions::final CancellationToken? cancellationToken
+GetDefaultsOptions::final Map<String, Object?>? rawBody
 GetDefaultsOptions::final Map<String, String>? headers
 GetDefaultsOptions::final String? rawQuery
 GetDefaultsOptions::final int? maxRetries
 GetDefaultsOptions::final int? timeout
-GetDepartmentOptions::GetDepartmentOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetDepartmentOptions::GetDepartmentOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetDepartmentOptions::final CancellationToken? cancellationToken
+GetDepartmentOptions::final Map<String, Object?>? rawBody
 GetDepartmentOptions::final Map<String, String>? headers
 GetDepartmentOptions::final String? rawQuery
 GetDepartmentOptions::final int? maxRetries
 GetDepartmentOptions::final int? timeout
-GetExternalPetInfoOptions::GetExternalPetInfoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetExternalPetInfoOptions::GetExternalPetInfoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetExternalPetInfoOptions::final CancellationToken? cancellationToken
+GetExternalPetInfoOptions::final Map<String, Object?>? rawBody
 GetExternalPetInfoOptions::final Map<String, String>? headers
 GetExternalPetInfoOptions::final String? rawQuery
 GetExternalPetInfoOptions::final int? maxRetries
@@ -1456,39 +1489,45 @@ GetExternalPetInfoServer::GetExternalPetInfoServer()
 GetExternalPetInfoServer::String getUrl()
 GetExternalPetInfoServerServer0::GetExternalPetInfoServerServer0()
 GetExternalPetInfoServerServer0::String getUrl()
-GetFallbackOptions::GetFallbackOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetFallbackOptions::GetFallbackOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetFallbackOptions::final CancellationToken? cancellationToken
+GetFallbackOptions::final Map<String, Object?>? rawBody
 GetFallbackOptions::final Map<String, String>? headers
 GetFallbackOptions::final String? rawQuery
 GetFallbackOptions::final int? maxRetries
 GetFallbackOptions::final int? timeout
-GetGroupedCategoriesOptions::GetGroupedCategoriesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetGroupedCategoriesOptions::GetGroupedCategoriesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetGroupedCategoriesOptions::final CancellationToken? cancellationToken
+GetGroupedCategoriesOptions::final Map<String, Object?>? rawBody
 GetGroupedCategoriesOptions::final Map<String, String>? headers
 GetGroupedCategoriesOptions::final String? rawQuery
 GetGroupedCategoriesOptions::final int? maxRetries
 GetGroupedCategoriesOptions::final int? timeout
-GetInventoryOptions::GetInventoryOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetInventoryOptions::GetInventoryOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetInventoryOptions::final CancellationToken? cancellationToken
+GetInventoryOptions::final Map<String, Object?>? rawBody
 GetInventoryOptions::final Map<String, String>? headers
 GetInventoryOptions::final String? rawQuery
 GetInventoryOptions::final int? maxRetries
 GetInventoryOptions::final int? timeout
-GetLedgerEntryOptions::GetLedgerEntryOptions({String? accountId2, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetLedgerEntryOptions::GetLedgerEntryOptions({String? accountId2, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetLedgerEntryOptions::final CancellationToken? cancellationToken
+GetLedgerEntryOptions::final Map<String, Object?>? rawBody
 GetLedgerEntryOptions::final Map<String, String>? headers
 GetLedgerEntryOptions::final String? accountId2
 GetLedgerEntryOptions::final String? rawQuery
 GetLedgerEntryOptions::final int? maxRetries
 GetLedgerEntryOptions::final int? timeout
-GetMatrixOptions::GetMatrixOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetMatrixOptions::GetMatrixOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetMatrixOptions::final CancellationToken? cancellationToken
+GetMatrixOptions::final Map<String, Object?>? rawBody
 GetMatrixOptions::final Map<String, String>? headers
 GetMatrixOptions::final String? rawQuery
 GetMatrixOptions::final int? maxRetries
 GetMatrixOptions::final int? timeout
-GetMemberOptions::GetMemberOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetMemberOptions::GetMemberOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetMemberOptions::final CancellationToken? cancellationToken
+GetMemberOptions::final Map<String, Object?>? rawBody
 GetMemberOptions::final Map<String, String>? headers
 GetMemberOptions::final String? rawQuery
 GetMemberOptions::final int? maxRetries
@@ -1497,8 +1536,9 @@ GetMemo404ResponseHeaders::GetMemo404ResponseHeaders({String? xRequestId, int? r
 GetMemo404ResponseHeaders::GetMemo404ResponseHeaders.from(ResponseHeaders headers)
 GetMemo404ResponseHeaders::final String? xRequestId
 GetMemo404ResponseHeaders::final int? retryAfter
-GetMemoOptions::GetMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetMemoOptions::GetMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetMemoOptions::final CancellationToken? cancellationToken
+GetMemoOptions::final Map<String, Object?>? rawBody
 GetMemoOptions::final Map<String, String>? headers
 GetMemoOptions::final String? rawQuery
 GetMemoOptions::final int? maxRetries
@@ -1516,8 +1556,9 @@ GetMemoServerMemos::String getUrl()
 GetMemoServerResponseHeaders::GetMemoServerResponseHeaders({String? xTraceId})
 GetMemoServerResponseHeaders::GetMemoServerResponseHeaders.from(ResponseHeaders headers)
 GetMemoServerResponseHeaders::final String? xTraceId
-GetMultiServerPetInfoOptions::GetMultiServerPetInfoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetMultiServerPetInfoOptions::GetMultiServerPetInfoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetMultiServerPetInfoOptions::final CancellationToken? cancellationToken
+GetMultiServerPetInfoOptions::final Map<String, Object?>? rawBody
 GetMultiServerPetInfoOptions::final Map<String, String>? headers
 GetMultiServerPetInfoOptions::final String? rawQuery
 GetMultiServerPetInfoOptions::final int? maxRetries
@@ -1546,16 +1587,18 @@ GetMultiServerPetInfoServerRegionalRegion::enum value AP
 GetMultiServerPetInfoServerRegionalRegion::enum value EU
 GetMultiServerPetInfoServerRegionalRegion::enum value US
 GetMultiServerPetInfoServerRegionalRegion::final String value
-GetNativeAmountOptions::GetNativeAmountOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetNativeAmountOptions::GetNativeAmountOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetNativeAmountOptions::final CancellationToken? cancellationToken
+GetNativeAmountOptions::final Map<String, Object?>? rawBody
 GetNativeAmountOptions::final Map<String, String>? headers
 GetNativeAmountOptions::final String? rawQuery
 GetNativeAmountOptions::final int? maxRetries
 GetNativeAmountOptions::final int? timeout
-GetNativeValuesOptions::GetNativeValuesOptions({String? address4, Duration? delay, Decimal? amount, bool? wait, bool? toString_, String? xAddress6, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken}) [uses decimal:Decimal]
+GetNativeValuesOptions::GetNativeValuesOptions({String? address4, Duration? delay, Decimal? amount, bool? wait, bool? toString_, String? xAddress6, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken}) [uses decimal:Decimal]
 GetNativeValuesOptions::final CancellationToken? cancellationToken
 GetNativeValuesOptions::final Decimal? amount [uses decimal:Decimal]
 GetNativeValuesOptions::final Duration? delay
+GetNativeValuesOptions::final Map<String, Object?>? rawBody
 GetNativeValuesOptions::final Map<String, String>? headers
 GetNativeValuesOptions::final String? address4
 GetNativeValuesOptions::final String? rawQuery
@@ -1564,34 +1607,39 @@ GetNativeValuesOptions::final bool? toString_
 GetNativeValuesOptions::final bool? wait
 GetNativeValuesOptions::final int? maxRetries
 GetNativeValuesOptions::final int? timeout
-GetOrderByIdOptions::GetOrderByIdOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetOrderByIdOptions::GetOrderByIdOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetOrderByIdOptions::final CancellationToken? cancellationToken
+GetOrderByIdOptions::final Map<String, Object?>? rawBody
 GetOrderByIdOptions::final Map<String, String>? headers
 GetOrderByIdOptions::final String? rawQuery
 GetOrderByIdOptions::final int? maxRetries
 GetOrderByIdOptions::final int? timeout
-GetOrderByTrackingIdOptions::GetOrderByTrackingIdOptions({required UuidValue sessionId, required DateTime since, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetOrderByTrackingIdOptions::GetOrderByTrackingIdOptions({required UuidValue sessionId, required DateTime since, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetOrderByTrackingIdOptions::final CancellationToken? cancellationToken
 GetOrderByTrackingIdOptions::final DateTime since
+GetOrderByTrackingIdOptions::final Map<String, Object?>? rawBody
 GetOrderByTrackingIdOptions::final Map<String, String>? headers
 GetOrderByTrackingIdOptions::final String? rawQuery
 GetOrderByTrackingIdOptions::final UuidValue sessionId
 GetOrderByTrackingIdOptions::final int? maxRetries
 GetOrderByTrackingIdOptions::final int? timeout
-GetPetAvatarOptions::GetPetAvatarOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetPetAvatarOptions::GetPetAvatarOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetPetAvatarOptions::final CancellationToken? cancellationToken
+GetPetAvatarOptions::final Map<String, Object?>? rawBody
 GetPetAvatarOptions::final Map<String, String>? headers
 GetPetAvatarOptions::final String? rawQuery
 GetPetAvatarOptions::final int? maxRetries
 GetPetAvatarOptions::final int? timeout
-GetPetAvatarThumbnailOptions::GetPetAvatarThumbnailOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetPetAvatarThumbnailOptions::GetPetAvatarThumbnailOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetPetAvatarThumbnailOptions::final CancellationToken? cancellationToken
+GetPetAvatarThumbnailOptions::final Map<String, Object?>? rawBody
 GetPetAvatarThumbnailOptions::final Map<String, String>? headers
 GetPetAvatarThumbnailOptions::final String? rawQuery
 GetPetAvatarThumbnailOptions::final int? maxRetries
 GetPetAvatarThumbnailOptions::final int? timeout
-GetPetByIdOptions::GetPetByIdOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetPetByIdOptions::GetPetByIdOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetPetByIdOptions::final CancellationToken? cancellationToken
+GetPetByIdOptions::final Map<String, Object?>? rawBody
 GetPetByIdOptions::final Map<String, String>? headers
 GetPetByIdOptions::final String? rawQuery
 GetPetByIdOptions::final int? maxRetries
@@ -1600,58 +1648,66 @@ GetPetByIdServer::GetPetByIdServer()
 GetPetByIdServer::String getUrl()
 GetPetByIdServerCDNBackedReadEndpointForPetDetails::GetPetByIdServerCDNBackedReadEndpointForPetDetails()
 GetPetByIdServerCDNBackedReadEndpointForPetDetails::String getUrl()
-GetPetByNameOptions::GetPetByNameOptions({required String category, required String xCorrelationId, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetPetByNameOptions::GetPetByNameOptions({required String category, required String xCorrelationId, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetPetByNameOptions::final CancellationToken? cancellationToken
+GetPetByNameOptions::final Map<String, Object?>? rawBody
 GetPetByNameOptions::final Map<String, String>? headers
 GetPetByNameOptions::final String category
 GetPetByNameOptions::final String xCorrelationId
 GetPetByNameOptions::final String? rawQuery
 GetPetByNameOptions::final int? maxRetries
 GetPetByNameOptions::final int? timeout
-GetPetByNoteOptions::GetPetByNoteOptions({required String? note, required int? rank, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetPetByNoteOptions::GetPetByNoteOptions({required String? note, required int? rank, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetPetByNoteOptions::final CancellationToken? cancellationToken
+GetPetByNoteOptions::final Map<String, Object?>? rawBody
 GetPetByNoteOptions::final Map<String, String>? headers
 GetPetByNoteOptions::final String? note
 GetPetByNoteOptions::final String? rawQuery
 GetPetByNoteOptions::final int? maxRetries
 GetPetByNoteOptions::final int? rank
 GetPetByNoteOptions::final int? timeout
-GetPetPassportOptions::GetPetPassportOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetPetPassportOptions::GetPetPassportOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetPetPassportOptions::final CancellationToken? cancellationToken
+GetPetPassportOptions::final Map<String, Object?>? rawBody
 GetPetPassportOptions::final Map<String, String>? headers
 GetPetPassportOptions::final String? rawQuery
 GetPetPassportOptions::final int? maxRetries
 GetPetPassportOptions::final int? timeout
-GetPetPhotoJpegOptions::GetPetPhotoJpegOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetPetPhotoJpegOptions::GetPetPhotoJpegOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetPetPhotoJpegOptions::final CancellationToken? cancellationToken
+GetPetPhotoJpegOptions::final Map<String, Object?>? rawBody
 GetPetPhotoJpegOptions::final Map<String, String>? headers
 GetPetPhotoJpegOptions::final String? rawQuery
 GetPetPhotoJpegOptions::final int? maxRetries
 GetPetPhotoJpegOptions::final int? timeout
-GetPetPhotoOptions::GetPetPhotoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetPetPhotoOptions::GetPetPhotoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetPetPhotoOptions::final CancellationToken? cancellationToken
+GetPetPhotoOptions::final Map<String, Object?>? rawBody
 GetPetPhotoOptions::final Map<String, String>? headers
 GetPetPhotoOptions::final String? rawQuery
 GetPetPhotoOptions::final int? maxRetries
 GetPetPhotoOptions::final int? timeout
-GetPetPhotoPngOptions::GetPetPhotoPngOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetPetPhotoPngOptions::GetPetPhotoPngOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetPetPhotoPngOptions::final CancellationToken? cancellationToken
+GetPetPhotoPngOptions::final Map<String, Object?>? rawBody
 GetPetPhotoPngOptions::final Map<String, String>? headers
 GetPetPhotoPngOptions::final String? rawQuery
 GetPetPhotoPngOptions::final int? maxRetries
 GetPetPhotoPngOptions::final int? timeout
-GetPetSummaryOptions::GetPetSummaryOptions({required String session, List<DateTime>? days, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetPetSummaryOptions::GetPetSummaryOptions({required String session, List<DateTime>? days, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetPetSummaryOptions::final CancellationToken? cancellationToken
 GetPetSummaryOptions::final List<DateTime>? days
+GetPetSummaryOptions::final Map<String, Object?>? rawBody
 GetPetSummaryOptions::final Map<String, String>? headers
 GetPetSummaryOptions::final String session
 GetPetSummaryOptions::final String? rawQuery
 GetPetSummaryOptions::final int? maxRetries
 GetPetSummaryOptions::final int? timeout
-GetPetTagOptions::GetPetTagOptions({List<String>? colors, List<String>? sizes, String? filter, String? revision, PetCriteria? criteria, PetCriteria? criteriaCsv, PetCriteria? criteriaDeep, Uint8List? fingerprint, PetCriteria? xCriteria, Uint8List? xFingerprint, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetPetTagOptions::GetPetTagOptions({List<String>? colors, List<String>? sizes, String? filter, String? revision, PetCriteria? criteria, PetCriteria? criteriaCsv, PetCriteria? criteriaDeep, Uint8List? fingerprint, PetCriteria? xCriteria, Uint8List? xFingerprint, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetPetTagOptions::final CancellationToken? cancellationToken
 GetPetTagOptions::final List<String>? colors
 GetPetTagOptions::final List<String>? sizes
+GetPetTagOptions::final Map<String, Object?>? rawBody
 GetPetTagOptions::final Map<String, String>? headers
 GetPetTagOptions::final PetCriteria? criteria
 GetPetTagOptions::final PetCriteria? criteriaCsv
@@ -1664,20 +1720,23 @@ GetPetTagOptions::final Uint8List? fingerprint
 GetPetTagOptions::final Uint8List? xFingerprint
 GetPetTagOptions::final int? maxRetries
 GetPetTagOptions::final int? timeout
-GetProjectOptions::GetProjectOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetProjectOptions::GetProjectOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetProjectOptions::final CancellationToken? cancellationToken
+GetProjectOptions::final Map<String, Object?>? rawBody
 GetProjectOptions::final Map<String, String>? headers
 GetProjectOptions::final String? rawQuery
 GetProjectOptions::final int? maxRetries
 GetProjectOptions::final int? timeout
-GetRangeOptions::GetRangeOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetRangeOptions::GetRangeOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetRangeOptions::final CancellationToken? cancellationToken
+GetRangeOptions::final Map<String, Object?>? rawBody
 GetRangeOptions::final Map<String, String>? headers
 GetRangeOptions::final String? rawQuery
 GetRangeOptions::final int? maxRetries
 GetRangeOptions::final int? timeout
-GetStagingPetInfoOptions::GetStagingPetInfoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetStagingPetInfoOptions::GetStagingPetInfoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetStagingPetInfoOptions::final CancellationToken? cancellationToken
+GetStagingPetInfoOptions::final Map<String, Object?>? rawBody
 GetStagingPetInfoOptions::final Map<String, String>? headers
 GetStagingPetInfoOptions::final String? rawQuery
 GetStagingPetInfoOptions::final int? maxRetries
@@ -1704,47 +1763,54 @@ GetStagingPetInfoServerVersion::GetStagingPetInfoServerVersion(String value)
 GetStagingPetInfoServerVersion::enum value V2
 GetStagingPetInfoServerVersion::enum value V3
 GetStagingPetInfoServerVersion::final String value
-GetStockItemOptions::GetStockItemOptions({DateTime? asOf, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetStockItemOptions::GetStockItemOptions({DateTime? asOf, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetStockItemOptions::final CancellationToken? cancellationToken
 GetStockItemOptions::final DateTime? asOf
+GetStockItemOptions::final Map<String, Object?>? rawBody
 GetStockItemOptions::final Map<String, String>? headers
 GetStockItemOptions::final String? rawQuery
 GetStockItemOptions::final int? maxRetries
 GetStockItemOptions::final int? timeout
-GetSwatchGroupsOptions::GetSwatchGroupsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetSwatchGroupsOptions::GetSwatchGroupsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetSwatchGroupsOptions::final CancellationToken? cancellationToken
+GetSwatchGroupsOptions::final Map<String, Object?>? rawBody
 GetSwatchGroupsOptions::final Map<String, String>? headers
 GetSwatchGroupsOptions::final String? rawQuery
 GetSwatchGroupsOptions::final int? maxRetries
 GetSwatchGroupsOptions::final int? timeout
-GetSwatchOptions::GetSwatchOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetSwatchOptions::GetSwatchOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetSwatchOptions::final CancellationToken? cancellationToken
+GetSwatchOptions::final Map<String, Object?>? rawBody
 GetSwatchOptions::final Map<String, String>? headers
 GetSwatchOptions::final String? rawQuery
 GetSwatchOptions::final int? maxRetries
 GetSwatchOptions::final int? timeout
-GetTimestampGroupsOptions::GetTimestampGroupsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetTimestampGroupsOptions::GetTimestampGroupsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetTimestampGroupsOptions::final CancellationToken? cancellationToken
+GetTimestampGroupsOptions::final Map<String, Object?>? rawBody
 GetTimestampGroupsOptions::final Map<String, String>? headers
 GetTimestampGroupsOptions::final String? rawQuery
 GetTimestampGroupsOptions::final int? maxRetries
 GetTimestampGroupsOptions::final int? timeout
-GetTreeOptions::GetTreeOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetTreeOptions::GetTreeOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetTreeOptions::final CancellationToken? cancellationToken
+GetTreeOptions::final Map<String, Object?>? rawBody
 GetTreeOptions::final Map<String, String>? headers
 GetTreeOptions::final String? rawQuery
 GetTreeOptions::final int? maxRetries
 GetTreeOptions::final int? timeout
-GetUpstreamOptions::GetUpstreamOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetUpstreamOptions::GetUpstreamOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetUpstreamOptions::final CancellationToken? cancellationToken
+GetUpstreamOptions::final Map<String, Object?>? rawBody
 GetUpstreamOptions::final Map<String, String>? headers
 GetUpstreamOptions::final String? rawQuery
 GetUpstreamOptions::final int? maxRetries
 GetUpstreamOptions::final int? timeout
-GetWorkspaceOptions::GetWorkspaceOptions({required GetWorkspaceWindowParameter window, List<String>? expand, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetWorkspaceOptions::GetWorkspaceOptions({required GetWorkspaceWindowParameter window, List<String>? expand, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 GetWorkspaceOptions::final CancellationToken? cancellationToken
 GetWorkspaceOptions::final GetWorkspaceWindowParameter window
 GetWorkspaceOptions::final List<String>? expand
+GetWorkspaceOptions::final Map<String, Object?>? rawBody
 GetWorkspaceOptions::final Map<String, String>? headers
 GetWorkspaceOptions::final String? rawQuery
 GetWorkspaceOptions::final int? maxRetries
@@ -1758,8 +1824,9 @@ GetWorkspaceWindowParameter::bool ==(Object other)
 GetWorkspaceWindowParameter::final String from
 GetWorkspaceWindowParameter::int get hashCode
 GoneException::GoneException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
-HeadMemoOptions::HeadMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+HeadMemoOptions::HeadMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 HeadMemoOptions::final CancellationToken? cancellationToken
+HeadMemoOptions::final Map<String, Object?>? rawBody
 HeadMemoOptions::final Map<String, String>? headers
 HeadMemoOptions::final String? rawQuery
 HeadMemoOptions::final int? maxRetries
@@ -1908,23 +1975,26 @@ LinesEntryTypeEnum::String toString()
 LinesEntryTypeEnum::enum value entry
 LinesEntryTypeEnum::final String value
 LinesEntryTypeEnum::static LinesEntryTypeEnum fromJson(String value)
-ListNativeAmountsOptions::ListNativeAmountsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ListNativeAmountsOptions::ListNativeAmountsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ListNativeAmountsOptions::final CancellationToken? cancellationToken
+ListNativeAmountsOptions::final Map<String, Object?>? rawBody
 ListNativeAmountsOptions::final Map<String, String>? headers
 ListNativeAmountsOptions::final String? rawQuery
 ListNativeAmountsOptions::final int? maxRetries
 ListNativeAmountsOptions::final int? timeout
-ListPetArchiveOptions::ListPetArchiveOptions({String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ListPetArchiveOptions::ListPetArchiveOptions({String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ListPetArchiveOptions::final CancellationToken? cancellationToken
+ListPetArchiveOptions::final Map<String, Object?>? rawBody
 ListPetArchiveOptions::final Map<String, String>? headers
 ListPetArchiveOptions::final String? cursor
 ListPetArchiveOptions::final String? rawQuery
 ListPetArchiveOptions::final int? maxRetries
 ListPetArchiveOptions::final int? timeout
 ListPetCatalogOptions::ListPetCatalogOptions withCursor(String cursor)
-ListPetCatalogOptions::ListPetCatalogOptions({Bucket? bucket, int? limit, String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ListPetCatalogOptions::ListPetCatalogOptions({Bucket? bucket, int? limit, String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ListPetCatalogOptions::final Bucket? bucket
 ListPetCatalogOptions::final CancellationToken? cancellationToken
+ListPetCatalogOptions::final Map<String, Object?>? rawBody
 ListPetCatalogOptions::final Map<String, String>? headers
 ListPetCatalogOptions::final String? cursor
 ListPetCatalogOptions::final String? rawQuery
@@ -1932,15 +2002,17 @@ ListPetCatalogOptions::final int? limit
 ListPetCatalogOptions::final int? maxRetries
 ListPetCatalogOptions::final int? timeout
 ListPetEventsOptions::ListPetEventsOptions withCursor(String cursor)
-ListPetEventsOptions::ListPetEventsOptions({String? since, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ListPetEventsOptions::ListPetEventsOptions({String? since, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ListPetEventsOptions::final CancellationToken? cancellationToken
+ListPetEventsOptions::final Map<String, Object?>? rawBody
 ListPetEventsOptions::final Map<String, String>? headers
 ListPetEventsOptions::final String? rawQuery
 ListPetEventsOptions::final String? since
 ListPetEventsOptions::final int? maxRetries
 ListPetEventsOptions::final int? timeout
-ListPetFeedOptions::ListPetFeedOptions({int? limit, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ListPetFeedOptions::ListPetFeedOptions({int? limit, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ListPetFeedOptions::final CancellationToken? cancellationToken
+ListPetFeedOptions::final Map<String, Object?>? rawBody
 ListPetFeedOptions::final Map<String, String>? headers
 ListPetFeedOptions::final String? rawQuery
 ListPetFeedOptions::final int? limit
@@ -1949,31 +2021,35 @@ ListPetFeedOptions::final int? timeout
 ListPetFeedResponseHeaders::ListPetFeedResponseHeaders({String? link})
 ListPetFeedResponseHeaders::ListPetFeedResponseHeaders.from(ResponseHeaders headers)
 ListPetFeedResponseHeaders::final String? link
-ListPetMatchesOptions::ListPetMatchesOptions({String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ListPetMatchesOptions::ListPetMatchesOptions({String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ListPetMatchesOptions::final CancellationToken? cancellationToken
+ListPetMatchesOptions::final Map<String, Object?>? rawBody
 ListPetMatchesOptions::final Map<String, String>? headers
 ListPetMatchesOptions::final String? cursor
 ListPetMatchesOptions::final String? rawQuery
 ListPetMatchesOptions::final int? maxRetries
 ListPetMatchesOptions::final int? timeout
-ListPetNextUrlOptions::ListPetNextUrlOptions({int? limit, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ListPetNextUrlOptions::ListPetNextUrlOptions({int? limit, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ListPetNextUrlOptions::final CancellationToken? cancellationToken
+ListPetNextUrlOptions::final Map<String, Object?>? rawBody
 ListPetNextUrlOptions::final Map<String, String>? headers
 ListPetNextUrlOptions::final String? rawQuery
 ListPetNextUrlOptions::final int? limit
 ListPetNextUrlOptions::final int? maxRetries
 ListPetNextUrlOptions::final int? timeout
 ListPetNotesOptions::ListPetNotesOptions withCursor(String cursor)
-ListPetNotesOptions::ListPetNotesOptions({String? pos, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ListPetNotesOptions::ListPetNotesOptions({String? pos, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ListPetNotesOptions::final CancellationToken? cancellationToken
+ListPetNotesOptions::final Map<String, Object?>? rawBody
 ListPetNotesOptions::final Map<String, String>? headers
 ListPetNotesOptions::final String? pos
 ListPetNotesOptions::final String? rawQuery
 ListPetNotesOptions::final int? maxRetries
 ListPetNotesOptions::final int? timeout
 ListPetOffsetsOptions::ListPetOffsetsOptions withCursor(int cursor)
-ListPetOffsetsOptions::ListPetOffsetsOptions({int? offset, int? limit, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ListPetOffsetsOptions::ListPetOffsetsOptions({int? offset, int? limit, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ListPetOffsetsOptions::final CancellationToken? cancellationToken
+ListPetOffsetsOptions::final Map<String, Object?>? rawBody
 ListPetOffsetsOptions::final Map<String, String>? headers
 ListPetOffsetsOptions::final String? rawQuery
 ListPetOffsetsOptions::final int? limit
@@ -1981,8 +2057,9 @@ ListPetOffsetsOptions::final int? maxRetries
 ListPetOffsetsOptions::final int? offset
 ListPetOffsetsOptions::final int? timeout
 ListPetPageNumbersOptions::ListPetPageNumbersOptions withCursor(int cursor)
-ListPetPageNumbersOptions::ListPetPageNumbersOptions({int? page, int? perPage, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ListPetPageNumbersOptions::ListPetPageNumbersOptions({int? page, int? perPage, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ListPetPageNumbersOptions::final CancellationToken? cancellationToken
+ListPetPageNumbersOptions::final Map<String, Object?>? rawBody
 ListPetPageNumbersOptions::final Map<String, String>? headers
 ListPetPageNumbersOptions::final String? rawQuery
 ListPetPageNumbersOptions::final int? maxRetries
@@ -1990,8 +2067,9 @@ ListPetPageNumbersOptions::final int? page
 ListPetPageNumbersOptions::final int? perPage
 ListPetPageNumbersOptions::final int? timeout
 ListPetsAfterOptions::ListPetsAfterOptions withCursor(String cursor)
-ListPetsAfterOptions::ListPetsAfterOptions({String? startingAfter, int? limit, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ListPetsAfterOptions::ListPetsAfterOptions({String? startingAfter, int? limit, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ListPetsAfterOptions::final CancellationToken? cancellationToken
+ListPetsAfterOptions::final Map<String, Object?>? rawBody
 ListPetsAfterOptions::final Map<String, String>? headers
 ListPetsAfterOptions::final String? rawQuery
 ListPetsAfterOptions::final String? startingAfter
@@ -1999,8 +2077,9 @@ ListPetsAfterOptions::final int? limit
 ListPetsAfterOptions::final int? maxRetries
 ListPetsAfterOptions::final int? timeout
 LockedException::LockedException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
-LookupAccountOptions::LookupAccountOptions({required SecretString passphrase, SecretString? xAccountPin, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+LookupAccountOptions::LookupAccountOptions({required SecretString passphrase, SecretString? xAccountPin, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 LookupAccountOptions::final CancellationToken? cancellationToken
+LookupAccountOptions::final Map<String, Object?>? rawBody
 LookupAccountOptions::final Map<String, String>? headers
 LookupAccountOptions::final SecretString passphrase
 LookupAccountOptions::final SecretString? xAccountPin
@@ -2300,8 +2379,9 @@ OpenIdConnectAuthenticator::String toString()
 OpenIdConnectAuthenticator::void invalidateAccessToken()
 OpenIdConnectAuthenticator::void invalidateRefusedToken(String refusedToken)
 OpenIdConnectAuthenticator::void setApiClient(ApiClient client)
-OptionsMemoOptions::OptionsMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+OptionsMemoOptions::OptionsMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 OptionsMemoOptions::final CancellationToken? cancellationToken
+OptionsMemoOptions::final Map<String, Object?>? rawBody
 OptionsMemoOptions::final Map<String, String>? headers
 OptionsMemoOptions::final String? rawQuery
 OptionsMemoOptions::final int? maxRetries
@@ -2435,8 +2515,9 @@ ParcelSealKeyed::final String key
 ParcelSealKeyed::final String kind
 ParcelSealKeyed::int get hashCode
 PartnerAuthClientCredentialsAuthenticator::PartnerAuthClientCredentialsAuthenticator({required String host, String? clientId, String? clientSecret, Map<String, String>? environment})
-PatchMemoOptions::PatchMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+PatchMemoOptions::PatchMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 PatchMemoOptions::final CancellationToken? cancellationToken
+PatchMemoOptions::final Map<String, Object?>? rawBody
 PatchMemoOptions::final Map<String, String>? headers
 PatchMemoOptions::final String? rawQuery
 PatchMemoOptions::final int? maxRetries
@@ -2956,23 +3037,26 @@ PhotoMetadataLocation::bool ==(Object other)
 PhotoMetadataLocation::final double? lat
 PhotoMetadataLocation::final double? lng
 PhotoMetadataLocation::int get hashCode
-PingHealthOptions::PingHealthOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+PingHealthOptions::PingHealthOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 PingHealthOptions::final CancellationToken? cancellationToken
+PingHealthOptions::final Map<String, Object?>? rawBody
 PingHealthOptions::final Map<String, String>? headers
 PingHealthOptions::final String? rawQuery
 PingHealthOptions::final int? maxRetries
 PingHealthOptions::final int? timeout
 PkceAuthAuthorizationCodeAuthenticator::PkceAuthAuthorizationCodeAuthenticator({required String host, String? clientId, String? clientSecret, String? redirectUri, Map<String, String>? environment})
 PkceAuthImplicitAuthenticator::PkceAuthImplicitAuthenticator({required String host, String? clientId, Map<String, String>? environment})
-PlaceOrderOptions::PlaceOrderOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+PlaceOrderOptions::PlaceOrderOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 PlaceOrderOptions::final CancellationToken? cancellationToken
+PlaceOrderOptions::final Map<String, Object?>? rawBody
 PlaceOrderOptions::final Map<String, String>? headers
 PlaceOrderOptions::final String? rawQuery
 PlaceOrderOptions::final int? maxRetries
 PlaceOrderOptions::final int? timeout
-PlanShelvesOptions::PlanShelvesOptions({required Map<String, ShelfSlot> slots, Map<String, List<ShelfLabel>>? labels, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+PlanShelvesOptions::PlanShelvesOptions({required Map<String, ShelfSlot> slots, Map<String, List<ShelfLabel>>? labels, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 PlanShelvesOptions::final CancellationToken? cancellationToken
 PlanShelvesOptions::final Map<String, List<ShelfLabel>>? labels
+PlanShelvesOptions::final Map<String, Object?>? rawBody
 PlanShelvesOptions::final Map<String, ShelfSlot> slots
 PlanShelvesOptions::final Map<String, String>? headers
 PlanShelvesOptions::final String? rawQuery
@@ -3003,8 +3087,9 @@ PortExposure::bool ==(Object other)
 PortExposure::final Map<String, Map<String, Object>>? exposedPorts
 PortExposure::final Object? marker
 PortExposure::int get hashCode
-PostNoteOptions::PostNoteOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+PostNoteOptions::PostNoteOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 PostNoteOptions::final CancellationToken? cancellationToken
+PostNoteOptions::final Map<String, Object?>? rawBody
 PostNoteOptions::final Map<String, String>? headers
 PostNoteOptions::final String? rawQuery
 PostNoteOptions::final int? maxRetries
@@ -3017,8 +3102,9 @@ PostNoteRequest::String toString()
 PostNoteRequest::bool ==(Object other)
 PostNoteRequest::final String text
 PostNoteRequest::int get hashCode
-PostNoteXmlOptions::PostNoteXmlOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+PostNoteXmlOptions::PostNoteXmlOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 PostNoteXmlOptions::final CancellationToken? cancellationToken
+PostNoteXmlOptions::final Map<String, Object?>? rawBody
 PostNoteXmlOptions::final Map<String, String>? headers
 PostNoteXmlOptions::final String? rawQuery
 PostNoteXmlOptions::final int? maxRetries
@@ -3039,8 +3125,9 @@ Priority::enum value number3
 Priority::final int value
 Priority::int toJson()
 Priority::static Priority fromJson(int value)
-ProbeHealthOptions::ProbeHealthOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ProbeHealthOptions::ProbeHealthOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ProbeHealthOptions::final CancellationToken? cancellationToken
+ProbeHealthOptions::final Map<String, Object?>? rawBody
 ProbeHealthOptions::final Map<String, String>? headers
 ProbeHealthOptions::final String? rawQuery
 ProbeHealthOptions::final int? maxRetries
@@ -3130,8 +3217,9 @@ Rank::enum value medium
 Rank::final int value
 Rank::int toJson()
 Rank::static Rank fromJson(int value)
-ReadPetAsMachineOptions::ReadPetAsMachineOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ReadPetAsMachineOptions::ReadPetAsMachineOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ReadPetAsMachineOptions::final CancellationToken? cancellationToken
+ReadPetAsMachineOptions::final Map<String, Object?>? rawBody
 ReadPetAsMachineOptions::final Map<String, String>? headers
 ReadPetAsMachineOptions::final String? rawQuery
 ReadPetAsMachineOptions::final int? maxRetries
@@ -3180,8 +3268,9 @@ ReadingShape::ReadingShape.fromJson(Object? json)
 ReadingShape::String toString()
 ReadingShape::bool ==(Object other)
 ReadingShape::int get hashCode
-RecordPetCatalogEntryOptions::RecordPetCatalogEntryOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+RecordPetCatalogEntryOptions::RecordPetCatalogEntryOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 RecordPetCatalogEntryOptions::final CancellationToken? cancellationToken
+RecordPetCatalogEntryOptions::final Map<String, Object?>? rawBody
 RecordPetCatalogEntryOptions::final Map<String, String>? headers
 RecordPetCatalogEntryOptions::final String? rawQuery
 RecordPetCatalogEntryOptions::final int? maxRetries
@@ -3199,8 +3288,9 @@ Reference::bool get isInt
 Reference::bool get isString
 Reference::int get hashCode
 Reference::int? get asInt
-RegisterPetWebhookOptions::RegisterPetWebhookOptions({required String callbackUri, required String url, Object? filter, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+RegisterPetWebhookOptions::RegisterPetWebhookOptions({required String callbackUri, required String url, Object? filter, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 RegisterPetWebhookOptions::final CancellationToken? cancellationToken
+RegisterPetWebhookOptions::final Map<String, Object?>? rawBody
 RegisterPetWebhookOptions::final Map<String, String>? headers
 RegisterPetWebhookOptions::final Object? filter
 RegisterPetWebhookOptions::final String callbackUri
@@ -3238,6 +3328,10 @@ RejectedRequest::int get hashCode
 RejectedRequestException::RejectedRequest? get errorBody
 RejectedRequestException::RejectedRequestException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, RejectedRequest? errorBody, Object? cause, String? requestMethod, String? requestPath})
 RejectedRequestException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
+RequestOptions::RequestOptions({int? timeout, int? maxRetries, CancellationToken? cancellationToken})
+RequestOptions::final CancellationToken? cancellationToken
+RequestOptions::final int? maxRetries
+RequestOptions::final int? timeout
 RequestTimeoutException::RequestTimeoutException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 RequiredNullable::Map<String, dynamic> toJson()
 RequiredNullable::RequiredNullable copyWith({Object? note = copyUnset})
@@ -3266,8 +3360,9 @@ ReservationReceipt::final DateTime expiresAt
 ReservationReceipt::final String receiptCode
 ReservationReceipt::final TreatmentChoice? treatment
 ReservationReceipt::int get hashCode
-ReserveStockOptions::ReserveStockOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ReserveStockOptions::ReserveStockOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 ReserveStockOptions::final CancellationToken? cancellationToken
+ReserveStockOptions::final Map<String, Object?>? rawBody
 ReserveStockOptions::final Map<String, String>? headers
 ReserveStockOptions::final String? rawQuery
 ReserveStockOptions::final int? maxRetries
@@ -3363,8 +3458,9 @@ Runtime::String toString()
 Runtime::bool ==(Object other)
 Runtime::final String? path
 Runtime::int get hashCode
-SchedulePetReminderOptions::SchedulePetReminderOptions({required String channel, int? snoozeMinutes, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SchedulePetReminderOptions::SchedulePetReminderOptions({required String channel, int? snoozeMinutes, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 SchedulePetReminderOptions::final CancellationToken? cancellationToken
+SchedulePetReminderOptions::final Map<String, Object?>? rawBody
 SchedulePetReminderOptions::final Map<String, String>? headers
 SchedulePetReminderOptions::final String channel
 SchedulePetReminderOptions::final String? rawQuery
@@ -3373,28 +3469,31 @@ SchedulePetReminderOptions::final int? snoozeMinutes
 SchedulePetReminderOptions::final int? timeout
 ScopedTokenRequesting::Authenticator withScopes(List<String> scopes)
 ScopedTokenRequesting::ScopedTokenRequesting()
-SearchDocumentsOptions::SearchDocumentsOptions({List<String>? contentTypes, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SearchDocumentsOptions::SearchDocumentsOptions({List<String>? contentTypes, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 SearchDocumentsOptions::final CancellationToken? cancellationToken
 SearchDocumentsOptions::final List<String>? contentTypes
+SearchDocumentsOptions::final Map<String, Object?>? rawBody
 SearchDocumentsOptions::final Map<String, String>? headers
 SearchDocumentsOptions::final String? rawQuery
 SearchDocumentsOptions::final int? maxRetries
 SearchDocumentsOptions::final int? timeout
 SearchPetsByOwnerOptions::SearchPetsByOwnerOptions withCursor(String cursor)
-SearchPetsByOwnerOptions::SearchPetsByOwnerOptions({required String owner, List<String>? tags, List<int>? ids, List<Tag>? owners, String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SearchPetsByOwnerOptions::SearchPetsByOwnerOptions({required String owner, List<String>? tags, List<int>? ids, List<Tag>? owners, String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 SearchPetsByOwnerOptions::final CancellationToken? cancellationToken
 SearchPetsByOwnerOptions::final List<String>? tags
 SearchPetsByOwnerOptions::final List<Tag>? owners
 SearchPetsByOwnerOptions::final List<int>? ids
+SearchPetsByOwnerOptions::final Map<String, Object?>? rawBody
 SearchPetsByOwnerOptions::final Map<String, String>? headers
 SearchPetsByOwnerOptions::final String owner
 SearchPetsByOwnerOptions::final String? cursor
 SearchPetsByOwnerOptions::final String? rawQuery
 SearchPetsByOwnerOptions::final int? maxRetries
 SearchPetsByOwnerOptions::final int? timeout
-SearchStoreOptions::SearchStoreOptions({PhotoMetadata? q, List<String>? labels, String? at, Map<String, String>? xFilter, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SearchStoreOptions::SearchStoreOptions({PhotoMetadata? q, List<String>? labels, String? at, Map<String, String>? xFilter, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 SearchStoreOptions::final CancellationToken? cancellationToken
 SearchStoreOptions::final List<String>? labels
+SearchStoreOptions::final Map<String, Object?>? rawBody
 SearchStoreOptions::final Map<String, String>? headers
 SearchStoreOptions::final Map<String, String>? xFilter
 SearchStoreOptions::final PhotoMetadata? q
@@ -3460,20 +3559,23 @@ ServerVariable::int get hashCode
 ServiceTokenAuthenticator::ServiceTokenAuthenticator({required String host, String? token, FutureOr<String> Function()? tokenProvider, Map<String, String>? environment})
 ServiceUnavailableException::ServiceUnavailableException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 SessionCookieAuthenticator::SessionCookieAuthenticator({required String host, String? apiKey, String Function()? apiKeyProvider, Map<String, String>? environment})
-SetPetAvatarJpegOptions::SetPetAvatarJpegOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SetPetAvatarJpegOptions::SetPetAvatarJpegOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 SetPetAvatarJpegOptions::final CancellationToken? cancellationToken
+SetPetAvatarJpegOptions::final Map<String, Object?>? rawBody
 SetPetAvatarJpegOptions::final Map<String, String>? headers
 SetPetAvatarJpegOptions::final String? rawQuery
 SetPetAvatarJpegOptions::final int? maxRetries
 SetPetAvatarJpegOptions::final int? timeout
-SetPetAvatarOptions::SetPetAvatarOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SetPetAvatarOptions::SetPetAvatarOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 SetPetAvatarOptions::final CancellationToken? cancellationToken
+SetPetAvatarOptions::final Map<String, Object?>? rawBody
 SetPetAvatarOptions::final Map<String, String>? headers
 SetPetAvatarOptions::final String? rawQuery
 SetPetAvatarOptions::final int? maxRetries
 SetPetAvatarOptions::final int? timeout
-SetPetAvatarPngOptions::SetPetAvatarPngOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SetPetAvatarPngOptions::SetPetAvatarPngOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 SetPetAvatarPngOptions::final CancellationToken? cancellationToken
+SetPetAvatarPngOptions::final Map<String, Object?>? rawBody
 SetPetAvatarPngOptions::final Map<String, String>? headers
 SetPetAvatarPngOptions::final String? rawQuery
 SetPetAvatarPngOptions::final int? maxRetries
@@ -3487,8 +3589,9 @@ SetPetAvatarRequest::bool ==(Object other)
 SetPetAvatarRequest::final String mimeType
 SetPetAvatarRequest::final Uint8List data
 SetPetAvatarRequest::int get hashCode
-SetPetAvatarThumbnailOptions::SetPetAvatarThumbnailOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SetPetAvatarThumbnailOptions::SetPetAvatarThumbnailOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 SetPetAvatarThumbnailOptions::final CancellationToken? cancellationToken
+SetPetAvatarThumbnailOptions::final Map<String, Object?>? rawBody
 SetPetAvatarThumbnailOptions::final Map<String, String>? headers
 SetPetAvatarThumbnailOptions::final String? rawQuery
 SetPetAvatarThumbnailOptions::final int? maxRetries
@@ -3500,7 +3603,7 @@ SetPetAvatarThumbnailRequest::SetPetAvatarThumbnailRequest.fromJson(Object? json
 SetPetAvatarThumbnailRequest::String toString()
 SetPetAvatarThumbnailRequest::bool ==(Object other)
 SetPetAvatarThumbnailRequest::int get hashCode
-SetPetPreferencesOptions::SetPetPreferencesOptions({required String nickname, List<String>? tags, String? note, DateTime? renewalDate, DateTime? reminder, int? intervalDays, double? ratio, bool? urgent, Duration? snooze, String? route, List<String>? aliases, Map<String, int>? limits, List<String>? labels, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SetPetPreferencesOptions::SetPetPreferencesOptions({required String nickname, List<String>? tags, String? note, DateTime? renewalDate, DateTime? reminder, int? intervalDays, double? ratio, bool? urgent, Duration? snooze, String? route, List<String>? aliases, Map<String, int>? limits, List<String>? labels, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 SetPetPreferencesOptions::final CancellationToken? cancellationToken
 SetPetPreferencesOptions::final DateTime? reminder
 SetPetPreferencesOptions::final DateTime? renewalDate
@@ -3508,6 +3611,7 @@ SetPetPreferencesOptions::final Duration? snooze
 SetPetPreferencesOptions::final List<String>? aliases
 SetPetPreferencesOptions::final List<String>? labels
 SetPetPreferencesOptions::final List<String>? tags
+SetPetPreferencesOptions::final Map<String, Object?>? rawBody
 SetPetPreferencesOptions::final Map<String, String>? headers
 SetPetPreferencesOptions::final Map<String, int>? limits
 SetPetPreferencesOptions::final String nickname
@@ -3904,14 +4008,16 @@ String formatProtobufDuration(Duration duration)
 String mediaTypeForFilename(String filename)
 String rfc5987EncodeValue(String s)
 String validatePartialTime(String input)
-SubmitAllowanceOptions::SubmitAllowanceOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SubmitAllowanceOptions::SubmitAllowanceOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 SubmitAllowanceOptions::final CancellationToken? cancellationToken
+SubmitAllowanceOptions::final Map<String, Object?>? rawBody
 SubmitAllowanceOptions::final Map<String, String>? headers
 SubmitAllowanceOptions::final String? rawQuery
 SubmitAllowanceOptions::final int? maxRetries
 SubmitAllowanceOptions::final int? timeout
-SubmitTicket0Options::SubmitTicket0Options({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SubmitTicket0Options::SubmitTicket0Options({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 SubmitTicket0Options::final CancellationToken? cancellationToken
+SubmitTicket0Options::final Map<String, Object?>? rawBody
 SubmitTicket0Options::final Map<String, String>? headers
 SubmitTicket0Options::final String? rawQuery
 SubmitTicket0Options::final int? maxRetries
@@ -3925,8 +4031,9 @@ SubmitTicket::bool ==(Object other)
 SubmitTicket::final List<SubmitTicketReplyChannelsEnum>? replyChannels
 SubmitTicket::final String subject
 SubmitTicket::int get hashCode
-SubmitTicketOptions::SubmitTicketOptions({String? xTicketChannel, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SubmitTicketOptions::SubmitTicketOptions({String? xTicketChannel, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 SubmitTicketOptions::final CancellationToken? cancellationToken
+SubmitTicketOptions::final Map<String, Object?>? rawBody
 SubmitTicketOptions::final Map<String, String>? headers
 SubmitTicketOptions::final String? rawQuery
 SubmitTicketOptions::final String? xTicketChannel
@@ -4016,8 +4123,9 @@ TaggedModesEnum::enum value high
 TaggedModesEnum::enum value low
 TaggedModesEnum::final String value
 TaggedModesEnum::static TaggedModesEnum fromJson(String value)
-TakeLockOptions::TakeLockOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+TakeLockOptions::TakeLockOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 TakeLockOptions::final CancellationToken? cancellationToken
+TakeLockOptions::final Map<String, Object?>? rawBody
 TakeLockOptions::final Map<String, String>? headers
 TakeLockOptions::final String? rawQuery
 TakeLockOptions::final int? maxRetries
@@ -4137,8 +4245,9 @@ TicketTempo::enum value number2
 TicketTempo::final int value
 TicketTempo::int toJson()
 TicketTempo::static TicketTempo fromJson(int value)
-TicketsSettingsOptions::TicketsSettingsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+TicketsSettingsOptions::TicketsSettingsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 TicketsSettingsOptions::final CancellationToken? cancellationToken
+TicketsSettingsOptions::final Map<String, Object?>? rawBody
 TicketsSettingsOptions::final Map<String, String>? headers
 TicketsSettingsOptions::final String? rawQuery
 TicketsSettingsOptions::final int? maxRetries
@@ -4189,8 +4298,9 @@ TooManyRequestsException::TooManyRequestsException({String message = '', String?
 TraceContextUtil::TraceContextUtil()
 TraceContextUtil::static void Function(Map<String, String>)? propagator
 TraceContextUtil::static void injectTraceContext(Map<String, String> headers)
-TraceMemoOptions::TraceMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+TraceMemoOptions::TraceMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 TraceMemoOptions::final CancellationToken? cancellationToken
+TraceMemoOptions::final Map<String, Object?>? rawBody
 TraceMemoOptions::final Map<String, String>? headers
 TraceMemoOptions::final String? rawQuery
 TraceMemoOptions::final int? maxRetries
@@ -4353,21 +4463,24 @@ UniqueRosters::final Set<CrewRoster>? rosters
 UniqueRosters::int get hashCode
 UnprocessableEntityException::UnprocessableEntityException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 UnsupportedMediaTypeException::UnsupportedMediaTypeException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
-UpdatePetOptions::UpdatePetOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+UpdatePetOptions::UpdatePetOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 UpdatePetOptions::final CancellationToken? cancellationToken
+UpdatePetOptions::final Map<String, Object?>? rawBody
 UpdatePetOptions::final Map<String, String>? headers
 UpdatePetOptions::final String? rawQuery
 UpdatePetOptions::final int? maxRetries
 UpdatePetOptions::final int? timeout
-UploadAdoptionContractOptions::UploadAdoptionContractOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+UploadAdoptionContractOptions::UploadAdoptionContractOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 UploadAdoptionContractOptions::final CancellationToken? cancellationToken
+UploadAdoptionContractOptions::final Map<String, Object?>? rawBody
 UploadAdoptionContractOptions::final Map<String, String>? headers
 UploadAdoptionContractOptions::final String? rawQuery
 UploadAdoptionContractOptions::final int? maxRetries
 UploadAdoptionContractOptions::final int? timeout
-UploadPetCertificateOptions::UploadPetCertificateOptions({required BodySource file, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+UploadPetCertificateOptions::UploadPetCertificateOptions({required BodySource file, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 UploadPetCertificateOptions::final BodySource file
 UploadPetCertificateOptions::final CancellationToken? cancellationToken
+UploadPetCertificateOptions::final Map<String, Object?>? rawBody
 UploadPetCertificateOptions::final Map<String, String>? headers
 UploadPetCertificateOptions::final String? rawQuery
 UploadPetCertificateOptions::final int? maxRetries
@@ -4380,16 +4493,18 @@ UploadPetCertificateRequest::UploadPetCertificateRequest.fromJson(Map<String, dy
 UploadPetCertificateRequest::bool ==(Object other)
 UploadPetCertificateRequest::final Uint8List file
 UploadPetCertificateRequest::int get hashCode
-UploadPetDocumentOctetOptions::UploadPetDocumentOctetOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+UploadPetDocumentOctetOptions::UploadPetDocumentOctetOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 UploadPetDocumentOctetOptions::final CancellationToken? cancellationToken
+UploadPetDocumentOctetOptions::final Map<String, Object?>? rawBody
 UploadPetDocumentOctetOptions::final Map<String, String>? headers
 UploadPetDocumentOctetOptions::final String? rawQuery
 UploadPetDocumentOctetOptions::final int? maxRetries
 UploadPetDocumentOctetOptions::final int? timeout
-UploadPetDocumentOptions::UploadPetDocumentOptions({required BodySource file, String? documentType, String? notes, bool? isPrimary, int? pageCount, DateTime? takenAt, Swatch? swatch, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+UploadPetDocumentOptions::UploadPetDocumentOptions({required BodySource file, String? documentType, String? notes, bool? isPrimary, int? pageCount, DateTime? takenAt, Swatch? swatch, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 UploadPetDocumentOptions::final BodySource file
 UploadPetDocumentOptions::final CancellationToken? cancellationToken
 UploadPetDocumentOptions::final DateTime? takenAt
+UploadPetDocumentOptions::final Map<String, Object?>? rawBody
 UploadPetDocumentOptions::final Map<String, String>? headers
 UploadPetDocumentOptions::final String? documentType
 UploadPetDocumentOptions::final String? notes
@@ -4421,8 +4536,9 @@ UploadPetDocumentRequestDocumentTypeEnum::enum value microchipRecord
 UploadPetDocumentRequestDocumentTypeEnum::enum value vaccinationRecord
 UploadPetDocumentRequestDocumentTypeEnum::final String value
 UploadPetDocumentRequestDocumentTypeEnum::static UploadPetDocumentRequestDocumentTypeEnum fromJson(String value)
-UploadPetScanOptions::UploadPetScanOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+UploadPetScanOptions::UploadPetScanOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 UploadPetScanOptions::final CancellationToken? cancellationToken
+UploadPetScanOptions::final Map<String, Object?>? rawBody
 UploadPetScanOptions::final Map<String, String>? headers
 UploadPetScanOptions::final String? rawQuery
 UploadPetScanOptions::final int? maxRetries
@@ -4469,20 +4585,23 @@ WarehouseStockEntryCafe::WarehouseStockEntryCafe.fromJson(Map<String, dynamic> j
 WarehouseStockEntryCafe::bool ==(Object other)
 WarehouseStockEntryCafe::final String? label
 WarehouseStockEntryCafe::int get hashCode
-WatchNoticesOptions::WatchNoticesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+WatchNoticesOptions::WatchNoticesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 WatchNoticesOptions::final CancellationToken? cancellationToken
+WatchNoticesOptions::final Map<String, Object?>? rawBody
 WatchNoticesOptions::final Map<String, String>? headers
 WatchNoticesOptions::final String? rawQuery
 WatchNoticesOptions::final int? maxRetries
 WatchNoticesOptions::final int? timeout
-WatchOrderEnvelopesOptions::WatchOrderEnvelopesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+WatchOrderEnvelopesOptions::WatchOrderEnvelopesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 WatchOrderEnvelopesOptions::final CancellationToken? cancellationToken
+WatchOrderEnvelopesOptions::final Map<String, Object?>? rawBody
 WatchOrderEnvelopesOptions::final Map<String, String>? headers
 WatchOrderEnvelopesOptions::final String? rawQuery
 WatchOrderEnvelopesOptions::final int? maxRetries
 WatchOrderEnvelopesOptions::final int? timeout
-WatchOrdersOptions::WatchOrdersOptions({String? status, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+WatchOrdersOptions::WatchOrdersOptions({String? status, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 WatchOrdersOptions::final CancellationToken? cancellationToken
+WatchOrdersOptions::final Map<String, Object?>? rawBody
 WatchOrdersOptions::final Map<String, String>? headers
 WatchOrdersOptions::final String? rawQuery
 WatchOrdersOptions::final String? status

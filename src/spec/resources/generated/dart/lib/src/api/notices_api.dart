@@ -128,6 +128,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserialize(body, NoticeAcknowledgement.fromJson)
@@ -206,6 +207,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
     );
   }
