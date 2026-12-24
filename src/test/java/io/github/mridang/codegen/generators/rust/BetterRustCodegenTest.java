@@ -717,6 +717,10 @@ class BetterRustCodegenTest {
         assertEquals("None, ", argumentForm("exampleNoneServer", "server", true));
         assertEquals("None", argumentForm("exampleNoneOptions", "options", true));
         assertEquals("", argumentForm("exampleNoneOptions", "path", false));
+        assertEquals("Pet::new()", argumentForm("exampleNewOptions", "options", true));
+        assertEquals("", argumentForm("exampleNewOptions", "path", false));
+        assertEquals("Some(&options)", argumentForm("exampleSomeOptions", "options", true));
+        assertEquals("", argumentForm("exampleSomeOptions", "server", true));
     }
 
     @org.junit.jupiter.api.Test
