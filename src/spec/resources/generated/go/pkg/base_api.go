@@ -884,7 +884,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			lastFailure = failure
 			continue
 		}
-		if !streamBody && retries < maxRetries && isRetryableStatus(response.StatusCode) {
+		if !streamBody && retries < maxRetries && shouldRetry(response.StatusCode, response.Headers) {
 			proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, response.Headers)
 			if cancelErr != nil {
 				return nil, nil, cancelErr
@@ -936,6 +936,23 @@ func isRetryableStatus(status int) bool {
 	return errors_pkg.IsRetryableStatus(status)
 }
 
+// shouldRetry reports whether a response is worth another attempt. An
+// X-Should-Retry header of true or false decides for a status of 400 or more;
+// without it, or with another value, the status decides. A status below 400 is
+// never retried.
+func shouldRetry(status int, headers ResponseHeaders) bool {
+	if status < 400 {
+		return false
+	}
+	switch strings.ToLower(strings.TrimSpace(headers.Get("X-Should-Retry"))) {
+	case "true":
+		return true
+	case "false":
+		return false
+	}
+	return isRetryableStatus(status)
+}
+
 // isRetryableTransportError reports whether a send failure is a network error
 // that may succeed on another attempt. A timeout, a cancellation, a closed
 // client and a TLS failure never are: a timed-out attempt has already spent its
@@ -982,6 +999,20 @@ var (
 	rfc850Date        = regexp.MustCompile(`^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), ([0-9]{2})-` + httpMonth + `-([0-9]{2}) ` + httpTime + ` GMT$`)
 	asctimeDate       = regexp.MustCompile(`^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) ` + httpMonth + ` ([ 0-9][0-9]) ` + httpTime + ` ([0-9]{4})$`)
 )
+
+// retryAfterMsDelay reads a Retry-After-Ms header (milliseconds, digits with an
+// optional fraction) and returns the wait it asks for, capped at retryAfterCap.
+// The second result is false when the header is absent or anything else.
+func retryAfterMsDelay(headers ResponseHeaders) (time.Duration, bool) {
+	value := strings.TrimSpace(headers.Get("Retry-After-Ms"))
+	if !retryAfterSeconds.MatchString(value) {
+		return 0, false
+	}
+	/* Digits only fail to parse when they overflow, and then the result is
+	 * infinite, which the cap bounds. */
+	millis, _ := strconv.ParseFloat(value, 64)
+	return time.Duration(int64(min(millis, float64(retryAfterCap.Milliseconds())))) * time.Millisecond, true
+}
 
 // retryAfterDelay reads a Retry-After header (digits with an optional fraction,
 // or an HTTP date in one of its three forms) and returns the wait it asks for,
@@ -1049,10 +1080,13 @@ func clockAndJitter(client ApiClient) (clock.Clock, bool) {
 	return clock.System{}, true
 }
 
-// retryDelay is the wait before retry number retries+1: the Retry-After the
-// response asked for, else the exponential backoff, reduced by up to a quarter
-// when jitter is on.
+// retryDelay is the wait before retry number retries+1: the Retry-After-Ms, else
+// the Retry-After, the response asked for, else the exponential backoff, reduced
+// by up to a quarter when jitter is on.
 func retryDelay(retries int, headers ResponseHeaders, now time.Time, jitter bool) time.Duration {
+	if delay, ok := retryAfterMsDelay(headers); ok {
+		return delay
+	}
 	if delay, ok := retryAfterDelay(headers, now); ok {
 		return delay
 	}

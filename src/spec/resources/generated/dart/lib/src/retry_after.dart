@@ -40,6 +40,20 @@ final List<RegExp> _httpDates = [
   ),
 ];
 
+/// The `Retry-After-Ms` header of [headers] (milliseconds, digits with an
+/// optional fraction) as a wait capped at 60 s, or null when it is absent or
+/// not understood.
+Duration? retryAfterMsOf(ResponseHeaders headers) {
+  final raw = headers.value('retry-after-ms')?.trim() ?? '';
+  if (!_seconds.hasMatch(raw)) {
+    return null;
+  }
+  final millis = double.parse(raw).floor();
+  return millis >= maxRetryAfter.inMilliseconds
+      ? maxRetryAfter
+      : Duration(milliseconds: millis);
+}
+
 /// The `Retry-After` header of [headers] (digits with an optional fraction, or
 /// an HTTP date in one of its three forms) as a wait capped at 60 s, or null
 /// when it is absent or not understood.
@@ -100,6 +114,25 @@ bool isRetryableStatus(int status) =>
     status == 429 ||
     (status >= 500 && status <= 599 && status != 501);
 
+/// Whether [response] is worth sending again. An `X-Should-Retry` header of
+/// `true` or `false` decides for a status of 400 or more; without it, or with
+/// another value, the status decides. A status below 400 is never retried.
+bool shouldRetry(ApiHttpResponse response) {
+  final status = response.statusCode;
+  if (status < 400) {
+    return false;
+  }
+  final hint = response.headers.value('x-should-retry');
+  final text = (hint ?? '').trim().toLowerCase();
+  if (text == 'true') {
+    return true;
+  }
+  if (text == 'false') {
+    return false;
+  }
+  return isRetryableStatus(status);
+}
+
 /// Whether a network [failure] is a TLS or certificate failure. The shared
 /// loop cannot name the dart:io types (the web build has none), so it matches
 /// the type name or the platform text the transport carries in the message
@@ -113,15 +146,15 @@ bool isTlsFailure(ApiException failure) {
 }
 
 /// The wait before retry number [retries] (0 for the first): the server's
-/// `Retry-After` (seconds or an HTTP date) capped at 60 s, else 0.5 s doubling
-/// to 8 s less up to 25% jitter.
+/// `Retry-After-Ms` (milliseconds), else its `Retry-After` (seconds or an HTTP
+/// date), capped at 60 s, else 0.5 s doubling to 8 s less up to 25% jitter.
 Duration retryDelay(
   int retries,
   ResponseHeaders headers,
   DateTime now,
   bool jitter,
 ) {
-  final retryAfter = retryAfterOf(headers, now);
+  final retryAfter = retryAfterMsOf(headers) ?? retryAfterOf(headers, now);
   if (retryAfter != null) {
     return retryAfter;
   }
@@ -174,7 +207,7 @@ Future<ApiHttpResponse> sendIdempotent(
       failure = e;
     }
     final again = response != null
-        ? isRetryableStatus(response.statusCode)
+        ? shouldRetry(response)
         : failure is! NetworkTimeoutException && !isTlsFailure(failure!);
     if (again && retries < maxRetries) {
       final delay = retryDelay(

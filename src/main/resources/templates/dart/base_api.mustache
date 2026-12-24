@@ -585,7 +585,7 @@ class BaseApi {
 {{/dartDigest}}
           } else if (replayable &&
               retries < maxRetriesLeft &&
-              isRetryableStatus(response.statusCode)) {
+              shouldRetry(response)) {
             final delay = retryDelay(retries, response.headers, timeSource.now(), jitter);
             if (_withinBudget(delay, budgetMs, elapsedMs)) {
               retries++;

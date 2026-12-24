@@ -633,7 +633,7 @@ class BaseApi {
             }
           } else if (replayable &&
               retries < maxRetriesLeft &&
-              isRetryableStatus(response.statusCode)) {
+              shouldRetry(response)) {
             final delay = retryDelay(
               retries,
               response.headers,

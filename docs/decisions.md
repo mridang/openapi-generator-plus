@@ -4,7 +4,7 @@ This page lists the choices that are settled for all twelve SDKs, written for pe
 
 ## Retries are on by default
 
-Every client retries a failed call up to two times unless you change it. A call is retried after a network error that happened before any response arrived, and after a response with status 408, 409, 429 or any 5xx except 501. The end-to-end timeout covers all attempts together, so a wait that no longer fits in it ends the retrying. The wait starts at half a second and doubles up to eight seconds, with up to a quarter taken off at random, and a `Retry-After` header from the server is used when it is present. Set the retry count to `0` on the transport options to turn retries off, or change it for a single call with a per-call option (below).
+Every client retries a failed call up to two times unless you change it. A call is retried after a network error that happened before any response arrived, and after a response with status 408, 409, 429 or any 5xx except 501. The end-to-end timeout covers all attempts together, so a wait that no longer fits in it ends the retrying. The wait starts at half a second and doubles up to eight seconds, with up to a quarter taken off at random, and a `Retry-After-Ms` or `Retry-After` header from the server is used when it is present. An `X-Should-Retry` header of `true` or `false` overrides the status list for a status of 400 or more. Set the retry count to `0` on the transport options to turn retries off, or change it for a single call with a per-call option (below).
 
 A client that you build around your own HTTP client keeps the retry rules of that client in some languages: the Go page says that such a client never retries, for example. See the Retries or Automatic retries section of your language page: [Java](languages/java.md), [Kotlin](languages/kotlin.md), [C#](languages/csharp.md), [Node.js](languages/node.md), [Python](languages/python.md), [Ruby](languages/ruby.md), [PHP](languages/php.md), [Go](languages/go.md), [Rust](languages/rust.md), [Swift](languages/swift.md), [Dart](languages/dart.md), [Elixir](languages/elixir.md).
 
@@ -1440,6 +1440,14 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** Swift `Client.fromEnvironment` refuses the pair.
 
+## D341: A server decides a retry with X-Should-Retry and Retry-After-Ms
+
+**Context.** The SDKs of Anthropic and OpenAI that Stainless generates read two headers beyond `Retry-After` ([#894](https://github.com/mridang/openapi-generator-plus/issues/894), [#896](https://github.com/mridang/openapi-generator-plus/issues/896), [#900](https://github.com/mridang/openapi-generator-plus/issues/900)). Ours retried on a fixed status list and read only `Retry-After`, so a server could neither forbid the retry of a 5xx, nor ask for one on another status, nor ask for a wait under a second.
+
+**Decision.** For a response with a status of 400 or more, an `X-Should-Retry` header of `true` retries and `false` does not, whatever the status; the value is trimmed and matched without regard to case, and any other value leaves the status list (F823) to decide. A response below 400 is never retried. The wait is the `Retry-After-Ms` header when it is digits with an optional fraction (milliseconds, the fraction cut off, at most 60 seconds), else the `Retry-After` header (D307), else the backoff; an unreadable `Retry-After-Ms` falls through to the next. Both rules are in all twelve SDKs. Tests: `retries064`, `retries065`.
+
+**Consequences.** The retry budget, the idempotence rule for a dropped connection and the cap of 60 seconds are unchanged. The event-stream reconnects keep reading `Retry-After` only.
+
 ## D370: A path value is encoded once, and a content path value is encoded as a path segment
 
 **Context.** PHP encoded every styled path value twice, so `a b` reached the server as `a%2520b` ([#717](https://github.com/mridang/openapi-generator-plus/issues/717)). Python and Elixir encoded a `content:` path value with the unreserved set where the other ten kept the path-segment characters literal ([#722](https://github.com/mridang/openapi-generator-plus/issues/722)).
@@ -1606,4 +1614,4 @@ No text carries parser detail or the name of a class of the platform.
 
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D341 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D342 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

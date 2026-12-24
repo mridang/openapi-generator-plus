@@ -75,7 +75,7 @@ Every call is retried up to twice by default (`TransportOptions.builder().maxRet
 disables it). A request is retried after a network error that happened before any
 response arrived and after a `408`, `409`, `429` or `5xx` response other than `501`.
 The wait is 0.5 s doubling to 8 s with up to 25% jitter, or the server's `Retry-After`
-(seconds or an HTTP date, at most 60 s). The retries share the one end-to-end `timeout`
+(seconds or an HTTP date, at most 60 s). A `Retry-After-Ms` header (milliseconds, at most 60 seconds) is read before it, and an `X-Should-Retry` header of `true` or `false` overrides the status list for a status of 400 or more. The retries share the one end-to-end `timeout`
 (they never extend it), stop at once when the call is cancelled, rebuild every header and
 ask the authenticator for its headers again. A timeout and a failure while reading a
 response body that did arrive are not retried, and neither is a request whose body is a

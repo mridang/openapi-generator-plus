@@ -4039,6 +4039,48 @@ class DefaultApiClientUnitTest {
     assertEquals(5000L, DefaultApiClient.retryAfterMillis("Thu, 01 Jan 2026 00:00:05 GMT", now));
   }
 
+  private static java.net.http.HttpHeaders headersOf(String name, String value) {
+    return java.net.http.HttpHeaders.of(Map.of(name, List.of(value)), (key, val) -> true);
+  }
+
+  @Test
+  @Tag("retries064")
+  @DisplayName("an X-Should-Retry header decides whether an error response is retried")
+  void anXShouldRetryHeaderDecidesWhetherAnErrorResponseIsRetried() {
+    assertTrue(DefaultApiClient.shouldRetry(400, headersOf("X-Should-Retry", "true")));
+    assertTrue(DefaultApiClient.shouldRetry(503, headersOf("X-Should-Retry", " TRUE ")));
+    assertFalse(DefaultApiClient.shouldRetry(503, headersOf("X-Should-Retry", "false")));
+    assertFalse(DefaultApiClient.shouldRetry(429, headersOf("X-Should-Retry", "False")));
+    assertTrue(DefaultApiClient.shouldRetry(503, headersOf("X-Should-Retry", "maybe")));
+    assertFalse(DefaultApiClient.shouldRetry(400, headersOf("X-Should-Retry", "maybe")));
+    assertFalse(DefaultApiClient.shouldRetry(200, headersOf("X-Should-Retry", "true")));
+  }
+
+  @Test
+  @Tag("retries065")
+  @DisplayName("a Retry-After-Ms header in milliseconds wins over Retry-After")
+  void retryAfterMsHeaderInMillisecondsWinsOverRetryAfter() {
+    java.time.Instant now = java.time.Instant.parse("2026-01-01T00:00:00Z");
+    java.net.http.HttpHeaders both =
+        java.net.http.HttpHeaders.of(
+            Map.of("Retry-After-Ms", List.of("250"), "Retry-After", List.of("7")),
+            (key, val) -> true);
+    assertEquals(250L, DefaultApiClient.serverDelayMillis(both, now));
+    assertEquals(12L, DefaultApiClient.serverDelayMillis(headersOf("Retry-After-Ms", "12.5"), now));
+    assertEquals(
+        60_000L, DefaultApiClient.serverDelayMillis(headersOf("Retry-After-Ms", "900000"), now));
+    assertEquals(7000L, DefaultApiClient.serverDelayMillis(headersOf("Retry-After", "7"), now));
+    assertEquals(
+        7000L,
+        DefaultApiClient.serverDelayMillis(
+            java.net.http.HttpHeaders.of(
+                Map.of("Retry-After-Ms", List.of("soon"), "Retry-After", List.of("7")),
+                (key, val) -> true),
+            now));
+    assertEquals(-1L, DefaultApiClient.serverDelayMillis(headersOf("Retry-After-Ms", "-5"), now));
+    assertEquals(-1L, DefaultApiClient.serverDelayMillis(headersOf("X-Other", "1"), now));
+  }
+
   @Test
   @Tag("retries030")
   @DisplayName("the retry backoff jitter takes at most a quarter off the delay")
