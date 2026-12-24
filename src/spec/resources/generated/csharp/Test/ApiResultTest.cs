@@ -16,6 +16,8 @@ namespace Test;
 
 public class ApiResultTest
 {
+    private static readonly string[] SetCookieValues = { "a=1", "b=2" };
+
     [Fact(DisplayName = "exposes status code data raw body and headers")]
     [Trait("bhv", "results003")]
     public void ExposesStatusCodeDataRawBodyAndHeaders()
@@ -149,11 +151,10 @@ public class ApiResultTest
     [Trait("bhv", "langcsharp082")]
     public void TheResponseHeadersGiveTheFirstValueOfAHeaderInAnyLetterCase()
     {
-        string[] cookies = { "a=1", "b=2" };
         var headers = ResponseHeaders.From(
             new List<KeyValuePair<string, IEnumerable<string>>>
             {
-                new("Set-Cookie", cookies),
+                new("Set-Cookie", SetCookieValues),
             }
         );
 
