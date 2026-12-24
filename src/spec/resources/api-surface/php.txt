@@ -1028,6 +1028,13 @@ PetstoreClient\Api\Options\UpdatePetOptions::public readonly ?array $rawBody
 PetstoreClient\Api\Options\UpdatePetOptions::public readonly ?int $maxRetries
 PetstoreClient\Api\Options\UpdatePetOptions::public readonly ?int $timeout
 PetstoreClient\Api\Options\UpdatePetOptions::public readonly ?string $rawQuery
+PetstoreClient\Api\Options\UpdatePetProfileOptions::public function __construct(promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?array $rawBody = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $rawBody: array<string,mixed>|null; $cancellationToken: PetstoreClient\CancellationToken|null]
+PetstoreClient\Api\Options\UpdatePetProfileOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
+PetstoreClient\Api\Options\UpdatePetProfileOptions::public readonly ?array $headers
+PetstoreClient\Api\Options\UpdatePetProfileOptions::public readonly ?array $rawBody
+PetstoreClient\Api\Options\UpdatePetProfileOptions::public readonly ?int $maxRetries
+PetstoreClient\Api\Options\UpdatePetProfileOptions::public readonly ?int $timeout
+PetstoreClient\Api\Options\UpdatePetProfileOptions::public readonly ?string $rawQuery
 PetstoreClient\Api\Options\UploadAdoptionContractOptions::public function __construct(promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?array $rawBody = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $rawBody: array<string,mixed>|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\UploadAdoptionContractOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\UploadAdoptionContractOptions::public readonly ?array $headers
@@ -1201,6 +1208,8 @@ PetstoreClient\Api\PetApi::public function setPetAvatarWithHttpInfo(int $petId, 
 PetstoreClient\Api\PetApi::public function setPetPreferences(int $petId, PetstoreClient\Api\Options\SetPetPreferencesOptions $options): PetstoreClient\Models\ApiResponse [doc $options: PetstoreClient\Api\Options\SetPetPreferencesOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\Errors\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApi::public function setPetPreferencesWithHttpInfo(int $petId, PetstoreClient\Api\Options\SetPetPreferencesOptions $options): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\SetPetPreferencesOptions; return PetstoreClient\ApiResult<PetstoreClient\Models\ApiResponse>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\Errors\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApi::public function updatePet(int $petId, PetstoreClient\Models\Pet $pet, ?PetstoreClient\Api\Options\UpdatePetOptions $options = NULL): PetstoreClient\Models\Pet [doc $petId: int; $pet: PetstoreClient\Models\Pet; $options: PetstoreClient\Api\Options\UpdatePetOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\Errors\CancelledException; throws PetstoreClient\Errors\BadRequestException; throws PetstoreClient\Errors\NotFoundException]
+PetstoreClient\Api\PetApi::public function updatePetProfile(int $petId, PetstoreClient\Models\PetProfileUpdate $petProfileUpdate, ?PetstoreClient\Api\Options\UpdatePetProfileOptions $options = NULL): void [doc $petId: int; $options: PetstoreClient\Api\Options\UpdatePetProfileOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\Errors\CancelledException]
+PetstoreClient\Api\PetApi::public function updatePetProfileWithHttpInfo(int $petId, PetstoreClient\Models\PetProfileUpdate $petProfileUpdate, ?PetstoreClient\Api\Options\UpdatePetProfileOptions $options = NULL): PetstoreClient\ApiResult [doc $petId: int; $options: PetstoreClient\Api\Options\UpdatePetProfileOptions|null; return PetstoreClient\ApiResult<null>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\Errors\CancelledException]
 PetstoreClient\Api\PetApi::public function updatePetWithHttpInfo(int $petId, PetstoreClient\Models\Pet $pet, ?PetstoreClient\Api\Options\UpdatePetOptions $options = NULL): PetstoreClient\ApiResult [doc $petId: int; $pet: PetstoreClient\Models\Pet; $options: PetstoreClient\Api\Options\UpdatePetOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\Pet>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\Errors\CancelledException; throws PetstoreClient\Errors\BadRequestException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApi::public function uploadPetCertificate(int $petId, PetstoreClient\Api\Options\UploadPetCertificateOptions $options): PetstoreClient\Models\ApiResponse [doc $options: PetstoreClient\Api\Options\UploadPetCertificateOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\Errors\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApi::public function uploadPetCertificateWithHttpInfo(int $petId, PetstoreClient\Api\Options\UploadPetCertificateOptions $options): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\UploadPetCertificateOptions; return PetstoreClient\ApiResult<PetstoreClient\Models\ApiResponse>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\Errors\CancelledException; throws PetstoreClient\Errors\NotFoundException]
@@ -1318,6 +1327,8 @@ PetstoreClient\Api\PetApiInterface::abstract public function setPetAvatarWithHtt
 PetstoreClient\Api\PetApiInterface::abstract public function setPetPreferences(int $petId, PetstoreClient\Api\Options\SetPetPreferencesOptions $options): PetstoreClient\Models\ApiResponse [doc $options: PetstoreClient\Api\Options\SetPetPreferencesOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApiInterface::abstract public function setPetPreferencesWithHttpInfo(int $petId, PetstoreClient\Api\Options\SetPetPreferencesOptions $options): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\SetPetPreferencesOptions; return PetstoreClient\ApiResult<PetstoreClient\Models\ApiResponse>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApiInterface::abstract public function updatePet(int $petId, PetstoreClient\Models\Pet $pet, ?PetstoreClient\Api\Options\UpdatePetOptions $options = NULL): PetstoreClient\Models\Pet [doc $petId: int; $pet: PetstoreClient\Models\Pet; $options: PetstoreClient\Api\Options\UpdatePetOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\CancelledException; throws PetstoreClient\Errors\BadRequestException; throws PetstoreClient\Errors\NotFoundException]
+PetstoreClient\Api\PetApiInterface::abstract public function updatePetProfile(int $petId, PetstoreClient\Models\PetProfileUpdate $petProfileUpdate, ?PetstoreClient\Api\Options\UpdatePetProfileOptions $options = NULL): void [doc $petId: int; $options: PetstoreClient\Api\Options\UpdatePetProfileOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\CancelledException]
+PetstoreClient\Api\PetApiInterface::abstract public function updatePetProfileWithHttpInfo(int $petId, PetstoreClient\Models\PetProfileUpdate $petProfileUpdate, ?PetstoreClient\Api\Options\UpdatePetProfileOptions $options = NULL): PetstoreClient\ApiResult [doc $petId: int; $options: PetstoreClient\Api\Options\UpdatePetProfileOptions|null; return PetstoreClient\ApiResult<null>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\CancelledException]
 PetstoreClient\Api\PetApiInterface::abstract public function updatePetWithHttpInfo(int $petId, PetstoreClient\Models\Pet $pet, ?PetstoreClient\Api\Options\UpdatePetOptions $options = NULL): PetstoreClient\ApiResult [doc $petId: int; $pet: PetstoreClient\Models\Pet; $options: PetstoreClient\Api\Options\UpdatePetOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\Pet>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\CancelledException; throws PetstoreClient\Errors\BadRequestException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApiInterface::abstract public function uploadPetCertificate(int $petId, PetstoreClient\Api\Options\UploadPetCertificateOptions $options): PetstoreClient\Models\ApiResponse [doc $options: PetstoreClient\Api\Options\UploadPetCertificateOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApiInterface::abstract public function uploadPetCertificateWithHttpInfo(int $petId, PetstoreClient\Api\Options\UploadPetCertificateOptions $options): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\UploadPetCertificateOptions; return PetstoreClient\ApiResult<PetstoreClient\Models\ApiResponse>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\CancelledException; throws PetstoreClient\Errors\NotFoundException]
@@ -3432,6 +3443,14 @@ PetstoreClient\Models\PetFoodType::public readonly string $value
 PetstoreClient\Models\PetFoodType::public static function cases(): array
 PetstoreClient\Models\PetFoodType::public static function from(string|int $value): static
 PetstoreClient\Models\PetFoodType::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\PetKeeperUpdate::protected const THREE_STATE_PROPERTIES = [ 0 => 'phone']
+PetstoreClient\Models\PetKeeperUpdate::public function __construct(PetstoreClient\PatchValue|string|null $phone = PetstoreClient\PatchValue::Absent)
+PetstoreClient\Models\PetKeeperUpdate::public function __toString(): string
+PetstoreClient\Models\PetKeeperUpdate::public function equals(mixed $other): bool
+PetstoreClient\Models\PetKeeperUpdate::public function hash(): mixed
+PetstoreClient\Models\PetKeeperUpdate::public function isAbsent(string $name): bool [doc $name: string]
+PetstoreClient\Models\PetKeeperUpdate::public function withPhone(PetstoreClient\PatchValue|string|null $phone): PetstoreClient\Models\PetKeeperUpdate
+PetstoreClient\Models\PetKeeperUpdate::public readonly ?string $phone
 PetstoreClient\Models\PetLabel::public function __construct(string $label)
 PetstoreClient\Models\PetLabel::public function __toString(): string
 PetstoreClient\Models\PetLabel::public function equals(mixed $other): bool
@@ -3495,6 +3514,50 @@ PetstoreClient\Models\PetPassport::public readonly ?Ds\Vector $scans [doc Ds\Vec
 PetstoreClient\Models\PetPassport::public readonly ?PetstoreClient\Models\Pet $pet
 PetstoreClient\Models\PetPassport::public readonly ?string $biometricChip
 PetstoreClient\Models\PetPassport::public readonly ?string $thumbnail
+PetstoreClient\Models\PetProfileUpdate::protected const BYTE_PROPERTIES = [ 'pawPrint' => 'scalar']
+PetstoreClient\Models\PetProfileUpdate::protected const DATE_PROPERTIES = [ 0 => 'birthday']
+PetstoreClient\Models\PetProfileUpdate::protected const THREE_STATE_PROPERTIES = [ 0 => 'nickname', 1 => 'weight', 2 => 'birthday', 3 => 'checkedAt', 4 => 'temperament', 5 => 'aliases', 6 => 'accessCode', 7 => 'trackerId', 8 => 'insuredFor', 9 => 'walkTime', 10 => 'pawPrint', 11 => 'motto', 12 => 'keeper']
+PetstoreClient\Models\PetProfileUpdate::public function __construct(PetstoreClient\PatchValue|string|null $nickname = PetstoreClient\PatchValue::Absent, PetstoreClient\PatchValue|float|null $weight = PetstoreClient\PatchValue::Absent, DateTime|PetstoreClient\PatchValue|null $birthday = PetstoreClient\PatchValue::Absent, DateTime|PetstoreClient\PatchValue|null $checkedAt = PetstoreClient\PatchValue::Absent, PetstoreClient\Models\PetProfileUpdateTemperamentEnum|PetstoreClient\PatchValue|null $temperament = PetstoreClient\PatchValue::Absent, Ds\Vector|PetstoreClient\PatchValue|null $aliases = PetstoreClient\PatchValue::Absent, PetstoreClient\SecretString|PetstoreClient\PatchValue|null $accessCode = PetstoreClient\PatchValue::Absent, Symfony\Component\Uid\Uuid|PetstoreClient\PatchValue|null $trackerId = PetstoreClient\PatchValue::Absent, Brick\Math\BigDecimal|PetstoreClient\PatchValue|null $insuredFor = PetstoreClient\PatchValue::Absent, DateInterval|PetstoreClient\PatchValue|null $walkTime = PetstoreClient\PatchValue::Absent, PetstoreClient\PatchValue|string|null $pawPrint = PetstoreClient\PatchValue::Absent, PetstoreClient\PatchValue|string|null $motto = PetstoreClient\PatchValue::Absent, PetstoreClient\Models\PetKeeperUpdate|PetstoreClient\PatchValue|null $keeper = PetstoreClient\PatchValue::Absent, ?bool $listed = NULL) [doc $aliases: Ds\Vector<string>|null|PetstoreClient\PatchValue]
+PetstoreClient\Models\PetProfileUpdate::public function __debugInfo(): array [doc return array<string,mixed>]
+PetstoreClient\Models\PetProfileUpdate::public function __toString(): string
+PetstoreClient\Models\PetProfileUpdate::public function equals(mixed $other): bool
+PetstoreClient\Models\PetProfileUpdate::public function hash(): mixed
+PetstoreClient\Models\PetProfileUpdate::public function isAbsent(string $name): bool [doc $name: string]
+PetstoreClient\Models\PetProfileUpdate::public function withAccessCode(PetstoreClient\SecretString|PetstoreClient\PatchValue|null $accessCode): PetstoreClient\Models\PetProfileUpdate
+PetstoreClient\Models\PetProfileUpdate::public function withAliases(Ds\Vector|PetstoreClient\PatchValue|null $aliases): PetstoreClient\Models\PetProfileUpdate [doc $aliases: Ds\Vector<string>|null|PetstoreClient\PatchValue]
+PetstoreClient\Models\PetProfileUpdate::public function withBirthday(DateTime|PetstoreClient\PatchValue|null $birthday): PetstoreClient\Models\PetProfileUpdate
+PetstoreClient\Models\PetProfileUpdate::public function withCheckedAt(DateTime|PetstoreClient\PatchValue|null $checkedAt): PetstoreClient\Models\PetProfileUpdate
+PetstoreClient\Models\PetProfileUpdate::public function withInsuredFor(Brick\Math\BigDecimal|PetstoreClient\PatchValue|null $insuredFor): PetstoreClient\Models\PetProfileUpdate
+PetstoreClient\Models\PetProfileUpdate::public function withKeeper(PetstoreClient\Models\PetKeeperUpdate|PetstoreClient\PatchValue|null $keeper): PetstoreClient\Models\PetProfileUpdate
+PetstoreClient\Models\PetProfileUpdate::public function withListed(?bool $listed): PetstoreClient\Models\PetProfileUpdate
+PetstoreClient\Models\PetProfileUpdate::public function withMotto(PetstoreClient\PatchValue|string|null $motto): PetstoreClient\Models\PetProfileUpdate
+PetstoreClient\Models\PetProfileUpdate::public function withNickname(PetstoreClient\PatchValue|string|null $nickname): PetstoreClient\Models\PetProfileUpdate
+PetstoreClient\Models\PetProfileUpdate::public function withPawPrint(PetstoreClient\PatchValue|string|null $pawPrint): PetstoreClient\Models\PetProfileUpdate
+PetstoreClient\Models\PetProfileUpdate::public function withTemperament(PetstoreClient\Models\PetProfileUpdateTemperamentEnum|PetstoreClient\PatchValue|null $temperament): PetstoreClient\Models\PetProfileUpdate
+PetstoreClient\Models\PetProfileUpdate::public function withTrackerId(Symfony\Component\Uid\Uuid|PetstoreClient\PatchValue|null $trackerId): PetstoreClient\Models\PetProfileUpdate
+PetstoreClient\Models\PetProfileUpdate::public function withWalkTime(DateInterval|PetstoreClient\PatchValue|null $walkTime): PetstoreClient\Models\PetProfileUpdate
+PetstoreClient\Models\PetProfileUpdate::public function withWeight(PetstoreClient\PatchValue|float|null $weight): PetstoreClient\Models\PetProfileUpdate
+PetstoreClient\Models\PetProfileUpdate::public readonly ?Brick\Math\BigDecimal $insuredFor
+PetstoreClient\Models\PetProfileUpdate::public readonly ?DateInterval $walkTime
+PetstoreClient\Models\PetProfileUpdate::public readonly ?DateTime $birthday
+PetstoreClient\Models\PetProfileUpdate::public readonly ?DateTime $checkedAt
+PetstoreClient\Models\PetProfileUpdate::public readonly ?Ds\Vector $aliases [doc Ds\Vector<string>|null]
+PetstoreClient\Models\PetProfileUpdate::public readonly ?PetstoreClient\Models\PetKeeperUpdate $keeper
+PetstoreClient\Models\PetProfileUpdate::public readonly ?PetstoreClient\Models\PetProfileUpdateTemperamentEnum $temperament
+PetstoreClient\Models\PetProfileUpdate::public readonly ?PetstoreClient\SecretString $accessCode
+PetstoreClient\Models\PetProfileUpdate::public readonly ?Symfony\Component\Uid\Uuid $trackerId
+PetstoreClient\Models\PetProfileUpdate::public readonly ?bool $listed
+PetstoreClient\Models\PetProfileUpdate::public readonly ?float $weight
+PetstoreClient\Models\PetProfileUpdate::public readonly ?string $motto
+PetstoreClient\Models\PetProfileUpdate::public readonly ?string $nickname
+PetstoreClient\Models\PetProfileUpdate::public readonly ?string $pawPrint
+PetstoreClient\Models\PetProfileUpdateTemperamentEnum::case CALM = 'calm'
+PetstoreClient\Models\PetProfileUpdateTemperamentEnum::case PLAYFUL = 'playful'
+PetstoreClient\Models\PetProfileUpdateTemperamentEnum::public readonly string $name
+PetstoreClient\Models\PetProfileUpdateTemperamentEnum::public readonly string $value
+PetstoreClient\Models\PetProfileUpdateTemperamentEnum::public static function cases(): array
+PetstoreClient\Models\PetProfileUpdateTemperamentEnum::public static function from(string|int $value): static
+PetstoreClient\Models\PetProfileUpdateTemperamentEnum::public static function tryFrom(string|int $value): ?static
 PetstoreClient\Models\PetStatusEnum::case AVAILABLE = 'available'
 PetstoreClient\Models\PetStatusEnum::case PENDING = 'pending'
 PetstoreClient\Models\PetStatusEnum::case SOLD = 'sold'
@@ -4629,6 +4692,9 @@ PetstoreClient\Paginator::public static function ofLink(string $baseUrl, Closure
 PetstoreClient\Paginator::public static function ofNextUrl(string $baseUrl, Closure $fetch, Closure $items, Closure $next, string $requestPath): PetstoreClient\Paginator [doc $baseUrl: string; $fetch: callable; $items: callable; $next: callable; $requestPath: string; return PetstoreClient\Paginator<PetstoreClient\TItem,null>]
 PetstoreClient\Paginator::public static function ofOffset(?int $start, Closure $fetch, Closure $items, ?Closure $hasMore, string $requestPath): PetstoreClient\Paginator [doc $start: int|null; $fetch: callable; $items: callable; $hasMore: callable|null; $requestPath: string; return PetstoreClient\Paginator<PetstoreClient\TItem,int>]
 PetstoreClient\Paginator::public static function ofPage(?int $start, Closure $fetch, Closure $items, ?Closure $hasMore, string $requestPath): PetstoreClient\Paginator [doc $start: int|null; $fetch: callable; $items: callable; $hasMore: callable|null; $requestPath: string; return PetstoreClient\Paginator<PetstoreClient\TItem,int>]
+PetstoreClient\PatchValue::case Absent
+PetstoreClient\PatchValue::public readonly string $name
+PetstoreClient\PatchValue::public static function cases(): array
 PetstoreClient\Psr18ApiClient::protected function execute(string $method, string $url, array $headers, mixed $body): PetstoreClient\RawHttpResponse [doc $headers: array<string,string>; throws PetstoreClient\Errors\NetworkException; throws PetstoreClient\Errors\CancelledException]
 PetstoreClient\Psr18ApiClient::protected function executeStreaming(string $method, string $url, array $headers, mixed $body, ?float $idleSeconds): PetstoreClient\RawStreamResponse [doc $headers: array<string,string>; $idleSeconds: float|null; throws PetstoreClient\Errors\NetworkException; throws PetstoreClient\Errors\CancelledException]
 PetstoreClient\Psr18ApiClient::public function __construct(promoted Psr\Http\Client\ClientInterface $httpClient, promoted Psr\Http\Message\RequestFactoryInterface $requestFactory, promoted Psr\Http\Message\StreamFactoryInterface $streamFactory, ?PetstoreClient\TransportOptions $transportOptions = NULL) [doc $httpClient: Psr\Http\Client\ClientInterface; $requestFactory: Psr\Http\Message\RequestFactoryInterface; $streamFactory: Psr\Http\Message\StreamFactoryInterface; $transportOptions: PetstoreClient\TransportOptions|null]
@@ -4850,6 +4916,7 @@ class PetstoreClient\Api\Options\TakeLockOptions
 class PetstoreClient\Api\Options\TicketsSettingsOptions
 class PetstoreClient\Api\Options\TraceMemoOptions
 class PetstoreClient\Api\Options\UpdatePetOptions
+class PetstoreClient\Api\Options\UpdatePetProfileOptions
 class PetstoreClient\Api\Options\UploadAdoptionContractOptions
 class PetstoreClient\Api\Options\UploadPetCertificateOptions
 class PetstoreClient\Api\Options\UploadPetDocumentOctetOptions
@@ -5031,6 +5098,7 @@ class PetstoreClient\Models\PetCatalogPage implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetCriteria implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetEventPage implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetFood implements Ds\Hashable, Stringable
+class PetstoreClient\Models\PetKeeperUpdate implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetLabel implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetMatchPage implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetNextUrlPage implements Ds\Hashable, Stringable
@@ -5038,6 +5106,7 @@ class PetstoreClient\Models\PetNotePage implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetOffsetPage implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetPageNumberPage implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetPassport implements Ds\Hashable, Stringable
+class PetstoreClient\Models\PetProfileUpdate implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetStoreCatalogEntryBatchOfRevisionHistoryEntries implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetTreatment implements Ds\Hashable, Stringable
@@ -5177,6 +5246,7 @@ enum PetstoreClient\Models\OrderStatusEnum: string
 enum PetstoreClient\Models\PackageRootsKindEnum: string
 enum PetstoreClient\Models\PackageRootsUiControlEnum: string
 enum PetstoreClient\Models\PetFoodType: string
+enum PetstoreClient\Models\PetProfileUpdateTemperamentEnum: string
 enum PetstoreClient\Models\PetStatusEnum: string
 enum PetstoreClient\Models\PetWithOwnerStatusEnum: string
 enum PetstoreClient\Models\Phase2: string
@@ -5199,6 +5269,7 @@ enum PetstoreClient\Models\TrackEntryTypeEnum: string
 enum PetstoreClient\Models\UploadPetDocumentRequestDocumentTypeEnum: string
 enum PetstoreClient\Models\WorkspaceOutcomeEnum: string
 enum PetstoreClient\Models\WrapperInnerModesEnum: string
+enum PetstoreClient\PatchValue
 final class PetstoreClient\Api\GetExternalPetInfoServerServer0 extends PetstoreClient\Api\GetExternalPetInfoServer
 final class PetstoreClient\Api\GetMemoServerMemos extends PetstoreClient\Api\GetMemoServer
 final class PetstoreClient\Api\GetMultiServerPetInfoServerMirror extends PetstoreClient\Api\GetMultiServerPetInfoServer

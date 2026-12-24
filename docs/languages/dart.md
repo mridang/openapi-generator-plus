@@ -60,6 +60,7 @@ Pass options with `--additional-properties` or a config file. Options that apply
 | `repositoryUrl`, `homepageUrl`, `documentationUrl`, `issueTrackerUrl` | Written to the pubspec fields `repository`, `homepage`, `documentation` and `issue_tracker`, and to the README. |
 | `authors` | Written to the README only, because a pubspec has no authors field. |
 | `envVarPrefix` | The prefix of the environment variables the authenticators read when no credential is passed. Defaults to the API title in upper snake case without a trailing `SDK`, the same in every language. |
+| `threeStateOptional` | Off by default; on, it keeps an absent key, a null and a value apart in the optional nullable properties of a JSON PATCH body ([D460](../decisions.md)). |
 
 ## Idiom notes
 
@@ -97,6 +98,7 @@ Pass options with `--additional-properties` or a config file. Options that apply
 - An absent optional server description is an empty string, not `null`. It never goes on the wire.
 - Testing your code: `abstract interface class <Group>ApiInterface` in the group file and `ClientInterface` in `client.dart`. `BaseApi` is public, so the implicit interface of the class would force a fake to implement its members; the explicit interface avoids that. A fake implements the interface and forwards `noSuchMethod`. The tests read the source files, because Dart has no run-time reflection.
 - With `generateExamples` on, the package ships `examples/quickstart.dart`, an `async main` that imports the package by its own name, builds a client with `Client.withToken` from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN` (a missing variable throws a `StateError`), calls the example operation and closes the client in a `finally` block. `make examples` runs `dart analyze --fatal-warnings --fatal-infos` over `examples/`, and `make examples-run` runs it with `dart run`. The README Usage fence is the quickstart's statements.
+- **Three states in a PATCH body (D460).** With `threeStateOptional` on, an optional nullable property of a JSON `PATCH` body is a `PatchValue<T>`: `PatchValue.absent()` (the default), `PatchValue.ofNull()` or `PatchValue.of(value)`. An absent one is not written, a null one is written as `null`, and no optional property of such a body takes its schema default.
 
 ### Clock
 
