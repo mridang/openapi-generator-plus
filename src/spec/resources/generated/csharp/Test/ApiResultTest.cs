@@ -149,10 +149,11 @@ public class ApiResultTest
     [Trait("bhv", "langcsharp082")]
     public void TheResponseHeadersGiveTheFirstValueOfAHeaderInAnyLetterCase()
     {
+        string[] cookies = { "a=1", "b=2" };
         var headers = ResponseHeaders.From(
             new List<KeyValuePair<string, IEnumerable<string>>>
             {
-                new("Set-Cookie", new[] { "a=1", "b=2" }),
+                new("Set-Cookie", cookies),
             }
         );
 
