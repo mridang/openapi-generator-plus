@@ -1268,7 +1268,6 @@ defmodule PetstoreClient.DefaultApiClientTest do
   end
 
   @tag bhv: "serializationwire027"
-  test "sends multipart form data" do  @tag bhv: "serializationwire027"
   test "sends multipart form data" do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
 
