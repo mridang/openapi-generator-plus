@@ -101,7 +101,7 @@ class OAuth2PasswordAuthenticator(HttpAwareAuthenticator):
         """
         self._token_manager.invalidate_refused_token(refused_token)
 
-    def _with_scopes(self, scopes: Sequence[str]) -> "OAuth2PasswordAuthenticator":
+    def with_scopes(self, scopes: Sequence[str]) -> "OAuth2PasswordAuthenticator":
         """This authenticator for one operation's scopes, with that set's own token."""
         if not scopes or set(scopes) == set(self.scopes):
             return self

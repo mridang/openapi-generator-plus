@@ -2201,7 +2201,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
           )
         end
 
-      assert err.message == "The token manager is stopped (the client was closed)"
+      assert err.message == "The token manager has been stopped."
     end
 
     @tag bhv: "auth002"

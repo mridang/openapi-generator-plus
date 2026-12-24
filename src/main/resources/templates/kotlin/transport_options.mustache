@@ -371,7 +371,7 @@ class TransportOptions private constructor(
             }
             val schemeEnd = proxy.indexOf("://")
             if (schemeEnd == -1) {
-                throw IllegalArgumentException("Invalid proxy URL (missing scheme): ${maskUserInfo(proxy)}")
+                throw IllegalArgumentException("Invalid proxy URL (must use http or https scheme): ${maskUserInfo(proxy)}")
             }
             // RFC 3986 schemes are case-insensitive: accept HTTP:// and
             // keep the lower-case form.
@@ -390,7 +390,7 @@ class TransportOptions private constructor(
                     // An IPv6 literal must be closed by a bracket.
                     if (!hostAndPort.contains(']')) {
                         throw IllegalArgumentException(
-                            "Invalid proxy URL (unterminated IPv6 literal): ${maskUserInfo(proxy)}",
+                            "Invalid proxy URL: ${maskUserInfo(proxy)}",
                         )
                     }
                     hostAndPort.substringBefore(']').removePrefix("[")

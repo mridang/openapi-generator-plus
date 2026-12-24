@@ -1472,7 +1472,6 @@ public abstract class BaseApi {
     if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
       return response;
     }
-    dropRefusedToken(tokenAuth, headers);
     boolean replayable =
         requestBody == null
             || requestBody instanceof String
@@ -1481,7 +1480,14 @@ public abstract class BaseApi {
     if (!replayable) {
       return response;
     }
-    Map<String, String> fresh = tokenAuth.getAuthHeaders();
+    dropRefusedToken(tokenAuth, headers);
+    Map<String, String> fresh;
+    try {
+      fresh = tokenAuth.getAuthHeaders();
+    } catch (com.example.petstore.errors.OpenAPIException ignored) {
+      /* A renewal that fails leaves the 401 as the answer. */
+      return response;
+    }
     if (fresh.equals(sentAuthHeaders)) {
       return response;
     }
@@ -1641,7 +1647,6 @@ public abstract class BaseApi {
     if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
       return response;
     }
-    dropRefusedToken(tokenAuth, headers);
     boolean replayable =
         requestBody == null
             || requestBody instanceof String
@@ -1650,7 +1655,14 @@ public abstract class BaseApi {
     if (!replayable) {
       return response;
     }
-    Map<String, String> fresh = tokenAuth.getAuthHeaders();
+    dropRefusedToken(tokenAuth, headers);
+    Map<String, String> fresh;
+    try {
+      fresh = tokenAuth.getAuthHeaders();
+    } catch (com.example.petstore.errors.OpenAPIException ignored) {
+      /* A renewal that fails leaves the 401 as the answer. */
+      return response;
+    }
     if (fresh.equals(sentAuthHeaders)) {
       return response;
     }

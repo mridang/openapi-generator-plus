@@ -26,7 +26,7 @@ namespace PetstoreClient;
 final class ClientLifecycle
 {
     /** The message of the error a closed client raises. */
-    public const string CLOSED_MESSAGE = 'client closed';
+    public const string CLOSED_MESSAGE = 'ApiClient has been closed and can no longer send requests';
 
     private bool $closed = false;
 

@@ -285,8 +285,8 @@ public final class Client: ClientProtocol, Sendable {
   /// Creates a client from explicit arguments first and the environment second.
   ///
   /// The host is the `host` argument, else the environment variable
-  /// `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL`; the credential is the `tokenProvider` callback, else the
-  /// `token` argument, else `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN`. The environment is read once, here,
+  /// `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL`; the credential is the `tokenProvider` callback or the
+  /// `token` argument (never both), else `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN`. The environment is read once, here,
   /// and an empty value counts as unset. A missing host or credential fails the call
   /// that builds the client, not a later request. The callback runs before every
   /// request, so a token refreshed elsewhere is picked up.
@@ -340,6 +340,9 @@ public final class Client: ClientProtocol, Sendable {
       throw ConfigurationException.invalidArgument(
         "The token passed is empty: pass a non-empty token, or leave it out to read the SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN environment variable"
       )
+    }
+    if token != nil && tokenProvider != nil {
+      throw ConfigurationException.invalidArgument("Pass either token or tokenProvider, not both")
     }
     if let tokenProvider = tokenProvider {
       return try Client(

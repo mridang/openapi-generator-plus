@@ -12,7 +12,6 @@ import { OAuth2TokenManager } from "../src/auth/oauth/oauth2-token-manager.js";
 import { OAuth2ServerException } from "../src/errors/oauth2-server-exception.js";
 import { OAuth2TokenException } from "../src/errors/oauth2-token-exception.js";
 import { NetworkException } from "../src/errors/network-exception.js";
-import { ApiException } from "../src/errors/api-exception.js";
 import { OpenAPIException } from "../src/errors/open-api-exception.js";
 import type { ApiClient, SendRequestOptions } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
@@ -114,7 +113,7 @@ describe("OAuth2TokenManager", () => {
       })
       .catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(ApiException);
+    expect(error).toBeInstanceOf(OAuth2TokenException);
     expect((error as Error).message).toBe(
       "The token manager has been stopped.",
     );
@@ -831,16 +830,18 @@ describe("OAuth2TokenManager", () => {
     });
 
     await tokenManager.getAccessToken("https://auth.example.com/token", {
-      grant_type: "password",
-      username: "testuser",
-      password: "testpass",
-      client_id: "my-client-id",
-      client_secret: "my-client-secret",
+      resource: "r",
+      code_verifier: "v",
       scope: "read write",
+      client_secret: "my-client-secret",
+      client_id: "my-client-id",
+      password: "testpass",
+      username: "testuser",
+      grant_type: "password",
     });
 
     expect(mockClient.lastBody).toBe(
-      "grant_type=password&username=testuser&password=testpass&client_id=my-client-id&client_secret=my-client-secret&scope=read+write",
+      "grant_type=password&username=testuser&password=testpass&client_id=my-client-id&client_secret=my-client-secret&scope=read+write&code_verifier=v&resource=r",
     );
   });
 

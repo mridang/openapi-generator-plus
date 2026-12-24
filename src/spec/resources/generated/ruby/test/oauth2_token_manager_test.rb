@@ -543,10 +543,11 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     manager.api_client = client
 
     manager.get_access_token('https://auth.example.com/token', {
-                               'grant_type' => 'client_credentials', 'client_id' => 'my_client_id',
-                               'client_secret' => 'my_client_secret', 'scope' => 'read write'
+                               'resource' => 'r', 'code_verifier' => 'v', 'scope' => 'read write',
+                               'client_secret' => 'my_client_secret', 'client_id' => 'my_client_id',
+                               'grant_type' => 'client_credentials'
                              })
-    _(client.last_body).must_equal 'grant_type=client_credentials&client_id=my_client_id&client_secret=my_client_secret&scope=read+write'
+    _(client.last_body).must_equal 'grant_type=client_credentials&client_id=my_client_id&client_secret=my_client_secret&scope=read+write&code_verifier=v&resource=r'
   end
 
   # bhv: authoauthtwotokenmgr045

@@ -196,7 +196,7 @@ public sealed class {{clientClassName}} : {{clientInterfaceName}}
          * variable (D108), then the environment variable. */
         if (token is not null && tokenProvider is not null)
         {
-            throw new ArgumentException("Pass a token or a tokenProvider, not both", nameof(tokenProvider));
+            throw new ArgumentException("Pass either token or tokenProvider, not both", nameof(tokenProvider));
         }
         if (token is not null)
         {

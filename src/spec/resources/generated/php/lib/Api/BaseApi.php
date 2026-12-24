@@ -1180,12 +1180,19 @@ class BaseApi
                         $retryAuthHeaders = null;
                     }
                     if ($retryAuthHeaders !== null) {
-                        $response = $this->apiClient->sendRequest(
-                            $method,
-                            $url,
-                            array_merge($headersForAttempt(), $retryAuthHeaders),
-                            $serializedBody
-                        );
+                        /* The replay is part of the same call: it takes the retries and the timeout
+                         * of the call, like the first send. */
+                        $replayHeaders = static fn (): array => array_merge($headersForAttempt(), $retryAuthHeaders);
+                        $response = $this->apiClient instanceof AbstractApiClient
+                            ? $this->apiClient->sendWithRetries(
+                                $method,
+                                $url,
+                                $replayHeaders,
+                                $serializedBody,
+                                $timeout,
+                                $maxRetries
+                            )
+                            : $this->apiClient->sendRequest($method, $url, $replayHeaders(), $serializedBody);
                         $statusCode = $response->statusCode;
                         $responseHeaders = $response->headers;
                     }
@@ -1199,7 +1206,16 @@ class BaseApi
                 ) {
                     /* HTTP Digest (D192): the challenge is answered and the request
                      * replayed once; a second 401 stands. */
-                    $response = $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
+                    $response = $this->apiClient instanceof AbstractApiClient
+                        ? $this->apiClient->sendWithRetries(
+                            $method,
+                            $url,
+                            $headersForAttempt,
+                            $serializedBody,
+                            $timeout,
+                            $maxRetries
+                        )
+                        : $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
                     $statusCode = $response->statusCode;
                     $responseHeaders = $response->headers;
                 }

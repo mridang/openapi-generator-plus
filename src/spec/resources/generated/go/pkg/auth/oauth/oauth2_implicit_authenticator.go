@@ -35,7 +35,7 @@ func (e *invalidAccessTokenError) Unwrap() error { return ErrInvalidAccessToken 
 
 // ErrAccessTokenNotSet is returned by AuthHeadersOrError when it is called
 // before SetAccessToken. Match it with errors.Is.
-var ErrAccessTokenNotSet = errors.New("oauth2 implicit: must set the access token before making API requests")
+var ErrAccessTokenNotSet = errors.New("must set the access token before making API requests")
 
 // OAuth2ImplicitAuthenticator is the authenticator for the OAuth2 Implicit flow.
 //

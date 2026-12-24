@@ -1729,7 +1729,7 @@ public class DefaultApiClientTest
     [Trait("bhv", "misc056")]
     public async global::System.Threading.Tasks.Task ClearingTheProxyWithNoValueRemovesAProxySetEarlierAndAnEmptyStringIsRefused()
     {
-        var transport = TransportOptions.Builder().Proxy("http://127.0.0.1:1").Proxy("").Build();
+        var transport = TransportOptions.Builder().Proxy("http://127.0.0.1:1").Proxy(null).Build();
 
         var client = new DefaultApiClient(transport);
         var response = await client.SendRequestAsync(
@@ -1740,6 +1740,11 @@ public class DefaultApiClientTest
         );
 
         Assert.Equal(200, response.StatusCode);
+
+        var refused = Assert.Throws<ArgumentException>(() =>
+            TransportOptions.Builder().Proxy("http://127.0.0.1:1").Proxy("").Build()
+        );
+        Assert.StartsWith("Invalid proxy URL: ", refused.Message, StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "a cancelled call stops the request at once")]

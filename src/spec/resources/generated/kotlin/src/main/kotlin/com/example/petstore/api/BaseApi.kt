@@ -685,14 +685,15 @@ abstract class BaseApi {
                 }
             }
             if (transport.statusOf(response) == 401 && effectiveAuth is HttpAwareAuthenticator && !ownAuthorization) {
-                // A cached OAuth2 token the API no longer accepts must not outlive this answer.
-                dropRefusedToken(effectiveAuth, headers)
                 /* The request is replayed once with a freshly obtained token (a refresh grant first when
                  * a refresh token is held). A single-use body, or a multipart body holding one, is not
                  * replayed, and a re-authentication that fails leaves the 401 as the answer. A second 401
                  * is reported as usual. Only the OAuth2 and OpenID Connect authenticators take part: API
                  * key, basic and bearer credentials are static, so a new attempt could not change the outcome. */
                 if (isReplayableRequestBody(requestBody)) {
+                    // A cached OAuth2 token the API no longer accepts must not outlive this answer, but a call that
+                    // is not replayed keeps it: the refusal says nothing the next call could not learn itself.
+                    dropRefusedToken(effectiveAuth, headers)
                     val freshAuthHeaders =
                         try {
                             effectiveAuth.getAuthHeaders()

@@ -178,6 +178,21 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   end
 
   @doc """
+  Forget `verifier` once a code exchange that sent it has succeeded. A failed
+  exchange keeps it, so the same code can be tried again; a verifier drawn by a
+  later `begin_pkce/1` is kept.
+  """
+  @spec clear_pkce(pid(), String.t() | nil) :: :ok
+  def clear_pkce(_manager, nil), do: :ok
+
+  def clear_pkce(manager, verifier) do
+    write(manager, fn
+      %{code_verifier: ^verifier} = state -> %{state | code_verifier: nil}
+      state -> state
+    end)
+  end
+
+  @doc """
   Get the current refresh token.
   """
   @spec refresh_token(pid()) :: String.t() | nil
@@ -287,7 +302,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   catch
     :exit, {reason, _} when reason in [:noproc, :normal, :shutdown] ->
       raise PetstoreClient.Errors.OAuth2TokenException,
-        message: "The token manager is stopped (the client was closed)"
+        message: "The token manager has been stopped."
   end
 
   @doc """
@@ -337,7 +352,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   catch
     :exit, {reason, _} when reason in [:noproc, :normal, :shutdown] ->
       raise PetstoreClient.Errors.OAuth2TokenException,
-        message: "The token manager is stopped (the client was closed)"
+        message: "The token manager has been stopped."
   end
 
   defp maybe_put(map, params, key) do
@@ -406,7 +421,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   catch
     :exit, {reason, _} when reason in [:noproc, :normal, :shutdown] ->
       raise PetstoreClient.Errors.OAuth2TokenException,
-        message: "The token manager is stopped (the client was closed)"
+        message: "The token manager has been stopped."
   end
 
   @doc false

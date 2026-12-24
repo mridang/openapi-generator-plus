@@ -1656,7 +1656,7 @@ PetstoreClient\ClientInterface::abstract public function getPet(): PetstoreClien
 PetstoreClient\ClientInterface::abstract public function getProblems(): PetstoreClient\Api\ProblemsApiInterface
 PetstoreClient\ClientInterface::abstract public function getStore(): PetstoreClient\Api\StoreApiInterface
 PetstoreClient\ClientInterface::abstract public function getTasks(): PetstoreClient\Api\TasksApiInterface
-PetstoreClient\ClientLifecycle::public const CLOSED_MESSAGE = 'client closed'
+PetstoreClient\ClientLifecycle::public const CLOSED_MESSAGE = 'ApiClient has been closed and can no longer send requests'
 PetstoreClient\ClientLifecycle::public function assertOpen(): void [doc throws LogicException]
 PetstoreClient\ClientLifecycle::public function close(): void
 PetstoreClient\ClientLifecycle::public function isClosed(): bool

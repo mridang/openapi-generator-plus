@@ -193,7 +193,7 @@ class TestTransportOptions:
         self,
     ) -> None:
         with pytest.raises(ValueError) as exc_info:
-            TransportOptions.builder().proxy("socks5://proxy.example.com:1080")
+            TransportOptions.builder().proxy("socks5://proxy.example.com:1080").build()
         assert str(exc_info.value) == (
             "Invalid proxy URL (must use http or https scheme): socks5://proxy.example.com:1080"
         )
@@ -213,7 +213,7 @@ class TestTransportOptions:
         self,
     ) -> None:
         with pytest.raises(ValueError) as exc_info:
-            TransportOptions.builder().proxy("socks5://proxy.example.com:1080")
+            TransportOptions.builder().proxy("socks5://proxy.example.com:1080").build()
         assert str(exc_info.value) == (
             "Invalid proxy URL (must use http or https scheme): socks5://proxy.example.com:1080"
         )
@@ -243,6 +243,9 @@ class TestTransportOptions:
 
     @pytest.mark.bhv("options013")
     def test_an_invalid_proxy_url_is_rejected_at_build_not_in_the_setter(self) -> None:
+        builder = TransportOptions.builder().proxy("socks5://proxy.example.com:1080")
+        with pytest.raises(ValueError):
+            builder.build()
         valid = TransportOptions(proxy="http://proxy.example.com:3128")
         with pytest.raises(ValueError):
             dataclasses.replace(valid, proxy="socks5://proxy.example.com:1080")
@@ -401,13 +404,10 @@ class TestProxyUrlValidation:
         self, proxy: str, shown: str
     ) -> None:
         with pytest.raises(ValueError) as exc_info:
-            TransportOptions.builder().proxy(proxy)
+            TransportOptions.builder().proxy(proxy).build()
 
         assert type(exc_info.value) is ValueError
-        assert (
-            str(exc_info.value)
-            == f"Invalid proxy URL (unterminated IPv6 literal): {shown}"
-        )
+        assert str(exc_info.value) == f"Invalid proxy URL: {shown}"
 
     @pytest.mark.parametrize(
         "proxy",
@@ -449,7 +449,7 @@ class TestProxyUrlValidation:
         self, proxy: str, message: str
     ) -> None:
         with pytest.raises(ValueError) as exc_info:
-            TransportOptions.builder().proxy(proxy)
+            TransportOptions.builder().proxy(proxy).build()
 
         assert type(exc_info.value) is ValueError
         assert str(exc_info.value) == message
@@ -476,7 +476,7 @@ class TestProxyUrlValidation:
         self, proxy: str, message: str
     ) -> None:
         with pytest.raises(ValueError) as builder_exc:
-            TransportOptions.builder().proxy(proxy)
+            TransportOptions.builder().proxy(proxy).build()
         with pytest.raises(ValueError) as direct_exc:
             TransportOptions(proxy=proxy)
 

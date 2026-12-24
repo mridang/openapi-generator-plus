@@ -285,8 +285,8 @@ class TransportOptionsTest {
             val cases =
                 mapOf(
                     "socks5://svc:s3cret@proxy:1080" to "Invalid proxy URL (must use http or https scheme): socks5://***@proxy:1080",
-                    "svc:s3cret@proxy:3128" to "Invalid proxy URL (missing scheme): ***@proxy:3128",
-                    "http://svc:s3cret@[::1:3128" to "Invalid proxy URL (unterminated IPv6 literal): http://***@[::1:3128",
+                    "svc:s3cret@proxy:3128" to "Invalid proxy URL (must use http or https scheme): ***@proxy:3128",
+                    "http://svc:s3cret@[::1:3128" to "Invalid proxy URL: http://***@[::1:3128",
                     "http://svc:s3cret@:3128" to "Invalid proxy URL (missing host): http://***@:3128",
                 )
             for ((proxy, expected) in cases) {
@@ -402,7 +402,7 @@ class TransportOptionsTest {
                     assertThrowsExactly(IllegalArgumentException::class.java) {
                         TransportOptions.builder().proxy(proxy).build()
                     }
-                assertEquals("Invalid proxy URL (unterminated IPv6 literal): ${proxy.replace("user@", "***@")}", ex.message)
+                assertEquals("Invalid proxy URL: ${proxy.replace("user@", "***@")}", ex.message)
             }
         }
 
@@ -463,7 +463,7 @@ class TransportOptionsTest {
                     assertThrowsExactly(IllegalArgumentException::class.java) {
                         TransportOptions.builder().proxy(proxy).build()
                     }
-                assertEquals("Invalid proxy URL (missing scheme): $proxy", ex.message)
+                assertEquals("Invalid proxy URL (must use http or https scheme): $proxy", ex.message)
             }
         }
     }
