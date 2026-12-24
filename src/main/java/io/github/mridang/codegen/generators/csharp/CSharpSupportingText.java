@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.csharp;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
+import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -285,6 +286,12 @@ final class CSharpSupportingText {
         out.put("csTitleMarkdown", titled ? lookup.apply("appNameMarkdown") : lookup.apply("packageName"));
         out.put("csLicenseXml", licenseXml());
         out.put("csAuthors", when("authors"));
+        /* With no authors option, the contact of the specification names the author, as in java, kotlin and ruby. */
+        final boolean contactAuthored = !OptionalBlock.isSet(lookup.apply("authors"))
+                && OptionalBlock.isSet(lookup.apply("infoContactName"));
+        out.put("csContactAuthors", OptionalBlock.when(contactAuthored));
+        out.put("csContactAuthorXml",
+                contactAuthored ? DocText.Escape.XML.apply(String.valueOf(lookup.apply("infoContactName"))) : "");
         out.put("csHomepages", when("homepageUrl"));
         out.put("csRepositories", when("repositoryUrl"));
         out.put("csGitHubRepositories", when("repositoryIsGitHub"));

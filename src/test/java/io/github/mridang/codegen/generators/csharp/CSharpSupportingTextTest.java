@@ -130,6 +130,17 @@ class CSharpSupportingTextTest {
   }
 
   @Test
+  @DisplayName("the contact of the specification names the author when no authors option is given")
+  void contactNamesTheAuthor() {
+    final Map<String, Object> contact = complete(Map.of("infoContactName", "Ann & Co"));
+    assertEquals(List.of(true), contact.get("csContactAuthors"));
+    assertEquals("Ann &amp; Co", contact.get("csContactAuthorXml"));
+    final Map<String, Object> given = complete(Map.of("infoContactName", "Ann", "authors", "me"));
+    assertEquals(List.of(), given.get("csContactAuthors"));
+    assertEquals(List.of(), complete(Map.of("packageName", "Acme")).get("csContactAuthors"));
+  }
+
+  @Test
   @DisplayName("digest support, tests and examples switch their blocks on")
   void switches() {
     final Map<String, Object> on =
