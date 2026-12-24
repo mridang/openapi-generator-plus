@@ -134,7 +134,7 @@ class CSharpSupportingTextTest {
   void contactNamesTheAuthor() {
     final Map<String, Object> contact = complete(Map.of("infoContactName", "Ann & Co"));
     assertEquals(List.of(true), contact.get("csContactAuthors"));
-    assertEquals("Ann &amp; Co", contact.get("csContactAuthorXml"));
+    assertEquals("<![CDATA[Ann & Co]]>", contact.get("csContactAuthorXml"));
     final Map<String, Object> given = complete(Map.of("infoContactName", "Ann", "authors", "me"));
     assertEquals(List.of(), given.get("csContactAuthors"));
     assertEquals(List.of(), complete(Map.of("packageName", "Acme")).get("csContactAuthors"));
