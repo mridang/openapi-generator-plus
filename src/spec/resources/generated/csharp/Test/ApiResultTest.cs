@@ -152,7 +152,7 @@ public class ApiResultTest
         var headers = ResponseHeaders.From(
             new List<KeyValuePair<string, IEnumerable<string>>>
             {
-                new("Set-Cookie", new[] { "a=1", "b=2" }),
+                new("Set-Cookie", new List<string> { "a=1", "b=2" }),
             }
         );
 
