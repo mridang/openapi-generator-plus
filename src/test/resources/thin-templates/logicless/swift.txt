@@ -31,7 +31,7 @@ template swift/cancellation_token.mustache
 template swift/clock.mustache
 template swift/configuration.mustache
 template swift/editorconfig.mustache
-template swift/errors/api_error.mustache
+template swift/errors/api_exception.mustache
 template swift/errors/bad_gateway_error.mustache
 template swift/errors/bad_request_error.mustache
 template swift/errors/client_error.mustache
@@ -278,7 +278,7 @@ template swift/test/DefaultApiClientUnitTests.mustache
 template swift/makefile.mustache
 template swift/errors/schema_error.mustache
 loop familyParents
-template swift/test/ApiErrorTests.mustache
+template swift/test/ApiExceptionTests.mustache
 loop swiftClient.firstErrorSchemas
 template swift/package_swift.mustache
 template swift/client_protocol.mustache

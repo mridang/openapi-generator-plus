@@ -972,7 +972,7 @@ describe Petstore::Client::Api::StoreApi do
       _(trailing.x_labels).must_equal ['a', 'b', '']
     end
 
-    # bhv: headers501
+    # bhv: langruby121
     it 'a declared list header reads every line of a repeated header and keeps empty items' do
       headers = Petstore::Client::Api::Options::GetMemoResponseHeaders.from_headers(
         Petstore::Client::ResponseHeaders.new({ 'X-Labels' => ['a', 'b, c,'] })
@@ -1058,9 +1058,12 @@ describe Petstore::Client::Api::StoreApi do
       'minLength' => [{ label: 'a' }, 'label must be at least 2 characters long'],
       'maxLength' => [{ label: 'abcdef' }, 'label must be at most 5 characters long'],
       'pattern' => [{ label: 'AB' }, 'label must match the pattern ^[a-z]+$'],
+      'pattern on one line of several' => [{ label: "ab\nCD" }, 'label must match the pattern ^[a-z]+$'],
+      'pattern before a line feed' => [{ label: "abc\n" }, 'label must match the pattern ^[a-z]+$'],
       'minimum' => [{ count: 0 }, 'count must be greater than or equal to 1'],
       'maximum' => [{ count: 11 }, 'count must be less than or equal to 10'],
       'exclusiveMinimum' => [{ ratio: 0.0 }, 'ratio must be greater than 0'],
+      'exclusiveMinimum with NaN' => [{ ratio: Float::NAN }, 'ratio must be greater than 0'],
       'exclusiveMaximum' => [{ ratio: 1.0 }, 'ratio must be less than 1'],
       'multipleOf' => [{ step: 7 }, 'step must be a multiple of 5'],
       'minItems' => [{ codes: [] }, 'codes must have at least 1 items'],
@@ -1081,12 +1084,27 @@ describe Petstore::Client::Api::StoreApi do
       end
     end
 
+    # bhv: langruby106
+    it 'a number that is not finite breaks every numeric keyword' do
+      {
+        Petstore::Client::Models::Allowance.new(ratio: Float::INFINITY) => 'ratio must be less than 1',
+        Petstore::Client::Models::Allowance.new(fee: BigDecimal('NaN')) => 'fee must be less than or equal to 100',
+        Petstore::Client::Models::Quota.new(rate: Float::NAN) => 'rate must be a multiple of 0.01',
+        Petstore::Client::Models::Quota.new(rate: Float::INFINITY) => 'rate must be a multiple of 0.01'
+      }.each_case do |body, message|
+        error = _ { Petstore::Client::ConstraintValidator.validate(body) }.must_raise ArgumentError
+        _(error.message).must_equal "Invalid request body: #{message}"
+      end
+    end
+
     # @type var tier_cases: Hash[String, untyped]
     tier_cases = {
       'tier.level must be greater than or equal to 0' =>
         { tier: Petstore::Client::Models::AllowanceTier.new(level: -1) },
       'tier.name must be at most 3 characters long' =>
         { tier: Petstore::Client::Models::AllowanceTier.new(name: 'abcd') },
+      'tier.serial must be less than or equal to 18014398509481983' =>
+        { tier: Petstore::Client::Models::AllowanceTier.new(serial: 18_014_398_509_481_984) },
       'parts[1].level must be greater than or equal to 0' =>
         { parts: [Petstore::Client::Models::AllowanceTier.new(level: 0), Petstore::Client::Models::AllowanceTier.new(level: -1)] },
       'badges[0].code must match the pattern ^[A-Z]+$' =>

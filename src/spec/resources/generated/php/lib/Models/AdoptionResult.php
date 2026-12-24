@@ -19,8 +19,17 @@ namespace PetstoreClient\Models;
 /**
  * The decision on an adoption, discriminated by outcome
  */
-class AdoptionResult implements \Ds\Hashable
+class AdoptionResult implements \Ds\Hashable, \Stringable
 {
+    /**
+     * The types of the variants, which the serializer refuses any other value by; null when one of
+     * them has no type that tells it from the others.
+     *
+     * @var list<string>|null
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    protected const ?array VARIANT_TYPES = [\PetstoreClient\Models\ApprovedAdoption::class, \PetstoreClient\Models\RejectedAdoption::class];
+
     private const string DISCRIMINATOR_PROPERTY = 'outcome';
 
     /** @var array<int|string, class-string|'object'> */
@@ -124,6 +133,14 @@ class AdoptionResult implements \Ds\Hashable
             );
         }
         return new self(\PetstoreClient\ObjectSerializer::deserialize($data, $class));
+    }
+
+    /**
+     * The name of this union and the value it holds, shown as a model shows a property.
+     */
+    public function __toString(): string
+    {
+        return \PetstoreClient\ObjectSerializer::describeUnion($this, [$this->actualInstance]);
     }
 
     /**

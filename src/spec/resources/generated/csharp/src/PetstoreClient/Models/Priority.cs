@@ -52,7 +52,7 @@ internal sealed class PriorityConverter : JsonConverter<Priority>
             1 => Priority.Number1,
             2 => Priority.Number2,
             3 => Priority.Number3,
-            _ => throw new JsonException($"Unknown value '{value}' for enum Priority."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Priority"),
         };
     }
 
@@ -64,7 +64,7 @@ internal sealed class PriorityConverter : JsonConverter<Priority>
                 Priority.Number1 => 1,
                 Priority.Number2 => 2,
                 Priority.Number3 => 3,
-                _ => throw new JsonException($"Unknown value '{value}' for enum Priority."),
+                _ => throw new JsonException($"Unexpected value '{value}' for enum Priority"),
             }
         );
     }

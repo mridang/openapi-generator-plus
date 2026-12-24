@@ -640,6 +640,20 @@ class TestSseStream:
         assert await _data_of(await _sse(script, _fast())) == ["a", "b"]
         assert script.last_ids[:2] == ["", "2"]
 
+    @pytest.mark.bhv("langpython228")
+    async def test_the_stream_exposes_the_last_event_id_so_a_caller_can_resume_later(
+        self,
+    ) -> None:
+        stream = await _sse(_Script("data: a\nid: 7\n\ndata: b\n\n"), _fast())
+        assert stream.last_event_id == ""
+        assert (await stream.__anext__()).data == "a"
+        assert stream.last_event_id == "7"
+        stream.close()
+
+        resumed = await _sse(_Script("data: c\n\n"), StreamOptions(last_event_id="7"))
+        assert resumed.last_event_id == "7"
+        resumed.close()
+
     @pytest.mark.bhv("sse021")
     async def test_the_configured_sse_terminator_ends_the_stream_and_is_not_delivered(
         self,

@@ -172,9 +172,9 @@ module Petstore::Client
 
         # Builds the object
         # @param data [Object] data to be matched against the list of anyOf items
-        # @return [Object] Returns a single variant when exactly one matches, a
-        #   {Composite} retaining every variant when more than one matches, or
-        #   the raw data for an +AnyType+ union
+        # @return [Object] Returns a single variant when exactly one matches or
+        #   +data+ is not a JSON object, a {Composite} retaining every variant when
+        #   more than one matches, or the raw data for an +AnyType+ union
         def build(data)
           # Retain-all lossless anyOf: collect EVERY variant that decodes,
           # not just the first. A non-discriminated anyOf documents "A, B, OR
@@ -192,8 +192,10 @@ module Petstore::Client
           end
 
           # Exactly one variant matched — return it bare so single-variant
-          # callers see the same plain instance as before (no wrapper).
-          return matched.first if matched.length == 1
+          # callers see the same plain instance as before (no wrapper). A value
+          # that is not a JSON object is the same data whichever variants accept
+          # it, so the first declared one holds it: there are no fields to merge.
+          return matched.first if matched.length == 1 || (matched.any? && !data.is_a?(Hash))
 
           # More than one variant matched — wrap them in a Composite that
           # exposes the union of their fields and re-emits all of them on

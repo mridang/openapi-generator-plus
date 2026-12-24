@@ -52,12 +52,25 @@ class ReadingShape(
     val actualInstance: Any?
         get() = matchedInstances.firstOrNull()
 
-    // Value equality: two wrappers are equal when they retain equal variants in the same order.
+    // Value equality: two wrappers are equal when they retain equal variants in the same order, a value that
+    // matched several variants counting once, so a decoded value equals the one a factory builds.
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is ReadingShape && deepEquals(matchedInstances, other.matchedInstances))
+            (other is ReadingShape && deepEquals(distinctInstances(), other.distinctInstances()))
 
-    override fun hashCode(): Int = deepHash(matchedInstances)
+    override fun hashCode(): Int = deepHash(distinctInstances())
+
+    private fun distinctInstances(): List<Any?> {
+        val distinct = mutableListOf<Any?>()
+        for (instance in matchedInstances) {
+            if (distinct.none { deepEquals(it, instance) }) {
+                distinct.add(instance)
+            }
+        }
+        return distinct
+    }
+
+    override fun toString(): String = "ReadingShape(matchedInstances=${renderForToString(matchedInstances)})"
 
     private fun deepEquals(
         a: Any?,
@@ -76,6 +89,13 @@ class ReadingShape(
             is ByteArray -> a.contentHashCode()
             is List<*> -> a.fold(1) { acc, e -> 31 * acc + deepHash(e) }
             else -> a.hashCode()
+        }
+
+    private fun renderForToString(a: Any?): String =
+        when (a) {
+            is ByteArray -> a.contentToString()
+            is List<*> -> a.joinToString(", ", "[", "]") { renderForToString(it) }
+            else -> a.toString()
         }
 
     companion object {

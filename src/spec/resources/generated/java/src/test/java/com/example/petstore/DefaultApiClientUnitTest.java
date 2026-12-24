@@ -979,11 +979,47 @@ class DefaultApiClientUnitTest {
     RecordingHttpClient transport = new RecordingHttpClient();
     DefaultApiClient client =
         new DefaultApiClient(TransportOptions.builder().httpClient(transport).build());
-    assertThrows(
-        IllegalArgumentException.class,
-        () ->
-            client.sendRequest(
-                "GET", baseUrl + "/echo", Map.of("X-Injected", "a\r\nX-Evil: 1"), null));
+    IllegalArgumentException refused =
+        assertThrows(
+            IllegalArgumentException.class,
+            () ->
+                client.sendRequest(
+                    "GET", baseUrl + "/echo", Map.of("X-Injected", "a\r\nX-Evil: 1"), null));
+    assertEquals(
+        "Header 'X-Injected' contains a line break or NUL byte; the value is not shown",
+        refused.getMessage());
+    assertTrue(transport.requests.isEmpty(), "nothing may be sent for a refused header");
+  }
+
+  @Test
+  @Tag("langjava068")
+  @DisplayName(
+      "a transport default header or a NUL byte in a header value is refused with the same text"
+          + " before sending")
+  void transportDefaultHeaderOrANulByteInAHeaderValueIsRefusedWithTheSameTextBeforeSending() {
+    RecordingHttpClient transport = new RecordingHttpClient();
+    DefaultApiClient withDefault =
+        new DefaultApiClient(
+            TransportOptions.builder()
+                .httpClient(transport)
+                .defaultHeader("X-Trace", "a\r\nInjected: 1")
+                .build());
+    IllegalArgumentException fromDefault =
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> withDefault.sendRequest("GET", baseUrl + "/echo", Map.of(), null));
+    assertEquals(
+        "Header 'X-Trace' contains a line break or NUL byte; the value is not shown",
+        fromDefault.getMessage());
+    DefaultApiClient plain =
+        new DefaultApiClient(TransportOptions.builder().httpClient(transport).build());
+    IllegalArgumentException fromNul =
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> plain.sendRequest("GET", baseUrl + "/echo", Map.of("X-Trace", "a\0b"), null));
+    assertEquals(
+        "Header 'X-Trace' contains a line break or NUL byte; the value is not shown",
+        fromNul.getMessage());
     assertTrue(transport.requests.isEmpty(), "nothing may be sent for a refused header");
   }
 
@@ -1839,6 +1875,7 @@ class DefaultApiClientUnitTest {
             () -> client.sendRequest("GET", "http://192.0.2.1:81/never", Map.of(), null));
     assertInstanceOf(com.example.petstore.errors.NetworkException.class, ex);
     assertEquals(0, ex.getStatusCode());
+    assertEquals("Request timed out after 250 ms", ex.getMessage());
     assertTrue(
         ex.getCause() instanceof java.net.http.HttpTimeoutException,
         "cause should be the JDK timeout exception, was: " + ex.getCause());
@@ -1862,6 +1899,7 @@ class DefaultApiClientUnitTest {
         elapsedMillis < 2000,
         "must time out near the 400 ms budget, took " + elapsedMillis + " ms");
     assertEquals(0, ex.getStatusCode());
+    assertEquals("Request timed out after 400 ms", ex.getMessage());
     assertTrue(
         ex.getCause() instanceof java.net.http.HttpTimeoutException,
         "cause should be the JDK timeout exception, was: " + ex.getCause());
@@ -2151,15 +2189,22 @@ class DefaultApiClientUnitTest {
     HttpServer scripted = scriptedServer(n -> new Reply(200, ""), hits);
     try {
       for (String name : List.of("bad\0name", "bad\r\nname", "bad\nname")) {
-        assertThrows(
-            IllegalArgumentException.class,
-            () ->
-                new DefaultApiClient()
-                    .sendRequest("POST", urlOf(scripted), Map.of(), Map.of(name, "value")));
+        IllegalArgumentException refused =
+            assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                    new DefaultApiClient()
+                        .sendRequest("POST", urlOf(scripted), Map.of(), Map.of(name, "value")));
+        assertEquals(
+            "multipart field name must not contain CR, LF, or NUL characters",
+            refused.getMessage());
       }
-      assertThrows(
-          IllegalArgumentException.class,
-          () -> DefaultApiClient.validateMultipartFilename("file\nname.txt"));
+      IllegalArgumentException badFile =
+          assertThrows(
+              IllegalArgumentException.class,
+              () -> DefaultApiClient.validateMultipartFilename("file\nname.txt"));
+      assertEquals(
+          "multipart filename must not contain CR, LF, or NUL characters", badFile.getMessage());
       assertEquals(0, hits.get(), "no request may reach the server");
     } finally {
       scripted.stop(0);
@@ -5117,7 +5162,8 @@ class DefaultApiClientUnitTest {
   @Tag("misc097")
   @DisplayName("each element of a multipart array field is sent as its own part in order")
   void eachElementOfAMultipartArrayFieldIsSentAsItsOwnPartInOrder() throws Exception {
-    String body = renderMultipartBody(Map.of("tag", java.util.Arrays.asList("first", null, "second")));
+    String body =
+        renderMultipartBody(Map.of("tag", java.util.Arrays.asList("first", null, "second")));
     assertEquals(2, body.split("name=\"tag\"", -1).length - 1, body);
     assertTrue(body.indexOf("first") < body.indexOf("second"), body);
   }

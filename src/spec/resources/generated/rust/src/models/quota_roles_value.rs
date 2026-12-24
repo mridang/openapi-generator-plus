@@ -40,7 +40,7 @@ impl<'de> serde::Deserialize<'de> for QuotaRolesValue {
             "admin" => Ok(QuotaRolesValue::Admin),
             "guest" => Ok(QuotaRolesValue::Guest),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum QuotaRolesValue"
+                "Unexpected value '{value}' for enum QuotaRolesValue"
             ))),
         }
     }

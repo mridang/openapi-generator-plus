@@ -129,6 +129,14 @@ class DocTextTest {
     }
 
     @Test
+    void anExampleWithASpaceInItIsOneCodeSpanInYard() {
+        assertEquals("<tt>{\"memoId\":\"m1\",\"text\":\"Restock on Friday\"}</tt>",
+                DocText.Escape.YARD.apply("{\"memoId\":\"m1\",\"text\":\"Restock on Friday\"}"));
+        assertEquals("see <tt>{\"a\": {\"b\": 1}}</tt> and <tt>{id}.</tt>",
+                DocText.Escape.YARD.apply("see {\"a\": {\"b\": 1}} and {id}."));
+    }
+
+    @Test
     void aCodeSpanInPhpDocProseIsWrittenWithoutItsBackticks() {
         assertEquals("a manager is written \"the boss\" in the records",
                 DocText.Escape.PHPDOC.apply("a manager is written `\"the boss\"` in the records"));

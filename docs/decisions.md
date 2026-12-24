@@ -1499,7 +1499,111 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 **Context.** Python and Go left the parameter out where nine SDKs sent `name=` ([#721](https://github.com/mridang/openapi-generator-plus/issues/721)).
 
 **Decision.** An object with no set field in a query parameter of `form` style with `explode: false` is written as `name=`, like an empty array.
+## D390: A declared property never shares the name of the additional-properties holder
+
+**Context.** A model that takes undeclared properties holds them in a member with a fixed name (`additionalProperties`, `AdditionalProperties`, `additional_properties`), and a declared property of that name got the same identifier ([#863](https://github.com/mridang/openapi-generator-plus/issues/863)).
+
+**Decision.** In all twelve languages the field-naming step reserves the holder's name in the language's casing, so the declared property is numbered (`additionalProperties2`) like a property that clashes with a reserved member.
+
+## D391: A number enum reads any JSON number token
+
+**Context.** Dart cast the token of a number enum to `double`, so the whole-number token `1` that a JavaScript server writes for `1.0` failed on the VM ([#805](https://github.com/mridang/openapi-generator-plus/issues/805)).
+
+**Decision.** A number enum is read from a JSON number of any spelling and converted to a double before the member lookup, as a plain double property already is.
+
+## D392: A schema pattern is compiled in Unicode mode by both ECMAScript SDKs
+
+**Context.** Node compiled a `pattern` with the `u` flag and Dart without it, so `.` and an identity escape meant different things ([#807](https://github.com/mridang/openapi-generator-plus/issues/807)).
+
+**Decision.** Dart compiles a pattern with `unicode: true`, and a pattern that does not compile in that mode is not enforced, as in Node.
+
+## D393: The numeric keywords apply to a Python decimal
+
+**Context.** The Python validator guarded every numeric check with `int` or `float`, so a plain `type: number` property, which is a `Decimal`, was never checked ([#800](https://github.com/mridang/openapi-generator-plus/issues/800)).
+
+**Decision.** A `Decimal` is a number for `minimum`, `maximum`, the exclusive bounds and `multipleOf`, as in the other eleven SDKs.
+
+## D394: A union accessor answers null for a variant it does not hold
+
+**Context.** The C# `anyOf` accessor of a value-type variant returned zero or false ([#772](https://github.com/mridang/openapi-generator-plus/issues/772)).
+
+**Decision.** Every accessor of a variant that is not held returns null, whatever the variant's type.
+
+A C# `anyOf` also has a typed factory per variant (`ReadingLevel.FromLong`), as a `oneOf` has.
+
+## D395: The quickstart names the unset environment variable
+
+**Context.** The Java, Kotlin and Go quickstarts passed an unset variable on, and the failure did not name it ([#793](https://github.com/mridang/openapi-generator-plus/issues/793)).
+
+**Decision.** All twelve quickstarts stop with `<NAME> is not set` before they build the client.
+
+## D396: A field name the language cannot hold as written
+
+**Context.** A property whose wire name starts with an underscore kept it in Python, where pydantic refuses to register such a field ([#862](https://github.com/mridang/openapi-generator-plus/issues/862)).
+
+**Decision.** A Python field loses the leading underscores of its name (`_id` is `id`) and keeps the wire name as its alias. A Python field named like a member of pydantic's `BaseModel` (`model_config`, `model_dump` and the others) takes the reserved-word escape.
+
+**Consequences.** The wire is unchanged. A model with both `_id` and `id` has the Python fields `id` and `id2`.
+
+## D400: An operation parameter overrides a referenced path-level parameter
+
+**Context.** A parameter of an operation replaces the parameter of its path item with the same name and place. The reader of a 3.0 document merged the path-level parameter into the operation and dropped the operation's own one when the path-level parameter was a `$ref` ([#833](https://github.com/mridang/openapi-generator-plus/issues/833)).
+
+**Decision.** The operation's own parameter wins in 3.0, 3.1 and 3.2 alike, whether the path-level parameter is written inline or by reference. `OverridePathParametersRule` restores the parameter from the document as written.
+
+## D401: The no-model warning names operations only
+
+**Context.** The warning that an inline schema of an operation declares no model printed for a document whose operations hold no such schema, because the base generator types a model's own schema through the same resolver ([#836](https://github.com/mridang/openapi-generator-plus/issues/836)).
+
+**Decision.** The warning is written only when an operation is being built, never while a model is.
+
+## D402: Wording of the failures that every SDK raises
+
+**Context.** The same failure had up to ten texts across the SDKs ([#696](https://github.com/mridang/openapi-generator-plus/issues/696), [#697](https://github.com/mridang/openapi-generator-plus/issues/697), [#709](https://github.com/mridang/openapi-generator-plus/issues/709), [#738](https://github.com/mridang/openapi-generator-plus/issues/738), [#753](https://github.com/mridang/openapi-generator-plus/issues/753), [#727](https://github.com/mridang/openapi-generator-plus/issues/727)). No language feature forces a difference in the words.
+
+**Decision.** Each failure has one text, with the error kind the language already uses for it, and the placeholders are the value as the spec or the wire states it:
+
+| Failure | Text |
+|---|---|
+| An enum value the SDK does not know (D200) | `Unexpected value '<value>' for enum <Enum>` |
+| A union payload without its discriminator property | `Missing discriminator property '<property>' in <Model>` |
+| A discriminator value that maps to no variant | `Unknown discriminator value '<value>' for <Model>` |
+| A read from a closed byte stream | `The byte stream is closed` |
+| A call that used up its end-to-end timeout | `Request timed out after <n> ms` (`<n>` is the timeout in milliseconds; no class name, no cause, no `API` prefix) |
+| An OIDC discovery document that does not parse | `The discovery document is not valid JSON` |
+| An OIDC discovery document that is JSON but not an object | `The discovery document is not a JSON object` |
+| A request header value with CR, LF or NUL, from any source (a transport default, a per-call header or a header parameter), refused before anything is sent | `Header '<name>' must not contain CR, LF or NUL characters` (the argument error of the language; the value is never shown) |
+
+No text carries parser detail or the name of a class of the platform.
+
+## D403: Behaviour that was left to each SDK
+
+**Context.** Several cases had no shared rule, and each SDK did something different ([#735](https://github.com/mridang/openapi-generator-plus/issues/735), [#749](https://github.com/mridang/openapi-generator-plus/issues/749), [#754](https://github.com/mridang/openapi-generator-plus/issues/754), [#755](https://github.com/mridang/openapi-generator-plus/issues/755), [#719](https://github.com/mridang/openapi-generator-plus/issues/719), [#801](https://github.com/mridang/openapi-generator-plus/issues/801), [#802](https://github.com/mridang/openapi-generator-plus/issues/802), [#806](https://github.com/mridang/openapi-generator-plus/issues/806)).
+
+**Decision.**
+
+- A success body of only white space is decoded like any other body, so it fails with the serialization error when the operation declares a model. Only a body of length zero is no data.
+- An expired access token with no refresh token fails locally, in the authorization code flow and the device flow alike, with the OAuth 2 error of the language and the text `The access token has expired and no refresh token is held`. No refresh grant with an empty value is sent.
+- The device flow poll can be cancelled with the cancellation form the language uses for a call, and it ends with the shared cancelled error. A sleep that is not positive is skipped.
+- A negative or malformed `interval` of a device response is the default of 5 seconds, and a negative or malformed `expires_in` is zero. A string value is read as digits with an optional fraction (`3600` and `3600.5`); `3600.` and `.5` are malformed.
+- When the fields of an exploded object query parameter share a name with another query parameter, both pairs are sent, in declaration order. Nothing is overwritten.
+- A `pattern` reads `^` as the start and `$` as the end of the whole value in every SDK: a value with a line break in it, or one that ends with a line feed, is refused when the pattern is anchored at both ends.
+- An integer bound is compared with an integer, never with a double, for an integer property: a value one above `2^53` is refused by a bound of `2^53 - 1` in every SDK.
+- A non-finite number (`NaN`) fails every bound and `multipleOf` check of its property with the message of that check.
+
+## D404: The body decoding, cookie and multipart cases that were left to each SDK
+
+**Context.** The SDKs disagreed on a few byte-level cases the earlier decisions did not reach ([#846](https://github.com/mridang/openapi-generator-plus/issues/846), [#853](https://github.com/mridang/openapi-generator-plus/issues/853), [#850](https://github.com/mridang/openapi-generator-plus/issues/850), [#818](https://github.com/mridang/openapi-generator-plus/issues/818), [#819](https://github.com/mridang/openapi-generator-plus/issues/819), [#829](https://github.com/mridang/openapi-generator-plus/issues/829)).
+
+**Decision.**
+
+- An operation that returns a string decodes the body as JSON when the content type is JSON or absent (D32), so `"pong"` is `pong` in all twelve. The C# and Node shortcut that returns the body text is removed. This is D33.
+- An operation that returns binary content never JSON-parses the body (D30 and D31): whatever content type the server sends, the result is the raw bytes, for a string, an array or a scalar body alike.
+- A nested multipart part ends with its closing delimiter, a line break, and then the line break before the next delimiter of the outer body (`--inner--` CRLF CRLF). The properties of a nested part are written in declaration order, never sorted.
+- A per-call `Cookie` header is joined with the cookie credentials of the authenticator and does not replace them: `Cookie: x=1; sid=abc` (the credential is last). This is the one exception to D21, because a cookie header carries several independent cookies.
+- Several cookie credentials are written in the order of the security requirement, never sorted, and an empty `Cookie` header from the caller is treated as absent.
+- The API class carries the tag description and the tag's external documentation in every SDK that has a class (Dart documents the class, not the interface), and a deprecated operation is marked on the interface member wherever the language has one (Go and Python included).
 
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D341 onward are free on this branch except D370 to D379, which are the decisions of the second review stack. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D341 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

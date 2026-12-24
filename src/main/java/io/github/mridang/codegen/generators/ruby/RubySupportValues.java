@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -24,6 +25,10 @@ import org.openapitools.codegen.CodegenModel;
 final class RubySupportValues {
 
     private static final Pattern PLAIN_WORD = Pattern.compile("[^\\s\\[\\]\\\\]+");
+
+    /** An escape, a character class or an anchor of a schema pattern. */
+    private static final Pattern PATTERN_TOKEN =
+            Pattern.compile("\\\\.|\\[(?:\\\\.|[^\\]\\\\])*+\\]|[\\^$]", Pattern.DOTALL);
 
     private static final List<String> CHECK_KINDS = List.of("MinLength", "MaxLength", "Pattern", "Minimum", "Maximum",
             "ExclusiveMinimum", "ExclusiveMaximum", "MultipleOf", "MinItems", "MaxItems", "MinProperties",
@@ -245,9 +250,23 @@ final class RubySupportValues {
         }
     }
 
+    /**
+     * A schema pattern with its anchors written for Ruby, whose {@code ^} and {@code $} match at
+     * every line: the start of the value is {@code \A} and its end is {@code \z}. An escaped anchor
+     * and one inside a character class are literal and stay as they are.
+     */
+    static String wholeValueAnchors(final String pattern) {
+        return PATTERN_TOKEN.matcher(pattern).replaceAll(token -> Matcher.quoteReplacement(
+                switch (token.group()) {
+                    case "^" -> "\\A";
+                    case "$" -> "\\z";
+                    default -> token.group();
+                }));
+    }
+
     static void putCheck(final Map<String, Object> check) {
         check.put("rubyMessage", quoted(check.get("message")));
-        check.put("rubyPattern", quoted(check.get("pattern")));
+        check.put("rubyPattern", quoted(wholeValueAnchors(text(check.get("pattern")))));
         for (final String kind : CHECK_KINDS) {
             check.put("ruby" + kind + "Blocks", when(isSet(check.get("is" + kind))));
         }

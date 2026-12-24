@@ -10,7 +10,6 @@
 import asyncio
 import base64
 import functools
-import ssl
 from datetime import timedelta
 from typing import (
     Any,
@@ -31,7 +30,6 @@ from typing import (
 )
 from urllib.parse import quote, quote_plus, urlencode, urlsplit, urlunsplit
 
-import urllib3
 from pydantic import BaseModel
 
 from ..api_client import ApiClient, StreamingApiClient
@@ -47,9 +45,9 @@ from ..stream_options import StreamOptions
 from ..default_api_client import (
     DefaultApiClient,
     RequestHandle,
-    _decode_with_charset,
+    _IDEMPOTENT_METHODS,
     _is_retryable_status,
-    _is_text_content_type,
+    _is_tls_failure,
     _merge_headers,
     _remove_header,
     _retry_delay,
@@ -102,13 +100,6 @@ class CallOptions(Protocol):
 
     @property
     def raw_query(self) -> Optional[str]: ...
-
-
-# Methods that may be sent again after a connection drops with no response (RFC 9110 9.2.2).
-# A POST or PATCH is sent once, because the server may already have acted on it.
-_IDEMPOTENT_METHODS = frozenset(
-    {"GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE", "QUERY"}
-)
 
 
 def _is_replayable(body: Any) -> bool:
@@ -165,10 +156,11 @@ def _without_encoded_part(value: Any) -> Any:
     return value.value if isinstance(value, EncodedPart) else value
 
 
-def _is_tls_failure(error: NetworkException) -> bool:
-    """A certificate or handshake failure will fail the same way again."""
-    cause = error.__cause__
-    return isinstance(cause, (ssl.SSLError, urllib3.exceptions.SSLError))
+class _Attempts:
+    """The retries one call has used: the replay after a 401 goes on with the count of the first send."""
+
+    def __init__(self) -> None:
+        self.used = 0
 
 
 class _NoAuth:
@@ -1090,6 +1082,7 @@ class BaseApi:
         if timeout is not None:
             deadline = clock.monotonic() + timeout / 1000.0
         sent = headers
+        attempts = _Attempts()
 
         async def send_recorded(
             current: Dict[str, str], left: Optional[float]
@@ -1099,7 +1092,14 @@ class BaseApi:
             return await send(current, left)
 
         response = await self._send_with_retries(
-            method, headers, body, rebuild_headers, max_retries, deadline, send_recorded
+            method,
+            headers,
+            body,
+            rebuild_headers,
+            max_retries,
+            attempts,
+            deadline,
+            send_recorded,
         )
         invalidate = getattr(auth, "invalidate_access_token", None)
         if (
@@ -1125,6 +1125,7 @@ class BaseApi:
                 body,
                 rebuild_headers,
                 max_retries,
+                attempts,
                 deadline,
                 send,
             )
@@ -1147,6 +1148,7 @@ class BaseApi:
                     body,
                     rebuild_headers,
                     max_retries,
+                    attempts,
                     deadline,
                     send,
                 )
@@ -1165,6 +1167,7 @@ class BaseApi:
         body: Any,
         rebuild_headers: Callable[..., Awaitable[Dict[str, str]]],
         max_retries: int,
+        attempts: _Attempts,
         deadline: Optional[float],
         send: Callable[[Dict[str, str], Optional[float]], Awaitable[_Resp]],
     ) -> _Resp:
@@ -1176,7 +1179,8 @@ class BaseApi:
         for the ``Retry-After`` header or the exponential backoff, and every
         retry rebuilds the headers. The wait must fit in what is left of the
         end-to-end ``deadline``; otherwise the last outcome stands. A timeout
-        is the budget running out, so it is not retried.
+        is the budget running out, so it is not retried. ``attempts`` counts the
+        retries of the whole call, the replay after a ``401`` included.
         """
         client = self._api_client
         clock = clock_of(client)
@@ -1186,9 +1190,9 @@ class BaseApi:
             and not client.transport_options.jitter
             else None
         )
-        attempt = 0
         current = headers
         while True:
+            attempt = attempts.used
             response: Optional[_Resp] = None
             failure: Optional[NetworkException] = None
             try:
@@ -1226,7 +1230,7 @@ class BaseApi:
             if response is not None:
                 self._discard(response)
             await clock.asleep(delay)
-            attempt += 1
+            attempts.used += 1
             current = await rebuild_headers()
 
     async def _send(
@@ -1250,6 +1254,7 @@ class BaseApi:
                 client.send_request, method, url, headers, body
             )
         handle = RequestHandle()
+        handle._single_attempt = True
         pending = asyncio.ensure_future(
             asyncio.to_thread(
                 client.send_request, method, url, headers, body, False, handle, deadline
@@ -1309,36 +1314,11 @@ class BaseApi:
         Base64 text otherwise, as a buffered response is.
         """
 
-        def read() -> bytes:
-            chunks: List[bytes] = []
-            total = 0
-            try:
-                while total < limit:
-                    chunk = response.body.read(limit - total)
-                    if not chunk:
-                        break
-                    chunks.append(chunk)
-                    total += len(chunk)
-            except Exception:
-                pass
-            finally:
-                response.body.close()
-            return b"".join(chunks)
-
         try:
-            raw = await asyncio.to_thread(read)
+            return await asyncio.to_thread(response.read_bounded, limit)
         except asyncio.CancelledError:
             response.body.close()
             raise
-        content_type = response.headers.get("content-type") or ""
-        text = (
-            _decode_with_charset(raw, content_type)
-            if _is_text_content_type(content_type)
-            else base64.b64encode(raw).decode("ascii")
-        )
-        return ApiHttpResponse(
-            status_code=response.status_code, body=text, headers=response.headers
-        )
 
     async def _invoke_api_for_stream(
         self,

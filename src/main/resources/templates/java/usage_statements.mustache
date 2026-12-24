@@ -1,5 +1,11 @@
 String host = System.getenv("{{envBaseUrlVariable}}");
+if (host == null) {
+    throw new IllegalStateException("{{envBaseUrlVariable}} is not set");
+}
 String token = System.getenv("{{envTokenVariable}}");
+if (token == null) {
+    throw new IllegalStateException("{{envTokenVariable}} is not set");
+}
 {{#javaFiles.exampleCalls}}
 try ({{clientClassName}} client = {{clientClassName}}.withToken(host, token)) {
 {{#returning}}

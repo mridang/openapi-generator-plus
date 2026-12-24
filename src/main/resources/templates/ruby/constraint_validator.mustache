@@ -13,9 +13,10 @@ module {{moduleName}}
   # @api private
   module ConstraintValidator
 {{#rubyConstraintBlocks}}
-    # Compiles a schema pattern, or returns +nil+ when Ruby's engine cannot
+    # Compiles a schema pattern, whose anchors the generator has written as the
+    # start and the end of the whole value, or returns +nil+ when Ruby's engine cannot
     # compile it, in which case the pattern is not enforced.
-    # @param source [String] the pattern as the schema spells it
+    # @param source [String] the pattern
     # @return [Regexp, nil]
     def self.compile(source)
       Regexp.new(source)
@@ -78,10 +79,10 @@ module {{moduleName}}
         fail_at(path, '{{{rubyMessage}}}') if mismatch?({{patternName}}_PATTERN, field)
 {{/rubyPatternBlocks}}
 {{#rubyMinimumBlocks}}
-        fail_at(path, '{{{rubyMessage}}}') if below?(field, {{{limitLiteral}}})
+        fail_at(path, '{{{rubyMessage}}}') unless at_least?(field, {{{limitLiteral}}})
 {{/rubyMinimumBlocks}}
 {{#rubyMaximumBlocks}}
-        fail_at(path, '{{{rubyMessage}}}') if above?(field, {{{limitLiteral}}})
+        fail_at(path, '{{{rubyMessage}}}') unless at_most?(field, {{{limitLiteral}}})
 {{/rubyMaximumBlocks}}
 {{#rubyExclusiveMinimumBlocks}}
         fail_at(path, '{{{rubyMessage}}}') unless above?(field, {{{limitLiteral}}})
@@ -144,13 +145,30 @@ module {{moduleName}}
       value > limit
     end
 
+    # Whether +value+ is greater than or equal to +limit+. NaN is not.
+    # @param value [Numeric] the value
+    # @param limit [Numeric] the bound
+    # @return [Boolean]
+    def self.at_least?(value, limit)
+      value >= limit
+    end
+
+    # Whether +value+ is less than or equal to +limit+. NaN is not.
+    # @param value [Numeric] the value
+    # @param limit [Numeric] the bound
+    # @return [Boolean]
+    def self.at_most?(value, limit)
+      value <= limit
+    end
+
     # Whether +value+ divided by +limit+ is a whole number, within 1e-9.
+    # A value that is not finite is a multiple of nothing.
     # @param value [Numeric] the value
     # @param limit [Float] the divisor
     # @return [Boolean]
     def self.multiple_of?(value, limit)
       quotient = value.to_f / limit
-      (quotient - quotient.round).abs < 1e-9
+      quotient.finite? && (quotient - quotient.round).abs < 1e-9
     end
 
     # Raises the argument error for a violation.
@@ -160,7 +178,7 @@ module {{moduleName}}
     def self.fail_at(path, message)
       raise ArgumentError, "Invalid request body: #{path} #{message}"
     end
-    private_class_method :compile, :validate_value, :mismatch?, :below?, :above?, :multiple_of?, :fail_at{{#constraintModels}},
+    private_class_method :compile, :validate_value, :mismatch?, :below?, :above?, :at_least?, :at_most?, :multiple_of?, :fail_at{{#constraintModels}},
                          :check_{{vendorExtensions.validatorName}}{{/constraintModels}}
 {{/rubyConstraintBlocks}}
 {{#rubyNoConstraintBlocks}}

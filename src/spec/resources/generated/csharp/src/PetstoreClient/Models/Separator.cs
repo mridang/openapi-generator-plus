@@ -53,7 +53,7 @@ internal sealed class SeparatorConverter : JsonConverter<Separator>
             "@@" => Separator.VALUE00400040,
             "a-b" => Separator.AB,
             "a_b" => Separator.AB2,
-            _ => throw new JsonException($"Unknown value '{value}' for enum Separator."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Separator"),
         };
     }
 
@@ -71,7 +71,7 @@ internal sealed class SeparatorConverter : JsonConverter<Separator>
                 Separator.VALUE00400040 => "@@",
                 Separator.AB => "a-b",
                 Separator.AB2 => "a_b",
-                _ => throw new JsonException($"Unknown value '{value}' for enum Separator."),
+                _ => throw new JsonException($"Unexpected value '{value}' for enum Separator"),
             },
             options
         );

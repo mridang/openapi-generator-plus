@@ -156,16 +156,22 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
   `authorization_pending` keeps polling and `slow_down` adds five seconds to
   the interval. Any other error is raised as `PetstoreClient.Errors.OAuth2ServerException`,
   and a device code that expires first raises `PetstoreClient.Errors.OAuth2TokenException`.
+
+  The `:cancellation_token` option takes a `PetstoreClient.CancellationToken`: cancelling it ends the
+  wait and the polling with `PetstoreClient.Errors.CancelledException`.
   """
-  @spec poll_for_token(t(), DeviceAuthorization.t()) :: t()
-  def poll_for_token(%__MODULE__{} = self, %DeviceAuthorization{} = authorization) do
+  @spec poll_for_token(t(), DeviceAuthorization.t(), keyword()) :: t()
+  def poll_for_token(%__MODULE__{} = self, %DeviceAuthorization{} = authorization, opts \\ []) do
     params = %{
       "grant_type" => @device_code_grant_type,
       "client_id" => self.client_id,
       "device_code" => authorization.device_code
     }
 
-    poll(self, authorization, params, authorization.interval, token_clock(self).monotonic_ms())
+    tokens = [Keyword.get(opts, :cancellation_token)]
+    started = token_clock(self).monotonic_ms()
+
+    poll(self, authorization, params, {authorization.interval, started}, tokens)
   end
 
   # The clock of the API client the token manager was given, which polls and times the device flow.
@@ -173,15 +179,17 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
     PetstoreClient.Clock.for_client(Agent.get(manager, & &1.api_client, :infinity))
   end
 
-  defp poll(self, authorization, params, interval, started) do
+  defp poll(self, authorization, params, {interval, started}, tokens) do
     clock = token_clock(self)
+    :ok = PetstoreClient.CancellationToken.check!(tokens)
 
     if clock.monotonic_ms() - started + interval * 1000 > authorization.expires_in * 1000 do
       raise PetstoreClient.Errors.OAuth2TokenException,
         message: "Device authorization expired before the user approved it"
     end
 
-    clock.sleep(interval * 1000)
+    pause(clock, interval * 1000, tokens)
+    :ok = PetstoreClient.CancellationToken.check!(tokens)
 
     result =
       try do
@@ -196,13 +204,31 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
         self
 
       {:server_error, %{code: "authorization_pending"}, _} ->
-        poll(self, authorization, params, interval, started)
+        poll(self, authorization, params, {interval, started}, tokens)
 
       {:server_error, %{code: "slow_down"}, _} ->
-        poll(self, authorization, params, interval + @slow_down_s, started)
+        poll(self, authorization, params, {interval + @slow_down_s, started}, tokens)
 
       {:server_error, e, stacktrace} ->
         reraise e, stacktrace
+    end
+  end
+
+  # The wait between two polls. With a cancellation token it wakes every 10 ms to look at it,
+  # so a cancel ends the wait at once.
+  defp pause(clock, milliseconds, [nil]), do: clock.sleep(milliseconds)
+
+  defp pause(clock, milliseconds, tokens) do
+    pause_until(clock, clock.monotonic_ms() + milliseconds, tokens)
+  end
+
+  defp pause_until(clock, stop_at, tokens) do
+    :ok = PetstoreClient.CancellationToken.check!(tokens)
+    left = stop_at - clock.monotonic_ms()
+
+    if left > 0 do
+      clock.sleep(min(left, 10))
+      pause_until(clock, stop_at, tokens)
     end
   end
 

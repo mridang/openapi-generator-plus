@@ -73,4 +73,20 @@ class OverridePathParametersRuleTest extends BaseRuleTest<OverridePathParameters
     void pathListIsCleared() {
         assertNull(Objects.requireNonNull(run().getPaths().get("/p")).getParameters());
     }
+
+    @Test
+    @DisplayName("an operation parameter the reader replaced is put back from the document as written")
+    void declaredParameterIsRestored() {
+        final OpenAPI declaredCopy = new OpenAPIV3Parser().readContents(SPEC, null, null).getOpenAPI();
+        final OpenAPI merged = new OpenAPIV3Parser().readContents(SPEC, null, null).getOpenAPI();
+        final var item = Objects.requireNonNull(merged.getPaths().get("/p"));
+        // What the reader of a 3.0 document leaves: the path-level parameter where the operation's own was.
+        Objects.requireNonNull(item.getGet()).setParameters(new java.util.ArrayList<>(List.of(
+                Objects.requireNonNull(item.getParameters()).getFirst())));
+        new OverridePathParametersRule(declaredCopy).apply(merged, Map.of(), logger);
+        final List<Parameter> parameters = operation(merged, true).getParameters();
+        assertAll(
+                () -> assertEquals(2, parameters.size()),
+                () -> assertEquals(java.util.Set.of("integer"), parameters.get(0).getSchema().getTypes()));
+    }
 }

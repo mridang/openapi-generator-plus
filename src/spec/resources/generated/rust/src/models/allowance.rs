@@ -48,7 +48,7 @@ impl<'de> serde::Deserialize<'de> for AllowanceGradeEnum {
             2 => Ok(AllowanceGradeEnum::Number2),
             3 => Ok(AllowanceGradeEnum::Number3),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value} for enum AllowanceGradeEnum"
+                "Unexpected value '{value}' for enum AllowanceGradeEnum"
             ))),
         }
     }
@@ -100,7 +100,7 @@ impl<'de> serde::Deserialize<'de> for AllowanceOffsetEnum {
             0 => Ok(AllowanceOffsetEnum::Number0),
             1 => Ok(AllowanceOffsetEnum::Number1),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value} for enum AllowanceOffsetEnum"
+                "Unexpected value '{value}' for enum AllowanceOffsetEnum"
             ))),
         }
     }
@@ -157,7 +157,7 @@ impl<'de> serde::Deserialize<'de> for AllowanceWeightEnum {
             return Ok(AllowanceWeightEnum::Number2Dot5);
         }
         Err(serde::de::Error::custom(format!(
-            "unknown value {value:?} for enum AllowanceWeightEnum"
+            "Unexpected value '{value}' for enum AllowanceWeightEnum"
         )))
     }
 }
@@ -201,7 +201,7 @@ impl<'de> serde::Deserialize<'de> for AllowanceConfirmedEnum {
             return Ok(AllowanceConfirmedEnum::True);
         }
         Err(serde::de::Error::custom(format!(
-            "unknown value {value:?} for enum AllowanceConfirmedEnum"
+            "Unexpected value '{value}' for enum AllowanceConfirmedEnum"
         )))
     }
 }

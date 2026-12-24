@@ -34,11 +34,18 @@ public record SlotChoice2
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(MatchedInstances);
     }
 
-    /// <summary>Keeps the class name as the string form, as a plain class does; a record would print its members.</summary>
+    /// <summary>The string form shows the values the union holds, each in its own string form, so a secret stays masked.</summary>
     public override string ToString()
     {
-        return base.ToString() ?? string.Empty;
+        return $"{GetType().Name}(MatchedInstances={(global::PetstoreClient.ObjectSerializer.Describe(MatchedInstances))})";
     }
+
+    /// <summary>Whether the union holds at least one value and every value it holds is one of its variants.</summary>
+    private bool HoldsOnlyVariants =>
+        MatchedInstances.Count > 0
+        && MatchedInstances.All(instance =>
+            false || instance is SlotChoice || instance is Dictionary<string, object>
+        );
 
     /// <summary>
     /// Every union variant that successfully validated against the payload.
@@ -74,6 +81,14 @@ public record SlotChoice2
         MatchedInstances = matchedInstances;
     }
 
+    /// <summary>Wraps a <c>SlotChoice</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static SlotChoice2 FromSlotChoice(SlotChoice value)
+    {
+        return new SlotChoice2(value);
+    }
+
     /// <summary>Whether a retained variant is a <c>SlotChoice</c>.</summary>
     /// <returns>True when one is.</returns>
     public bool IsSlotChoice()
@@ -85,7 +100,15 @@ public record SlotChoice2
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public SlotChoice? AsSlotChoice()
     {
-        return MatchedInstances.OfType<SlotChoice>().FirstOrDefault();
+        return MatchedInstances.OfType<SlotChoice>().Select(instance => (SlotChoice?)instance).FirstOrDefault();
+    }
+
+    /// <summary>Wraps a <c><![CDATA[Dictionary<string, object>]]></c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static SlotChoice2 FromObject(Dictionary<string, object> value)
+    {
+        return new SlotChoice2(value);
     }
 
     /// <summary>Whether a retained variant is a <c><![CDATA[Dictionary<string, object>]]></c>.</summary>
@@ -99,7 +122,7 @@ public record SlotChoice2
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Dictionary<string, object>? AsObject()
     {
-        return MatchedInstances.OfType<Dictionary<string, object>>().FirstOrDefault();
+        return MatchedInstances.OfType<Dictionary<string, object>>().Select(instance => (Dictionary<string, object>?)instance).FirstOrDefault();
     }
 
     private sealed class SlotChoice2Converter : JsonConverter<SlotChoice2>
@@ -116,12 +139,15 @@ public record SlotChoice2
             /* Declaration order: the bare anyOf set is alphabetical. */
             try
             {
-                matched.Add(JsonSerializer.Deserialize<SlotChoice>(raw, options)!);
+                AddDistinct(matched, JsonSerializer.Deserialize<SlotChoice>(raw, options)!);
             }
             catch (JsonException) { }
             try
             {
-                matched.Add(JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options)!);
+                AddDistinct(
+                    matched,
+                    JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options)!
+                );
             }
             catch (JsonException) { }
             if (matched.Count > 0)
@@ -138,12 +164,31 @@ public record SlotChoice2
             );
         }
 
+        /// <summary>Keeps a match once when two variants decode to equal values, so a decoded value equals one built by a factory.</summary>
+        private static void AddDistinct(List<object> matched, object candidate)
+        {
+            if (
+                !matched.Any(existing =>
+                    global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)
+                )
+            )
+            {
+                matched.Add(candidate);
+            }
+        }
+
         public override void Write(
             Utf8JsonWriter writer,
             SlotChoice2 value,
             JsonSerializerOptions options
         )
         {
+            if (!value.HoldsOnlyVariants)
+            {
+                throw new JsonException(
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the SlotChoice2 union"
+                );
+            }
             /* anyOf is inclusive, so emit the union of every retained variant's
              * fields. Serialize each matched variant to its own JSON object and
              * merge their properties into a single object; the last variant to

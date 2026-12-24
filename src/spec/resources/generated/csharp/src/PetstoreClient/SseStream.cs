@@ -159,6 +159,12 @@ public sealed class SseStream<T>
     /// <summary>The headers of the current connection, with lower-cased names and every repeated line kept.</summary>
     public ResponseHeaders Headers => _current.Headers;
 
+    /// <summary>
+    /// The id of the last event the stream read, or the id the call started from, or an empty string when there is none.
+    /// A caller stores it to resume later with <c>StreamOptions.LastEventId</c>.
+    /// </summary>
+    public string LastEventId => Volatile.Read(ref _lastEventId);
+
     private global::System.Threading.Tasks.Task<ByteStream> ConnectAsync(
         CancellationToken cancellationToken
     )

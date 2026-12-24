@@ -1352,11 +1352,17 @@ public abstract class BaseApi
                                 ? (T)(object)new System.IO.MemoryStream(bytes)
                                 : (T)(object)bytes;
                     }
-                    else if (decodeByStatus is null && typeof(T) == typeof(string))
+                    else if (
+                        decodeByStatus is null
+                        && typeof(T) == typeof(string)
+                        && !string.IsNullOrEmpty(responseContentType)
+                        && !HeaderSelector.IsJsonMime(responseContentType)
+                    )
                     {
-                        /* A string return is the body text itself: it is never JSON-parsed, so a body
-                           that is not valid JSON comes back unchanged. Under a binary content type the
-                           transport carries the bytes as base64, which never reaches the caller (D107). */
+                        /* A string return under a content type that is not JSON is the body text itself, and
+                           a JSON or absent content type is decoded like any JSON value (D32). Under a binary
+                           content type the transport carries the bytes as base64, which never reaches the
+                           caller (D107). */
                         data = (T)
                             (object)(
                                 IsTextResponseContentType(responseContentType)
@@ -1365,7 +1371,7 @@ public abstract class BaseApi
                             );
                     }
                     else if (
-                        responseContentType != null
+                        !string.IsNullOrEmpty(responseContentType)
                         && !HeaderSelector.IsJsonMime(responseContentType)
                     )
                     {

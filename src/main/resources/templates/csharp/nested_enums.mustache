@@ -31,7 +31,7 @@
                 {{#members}}
                 {{{literal}}} => {{typeName}}.{{name}},
                 {{/members}}
-                _ => throw new global::System.Text.Json.JsonException($"Unknown value '{value}' for enum {{typeName}}.")
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum {{typeName}}")
             };
         }
 
@@ -42,7 +42,7 @@
                 {{#members}}
                 {{typeName}}.{{name}} => {{{literal}}},
                 {{/members}}
-                _ => throw new global::System.Text.Json.JsonException($"Unknown value '{value}' for enum {{typeName}}.")
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum {{typeName}}")
             }, options);
         }
     }

@@ -569,11 +569,13 @@ final class ValueSerializer
      *
      * @param array<string, mixed>                  $query  the query parameters so far
      * @param string|array<int|string, string>|null $styled the result of {@see serializeStyled()}
+     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param array<string, bool>                   $allowReservedKeys the query names that keep reserved characters literal;
      *                                                                 the fields of an exploded object join them
      *
      * @return array<string, mixed> the query parameters with the value added
      */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public static function putQueryParam(array $query, string $name, string|array|null $styled, array &$allowReservedKeys = []): array
     {
         if (is_array($styled) && $styled !== [] && !array_is_list($styled)) {

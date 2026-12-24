@@ -1297,7 +1297,7 @@ def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.close/1
 def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.invalidate_access_token/1 (t()) :: :ok
 def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.invalidate_refused_token/2 (t(), String.t()) :: :ok
 def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.new/6 (String.t(), String.t() | nil, String.t(), String.t(), [String.t()], keyword()) :: t()
-def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.poll_for_token/2 (t(), PetstoreClient.Auth.OAuth.DeviceAuthorization.t()) :: t()
+def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.poll_for_token/3 (t(), PetstoreClient.Auth.OAuth.DeviceAuthorization.t(), keyword()) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.request_device_authorization/1 (t()) :: PetstoreClient.Auth.OAuth.DeviceAuthorization.t()
 def PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.build_authorization_url/2 (t(), String.t() | nil) :: String.t()
 def PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.new/4 (String.t(), String.t() | nil, String.t(), [String.t()]) :: t()
@@ -1338,7 +1338,6 @@ def PetstoreClient.Auth.PetStoreBearerAuthenticator.new/2
 def PetstoreClient.Auth.ServiceTokenAuthenticator.new/2
 def PetstoreClient.Auth.SessionCookieAuthenticator.new/2
 def PetstoreClient.BodySource.from_factory/2 ((-> Enumerable.t()), non_neg_integer() | nil) :: %PetstoreClient.BodySource{kind: :factory, length: non_neg_integer() | nil, replayable: true, source: (-> Enumerable.t())}
-def PetstoreClient.BodySource.multipart/1 ([binary() | t()]) :: t()
 def PetstoreClient.BodySource.of/1 (binary()) :: %PetstoreClient.BodySource{kind: :bytes, length: non_neg_integer(), replayable: true, source: binary()}
 def PetstoreClient.BodySource.of_file/1 (binary()) :: %PetstoreClient.BodySource{kind: :file, length: nil, replayable: true, source: binary()}
 def PetstoreClient.BodySource.once/2 (Enumerable.t() | pid(), non_neg_integer() | nil) :: %PetstoreClient.BodySource{kind: :once, length: non_neg_integer() | nil, replayable: false, source: Enumerable.t() | pid()}
@@ -1347,6 +1346,7 @@ def PetstoreClient.BodySource.replayable?/1 (term()) :: boolean()
 def PetstoreClient.BodySource.single_use?/1 (term()) :: boolean()
 def PetstoreClient.ByteStream.bytes_delivered/1 (t()) :: non_neg_integer()
 def PetstoreClient.ByteStream.close/1 (t()) :: :ok
+def PetstoreClient.ByteStream.closed?/1 (t()) :: boolean()
 def PetstoreClient.ByteStream.new/4 (integer(), PetstoreClient.ResponseHeaders.t(), Enumerable.t(), (-> :ok)) :: t()
 def PetstoreClient.ByteStream.read_all!/1 (t()) :: binary()
 def PetstoreClient.ByteStream.read_all/1 (t()) :: {:ok, binary()} | {:error, Exception.t()}
@@ -1429,7 +1429,9 @@ def PetstoreClient.Errors.UnsupportedMediaTypeException.unsupported_media_type?/
 def PetstoreClient.Errors.UpstreamFailureException.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
 def PetstoreClient.Errors.UpstreamFailureException.typed_error_body/1 (t()) :: PetstoreClient.Models.UpstreamFailure.t() | nil
 def PetstoreClient.JsonLinesStream.close/1 (t()) :: :ok
+def PetstoreClient.JsonLinesStream.closed?/1 (t()) :: boolean()
 def PetstoreClient.JsonLinesStream.from_source/4 (PetstoreClient.ByteStream.t(), (String.t() -> term()) | nil, pos_integer(), boolean()) :: t()
+def PetstoreClient.JsonLinesStream.lines_read/1 (t()) :: non_neg_integer()
 def PetstoreClient.JsonLinesStream.open/3 ((keyword() -> {:ok, map()} | {:error, Exception.t()}), keyword(), keyword()) :: {:ok, t()} | {:error, Exception.t()}
 def PetstoreClient.Models.AccessRefusal.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.AccessRefusal.json_key_map/0 () :: %{required(String.t()) => atom()}
@@ -3083,6 +3085,7 @@ def PetstoreClient.ObjectSerializer.convert_to_type/2 (term(), String.t()) :: te
 def PetstoreClient.ObjectSerializer.deserialize/2 (String.t() | nil, String.t()) :: term()
 def PetstoreClient.ObjectSerializer.encode_base64_param/1 (term()) :: term()
 def PetstoreClient.ObjectSerializer.encode_uuid_param/1 (term()) :: term()
+def PetstoreClient.ObjectSerializer.equal?/2 (term(), term()) :: boolean()
 def PetstoreClient.ObjectSerializer.find_and_cast_into_type/2
 def PetstoreClient.ObjectSerializer.format_protobuf_duration/1 (Duration.t()) :: String.t()
 def PetstoreClient.ObjectSerializer.json_max_depth/1 (binary()) :: non_neg_integer()
@@ -3103,6 +3106,7 @@ def PetstoreClient.ResponseHeaders.drop/2 (t() | map() | nil, [String.t()]) :: t
 def PetstoreClient.ResponseHeaders.empty?/1 (t() | map() | nil) :: boolean()
 def PetstoreClient.ResponseHeaders.get/2 (t() | map() | nil, String.t()) :: String.t() | nil
 def PetstoreClient.ResponseHeaders.get_all/2 (t() | map() | nil, String.t()) :: [String.t()]
+def PetstoreClient.ResponseHeaders.names/1 (t() | map() | nil) :: [String.t()]
 def PetstoreClient.ResponseHeaders.new/1 (t() | map() | nil) :: t()
 def PetstoreClient.SecretString.equal?/2 (t(), t()) :: boolean()
 def PetstoreClient.SecretString.expose/1 (t()) :: binary()
@@ -3114,6 +3118,9 @@ def PetstoreClient.Servers.server_0/0 () :: PetstoreClient.ServerConfiguration.t
 def PetstoreClient.Servers.server_1/0 () :: PetstoreClient.ServerConfiguration.t()
 def PetstoreClient.Servers.server_2/0 () :: PetstoreClient.ServerConfiguration.t()
 def PetstoreClient.SseStream.close/1 (t()) :: :ok
+def PetstoreClient.SseStream.closed?/1 (t()) :: boolean()
+def PetstoreClient.SseStream.events_delivered/1 (t()) :: non_neg_integer()
+def PetstoreClient.SseStream.last_event_id/1 (t()) :: String.t()
 def PetstoreClient.SseStream.open/3 ((keyword() -> {:ok, map()} | {:error, Exception.t()}), keyword(), keyword()) :: {:ok, t()} | {:error, Exception.t()}
 def PetstoreClient.StreamBody.cancel_all/1 (term()) :: :ok
 def PetstoreClient.StreamBody.close/1 (t()) :: :ok
@@ -3123,6 +3130,7 @@ def PetstoreClient.TraceContextUtil.inject_trace_context/1 (%{optional(String.t(
 def PetstoreClient.TransportOptions.new/1 (keyword()) :: t()
 def PetstoreClient.error?/1 (term()) :: boolean()
 def PetstoreClient.errors/0 () :: [module(), ...]
+def PetstoreClient.version/0 () :: String.t()
 defmodule PetstoreClient
 defmodule PetstoreClient.AnyOfComposite
 defmodule PetstoreClient.Api
@@ -3738,7 +3746,6 @@ defstruct PetstoreClient.Errors.NotFoundException [:__exception__, :cause, :erro
 defstruct PetstoreClient.Errors.NotImplementedException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
 defstruct PetstoreClient.Errors.NotImplementedModelException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
 defstruct PetstoreClient.Errors.OAuth2ServerException [:__exception__, :code, :description, :message, :raw_body, :status_code, :uri]
-defstruct PetstoreClient.Errors.OAuth2TokenException [:__exception__, :message]
 defstruct PetstoreClient.Errors.PaginationException [:__exception__, :message, :request_path]
 defstruct PetstoreClient.Errors.PayloadTooLargeException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
 defstruct PetstoreClient.Errors.PaymentRequiredException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]

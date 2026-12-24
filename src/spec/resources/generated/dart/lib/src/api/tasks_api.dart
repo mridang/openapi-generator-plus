@@ -15,7 +15,6 @@ import '../errors/api_exception.dart';
 import '../models/task.dart';
 import 'options/get_current_task_options.dart';
 
-/// TasksApi provides methods for the Tasks API group.
 /// The contract of [TasksApi]: every operation of the Tasks API group and its
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
@@ -27,6 +26,7 @@ abstract interface class TasksApiInterface {
   );
 }
 
+/// TasksApi provides methods for the Tasks API group.
 class TasksApi extends BaseApi implements TasksApiInterface {
   TasksApi({
     super.apiClient,

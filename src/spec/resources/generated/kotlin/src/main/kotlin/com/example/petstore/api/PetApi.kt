@@ -1086,7 +1086,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
      * @deprecated This operation is deprecated.
-     * Find out more about filtering
      * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
      */
     @Deprecated("This operation is deprecated.")

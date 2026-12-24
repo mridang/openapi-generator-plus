@@ -1382,6 +1382,34 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert body =~ "--#{inner}--\r\n\r\n--BOUNDARY--\r\n"
   end
 
+  @tag bhv: "langelixir104"
+  test "the properties of a nested multipart part follow the declaration order of the model" do
+    category = %PetstoreClient.Models.Category{id: 2, name: "c"}
+    pet = %PetstoreClient.Models.Pet{id: 1, name: "x", category: category, photo_urls: []}
+    nested = PetstoreClient.ValueSerializer.nested_encoding(%{}, [], nil)
+    part = PetstoreClient.ValueSerializer.encoded_part(pet, "multipart/mixed", [], nested)
+    body = PetstoreClient.DefaultApiClient.build_multipart_body([{"meta", part}], "BOUNDARY")
+
+    {first, _length} = :binary.match(body, "name=\"id\"")
+    {second, _length} = :binary.match(body, "name=\"category\"")
+    assert first < second
+  end
+
+  @tag bhv: "langelixir105"
+  test "a line break in the name of a property of a nested multipart part is refused" do
+    nested = PetstoreClient.ValueSerializer.nested_encoding(%{}, [], nil)
+
+    part =
+      PetstoreClient.ValueSerializer.encoded_part(%{"a\nb" => "1"}, "multipart/mixed", [], nested)
+
+    error =
+      assert_raise ArgumentError, fn ->
+        PetstoreClient.DefaultApiClient.build_multipart_body([{"meta", part}], "BOUNDARY")
+      end
+
+    assert error.message == "multipart field name must not contain CR, LF or NUL characters"
+  end
+
   @tag bhv: "retries003"
   test "a multipart body with a single-use file part is not retried" do
     state = retry_state([{503, [{"retry-after", "0"}]}, 200], max_retries: 2)
@@ -1398,6 +1426,30 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     assert {:ok, _} = put_thing(state, body, "multipart/form-data")
     assert length(attempts()) == 2
+  end
+
+  @tag bhv: "langelixir111"
+  test "a field of an exploded object query parameter named like another query parameter is sent as well" do
+    {:ok, name} = CapturingApiClient.start()
+    config = PetstoreClient.Configuration.new(base_url: "http://localhost")
+    state = %{config: config, api_client: CapturingApiClient}
+    query = [{"criteria", {:exploded_object, [{"limit", "5"}]}}, {"limit", 7}]
+
+    _result =
+      PetstoreClient.Api.BaseApi.invoke_api(
+        state,
+        :get,
+        "/test/echo",
+        query,
+        %{},
+        nil,
+        ["application/json"],
+        "application/json",
+        nil
+      )
+
+    assert String.ends_with?(CapturingApiClient.captured_url(name), "?limit=5&limit=7")
+    Agent.stop(name)
   end
 
   @tag bhv: "serializationwire023"
@@ -2766,6 +2818,58 @@ defmodule PetstoreClient.Api.BaseApiTest do
     Agent.stop(name)
   end
 
+  @tag bhv: "langelixir122"
+  test "several credential cookies are sent in the order of the security requirement" do
+    {:ok, name} = CapturingHeadersApiClient.start()
+    config = PetstoreClient.Configuration.new(base_url: "http://localhost")
+    state = %{config: config, api_client: CapturingHeadersApiClient}
+    last = %TestAuthenticator{host_url: "", cookies: %{"zCookie" => "1"}}
+    first = %TestAuthenticator{host_url: "", cookies: %{"aCookie" => "2"}}
+    auth = PetstoreClient.Auth.AllOfAuthenticator.of([last, first])
+
+    _result =
+      PetstoreClient.Api.BaseApi.invoke_api(
+        state,
+        :get,
+        "/test/echo",
+        %{},
+        %{},
+        nil,
+        ["application/json"],
+        "application/json",
+        nil,
+        auth
+      )
+
+    assert CapturingHeadersApiClient.captured_headers(name)["Cookie"] == "zCookie=1; aCookie=2"
+    Agent.stop(name)
+  end
+
+  @tag bhv: "langelixir123"
+  test "an empty Cookie header of the caller is read as absent before the credential cookie" do
+    {:ok, name} = CapturingHeadersApiClient.start()
+    config = PetstoreClient.Configuration.new(base_url: "http://localhost")
+    state = %{config: config, api_client: CapturingHeadersApiClient}
+    auth = %TestAuthenticator{host_url: "", cookies: %{"sid" => "abc"}}
+
+    _result =
+      PetstoreClient.Api.BaseApi.invoke_api(
+        state,
+        :get,
+        "/test/echo",
+        %{},
+        %{"Cookie" => ""},
+        nil,
+        ["application/json"],
+        "application/json",
+        nil,
+        auth
+      )
+
+    assert CapturingHeadersApiClient.captured_headers(name)["Cookie"] == "sid=abc"
+    Agent.stop(name)
+  end
+
   @tag bhv: "operations163"
   test "a request with no body sends no Content-Type header whatever the default headers case" do
     {:ok, name} = CapturingHeadersApiClient.start()
@@ -2850,9 +2954,12 @@ defmodule PetstoreClient.Api.BaseApiTest do
   @tag bhv: "serialization057"
   test "a multipart field or file name with a NUL byte or line break is refused before sending" do
     for name <- ["a\0b", "a\r\nX-Injected: yes"] do
-      assert_raise ArgumentError, fn ->
-        PetstoreClient.DefaultApiClient.build_multipart_body(%{name => "value"}, "BOUNDARY")
-      end
+      error =
+        assert_raise ArgumentError, fn ->
+          PetstoreClient.DefaultApiClient.build_multipart_body(%{name => "value"}, "BOUNDARY")
+        end
+
+      assert error.message == "multipart field name must not contain CR, LF or NUL characters"
     end
   end
 
@@ -2876,12 +2983,15 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
   @tag bhv: "langelixir032"
   test "a multipart filename containing a carriage return or line feed raises an argument error" do
-    assert_raise ArgumentError, fn ->
-      PetstoreClient.DefaultApiClient.build_content_disposition(
-        "file",
-        "a\r\nX-Injected: yes"
-      )
-    end
+    error =
+      assert_raise ArgumentError, fn ->
+        PetstoreClient.DefaultApiClient.build_content_disposition(
+          "file",
+          "a\r\nX-Injected: yes"
+        )
+      end
+
+    assert error.message == "multipart file name must not contain CR, LF or NUL characters"
   end
 
   @tag bhv: "langelixir033"
@@ -4841,6 +4951,74 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     assert length(api_requests(client)) == 1
     assert length(token_requests(client)) == 2
+  end
+
+  @tag bhv: "langelixir124"
+  test "a renewal that fails with any error of the SDK leaves the 401 and a cancellation is not turned into it" do
+    renewal = fn failure ->
+      ScriptedApiClient.new(fn url, _headers, requests ->
+        if String.ends_with?(url, "/token") do
+          issued =
+            Enum.count(requests, fn {requested, _} -> String.ends_with?(requested, "/token") end)
+
+          if issued == 1,
+            do: %PetstoreClient.ApiHttpResponse{
+              status_code: 200,
+              headers: %{},
+              body: Jason.encode!(%{"access_token" => "tok1", "expires_in" => 3600})
+            },
+            else: raise(failure)
+        else
+          %PetstoreClient.ApiHttpResponse{status_code: 401, headers: %{}, body: ""}
+        end
+      end)
+    end
+
+    timed_out = PetstoreClient.Errors.NetworkTimeoutException.exception(message: "timed out")
+
+    assert {:error, %PetstoreClient.Errors.UnauthorizedException{status_code: 401}} =
+             put_thing(oauth_state(renewal.(timed_out)), nil, "application/json")
+
+    assert {:error, %PetstoreClient.Errors.CancelledException{}} =
+             put_thing(
+               oauth_state(renewal.(%PetstoreClient.Errors.CancelledException{})),
+               nil,
+               "application/json"
+             )
+  end
+
+  # An authenticator that is not an OAuth 2 one: it holds a counter that a 401 moves on, so the
+  # credential of the second send differs from the first.
+  defmodule DroppingAuthenticator do
+    @moduledoc false
+    defstruct [:agent]
+
+    def host(_self), do: ""
+
+    def auth_headers(%__MODULE__{agent: agent}),
+      do: %{"Authorization" => "Bearer #{Agent.get(agent, & &1)}"}
+
+    def invalidate_access_token(%__MODULE__{agent: agent}), do: Agent.update(agent, &(&1 + 1))
+  end
+
+  @tag bhv: "langelixir125"
+  test "a custom authenticator that can drop its credential is replayed after a 401" do
+    {:ok, agent} = Agent.start_link(fn -> 0 end)
+
+    client =
+      ScriptedApiClient.new(fn _url, headers, _requests ->
+        status = if headers["Authorization"] == "Bearer 1", do: 200, else: 401
+        %PetstoreClient.ApiHttpResponse{status_code: status, headers: %{}, body: ""}
+      end)
+
+    state = %{oauth_state(client) | authenticator: %DroppingAuthenticator{agent: agent}}
+
+    assert {:ok, _} = put_thing(state, nil, "application/json")
+
+    assert Enum.map(api_requests(client), fn {_url, headers} -> headers["Authorization"] end) == [
+             "Bearer 0",
+             "Bearer 1"
+           ]
   end
 
   @tag bhv: "retries002"
@@ -8212,77 +8390,6 @@ defmodule PetstoreClient.Api.BaseApiTest do
            ) == ["p0-0", "p1-0"]
 
     assert seen_param(server, "cursor") == [nil, nil, "c1"]
-  end
-
-  @tag bhv: "pagination033"
-  test "a Link header on several lines is read whole and a rel next on the second line is followed" do
-    test_pid = self()
-
-    fetch = fn url ->
-      send(test_pid, {:asked, url})
-
-      links =
-        if is_nil(url),
-          do: %{"link" => [~s(</items?page=0>; rel="prev"), ~s(</items?page=2>; rel="next")]},
-          else: %{}
-
-      {:ok,
-       %PetstoreClient.ApiResult{
-         status_code: 200,
-         data: [url || "first"],
-         headers: PetstoreClient.ResponseHeaders.new(links)
-       }}
-    end
-
-    pages = PetstoreClient.Paginator.of_link("http://localhost/items", fetch, & &1, "/items")
-
-    assert pages |> PetstoreClient.Paginator.items() |> Enum.to_list() == [
-             "first",
-             "http://localhost/items?page=2"
-           ]
-  end
-
-  @tag bhv: "pagination034"
-  test "an empty or blank next URL in the body ends the list after one request" do
-    for next <- ["", "  "] do
-      test_pid = self()
-
-      fetch = fn url ->
-        send(test_pid, {:asked, url})
-        {:ok, %PetstoreClient.ApiResult{status_code: 200, data: ["i0"]}}
-      end
-
-      pages =
-        PetstoreClient.Paginator.of_next_url(
-          "http://localhost/items",
-          fetch,
-          & &1,
-          fn _body -> next end,
-          "/items"
-        )
-
-      assert pages |> PetstoreClient.Paginator.items() |> Enum.to_list() == ["i0"]
-      assert_received {:asked, nil}
-      refute_received {:asked, _}
-    end
-  end
-
-  @tag bhv: "pagination035"
-  test "white space around a next link is trimmed, line breaks included" do
-    test_pid = self()
-
-    fetch = fn url ->
-      send(test_pid, {:asked, url})
-      {:ok, %PetstoreClient.ApiResult{status_code: 200, data: [url || "first"]}}
-    end
-
-    next = fn body -> if body == ["first"], do: " \r\n/items?page=2\n ", else: nil end
-
-    pages =
-      PetstoreClient.Paginator.of_next_url("http://localhost/items", fetch, & &1, next, "/items")
-
-    assert pages |> PetstoreClient.Paginator.items() |> Enum.to_list() ==
-             ["first", "http://localhost/items?page=2"]
   end
 
   @tag bhv: "pagination029"

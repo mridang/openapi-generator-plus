@@ -213,6 +213,21 @@ defmodule {{moduleName}}.ObjectSerializer do
   # Erlang keeps a map in key order up to 32 keys only, and in hash order above.
   # The sanitized tree is walked alongside the original value so nested models,
   # lists, sets and oneOf wrappers are ordered too.
+  # The merged object of an anyOf composite is written in the order of its variants and of the
+  # properties of each: a key stays where it first appeared and the later value replaces its value.
+  defp in_declaration_order(sanitized, %{__struct__: {{moduleName}}.AnyOfComposite} = composite)
+       when is_map(sanitized) and not is_struct(sanitized) do
+    merged =
+      Enum.reduce(composite.instances, [], fn instance, pairs ->
+        %Jason.OrderedObject{values: values} =
+          instance |> sanitize_for_serialization() |> in_declaration_order(instance)
+
+        Enum.reduce(values, pairs, fn {key, value}, acc -> put_in_place(acc, key, value) end)
+      end)
+
+    Jason.OrderedObject.new(merged)
+  end
+
   defp in_declaration_order(sanitized, %{__struct__: module} = struct) when is_map(sanitized) do
     cond do
       function_exported?(module, :json_key_order, 0) ->
@@ -254,6 +269,13 @@ defmodule {{moduleName}}.ObjectSerializer do
 
   defp in_declaration_order(sanitized, _original), do: sanitized
 
+  # Appends a key at the end, or puts a new value where the key first appeared.
+  defp put_in_place(pairs, key, value) do
+    if List.keymember?(pairs, key, 0),
+      do: List.keyreplace(pairs, key, 0, {key, value}),
+      else: pairs ++ [{key, value}]
+  end
+
   # A map as an object whose keys are in ascending code point order: a binary is
   # compared byte by byte, which is code point order in UTF-8.
   defp in_key_order(sanitized, original) do
@@ -275,6 +297,41 @@ defmodule {{moduleName}}.ObjectSerializer do
       do: Enum.sort(members, Decimal),
       else: Enum.sort(members)
   end
+
+  @doc """
+  Whether two values are equal by value, the equality of the models of every SDK.
+
+  A decimal compares by its number, so `1.5` equals `1.50`, which `==` does not say of two
+  `Decimal` structs (it compares the coefficient and the exponent). Structs, maps and lists compare
+  member by member, so two models whose decimal fields differ only in trailing zeros are equal.
+  """
+  @spec equal?(term(), term()) :: boolean()
+  def equal?(%Decimal{} = left, %Decimal{} = right) do
+    left == right or Decimal.compare(left, right) == :eq
+  rescue
+    Decimal.Error -> false
+  end
+
+  def equal?(%{__struct__: module} = left, %{__struct__: module} = right) do
+    equal?(Map.from_struct(left), Map.from_struct(right))
+  end
+
+  def equal?(left, right)
+      when is_map(left) and is_map(right) and not is_struct(left) and not is_struct(right) do
+    map_size(left) == map_size(right) and
+      Enum.all?(left, fn {key, value} ->
+        case Map.fetch(right, key) do
+          {:ok, other} -> equal?(value, other)
+          :error -> false
+        end
+      end)
+  end
+
+  def equal?(left, right) when is_list(left) and is_list(right) do
+    length(left) == length(right) and Enum.all?(Enum.zip(left, right), fn {a, b} -> equal?(a, b) end)
+  end
+
+  def equal?(left, right), do: left == right
 
   @doc """
   Deserialize a JSON string to an object of the specified type.
@@ -638,6 +695,11 @@ defmodule {{moduleName}}.ObjectSerializer do
   # matching the flatten order used when the composite was built.
   # A variant that is not a map (a number, a string, a list) cannot be merged with another: it is
   # the whole value, so the first retained variant is written.
+  def sanitize_for_serialization(%{{moduleName}}.AnyOfComposite{instances: []}) do
+    raise {{moduleName}}.Errors.SerializationException,
+      message: "An anyOf value that holds no variant cannot be serialized"
+  end
+
   def sanitize_for_serialization(%{{moduleName}}.AnyOfComposite{instances: instances}) do
     sanitized = Enum.map(instances, &sanitize_for_serialization/1)
 
@@ -675,7 +737,7 @@ defmodule {{moduleName}}.ObjectSerializer do
           if is_nil(value) do
             if json_key in required_nullable, do: Map.put(acc, json_key, nil), else: acc
           else
-            Map.put(acc, json_key, sanitize_field_value(value, Map.get(types, attr)))
+            Map.put(acc, json_key, sanitize_property(value, Map.get(types, attr), attr))
           end
         end)
 
@@ -700,7 +762,9 @@ defmodule {{moduleName}}.ObjectSerializer do
              )}
           end)
 
-        Map.merge(sanitized_extras, declared)
+        # An additional property named like a declared one never reaches the wire, whether the
+        # declared property is set or not.
+        Map.merge(Map.drop(sanitized_extras, Map.values(attr_map)), declared)
       else
         declared
       end
@@ -774,26 +838,7 @@ defmodule {{moduleName}}.ObjectSerializer do
   # spec drift and must not reach the wire as typed. Mirrors the deserialize
   # side in convert_to_type/2.
   defp sanitize_field_value(value, "Enum<" <> rest) when is_atom(value) or is_binary(value) do
-    members = parse_inline_enum(rest)
-    str = to_string(value)
-
-    # A boolean or number member is matched by its wire value, whether the value arrives typed or as
-    # its text. An atom is a member name (`:asc` is the member `asc`, whose wire value is `ASC`), so it
-    # is matched by name before any wire text: a wire text can equal another member's name (`asc2=asc`).
-    # A string member is matched by its wire text, then its name.
-    found =
-      Enum.find(members, fn {_name, wire} -> wire == value end) ||
-        if(is_atom(value), do: Enum.find(members, fn {name, _wire} -> name == str end)) ||
-        Enum.find(members, fn {_name, wire} -> to_string(wire) == str end) ||
-        Enum.find(members, fn {name, _wire} -> name == str end)
-
-    case found do
-      {_name, wire} ->
-        wire
-
-      nil ->
-        raise_unknown_inline_enum(str, members)
-    end
+    sanitize_inline_enum(value, rest, nil)
   end
 
   # Named enum field - the field carries an atom whose name is the
@@ -811,7 +856,7 @@ defmodule {{moduleName}}.ObjectSerializer do
       rescue
         FunctionClauseError ->
           reraise {{moduleName}}.Errors.SerializationException,
-                  [message: "Unknown enum value #{inspect(value)} for #{inspect(module)}"],
+                  [message: unknown_enum_message(value, short_name(module))],
                   __STACKTRACE__
       end
     else
@@ -838,6 +883,40 @@ defmodule {{moduleName}}.ObjectSerializer do
   defp sanitize_field_value(value, "URI") when is_binary(value), do: convert_to_type(value, "URI")
 
   defp sanitize_field_value(value, _type), do: sanitize_for_serialization(value)
+
+  # An inline enum has no name of its own, so an unknown value is reported under the
+  # property that holds it when the caller knows it.
+  @spec sanitize_property(term(), String.t() | nil, atom()) :: term()
+  defp sanitize_property(value, "Enum<" <> rest, property)
+       when is_atom(value) or is_binary(value) do
+    sanitize_inline_enum(value, rest, Atom.to_string(property))
+  end
+
+  defp sanitize_property(value, type, _property), do: sanitize_field_value(value, type)
+
+  @spec sanitize_inline_enum(atom() | String.t(), String.t(), String.t() | nil) :: term()
+  defp sanitize_inline_enum(value, rest, property) do
+    members = parse_inline_enum(rest)
+    str = to_string(value)
+
+    # A boolean or number member is matched by its wire value, whether the value arrives typed or as
+    # its text. An atom is a member name (`:asc` is the member `asc`, whose wire value is `ASC`), so it
+    # is matched by name before any wire text: a wire text can equal another member's name (`asc2=asc`).
+    # A string member is matched by its wire text, then its name.
+    found =
+      Enum.find(members, fn {_name, wire} -> wire == value end) ||
+        if(is_atom(value), do: Enum.find(members, fn {name, _wire} -> name == str end)) ||
+        Enum.find(members, fn {_name, wire} -> to_string(wire) == str end) ||
+        Enum.find(members, fn {name, _wire} -> name == str end)
+
+    case found do
+      {_name, wire} ->
+        wire
+
+      nil ->
+        raise_unknown_inline_enum(str, property)
+    end
+  end
 
   # The one RFC 3339 date-time grammar of all twelve SDKs, checked first: the
   # standard parser alone also reads a space for the T, a comma before the
@@ -1183,25 +1262,7 @@ defmodule {{moduleName}}.ObjectSerializer do
   # through as an invalid typed value. This matches the throwing behaviour of
   # the standalone-enum-module path in atomize_enum/2.
   def convert_to_type(data, "Enum<" <> rest) do
-    members = parse_inline_enum(rest)
-    data = floats(data)
-
-    # A boolean is an atom in Elixir, so the wire value is matched before the
-    # member name; otherwise `true` would be looked up as the name "true".
-    found =
-      Enum.find(members, fn {_member, wire} -> wire == data end) ||
-        if is_atom(data) do
-          name = Atom.to_string(data)
-          Enum.find(members, fn {member, _wire} -> member == name end)
-        end
-
-    case found do
-      {name, _wire} ->
-        String.to_atom(name)
-
-      nil ->
-        raise_unknown_inline_enum(to_string(data), members)
-    end
+    convert_inline_enum(data, rest, nil)
   end
 
   def convert_to_type(data, return_type) do
@@ -1225,6 +1286,37 @@ defmodule {{moduleName}}.ObjectSerializer do
 
       true ->
         floats(data)
+    end
+  end
+
+  # The property of a model decides the name an inline enum is reported under.
+  @spec convert_property(term(), String.t(), atom()) :: term()
+  defp convert_property(data, "Enum<" <> rest, property) do
+    convert_inline_enum(data, rest, Atom.to_string(property))
+  end
+
+  defp convert_property(data, type, _property), do: convert_to_type(data, type)
+
+  @spec convert_inline_enum(term(), String.t(), String.t() | nil) :: atom()
+  defp convert_inline_enum(data, rest, property) do
+    members = parse_inline_enum(rest)
+    data = floats(data)
+
+    # A boolean is an atom in Elixir, so the wire value is matched before the
+    # member name; otherwise `true` would be looked up as the name "true".
+    found =
+      Enum.find(members, fn {_member, wire} -> wire == data end) ||
+        if is_atom(data) do
+          name = Atom.to_string(data)
+          Enum.find(members, fn {member, _wire} -> member == name end)
+        end
+
+    case found do
+      {name, _wire} ->
+        String.to_atom(name)
+
+      nil ->
+        raise_unknown_inline_enum(to_string(data), property)
     end
   end
 
@@ -1260,12 +1352,46 @@ defmodule {{moduleName}}.ObjectSerializer do
 
   defp convert_element(item, type), do: convert_to_type(item, type)
 
-  @spec raise_unknown_inline_enum(String.t(), [{String.t(), term()}]) :: no_return()
-  defp raise_unknown_inline_enum(str, members) do
-    allowed = Enum.map(members, fn {_name, wire} -> wire end)
+  @spec raise_unknown_inline_enum(String.t(), String.t() | nil) :: no_return()
+  defp raise_unknown_inline_enum(str, property) do
+    raise {{moduleName}}.Errors.SerializationException,
+          message: unknown_enum_message(str, property || "(inline)")
+  end
+
+  # The one text of every SDK for a value an enum does not list: it names the value and the enum
+  # (the property that holds it, for an inline enum).
+  @spec unknown_enum_message(term(), String.t()) :: String.t()
+  defp unknown_enum_message(value, name) do
+    text =
+      if is_binary(value) or is_atom(value) or is_number(value),
+        do: to_string(value),
+        else: inspect(value)
+
+    "Unexpected value '#{text}' for enum #{name}"
+  end
+
+  @spec short_name(module()) :: String.t()
+  defp short_name(module), do: module |> Module.split() |> List.last()
+
+  # The two refusals of a union that a discriminator selects: the property is missing, or its
+  # value names no variant. Both texts name the property and the model.
+  @doc false
+  @spec missing_discriminator!(module()) :: no_return()
+  def missing_discriminator!(module) do
+    property = module.openapi_discriminator_name()
 
     raise {{moduleName}}.Errors.SerializationException,
-          message: "Unknown enum value #{inspect(str)}; allowed values: #{inspect(allowed)}"
+      message: "Missing discriminator property '#{property}' for #{short_name(module)}"
+  end
+
+  @doc false
+  @spec unknown_discriminator!(module(), term()) :: no_return()
+  def unknown_discriminator!(module, value) do
+    property = module.openapi_discriminator_name()
+
+    raise {{moduleName}}.Errors.SerializationException,
+      message:
+        "Unknown discriminator value '#{value}' for property '#{property}' of #{short_name(module)}"
   end
 
   # Parses the body of an inline-enum sentinel ("name=wire,...>") into
@@ -1354,8 +1480,7 @@ defmodule {{moduleName}}.ObjectSerializer do
     case module.from_value(data) do
       {:error, _} ->
         raise {{moduleName}}.Errors.SerializationException,
-              "Unknown enum value #{inspect(data)} for #{inspect(module)}; " <>
-                "allowed values: #{inspect(module.all_values())}"
+              unknown_enum_message(data, short_name(module))
 
       atom ->
         atom
@@ -1461,16 +1586,11 @@ defmodule {{moduleName}}.ObjectSerializer do
   # there and is kept raw.
   @spec match_any_of(term(), [function()]) :: {:ok, term()} | :no_match
   def match_any_of(data, candidates) do
+    # A variant matches when it decodes, so a key it does not declare is ignored, as in every model.
     matches =
       Enum.reduce(candidates, [], fn candidate, acc ->
         try do
-          result = candidate.(data)
-
-          if fields_overlap?(data, result) do
-            [result | acc]
-          else
-            acc
-          end
+          [candidate.(data) | acc]
         rescue
           _ -> acc
         end
@@ -1568,7 +1688,7 @@ defmodule {{moduleName}}.ObjectSerializer do
             if is_nil(value) do
               nil
             else
-              convert_to_type(value, to_string(type))
+              convert_property(value, to_string(type), attr)
             end
 
           if function_exported?(module, :int32_key?, 1) and module.int32_key?(json_key) do
