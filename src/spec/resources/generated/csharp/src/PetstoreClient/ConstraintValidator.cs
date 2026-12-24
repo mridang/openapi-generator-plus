@@ -325,12 +325,39 @@ internal static class ConstraintValidator
     {
         try
         {
-            return new Regex(regex);
+            return new Regex(AnchorEnd(regex));
         }
         catch (ArgumentException)
         {
             return null;
         }
+    }
+
+    /* A dollar sign outside a character class is the end of the whole value, not the place before a final line feed. */
+    private static string AnchorEnd(string regex)
+    {
+        System.Text.StringBuilder anchored = new(regex.Length);
+        bool inClass = false;
+        for (int i = 0; i < regex.Length; i++)
+        {
+            char c = regex[i];
+            if (c == '\\' && i + 1 < regex.Length)
+            {
+                _ = anchored.Append(c).Append(regex[i + 1]);
+                i++;
+                continue;
+            }
+            if (c == '[')
+            {
+                inClass = true;
+            }
+            else if (c == ']')
+            {
+                inClass = false;
+            }
+            _ = c == '$' && !inClass ? anchored.Append("\\z") : anchored.Append(c);
+        }
+        return anchored.ToString();
     }
 
     internal static void Minimum(

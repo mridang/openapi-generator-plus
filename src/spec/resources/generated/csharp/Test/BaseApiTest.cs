@@ -6213,6 +6213,23 @@ public class BaseApiTest
         }
     }
 
+    [Fact(DisplayName = "a pattern with an end anchor refuses a value that ends with a line feed")]
+    [Trait("bhv", "langcsharp091")]
+    public async global::System.Threading.Tasks.Task APatternWithAnEndAnchorRefusesAValueThatEndsWithALineFeed()
+    {
+        var client = new ScriptedApiClient(204);
+
+        ArgumentException refused = await Assert.ThrowsAsync<ArgumentException>(() =>
+            ConstraintApi(client, true).SubmitAllowanceAsync(ValidAllowance with { Label = "abc\n" })
+        );
+
+        Assert.Equal(
+            "Invalid request body: label must match the pattern ^[a-z]+$",
+            refused.Message
+        );
+        Assert.Empty(client.Sent);
+    }
+
     [Fact(DisplayName = "a NaN in a bounded number is refused as outside its bound")]
     [Trait("bhv", "langcsharp089")]
     public async global::System.Threading.Tasks.Task ANaNInABoundedNumberIsRefusedAsOutsideItsBound()
