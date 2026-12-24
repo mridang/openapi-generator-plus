@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import {{packageName}}
 
-@Suite(.serialized) final class StoreApiTests {
+@Suite(.serialized, .enabled(if: containersSupported)) final class StoreApiTests {
 
     init() async throws {
         if chasmUrl.isEmpty {

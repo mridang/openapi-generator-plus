@@ -12,7 +12,7 @@ import Testing
 
 @testable import PetstoreClient
 
-@Suite(.serialized) final class StoreApiTests {
+@Suite(.serialized, .enabled(if: containersSupported)) final class StoreApiTests {
 
   init() async throws {
     if chasmUrl.isEmpty {

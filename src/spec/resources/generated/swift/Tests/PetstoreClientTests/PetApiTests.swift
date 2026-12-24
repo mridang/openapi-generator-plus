@@ -12,7 +12,7 @@ import Testing
 
 @testable import PetstoreClient
 
-@Suite(.serialized)
+@Suite(.serialized, .enabled(if: containersSupported))
 final class PetApiTests {
 
   init() async throws {

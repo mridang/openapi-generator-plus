@@ -26,7 +26,7 @@ import Testing
   import FoundationNetworking
 #endif
 
-@Suite(.serialized) final class DefaultApiClientLoopbackTests {
+@Suite(.serialized, .enabled(if: containersSupported)) final class DefaultApiClientLoopbackTests {
 
   init() async throws {
     if chasmUrl.isEmpty {
@@ -1066,7 +1066,7 @@ private final class HopCounter: @unchecked Sendable {
 
 /* The transport against the shared mock server, on every platform. The names
    follow the DefaultApiClient tests of the other SDKs. */
-@Suite(.serialized) final class DefaultApiClientTests {
+@Suite(.serialized, .enabled(if: containersSupported)) final class DefaultApiClientTests {
 
   init() async throws {
     if chasmUrl.isEmpty {
@@ -1712,7 +1712,7 @@ private final class HopCounter: @unchecked Sendable {
    delegate decides exactly as it does in production. The loopback server
    speaks plain HTTP only, so a redirect that moves between http and https is
    put to the delegate directly, with the request URLSession would propose. */
-@Suite(.serialized) final class DefaultApiClientRedirectTests {
+@Suite(.serialized, .enabled(if: containersSupported)) final class DefaultApiClientRedirectTests {
 
   init() async throws {
     if chasmUrl.isEmpty {
