@@ -505,6 +505,7 @@ Client.readonly pet: PetApi
 Client.readonly problems: ProblemsApi
 Client.readonly store: StoreApi
 Client.readonly tasks: TasksApi
+Client.request(method: string, path: string, query?: Record<string, unknown>, headers?: Record<string, string>, body?: unknown, options?: RequestOptions): Promise<ApiResult<unknown>>
 Client.static withAuthenticator(authenticator: Authenticator, transportOptions?: TransportOptions, clientOptions?: ClientOptions): Client
 Client.static withToken(host: string, accessToken?: string | CredentialProvider, transportOptions?: TransportOptions, clientOptions?: ClientOptions): Client
 ClientAuthMethod.Basic = "basic"
@@ -2630,6 +2631,7 @@ RejectedRequestException.constructor(statusCode: number, message?: string, respo
 RejectedRequestException.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiException
 RequestOptions.readonly headers?: Readonly<Record<string, string>> | undefined
 RequestOptions.readonly maxRetries?: number | undefined
+RequestOptions.readonly rawBody?: Record<string, unknown> | undefined
 RequestOptions.readonly rawQuery?: string | undefined
 RequestOptions.readonly signal?: AbortSignal | undefined
 RequestOptions.readonly timeout?: number | null | undefined
