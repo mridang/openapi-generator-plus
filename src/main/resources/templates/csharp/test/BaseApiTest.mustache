@@ -1195,6 +1195,25 @@ public class BaseApiTest
         Assert.Equal("{\"a\":1}", result);
     }
 
+    [Theory(DisplayName = "a binary return answered with a JSON string, array or scalar is the raw bytes of the body")]
+    [Trait("bhv", "langcsharp101")]
+    [InlineData("\"dGVzdA==\"")]
+    [InlineData("[1,2,3]")]
+    [InlineData("5")]
+    [InlineData("true")]
+    [InlineData("null")]
+    public async {{builtin.Task}} ABinaryReturnAnsweredWithAJSONStringArrayOrScalarIsTheRawBytesOfTheBody(string json)
+    {
+        var testApi = new TestableApi(new RawBodyApiClient(json, "application/json"), "http://localhost");
+        byte[]? result = await testApi.CallAsync<byte[]>(
+            "GET", "/test/echo",
+            new Dictionary<string, object?>(),
+            new Dictionary<string, string>(),
+            null,
+            ["application/octet-stream"], "application/json");
+        Assert.Equal(System.Text.Encoding.UTF8.GetBytes(json), result);
+    }
+
     [Fact(DisplayName = "a string response under a JSON content type is the decoded JSON value and with none it must be JSON")]
     [Trait("bhv", "langcsharp092")]
     public async {{builtin.Task}} AStringResponseUnderAJSONContentTypeIsTheDecodedJSONValueAndWithNoneItMustBeJSON()

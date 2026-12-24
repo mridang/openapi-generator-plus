@@ -75,6 +75,20 @@ impl Authenticator for CombinedAuthenticator {
         self.parts.iter().flat_map(|p| p.cookie_params()).collect()
     }
 
+    fn cookie_order(&self) -> Vec<String> {
+        self.parts
+            .iter()
+            .flat_map(|p| {
+                let mut names = p.cookie_order();
+                if names.is_empty() {
+                    names = p.cookie_params().into_keys().collect();
+                    names.sort();
+                }
+                names
+            })
+            .collect()
+    }
+
     fn invalidate_access_token<'a>(&'a self) -> std::pin::Pin<Box<dyn std::future::Future<Output = bool> + Send + 'a>> {
         Box::pin(async move {
             let mut any = false;
@@ -704,10 +718,14 @@ impl BaseApi {
              * mistake, reported as ConfigurationException::InvalidArgument. */
             let cookies = auth.cookie_params();
             if !cookies.is_empty() {
-                /* A map has no order, so the cookies are written sorted by
-                 * name and the header bytes are the same on every run. */
+                /* A map has no order, so the cookies are written in the order the
+                 * authenticator names (the schemes of a security requirement in
+                 * turn) and any other by name: the header bytes are the same on
+                 * every run. */
+                let order = auth.cookie_order();
                 let mut ordered: Vec<(&String, &String)> = cookies.iter().collect();
-                ordered.sort();
+                let rank = |name: &String| order.iter().position(|held| held == name).unwrap_or(order.len());
+                ordered.sort_by(|(left, _), (right, _)| rank(left).cmp(&rank(right)).then(left.cmp(right)));
                 let mut cookie_parts: Vec<String> = Vec::with_capacity(cookies.len());
                 for (k, v) in ordered {
                     if !is_valid_cookie_name(k) {
@@ -1226,41 +1244,16 @@ fn decode_response<T: DeserializeOwned + 'static>(
         };
 
         let data = if is_binary_return && !response.body().is_empty() {
-            /* Binary return type (T = Vec<u8>). Mock/real servers encode binary
-             * payloads inconsistently: some send a base64-encoded transport body
-             * (non-JSON content-type), others a JSON string of base64, others a
-             * JSON array of byte values. Normalise all three to raw bytes and
-             * present them as a JSON array, which is how serde deserializes
-             * Vec<u8>. from_utf8_lossy is deliberately avoided -- it would
-             * corrupt non-UTF-8 binary. */
+            /* Binary return type (T = Vec<u8>). The transport base64-encodes a
+             * non-JSON body, which is decoded back; a JSON body is its raw bytes.
+             * Either way the bytes are presented as a JSON array, which is how
+             * serde deserializes Vec<u8>. from_utf8_lossy is deliberately
+             * avoided -- it would corrupt non-UTF-8 binary. */
             use base64::Engine as _;
             let bytes: Vec<u8> = if is_json {
-                match serde_json::from_slice::<serde_json::Value>(response.body().as_bytes()) {
-                    /* Base64 string of the binary payload. */
-                    Ok(serde_json::Value::String(s)) => base64::engine::general_purpose::STANDARD
-                        .decode(s.as_bytes())
-                        .map_err(|e| {
-                            crate::errors::serialization_exception::SerializationException::new(
-                                format!("Invalid base64 value for a format: byte response: {e}"),
-                                Some(Box::new(e)),
-                            )
-                        })?,
-                    /* JSON array of byte values -- already the target shape. */
-                    Ok(serde_json::Value::Array(items))
-                        if items.iter().all(|v| v.as_u64().is_some_and(|n| n <= 255)) =>
-                    {
-                        return Ok(ApiResult::new(
-                            response.status_code(),
-                            serde_json::from_value(serde_json::Value::Array(items)).ok(),
-                            response.body().to_string(),
-                            response.headers().clone(),
-                        ));
-                    }
-                    /* Any other JSON document (content negotiation answered the
-                     * binary operation with its application/json variant): the
-                     * caller gets its raw bytes, never an empty body. */
-                    _ => response.body().as_bytes().to_vec(),
-                }
+                /* A JSON body is never parsed: a string, an array or a scalar
+                 * is its raw bytes (D404). */
+                response.body().as_bytes().to_vec()
             } else {
                 /* Non-JSON content-type: transport layer base64-encoded the raw
                  * bytes; decode them back. */
@@ -3022,6 +3015,53 @@ mod tests {
             .await
             .expect("a 200 response must succeed");
         result.data().cloned()
+    }
+
+    /// Runs a byte-returning operation against a response with the given body
+    /// and Content-Type and returns the bytes.
+    async fn bytes_result(body: &str, content_type: &str) -> Option<Vec<u8>> {
+        let client = FixedResponseClient {
+            body: body.to_string(),
+            content_type: content_type.to_string(),
+        };
+        let config = ConfigurationBuilder::new().base_url("http://localhost").build();
+        let api = BaseApi::new(Arc::new(client), config, None);
+        let params = InvokeApiParams {
+            operation: "TestApi.test",
+            method: "GET",
+            path: "/binary",
+            operation_id: "echo_operation",
+            url_template: "/items/{id}",
+            query_params: Vec::new(),
+            header_params: HashMap::new(),
+            body: None,
+            multipart: None,
+            ordered_multipart: None,
+            source: None,
+            accepts: vec!["application/octet-stream"],
+            content_type: "application/json",
+            return_type: "Vec<u8>",
+            auth: None,
+            call: CallOptions::default(),
+            error_schemas: &[],
+        };
+        let result = api
+            .invoke_api_for_result::<Vec<u8>>(params)
+            .await
+            .expect("a 200 response must succeed");
+        result.data().cloned()
+    }
+
+    #[tokio::test]
+    /* bhv: langrust112 */
+    async fn a_binary_return_answered_with_a_json_string_array_or_scalar_is_the_raw_bytes_of_the_body() {
+        for body in ["\"dGVzdA==\"", "[1,2,3]", "5", "true", "null"] {
+            assert_eq!(
+                bytes_result(body, "application/json").await,
+                Some(body.as_bytes().to_vec()),
+                "body {body}"
+            );
+        }
     }
 
     #[tokio::test]

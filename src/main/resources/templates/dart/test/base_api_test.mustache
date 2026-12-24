@@ -1511,6 +1511,36 @@ void main() {
       }
     });
 
+    test('an empty Cookie header leaves no leading separator before a credential cookie', tags: ['langdart094'], () async {
+      String? receivedCookie;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        receivedCookie = request.headers.value('cookie');
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.text
+          ..write('hello')
+          ..close();
+      });
+
+      try {
+        final config = ConfigurationBuilder()
+            .baseUrl('http://localhost:${server.port}')
+            .defaultHeader('Cookie', '')
+            .build();
+        final api = PetApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          authenticator: _BaseApiAuth(cookies: {'auth': 'xyz'}),
+        );
+
+        await api.getPetSummary(1, DateTime.utc(2024, 1, 15));
+        expect(receivedCookie, equals('auth=xyz'));
+      } finally {
+        await server.close();
+      }
+    });
+
     test('an operation with empty security suppresses a configured API key authenticator', tags: ['authintegration015'], () async {
       String? receivedApiKeyHeader;
       String? receivedQuery;

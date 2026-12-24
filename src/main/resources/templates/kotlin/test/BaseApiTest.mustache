@@ -2786,6 +2786,22 @@ class BaseApiTest {
         }
 
         @Test
+        @Tag("langkotlin061")
+        @DisplayName("a binary return answered with a JSON string, array or scalar is the raw bytes of the body")
+        fun binaryReturnAnsweredWithAJsonStringArrayOrScalarIsTheRawBytesOfTheBody() {
+            for (json in listOf("\"dGVzdA==\"", "[1,2,3]", "5", "true", "null")) {
+                val client = object : CapturingApiClient() {
+                    override suspend fun sendRequest(
+                        method: String, url: String, headers: Map<String, String>, body: Any?, noRedirect: Boolean
+                    ): ApiHttpResponse = ApiHttpResponse(200, json, ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json"))))
+                }
+                val testApi = TestableApiWithClient(client, "http://localhost")
+                val result = runBlocking { testApi.callForResult<ByteArray>("GET", "/test/echo") }
+                assertArrayEquals(json.toByteArray(Charsets.UTF_8), result.data!!, json)
+            }
+        }
+
+        @Test
         @Tag("serializationwire006")
         @DisplayName("an empty binary response body yields no value")
         fun emptyBinaryBodyYieldsNull() {

@@ -17,6 +17,7 @@ import (
 	"os"
 	"reflect"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -121,6 +122,21 @@ func (a *allOfAuthenticator) CookieParams() map[string]string {
 		}
 	}
 	return merged
+}
+
+// cookieOrder lists the cookie names of the members in the order of the
+// security requirement, which a map does not keep.
+func (a *allOfAuthenticator) cookieOrder() []string {
+	var names []string
+	for _, m := range a.members {
+		keys := make([]string, 0)
+		for k := range m.CookieParams() {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		names = append(names, keys...)
+	}
+	return names
 }
 
 // AuthHeadersOrErrorContext asks each member for its headers the way a single
@@ -596,13 +612,25 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 				cookies = effectiveAuth.CookieParams()
 			}
 			if len(cookies) > 0 {
-				/* A Go map has no order, so the cookies are written sorted by name:
-				 * the same header bytes on every run. */
+				/* A Go map has no order, so the cookies are written in the order of
+				 * the security requirement (the members of a composite in turn) and
+				 * any other by name: the same header bytes on every run. */
 				cookieNames := make([]string, 0, len(cookies))
-				for k := range cookies {
-					cookieNames = append(cookieNames, k)
+				if ordered, isOrdered := effectiveAuth.(interface{ cookieOrder() []string }); isOrdered {
+					for _, k := range ordered.cookieOrder() {
+						if _, held := cookies[k]; held && !slices.Contains(cookieNames, k) {
+							cookieNames = append(cookieNames, k)
+						}
+					}
 				}
-				sort.Strings(cookieNames)
+				var others []string
+				for k := range cookies {
+					if !slices.Contains(cookieNames, k) {
+						others = append(others, k)
+					}
+				}
+				sort.Strings(others)
+				cookieNames = append(cookieNames, others...)
 				var cookieParts []string
 				for _, k := range cookieNames {
 					v := cookies[k]
@@ -616,7 +644,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 				}
 				freshAuth["cookie"] = struct{}{}
 				cookieStr := strings.Join(cookieParts, "; ")
-				if existing, ok := headers["Cookie"]; ok {
+				if existing, ok := headers["Cookie"]; ok && existing != "" {
 					headers["Cookie"] = existing + "; " + cookieStr
 				} else {
 					headers["Cookie"] = cookieStr
@@ -1524,12 +1552,7 @@ func writeNestedBody(body *multipart.Writer, sink *multipartSink, value any, nes
 	if err := decoder.Decode(&fields); err != nil {
 		return fmt.Errorf("failed to read nested multipart body: %w", err)
 	}
-	keys := make([]string, 0, len(fields))
-	for key := range fields {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	for _, key := range keys {
+	for _, key := range topLevelKeyOrder(raw) {
 		var declared *encodedPart
 		if enc, ok := nested.named[key]; ok {
 			declared = &encodedPart{contentType: enc.contentType, headers: enc.headers}
@@ -1545,6 +1568,32 @@ func writeNestedBody(body *multipart.Writer, sink *multipartSink, value any, nes
 		}
 	}
 	return nil
+}
+
+// topLevelKeyOrder lists the keys of a JSON object in the order they are written, which is the
+// declaration order of a model and the sorted order of a map. A document that is not an object has none.
+func topLevelKeyOrder(raw []byte) []string {
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	if opening, err := decoder.Token(); err != nil || opening != json.Delim('{') {
+		return nil
+	}
+	var keys []string
+	for decoder.More() {
+		token, err := decoder.Token()
+		if err != nil {
+			return keys
+		}
+		key, isKey := token.(string)
+		if !isKey {
+			return keys
+		}
+		keys = append(keys, key)
+		var skipped json.RawMessage
+		if err := decoder.Decode(&skipped); err != nil {
+			return keys
+		}
+	}
+	return keys
 }
 
 // nestedValueReplayable reports whether the parts of a nested body can be sent again: every file part of a

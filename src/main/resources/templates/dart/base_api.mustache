@@ -419,8 +419,9 @@ class BaseApi {
             return '${e.key}=${e.value}';
           }).toList();
           final cookieStr = cookieParts.join('; ');
-          if (headers.containsKey('Cookie')) {
-            headers['Cookie'] = '${headers["Cookie"]}; $cookieStr';
+          final existingCookie = headers['Cookie'];
+          if (existingCookie != null && existingCookie.isNotEmpty) {
+            headers['Cookie'] = '$existingCookie; $cookieStr';
           } else {
             headers['Cookie'] = cookieStr;
           }

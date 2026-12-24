@@ -786,3 +786,27 @@ func TestBaseApi_AReplayableUploadIsRewoundAndRetriedAfterA503AndASingleUseUploa
 		t.Errorf("expected a single use body to be sent once, got %d requests", got)
 	}
 }
+
+// Several credential cookies are written in the order of the security
+// requirement, and an empty Cookie header of the call counts as absent.
+// bhv: langgo143
+func TestBaseApi_SeveralCredentialCookiesKeepTheOrderOfTheRequirementAndAnEmptyCookieHeaderCountsAsAbsent(t *testing.T) {
+	t.Parallel()
+	zCookie, err := auth.NewApiKeyAuthenticator("http://localhost", "zCookie", "v", auth.ApiKeyLocationCookie)
+	if err != nil {
+		t.Fatal(err)
+	}
+	aCookie, err := auth.NewApiKeyAuthenticator("http://localhost", "aCookie", "v", auth.ApiKeyLocationCookie)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := &acceptCapturingClient{}
+	base := newBaseApi(client, NewConfigurationBuilder().BaseURL("http://localhost").Build(), newAllOfAuthenticator([]Authenticator{zCookie, aCookie}))
+
+	if _, err := base.invokeApi(invokeApiParams{method: "GET", path: "/items", headerParams: map[string]string{"Cookie": ""}}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got, want := client.headers["Cookie"], "zCookie=v; aCookie=v"; got != want {
+		t.Errorf("Cookie header = %q, want %q", got, want)
+	}
+}
