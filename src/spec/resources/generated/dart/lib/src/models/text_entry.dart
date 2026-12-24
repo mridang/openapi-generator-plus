@@ -22,8 +22,9 @@ enum TextEntryTypeEnum {
   static TextEntryTypeEnum fromJson(String value) {
     return TextEntryTypeEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown TextEntryTypeEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum TextEntryTypeEnum",
+      ),
     );
   }
 

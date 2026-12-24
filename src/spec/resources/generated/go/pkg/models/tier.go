@@ -72,7 +72,7 @@ func (v *Tier) UnmarshalJSON(data []byte) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("unexpected value %v for enum Tier", raw)
+	return fmt.Errorf("unexpected value '%v' for enum Tier", raw)
 }
 
 // MarshalJSON enforces the same membership on the way out, so a value outside
@@ -83,5 +83,5 @@ func (v Tier) MarshalJSON() ([]byte, error) {
 			return marshalJSON(string(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum Tier", string(v))
+	return nil, fmt.Errorf("unexpected value '%v' for enum Tier", string(v))
 }

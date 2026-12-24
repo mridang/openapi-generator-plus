@@ -17,6 +17,7 @@ import (
 	"os"
 	"reflect"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -151,6 +152,42 @@ func (a *allOfAuthenticator) AuthHeadersOrErrorContext(ctx context.Context) (map
 		}
 	}
 	return merged, nil
+}
+
+// cookieNames lists the cookies in the order the requirement names their schemes.
+func (a *allOfAuthenticator) cookieNames() []string {
+	var names []string
+	for _, m := range a.members {
+		names = append(names, sortedNames(m.CookieParams())...)
+	}
+	return names
+}
+
+// cookieOrder returns the names of the cookies an authenticator sends in the order
+// they are written: the order of the security requirement when it names several
+// schemes, else sorted, because a Go map has no order.
+func cookieOrder(authenticator Authenticator, cookies map[string]string) []string {
+	ordered, ok := authenticator.(interface{ cookieNames() []string })
+	if !ok {
+		return sortedNames(cookies)
+	}
+	var names []string
+	for _, name := range ordered.cookieNames() {
+		if _, sent := cookies[name]; sent && !slices.Contains(names, name) {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+// sortedNames returns the keys of values in sorted order.
+func sortedNames(values map[string]string) []string {
+	names := make([]string, 0, len(values))
+	for name := range values {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names
 }
 
 // allOfInvalidatingAuthenticator is an allOfAuthenticator with a member that
@@ -358,8 +395,15 @@ func invokeSse[T any](b *baseApi, params invokeApiParams, decode func(string) (T
 // singleUseBody reports whether a request body can be sent only once, so an
 // event stream that carries it cannot reconnect.
 func singleUseBody(body any) bool {
-	source, ok := body.(*BodySource)
-	return ok && source != nil && !source.Replayable()
+	switch b := body.(type) {
+	case *BodySource:
+		return b != nil && !b.Replayable()
+	case map[string]any:
+		return !multipartFieldsReplayable(b)
+	case orderedParts:
+		return !orderedPartsReplayable(b)
+	}
+	return false
 }
 
 // decodeItem decodes one line or one data field as JSON into a T.
@@ -538,6 +582,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		mergeHeaders(headers, params.headerParams)
 
 		/* Merge auth headers */
+		credentialCookies := ""
 		if effectiveAuth != nil {
 			/* Prefer AuthHeadersOrError when the authenticator exposes it, so a
 			 * token-fetch failure surfaces as the real OAuth error instead of being
@@ -596,15 +641,8 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 				cookies = effectiveAuth.CookieParams()
 			}
 			if len(cookies) > 0 {
-				/* A Go map has no order, so the cookies are written sorted by name:
-				 * the same header bytes on every run. */
-				cookieNames := make([]string, 0, len(cookies))
-				for k := range cookies {
-					cookieNames = append(cookieNames, k)
-				}
-				sort.Strings(cookieNames)
 				var cookieParts []string
-				for _, k := range cookieNames {
+				for _, k := range cookieOrder(effectiveAuth, cookies) {
 					v := cookies[k]
 					if !isValidCookieName(k) {
 						return "", nil, fmt.Errorf("%w: cookie name '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, k)
@@ -615,12 +653,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 					cookieParts = append(cookieParts, fmt.Sprintf("%s=%s", k, v))
 				}
 				freshAuth["cookie"] = struct{}{}
-				cookieStr := strings.Join(cookieParts, "; ")
-				if existing, ok := headers["Cookie"]; ok {
-					headers["Cookie"] = existing + "; " + cookieStr
-				} else {
-					headers["Cookie"] = cookieStr
-				}
+				credentialCookies = strings.Join(cookieParts, "; ")
 			}
 		}
 
@@ -636,6 +669,17 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 
 		/* Per-call headers replace a header of the same name from any layer. */
 		mergeHeaders(headers, callHeaders)
+
+		/* The cookies of the credentials join whatever Cookie header is there, the
+		 * per-call one included, and come last (D404). */
+		if credentialCookies != "" {
+			for name, value := range headers {
+				if strings.EqualFold(name, "Cookie") && value != "" {
+					credentialCookies = value + "; " + credentialCookies
+				}
+			}
+			mergeHeaders(headers, map[string]string{"Cookie": credentialCookies})
+		}
 
 		/* Inject trace context */
 		InjectTraceContext(ctx, headers)
@@ -726,20 +770,12 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		defer cancel()
 		budgetDeadline = clk.Now().Add(timeout)
 	}
+	limit := &callLimit{timeout: timeout, caller: streamCtx}
 	invalidator, canReplay := effectiveAuth.(auth.AccessTokenInvalidator)
 	/* A BodySource that can be read once only is never replayed or retried: the
 	 * original error is returned unchanged. A multipart body is the same when one
 	 * of its file parts is single use; otherwise it is replayed like any body. */
-	streamBody := false
-	if source, isSource := params.body.(*BodySource); isSource && source != nil && !source.Replayable() {
-		streamBody = true
-	}
-	if fields, isFields := params.body.(map[string]any); isFields && !multipartFieldsReplayable(fields) {
-		streamBody = true
-	}
-	if parts, isParts := params.body.(orderedParts); isParts && !orderedPartsReplayable(parts) {
-		streamBody = true
-	}
+	streamBody := singleUseBody(params.body)
 	/* A 401 to the caller's own Authorization says nothing about the
 	 * authenticator's credential, so nothing is renewed and nothing is sent again. */
 	ownAuthorization := params.settings != nil && hasHeader(params.settings.headers, "Authorization")
@@ -751,8 +787,9 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		attemptURL, headers, buildErr := buildAttempt()
 		if buildErr != nil {
 			/* Failing to authenticate a second time leaves the failure that
-			 * made it necessary as the answer. */
-			if lastFailure != nil {
+			 * made it necessary as the answer, unless the caller cancelled the
+			 * call, which is always reported as the cancellation. */
+			if lastFailure != nil && !errors.Is(streamCtx.Err(), context.Canceled) && !errors.Is(buildErr, context.Canceled) {
 				return nil, nil, lastFailure
 			}
 			return nil, nil, buildErr
@@ -776,7 +813,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			if params.settings != nil {
 				idleTimeout = params.settings.idleTimeout
 			}
-			streamed, err = streamer.SendStreaming(params.method, attemptURL, headers, sendBody, &RequestOptions{Context: streamCtx, Timeout: attemptTimeout, IdleTimeout: idleTimeout})
+			streamed, err = streamer.SendStreaming(params.method, attemptURL, headers, sendBody, &RequestOptions{Context: streamCtx, Timeout: attemptTimeout, IdleTimeout: idleTimeout, call: limit})
 			if err == nil {
 				if streamed.StatusCode >= 200 && streamed.StatusCode < 300 {
 					response = &ApiHttpResponse{StatusCode: streamed.StatusCode, Headers: streamed.Headers}
@@ -789,7 +826,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 				}
 			}
 		} else {
-			response, err = b.apiClient.SendRequestWithOptions(params.method, attemptURL, headers, sendBody, &RequestOptions{Context: ctx, Timeout: callTimeout})
+			response, err = b.apiClient.SendRequestWithOptions(params.method, attemptURL, headers, sendBody, &RequestOptions{Context: ctx, Timeout: callTimeout, call: limit})
 		}
 		if params.call != nil {
 			params.call.record(response)
@@ -1232,7 +1269,10 @@ func serializeBodyOrdered(body any, contentType string, rawBody bool, order []st
 	}
 
 	if contentType == "text/plain" {
-		return []byte(fmt.Sprintf("%v", body)), nil
+		if err := refuseNonFinite("body", body); err != nil {
+			return nil, err
+		}
+		return []byte(stringify(body)), nil
 	}
 
 	if contentType == "application/x-www-form-urlencoded" {
@@ -1261,6 +1301,9 @@ func serializeBodyOrdered(body any, contentType string, rawBody bool, order []st
 				v, allowReserved, part := unwrapFormValue(v)
 				if v == nil {
 					continue
+				}
+				if err := refuseNonFinite(k, v); err != nil {
+					return nil, err
 				}
 				/* A field whose Encoding Object declares a JSON contentType is one
 				 * JSON text, whatever its value. */
@@ -1518,25 +1561,30 @@ func writeNestedBody(body *multipart.Writer, sink *multipartSink, value any, nes
 	if err != nil {
 		return fmt.Errorf("failed to marshal nested multipart body as JSON: %w", err)
 	}
+	/* The parts follow the order of the serialized object, which is the
+	 * declaration order of a model. */
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.UseNumber()
-	var fields map[string]any
-	if err := decoder.Decode(&fields); err != nil {
-		return fmt.Errorf("failed to read nested multipart body: %w", err)
+	if start, err := decoder.Token(); err != nil || start != json.Delim('{') {
+		return fmt.Errorf("failed to read nested multipart body: it is not an object")
 	}
-	keys := make([]string, 0, len(fields))
-	for key := range fields {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	for _, key := range keys {
+	for decoder.More() {
+		token, err := decoder.Token()
+		if err != nil {
+			return fmt.Errorf("failed to read nested multipart body: %w", err)
+		}
+		key, _ := token.(string)
+		var field any
+		if err := decoder.Decode(&field); err != nil {
+			return fmt.Errorf("failed to read nested multipart body: %w", err)
+		}
 		var declared *encodedPart
 		if enc, ok := nested.named[key]; ok {
 			declared = &encodedPart{contentType: enc.contentType, headers: enc.headers}
 		}
-		items, isList := fields[key].([]any)
+		items, isList := field.([]any)
 		if !isList {
-			items = []any{fields[key]}
+			items = []any{field}
 		}
 		for _, item := range items {
 			if err := writeMultipartField(body, sink, key, item, declared); err != nil {
@@ -1716,10 +1764,10 @@ func writeMultipartField(writer *multipart.Writer, sink *multipartSink, name str
 	if value == nil {
 		return nil
 	}
+	if err := validateMultipartFieldName(name); err != nil {
+		return err
+	}
 	if isNestedMultipart(encoding) {
-		if err := validateMultipartFieldName(name); err != nil {
-			return err
-		}
 		return writeNestedPart(writer, sink, fmt.Sprintf(`form-data; name="%s"`, escapeQuotes(name)), value, encoding)
 	}
 	switch v := value.(type) {
@@ -1753,6 +1801,9 @@ func writeMultipartField(writer *multipart.Writer, sink *multipartSink, name str
 		 * value: true, 3, 2024-01-15T10:30:00.000+00:00, red. */
 		if isJSONObjectValue(v) {
 			return writeJSONMultipartPart(writer, name, v, encoding)
+		}
+		if err := refuseNonFinite(name, v); err != nil {
+			return err
 		}
 		return writeTextMultipartPart(writer, name, stringify(v), encoding)
 	}

@@ -122,8 +122,7 @@ export class DossierLifetime {
           !(channelsValues as readonly unknown[]).includes(__v)
         ) {
           throw new TypeError(
-            `Unknown enum value for channels (DossierLifetimeChannelsEnum): ${JSON.stringify(__v)}. ` +
-              `Expected one of [${channelsValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+            `Unexpected value '${String(__v)}' for enum DossierLifetimeChannelsEnum`,
           );
         }
       }

@@ -96,7 +96,7 @@ export class DefaultApiClient extends AbstractApiClient {
         new nodeCrypto.X509Certificate(caCert);
       } catch (e) {
         throw new TypeError(
-          `failed to parse CA certificate from "${caCertPath}": no PEM blocks found or unparseable`,
+          `failed to parse CA certificate from "${caCertPath}": no PEM blocks found`,
           { cause: e }
         );
       }

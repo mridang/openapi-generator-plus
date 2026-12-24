@@ -96,8 +96,7 @@ export class EpisodeEntry {
       const typeValues = Object.values(EpisodeEntryTypeEnum);
       if (!(typeValues as readonly unknown[]).includes(this.type)) {
         throw new TypeError(
-          `Unknown enum value for type (EpisodeEntryTypeEnum): ${JSON.stringify(this.type)}. ` +
-            `Expected one of [${typeValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.type)}' for enum EpisodeEntryTypeEnum`,
         );
       }
     }

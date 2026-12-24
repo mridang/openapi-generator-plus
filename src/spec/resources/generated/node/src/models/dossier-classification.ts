@@ -86,8 +86,7 @@ export class DossierClassification {
       const templateValues = Object.values(DossierClassificationTemplateEnum);
       if (!(templateValues as readonly unknown[]).includes(this.template)) {
         throw new TypeError(
-          `Unknown enum value for template (DossierClassificationTemplateEnum): ${JSON.stringify(this.template)}. ` +
-            `Expected one of [${templateValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.template)}' for enum DossierClassificationTemplateEnum`,
         );
       }
     }

@@ -193,7 +193,8 @@ func redactedHeaders(headers map[string]string) string {
 	return "map[" + strings.Join(parts, ", ") + "]"
 }
 
-// redactedProxy renders a proxy URL with its password (userinfo) replaced by ***.
+// redactedProxy renders a proxy URL with its password replaced by ***. A user
+// name that stands alone may be a token, so it is replaced too.
 func redactedProxy(proxy *url.URL) string {
 	if proxy == nil {
 		return "<nil>"
@@ -202,7 +203,7 @@ func redactedProxy(proxy *url.URL) string {
 		return proxy.String()
 	}
 	if _, hasPassword := proxy.User.Password(); !hasPassword {
-		return proxy.String()
+		return redactProxyUserinfo(proxy.String())
 	}
 	// url.URL escapes "*" in userinfo, so mask through a placeholder.
 	masked := *proxy

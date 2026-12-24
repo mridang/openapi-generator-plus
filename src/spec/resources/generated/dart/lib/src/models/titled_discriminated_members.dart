@@ -54,7 +54,11 @@ class TitledDiscriminatedMembers {
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
     final v = _value;
-    if (v == null) return null;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize TitledDiscriminatedMembers: it holds no variant',
+      );
+    }
     if (v is Map) return wireValue(v);
     if (!(v is DryFood || v is WetFood || false)) {
       throw SerializationException(

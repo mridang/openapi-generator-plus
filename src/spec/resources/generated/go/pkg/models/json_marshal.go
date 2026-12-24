@@ -20,6 +20,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/shopspring/decimal"
+
 	"petstore/pkg/internal/exactdecimal"
 	"petstore/pkg/internal/protoduration"
 	"petstore/pkg/secret"
@@ -42,6 +44,180 @@ func marshalJSON(value any) ([]byte, error) {
 		return nil, err
 	}
 	return bytes.TrimRight(buf.Bytes(), "\n"), nil
+}
+
+// marshalMerged writes the retained variants of an anyOf union as one JSON value.
+// Several objects are merged into one that lists the properties of the first
+// variant, then the ones a later variant adds, in their own order. A variant that
+// is not an object cannot be merged, so the first variant is written on its own.
+func marshalMerged(instances []any) ([]byte, error) {
+	if len(instances) == 1 {
+		return marshalJSON(instances[0])
+	}
+	var keys []string
+	merged := map[string]json.RawMessage{}
+	for _, instance := range instances {
+		part, err := marshalJSON(instance)
+		if err != nil {
+			return nil, err
+		}
+		if len(part) == 0 || part[0] != '{' {
+			return marshalJSON(instances[0])
+		}
+		dec := json.NewDecoder(bytes.NewReader(part))
+		if _, err := dec.Token(); err != nil {
+			return nil, err
+		}
+		for dec.More() {
+			token, err := dec.Token()
+			if err != nil {
+				return nil, err
+			}
+			key, _ := token.(string)
+			var value json.RawMessage
+			if err := dec.Decode(&value); err != nil {
+				return nil, err
+			}
+			if _, seen := merged[key]; !seen {
+				keys = append(keys, key)
+			}
+			merged[key] = value
+		}
+	}
+	var out bytes.Buffer
+	out.WriteByte('{')
+	for i, key := range keys {
+		name, err := marshalJSON(key)
+		if err != nil {
+			return nil, err
+		}
+		if i > 0 {
+			out.WriteByte(',')
+		}
+		out.Write(name)
+		out.WriteByte(':')
+		out.Write(merged[key])
+	}
+	out.WriteByte('}')
+	return out.Bytes(), nil
+}
+
+// leafRewrite returns the replacement of a value, and false to keep it.
+type leafRewrite func(value any) (any, bool)
+
+// leafHolder is implemented by a type that keeps its content in unexported fields
+// (a union, a Nullable), so that rewriteLeaves reaches the content.
+type leafHolder interface {
+	withLeaves(leaf leafRewrite) any
+}
+
+// rewriteHeld is rewriteLeaves for a value of any type.
+func rewriteHeld(value any, leaf leafRewrite) any {
+	if value == nil {
+		return nil
+	}
+	return rewriteLeaves(reflect.ValueOf(value), leaf).Interface()
+}
+
+// rewriteLeaves returns a copy of value in which leaf replaced every value it
+// accepts, at any depth of models, unions, lists and maps. The original is unchanged.
+func rewriteLeaves(value reflect.Value, leaf leafRewrite) reflect.Value {
+	if value.Kind() != reflect.Pointer && value.Kind() != reflect.Interface {
+		if replaced, ok := leaf(value.Interface()); ok {
+			return reflect.ValueOf(replaced)
+		}
+		if holder, ok := value.Interface().(leafHolder); ok {
+			return reflect.ValueOf(holder.withLeaves(leaf))
+		}
+	}
+	switch value.Kind() {
+	case reflect.Pointer:
+		if !value.IsNil() {
+			copied := reflect.New(value.Type().Elem())
+			copied.Elem().Set(rewriteLeaves(value.Elem(), leaf))
+			return copied
+		}
+	case reflect.Interface:
+		if !value.IsNil() {
+			copied := reflect.New(value.Type()).Elem()
+			copied.Set(rewriteLeaves(value.Elem(), leaf))
+			return copied
+		}
+	case reflect.Slice:
+		if !value.IsNil() && value.Type().Elem().Kind() != reflect.Uint8 {
+			copied := reflect.MakeSlice(value.Type(), value.Len(), value.Len())
+			for i := range value.Len() {
+				copied.Index(i).Set(rewriteLeaves(value.Index(i), leaf))
+			}
+			return copied
+		}
+	case reflect.Map:
+		if !value.IsNil() {
+			copied := reflect.MakeMapWithSize(value.Type(), value.Len())
+			for entries := value.MapRange(); entries.Next(); {
+				copied.SetMapIndex(entries.Key(), rewriteLeaves(entries.Value(), leaf))
+			}
+			return copied
+		}
+	case reflect.Struct:
+		copied := reflect.New(value.Type()).Elem()
+		copied.Set(value)
+		for i := range value.NumField() {
+			if value.Type().Field(i).IsExported() {
+				copied.Field(i).Set(rewriteLeaves(value.Field(i), leaf))
+			}
+		}
+		return copied
+	}
+	return value
+}
+
+// maskSecret replaces a secret by one that holds its placeholder.
+func maskSecret(value any) (any, bool) {
+	held, ok := value.(secret.SecretString)
+	if !ok {
+		return nil, false
+	}
+	return secret.NewSecretString(held.String()), true
+}
+
+// trimDecimal replaces a decimal by the equal one that has no trailing zeros.
+func trimDecimal(value any) (any, bool) {
+	held, ok := value.(decimal.Decimal)
+	if !ok {
+		return nil, false
+	}
+	return decimal.RequireFromString(held.String()), true
+}
+
+// printed returns a model or a union as JSON with every secret in it masked, for
+// its String method.
+func printed(name string, value any) string {
+	data, err := json.Marshal(rewriteHeld(value, maskSecret))
+	if err != nil {
+		return name + "{<unprintable>}"
+	}
+	return string(data)
+}
+
+// equalValues compares two models or unions by their canonical JSON, with decimals
+// compared by value. A value that has no JSON form (one that holds a NaN, or a union
+// that holds nothing) is compared field by field.
+func equalValues[T any](a, b *T) bool {
+	if a == nil || b == nil || a == b {
+		return a == b
+	}
+	textA, errA := json.Marshal(a)
+	textB, errB := json.Marshal(b)
+	if errA != nil || errB != nil {
+		return reflect.DeepEqual(a, b)
+	}
+	if bytes.Equal(textA, textB) {
+		return true
+	}
+	textA, errA = json.Marshal(rewriteHeld(a, trimDecimal))
+	textB, errB = json.Marshal(rewriteHeld(b, trimDecimal))
+	return errA == nil && errB == nil && bytes.Equal(textA, textB)
 }
 
 // secretField names a top-level key of a JSON object that holds a secret, alone or in a list or map.

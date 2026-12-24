@@ -1390,7 +1390,12 @@ class AbstractBetterCodegenTest {
     try (java.util.stream.Stream<Path> files = Files.walk(out)) {
       final String model = Files.readString(
           files.filter(f -> f.endsWith("seconds.go")).findFirst().orElseThrow());
-      assertTrue(model.contains("part[0] != '{'"), model);
+      assertTrue(model.contains("return marshalMerged(o.matchedInstances)"), model);
+    }
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final String helper = Files.readString(
+          files.filter(f -> f.endsWith("json_marshal.go")).findFirst().orElseThrow());
+      assertTrue(helper.contains("part[0] != '{'"), helper);
     }
   }
 

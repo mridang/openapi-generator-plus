@@ -27,8 +27,9 @@ enum WrapperInnerModesEnum {
   static WrapperInnerModesEnum fromJson(String value) {
     return WrapperInnerModesEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown WrapperInnerModesEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum WrapperInnerModesEnum",
+      ),
     );
   }
 

@@ -33,8 +33,9 @@ enum DossierStepEffectEnum {
   static DossierStepEffectEnum fromJson(String value) {
     return DossierStepEffectEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown DossierStepEffectEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum DossierStepEffectEnum",
+      ),
     );
   }
 

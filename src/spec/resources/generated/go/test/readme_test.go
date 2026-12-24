@@ -353,3 +353,14 @@ func TestMakefile_TheSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamp
 		}
 	}
 }
+
+// bhv: langgo154
+func TestMakefile_TheMakefileHasTheTargetsEverySDKShares(t *testing.T) {
+	t.Parallel()
+	makefile := readSourceFile(t, "../Makefile")
+	for _, target := range []string{"install", "build", "test", "lint", "format", "analyze", "audit", "docs", "examples", "examples-run", "clean"} {
+		if !strings.Contains(makefile, "\n"+target+":") {
+			t.Errorf("expected the Makefile to have the target %q", target)
+		}
+	}
+}

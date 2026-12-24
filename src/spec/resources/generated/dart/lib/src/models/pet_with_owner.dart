@@ -15,7 +15,7 @@ import 'category.dart';
 import 'geo_point.dart';
 import 'tag.dart';
 
-/// PetWithOwner A pet record extended with owner information
+/// A pet record extended with owner information
 /// Typed enum for PetWithOwner.status.
 enum PetWithOwnerStatusEnum {
   /// Represents the value 'available'.
@@ -34,8 +34,9 @@ enum PetWithOwnerStatusEnum {
   static PetWithOwnerStatusEnum fromJson(String value) {
     return PetWithOwnerStatusEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown PetWithOwnerStatusEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum PetWithOwnerStatusEnum",
+      ),
     );
   }
 

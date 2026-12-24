@@ -38,8 +38,9 @@ enum WorkspaceOutcomeEnum {
   static WorkspaceOutcomeEnum fromJson(String value) {
     return WorkspaceOutcomeEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown WorkspaceOutcomeEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum WorkspaceOutcomeEnum",
+      ),
     );
   }
 

@@ -11,7 +11,7 @@ template go/api/response_header_long.mustache
 template go/api/response_header_number.mustache
 template go/api/response_headers.mustache
 template go/api_client.mustache
-template go/api_error.mustache
+template go/api_exception.mustache
 template go/api_info.mustache
 template go/api_response.mustache
 template go/api_result.mustache
@@ -113,7 +113,7 @@ template go/skills.mustache
 template go/sse_stream.mustache
 template go/test/api/pet_api_test.mustache
 template go/test/api/store_api_test.mustache
-template go/test/api_error_test.mustache
+template go/test/api_exception_test.mustache
 template go/test/api_key_authenticator_test.mustache
 template go/test/api_result_test.mustache
 template go/test/base_api_test.mustache
@@ -141,6 +141,7 @@ template go/test/object_serializer_test.mustache
 template go/test/openid_connect_authenticator_test.mustache
 template go/test/otelhook_test.mustache
 template go/test/paginator_test.mustache
+template go/test/paginator_unit_test.mustache
 template go/test/readme_test.mustache
 template go/test/request_option_test.mustache
 template go/test/scheme_authenticator_test.mustache
@@ -255,12 +256,10 @@ loop vendorExtensions.go.operationExamplesLines
 loop vendorExtensions.go.optionsDocLines
 loop vendorExtensions.go.pageItemsLines
 loop vendorExtensions.go.plainAliasLines
-loop vendorExtensions.go.plainStringLines
 loop vendorExtensions.go.rawBodyLines
 loop vendorExtensions.go.requiredPlainFieldLines
 loop vendorExtensions.go.rewritesFieldLines
 loop vendorExtensions.go.scopeNoteLines
-loop vendorExtensions.go.secretStringLines
 loop vendorExtensions.go.snippetModelImportLines
 loop vendorExtensions.go.snippetOptionsImportLines
 loop vendorExtensions.go.sseUnterminatedLines
@@ -315,7 +314,6 @@ loop vendorExtensions.go.elements
 loop vendorExtensions.go.fieldViews
 loop vendorExtensions.go.fields
 loop vendorExtensions.go.inlineEnums
-loop vendorExtensions.go.maskedFields
 loop vendorExtensions.go.members
 loop vendorExtensions.go.seededFields
 loop vendorExtensions.go.variantTypes
@@ -452,11 +450,10 @@ template go/api/operation_prelude_required_values.mustache
 template go/models/model_open.mustache
 loop vendorExtensions.go.orderedTable
 loop vendorExtensions.go.checkedParts
+loop vendorExtensions.go.interfaceDeprecations
+loop vendorExtensions.go.serverDocLines
 loop decidedSlot.slotLines.pageBase
 loop decidedSlot.slotLines.pageDoc
-loop fieldLines.maskNullable
-loop fieldLines.maskPointer
-loop fieldLines.maskValue
 loop vendorExtensions.decided.queryStrings
 loop forms
 loop reserved

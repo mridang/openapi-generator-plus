@@ -53,7 +53,11 @@ class Parcel {
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
     final v = _value;
-    if (v == null) return null;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize Parcel: it holds no variant',
+      );
+    }
     if (v is Map) return wireValue(v);
     if (!(v is Letter || v is Packet || false)) {
       throw SerializationException(

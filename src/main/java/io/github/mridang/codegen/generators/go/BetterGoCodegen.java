@@ -325,9 +325,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                             "test",
                             "client_test.go");
             filePlan.add(
-                            "test/api_error_test.mustache",
+                            "test/api_exception_test.mustache",
                             "test",
-                            "api_error_test.go");
+                            "api_exception_test.go");
             filePlan.add(
                             "test/server_configuration_test.mustache",
                             "test",
@@ -380,6 +380,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                             "pkg",
                             "tls_failure_tinygo_test.go");
             filePlan.add(
+                            "test/paginator_unit_test.mustache",
+                            "pkg",
+                            "paginator_unit_test.go");
+            filePlan.add(
                             "test/base_api_unit_test.mustache",
                             "pkg",
                             "base_api_test.go");
@@ -404,7 +408,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 filePlan.add("servers.mustache", "pkg", "servers.go");
                 filePlan.add(
                         "errors/root_error.mustache", "pkg/errors", errorPrefixSnake() + "_exception.go");
-                filePlan.add("api_error.mustache", "pkg/errors", "api_exception.go");
+                filePlan.add("api_exception.mustache", "pkg/errors", "api_exception.go");
                 filePlan.add(
                         "errors/client_error.mustache", "pkg/errors", "client_exception.go");
                 filePlan.add(
@@ -1749,17 +1753,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** How a model writes the fields it masks, replaces and presets, by whether the field is a pointer. */
+    /** How a model writes the fields it replaces and presets, by whether the field is a pointer. */
     @Override
     protected PresenceSyntax fieldSyntax() {
         return new PresenceSyntax()
-                .form("maskValue", "*", "")
-                .form("maskValue", "required", "%{name}")
-                .form("maskValue", "requiredNullable", "")
-                .form("maskPointer", "*", "")
-                .form("maskPointer", "nullable", "%{name}")
-                .form("maskPointer", "optional", "%{name}")
-                .form("maskNullable", "*", "")
                 .form("with", "required", "o.%{name} = value")
                 .form("with", "nullable", "o.%{name} = &value")
                 .form("with", "optional", "o.%{name} = &value")
@@ -1768,8 +1765,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 .form("preset", "optional", "%{name}: &default%{name},")
                 // An optional nullable field with a default is a Nullable[T] (D289): its unset state is the zero
                 // value, so it is seeded when unset, and it holds null and a value apart.
-                .form("maskPointer", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "")
-                .form("maskNullable", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "%{name}")
                 .form("with", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "o.%{name} = NewNullable(value)")
                 .form("preset", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE,
                         "%{name}: NewNullable(default%{name}),")
@@ -1883,6 +1878,11 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 .rule("checkOpen", "minProperties", "constraintMinProperties")
                 .rule("checkOpen", "maxProperties", "constraintMaxProperties")
                 .rule("checkOperand", "pattern", "pattern: %{literal}")
+                .rule("checkOperand", "minimum", "limit: %{limit}, exact: \"%{limit}\"")
+                .rule("checkOperand", "maximum", "limit: %{limit}, exact: \"%{limit}\"")
+                .rule("checkOperand", "exclusiveMinimum", "limit: %{limit}, exact: \"%{limit}\"")
+                .rule("checkOperand", "exclusiveMaximum", "limit: %{limit}, exact: \"%{limit}\"")
+                .rule("checkOperand", "multipleOf", "limit: %{limit}, exact: \"%{limit}\"")
                 .rule("checkOperand", "", "limit: %{limit}")
                 .literal(pattern -> "\"" + GoModelDescriptor.DESCRIPTOR.stringBody(pattern) + "\"");
     }

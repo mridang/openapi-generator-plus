@@ -16,3 +16,6 @@
 {{#vendorExtensions.nodeView.selectorBlocks}}
    * @param requestContentType optional request Content-Type; one of {{#vendorExtensions.nodeView.contentTypeDocItems}}{{{item}}}{{separator}}{{/vendorExtensions.nodeView.contentTypeDocItems}}. Defaults to the first declared type ({{{vendorExtensions.op.effectiveConsumes}}}) when omitted.
 {{/vendorExtensions.nodeView.selectorBlocks}}
+{{#vendorExtensions.nodeView.serverBlocks}}
+   * @param server the server to send the request to, or null for the default
+{{/vendorExtensions.nodeView.serverBlocks}}

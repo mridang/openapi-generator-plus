@@ -3385,6 +3385,33 @@ void main() {
       },
     );
 
+    test(
+      'the operation docs name the server argument and leave the examples of an option to its class',
+      tags: ['langdart115'],
+      () {
+        expect(
+          source,
+          contains(
+            '  /// `server` the server to send the request to, or null for the default\n'
+            '  /// `options` options carrying the per-call timeout, retry count, headers and raw query\n'
+            '  /// ### `petId` ',
+          ),
+        );
+        expect(source, isNot(contains('/// ### `status` ')));
+        final options = io.File(
+          '${Directory.current.path}/lib/src/api/options/find_pets_by_status_options.dart',
+        ).readAsStringSync();
+        expect(options, contains('/// ### `status` '));
+        final tag = io.File(
+          '${Directory.current.path}/lib/src/models/tag.dart',
+        ).readAsStringSync();
+        expect(
+          tag,
+          contains('/// Tags are deprecated, use categories instead\n'),
+        );
+      },
+    );
+
     /* The `options` argument is documented on every operation that takes
      * it, by what the Options class carries (no authenticator: F857). */
     test(
@@ -3394,7 +3421,7 @@ void main() {
         expect(
           source,
           contains(
-            '  /// `options` options carrying the per-call timeout, headers and retry budget\n'
+            '  /// `options` options carrying the per-call timeout, retry count, headers and raw query\n'
             '  /// Throws `BadRequestException` on HTTP 400.\n'
             '  @override\n'
             '  Future<Pet> addPet(',
@@ -3403,7 +3430,7 @@ void main() {
         expect(
           source,
           contains(
-            '  /// `options` options for query, header, form, and cookie parameters\n'
+            '  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query\n'
             '  /// Throws `BadRequestException` on HTTP 400.\n'
             '  @override\n'
             '  Future<void> deletePet(',
@@ -3413,7 +3440,7 @@ void main() {
           source,
           contains(
             '  /// `days` Extra dates to summarise\n'
-            '  /// `options` options for query, header, form, and cookie parameters\n'
+            '  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query\n'
             '  ///\n'
             '  /// Response 200 example: Example\n'
             '  /// ```json\n'

@@ -102,9 +102,7 @@ final class NodeOperationBlocks {
         objs.put("brandImportItems", separated(list(objs.get("brandImports")), ", "));
         objs.put("modelImportItems", separated(list(objs.get("imports")), ", "));
         objs.put("errorImportItems", separated(list(objs.get("errorSchemaImports")), ", "));
-        final List<Map<String, Object>> enums = new ArrayList<>();
         if (group == null) {
-            objs.put("enumDeclarations", enums);
             return;
         }
         for (final Map.Entry<String, String> line : Map.of("tagSummary", "tagSummaryLines",
@@ -123,46 +121,14 @@ final class NodeOperationBlocks {
         for (final Object definition : list(found(objs, group, "serverTypeDefs"))) {
             serverType((Map<String, Object>) definition);
         }
-        final boolean hasEnums = on(objs.get("hasEnums"));
         for (final Object entry : list(group.get("operation"))) {
-            final CodegenOperation op = (CodegenOperation) entry;
-            operation(op);
-            if (hasEnums && on(decorators(op).get("declaresEnums"))) {
-                for (final CodegenParameter parameter : op.allParams) {
-                    if (parameter.isEnum) {
-                        enums.add(enumDeclaration(op, parameter));
-                    }
-                }
-            }
+            operation((CodegenOperation) entry);
         }
-        objs.put("enumDeclarations", enums);
-        objs.put("enumLeadBlocks", OptionalBlock.when(hasEnums));
     }
 
     @Nullable
     private static Object found(Map<String, Object> objs, Map<String, Object> group, String key) {
         return group.containsKey(key) ? group.get(key) : objs.get(key);
-    }
-
-    private Map<String, Object> enumDeclaration(CodegenOperation op, CodegenParameter parameter) {
-        final Map<String, Object> row = new HashMap<>();
-        row.put("operationIdCamelCase", op.operationIdCamelCase);
-        row.put("enumName", parameter.enumName);
-        final List<?> declared = parameter.allowableValues == null
-                ? List.of() : list(parameter.allowableValues.get("enumVars"));
-        final List<Map<String, Object>> members = new ArrayList<>();
-        for (int i = 0; i < declared.size(); i++) {
-            final Map<?, ?> value = (Map<?, ?>) declared.get(i);
-            final Map<String, Object> member = new HashMap<>();
-            member.put("name", value.get("name"));
-            member.put("value", value.get("value"));
-            member.put("separator", i + 1 < declared.size() ? "," : "");
-            member.put("docLines", NodeTemplateBlocks.text(value.get("enumDescription"),
-                    described -> doc.line(DocText.Unescape.DOUBLE_QUOTED.apply(described))));
-            members.add(member);
-        }
-        row.put("members", members);
-        return row;
     }
 
     /** Puts the lists of one server type, its variants and their variables on their rows. */

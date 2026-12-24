@@ -22,7 +22,8 @@ enum Phase2 {
   static Phase2 fromJson(String value) {
     return Phase2.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown Phase2 value: $value'),
+      orElse: () =>
+          throw ArgumentError("Unexpected value '$value' for enum Phase2"),
     );
   }
 

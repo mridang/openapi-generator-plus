@@ -25,7 +25,8 @@ enum Priority {
   static Priority fromJson(int value) {
     return Priority.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown Priority value: $value'),
+      orElse: () =>
+          throw ArgumentError("Unexpected value '$value' for enum Priority"),
     );
   }
 

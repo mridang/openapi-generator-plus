@@ -27,8 +27,9 @@ enum TaggedModesEnum {
   static TaggedModesEnum fromJson(String value) {
     return TaggedModesEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown TaggedModesEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum TaggedModesEnum",
+      ),
     );
   }
 

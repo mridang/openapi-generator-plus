@@ -348,8 +348,7 @@ export class EdgeCases {
         )
       ) {
         throw new TypeError(
-          `Unknown enum value for favoriteColor (Color): ${JSON.stringify(this.favoriteColor)}. ` +
-            `Expected one of [${favoriteColorValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.favoriteColor)}' for enum Color`,
         );
       }
     }
@@ -357,8 +356,7 @@ export class EdgeCases {
       const separatorValues = Object.values(Separator);
       if (!(separatorValues as readonly unknown[]).includes(this.separator)) {
         throw new TypeError(
-          `Unknown enum value for separator (Separator): ${JSON.stringify(this.separator)}. ` +
-            `Expected one of [${separatorValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.separator)}' for enum Separator`,
         );
       }
     }
@@ -366,8 +364,7 @@ export class EdgeCases {
       const phaseValues = Object.values(EdgeCasesPhaseEnum);
       if (!(phaseValues as readonly unknown[]).includes(this.phase)) {
         throw new TypeError(
-          `Unknown enum value for phase (EdgeCasesPhaseEnum): ${JSON.stringify(this.phase)}. ` +
-            `Expected one of [${phaseValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.phase)}' for enum EdgeCasesPhaseEnum`,
         );
       }
     }

@@ -127,6 +127,8 @@ export class OAuth2TokenManager {
    * @param refreshUrl the endpoint for the refresh grant (defaults to tokenUrl)
    * @returns a valid access token
    * @throws Error if no API client has been injected
+   * @throws OAuth2TokenException if the token has expired, the grant is a refresh grant and no
+   *   refresh token is held; nothing is sent
    * @throws OAuth2ServerException if the token endpoint answers with a non-2xx status
    * @throws OAuth2TokenException if the token endpoint answers 2xx with an unusable body
    */
@@ -179,6 +181,11 @@ export class OAuth2TokenManager {
              * Fall back to re-running the original grant below. */
           }
         }
+        if (params.grant_type === "refresh_token" && !params.refresh_token) {
+          throw new OAuth2TokenException(
+            "The access token has expired and no refresh token is held",
+          );
+        }
         await this.fetchToken(tokenUrl, params, extraHeaders);
         return this.accessToken!;
       } finally {
@@ -206,6 +213,7 @@ export class OAuth2TokenManager {
    *   carried none, an empty string when it was not a JSON string), run before
    *   the session is committed; when it throws, the previous session is
    *   restored. OpenID Connect uses it to validate the id_token.
+   * @param signal cancels the token request
    * @returns the new access token
    * @throws OAuth2ServerException if the token endpoint answers with a non-2xx status
    * @throws OAuth2TokenException if the token endpoint answers 2xx with an unusable body
@@ -215,6 +223,7 @@ export class OAuth2TokenManager {
     params: Record<string, string>,
     extraHeaders: Record<string, string> = {},
     idTokenCheck: ((idToken: string | null) => void) | null = null,
+    signal?: AbortSignal,
   ): Promise<string> {
     while (this.inflightRefresh) {
       try {
@@ -235,7 +244,7 @@ export class OAuth2TokenManager {
       this.refreshToken = null;
       this.tokenExpiry = null;
       try {
-        await this.fetchToken(tokenUrl, params, extraHeaders);
+        await this.fetchToken(tokenUrl, params, extraHeaders, signal);
         if (idTokenCheck !== null) {
           idTokenCheck(this.lastIdToken);
         }
@@ -328,6 +337,7 @@ export class OAuth2TokenManager {
    * @param url the endpoint URL
    * @param params the form parameters, in order
    * @param extraHeaders headers sent with the request
+   * @param signal cancels the request
    * @returns the response body
    * @throws OAuth2ServerException if the endpoint answers with a non-2xx status
    */
@@ -335,6 +345,7 @@ export class OAuth2TokenManager {
     url: string,
     params: Record<string, string>,
     extraHeaders: Record<string, string> = {},
+    signal?: AbortSignal,
   ): Promise<string> {
     if (this.stopped) {
       throw new OAuth2TokenException("The token manager has been stopped.");
@@ -380,7 +391,12 @@ export class OAuth2TokenManager {
         ...extraHeaders,
       },
       body,
-      { noRedirect: true, noDefaultHeaders: true, maxRetries: 0 },
+      {
+        noRedirect: true,
+        noDefaultHeaders: true,
+        maxRetries: 0,
+        ...(signal === undefined ? {} : { signal }),
+      },
     );
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -402,13 +418,21 @@ export class OAuth2TokenManager {
    *
    * @param tokenUrl the OAuth2 token endpoint URL
    * @param params the token request parameters
+   * @param extraHeaders headers sent with the token request
+   * @param signal cancels the token request
    */
   private async fetchToken(
     tokenUrl: string,
     params: Record<string, string>,
     extraHeaders: Record<string, string> = {},
+    signal?: AbortSignal,
   ): Promise<void> {
-    const responseBody = await this.postForm(tokenUrl, params, extraHeaders);
+    const responseBody = await this.postForm(
+      tokenUrl,
+      params,
+      extraHeaders,
+      signal,
+    );
     /* A 2xx body that is not a JSON object cannot yield a token: surface it
      * as OAuth2TokenException rather than a raw SyntaxError. */
     let parsed: unknown;
@@ -533,34 +557,33 @@ export class OAuth2TokenManager {
   /**
    * Defensive parse of the `expires_in` field per RFC 6749 §5.1.
    *
-   * Returns `0` (caller skips caching) when the value is missing,
-   * unparseable, or non-positive. Accepts integers, floors floats,
-   * and parses digit strings (e.g. `"3600"` from Salesforce).
+   * Returns `0` (caller skips caching) when the value is missing, negative or
+   * malformed (see {@link parseSeconds}).
    *
    * @internal
    */
   static parseExpiresIn(raw: unknown): number {
-    if (raw === null || raw === undefined) {
-      return 0;
-    }
+    return OAuth2TokenManager.parseSeconds(raw) ?? 0;
+  }
+
+  /**
+   * Read a number of seconds from a token or device response. Accepts
+   * integers, floors floats, and parses digit strings with an optional
+   * fraction (e.g. `"3600"` from Salesforce).
+   *
+   * @internal
+   * @param raw the value of the field
+   * @returns the whole seconds, or null when the value is missing, negative or malformed
+   */
+  static parseSeconds(raw: unknown): number | null {
     if (typeof raw === "number") {
-      if (!Number.isFinite(raw)) {
-        return 0;
-      }
-      return Math.floor(raw);
+      return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : null;
     }
-    if (typeof raw === "string") {
-      const trimmed = raw.trim();
-      if (trimmed.length === 0) {
-        return 0;
-      }
-      /* Plain decimal digits with an optional fraction only: Number() would
-       * also read hex ("0x10"), exponents and "Infinity". */
-      if (!/^\d+(\.\d+)?$/.test(trimmed)) {
-        return 0;
-      }
-      return Math.floor(Number(trimmed));
+    /* Plain decimal digits with an optional fraction only: Number() would
+     * also read hex ("0x10"), exponents and "Infinity". */
+    if (typeof raw === "string" && /^\d+(\.\d+)?$/.test(raw.trim())) {
+      return Math.floor(Number(raw.trim()));
     }
-    return 0;
+    return null;
   }
 }

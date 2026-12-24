@@ -9,7 +9,7 @@
 
 import '../object_serializer.dart';
 
-/// DossierStepGate What the step waits for
+/// What the step waits for
 class DossierStepGate {
   final String? condition;
 

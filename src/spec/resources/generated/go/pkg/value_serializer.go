@@ -16,6 +16,7 @@ import (
 	"encoding"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/url"
 	"reflect"
 	"sort"
@@ -738,6 +739,9 @@ func serializeStyled(paramName string, value any, location, schemaType, collecti
 // (RFC 3986 section 5.2.4): the simple style can yield both and the label style
 // turns "." into "..", while the matrix style never yields one.
 func serializeStyledChecked(paramName string, value any, location, schemaType, collectionFormat, style string, explode bool) (any, error) {
+	if err := refuseNonFinite(paramName, value); err != nil {
+		return nil, err
+	}
 	if style != "" && value != nil {
 		if err := rejectNestedObjectLeaf(paramName, value); err != nil {
 			return nil, err
@@ -748,6 +752,44 @@ func serializeStyledChecked(paramName string, value any, location, schemaType, c
 		return nil, fmt.Errorf("%w: path parameter '%s' must not be '.' or '..'", ErrInvalidPathParameter, paramName)
 	}
 	return written, nil
+}
+
+// refuseNonFinite returns a *SerializationException when value is, or holds, a NaN or an
+// infinity: no parameter or form text can carry one, as no JSON body can.
+func refuseNonFinite(paramName string, value any) error {
+	if !holdsNonFinite(reflect.ValueOf(value)) {
+		return nil
+	}
+	return newSerializationException(fmt.Sprintf("parameter '%s' is not a finite number", paramName), nil)
+}
+
+// holdsNonFinite looks for a NaN or an infinity in a scalar, a list, a map or a model.
+func holdsNonFinite(rv reflect.Value) bool {
+	switch rv.Kind() {
+	case reflect.Float32, reflect.Float64:
+		return math.IsNaN(rv.Float()) || math.IsInf(rv.Float(), 0)
+	case reflect.Pointer, reflect.Interface:
+		return !rv.IsNil() && holdsNonFinite(rv.Elem())
+	case reflect.Slice, reflect.Array:
+		for i := 0; rv.Type().Elem().Kind() != reflect.Uint8 && i < rv.Len(); i++ {
+			if holdsNonFinite(rv.Index(i)) {
+				return true
+			}
+		}
+	case reflect.Map:
+		for entries := rv.MapRange(); entries.Next(); {
+			if holdsNonFinite(entries.Value()) {
+				return true
+			}
+		}
+	case reflect.Struct:
+		for i := range rv.NumField() {
+			if holdsNonFinite(rv.Field(i)) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // rejectNestedObjectLeaf returns a *SerializationException when value is an object

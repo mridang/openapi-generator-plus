@@ -743,7 +743,35 @@ langdart089 | The instant of a wall clock time at a positive offset is kept and 
 langdart090 | The instant of a wall clock time at a negative offset is kept and written in UTC
 langdart091 | The public cancellation token has cancel and isCancelled only, and its cancellation future is private.
 langdart092 | A leading byte order mark stays in a UTF-8 text body.
-langdart093 | A response content type parameter whose name only ends in charset is not the charset parameter.
+langdart093 | An enum value outside its enum is refused with one message that names the value and the enum
+langdart094 | A missing discriminator and an unknown discriminator value are each refused with one message that names the model
+langdart095 | A union that holds nothing is refused with an error that names it when it is written
+langdart096 | A scalar anyOf keeps every variant its JSON value decodes as and equals the union a constructor builds from it
+langdart097 | Only the first rel parameter of a Link header link counts, even when it is empty
+langdart098 | The printed transport options mask a proxy user name that stands alone and keep the rest of the URL
+langdart099 | A Cookie header of the call is joined with the cookies of the authenticator, which come last
+langdart100 | An empty Cookie header counts as absent, so the credential cookies carry no leading separator
+langdart101 | A discovery document that is not JSON is refused with one text and no parser detail
+langdart102 | The discovery request is retried under the retry settings of the transport
+langdart103 | Cancelling the poll of the device flow ends the wait at once with the cancelled error
+langdart104 | An expired access token with no refresh token fails locally with one text and sends no token request
+langdart105 | The response headers tell whether they are empty and give a copy without the headers named
+langdart106 | The streams expose what they delivered and whether they are closed
+langdart107 | The public version constant is the version the default User-Agent names
+langdart108 | A number that is not finite is refused in a parameter with a serialization error
+langdart109 | A NaN in a bounded property breaks each of its numeric constraints
+langdart110 | An integer bound above two to the power 53 is compared exactly
+langdart111 | A bounded read of a refused stream returns the response a buffered call would have
+langdart112 | The Makefile has the targets the other SDKs have for install, build and static analysis
+langdart113 | A pattern with start and end anchors refuses a trailing line feed
+langdart114 | A negative or malformed interval of a device response is five seconds, a lifetime of that kind is zero, and a wait of zero is skipped
+langdart115 | The operation docs name the server argument and all four per-call settings, and the examples of an option stand on its class only
+langdart116 | A body of white space goes to the decoder, a string answer is decoded as JSON and a binary answer is never parsed
+langdart117 | An exploded object field that shares its name with another query parameter leaves both pairs in declaration order
+langdart118 | A nested multipart part keeps the property order, ends with its delimiter and a blank line, and every boundary is an unquoted lower-case UUID
+langdart119 | The text of a page shows its item count and its status, never its items, its cursor or its body
+langdart120 | A response content type parameter whose name only ends in charset is not the charset parameter.
+langdart121 | A second line in a value breaks an anchored pattern, as a trailing line feed does
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
 langelixir002 | A server variable must declare a default value, and omitting it is an error.
 langelixir003 | An array body where an object is expected raises a serialization error rather than an access error.
@@ -993,7 +1021,28 @@ langgo138 | A call that waits for the token request of another call leaves when 
 langgo139 | A request signed by a security requirement that names several schemes renews the token of the scheme that caches one when it is refused with 401, and sends the request again
 langgo140 | A call that waits for the discovery request of another call leaves when its own context ends, and the session is read and changed without waiting for that request
 langgo141 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
-langgo142 | An empty object in a non-exploded form query is sent as an empty value.
+langgo142 | The string form of a model masks a secret of a nested model and the wire form keeps it.
+langgo143 | A union prints the value it holds, alone and inside a model.
+langgo144 | A request sent directly through the transport and an OpenID Connect discovery request are retried like an operation call, and a token request is sent once.
+langgo145 | A number has the same text in a path, query, header and cookie parameter and in JSON, and a NaN or an infinity is refused before anything is sent.
+langgo146 | The cookies of a security requirement that names several schemes keep its order, and an empty Cookie header is treated as absent.
+langgo147 | A call that is cancelled while the token is renewed after a 401 ends with the cancellation and not with the 401.
+langgo148 | A nested multipart body keeps the property order of its object, and a line break in a field name is refused at every depth.
+langgo149 | A page prints the number of its items and its status code, never an item, the cursor or the body.
+langgo150 | Cancelling the context ends the wait of the device flow poll at once with the cancellation, and a passed deadline ends it with the timeout error.
+langgo151 | A negative or malformed interval of a device authorization response is the default of five seconds, and such an expires_in is zero.
+langgo152 | An event stream exposes the id of the last event it read, or the id it started from.
+langgo153 | The response headers can be copied without some of them and tested for emptiness.
+langgo154 | The Makefile has the target names that every SDK shares.
+langgo155 | The package exposes the version of the SDK, and the telemetry scope carries it.
+langgo156 | A deprecated operation is marked as deprecated on the interface of its group.
+langgo157 | The first rel parameter of a Link header is used even when it is empty, and its relations are split on any white space.
+langgo158 | A string result is decoded from a JSON body or one with no Content-Type, and a body of only white space is not an empty body.
+langgo159 | A binary result keeps the bytes of a body that is sent as JSON.
+langgo160 | A per-call Cookie header is joined with the cookie of the authenticator, which comes last.
+langgo161 | An expired access token with no refresh token fails with the OAuth 2 token error and sends no request, in the authorization code flow and the device flow.
+langgo162 | A field of an exploded object query parameter and another parameter of the same name are both sent, in declaration order.
+langgo163 | An empty object in a non-exploded form query is sent as an empty value.
 langjava001 | Closing a client leaves a transport the caller injected open, so another client can reuse it.
 langjava002 | A default header the caller sets wins over the SDK header of the same name, whatever the case of the name.
 langjava003 | The sensitive header names the SDK masks are stored lowercased so that lookups ignore case.
@@ -1311,8 +1360,36 @@ langnode180 | Stringify writes a bigint as its decimal digits
 langnode181 | The bigint leaf reads the digits of the number, refusing a fraction and a string
 langnode182 | A pet with an int64 above 2^53 round-trips exactly through the request and the response
 langnode183 | A leading byte order mark stays in a UTF-8 text body.
-langnode184 | A declared list header reads every line of a repeated header.
-langnode185 | A plain number query parameter is an exact Decimal.
+langnode184 | A bearer token from a provider function is obtained again for each request
+langnode185 | An API key from a provider function is checked before it is sent and never printed
+langnode186 | A query key from a provider function is obtained once per call and sent with that call
+langnode187 | A per-call Cookie header is joined with the cookie of the authenticator, the credential last
+langnode188 | Credential cookies keep the order of the requirement, and an empty Cookie header leaves no separator
+langnode189 | The replay after a 401 runs in the time and with the retries the first send left
+langnode190 | An expired token with no refresh token fails locally and sends nothing
+langnode191 | Device polling ends with the reason of its signal, during a wait and before a request
+langnode192 | A negative or malformed interval in a device response is five seconds, and such a lifetime is zero
+langnode193 | An expired device token with no refresh token fails locally and sends nothing
+langnode194 | An anyOf wrapper that holds nothing or a value outside its variants is refused by name
+langnode195 | A missing and an unknown discriminator value are refused with one text each
+langnode196 | A NaN breaks every bound and every multiple of its property
+langnode197 | An integer at a bound above 2^53 is sent
+langnode198 | A number has the shortest round-trip text in every location, and one that is not finite is refused
+langnode199 | A line break in a multipart name is refused at every depth
+langnode200 | The manifest names the contact of the specification as its author
+langnode201 | One exported version constant is the version of the manifest and of the default user agent
+langnode202 | The Makefile has the shared target names
+langnode203 | A bounded read of a stream response gives a buffered response
+langnode204 | A stream exposes its counters, its closed flag and its last event id
+langnode205 | The metric instruments have a name and a unit and no description, and an error span has no status description
+langnode206 | The discovery request is retried under the retry settings of the transport
+langnode207 | A string operation decodes a JSON body and a body with no content type
+langnode208 | A body of only white space is decoded and refused, and is never no data
+langnode209 | A field of an exploded object and a query parameter of the same name are both sent, in declaration order
+langnode210 | The first rel parameter of a link names its relations, even when it is empty
+langnode211 | The console form of a model shows the value a union holds and masks a nested secret
+langnode212 | A declared list header reads every line of a repeated header.
+langnode213 | A plain number query parameter is an exact Decimal.
 langphp001 | An object without a string form is stringified through its fallback rather than failing.
 langphp002 | A forward slash in a serialized string is written without escaping.
 langphp003 | A string leaf inside a container keeps its text and is never parsed as JSON again.
