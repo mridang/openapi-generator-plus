@@ -1471,7 +1471,7 @@ void main() {
 
     test(
       'a second line breaks an anchored pattern',
-      tags: ['langdart113'],
+      tags: ['langdart121'],
       () => expectRefusedByConstraint(
         const Allowance(label: 'ab\nc'),
         r'label must match the pattern ^[a-z]+$',

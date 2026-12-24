@@ -1069,7 +1069,7 @@ void main() {
 
     test('a trailing line feed breaks an anchored pattern', tags: ['langdart113'], () => expectRefusedByConstraint(const Allowance(label: 'abc\n'), r'label must match the pattern ^[a-z]+$'));
 
-    test('a second line breaks an anchored pattern', tags: ['langdart113'], () => expectRefusedByConstraint(const Allowance(label: 'ab\nc'), r'label must match the pattern ^[a-z]+$'));
+    test('a second line breaks an anchored pattern', tags: ['langdart121'], () => expectRefusedByConstraint(const Allowance(label: 'ab\nc'), r'label must match the pattern ^[a-z]+$'));
 
     for (final (body, message) in _nestedConstraintRows) {
       test('a violation inside a held model names its path: $message', tags: ['models708'], () async {

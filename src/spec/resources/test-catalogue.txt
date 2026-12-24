@@ -756,7 +756,7 @@ langdart109 | A NaN in a bounded property breaks each of its numeric constraints
 langdart110 | An integer bound above two to the power 53 is compared exactly
 langdart111 | A bounded read of a refused stream returns the response a buffered call would have
 langdart112 | The Makefile has the targets the other SDKs have for install, build and static analysis
-langdart113 | A pattern with start and end anchors refuses a second line and a trailing line feed
+langdart113 | A pattern with start and end anchors refuses a trailing line feed
 langdart114 | A negative or malformed interval of a device response is five seconds, a lifetime of that kind is zero, and a wait of zero is skipped
 langdart115 | The operation docs name the server argument and all four per-call settings, and the examples of an option stand on its class only
 langdart116 | A body of white space goes to the decoder, a string answer is decoded as JSON and a binary answer is never parsed
@@ -764,6 +764,7 @@ langdart117 | An exploded object field that shares its name with another query p
 langdart118 | A nested multipart part keeps the property order, ends with its delimiter and a blank line, and every boundary is an unquoted lower-case UUID
 langdart119 | The text of a page shows its item count and its status, never its items, its cursor or its body
 langdart120 | A response content type parameter whose name only ends in charset is not the charset parameter.
+langdart121 | A second line in a value breaks an anchored pattern, as a trailing line feed does
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
 langelixir002 | A server variable must declare a default value, and omitting it is an error.
 langelixir003 | An array body where an object is expected raises a serialization error rather than an access error.
