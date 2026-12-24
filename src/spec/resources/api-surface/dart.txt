@@ -5069,6 +5069,7 @@ class RegisterPetWebhookRequest
 class RejectedAdoption
 class RejectedRequest
 class RejectedRequestException extends ClientException
+class RequestOptions
 class RequestTimeoutException extends ClientException
 class RequiredNullable
 class Reservation
