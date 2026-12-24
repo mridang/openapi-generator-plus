@@ -16,6 +16,8 @@ import * as util from "node:util";
 import { Readable } from "node:stream";
 import * as zlib from "node:zlib";
 import { BodySource } from "../src/body-source.js";
+import { ApiStreamResponse } from "../src/api-stream-response.js";
+import { ResponseHeaders } from "../src/response-headers.js";
 import { ByteStream } from "../src/byte-stream.js";
 import { JsonLinesStream } from "../src/json-lines-stream.js";
 import { SseStream } from "../src/sse-stream.js";
@@ -35,6 +37,7 @@ import {
 import { ClientException } from "../src/errors/client-exception.js";
 import { Decimal } from "../src/brand.js";
 import { SecretString } from "../src/secret-string.js";
+import { EncodedPart } from "../src/value-serializer.js";
 import { TransportOptions } from "../src/transport-options.js";
 import { FakeClock } from "./fake-clock.js";
 
@@ -800,7 +803,7 @@ describe("DefaultApiClient CA certificate fail-fast", () => {
     try {
       const transport = TransportOptions.builder().caCertPath(empty).build();
       expect(() => new DefaultApiClient(transport)).toThrow(
-        `failed to parse CA certificate from "${empty}": no PEM blocks found or unparseable`,
+        `failed to parse CA certificate from "${empty}": no PEM blocks found`,
       );
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
@@ -816,7 +819,7 @@ describe("DefaultApiClient CA certificate fail-fast", () => {
       const transport = TransportOptions.builder().caCertPath(garbage).build();
       expect(() => new DefaultApiClient(transport)).toThrow(TypeError);
       expect(() => new DefaultApiClient(transport)).toThrow(
-        `failed to parse CA certificate from "${garbage}": no PEM blocks found or unparseable`,
+        `failed to parse CA certificate from "${garbage}": no PEM blocks found`,
       );
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
@@ -1268,6 +1271,9 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     expect((caught as Error).constructor).toBe(NetworkTimeoutException);
     expect(caught).toBeInstanceOf(NetworkException);
     expect((caught as NetworkTimeoutException).statusCode).toBe(0);
+    expect((caught as NetworkTimeoutException).message).toBe(
+      "Request timed out after 50 ms",
+    );
   });
 
   // bhv: langnode064
@@ -1304,24 +1310,24 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
 
   // bhv: headers031
   it("a request header value with a carriage return or line feed is refused before sending", async () => {
-    const client = new DefaultApiClient();
-    let caught: unknown;
-    try {
-      await client.sendRequest(
-        "GET",
-        `${baseUrl}/echo`,
-        { "X-Bad": "a\r\nInjected: yes" },
-        null,
+    for (const value of ["a\r\nInjected: yes", "a\nb", "a\r", "a\0b"]) {
+      const viaDefault = new DefaultApiClient(
+        TransportOptions.builder().defaultHeader("X-Bad", value).build(),
       );
-    } catch (e) {
-      caught = e;
-    } finally {
-      await client.close();
+      const viaCall = new DefaultApiClient();
+      for (const sending of [
+        viaDefault.sendRequest("GET", `${baseUrl}/echo`, {}, null),
+        viaCall.sendRequest("GET", `${baseUrl}/echo`, { "X-Bad": value }, null),
+      ]) {
+        const caught = await sending.catch((e: unknown) => e);
+        expect((caught as Error).constructor).toBe(TypeError);
+        expect((caught as Error).message).toBe(
+          "Header 'X-Bad' must not contain CR, LF or NUL characters",
+        );
+      }
+      await viaDefault.close();
+      await viaCall.close();
     }
-    // fetch's TypeError may come from another realm, so match it by name.
-    expect((caught as Error).name).toBe("TypeError");
-    expect(caught).not.toBeInstanceOf(NetworkException);
-    expect(caught).not.toBeInstanceOf(OpenAPIException);
   });
 
   // bhv: transport030
@@ -1465,6 +1471,53 @@ describe("DefaultApiClient.buildContentDisposition multipart filename safety", (
         "file.txt",
       ),
     ).toThrow(TypeError);
+    expect(() =>
+      DefaultApiClient.buildContentDisposition("fi\r\nle", "file.txt"),
+    ).toThrow(
+      new TypeError(
+        "multipart field name must not contain CR, LF, or NUL characters",
+      ),
+    );
+    expect(() =>
+      DefaultApiClient.buildContentDisposition("file", "a\nb"),
+    ).toThrow(
+      new TypeError(
+        "multipart filename must not contain CR, LF, or NUL characters",
+      ),
+    );
+  });
+
+  // bhv: langnode199
+  it("a line break in a multipart name is refused at every depth", async () => {
+    const nested = (value: unknown): EncodedPart =>
+      new EncodedPart(value, "multipart/mixed", [], {
+        named: {},
+        prefix: [],
+        item: null,
+      });
+    const client = new DefaultApiClient();
+    for (const body of [
+      { "a\r\nb": "text" },
+      { "a\nb": { held: 1 } },
+      { "a\0b": new Uint8Array([1]) },
+      { "a\r\nb": nested({ inner: "x" }) },
+      { outer: nested({ "a\nb": "x" }) },
+    ]) {
+      const caught = await client
+        .sendRequest(
+          "POST",
+          `${baseUrl}/echo`,
+          { "Content-Type": "multipart/form-data" },
+          body,
+        )
+        .catch((e: unknown) => e);
+      expect(caught).toEqual(
+        new TypeError(
+          "multipart field name must not contain CR, LF, or NUL characters",
+        ),
+      );
+    }
+    await client.close();
   });
 
   // bhv: serialization056
@@ -7269,7 +7322,9 @@ describe("DefaultApiClient streaming", () => {
       10000,
       "the server to see the connection dropped",
     );
-    await expect(stream.getReader().read()).rejects.toThrow("closed");
+    await expect(stream.getReader().read()).rejects.toThrow(
+      new Error("The byte stream is closed"),
+    );
   });
 
   // bhv: streaming020
@@ -7382,6 +7437,11 @@ describe("DefaultApiClient streaming", () => {
       expect(shown).not.toContain("items");
     }
     expect(String(stream)).toBe("ByteStream{statusCode=200, bytesDelivered=7}");
+    expect(stream.bytesDelivered).toBe(7);
+    expect(stream.closed).toBe(false);
+    reader.releaseLock();
+    await stream.close();
+    expect(stream.closed).toBe(true);
   });
 
   // bhv: streaming029
@@ -7403,6 +7463,33 @@ describe("DefaultApiClient streaming", () => {
     );
     expect((await stream.readAll()).length).toBe(0);
     await expect(stream.close()).resolves.toBeUndefined();
+  });
+
+  // bhv: langnode203
+  it("a bounded read of a stream response gives a buffered response", async () => {
+    const server = await serve((_self, socket) => {
+      rawHead(socket, 503, "Content-Length: 7", "Content-Type: text/plain");
+      socket.end("payload");
+    });
+
+    const response = await clientOf().sendStreaming(
+      "GET",
+      server.url("/items/blob"),
+      {},
+      null,
+      { maxRetries: 0 },
+    );
+    const bounded = await response.readBounded(4);
+
+    expect(bounded.statusCode).toBe(503);
+    expect(bounded.body).toBe("payl");
+    expect(bounded.headers.get("content-type")).toBe("text/plain");
+    const binary = new ApiStreamResponse(
+      200,
+      new ResponseHeaders({ "content-type": "application/octet-stream" }),
+      new Blob([new Uint8Array([0, 255])]).stream(),
+    );
+    expect((await binary.readBounded(10)).body).toBe("AP8=");
   });
 
   // bhv: streaming031

@@ -82,8 +82,7 @@ export class DossierOrigin {
       const systemValues = Object.values(DossierOriginSystemEnum);
       if (!(systemValues as readonly unknown[]).includes(this.system)) {
         throw new TypeError(
-          `Unknown enum value for system (DossierOriginSystemEnum): ${JSON.stringify(this.system)}. ` +
-            `Expected one of [${systemValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.system)}' for enum DossierOriginSystemEnum`,
         );
       }
     }

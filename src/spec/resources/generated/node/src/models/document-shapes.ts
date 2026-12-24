@@ -124,8 +124,7 @@ export class DocumentShapes {
             !(signersValues as readonly unknown[]).includes(__v)
           ) {
             throw new TypeError(
-              `Unknown enum value for signers (DocumentShapesSignersEnum): ${JSON.stringify(__v)}. ` +
-                `Expected one of [${signersValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+              `Unexpected value '${String(__v)}' for enum DocumentShapesSignersEnum`,
             );
           }
         }
@@ -135,8 +134,7 @@ export class DocumentShapes {
       const modeValues = Object.values(DocumentShapesModeEnum);
       if (!(modeValues as readonly unknown[]).includes(this.mode)) {
         throw new TypeError(
-          `Unknown enum value for mode (DocumentShapesModeEnum): ${JSON.stringify(this.mode)}. ` +
-            `Expected one of [${modeValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.mode)}' for enum DocumentShapesModeEnum`,
         );
       }
     }
@@ -144,8 +142,7 @@ export class DocumentShapes {
       const directionValues = Object.values(DocumentShapesDirectionEnum);
       if (!(directionValues as readonly unknown[]).includes(this.direction)) {
         throw new TypeError(
-          `Unknown enum value for direction (DocumentShapesDirectionEnum): ${JSON.stringify(this.direction)}. ` +
-            `Expected one of [${directionValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.direction)}' for enum DocumentShapesDirectionEnum`,
         );
       }
     }

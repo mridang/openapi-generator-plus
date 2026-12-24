@@ -44,7 +44,7 @@ import {
 } from "../src/errors/index.js";
 import { Category } from "../src/models/index.js";
 
-describe("ApiError", () => {
+describe("ApiException", () => {
   describe("basic shape", () => {
     // bhv: errors090
     test("an error with no response data keeps its body and headers as null rather than empty values", () => {
@@ -1166,6 +1166,17 @@ describe("ApiError", () => {
       expect(err.toString()).toBe(
         `bad gateway\nHTTP status code: 502\nResponse body: ${"x".repeat(1023)}... (8 more bytes)`,
       );
+      /* The limit counts bytes, not UTF-16 units: 600 letters of two bytes are over it. */
+      const wide = new ApiException(
+        502,
+        "bad gateway",
+        new ResponseHeaders(),
+        "é".repeat(600),
+        null,
+      );
+      expect(wide.toString()).toBe(
+        `bad gateway\nHTTP status code: 502\nResponse body: ${"é".repeat(512)}... (176 more bytes)`,
+      );
     });
 
     // bhv: errors085
@@ -1179,7 +1190,7 @@ describe("ApiError", () => {
       );
 
       expect(err.toString()).toBe(
-        "boom\nHTTP status code: 500\nResponse body: a\\r\\nHTTP status code: 200\\u0001\\u007f",
+        "boom\nHTTP status code: 500\nResponse body: a\\r\\nHTTP status code: 200\\x01\\x7F",
       );
     });
 
@@ -1296,7 +1307,7 @@ describe("ApiError", () => {
   });
 });
 
-describe("ApiError typed errors", () => {
+describe("ApiException typed errors", () => {
   // bhv: errors201
   test("an error is retryable exactly for the statuses the client retries", () => {
     for (const [status, retryable] of [
@@ -1413,7 +1424,7 @@ describe("ApiError typed errors", () => {
   });
 });
 
-describe("ApiError misc behaviours", () => {
+describe("ApiException misc behaviours", () => {
   // bhv: misc015
   test("a typed error body that is valid JSON but not an object is refused with a serialization error", () => {
     const err = ApiException.fromResponse(400, new ResponseHeaders(), "[1,2]");
@@ -1467,7 +1478,7 @@ describe("ApiError misc behaviours", () => {
   });
 });
 
-describe("ApiError misc status mapping", () => {
+describe("ApiException misc status mapping", () => {
   // bhv: misc281
   test("headers from a received response are copied onto the error raised for that response", () => {
     const err = ApiException.fromResponse(

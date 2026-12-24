@@ -1282,6 +1282,34 @@ langnode180 | Stringify writes a bigint as its decimal digits
 langnode181 | The bigint leaf reads the digits of the number, refusing a fraction and a string
 langnode182 | A pet with an int64 above 2^53 round-trips exactly through the request and the response
 langnode183 | A leading byte order mark stays in a UTF-8 text body.
+langnode184 | A bearer token from a provider function is obtained again for each request
+langnode185 | An API key from a provider function is checked before it is sent and never printed
+langnode186 | A query key from a provider function is obtained once per call and sent with that call
+langnode187 | A per-call Cookie header is joined with the cookie of the authenticator, the credential last
+langnode188 | Credential cookies keep the order of the requirement, and an empty Cookie header leaves no separator
+langnode189 | The replay after a 401 runs in the time and with the retries the first send left
+langnode190 | An expired token with no refresh token fails locally and sends nothing
+langnode191 | Device polling ends with the reason of its signal, during a wait and before a request
+langnode192 | A negative or malformed interval in a device response is five seconds, and such a lifetime is zero
+langnode193 | An expired device token with no refresh token fails locally and sends nothing
+langnode194 | An anyOf wrapper that holds nothing or a value outside its variants is refused by name
+langnode195 | A missing and an unknown discriminator value are refused with one text each
+langnode196 | A NaN breaks every bound and every multiple of its property
+langnode197 | An integer at a bound above 2^53 is sent
+langnode198 | A number has the shortest round-trip text in every location, and one that is not finite is refused
+langnode199 | A line break in a multipart name is refused at every depth
+langnode200 | The manifest names the contact of the specification as its author
+langnode201 | One exported version constant is the version of the manifest and of the default user agent
+langnode202 | The Makefile has the shared target names
+langnode203 | A bounded read of a stream response gives a buffered response
+langnode204 | A stream exposes its counters, its closed flag and its last event id
+langnode205 | The metric instruments have a name and a unit and no description, and an error span has no status description
+langnode206 | The discovery request is retried under the retry settings of the transport
+langnode207 | A string operation decodes a JSON body and a body with no content type
+langnode208 | A body of only white space is decoded and refused, and is never no data
+langnode209 | A field of an exploded object and a query parameter of the same name are both sent, in declaration order
+langnode210 | The first rel parameter of a link names its relations, even when it is empty
+langnode211 | The console form of a model shows the value a union holds and masks a nested secret
 langphp001 | An object without a string form is stringified through its fallback rather than failing.
 langphp002 | A forward slash in a serialized string is written without escaping.
 langphp003 | A string leaf inside a container keeps its text and is never parsed as JSON again.

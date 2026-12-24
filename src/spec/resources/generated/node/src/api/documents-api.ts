@@ -124,10 +124,3 @@ export class DocumentsApi extends BaseApi implements DocumentsApiInterface {
     );
   }
 }
-
-export const SearchDocumentsContentTypesEnum = {
-  Name: "name",
-  Description: "description",
-} as const;
-export type SearchDocumentsContentTypesEnum =
-  (typeof SearchDocumentsContentTypesEnum)[keyof typeof SearchDocumentsContentTypesEnum];

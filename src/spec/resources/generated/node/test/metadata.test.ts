@@ -15,6 +15,7 @@ import {
   reattachAdditionalProperties,
 } from "../src/object-serializer.js";
 import { SerializationException } from "../src/errors/index.js";
+import { TransportOptions, VERSION } from "../src/index.js";
 import {
   Blobs,
   Category,
@@ -42,6 +43,54 @@ describe("Metadata", () => {
       };
       expect(typeof pkg.description).toBe("string");
       expect(pkg.description!.length).toBeGreaterThan(0);
+    });
+
+    // bhv: langnode200
+    test("the manifest names the contact of the specification as its author", () => {
+      const pkgPath = path.resolve(__dirname, "..", "package.json");
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8")) as {
+        author?: string;
+      };
+      expect(pkg.author).toBe(
+        "Petstore API support <support@example.com> (https://example.com/support)",
+      );
+    });
+
+    // bhv: langnode201
+    test("one exported version constant is the version of the manifest and of the default user agent", () => {
+      const pkgPath = path.resolve(__dirname, "..", "package.json");
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8")) as {
+        name: string;
+        version: string;
+      };
+      expect(VERSION).toBe(pkg.version);
+      expect(TransportOptions.builder().build().userAgent).toBe(
+        `${pkg.name}/${VERSION} (node)`,
+      );
+    });
+
+    // bhv: langnode202
+    test("the Makefile has the shared targets", () => {
+      const makefile = fs.readFileSync(
+        path.resolve(__dirname, "..", "Makefile"),
+        "utf-8",
+      );
+      const targets = [...makefile.matchAll(/^([a-z-]+):/gm)].map(
+        (match) => match[1],
+      );
+      expect(targets).toEqual(
+        expect.arrayContaining([
+          "install",
+          "build",
+          "test",
+          "lint",
+          "format",
+          "analyze",
+          "audit",
+          "docs",
+          "clean",
+        ]),
+      );
     });
 
     // bhv: metadata001

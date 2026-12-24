@@ -224,7 +224,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add("transport_options.mustache", "src", "transport-options.ts");
             filePlan.add("server_configuration.mustache", "src", "server-configuration.ts");
             filePlan.add("servers.mustache", "src", "servers.ts");
-            filePlan.add("errors/api-error.mustache", "src/errors", "api-exception.ts");
+            filePlan.add("version.mustache", "src", "version.ts");
+            filePlan.add("errors/api-exception.mustache", "src/errors", "api-exception.ts");
             filePlan.add("base_api.mustache", "src/api", "base-api.ts");
             filePlan.add("errors/index.mustache", "src/errors", "index.ts");
             filePlan.add("errors/root-error.mustache", "src/errors", errorPrefixKebab() + "-exception.ts");
@@ -317,6 +318,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final Map<String, Object> merged = new HashMap<>(additionalProperties);
         merged.putAll(data);
         final Set<String> given = new HashSet<>(merged.keySet());
+        merged.put("contactPersonJson", jsonStringBody(contactPerson(merged)));
         new NodeSupportBlocks(docText(), NodeModelDescriptor.DESCRIPTOR::stringLiteral).apply(merged);
         new NodeDocumentBlocks(docText()).apply(merged);
         merged.forEach((key, value) -> {
@@ -326,6 +328,20 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         });
         return data;
+    }
+
+    /**
+     * The contact of the document as an npm person string, {@code Name <email> (url)}, or empty text when
+     * the document names no contact.
+     */
+    static String contactPerson(Map<String, Object> data) {
+        final String name = Objects.toString(data.get("infoContactName"), "").strip();
+        final String email = Objects.toString(data.get("infoContactEmail"), "").strip();
+        final String url = Objects.toString(data.get("infoContactUrl"), "").strip();
+        if (name.isEmpty()) {
+            return "";
+        }
+        return name + (email.isEmpty() ? "" : " <" + email + ">") + (url.isEmpty() ? "" : " (" + url + ")");
     }
 
     @Override
@@ -530,9 +546,10 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                             "test",
                             "client.test.ts");
             filePlan.add(
-                            "test/api-error.test.mustache",
+                            "test/api-exception.test.mustache",
                             "test",
-                            "api-error.test.ts");
+                            "api-exception.test.ts");
+            filePlan.add("test/paginator.test.mustache", "test", "paginator.test.ts");
         });
     }
 
@@ -701,7 +718,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             if (ops != null) {
                 markWrappedSuccessResponses(ops, allModels);
                 printSuccessMemberDecoders(ops, sharedModels());
-                boolean hasEnums = false;
                 boolean hasBinaryStream = false;
                 boolean hasBinaryUpload = false;
                 boolean hasPagedOperation = false;
@@ -721,16 +737,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                         hasJsonLinesStream |=
                                 Boolean.TRUE.equals(((Map<?, ?>) marked).get("streamsJsonLines"));
                     }
-                    hasEnums |= markDeclaredInlineEnums(op);
-                    for (final CodegenParameter param : op.allParams) {
-                        if (param.isEnum) {
-                            final String opIdCamelCase =
-                                    NamingConvention.PASCAL_CASE.apply(
-                                            op.operationId);
-                            param.datatypeWithEnum =
-                                    opIdCamelCase + param.enumName;
-                        }
-                    }
                     populateRequestWrapper(op);
                 }
                 boolean hasDeepInputBody = false;
@@ -748,7 +754,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 objs.put("hasJsonLinesStream", hasJsonLinesStream);
                 objs.put("hasStreamOptions", hasSseStream || hasJsonLinesStream);
                 objs.put("hasDeepInputBody", hasDeepInputBody);
-                objs.put("hasEnums", hasEnums);
             }
         }
 
@@ -1966,7 +1971,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             // A static credential falls back to the environment, so it may be omitted.
             if (credentialed && !"host".equals(name)) {
                 param.put("optional", "true");
-                if ("token".equals(name)) {
+                if ("token".equals(name) || "apiKey".equals(name)) {
                     param.put("type", "string | CredentialProvider");
                 }
             }
@@ -1987,7 +1992,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             recordDeviceAuthorizationScheme(spec, String.valueOf(ctx.get("className")));
         }
         final List<Map<String, String>> typeImports = new ArrayList<>();
-        if (spec.kind() == SchemeKind.BEARER) {
+        if (spec.kind() == SchemeKind.BEARER || spec.kind() == SchemeKind.API_KEY) {
             typeImports.add(imp("CredentialProvider", "./credentials"));
         }
         if (secretParameter) {
@@ -2180,7 +2185,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         // The key's name appears twice, once inside the label of a missing credential, so it is not a pattern.
         final String keyName = java.util.Objects.toString(spec.keyParamName(), "");
         return List.of("host", NodeModelDescriptor.DESCRIPTOR.stringLiteral(keyName),
-                "resolveCredential(apiKey, " + NodeModelDescriptor.DESCRIPTOR.stringLiteral(envName(envNames, "apiKey")) + ", "
+                "typeof apiKey === 'function' ? apiKey : resolveCredential(apiKey, " + NodeModelDescriptor.DESCRIPTOR.stringLiteral(envName(envNames, "apiKey")) + ", "
                         + NodeModelDescriptor.DESCRIPTOR.stringLiteral("API key for '" + keyName + "'") + ")",
                 "ApiKeyLocation." + spec.keyIn());
     }
@@ -2328,39 +2333,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Decides which of an operation's inline enums this API file declares, and records the decision in the
-     * operation's {@code op} decorator as {@code declaresEnums}. The same operation can sit under several tags,
-     * so the generator writes it into several API files, and each file would export the same enum name; the
-     * barrel re-exports every API file, which makes those names clash (TS2308). An enum is therefore declared
-     * by the first API file that carries it, and a later file declares it again only when its values differ.
-     *
-     * @return {@code true} when this file declares at least one enum
-     */
-    private boolean markDeclaredInlineEnums(final CodegenOperation op) {
-        boolean declares = false;
-        for (final CodegenParameter param : op.allParams) {
-            if (!param.isEnum) {
-                continue;
-            }
-            final String name = NamingConvention.PASCAL_CASE.apply(op.operationId) + param.enumName;
-            final Object values =
-                    param.allowableValues == null ? null : param.allowableValues.get("values");
-            if (!declaredInlineEnums.containsKey(name)
-                    || !Objects.equals(declaredInlineEnums.get(name), values)) {
-                declares = true;
-                declaredInlineEnums.putIfAbsent(name, values);
-            }
-        }
-        final Object existing = op.vendorExtensions.get("op");
-        @SuppressWarnings("unchecked")
-        final Map<String, Object> deco =
-                existing instanceof Map ? (Map<String, Object>) existing : new HashMap<>();
-        deco.put("declaresEnums", declares);
-        op.vendorExtensions.put("op", deco);
-        return declares;
-    }
-
-    /**
      * Types a decimal response body, bare or the leaf of an array or map, as {@code Decimal}
      * and flags the leaf {@code isDecimalLeaf} (and {@code isStringDecimalLeaf} for the
      * string-shaped form), so the response deserializer reads it through
@@ -2406,9 +2378,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             final DecidedModel view, final Map<ModelId, DecidedModel> all) {
         return NodeModelDescriptor.fixedUses(view, all);
     }
-
-    /** Inline enum name to its values, for every inline enum an API file has declared so far. */
-    private final Map<String, Object> declaredInlineEnums = new HashMap<>();
 
     /**
      * The rows of {@code NESTED_MODELS} for one model: each property that holds another model, directly,

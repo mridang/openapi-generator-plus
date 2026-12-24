@@ -154,6 +154,19 @@ export class JsonLinesStream<T>
     return this.source.headers;
   }
 
+  /** The number of lines read so far (of records or parts, for a body framed in them). */
+  get linesRead(): number {
+    if (this.recordSeparated) {
+      return this.recordNumber;
+    }
+    return this.boundary === null ? this.lineNumber : this.partNumber;
+  }
+
+  /** Whether the stream has ended or was closed. */
+  get closed(): boolean {
+    return this.done;
+  }
+
   private response(): {
     statusCode: number;
     responseHeaders: ResponseHeaders;
@@ -431,16 +444,11 @@ export class JsonLinesStream<T>
 
   /** Describes the stream by its status code and the lines read, never the content. */
   toString(): string {
-    const read = this.recordSeparated
-      ? this.recordNumber
-      : this.boundary === null
-        ? this.lineNumber
-        : this.partNumber;
-    return `JsonLinesStream{statusCode=${this.source.statusCode}, linesRead=${read}}`;
+    return `JsonLinesStream{statusCode=${this.source.statusCode}, linesRead=${this.linesRead}}`;
   }
 
   toJSON(): Record<string, unknown> {
-    return { statusCode: this.source.statusCode, linesRead: this.lineNumber };
+    return { statusCode: this.source.statusCode, linesRead: this.linesRead };
   }
 
   [Symbol.for("nodejs.util.inspect.custom")](): string {

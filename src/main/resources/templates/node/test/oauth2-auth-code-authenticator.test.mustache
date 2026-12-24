@@ -8,6 +8,7 @@ import type { ApiClient } from '../src/api-client{{importFileExtension}}';
 import { {{rootErrorClassName}} } from '../src/errors/index{{importFileExtension}}';
 import type { ApiHttpResponse } from '../src/api-http-response{{importFileExtension}}';
 import { OAuth2ServerException } from '../src/errors/oauth2-server-exception{{importFileExtension}}';
+import { OAuth2TokenException } from '../src/errors/oauth2-token-exception{{importFileExtension}}';
 import { FakeClock } from './fake-clock{{importFileExtension}}';
 
 const testClock = new FakeClock();
@@ -282,16 +283,28 @@ describe('OAuth2AuthorizationCodeAuthenticator', () => {
   test('exchanging a code discards any refresh token previously held', async () => {
     mockClient.queued = [
       { status: 200, body: { access_token: 'tok1', refresh_token: 'ref1', expires_in: 0 } },
-      { status: 200, body: { access_token: 'tok2', expires_in: 0 } },
-      { status: 200, body: { access_token: 'tok3', expires_in: 3600 } }
+      { status: 200, body: { access_token: 'tok2', expires_in: 0 } }
     ];
 
     await authenticator.exchangeCode('code-a');
     await authenticator.exchangeCode('code-b');
     testClock.advance(120_000);
-    await authenticator.getAuthHeadersAsync();
+    await expect(authenticator.getAuthHeadersAsync()).rejects.toThrow(OAuth2TokenException);
 
-    expect(mockClient.calls[2]!.params.get('refresh_token')).toBe('');
+    expect(mockClient.calls).toHaveLength(2);
+  });
+
+  // bhv: langnode190
+  test('an expired token with no refresh token fails locally and sends nothing', async () => {
+    mockClient.queued = [{ status: 200, body: { access_token: 'tok1', expires_in: 1 } }];
+
+    await authenticator.exchangeCode('code-a');
+    testClock.advance(120_000);
+    const error = await authenticator.getAuthHeadersAsync().catch((e: unknown) => e);
+
+    expect((error as Error).constructor).toBe(OAuth2TokenException);
+    expect((error as Error).message).toBe('The access token has expired and no refresh token is held');
+    expect(mockClient.calls).toHaveLength(1);
   });
 
   // bhv: authoauthtwoauthcode032
@@ -460,16 +473,15 @@ describe('OAuth2AuthorizationCodeAuthenticator', () => {
   test('second exchange without refresh token drops the old refresh token', async () => {
     mockClient.queued = [
       { status: 200, body: { access_token: 'tok1', refresh_token: 'ref1', expires_in: 0 } },
-      { status: 200, body: { access_token: 'tok2', expires_in: 0 } },
-      { status: 200, body: { access_token: 'tok3', expires_in: 3600 } }
+      { status: 200, body: { access_token: 'tok2', expires_in: 0 } }
     ];
 
     await authenticator.exchangeCode('code-a');
     await authenticator.exchangeCode('code-b');
     testClock.advance(120_000);
-    await authenticator.getAuthHeadersAsync();
+    await expect(authenticator.getAuthHeadersAsync()).rejects.toThrow(OAuth2TokenException);
 
-    expect(mockClient.calls[2]!.params.get('refresh_token')).toBe('');
+    expect(mockClient.calls).toHaveLength(2);
   });
 
   // bhv: authoauthtwoauthcode013

@@ -16,14 +16,12 @@ import {
   trace
 } from '@opentelemetry/api';
 import type { Attributes, MeterProvider, TextMapPropagator, TracerProvider } from '@opentelemetry/api';
+import { VERSION } from './version{{importFileExtension}}';
 import type { CallHook, CallInfo, CallObserver, CallOutcome } from './call-hook{{importFileExtension}}';
 import { NetworkException, NetworkTimeoutException, SerializationException } from './errors/index{{importFileExtension}}';
 
 /** The instrumentation scope: the published package name. */
 const SCOPE_NAME = {{{npmNameLiteral}}};
-
-/** The instrumentation scope version: the version of this SDK. */
-const SCOPE_VERSION = {{{packageVersionLiteral}}};
 
 /**
  * Options of {@link createOpenTelemetryCallHook}. Every field is optional: a
@@ -56,15 +54,13 @@ export interface OpenTelemetryCallHookOptions {
  * @returns the call hook
  */
 export function createOpenTelemetryCallHook(options: OpenTelemetryCallHookOptions = {}): CallHook {
-  const tracer = (options.tracerProvider ?? trace.getTracerProvider()).getTracer(SCOPE_NAME, SCOPE_VERSION);
-  const meter = (options.meterProvider ?? metrics.getMeterProvider()).getMeter(SCOPE_NAME, SCOPE_VERSION);
+  const tracer = (options.tracerProvider ?? trace.getTracerProvider()).getTracer(SCOPE_NAME, VERSION);
+  const meter = (options.meterProvider ?? metrics.getMeterProvider()).getMeter(SCOPE_NAME, VERSION);
   const counter = meter.createCounter('http.client.request.count', {
-    unit: '{request}',
-    description: 'Client requests, one per call.'
+    unit: '{request}'
   });
   const duration = meter.createHistogram('http.client.request.duration', {
-    unit: 's',
-    description: 'Duration of a call from start to finish, in seconds.'
+    unit: 's'
   });
   const propagator: Pick<TextMapPropagator, 'inject'> = options.propagator ?? propagation;
   return {

@@ -10,8 +10,8 @@
  */
 
 /*
- * Client entry point and per-group API classes (+ their Options, server, and
- * inline-enum types, re-exported transitively through the api barrel).
+ * Client entry point and per-group API classes (+ their Options and server
+ * types, re-exported transitively through the api barrel).
  */
 export { {{clientClassName}} } from './{{clientClassFile}}{{importFileExtension}}';
 export type { {{clientClassName}}Options, {{clientInterfaceName}} } from './{{clientClassFile}}{{importFileExtension}}';
@@ -53,6 +53,7 @@ export { systemClock } from './clock{{importFileExtension}}';
 export { chain } from './call-hook{{importFileExtension}}';
 
 /* Configuration and transport tuning. */
+export { VERSION } from './version{{importFileExtension}}';
 export { Configuration, ConfigurationBuilder } from './configuration{{importFileExtension}}';
 export { TransportOptions, TransportOptionsBuilder } from './transport-options{{importFileExtension}}';
 export type { ContentDecoder } from './transport-options{{importFileExtension}}';
