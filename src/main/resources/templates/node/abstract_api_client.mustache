@@ -1211,7 +1211,7 @@ export abstract class AbstractApiClient implements ApiClient {
      * body is opened or a connection made. The value is not shown: it can be a secret. */
     for (const [name, value] of Object.entries(mergedHeaders)) {
       if (/[\r\n\0]/.test(value)) {
-        throw new TypeError(`Header '${name}' must not contain CR, LF, or NUL characters`);
+        throw new TypeError(`Header '${name}' must not contain CR, LF or NUL characters`);
       }
     }
 

@@ -94,7 +94,9 @@ describe("Composed Schema", () => {
     } catch (e) {
       expect(e).toBeInstanceOf(SerializationException);
       expect((e as Error).message).toContain("raw");
-      expect((e as Error).message).toContain("foodType");
+      expect((e as Error).message).toBe(
+        "Unknown discriminator value 'raw' for PetFood",
+      );
     }
   });
 
@@ -143,7 +145,9 @@ describe("Composed Schema", () => {
       fail("expected throw");
     } catch (e) {
       expect(e).toBeInstanceOf(SerializationException);
-      expect((e as Error).message).toContain("foodType");
+      expect((e as Error).message).toBe(
+        "Missing discriminator property 'foodType' in PetFood",
+      );
     }
   });
 
@@ -845,27 +849,27 @@ describe("Composed Schema union accessors and equality", () => {
       [
         { weightKg: 2.5 },
         PetFood,
-        "Missing discriminator property 'foodType' for PetFood",
+        "Missing discriminator property 'foodType' in PetFood",
       ],
       [
         { foodType: null, weightKg: 2.5 },
         PetFood,
-        "Missing discriminator property 'foodType' for PetFood",
+        "Missing discriminator property 'foodType' in PetFood",
       ],
       [
         { foodType: "triangle" },
         PetFood,
-        "Unknown discriminator value for PetFood: 'triangle' (property 'foodType')",
+        "Unknown discriminator value 'triangle' for PetFood",
       ],
       [
         { plate: "x" },
         Vehicle,
-        "Missing discriminator property 'vehicleType' for Vehicle",
+        "Missing discriminator property 'vehicleType' in Vehicle",
       ],
       [
         { vehicleType: "boat", plate: "x" },
         Vehicle,
-        "Unknown discriminator value for Vehicle: 'boat' (property 'vehicleType')",
+        "Unknown discriminator value 'boat' for Vehicle",
       ],
     ] as const) {
       expect(() =>

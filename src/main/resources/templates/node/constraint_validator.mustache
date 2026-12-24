@@ -102,8 +102,8 @@ export class ConstraintValidator {
 
   /**
    * Whether a number is a multiple of a limit, within 1e-9 of a whole quotient.
-   * A value that is not finite breaks no rule here, for a bound or for a
-   * multiple: the serializer refuses it, whether it has a constraint or not.
+   * `NaN` is a multiple of nothing, and it breaks every bound too, because a
+   * bound is written as the comparison that must hold (D403).
    *
    * @param value the number
    * @param limit the positive divisor
@@ -111,7 +111,7 @@ export class ConstraintValidator {
    */
   static isMultipleOf(value: unknown, limit: number): boolean {
     const quotient = Number(value) / limit;
-    return !Number.isFinite(quotient) || Math.abs(quotient - Math.round(quotient)) < 1e-9;
+    return Math.abs(quotient - Math.round(quotient)) < 1e-9;
   }
 
   /**
@@ -167,22 +167,22 @@ function check{{{classname}}}(value: Record<string, unknown>, prefix: string): v
       }
 {{/patternBlocks}}
 {{#minimumBlocks}}
-      if ({{{limitedValue}}} < {{{limitLiteral}}}) {
+      if (!({{{limitedValue}}} >= {{{limitLiteral}}})) {
         ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
 {{/minimumBlocks}}
 {{#maximumBlocks}}
-      if ({{{limitedValue}}} > {{{limitLiteral}}}) {
+      if (!({{{limitedValue}}} <= {{{limitLiteral}}})) {
         ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
 {{/maximumBlocks}}
 {{#exclusiveMinimumBlocks}}
-      if ({{{limitedValue}}} <= {{{limitLiteral}}}) {
+      if (!({{{limitedValue}}} > {{{limitLiteral}}})) {
         ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
 {{/exclusiveMinimumBlocks}}
 {{#exclusiveMaximumBlocks}}
-      if ({{{limitedValue}}} >= {{{limitLiteral}}}) {
+      if (!({{{limitedValue}}} < {{{limitLiteral}}})) {
         ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
 {{/exclusiveMaximumBlocks}}

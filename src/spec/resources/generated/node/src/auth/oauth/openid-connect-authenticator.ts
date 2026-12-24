@@ -199,12 +199,12 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     } catch {
       /* The parser's message quotes part of the body, so it is neither shown nor kept as the cause. */
       throw new SerializationException(
-        "OIDC discovery document is not valid JSON",
+        "The discovery document is not valid JSON",
       );
     }
     if (parsed == null || typeof parsed !== "object" || Array.isArray(parsed)) {
       throw new SerializationException(
-        "OIDC discovery document is not a JSON object",
+        "The discovery document is not a JSON object",
       );
     }
     const discovery = parsed as Record<string, unknown>;

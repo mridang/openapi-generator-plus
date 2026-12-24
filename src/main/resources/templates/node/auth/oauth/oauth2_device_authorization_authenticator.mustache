@@ -10,7 +10,7 @@ import { OAuth2TokenManager } from './oauth2-token-manager{{importFileExtension}
 /** The grant type of a device access token request (RFC 8628 section 3.4). */
 const DEVICE_CODE_GRANT = 'urn:ietf:params:oauth:grant-type:device_code';
 
-/** The polling interval, in seconds, when the server does not name one (RFC 8628 section 3.2). */
+/** The polling interval, in seconds, when the server names none or a malformed one (RFC 8628 section 3.2, D403). */
 const DEFAULT_INTERVAL_SECONDS = 5;
 
 /** The seconds a slow_down answer adds to the polling interval (RFC 8628 section 3.5). */
@@ -138,10 +138,7 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
       verificationUri,
       verificationUriComplete: typeof complete === 'string' && complete.length > 0 ? complete : null,
       expiresIn: OAuth2TokenManager.parseExpiresIn(json.expires_in),
-      interval:
-        json.interval === undefined || json.interval === null
-          ? DEFAULT_INTERVAL_SECONDS
-          : OAuth2TokenManager.parseExpiresIn(json.interval)
+      interval: OAuth2TokenManager.parseSeconds(json.interval) ?? DEFAULT_INTERVAL_SECONDS
     };
   }
 
@@ -168,7 +165,9 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
       if (elapsedSeconds + interval > authorization.expiresIn) {
         throw new OAuth2TokenException('Device authorization expired before the user approved it');
       }
-      await this.clock.sleep(interval * 1000, signal);
+      if (interval > 0) {
+        await this.clock.sleep(interval * 1000, signal);
+      }
       signal?.throwIfAborted();
       try {
         await this.tokenManager.exchange(this.tokenUrl, {

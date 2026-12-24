@@ -1322,7 +1322,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
         const caught = await sending.catch((e: unknown) => e);
         expect((caught as Error).constructor).toBe(TypeError);
         expect((caught as Error).message).toBe(
-          "Header 'X-Bad' must not contain CR, LF, or NUL characters",
+          "Header 'X-Bad' must not contain CR, LF or NUL characters",
         );
       }
       await viaDefault.close();
@@ -7323,7 +7323,7 @@ describe("DefaultApiClient streaming", () => {
       "the server to see the connection dropped",
     );
     await expect(stream.getReader().read()).rejects.toThrow(
-      new Error("ByteStream has been closed and can no longer be read"),
+      new Error("The byte stream is closed"),
     );
   });
 

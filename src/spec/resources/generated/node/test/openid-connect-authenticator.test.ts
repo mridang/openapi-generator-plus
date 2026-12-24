@@ -570,7 +570,7 @@ describe("OpenIdConnectAuthenticator", () => {
       .catch((e: unknown) => e);
     expect((error as Error).constructor).toBe(SerializationException);
     expect((error as Error).message).toBe(
-      "OIDC discovery document is not valid JSON",
+      "The discovery document is not valid JSON",
     );
     expect((error as Error).cause).toBeUndefined();
   });
@@ -1186,7 +1186,7 @@ describe("OpenIdConnectAuthenticator discovery document", () => {
 
     expect(error).toBeInstanceOf(SerializationException);
     expect((error as Error).message).toBe(
-      "OIDC discovery document is not a JSON object",
+      "The discovery document is not a JSON object",
     );
     expect((error as Error).cause).toBeUndefined();
     expect((error as Error).message).not.toContain("discovery-body-secret");

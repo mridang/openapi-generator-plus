@@ -609,9 +609,9 @@ describe('BaseApi', () => {
   });
 
   // bhv: langnode187
-  test('a per call Cookie header replaces the cookie of the authenticator', async () => {
+  test('a per call Cookie header is joined with the cookie of the authenticator', async () => {
     const capturing = new CapturingApiClient();
-    const auth = new TestAuthenticator({}, {}, { session: 'abc123' });
+    const auth = new TestAuthenticator({}, {}, { sid: 'abc' });
     const testable = new TestableApi(capturing, new Configuration({ baseUrl: 'https://api.example.com' }), auth);
 
     for (const name of ['Cookie', 'cookie']) {
@@ -619,7 +619,7 @@ describe('BaseApi', () => {
         headers: { [name]: 'x=1' }
       });
       const cookies = Object.entries(capturing.capturedHeaders).filter(([key]) => key.toLowerCase() === 'cookie');
-      expect(cookies).toEqual([[name, 'x=1']]);
+      expect(cookies).toEqual([['Cookie', 'x=1; sid=abc']]);
     }
   });
 
@@ -3103,10 +3103,59 @@ describe('BaseApi body and response encoding behaviours', () => {
     const client = new CapturingApiClient();
     client.responseBody = '{"a":1}';
     const testApi = new TestableApi(client, new Configuration({ baseUrl: 'http://localhost' }));
+    /* Bytes are never read as JSON, whatever the JSON document is (D404). */
+    for (const body of ['{"a":1}', '"dGVzdA=="', '[1,2,3]', '5', 'null']) {
+      client.responseBody = body;
+      expect((await testApi.binaryForResult('GET', '/test/echo', ['application/octet-stream'])).data).toEqual(
+        new TextEncoder().encode(body)
+      );
+    }
+    client.responseBody = '{"a":1}';
+    client.responseHeaders = { 'content-type': 'text/plain' };
     const result = await testApi.call('GET', '/test/echo', {}, {}, null,
-      ['application/json'], 'application/json',
+      ['text/plain'], 'application/json',
       (json) => json as string, undefined, 'string');
     expect(result).toBe('{"a":1}');
+  });
+
+  // bhv: langnode207
+  it('a string operation decodes a JSON body and a body with no content type', async () => {
+    const client = new CapturingApiClient();
+    const testApi = new TestableApi(client, new Configuration({ baseUrl: 'http://localhost' }));
+    const call = (body: string, headers: Record<string, string>): Promise<unknown> => {
+      client.responseBody = body;
+      client.responseHeaders = headers;
+      return testApi.call('GET', '/health/ping', {}, {}, null, ['text/plain'], 'application/json',
+        (json) => json as string, undefined, 'string');
+    };
+
+    expect(await call('"pong"', { 'content-type': 'application/json' })).toBe('pong');
+    expect(await call('"pong"', {})).toBe('pong');
+    expect(await call('pong', { 'content-type': 'text/plain' })).toBe('pong');
+    await expect(call('pong', {})).rejects.toThrow(SerializationException);
+    await expect(call('{"a":1}', { 'content-type': 'application/json' })).rejects.toThrow(SerializationException);
+  });
+
+  // bhv: langnode208
+  it('a body of only white space is decoded and refused and is never no data', async () => {
+    const client = new CapturingApiClient();
+    const testApi = new TestableApi(client, new Configuration({ baseUrl: 'http://localhost' }));
+    client.responseBody = '\n';
+
+    await expect(
+      testApi.callForResult('GET', '/items', {}, {}, null, ['application/json'], 'application/json', (json) => json)
+    ).rejects.toThrow(SerializationException);
+  });
+
+  // bhv: langnode209
+  it('a field of an exploded object and a query parameter of the same name are both sent in order', async () => {
+    const client = new CapturingApiClient();
+    const testApi = new TestableApi(client, new Configuration({ baseUrl: 'http://localhost' }));
+    const criteria = ValueSerializer.serializeStyled('criteria', { limit: 5 }, 'query', 'object', null, 'form', true);
+
+    await testApi.call('GET', '/items', { criteria, limit: '9' }, {}, null, ['application/json'], 'application/json', null);
+
+    expect(client.capturedUrl).toBe('http://localhost/items?limit=5&limit=9');
   });
 });
 
@@ -3647,11 +3696,15 @@ describe('BaseApi constraint validation', () => {
   });
 
   // bhv: langnode196
-  test('a number that is not finite breaks no constraint and is refused by the serializer', async () => {
-    for (const change of [{ ratio: NaN }, { step: NaN }, { step: Infinity }]) {
+  test('a NaN breaks every bound and every multiple of its property', async () => {
+    for (const [change, rule] of [
+      [{ ratio: NaN }, 'ratio must be greater than 0'],
+      [{ count: NaN }, 'count must be greater than or equal to 1'],
+      [{ step: NaN }, 'step must be a multiple of 5'],
+    ] as const) {
       const { error, sends } = await refusal({ ...valid, ...change });
 
-      expect((error as Error).constructor).toBe(SerializationException);
+      expect(error).toEqual(new TypeError(`Invalid request body: ${rule}`));
       expect(sends).toBe(0);
     }
   });

@@ -378,7 +378,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
 
     expect((error as Error).constructor).toBe(OAuth2TokenException);
     expect((error as Error).message).toBe(
-      "Access token expired and no refresh token is held; authorize again",
+      "The access token has expired and no refresh token is held",
     );
     expect(mockClient.calls).toHaveLength(1);
   });

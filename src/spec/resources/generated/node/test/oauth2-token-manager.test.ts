@@ -2170,7 +2170,7 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
   });
 
   // bhv: langnode192
-  test("a negative or malformed interval and lifetime in a device response are zero", async () => {
+  test("a negative or malformed interval is five seconds and such a lifetime is zero", async () => {
     const answer = (lifetime: string, interval: string): Answer => ({
       status: 200,
       body: `{"device_code":"d","user_code":"u","verification_uri":"https://x","expires_in":${lifetime},"interval":${interval}}`,
@@ -2180,8 +2180,16 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
         answer(value, value),
       ]).requestDeviceAuthorization();
       expect(received.expiresIn).toBe(0);
-      expect(received.interval).toBe(0);
+      expect(received.interval).toBe(5);
     }
+    const fraction = await authenticator([
+      answer('"3600.5"', '"3.5"'),
+    ]).requestDeviceAuthorization();
+    expect([fraction.expiresIn, fraction.interval]).toEqual([3600, 3]);
+    /* An interval of zero polls at once, with no sleep. */
+    const eager = authenticator([granted]);
+    await eager.pollForToken(authorization(0));
+    expect(fakeTime(eager)).toEqual([]);
   });
 
   // bhv: langnode193
@@ -2198,7 +2206,7 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
 
     expect((error as Error).constructor).toBe(OAuth2TokenException);
     expect((error as Error).message).toBe(
-      "Access token expired and no refresh token is held; authorize again",
+      "The access token has expired and no refresh token is held",
     );
     expect(sent).toHaveLength(1);
   });

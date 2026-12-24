@@ -63,7 +63,7 @@ describe('Composed Schema', () => {
     } catch (e) {
       expect(e).toBeInstanceOf(SerializationException);
       expect((e as Error).message).toContain('raw');
-      expect((e as Error).message).toContain('foodType');
+      expect((e as Error).message).toBe("Unknown discriminator value 'raw' for PetFood");
     }
   });
 
@@ -108,7 +108,7 @@ describe('Composed Schema', () => {
       fail('expected throw');
     } catch (e) {
       expect(e).toBeInstanceOf(SerializationException);
-      expect((e as Error).message).toContain('foodType');
+      expect((e as Error).message).toBe("Missing discriminator property 'foodType' in PetFood");
     }
   });
 
@@ -675,11 +675,11 @@ describe('Composed Schema union accessors and equality', () => {
   // bhv: langnode195
   test('a missing and an unknown discriminator value are refused with one text each', () => {
     for (const [payload, type, message] of [
-      [{ weightKg: 2.5 }, PetFood, "Missing discriminator property 'foodType' for PetFood"],
-      [{ foodType: null, weightKg: 2.5 }, PetFood, "Missing discriminator property 'foodType' for PetFood"],
-      [{ foodType: 'triangle' }, PetFood, "Unknown discriminator value for PetFood: 'triangle' (property 'foodType')"],
-      [{ plate: 'x' }, Vehicle, "Missing discriminator property 'vehicleType' for Vehicle"],
-      [{ vehicleType: 'boat', plate: 'x' }, Vehicle, "Unknown discriminator value for Vehicle: 'boat' (property 'vehicleType')"]
+      [{ weightKg: 2.5 }, PetFood, "Missing discriminator property 'foodType' in PetFood"],
+      [{ foodType: null, weightKg: 2.5 }, PetFood, "Missing discriminator property 'foodType' in PetFood"],
+      [{ foodType: 'triangle' }, PetFood, "Unknown discriminator value 'triangle' for PetFood"],
+      [{ plate: 'x' }, Vehicle, "Missing discriminator property 'vehicleType' in Vehicle"],
+      [{ vehicleType: 'boat', plate: 'x' }, Vehicle, "Unknown discriminator value 'boat' for Vehicle"]
     ] as const) {
       expect(() => ObjectSerializer.deserialize(payload, type as new () => unknown)).toThrow(new SerializationException(message));
     }

@@ -59,15 +59,11 @@ export class ByteStream extends ReadableStream<Uint8Array> {
       {
         async pull(controller): Promise<void> {
           if (state.closed) {
-            throw new Error(
-              "ByteStream has been closed and can no longer be read",
-            );
+            throw new Error("The byte stream is closed");
           }
           const { done, value } = await state.reader.read();
           if (state.closed) {
-            throw new Error(
-              "ByteStream has been closed and can no longer be read",
-            );
+            throw new Error("The byte stream is closed");
           }
           if (done) {
             controller.close();

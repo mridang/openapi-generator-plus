@@ -183,7 +183,7 @@ export class OAuth2TokenManager {
         }
         if (params.grant_type === "refresh_token" && !params.refresh_token) {
           throw new OAuth2TokenException(
-            "Access token expired and no refresh token is held; authorize again",
+            "The access token has expired and no refresh token is held",
           );
         }
         await this.fetchToken(tokenUrl, params, extraHeaders);
@@ -557,35 +557,33 @@ export class OAuth2TokenManager {
   /**
    * Defensive parse of the `expires_in` field per RFC 6749 §5.1.
    *
-   * Returns `0` (caller skips caching) when the value is missing,
-   * unparseable, or non-positive (a negative number is never returned).
-   * Accepts integers, floors floats,
-   * and parses digit strings (e.g. `"3600"` from Salesforce).
+   * Returns `0` (caller skips caching) when the value is missing, negative or
+   * malformed (see {@link parseSeconds}).
    *
    * @internal
    */
   static parseExpiresIn(raw: unknown): number {
-    if (raw === null || raw === undefined) {
-      return 0;
-    }
+    return OAuth2TokenManager.parseSeconds(raw) ?? 0;
+  }
+
+  /**
+   * Read a number of seconds from a token or device response. Accepts
+   * integers, floors floats, and parses digit strings with an optional
+   * fraction (e.g. `"3600"` from Salesforce).
+   *
+   * @internal
+   * @param raw the value of the field
+   * @returns the whole seconds, or null when the value is missing, negative or malformed
+   */
+  static parseSeconds(raw: unknown): number | null {
     if (typeof raw === "number") {
-      if (!Number.isFinite(raw)) {
-        return 0;
-      }
-      return Math.max(Math.floor(raw), 0);
+      return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : null;
     }
-    if (typeof raw === "string") {
-      const trimmed = raw.trim();
-      if (trimmed.length === 0) {
-        return 0;
-      }
-      /* Plain decimal digits with an optional fraction only: Number() would
-       * also read hex ("0x10"), exponents and "Infinity". */
-      if (!/^\d+(\.\d+)?$/.test(trimmed)) {
-        return 0;
-      }
-      return Math.floor(Number(trimmed));
+    /* Plain decimal digits with an optional fraction only: Number() would
+     * also read hex ("0x10"), exponents and "Infinity". */
+    if (typeof raw === "string" && /^\d+(\.\d+)?$/.test(raw.trim())) {
+      return Math.floor(Number(raw.trim()));
     }
-    return 0;
+    return null;
   }
 }

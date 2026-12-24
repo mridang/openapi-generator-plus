@@ -481,7 +481,7 @@ describe('OpenIdConnectAuthenticator', () => {
 
     const error = await authenticator.buildAuthorizationUrl().catch((e: unknown) => e);
     expect((error as Error).constructor).toBe(SerializationException);
-    expect((error as Error).message).toBe('OIDC discovery document is not valid JSON');
+    expect((error as Error).message).toBe('The discovery document is not valid JSON');
     expect((error as Error).cause).toBeUndefined();
   });
 
@@ -979,7 +979,7 @@ describe('OpenIdConnectAuthenticator discovery document', () => {
     const error = await auth.buildAuthorizationUrl().catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(SerializationException);
-    expect((error as Error).message).toBe('OIDC discovery document is not a JSON object');
+    expect((error as Error).message).toBe('The discovery document is not a JSON object');
     expect((error as Error).cause).toBeUndefined();
     expect((error as Error).message).not.toContain('discovery-body-secret');
   });

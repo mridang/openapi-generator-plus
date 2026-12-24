@@ -2279,7 +2279,7 @@ export class ObjectSerializer {
         const record = json as Record<string, unknown>;
         if (record[discProp] == null && discDefault === undefined) {
           throw new SerializationException(
-            `Missing discriminator property '${discProp}' for ${cls.name}`,
+            `Missing discriminator property '${discProp}' in ${cls.name}`,
           );
         }
         const discValue = record[discProp] as string;
@@ -2295,7 +2295,7 @@ export class ObjectSerializer {
           : undefined;
         if (!targetCls) {
           throw new SerializationException(
-            `Unknown discriminator value for ${cls.name}: '${String(discValue)}' (property '${discProp}')`,
+            `Unknown discriminator value '${String(discValue)}' for ${cls.name}`,
           );
         }
         return ObjectSerializer.deserialize(json, targetCls);
@@ -2394,7 +2394,7 @@ export class ObjectSerializer {
            * doesn't match any declared variant.
            */
           throw new SerializationException(
-            `Unknown discriminator value for ${cls.name}: '${String(discValue)}' (property '${discProp}')`,
+            `Unknown discriminator value '${String(discValue)}' for ${cls.name}`,
           );
         } else if (discProp && discMapping) {
           /**
@@ -2404,7 +2404,7 @@ export class ObjectSerializer {
            * and could silently mis-route to the wrong variant. Throw to match.
            */
           throw new SerializationException(
-            `Missing discriminator property '${discProp}' for ${cls.name}`,
+            `Missing discriminator property '${discProp}' in ${cls.name}`,
           );
         }
       }

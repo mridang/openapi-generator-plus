@@ -1437,7 +1437,7 @@ export abstract class AbstractApiClient implements ApiClient {
     for (const [name, value] of Object.entries(mergedHeaders)) {
       if (/[\r\n\0]/.test(value)) {
         throw new TypeError(
-          `Header '${name}' must not contain CR, LF, or NUL characters`,
+          `Header '${name}' must not contain CR, LF or NUL characters`,
         );
       }
     }
