@@ -39,6 +39,9 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
   public let motto: PatchValue<String>
   public let keeper: PatchValue<PetKeeperUpdate>
   public let listed: Bool?
+  public let treat: PatchValue<PetTreatUpdate>
+  public let notes: PatchValue<AnyCodable>
+  public let kennel: PetKennelUpdate?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case nickname = "nickname"
@@ -55,6 +58,9 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
     case motto = "motto"
     case keeper = "keeper"
     case listed = "listed"
+    case treat = "treat"
+    case notes = "notes"
+    case kennel = "kennel"
   }
 
   /// Creates a new PetProfileUpdate instance.
@@ -66,7 +72,8 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
     trackerId: PatchValue<UUID> = .absent, insuredFor: PatchValue<ExactDecimal> = .absent,
     walkTime: PatchValue<Duration> = .absent, pawPrint: PatchValue<Data> = .absent,
     motto: PatchValue<String> = .absent, keeper: PatchValue<PetKeeperUpdate> = .absent,
-    listed: Bool? = nil
+    listed: Bool? = nil, treat: PatchValue<PetTreatUpdate> = .absent,
+    notes: PatchValue<AnyCodable> = .absent, kennel: PetKennelUpdate? = nil
   ) {
     self.nickname = nickname
     self.weight = weight
@@ -82,6 +89,9 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
     self.motto = motto
     self.keeper = keeper
     self.listed = listed
+    self.treat = treat
+    self.notes = notes
+    self.kennel = kennel
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
@@ -97,7 +107,8 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
     trackerId: PatchValue<UUID>? = nil, insuredFor: PatchValue<ExactDecimal>? = nil,
     walkTime: PatchValue<Duration>? = nil, pawPrint: PatchValue<Data>? = nil,
     motto: PatchValue<String>? = nil, keeper: PatchValue<PetKeeperUpdate>? = nil,
-    listed: Bool?? = .none
+    listed: Bool?? = .none, treat: PatchValue<PetTreatUpdate>? = nil,
+    notes: PatchValue<AnyCodable>? = nil, kennel: PetKennelUpdate?? = .none
   ) -> PetProfileUpdate {
     return PetProfileUpdate(
       nickname: nickname ?? self.nickname, weight: weight ?? self.weight,
@@ -106,7 +117,8 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
       accessCode: accessCode ?? self.accessCode, trackerId: trackerId ?? self.trackerId,
       insuredFor: insuredFor ?? self.insuredFor, walkTime: walkTime ?? self.walkTime,
       pawPrint: pawPrint ?? self.pawPrint, motto: motto ?? self.motto,
-      keeper: keeper ?? self.keeper, listed: listed ?? self.listed)
+      keeper: keeper ?? self.keeper, listed: listed ?? self.listed, treat: treat ?? self.treat,
+      notes: notes ?? self.notes, kennel: kennel ?? self.kennel)
   }
 
   /// Decodes this instance from the given decoder.
@@ -155,6 +167,11 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
     let keeperHeld = try container.decodeIfPresent(PetKeeperUpdate.self, forKey: .keeper)
     self.keeper = container.contains(.keeper) ? .of(keeperHeld) : .absent
     self.listed = try container.decodeIfPresent(Bool.self, forKey: .listed)
+    let treatHeld = try container.decodeIfPresent(PetTreatUpdate.self, forKey: .treat)
+    self.treat = container.contains(.treat) ? .of(treatHeld) : .absent
+    let notesHeld = try container.decodeIfPresent(AnyCodable.self, forKey: .notes)
+    self.notes = container.contains(.notes) ? .of(notesHeld) : .absent
+    self.kennel = try container.decodeIfPresent(PetKennelUpdate.self, forKey: .kennel)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -197,6 +214,11 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ObjectSerializer.ordered(self.keeper.value), forKey: .keeper)
     if case .null = self.keeper { try container.encodeNil(forKey: .keeper) }
     try container.encodeIfPresent(ObjectSerializer.ordered(self.listed), forKey: .listed)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.treat.value), forKey: .treat)
+    if case .null = self.treat { try container.encodeNil(forKey: .treat) }
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.notes.value), forKey: .notes)
+    if case .null = self.notes { try container.encodeNil(forKey: .notes) }
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.kennel), forKey: .kennel)
   }
 }
 
@@ -221,6 +243,9 @@ extension PetProfileUpdate: CustomReflectable {
         (label: "motto", value: motto as Any),
         (label: "keeper", value: keeper as Any),
         (label: "listed", value: listed as Any),
+        (label: "treat", value: treat as Any),
+        (label: "notes", value: notes as Any),
+        (label: "kennel", value: kennel as Any),
       ],
       displayStyle: .struct)
   }

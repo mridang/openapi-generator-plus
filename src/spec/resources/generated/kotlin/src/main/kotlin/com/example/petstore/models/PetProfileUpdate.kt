@@ -132,6 +132,25 @@ data class PetProfileUpdate(
     @SerialName("listed")
     @Serializable(with = com.example.petstore.StrictBooleanSerializer::class)
     val listed: Boolean? = null,
+    /**
+     * The `treat` property.
+     */
+    @SerialName("treat")
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    @com.example.petstore.WritesNull
+    val treat: PatchValue<PetTreatUpdate> = PatchValue.absent(),
+    /**
+     * The `notes` property.
+     */
+    @SerialName("notes")
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    @com.example.petstore.WritesNull
+    val notes: PatchValue<@Contextual Any> = PatchValue.absent(),
+    /**
+     * The `kennel` property.
+     */
+    @SerialName("kennel")
+    val kennel: PetKennelUpdate? = null,
 ) {
     @Serializable
     enum class TemperamentEnum(
@@ -180,6 +199,9 @@ data class PetProfileUpdate(
         if (motto != other.motto) return false
         if (keeper != other.keeper) return false
         if (listed != other.listed) return false
+        if (treat != other.treat) return false
+        if (notes != other.notes) return false
+        if (kennel != other.kennel) return false
         return true
     }
 
@@ -199,6 +221,9 @@ data class PetProfileUpdate(
         result = 31 * result + motto.hashCode()
         result = 31 * result + keeper.hashCode()
         result = 31 * result + (listed?.hashCode() ?: 0)
+        result = 31 * result + treat.hashCode()
+        result = 31 * result + notes.hashCode()
+        result = 31 * result + (kennel?.hashCode() ?: 0)
         return result
     }
 
@@ -224,6 +249,9 @@ data class PetProfileUpdate(
             "motto=" + renderForToString(motto),
             "keeper=" + renderForToString(keeper),
             "listed=" + renderForToString(listed),
+            "treat=" + renderForToString(treat),
+            "notes=" + renderForToString(notes),
+            "kennel=" + renderForToString(kennel),
         ).joinToString(", ", "PetProfileUpdate(", ")")
 
     private fun renderForToString(value: Any?): String =

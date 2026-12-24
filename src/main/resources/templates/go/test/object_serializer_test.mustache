@@ -6191,6 +6191,23 @@ func TestObjectSerializer_APATCHBodyPropertySetToAValueIsWrittenAsThatValue(t *t
 	}
 }
 
+// bhv: threestate007
+func TestObjectSerializer_APATCHBodyReadsAUnionAFreeFormObjectAndASubtypeAndWritesEachBack(t *testing.T) {
+	t.Parallel()
+	for _, text := range []string{
+		`{"treat":5,"notes":{"a":1},"kennel":{"kind":"kennel","address":null,"doors":2}}`,
+		`{"treat":"bone","notes":null,"kennel":{"kind":"kennel","doors":null}}`,
+	} {
+		var update models.PetProfileUpdate
+		if err := deserialize([]byte(text), &update); err != nil {
+			t.Fatalf("failed to decode: %v", err)
+		}
+		if got := serializedProfile(t, update); got != text {
+			t.Errorf("expected %s, got %s", text, got)
+		}
+	}
+}
+
 // bhv: threestate004
 func TestObjectSerializer_APATCHBodyReadsAnAbsentKeyANullAndAValueAsThreeStatesAndWritesEachBack(t *testing.T) {
 	t.Parallel()

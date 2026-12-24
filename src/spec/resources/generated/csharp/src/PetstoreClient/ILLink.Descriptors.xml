@@ -139,7 +139,9 @@
         <type fullname="PetstoreClient.Models.PetEventPage" preserve="all" />
         <type fullname="PetstoreClient.Models.PetFood" preserve="all" />
         <type fullname="PetstoreClient.Models.PetFoodType" preserve="all" />
+        <type fullname="PetstoreClient.Models.PetHousingUpdate" preserve="all" />
         <type fullname="PetstoreClient.Models.PetKeeperUpdate" preserve="all" />
+        <type fullname="PetstoreClient.Models.PetKennelUpdate" preserve="all" />
         <type fullname="PetstoreClient.Models.PetLabel" preserve="all" />
         <type fullname="PetstoreClient.Models.PetMatchPage" preserve="all" />
         <type fullname="PetstoreClient.Models.PetNextUrlPage" preserve="all" />
@@ -156,6 +158,7 @@
             fullname="PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields"
             preserve="all"
         />
+        <type fullname="PetstoreClient.Models.PetTreatUpdate" preserve="all" />
         <type fullname="PetstoreClient.Models.PetTreatment" preserve="all" />
         <type fullname="PetstoreClient.Models.PetWithOwner" preserve="all" />
         <type fullname="PetstoreClient.Models.Phase2" preserve="all" />

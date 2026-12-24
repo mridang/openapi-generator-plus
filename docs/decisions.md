@@ -1747,7 +1747,7 @@ No text carries parser detail or the name of a class of the platform.
 
 **Decision.** The generator option `threeStateOptional` is off by default, and without it no SDK changes. With it, in all twelve:
 
-- A property qualifies when it is optional and nullable and its schema is carried by a JSON request body of a `PATCH` operation, directly or through a property, an item, a composition or a discriminator mapping. JSON is `application/json` or any `+json` type, because no other body has a `null`. A schema that a PATCH body shares with a response or another body is one model, so it holds three states there too.
+- A property qualifies when it is optional and nullable and its schema is carried by a JSON request body of a `PATCH` operation, directly or through a property, an item, a composition or a discriminator mapping. An `allOf` part without a discriminator lends its properties to that schema only, so another schema built from the same part does not change; a base class with a discriminator brings its subtypes, because they hand the property up. JSON is `application/json` or any `+json` type, because no other body has a `null`. A schema that a PATCH body shares with a response or another body is one model, so it holds three states there too.
 - Absent is the state a property has until the caller sets it, and its key is not written. Null is written as `null`. A value is written in the wire form of its type. Decoding keeps the three apart, so a decoded body is written back as it was. A null and an absent property are not equal.
 - No schema default is sent for the caller. An optional property of such a body has no default, nullable or not, because a default the caller did not set would overwrite the server's value. A `const` keeps its value.
 - An optional property that is not nullable, and a required one, keep their two states and their type: a `null` is not a legal value of the first, and an absent key is not a legal state of the second.
@@ -1769,10 +1769,12 @@ No language is left out. What differs is what each one already has to tell absen
 | PHP | `PatchValue::Absent`, the default (`isAbsent()`) | `null` | the value |
 | Elixir | `PatchValue.absent()`, the default | `nil` | the value |
 
+- A parameter is written as before: an absent or null property of a model in a query, header, path or cookie parameter is left out.
+- In Java the builder method of a three-state secret takes a `SecretString` only, because a second overload for plain text would make `null` ambiguous.
 - Go already had the type (D289), and `Option<Option<T>>` is how serde users write a merge patch field, so neither takes a new one. Node, Python and Ruby record what the caller gave, so the SDK reads that.
 - Dart, Kotlin, Swift, Java and C# have one null and no record of an argument that was left out, so the property needs a type. It has one name in all five, `PatchValue`, which no language's standard library uses (`Optional` and `Nullable` are taken in Java and C#). PHP and Elixir have no generic type to wrap a value in, so there `PatchValue` is the absent state alone and the value stays bare.
 
-**Consequences.** `RequestBodyReach.patchSchemaNames` finds the schemas, the model pipeline marks the fields (`DecidedModel.Field.threeState` and `undefaulted`), and each descriptor declares its cell once (`threeStateFieldCell`), so the templates decide nothing. `PatchValue` is generated, and its name is reserved, only with the option on. The petstore goldens are generated with the option, and its one PATCH body with a schema is `PetProfileUpdate`. Tests: `threestate001` to `threestate006` in all twelve languages, `serialization850`, `AbstractBetterCodegenTest`, `SharedModelGeneratorTest`, `RequestBodyReachTest`, `PresenceSyntaxTest` and `ModelDescriptorTest`.
+**Consequences.** `RequestBodyReach.patchSchemaNames` finds the schemas, the model pipeline marks the fields (`DecidedModel.Field.threeState` and `undefaulted`), and each descriptor declares its cell once (`threeStateFieldCell`), so the templates decide nothing. `PatchValue` is generated, and its name is reserved, only with the option on. The petstore goldens are generated with the option, and its one PATCH body with a schema is `PetProfileUpdate`. Tests: `threestate001` to `threestate007` in all twelve languages, `serialization850`, `AbstractBetterCodegenTest`, `SharedModelGeneratorTest`, `RequestBodyReachTest`, `PresenceSyntaxTest` and `ModelDescriptorTest`.
 
 ## Decision numbers in use
 

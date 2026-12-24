@@ -262,7 +262,7 @@ The native-only dependencies (`flate2`, `brotli`, `zstd`, Tokio's multi-threaded
 - A number such as `1e400` that overflows is rejected, where several other SDKs accept it as infinity.
 - Schema constraints (`pattern`, `minLength`, `maximum` and so on) are not enforced by the client unless `validate_constraints` is on (D189, see Idiom notes).
 - Callbacks and webhooks, XML bodies, Link Objects and mutual TLS are out of scope in every language.
-- An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. A three-state type for PATCH-style APIs is declined for now.
+- An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. The `threeStateOptional` option adds one for PATCH bodies (D460).
 - The crate compiles for `wasm32-unknown-unknown` (D299, which supersedes D110) and is not run in a browser: no test does that, and `std::time::Instant` and `tokio::time::sleep`, which the retry and timeout code use, do not work on that target. `wasm32-wasip1` is not supported, because reqwest has no web client for it. See "Browser target" below for what the web transport does with each setting.
 - Operations are asynchronous only, as `async fn` futures, by decision D111. There is no blocking variant of an operation, because each SDK follows the style of its own language. Call it from your language's async machinery.
 - An `integer` with no format is 64 bits, the same as `int64`, by decision D113 ([#159](https://github.com/mridang/openapi-generator-plus/issues/159)). A value above 2^31, such as a large identifier, decodes exactly.

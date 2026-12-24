@@ -4960,6 +4960,37 @@ public static class ObjectSerializerTest
             Assert.DoesNotContain("1234", update.ToString(), StringComparison.Ordinal);
         }
 
+        [Fact(DisplayName = "a null property of a model is left out of a query parameter")]
+        [Trait("bhv", "langcsharp101")]
+        public void ANullPropertyOfAModelIsLeftOutOfAQueryParameter()
+        {
+            PetProfileUpdate update = new() { Nickname = null, Weight = 4.5 };
+
+            Assert.Equal(
+                new Dictionary<string, string> { ["filter[weight]"] = "4.5" },
+                ValueSerializer.SerializeDeepObject("filter", update));
+        }
+
+        [Fact(DisplayName = "a PATCH body reads a union, a free-form object and a subtype and writes each back")]
+        [Trait("bhv", "threestate007")]
+        public void APatchBodyReadsAUnionAFreeFormObjectAndASubtypeAndWritesEachBack()
+        {
+            string[] bodies =
+            [
+                "{\"treat\":5,\"notes\":{\"a\":1},\"kennel\":{\"kind\":\"kennel\",\"address\":null,\"doors\":2}}",
+                "{\"treat\":\"bone\",\"notes\":null,\"kennel\":{\"kind\":\"kennel\",\"doors\":null}}",
+            ];
+            foreach (string json in bodies)
+            {
+                string written = _serializer.Serialize(_serializer.Deserialize<PetProfileUpdate>(json)!);
+                Assert.True(
+                    System.Text.Json.Nodes.JsonNode.DeepEquals(
+                        System.Text.Json.Nodes.JsonNode.Parse(json),
+                        System.Text.Json.Nodes.JsonNode.Parse(written)),
+                    written);
+            }
+        }
+
         [Fact(DisplayName = "a PATCH body reads an absent key, a null and a value as three states and writes each back")]
         [Trait("bhv", "threestate004")]
         public void APatchBodyReadsAnAbsentKeyANullAndAValueAsThreeStatesAndWritesEachBack()

@@ -3965,6 +3965,17 @@ describe {{moduleName}}::ObjectSerializer, 'three states of a PATCH body' do
     assert_equal JSON.parse(expected), JSON.parse({{moduleName}}::ObjectSerializer.serialize(update))
   end
 
+  # bhv: threestate007
+  it 'a PATCH body reads a union, a free-form object and a subtype and writes each back' do
+    [
+      '{"treat":5,"notes":{"a":1},"kennel":{"kind":"kennel","address":null,"doors":2}}',
+      '{"treat":"bone","notes":null,"kennel":{"kind":"kennel","doors":null}}'
+    ].each do |json|
+      update = {{moduleName}}::ObjectSerializer.deserialize(json, 'PetProfileUpdate')
+      assert_equal JSON.parse(json), JSON.parse({{moduleName}}::ObjectSerializer.serialize(update))
+    end
+  end
+
   # bhv: threestate004
   it 'a PATCH body reads an absent key, a null and a value as three states and writes each back' do
     json = '{"nickname":null,"weight":4.5,"temperament":"calm","keeper":{"phone":null}}'

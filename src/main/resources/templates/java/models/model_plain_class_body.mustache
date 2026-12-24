@@ -41,7 +41,7 @@
    * unmodifiable one, so the instance never shares a list with its caller. */
   private {{classname}}(Builder builder) {
 {{#vendorExtensions.javaModel.parentDiscriminators}}
-    super({{#vendorExtensions.javaModel.superArguments}}{{lead}}{{{value}}}{{/vendorExtensions.javaModel.superArguments}});
+    super({{#vendorExtensions.javaModel.superArguments}}{{lead}}{{#plains}}{{{value}}}{{/plains}}{{#threeStates}}builder.{{name}}IsSet ? {{invokerPackage}}.{{threeStateType}}.of({{{value}}}) : {{invokerPackage}}.{{threeStateType}}.absent(){{/threeStates}}{{/vendorExtensions.javaModel.superArguments}});
 {{/vendorExtensions.javaModel.parentDiscriminators}}
     builder.requireNullableProperties();
 {{#vendorExtensions.javaModel.properties}}
@@ -158,9 +158,6 @@
 {{#nullableValues}}
       return {{name}}({{name}} == null ? null : new {{secretTypeName}}({{name}}));
 {{/nullableValues}}
-{{#threeStates}}
-      return {{name}}({{name}} == null ? null : new {{secretTypeName}}({{name}}));
-{{/threeStates}}
     }
 {{/secretOverloads}}
 {{/vendorExtensions.javaModel.properties}}

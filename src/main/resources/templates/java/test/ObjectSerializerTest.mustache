@@ -5118,8 +5118,8 @@ class ObjectSerializerTest {
     @DisplayName("a PATCH body property set to null is written as null")
     void aPatchBodyPropertySetToNullIsWrittenAsNull() throws Exception {
         {{modelPackage}}.PetProfileUpdate update =
-                {{modelPackage}}.PetProfileUpdate.builder().nickname(null).motto(null).build();
-        assertEquals("{\"nickname\":null,\"motto\":null}", serializer.serialize(update));
+                {{modelPackage}}.PetProfileUpdate.builder().nickname(null).accessCode(null).motto(null).build();
+        assertEquals("{\"nickname\":null,\"accessCode\":null,\"motto\":null}", serializer.serialize(update));
     }
 
     @Test
@@ -5131,13 +5131,27 @@ class ObjectSerializerTest {
                         .nickname("Rex")
                         .birthday(java.time.LocalDate.of(2024, 2, 29))
                         .aliases(List.of("Rexy"))
-                        .accessCode("1234")
+                        .accessCode(new {{secretTypeName}}("1234"))
                         .keeper({{modelPackage}}.PetKeeperUpdate.builder().phone(null).build())
                         .build();
         com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
         String expected = "{\"nickname\":\"Rex\",\"birthday\":\"2024-02-29\",\"aliases\":[\"Rexy\"],\"accessCode\":\"1234\",\"keeper\":{\"phone\":null}}";
         assertEquals(mapper.readTree(expected), mapper.readTree(serializer.serialize(update)));
         assertFalse(update.toString().contains("1234"));
+    }
+
+    @Test
+    @Tag("threestate007")
+    @DisplayName("a PATCH body reads a union, a free-form object and a subtype and writes each back")
+    void aPatchBodyReadsAUnionAFreeFormObjectAndASubtypeAndWritesEachBack() throws Exception {
+        com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        for (String json : java.util.List.of(
+                "{\"treat\":5,\"notes\":{\"a\":1},\"kennel\":{\"kind\":\"kennel\",\"address\":null,\"doors\":2}}",
+                "{\"treat\":\"bone\",\"notes\":null,\"kennel\":{\"kind\":\"kennel\",\"doors\":null}}")) {
+            {{modelPackage}}.PetProfileUpdate update =
+                    serializer.deserialize(json, {{modelPackage}}.PetProfileUpdate.class);
+            assertEquals(mapper.readTree(json), mapper.readTree(serializer.serialize(update)));
+        }
     }
 
     @Test

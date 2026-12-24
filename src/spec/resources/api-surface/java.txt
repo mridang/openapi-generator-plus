@@ -5110,6 +5110,9 @@ com.example.petstore.models.PetFoodType: public static com.example.petstore.mode
 com.example.petstore.models.PetFoodType: public static com.example.petstore.models.PetFoodType[] values()
 com.example.petstore.models.PetFoodType: public static final com.example.petstore.models.PetFoodType DRY
 com.example.petstore.models.PetFoodType: public static final com.example.petstore.models.PetFoodType WET
+com.example.petstore.models.PetHousingUpdate: protected com.example.petstore.models.PetHousingUpdate(java.lang.String, com.example.petstore.PatchValue<java.lang.String>)
+com.example.petstore.models.PetHousingUpdate: public final com.example.petstore.PatchValue<java.lang.String> address
+com.example.petstore.models.PetHousingUpdate: public final java.lang.String kind
 com.example.petstore.models.PetKeeperUpdate$Builder: public com.example.petstore.models.PetKeeperUpdate build()
 com.example.petstore.models.PetKeeperUpdate$Builder: public com.example.petstore.models.PetKeeperUpdate$Builder phone(java.lang.String)
 com.example.petstore.models.PetKeeperUpdate: public boolean equals(java.lang.Object)
@@ -5119,6 +5122,17 @@ com.example.petstore.models.PetKeeperUpdate: public final com.example.petstore.P
 com.example.petstore.models.PetKeeperUpdate: public int hashCode()
 com.example.petstore.models.PetKeeperUpdate: public java.lang.String toString()
 com.example.petstore.models.PetKeeperUpdate: public static com.example.petstore.models.PetKeeperUpdate$Builder builder()
+com.example.petstore.models.PetKennelUpdate$Builder: public com.example.petstore.models.PetKennelUpdate build()
+com.example.petstore.models.PetKennelUpdate$Builder: public com.example.petstore.models.PetKennelUpdate$Builder address(java.lang.String)
+com.example.petstore.models.PetKennelUpdate$Builder: public com.example.petstore.models.PetKennelUpdate$Builder doors(java.lang.Integer)
+com.example.petstore.models.PetKennelUpdate$Builder: public com.example.petstore.models.PetKennelUpdate$Builder kind(java.lang.String)
+com.example.petstore.models.PetKennelUpdate: public boolean equals(java.lang.Object)
+com.example.petstore.models.PetKennelUpdate: public com.example.petstore.models.PetKennelUpdate$Builder toBuilder()
+com.example.petstore.models.PetKennelUpdate: public com.example.petstore.models.PetKennelUpdate()
+com.example.petstore.models.PetKennelUpdate: public final com.example.petstore.PatchValue<java.lang.Integer> doors
+com.example.petstore.models.PetKennelUpdate: public int hashCode()
+com.example.petstore.models.PetKennelUpdate: public java.lang.String toString()
+com.example.petstore.models.PetKennelUpdate: public static com.example.petstore.models.PetKennelUpdate$Builder builder()
 com.example.petstore.models.PetLabel$Builder: public com.example.petstore.models.PetLabel build()
 com.example.petstore.models.PetLabel$Builder: public com.example.petstore.models.PetLabel$Builder label(java.lang.String)
 com.example.petstore.models.PetLabel: public boolean equals(java.lang.Object)
@@ -5204,18 +5218,20 @@ com.example.petstore.models.PetPassport: public java.lang.String toString()
 com.example.petstore.models.PetPassport: public static com.example.petstore.models.PetPassport$Builder builder()
 com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate build()
 com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder accessCode(com.example.petstore.SecretString)
-com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder accessCode(java.lang.String)
 com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder aliases(java.util.List<java.lang.String>)
 com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder birthday(java.time.LocalDate)
 com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder checkedAt(java.time.OffsetDateTime)
 com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder insuredFor(java.math.BigDecimal)
 com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder keeper(com.example.petstore.models.PetKeeperUpdate)
+com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder kennel(com.example.petstore.models.PetKennelUpdate)
 com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder listed(java.lang.Boolean)
 com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder motto(java.lang.String)
 com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder nickname(java.lang.String)
+com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder notes(java.lang.Object)
 com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder pawPrint(byte[])
 com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder temperament(com.example.petstore.models.PetProfileUpdate$TemperamentEnum)
 com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder trackerId(java.util.UUID)
+com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder treat(com.example.petstore.models.PetTreatUpdate)
 com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder walkTime(java.time.Duration)
 com.example.petstore.models.PetProfileUpdate$Builder: public com.example.petstore.models.PetProfileUpdate$Builder weight(java.lang.Double)
 com.example.petstore.models.PetProfileUpdate$TemperamentEnum: public java.lang.String getValue()
@@ -5232,7 +5248,9 @@ com.example.petstore.models.PetProfileUpdate: public final com.example.petstore.
 com.example.petstore.models.PetProfileUpdate: public final com.example.petstore.PatchValue<com.example.petstore.SecretString> accessCode
 com.example.petstore.models.PetProfileUpdate: public final com.example.petstore.PatchValue<com.example.petstore.models.PetKeeperUpdate> keeper
 com.example.petstore.models.PetProfileUpdate: public final com.example.petstore.PatchValue<com.example.petstore.models.PetProfileUpdate$TemperamentEnum> temperament
+com.example.petstore.models.PetProfileUpdate: public final com.example.petstore.PatchValue<com.example.petstore.models.PetTreatUpdate> treat
 com.example.petstore.models.PetProfileUpdate: public final com.example.petstore.PatchValue<java.lang.Double> weight
+com.example.petstore.models.PetProfileUpdate: public final com.example.petstore.PatchValue<java.lang.Object> notes
 com.example.petstore.models.PetProfileUpdate: public final com.example.petstore.PatchValue<java.lang.String> motto
 com.example.petstore.models.PetProfileUpdate: public final com.example.petstore.PatchValue<java.lang.String> nickname
 com.example.petstore.models.PetProfileUpdate: public final com.example.petstore.PatchValue<java.math.BigDecimal> insuredFor
@@ -5241,6 +5259,7 @@ com.example.petstore.models.PetProfileUpdate: public final com.example.petstore.
 com.example.petstore.models.PetProfileUpdate: public final com.example.petstore.PatchValue<java.time.OffsetDateTime> checkedAt
 com.example.petstore.models.PetProfileUpdate: public final com.example.petstore.PatchValue<java.util.List<java.lang.String>> aliases
 com.example.petstore.models.PetProfileUpdate: public final com.example.petstore.PatchValue<java.util.UUID> trackerId
+com.example.petstore.models.PetProfileUpdate: public final com.example.petstore.models.PetKennelUpdate kennel
 com.example.petstore.models.PetProfileUpdate: public final java.lang.Boolean listed
 com.example.petstore.models.PetProfileUpdate: public int hashCode()
 com.example.petstore.models.PetProfileUpdate: public java.lang.String toString()
@@ -5265,6 +5284,17 @@ com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrai
 com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: public int hashCode()
 com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: public java.lang.String toString()
 com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: public static com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields$Builder builder()
+com.example.petstore.models.PetTreatUpdate: public boolean equals(java.lang.Object)
+com.example.petstore.models.PetTreatUpdate: public boolean isLong()
+com.example.petstore.models.PetTreatUpdate: public boolean isString()
+com.example.petstore.models.PetTreatUpdate: public com.example.petstore.models.PetTreatUpdate(java.lang.Object)
+com.example.petstore.models.PetTreatUpdate: public int hashCode()
+com.example.petstore.models.PetTreatUpdate: public java.lang.Object getActualInstance()
+com.example.petstore.models.PetTreatUpdate: public java.lang.String toString()
+com.example.petstore.models.PetTreatUpdate: public java.util.Optional<java.lang.Long> asLong()
+com.example.petstore.models.PetTreatUpdate: public java.util.Optional<java.lang.String> asString()
+com.example.petstore.models.PetTreatUpdate: public static com.example.petstore.models.PetTreatUpdate ofLong(java.lang.Long)
+com.example.petstore.models.PetTreatUpdate: public static com.example.petstore.models.PetTreatUpdate ofString(java.lang.String)
 com.example.petstore.models.PetTreatment: public boolean equals(java.lang.Object)
 com.example.petstore.models.PetTreatment: public boolean isMedication()
 com.example.petstore.models.PetTreatment: public boolean isSurgery()
@@ -6513,6 +6543,7 @@ public abstract class com.example.petstore.models.CatalogEntry
 public abstract class com.example.petstore.models.ConstUnion
 public abstract class com.example.petstore.models.Parcel
 public abstract class com.example.petstore.models.PetFood
+public abstract class com.example.petstore.models.PetHousingUpdate
 public abstract class com.example.petstore.models.Shape
 public abstract class com.example.petstore.models.Vehicle
 public abstract class com.example.petstore.models.Vessel
@@ -6687,6 +6718,7 @@ public class com.example.petstore.models.PetCatalogPage
 public class com.example.petstore.models.PetCriteria
 public class com.example.petstore.models.PetEventPage
 public class com.example.petstore.models.PetKeeperUpdate
+public class com.example.petstore.models.PetKennelUpdate extends com.example.petstore.models.PetHousingUpdate
 public class com.example.petstore.models.PetLabel
 public class com.example.petstore.models.PetMatchPage
 public class com.example.petstore.models.PetNextUrlPage
@@ -6697,6 +6729,7 @@ public class com.example.petstore.models.PetPassport
 public class com.example.petstore.models.PetProfileUpdate
 public class com.example.petstore.models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 public class com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+public class com.example.petstore.models.PetTreatUpdate
 public class com.example.petstore.models.PetTreatment
 public class com.example.petstore.models.PetWithOwner
 public class com.example.petstore.models.PhaseHolder
@@ -7130,6 +7163,7 @@ public final class com.example.petstore.models.PetCriteria$Builder
 public final class com.example.petstore.models.PetEventPage$Builder
 public final class com.example.petstore.models.PetFoodType extends java.lang.Enum<com.example.petstore.models.PetFoodType>
 public final class com.example.petstore.models.PetKeeperUpdate$Builder
+public final class com.example.petstore.models.PetKennelUpdate$Builder
 public final class com.example.petstore.models.PetLabel$Builder
 public final class com.example.petstore.models.PetMatchPage$Builder
 public final class com.example.petstore.models.PetNextUrlPage$Builder

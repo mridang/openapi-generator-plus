@@ -498,10 +498,11 @@ final class PhpModelView {
     /** The declared type of a constructor parameter: a three-state one takes the absent case too (D460). */
     private String parameterType(final DecidedModel.Field field) {
         final String declared = Objects.toString(field.parameterType(), "");
-        if (!field.threeState() || "mixed".equals(declared)) {
+        final String bare = declared.startsWith("?") ? declared.substring(1) : declared;
+        // Every object is an "object" and anything is "mixed", so PHP refuses a class name beside either.
+        if (!field.threeState() || "mixed".equals(bare) || "object".equals(bare)) {
             return declared;
         }
-        final String bare = declared.startsWith("?") ? declared.substring(1) : declared;
         return bare + "|\\" + invokerPackage + "\\" + ModelDescriptor.THREE_STATE_TYPE + "|null";
     }
 

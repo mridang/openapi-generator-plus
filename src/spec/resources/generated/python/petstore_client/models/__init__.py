@@ -185,7 +185,11 @@ from petstore_client.models.pet_criteria import PetCriteria as PetCriteria
 from petstore_client.models.pet_event_page import PetEventPage as PetEventPage
 from petstore_client.models.pet_food import PetFood as PetFood
 from petstore_client.models.pet_food_type import PetFoodType as PetFoodType
+from petstore_client.models.pet_housing_update import (
+    PetHousingUpdate as PetHousingUpdate,
+)
 from petstore_client.models.pet_keeper_update import PetKeeperUpdate as PetKeeperUpdate
+from petstore_client.models.pet_kennel_update import PetKennelUpdate as PetKennelUpdate
 from petstore_client.models.pet_label import PetLabel as PetLabel
 from petstore_client.models.pet_match_page import PetMatchPage as PetMatchPage
 from petstore_client.models.pet_next_url_page import PetNextUrlPage as PetNextUrlPage
@@ -204,6 +208,7 @@ from petstore_client.models.pet_store_catalog_entry_batch_of_revision_history_en
 from petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields import (
     PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields as PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
 )
+from petstore_client.models.pet_treat_update import PetTreatUpdate as PetTreatUpdate
 from petstore_client.models.pet_treatment import PetTreatment as PetTreatment
 from petstore_client.models.pet_with_owner import PetWithOwner as PetWithOwner
 from petstore_client.models.phase2 import Phase2 as Phase2

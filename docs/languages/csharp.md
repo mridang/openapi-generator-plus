@@ -227,7 +227,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - The SDK writes no logs; wrap the transport with a `DelegatingHandler` to log.
 - An API group whose name is a Visual Basic keyword (a tag such as `me`, `error` or `module`) is reached through a property with the `Api` suffix, `client.MeApi`, because the .NET analyzer rule CA1716 rejects such a name on the `IClient` interface.
 - No `LICENSE` file is generated.
-- An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. A three-state type for PATCH-style APIs is declined for now.
+- An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. The `threeStateOptional` option adds one for PATCH bodies (D460).
 - Operations are asynchronous only, as `Task`-returning `...Async` methods, by decision D111. There is no blocking variant of an operation, because each SDK follows the style of its own language. Call it from your language's async machinery.
 - An `integer` with no format is 64 bits, the same as `int64`, by decision D113 ([#159](https://github.com/mridang/openapi-generator-plus/issues/159)). A value above 2^31, such as a large identifier, decodes exactly.
 - A security requirement that names several schemes together (for example a bearer token and an API key) sends the credentials of all of them, by decision D116. The client must hold every credential of the requirement; an alternative the client holds only in part is used only when no other alternative is complete. A requirement that names one scheme works as before.
