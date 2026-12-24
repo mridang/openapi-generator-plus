@@ -546,10 +546,8 @@ public final class DefaultApiClient implements ApiClient {
     beginRequest();
     boolean handedOver = false;
     PreparedCall call = null;
-    Integer budget = null;
     try {
       call = prepare(method, url, headers, body, false, false, timeoutMillis, maxRetries, true);
-      budget = call.timeoutMillis;
       HttpResponse<InputStream> response =
           sendHeaderPhase(
               call,
@@ -564,7 +562,7 @@ public final class DefaultApiClient implements ApiClient {
       handedOver = true;
       return opened;
     } catch (HttpTimeoutException e) {
-      throw new NetworkTimeoutException(timedOut(budget), e, method, url);
+      throw new NetworkTimeoutException(timedOutCall(call), e, method, url);
     } catch (IOException e) {
       throw new NetworkException(e.toString(), e, method, url);
     } catch (InterruptedException e) {
@@ -1964,6 +1962,11 @@ public final class DefaultApiClient implements ApiClient {
     return timeoutMillis == null
         ? "Request timed out"
         : "Request timed out after " + timeoutMillis + " ms";
+  }
+
+  /** The text of the error for a call that may not have been prepared when it timed out. */
+  private static String timedOutCall(@Nullable PreparedCall call) {
+    return timedOut(call == null ? null : call.timeoutMillis);
   }
 
   private double jitterSample() {
