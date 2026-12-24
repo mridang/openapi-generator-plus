@@ -1591,6 +1591,19 @@ No text carries parser detail or the name of a class of the platform.
 - An integer bound is compared with an integer, never with a double, for an integer property: a value one above `2^53` is refused by a bound of `2^53 - 1` in every SDK.
 - A non-finite number (`NaN`) fails every bound and `multipleOf` check of its property with the message of that check.
 
+## D404: The body decoding, cookie and multipart cases that were left to each SDK
+
+**Context.** The SDKs disagreed on a few byte-level cases the earlier decisions did not reach ([#846](https://github.com/mridang/openapi-generator-plus/issues/846), [#853](https://github.com/mridang/openapi-generator-plus/issues/853), [#850](https://github.com/mridang/openapi-generator-plus/issues/850), [#818](https://github.com/mridang/openapi-generator-plus/issues/818), [#819](https://github.com/mridang/openapi-generator-plus/issues/819), [#829](https://github.com/mridang/openapi-generator-plus/issues/829)).
+
+**Decision.**
+
+- An operation that returns a string decodes the body as JSON when the content type is JSON or absent (D32), so `"pong"` is `pong` in all twelve. The C# and Node shortcut that returns the body text is removed. This is D33.
+- An operation that returns binary content never JSON-parses the body (D30 and D31): whatever content type the server sends, the result is the raw bytes, for a string, an array or a scalar body alike.
+- A nested multipart part ends with its closing delimiter, a line break, and then the line break before the next delimiter of the outer body (`--inner--` CRLF CRLF). The properties of a nested part are written in declaration order, never sorted.
+- A per-call `Cookie` header is joined with the cookie credentials of the authenticator and does not replace them: `Cookie: x=1; sid=abc` (the credential is last). This is the one exception to D21, because a cookie header carries several independent cookies.
+- Several cookie credentials are written in the order of the security requirement, never sorted, and an empty `Cookie` header from the caller is treated as absent.
+- The API class carries the tag description and the tag's external documentation in every SDK that has a class (Dart documents the class, not the interface), and a deprecated operation is marked on the interface member wherever the language has one (Go and Python included).
+
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D341 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D403, which are the decisions of the core completion (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D341 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
