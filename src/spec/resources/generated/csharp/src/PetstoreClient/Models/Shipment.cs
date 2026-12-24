@@ -65,7 +65,8 @@ public record Shipment : global::System.Text.Json.Serialization.IJsonOnDeseriali
     {
         if (_kind is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "kind",
                 "Required property 'kind' on Shipment was null"
             );
         }

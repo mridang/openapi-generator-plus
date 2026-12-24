@@ -100,7 +100,10 @@ public record DossierEnvelope
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public DossierLetter? AsDossierLetter()
     {
-        return MatchedInstances.OfType<DossierLetter>().Select(instance => (DossierLetter?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<DossierLetter>()
+            .Select(instance => (DossierLetter?)instance)
+            .FirstOrDefault();
     }
 
     /// <summary>Wraps a <c>DossierParcel</c> value as this union.</summary>
@@ -122,7 +125,10 @@ public record DossierEnvelope
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public DossierParcel? AsDossierParcel()
     {
-        return MatchedInstances.OfType<DossierParcel>().Select(instance => (DossierParcel?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<DossierParcel>()
+            .Select(instance => (DossierParcel?)instance)
+            .FirstOrDefault();
     }
 
     private sealed class DossierEnvelopeConverter : JsonConverter<DossierEnvelope>

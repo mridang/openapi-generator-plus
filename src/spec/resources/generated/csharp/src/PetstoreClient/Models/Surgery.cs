@@ -65,7 +65,8 @@ public record Surgery : global::System.Text.Json.Serialization.IJsonOnDeserializ
     {
         if (_procedureName is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "procedureName",
                 "Required property 'procedureName' on Surgery was null"
             );
         }

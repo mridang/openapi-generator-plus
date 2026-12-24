@@ -41,7 +41,7 @@ public abstract record Parcel
             };
             if (!listed)
             {
-                return JsonSerializer.Deserialize<Letter>(raw, options);
+                return global::PetstoreClient.DecodePath.Read<Letter>(raw, options);
             }
             if (doc.RootElement.TryGetProperty("kind", out JsonElement disc))
             {
@@ -58,8 +58,8 @@ public abstract record Parcel
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "letter" => JsonSerializer.Deserialize<Letter>(raw, options),
-                    "packet" => JsonSerializer.Deserialize<Packet>(raw, options),
+                    "letter" => global::PetstoreClient.DecodePath.Read<Letter>(raw, options),
+                    "packet" => global::PetstoreClient.DecodePath.Read<Packet>(raw, options),
                     _ => throw new JsonException(
                         $"Unknown discriminator value for Parcel: '{discValue}'"
                     ),

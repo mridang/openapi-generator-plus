@@ -101,7 +101,10 @@ public record PetTreatment
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Medication? AsMedication()
     {
-        return MatchedInstances.OfType<Medication>().Select(instance => (Medication?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<Medication>()
+            .Select(instance => (Medication?)instance)
+            .FirstOrDefault();
     }
 
     /// <summary>Wraps a <c>Surgery</c> value as this union.</summary>
@@ -123,7 +126,10 @@ public record PetTreatment
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Surgery? AsSurgery()
     {
-        return MatchedInstances.OfType<Surgery>().Select(instance => (Surgery?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<Surgery>()
+            .Select(instance => (Surgery?)instance)
+            .FirstOrDefault();
     }
 
     private sealed class PetTreatmentConverter : JsonConverter<PetTreatment>

@@ -1090,7 +1090,7 @@ class BetterCSharpCodegenTest {
 
     assertThat(text)
         .contains("public record Login : global::System.Text.Json.Serialization.IJsonOnDeserialized")
-        .contains("throw new System.Text.Json.JsonException(\"Required property 'name' on Login was null\");")
+        .contains(".DecodePath.Refuse(\"name\", \"Required property 'name' on Login was null\");")
         .contains("EqualityComparer<string>.Default.Equals(this.Name, other.Name)")
         .contains("ObjectSerializer.StructuralEquals(this.Tags, other.Tags)")
         .contains("    public required string Name\n    {\n        get => _name;")
@@ -1384,7 +1384,7 @@ class BetterCSharpCodegenTest {
     private BetterCSharpCodegen.ModelText view(
         io.github.mridang.codegen.generators.model.DecidedModel decided, CodegenModel model) {
       model.vendorExtensions.put("decided", decided);
-      return new BetterCSharpCodegen.ModelText(model, text -> text);
+      return new BetterCSharpCodegen.ModelText(model, text -> text, "OpenApi");
     }
 
     private BetterCSharpCodegen.ModelText base(String name) {
@@ -1913,12 +1913,12 @@ class BetterCSharpCodegenTest {
       @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) throws java.io.IOException {
     final String text = io.github.mridang.codegen.generators.ProbeGenerator.generateText("csharp-plus",
         io.github.mridang.codegen.generators.ProbeGenerator.SHARED_VARIANTS_SPEC, directory);
-    assertTrue(text.contains("\"kitty\" => JsonSerializer.Deserialize<Cat>(raw, options)"));
-    assertTrue(text.contains("\"puppy\" => JsonSerializer.Deserialize<Dog>(raw, options)"));
-    assertTrue(text.contains("_ => JsonSerializer.Deserialize<Other>(raw, options)"));
+    assertTrue(text.contains("\"kitty\" => global::OpenApi.DecodePath.Read<Cat>(raw, options)"));
+    assertTrue(text.contains("\"puppy\" => global::OpenApi.DecodePath.Read<Dog>(raw, options)"));
+    assertTrue(text.contains("_ => global::OpenApi.DecodePath.Read<Other>(raw, options)"));
     assertTrue(text.contains("_ => throw new JsonException($\"Unknown discriminator value for Visitor: '{found}'\")"));
-    assertTrue(text.contains("\"bare\" => JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options)"));
-    assertTrue(text.contains("_ => JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options)"));
+    assertTrue(text.contains("\"bare\" => global::OpenApi.DecodePath.Read<Dictionary<string, object>>(raw, options)"));
+    assertTrue(text.contains("_ => global::OpenApi.DecodePath.Read<Dictionary<string, object>>(raw, options)"));
   }
 
   @Test

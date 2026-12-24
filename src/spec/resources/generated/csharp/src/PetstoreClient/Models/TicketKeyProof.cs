@@ -62,7 +62,8 @@ public record TicketKeyProof : global::System.Text.Json.Serialization.IJsonOnDes
     {
         if (_signature is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "signature",
                 "Required property 'signature' on TicketKeyProof was null"
             );
         }

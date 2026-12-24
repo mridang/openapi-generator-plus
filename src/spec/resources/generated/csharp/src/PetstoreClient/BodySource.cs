@@ -112,7 +112,10 @@ public sealed class BodySource
         ArgumentNullException.ThrowIfNull(factory);
         if (length < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(length), "The length of a body cannot be negative");
+            throw new ArgumentOutOfRangeException(
+                nameof(length),
+                "The length of a body cannot be negative"
+            );
         }
 
         return new BodySource(SourceKind.Factory, null, null, factory, null, length);
@@ -143,7 +146,10 @@ public sealed class BodySource
         ArgumentNullException.ThrowIfNull(stream);
         if (length < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(length), "The length of a body cannot be negative");
+            throw new ArgumentOutOfRangeException(
+                nameof(length),
+                "The length of a body cannot be negative"
+            );
         }
 
         return new BodySource(SourceKind.Once, null, null, null, stream, length);

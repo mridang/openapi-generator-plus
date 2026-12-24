@@ -75,10 +75,7 @@ public record Adoption
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
-                ref reader,
-                options
-            );
+            string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "pending" => StatusEnum.Pending,
@@ -133,10 +130,7 @@ public record Adoption
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
-                ref reader,
-                options
-            );
+            string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "economy" => ClassEnum.Economy,

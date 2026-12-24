@@ -62,7 +62,8 @@ public record AttachPetImageRequest : global::System.Text.Json.Serialization.IJs
     {
         if (_image is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "image",
                 "Required property 'image' on AttachPetImageRequest was null"
             );
         }

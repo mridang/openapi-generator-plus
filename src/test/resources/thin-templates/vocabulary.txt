@@ -37,6 +37,7 @@ collection queryParams
 collection headerParams
 collection cookieParams
 collection formParams
+collection idempotency.safeMethods
 collection imports
 collection servers
 collection serverVariables

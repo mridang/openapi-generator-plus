@@ -100,7 +100,10 @@ public record ReadingShape
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public List<string>? AsListString()
     {
-        return MatchedInstances.OfType<List<string>>().Select(instance => (List<string>?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<List<string>>()
+            .Select(instance => (List<string>?)instance)
+            .FirstOrDefault();
     }
 
     /// <summary>Wraps a <c><![CDATA[Dictionary<string, string>]]></c> value as this union.</summary>
@@ -122,7 +125,10 @@ public record ReadingShape
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Dictionary<string, string>? AsDictionaryStringString()
     {
-        return MatchedInstances.OfType<Dictionary<string, string>>().Select(instance => (Dictionary<string, string>?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<Dictionary<string, string>>()
+            .Select(instance => (Dictionary<string, string>?)instance)
+            .FirstOrDefault();
     }
 
     private sealed class ReadingShapeConverter : JsonConverter<ReadingShape>

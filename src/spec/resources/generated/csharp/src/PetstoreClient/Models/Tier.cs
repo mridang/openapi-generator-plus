@@ -47,10 +47,7 @@ internal sealed class TierConverter : JsonConverter<Tier>
         JsonSerializerOptions options
     )
     {
-        string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
-            ref reader,
-            options
-        );
+        string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
         {
             "s" => Tier.Small,

@@ -66,10 +66,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
-                ref reader,
-                options
-            );
+            string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "alpha" => KindEnum.Alpha,
@@ -122,10 +119,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
-                ref reader,
-                options
-            );
+            string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "input" => UiControlEnum.Input,
@@ -191,13 +185,15 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
     {
         if (_java is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "java",
                 "Required property 'java' on PackageRoots was null"
             );
         }
         if (_system2 is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "system",
                 "Required property 'system' on PackageRoots was null"
             );
         }

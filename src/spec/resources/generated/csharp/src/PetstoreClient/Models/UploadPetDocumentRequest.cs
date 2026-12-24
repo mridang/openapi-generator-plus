@@ -62,10 +62,7 @@ public record UploadPetDocumentRequest : global::System.Text.Json.Serialization.
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
-                ref reader,
-                options
-            );
+            string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "health_certificate" => DocumentTypeEnum.HealthCertificate,
@@ -137,7 +134,8 @@ public record UploadPetDocumentRequest : global::System.Text.Json.Serialization.
     {
         if (_file is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "file",
                 "Required property 'file' on UploadPetDocumentRequest was null"
             );
         }

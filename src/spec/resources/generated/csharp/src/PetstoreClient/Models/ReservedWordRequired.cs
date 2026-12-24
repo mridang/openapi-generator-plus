@@ -73,13 +73,15 @@ public record ReservedWordRequired : global::System.Text.Json.Serialization.IJso
     {
         if (_type is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "type",
                 "Required property 'type' on ReservedWordRequired was null"
             );
         }
         if (_event is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "event",
                 "Required property 'event' on ReservedWordRequired was null"
             );
         }

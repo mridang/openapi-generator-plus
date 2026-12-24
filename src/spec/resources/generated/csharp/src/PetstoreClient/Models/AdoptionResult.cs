@@ -44,8 +44,14 @@ public abstract record AdoptionResult
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "approved" => JsonSerializer.Deserialize<ApprovedAdoption>(raw, options),
-                    "rejected" => JsonSerializer.Deserialize<RejectedAdoption>(raw, options),
+                    "approved" => global::PetstoreClient.DecodePath.Read<ApprovedAdoption>(
+                        raw,
+                        options
+                    ),
+                    "rejected" => global::PetstoreClient.DecodePath.Read<RejectedAdoption>(
+                        raw,
+                        options
+                    ),
                     _ => throw new JsonException(
                         $"Unknown discriminator value for AdoptionResult: '{discValue}'"
                     ),

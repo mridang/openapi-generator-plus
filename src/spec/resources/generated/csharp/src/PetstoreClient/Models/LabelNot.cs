@@ -59,7 +59,8 @@ public record LabelNot : global::System.Text.Json.Serialization.IJsonOnDeseriali
     {
         if (_not is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "not",
                 "Required property 'not' on LabelNot was null"
             );
         }

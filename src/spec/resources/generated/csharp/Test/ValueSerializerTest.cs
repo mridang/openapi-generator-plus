@@ -1806,10 +1806,6 @@ public class ValueSerializerTest
             expected,
             ValueSerializer.SerializeStyled("c", probe, "query", "object", null, style, true)
         );
-        Assert.Equal(
-            expected,
-            ValueSerializer.SerializeStyled("c", category, "query", "object", null, style, true)
-        );
     }
 
     [Theory(

@@ -95,7 +95,8 @@ public record SetPetPreferencesRequest : global::System.Text.Json.Serialization.
     {
         if (_nickname is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "nickname",
                 "Required property 'nickname' on SetPetPreferencesRequest was null"
             );
         }

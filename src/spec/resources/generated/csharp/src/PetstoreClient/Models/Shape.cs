@@ -51,14 +51,8 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "Circle" => global::System.Text.Json.JsonSerializer.Deserialize<Circle>(
-                        raw,
-                        options
-                    ),
-                    "Square" => global::System.Text.Json.JsonSerializer.Deserialize<Square>(
-                        raw,
-                        options
-                    ),
+                    "Circle" => global::PetstoreClient.DecodePath.Read<Circle>(raw, options),
+                    "Square" => global::PetstoreClient.DecodePath.Read<Square>(raw, options),
                     _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown discriminator value for Shape: '{discValue}'"
                     ),
@@ -132,7 +126,8 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
     {
         if (_shapeType is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "shapeType",
                 "Required property 'shapeType' on Shape was null"
             );
         }

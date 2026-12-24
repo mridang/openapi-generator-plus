@@ -154,7 +154,10 @@ internal partial class ObjectSerializer
         }
         catch (JsonException e)
         {
-            throw new SerializationException($"Failed to deserialize JSON: {e.Message}", e);
+            throw new SerializationException(
+                $"Failed to deserialize JSON: {e.Message}{DecodePath.Suffix(e, json)}",
+                e
+            );
         }
         catch (NotSupportedException e)
         {
@@ -241,24 +244,35 @@ internal partial class ObjectSerializer
         {
             return;
         }
-        IEnumerable? elements = value switch
+        if (value is IDictionary dictionary)
         {
-            IDictionary dictionary => dictionary.Values,
-            IEnumerable enumerable => enumerable,
-            _ => null,
-        };
-        if (elements is null)
-        {
-            return;
-        }
-        foreach (object? element in elements)
-        {
-            if (element is null)
+            foreach (DictionaryEntry entry in dictionary)
             {
-                throw new SerializationException(
-                    $"Failed to deserialize JSON: null element in a collection of {elementType.Name}"
-                );
+                RejectNullModelElement(entry.Value, entry.Key, elementType);
             }
+        }
+        else if (value is IEnumerable elements)
+        {
+            int index = 0;
+            foreach (object? element in elements)
+            {
+                RejectNullModelElement(element, index, elementType);
+                index++;
+            }
+        }
+    }
+
+    private static void RejectNullModelElement(
+        object? element,
+        object segment,
+        System.Type elementType
+    )
+    {
+        if (element is null)
+        {
+            throw new SerializationException(
+                $"Failed to deserialize JSON: null element in a collection of {elementType.Name}{DecodePath.Render([segment])}"
+            );
         }
     }
 
@@ -669,11 +683,19 @@ internal partial class ObjectSerializer
             {
                 if (entry.Value.ValueKind == JsonValueKind.Null && !nullable)
                 {
-                    throw new JsonException(
+                    throw DecodePath.Refuse(
+                        entry.Key,
                         $"Additional property '{entry.Key}' is null but its value schema is not nullable"
                     );
                 }
-                typed[entry.Key] = entry.Value.Deserialize(valueType, options);
+                try
+                {
+                    typed[entry.Key] = entry.Value.Deserialize(valueType, options);
+                }
+                catch (JsonException e)
+                {
+                    throw DecodePath.Below(e, entry.Key);
+                }
             }
             raw.Clear();
         };
@@ -1292,6 +1314,228 @@ internal partial class ObjectSerializer
 }
 
 /// <summary>
+/// The path of a value that failed to decode, in the grammar every SDK shares (D407):
+/// <c>items[2].price</c>, <c>[0].id</c>, <c>labels["a.b"].x</c>.
+///
+/// System.Text.Json records the path of a failure on the <see cref="JsonException"/>, but only
+/// from where the innermost <c>Deserialize</c> call began. A converter that decodes a part of
+/// its value with a call of its own goes through <see cref="Read{T}(ref Utf8JsonReader, JsonSerializerOptions)"/>
+/// or <see cref="Below"/>, which raise a new exception around the inner one, so the outer
+/// call records its own part of the path and the parts are joined here.
+/// </summary>
+internal static partial class DecodePath
+{
+    /* A name that is not made of these characters is written as a quoted key. */
+    [System.Text.RegularExpressions.GeneratedRegex(@"\A[A-Za-z0-9_-]+\z")]
+    private static partial System.Text.RegularExpressions.Regex PlainNamePattern();
+
+    /// <summary>The <see cref="Exception.Data"/> entry that marks an exception raised here; its value is the segment below the recorded path, or null.</summary>
+    private const string Marker = "PetstoreClient.DecodePath";
+
+    /// <summary>Decodes the value at the reader inside a converter and keeps the path of a failure in it.</summary>
+    internal static T? Read<T>(ref Utf8JsonReader reader, JsonSerializerOptions options)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<T>(ref reader, options);
+        }
+        catch (JsonException e)
+        {
+            throw Below(e, null);
+        }
+    }
+
+    /// <summary>Decodes the JSON text of the value a converter is reading and keeps the path of a failure in it.</summary>
+    internal static T? Read<T>(string json, JsonSerializerOptions options)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<T>(json, options);
+        }
+        catch (JsonException e)
+        {
+            throw Below(e, null);
+        }
+    }
+
+    /// <summary>
+    /// The failure of an inner <c>Deserialize</c> call as a failure of the value being read.
+    /// </summary>
+    /// <param name="failure">The inner failure; its text is kept.</param>
+    /// <param name="segment">The property name, map key or list index the inner call decoded, or null for the value itself.</param>
+    /// <returns>The exception to throw.</returns>
+    internal static JsonException Below(JsonException failure, object? segment)
+    {
+        JsonException raised = new(failure.Message, failure);
+        raised.Data[Marker] = segment;
+        return raised;
+    }
+
+    /// <summary>A failure of the property <paramref name="name"/> of the object being read.</summary>
+    internal static JsonException Refuse(string name, string message)
+    {
+        JsonException raised = new(message);
+        raised.Data[Marker] = name;
+        return raised;
+    }
+
+    /// <summary>
+    /// The path of a failure as the end of an error text, or an empty text when the whole
+    /// body failed or is not JSON.
+    /// </summary>
+    internal static string Suffix(JsonException failure, string json)
+    {
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(
+                json,
+                new JsonDocumentOptions { MaxDepth = ObjectSerializer.MaxJsonDepth }
+            );
+            List<object> segments = [];
+            JsonElement value = document.RootElement;
+            for (
+                JsonException? part = failure;
+                part?.Path is string path;
+                part = part.InnerException as JsonException
+            )
+            {
+                if (!Follow(ref value, path.AsSpan(1), segments) || !part.Data.Contains(Marker))
+                {
+                    break;
+                }
+                if (part.Data[Marker] is object segment && !Enter(ref value, segment, segments))
+                {
+                    break;
+                }
+            }
+            return Render(segments);
+        }
+        catch (JsonException)
+        {
+            return string.Empty;
+        }
+    }
+
+    /// <summary>Writes the segments of a path (a string or an <see cref="int"/>) as the end of an error text.</summary>
+    internal static string Render(IReadOnlyList<object> segments)
+    {
+        if (segments.Count == 0)
+        {
+            return string.Empty;
+        }
+        System.Text.StringBuilder text = new();
+        foreach (object segment in segments)
+        {
+            if (segment is int index)
+            {
+                _ = text.Append('[').Append(index).Append(']');
+                continue;
+            }
+            string name = (string)segment;
+            if (PlainNamePattern().IsMatch(name))
+            {
+                _ = text.Append(text.Length == 0 ? "" : ".").Append(name);
+                continue;
+            }
+            string quoted = name.Replace("\\", "\\\\", StringComparison.Ordinal)
+                .Replace("\"", "\\\"", StringComparison.Ordinal);
+            _ = text.Append("[\"").Append(quoted).Append("\"]");
+        }
+        return $" (at {text})";
+    }
+
+    /// <summary>Goes from an object to its property or from an array to its element, when there is one.</summary>
+    private static bool Enter(ref JsonElement value, object segment, List<object> segments)
+    {
+        JsonElement child;
+        if (segment is int index)
+        {
+            if (value.ValueKind != JsonValueKind.Array || index >= value.GetArrayLength())
+            {
+                return false;
+            }
+            child = value[index];
+        }
+        else if (
+            value.ValueKind != JsonValueKind.Object
+            || !value.TryGetProperty((string)segment, out child)
+        )
+        {
+            return false;
+        }
+        value = child;
+        segments.Add(segment);
+        return true;
+    }
+
+    /// <summary>
+    /// Follows a path System.Text.Json wrote (<c>.name</c>, <c>['a.b']</c> or <c>[2]</c>, one after
+    /// another) through the body it was written for. A name is written there without any
+    /// escaping, so the text alone is ambiguous and the names of the body decide.
+    /// </summary>
+    private static bool Follow(
+        ref JsonElement value,
+        ReadOnlySpan<char> path,
+        List<object> segments
+    )
+    {
+        if (path.IsEmpty)
+        {
+            return true;
+        }
+        if (value.ValueKind == JsonValueKind.Array)
+        {
+            int close = path.IndexOf(']');
+            return close > 1
+                && int.TryParse(
+                    path[1..close],
+                    System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out int index
+                )
+                && Descend(ref value, index, path[(close + 1)..], segments);
+        }
+        if (value.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+        foreach (JsonProperty property in value.EnumerateObject())
+        {
+            foreach (string written in new[] { $".{property.Name}", $"['{property.Name}']" })
+            {
+                if (
+                    path.StartsWith(written, StringComparison.Ordinal)
+                    && Descend(ref value, property.Name, path[written.Length..], segments)
+                )
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Takes one step and the rest of the path after it, or leaves everything as it was.</summary>
+    private static bool Descend(
+        ref JsonElement value,
+        object segment,
+        ReadOnlySpan<char> rest,
+        List<object> segments
+    )
+    {
+        JsonElement from = value;
+        int count = segments.Count;
+        if (Enter(ref value, segment, segments) && Follow(ref value, rest, segments))
+        {
+            return true;
+        }
+        value = from;
+        segments.RemoveRange(count, segments.Count - count);
+        return false;
+    }
+}
+
+/// <summary>
 /// Serializes <see cref="TimeSpan"/> values as protobuf-JSON duration strings
 /// (the canonical JSON mapping of <c>google.protobuf.Duration</c>) so that
 /// <c>format:duration</c> schema values are accepted by protobuf/gRPC-gateway
@@ -1835,7 +2079,7 @@ internal sealed class HashSetJsonConverter<T> : JsonConverter<HashSet<T>>
         JsonSerializerOptions options
     )
     {
-        List<T>? items = JsonSerializer.Deserialize<List<T>>(ref reader, options);
+        List<T>? items = DecodePath.Read<List<T>>(ref reader, options);
         return items is null ? null : new HashSet<T>(items);
     }
 
@@ -1959,9 +2203,9 @@ internal sealed class GeoPointTupleConverter : JsonConverter<(double, double, st
                 $"Expected 3 elements for GeoPoint but got {root.GetArrayLength()}."
             );
         }
-        double item1 = ReadElement<double>(root[0], options);
-        double item2 = ReadElement<double>(root[1], options);
-        string item3 = ReadElement<string>(root[2], options);
+        double item1 = ReadElement<double>(root, 0, options);
+        double item2 = ReadElement<double>(root, 1, options);
+        string item3 = ReadElement<string>(root, 2, options);
         return (item1, item2, item3);
     }
 
@@ -1980,9 +2224,16 @@ internal sealed class GeoPointTupleConverter : JsonConverter<(double, double, st
     }
 
     /* A null element of a non-nullable type is refused by the element's own converter. */
-    private static T ReadElement<T>(JsonElement element, JsonSerializerOptions options)
+    private static T ReadElement<T>(JsonElement array, int index, JsonSerializerOptions options)
     {
-        return element.Deserialize<T>(options)!;
+        try
+        {
+            return array[index].Deserialize<T>(options)!;
+        }
+        catch (JsonException e)
+        {
+            throw DecodePath.Below(e, index);
+        }
     }
 }
 
@@ -2013,8 +2264,8 @@ internal sealed class LetterRouteTupleConverter : JsonConverter<(string, int)>
                 $"Expected 2 elements for LetterRoute but got {root.GetArrayLength()}."
             );
         }
-        string item1 = ReadElement<string>(root[0], options);
-        int item2 = ReadElement<int>(root[1], options);
+        string item1 = ReadElement<string>(root, 0, options);
+        int item2 = ReadElement<int>(root, 1, options);
         return (item1, item2);
     }
 
@@ -2032,9 +2283,16 @@ internal sealed class LetterRouteTupleConverter : JsonConverter<(string, int)>
     }
 
     /* A null element of a non-nullable type is refused by the element's own converter. */
-    private static T ReadElement<T>(JsonElement element, JsonSerializerOptions options)
+    private static T ReadElement<T>(JsonElement array, int index, JsonSerializerOptions options)
     {
-        return element.Deserialize<T>(options)!;
+        try
+        {
+            return array[index].Deserialize<T>(options)!;
+        }
+        catch (JsonException e)
+        {
+            throw DecodePath.Below(e, index);
+        }
     }
 }
 

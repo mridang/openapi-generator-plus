@@ -268,6 +268,8 @@ Every error the SDK raises derives from `OpenAPIException`, so one `catch (OpenA
 
 `SerializationException`, `OAuth2ServerException` and `OAuth2TokenException` are siblings of `ApiException`, not subclasses, so a `catch (ApiException)` alone does not handle them; end with a catch of the root type.
 
+When a body fails to decode inside a nested value, the error text ends with the path of the property, such as `items[2].price`.
+
 ```csharp file
 using PetstoreClient.Errors;
 using PetstoreClient.Models;
@@ -455,7 +457,7 @@ Every operation takes an optional options object (`<Operation>Options`) that als
 
 ### Raw responses, timeouts and the request id
 
-Every operation has a `...WithHttpInfoAsync` variant that returns an `ApiResult` with the status code, the headers, the raw body and the decoded data; it is the way to read a response header. `timeout` on the transport options is one end-to-end budget in milliseconds for the whole call (default 60000), and a call that exceeds it fails with `NetworkTimeoutException`. `TransportOptions.Builder().InjectRequestId(true)` adds a unique `X-Request-ID` header to every request unless you set your own.
+Every operation has a `...WithHttpInfoAsync` variant that returns an `ApiResult` with the status code, the headers, the raw body and the decoded data; it is the way to read a response header. `timeout` on the transport options is one end-to-end budget in milliseconds for the whole call (default 60000), and a call that exceeds it fails with `NetworkTimeoutException`. `TransportOptions.Builder().InjectRequestId(true)` adds a unique `X-Request-ID` header to every request unless you set your own. Name an idempotency header in the transport options (`TransportOptions.Builder().IdempotencyHeader("Idempotency-Key")`) and the SDK adds one generated key to every call whose method is not GET, HEAD, OPTIONS or TRACE. The key is made once per call and every retry sends the same value. A key you send yourself, in the default or the per-call headers, is kept and repeated the same way.
 
 ### Cookie parameters
 
@@ -471,7 +473,7 @@ A compressed response is decoded for you, and [README.md](README.md) lists the e
 
 ### Hooks and telemetry
 
-One optional hook runs around every call: `Client.WithToken(host, token, callHook: hook)` (or `Configuration.Builder().CallHook(hook)`). `ICallHook.Start(info, headers)` runs once per call after the headers are final and may edit them; it returns an `ICallObserver` (or `null`) whose `Finish(outcome)` runs exactly once with the status (`0` when no response arrived), the lower-cased headers (`null` when none arrived), the error and the `Duration` (the time from the moment `Start` returns to the end of the call, on the client's clock, so `Start`'s own time is excluded). `info.Clock` is the clock the client was built with. An error from `Start` reaches the caller; an error from `Finish` is swallowed. `ICallHook.Chain(a, b)` starts in order and finishes in reverse. `new OpenTelemetryCallHook()` records one span, `http.client.request.count` and `http.client.request.duration` per call; it needs no package, only `AddSource` and `AddMeter` for `PetstoreClient`.
+One optional hook runs around every call: `Client.WithToken(host, token, callHook: hook)` (or `Configuration.Builder().CallHook(hook)`). `ICallHook.Start(info, headers)` runs once per call after the headers are final and may edit them; it returns an `ICallObserver` (or `null`) whose `Finish(outcome)` runs exactly once with the status (`0` when no response arrived), the lower-cased headers (`null` when none arrived), the error and the `Duration` (the time from the moment `Start` returns to the end of the call, on the client's clock, so `Start`'s own time is excluded). `info.Clock` is the clock the client was built with. An error from `Start` reaches the caller; an error from `Finish` is swallowed. The observer a hook returns can also take a retry notification, `Retry(info)`. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications. `ICallHook.Chain(a, b)` starts in order and finishes in reverse. `new OpenTelemetryCallHook()` records one span, `http.client.request.count` and `http.client.request.duration` per call; it needs no package, only `AddSource` and `AddMeter` for `PetstoreClient`.
 
 ## API Methods
 

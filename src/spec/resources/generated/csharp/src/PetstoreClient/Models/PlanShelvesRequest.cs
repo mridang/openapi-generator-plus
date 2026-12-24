@@ -59,7 +59,8 @@ public record PlanShelvesRequest : global::System.Text.Json.Serialization.IJsonO
     {
         if (_slots is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "slots",
                 "Required property 'slots' on PlanShelvesRequest was null"
             );
         }

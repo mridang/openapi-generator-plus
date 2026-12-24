@@ -62,7 +62,8 @@ public record Department : global::System.Text.Json.Serialization.IJsonOnDeseria
     {
         if (_name is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "name",
                 "Required property 'name' on Department was null"
             );
         }

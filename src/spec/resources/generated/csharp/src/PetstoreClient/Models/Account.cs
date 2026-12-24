@@ -68,7 +68,8 @@ public record Account : global::System.Text.Json.Serialization.IJsonOnDeserializ
     {
         if (_username is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "username",
                 "Required property 'username' on Account was null"
             );
         }

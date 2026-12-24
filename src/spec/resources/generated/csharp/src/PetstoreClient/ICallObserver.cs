@@ -11,13 +11,25 @@
 namespace PetstoreClient;
 
 /// <summary>
-/// Observes the end of one operation call. It is finished exactly once on every
+/// Observes one operation call. It is told of each retry and is finished exactly once on every
 /// way the call can end after <see cref="ICallHook.Start"/> returned it. An
-/// error thrown from <see cref="Finish"/> is swallowed, so a call still returns
-/// its own result or its own error.
+/// error thrown from <see cref="Retry"/> or <see cref="Finish"/> is swallowed, so a
+/// call still returns its own result or its own error.
 /// </summary>
 public interface ICallObserver
 {
+    /// <summary>
+    /// Called before the wait of each retry, once per retry. It is not called for the last
+    /// attempt, for a retry the time budget refuses, for the replay after a 401 or for a
+    /// redirect. The default does nothing, so an observer that needs only
+    /// <see cref="Finish"/> leaves it out.
+    /// </summary>
+    /// <param name="info">The failed attempt, the wait, the status and the error.</param>
+    void Retry(RetryInfo info)
+    {
+        /* Optional: an observer that does not count retries has nothing to do here. */
+    }
+
     /// <summary>Called once when the call has ended.</summary>
     /// <param name="outcome">The status, the response headers, the error and the duration of the call.</param>
     void Finish(CallOutcome outcome);

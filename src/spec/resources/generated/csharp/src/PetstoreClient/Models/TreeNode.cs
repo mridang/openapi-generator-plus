@@ -62,7 +62,8 @@ public record TreeNode : global::System.Text.Json.Serialization.IJsonOnDeseriali
     {
         if (_value is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "value",
                 "Required property 'value' on TreeNode was null"
             );
         }

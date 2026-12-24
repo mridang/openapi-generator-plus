@@ -74,13 +74,15 @@ public record SetPetAvatarRequest : global::System.Text.Json.Serialization.IJson
     {
         if (_data is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "data",
                 "Required property 'data' on SetPetAvatarRequest was null"
             );
         }
         if (_mimeType is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "mimeType",
                 "Required property 'mimeType' on SetPetAvatarRequest was null"
             );
         }

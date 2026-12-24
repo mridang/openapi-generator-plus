@@ -115,6 +115,7 @@ public class TransportOptionsTest
             false,
             null,
             null,
+            null,
             3,
             null,
             null,
@@ -126,6 +127,35 @@ public class TransportOptionsTest
 
         Assert.Equal(0, fromBuilder.MaxRetries);
         Assert.Equal(3, fromConstructor.MaxRetries);
+    }
+
+    [Theory(DisplayName = "an idempotency header name that is not a valid header name is refused")]
+    [Trait("bhv", "retries069")]
+    [InlineData("")]
+    [InlineData("Idempotency Key")]
+    [InlineData("Idempotency:Key")]
+    [InlineData("Key\r\nX-Other")]
+    [InlineData("Cl\u00e9")]
+    public void AnIdempotencyHeaderNameThatIsNotAValidHeaderNameIsRefused(string name)
+    {
+        var refused = Assert.Throws<ArgumentException>(() =>
+            TransportOptions.Builder().IdempotencyHeader(name).Build()
+        );
+
+        Assert.StartsWith(
+            $"Invalid idempotencyHeader: must be a valid HTTP header name (got '{name}')",
+            refused.Message,
+            StringComparison.Ordinal
+        );
+        Assert.Null(TransportOptions.Builder().Build().IdempotencyHeader);
+        Assert.Equal(
+            "Idempotency-Key",
+            TransportOptions
+                .Builder()
+                .IdempotencyHeader("Idempotency-Key")
+                .Build()
+                .IdempotencyHeader
+        );
     }
 
     [Fact(DisplayName = "inspect masks the proxy password and sensitive default headers")]

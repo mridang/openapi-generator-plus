@@ -41,7 +41,7 @@ internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
 {
     public override {{classname}} Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
     {
-        {{{rawType}}}? value = global::System.Text.Json.JsonSerializer.Deserialize<{{{rawType}}}>(ref reader, options);
+        {{{rawType}}}? value = global::{{packageName}}.DecodePath.Read<{{{rawType}}}>(ref reader, options);
         return value switch
         {
             {{#members}}

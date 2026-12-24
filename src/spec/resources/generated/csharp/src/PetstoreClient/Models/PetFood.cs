@@ -44,8 +44,8 @@ public abstract record PetFood
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "dry" => JsonSerializer.Deserialize<DryFood>(raw, options),
-                    "wet" => JsonSerializer.Deserialize<WetFood>(raw, options),
+                    "dry" => global::PetstoreClient.DecodePath.Read<DryFood>(raw, options),
+                    "wet" => global::PetstoreClient.DecodePath.Read<WetFood>(raw, options),
                     _ => throw new JsonException(
                         $"Unknown discriminator value for PetFood: '{discValue}'"
                     ),

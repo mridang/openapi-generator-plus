@@ -24,7 +24,8 @@ public interface ICallHook
 
     /// <summary>
     /// A hook that starts the given hooks in the order given and finishes their
-    /// observers in the reverse order. A hook that returns no observer is skipped.
+    /// observers in the reverse order. The observers are told of a retry in the order
+    /// given. A hook that returns no observer is skipped.
     /// </summary>
     /// <param name="hooks">The hooks to run.</param>
     /// <returns>The combined hook.</returns>
