@@ -48,9 +48,18 @@ defmodule PetstoreClient.Api.ResponseHeaders.HeadMemoResponseHeaders do
   defp with_value(value, parse), do: parse.(value)
 
   defp parse_integer(value, wire_name, kind) do
-    # A plain integer is 32 bits wide in every SDK.
+    # A plain integer is 32 bits wide in every SDK; a long is 64 bits.
+    {low, high} =
+      Map.fetch!(
+        %{
+          "integer" => {-2_147_483_648, 2_147_483_647},
+          "long" => {-9_223_372_036_854_775_808, 9_223_372_036_854_775_807}
+        },
+        kind
+      )
+
     case Integer.parse(value) do
-      {number, ""} when number >= -2_147_483_648 and number <= 2_147_483_647 -> number
+      {number, ""} when number >= low and number <= high -> number
       _ -> invalid!(wire_name, kind, value)
     end
   end

@@ -216,14 +216,12 @@ class PetstoreClient\Models\ApiResponse implements Ds\Hashable, Stringable | mod
 class PetstoreClient\Models\AttachPetFilesRequest implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\AttachPetImageRequest implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Audit implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\AuditShelvesResponse implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\BinaryVault implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Blobs implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Boat extends PetstoreClient\Models\Vessel implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Car extends PetstoreClient\Models\Vehicle implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Category implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Circle extends PetstoreClient\Models\Shape implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\CountShelvesResponse implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Counters implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\DayRestriction implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Defaults implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
@@ -238,7 +236,6 @@ class PetstoreClient\Models\Freeform implements Ds\Hashable, Stringable | models
 class PetstoreClient\Models\WarehouseStockEntryCafe implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\GetWorkspaceWindowParameter implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\IPAM implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\LabelFilter implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\LabelMatch implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\LabelNot implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Ledger implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
@@ -253,14 +250,12 @@ class PetstoreClient\Models\NativeValues implements Ds\Hashable, Stringable | mo
 class PetstoreClient\Models\NoticeAcknowledgement implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Order implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Packet implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\Parcel implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Pet implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PetAfterPage implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PetArchivePage implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PetCatalogPage implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PetCriteria implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PetEventPage implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\PetFood implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PetMatchPage implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PetNextUrlPage implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PetLabel implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
@@ -268,7 +263,6 @@ class PetstoreClient\Models\PetNotePage implements Ds\Hashable, Stringable | mod
 class PetstoreClient\Models\PetOffsetPage implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PetPageNumberPage implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PetPassport implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\PetTreatment implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PetWithOwner implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Photo implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PhotoMetadata implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
@@ -277,24 +271,18 @@ class PetstoreClient\Models\PlanShelvesRequest implements Ds\Hashable, Stringabl
 class PetstoreClient\Models\Platform implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PostNoteRequest implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PriceBounds implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\ProbeHealthProbeParameter implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\ProjectNotFound implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Reading implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\ReadingInlineLevel implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\ReadingLevel implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\ReadingShape implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\RejectedRequest implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\RequiredNullable implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Reservation implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\ReservationReceipt implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\ReserveStockResponse implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\ReservedWordRequired implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Result implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Roster implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Runtime implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Sensors implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\SetPetAvatarRequest implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\SetPetAvatarThumbnailRequest implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Shape implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\ShelfCounts implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\ShelfLabel implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
@@ -310,8 +298,6 @@ class PetstoreClient\Models\Subscription implements Ds\Hashable, Stringable | mo
 class PetstoreClient\Models\Surgery implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Tag implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Thread implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\TreatmentChoice implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\TreatmentRecord implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\TreeNode implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Truck extends PetstoreClient\Models\Vehicle implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\UnexpectedFailure implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
@@ -327,7 +313,6 @@ final readonly class PetstoreClient\Models\LetterRoute implements Ds\Hashable | 
 PetstoreClient\Models\Defaults::public function __construct(int $retries = 3, PetstoreClient\Models\DefaultsModeEnum $mode = PetstoreClient\Models\DefaultsModeEnum::MEDIUM, ?string $label = 'untitled', string $greeting = 'it\'s "quoted" \\ back slash next $USD #{x} a*/b', ?PetstoreClient\Models\Swatch $swatch = PetstoreClient\Models\Swatch::GREEN, float $ratio = 1.5, float $scale = 0.25, float $weight = 2.0, int $ceiling = 9000000000, bool $enabled = true, ?Ds\Vector $tags = NULL, ?Ds\Map $limits = NULL, DateTime $since = new DateTime, ?Ds\Vector $swatches = NULL, ?Ds\Vector $dates = NULL, ?Ds\Vector $stamps = NULL, ?Ds\Vector $categories = NULL, ?Ds\Vector $modes = NULL, ?Ds\Vector $amounts = NULL, PetstoreClient\Models\DefaultsMeasure $measure = new PetstoreClient\Models\DefaultsMeasure, ?Ds\Vector $readings = NULL) [doc $tags: Ds\Vector<string>|null; $limits: Ds\Map<string,int>|null; $swatches: Ds\Vector<PetstoreClient\Models\Swatch>|null; $dates: Ds\Vector<DateTime>|null; $stamps: Ds\Vector<DateTime>|null; $categories: Ds\Vector<PetstoreClient\Models\Category>|null; $modes: Ds\Vector<PetstoreClient\Models\DefaultsModesEnum>|null; $amounts: Ds\Vector<Brick\Math\BigDecimal>|null; $readings: Ds\Vector<PetstoreClient\Models\ReadingLevel>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 PetstoreClient\Models\Defaults::public function withReadings(Ds\Vector $readings): PetstoreClient\Models\Defaults [doc $readings: Ds\Vector<PetstoreClient\Models\ReadingLevel>] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 PetstoreClient\Models\Defaults::public readonly Ds\Vector $readings [doc Ds\Vector<PetstoreClient\Models\ReadingLevel>] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
-class PetstoreClient\Models\DefaultsMeasure implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 PetstoreClient\Api\AdoptionsApi::public function getAdoption(Symfony\Component\Uid\Uuid $adoptionId, ?PetstoreClient\Api\Options\GetAdoptionOptions $options = NULL): PetstoreClient\Models\AdoptionResult [doc $options: PetstoreClient\Api\Options\GetAdoptionOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\Errors\CancelledException; throws PetstoreClient\Errors\NotFoundException] | format: uuid maps to symfony/uid's Uuid; PHP has no UUID type
 PetstoreClient\Api\AdoptionsApi::public function getAdoptionWithHttpInfo(Symfony\Component\Uid\Uuid $adoptionId, ?PetstoreClient\Api\Options\GetAdoptionOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetAdoptionOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\AdoptionResult>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\Errors\CancelledException; throws PetstoreClient\Errors\NotFoundException] | format: uuid maps to symfony/uid's Uuid; PHP has no UUID type
 PetstoreClient\Api\AdoptionsApi::public function uploadAdoptionContract(Symfony\Component\Uid\Uuid $adoptionId, PetstoreClient\BodySource $body, ?PetstoreClient\Api\Options\UploadAdoptionContractOptions $options = NULL): void [doc $options: PetstoreClient\Api\Options\UploadAdoptionContractOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\Errors\CancelledException; throws PetstoreClient\Errors\NotFoundException] | format: uuid maps to symfony/uid's Uuid; PHP has no UUID type
@@ -346,7 +331,6 @@ PetstoreClient\Models\RejectedAdoption::public function __construct(Symfony\Comp
 PetstoreClient\Models\RejectedAdoption::public function withAdoptionId(Symfony\Component\Uid\Uuid $adoptionId): PetstoreClient\Models\RejectedAdoption | format: uuid maps to symfony/uid's Uuid; PHP has no UUID type
 PetstoreClient\Models\RejectedAdoption::public readonly Symfony\Component\Uid\Uuid $adoptionId | format: uuid maps to symfony/uid's Uuid; PHP has no UUID type
 class PetstoreClient\Models\Adoption implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\AdoptionResult implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\ApprovedAdoption implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\RejectedAdoption implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 PetstoreClient\Api\Options\GetOrderByTrackingIdOptions::public function __construct(promoted Symfony\Component\Uid\Uuid $sessionId, promoted DateTime $since, promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null] | format: uuid maps to symfony/uid's Uuid; PHP has no UUID type
@@ -380,9 +364,7 @@ PetstoreClient\Models\NativeValues::public readonly ?Ds\Map $aliases [doc Ds\Map
 PetstoreClient\Models\NativeValues::public readonly ?Ds\Map $labels [doc Ds\Map<string,string>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 PetstoreClient\Models\NativeValues::public readonly ?Ds\Vector $tags [doc Ds\Vector<string>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 PetstoreClient\Models\NativeValues::public readonly Ds\Map $counters [doc Ds\Map<string,int>] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
-class PetstoreClient\Models\Reference implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\ReservedWordFields implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\Tally implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 PetstoreClient\Models\NullableContainers::public function __construct(?Ds\Map $labels, ?Ds\Map $counters = NULL, ?Ds\Vector $tags = NULL, ?Ds\Map $aliases = NULL) [doc $labels: Ds\Map<string,string>|null; $counters: Ds\Map<string,int>|null; $tags: Ds\Vector<string>|null; $aliases: Ds\Map<string,string>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 PetstoreClient\Models\NullableContainers::public function withAliases(?Ds\Map $aliases): PetstoreClient\Models\NullableContainers [doc $aliases: Ds\Map<string,string>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 PetstoreClient\Models\NullableContainers::public function withCounters(Ds\Map $counters): PetstoreClient\Models\NullableContainers [doc $counters: Ds\Map<string,int>] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
@@ -412,15 +394,11 @@ class PetstoreClient\Models\ConflictErrorModel implements Ds\Hashable, Stringabl
 class PetstoreClient\Models\File implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\File2 implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Label implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
-class PetstoreClient\Models\LabelOrNote implements Ds\Hashable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\Measurement implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\NestedMapHolder implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\Note implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\NumberChoice implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
-class PetstoreClient\Models\RetentionLength implements Ds\Hashable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\Slot implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
-class PetstoreClient\Models\SlotChoice implements Ds\Hashable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
-class PetstoreClient\Models\SlotChoice2 implements Ds\Hashable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\Tagged implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\Task implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\TextChoice implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
@@ -428,7 +406,6 @@ class PetstoreClient\Models\Token implements Ds\Hashable, Stringable | arrays, m
 class PetstoreClient\Models\UniqueRanking implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\WireNameShapes implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\Workspace implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\WorkspaceChannels implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Wrapper implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\WrapperInner implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 PetstoreClient\Models\AliasContainers::public function __construct(?Ds\Vector $bagsOrNone = NULL, ?Ds\Vector $ids = NULL, ?Ds\Set $uniqueIds = NULL, ?Ds\Map $idsByName = NULL, ?Ds\Vector $sessions = NULL, ?Ds\Vector $bags = NULL, ?Ds\Map $bagsByName = NULL, ?object $describedBag = NULL, ?Ds\Vector $describedBags = NULL, ?Ds\Vector $wrappedNotes = NULL) [doc $bagsOrNone: Ds\Vector<object>|null; $ids: Ds\Vector<string>|null; $uniqueIds: Ds\Set<string>|null; $idsByName: Ds\Map<string,string>|null; $sessions: Ds\Vector<Symfony\Component\Uid\Uuid>|null; $bags: Ds\Vector<object>|null; $bagsByName: Ds\Map<string,object>|null; $describedBags: Ds\Vector<object>|null; $wrappedNotes: Ds\Vector<PetstoreClient\Models\Note>|null] | format: uuid maps to symfony/uid's Uuid; PHP has no UUID type
@@ -461,19 +438,12 @@ PetstoreClient\Models\Defaults::public function __construct(int $retries = 3, Pe
 PetstoreClient\Models\DryFood::public function __construct(float $weightKg, string $foodType = 'dry', ?Brick\Math\BigDecimal $pricePerKg = NULL) | format: decimal maps to brick/math's BigDecimal; PHP has no decimal type
 PetstoreClient\Models\NullableContainers::public function withLabels(?Ds\Map $labels): PetstoreClient\Models\NullableContainers [doc $labels: Ds\Map<string,string>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\AliasContainers implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\AliasOfUnion implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\ConstChildA implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\ConstChildB implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\ConstUnion implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\DecimalContainers implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\DefaultedUnionHolder implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\EnumFlags implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\IdOrCode implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\Model2faSettingsValueValue implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PhaseHolder implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\TitledDiscriminatedMembers implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\TitledMembers implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\TracingConfiguration implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\TracingConfiguration2 implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 PetstoreClient\Models\AddPetPhotosRequest::public function __construct(Ds\Vector $files, PetstoreClient\Models\PhotoMetadata $metadata) [doc $files: Ds\Vector<SplFileObject>] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 PetstoreClient\Models\AddPetPhotosRequest::public function withFiles(Ds\Vector $files): PetstoreClient\Models\AddPetPhotosRequest [doc $files: Ds\Vector<SplFileObject>] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
@@ -510,15 +480,11 @@ PetstoreClient\Models\SubmitTicket::public readonly Ds\Vector $replyChannels [do
 class PetstoreClient\Models\GetStagingPetInfoServerModel implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\SubmitTicketOptionsModel implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\TicketSettings implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
-class PetstoreClient\Models\TicketSettingsPace implements Ds\Hashable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\AccessRefusal implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\NotImplemented implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\ResponseTooLarge implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\TicketKeyProof implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
-class PetstoreClient\Models\TicketProof implements Ds\Hashable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\AccessRefusalError implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
-class PetstoreClient\Models\JournalEntry implements Ds\Hashable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
-class PetstoreClient\Models\CatalogEntry implements Ds\Hashable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\LinesEntry implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\StampBase implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\StampedRecord implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
@@ -554,7 +520,6 @@ PetstoreClient\Models\DossierRecord::public readonly ?Ds\Vector $steps [doc Ds\V
 PetstoreClient\Models\DossierStep::public function withOutputs(?Ds\Vector $outputs): PetstoreClient\Models\DossierStep [doc $outputs: Ds\Vector<string>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\DossierClassification implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\DossierHighlight implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
-class PetstoreClient\Models\DossierHighlightSubject implements Ds\Hashable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\DossierLetter implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\DossierParcel implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\DossierRecord implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
@@ -572,7 +537,6 @@ PetstoreClient\Models\ParcelList::public readonly ?Ds\Vector $parcels [doc Ds\Ve
 class PetstoreClient\Models\Network implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\ParcelList implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\ParcelListParcelsItem implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\ParcelSeal implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\ParcelSealKeyed implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Range implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 PetstoreClient\Models\Allowance::public function __construct(?string $label = NULL, ?int $count = NULL, ?float $ratio = NULL, ?PetstoreClient\Models\AllowanceGradeEnum $grade = NULL, ?PetstoreClient\Models\AllowanceOffsetEnum $offset = NULL, PetstoreClient\Models\AllowanceWeightEnum $weight = PetstoreClient\Models\AllowanceWeightEnum::NUMBER_1_DOT_0, PetstoreClient\Models\AllowanceConfirmedEnum $confirmed = PetstoreClient\Models\AllowanceConfirmedEnum::TRUE_, ?int $step = NULL, ?float $fee = NULL, ?Ds\Vector $codes = NULL, ?Ds\Map $limits = NULL, ?PetstoreClient\Models\AllowanceTier $tier = NULL, ?Ds\Vector $parts = NULL, ?Ds\Vector $rows = NULL, ?Ds\Map $byGroup = NULL, ?PetstoreClient\Models\Reference $reference = NULL, ?Ds\Map $referencesByName = NULL, ?Ds\Set $badges = NULL) [doc $codes: Ds\Vector<string>|null; $limits: Ds\Map<string,int>|null; $parts: Ds\Vector<PetstoreClient\Models\AllowanceTier>|null; $rows: Ds\Vector<Ds\Vector<PetstoreClient\Models\AllowanceTier>>|null; $byGroup: Ds\Map<string,Ds\Vector<PetstoreClient\Models\AllowanceTier>>|null; $referencesByName: Ds\Map<string,PetstoreClient\Models\Reference>|null; $badges: Ds\Set<PetstoreClient\Models\AllowanceBadge>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
@@ -583,13 +547,9 @@ PetstoreClient\Models\DossierRecord::public function __construct(float $window =
 PetstoreClient\Models\DossierStep::public function __construct(?Ds\Vector $outputs = NULL, ?PetstoreClient\Models\DossierStepGate $gate = NULL, ?PetstoreClient\Models\DossierStepEffectEnum $effect = NULL, ?PetstoreClient\Models\DossierStepKind $kind = NULL, ?PetstoreClient\Models\DossierVerdict $verdict = NULL, ?PetstoreClient\Models\DossierStepKind $phase = NULL, ?Ds\Vector $labels = NULL, ?PetstoreClient\Models\DossierMode $mode = PetstoreClient\Models\DossierMode::DEFAULT_, ?PetstoreClient\Models\DossierTag $tag = NULL) [doc $outputs: Ds\Vector<string>|null; $labels: Ds\Vector<string>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 PetstoreClient\Models\DossierStep::public function withLabels(?Ds\Vector $labels): PetstoreClient\Models\DossierStep [doc $labels: Ds\Vector<string>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 PetstoreClient\Models\DossierStep::public readonly ?Ds\Vector $labels [doc Ds\Vector<string>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
-class PetstoreClient\Models\DossierEither implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\DossierEnvelope implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\DossierLifetime implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\DossierOrigin implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\DossierSeconds implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\DossierTag implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
-class PetstoreClient\Models\DossierVerdict implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 PetstoreClient\Models\DossierStep::public readonly ?Ds\Vector $outputs [doc Ds\Vector<string>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 PetstoreClient\Models\Quota::public function __construct(?float $rate = NULL, ?Ds\Vector $history = NULL, ?Ds\Map $roles = NULL) [doc $history: Ds\Vector<PetstoreClient\Models\Quota>|null; $roles: Ds\Map<string,PetstoreClient\Models\QuotaRolesValue>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 PetstoreClient\Models\Quota::public function withHistory(Ds\Vector $history): PetstoreClient\Models\Quota [doc $history: Ds\Vector<PetstoreClient\Models\Quota>] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
@@ -598,3 +558,45 @@ PetstoreClient\Models\Quota::public readonly ?Ds\Map $roles [doc Ds\Map<string,P
 PetstoreClient\Models\Quota::public readonly Ds\Vector $history [doc Ds\Vector<PetstoreClient\Models\Quota>] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\PackageRoots implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Quota implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+PetstoreClient\Models\SetPetAvatarThumbnailRequest::protected const VARIANT_TYPES = [ 0 => 'string', 1 => 'Ds\\Vector', 2 => 'Ds\\Set'] | the string names of the variant types of a union that holds a php-ds collection; the constant is protected and read only by the model
+PetstoreClient\Models\WorkspaceChannels::protected const VARIANT_TYPES = [ 0 => 'Ds\\Vector', 1 => 'Ds\\Set', 2 => 'bool'] | the string names of the variant types of a union that holds a php-ds collection; the constant is protected and read only by the model
+class PetstoreClient\Models\AdoptionResult implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\AliasOfUnion implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\AuditShelvesResponse implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\CatalogEntry implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\ConstUnion implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\CountShelvesResponse implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\DefaultsMeasure implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\DossierEither implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\DossierEnvelope implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\DossierHighlightSubject implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\DossierSeconds implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\DossierVerdict implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\IdOrCode implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\JournalEntry implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\LabelFilter implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\LabelOrNote implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\Model2faSettingsValueValue implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\Parcel implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\ParcelSeal implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\PetFood implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\PetTreatment implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\ProbeHealthProbeParameter implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\ReadingInlineLevel implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\ReadingLevel implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\ReadingShape implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\Reference implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\ReserveStockResponse implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\RetentionLength implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\SetPetAvatarThumbnailRequest implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\SlotChoice implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\SlotChoice2 implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\Tally implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\TicketProof implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\TicketSettingsPace implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\TitledDiscriminatedMembers implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\TitledMembers implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\TracingConfiguration implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\TreatmentChoice implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\TreatmentRecord implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\WorkspaceChannels implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections

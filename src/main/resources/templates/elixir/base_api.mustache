@@ -532,10 +532,10 @@ defmodule {{moduleName}}.Api.BaseApi do
             existing = Map.get(headers, "Cookie")
 
             cookie_value =
-              if existing not in [nil, ""] do
-                "#{existing}; #{cookie_str}"
-              else
+              if existing in [nil, ""] do
                 cookie_str
+              else
+                "#{existing}; #{cookie_str}"
               end
 
             Map.put(headers, "Cookie", cookie_value)
