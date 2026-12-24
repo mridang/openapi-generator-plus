@@ -39,7 +39,7 @@ describe Petstore::Client::Auth::BearerAuthenticator do
   end
 
   # bhv: authbearer007
-  it 'lowercase bearer prefix is stripped' do
+  it 'a lowercase bearer prefix on the token is stripped' do
     auth = Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', 'bearer xyz')
     headers = auth.auth_headers
     _(headers['Authorization']).must_equal 'Bearer xyz'
@@ -129,7 +129,7 @@ describe Petstore::Client::Auth::BearerAuthenticator do
   end
 
   # bhv: authbearer011
-  it 'redacts the token in toString' do
+  it 'the string form of a bearer authenticator masks the token' do
     auth = Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', 'super-secret-token')
     _(auth.inspect).wont_include 'super-secret-token'
     _(auth.to_s).wont_include 'super-secret-token'

@@ -149,7 +149,7 @@ void main() {
     // Cross-cutting `oauth-exchangecode-no-empty-code-guard`: an empty or
     // whitespace-only authorization code must be rejected before the token
     // POST is issued.
-    test('exchange code rejects empty code', tags: ['authoauthtwoauthcode010'], () async {
+    test('exchanging an empty authorization code is refused', tags: ['authoauthtwoauthcode010'], () async {
       final auth = _createAuthenticator();
       auth.setApiClient(_FakeApiClient());
 
@@ -311,7 +311,7 @@ void main() {
       );
     });
 
-    test('a rejected refresh surfaces OAuth2 Server Exception after one POST', tags: ['authoauthtwoauthcode002'], () async {
+    test('a rejected refresh surfaces OAuth2 server exception after one POST', tags: ['authoauthtwoauthcode002'], () async {
       final client = _FakeApiClient();
       client.enqueue(
           '{"access_token":"tok1","refresh_token":"ref1","expires_in":0}');
@@ -377,7 +377,7 @@ void main() {
       expect((await auth.authHeadersAsync())['Authorization'], equals('Bearer tok1'));
     });
 
-    test('throws before exchange code called', tags: ['authoauthtwoauthcode027'], () {
+    test('a request made before the authorization code is exchanged fails', tags: ['authoauthtwoauthcode027'], () {
       // Requesting a token before the code exchange is a wrong call order:
       // the invalid-state StateError, not an SDK exception.
       final auth = _createAuthenticator();
@@ -433,7 +433,7 @@ void main() {
       expect('?'.allMatches(url).length, equals(1));
     });
 
-    test('the PKCE S256 challenge matches the RFC 7636 appendix B value', tags: ['auth008'], () {
+    test('the PKCES 256 challenge matches the RFC 7636 appendix b value', tags: ['auth008'], () {
       expect(
         OAuth2AuthorizationCodeAuthenticator.pkceChallenge(
             'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'),
@@ -667,7 +667,7 @@ void main() {
       expect(client.urls, isEmpty);
     });
 
-    test('the authorization URL encodes spaces between scopes as %20 never as a plus sign', tags: ['auth014'], () {
+    test('the authorization URL encodes spaces between scopes as %20 and never as a plus sign', tags: ['auth014'], () {
       final auth = _createAuthenticator();
       final url = auth.buildAuthorizationUrl();
 

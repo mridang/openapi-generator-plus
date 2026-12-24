@@ -276,7 +276,7 @@ test('a placeholder with no declared variable stays in the URL exactly as writte
     expect($server->getUrl(['env' => 'v1']))->toBe('https://api.example.com/{unknown}/v1');
 })->group('misc259');
 
-test('passing nil for an enum variable is rejected with an error instead of being substituted', function (): void {
+test('passing null for an enum variable is rejected with an error instead of being substituted', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com',
         variables: ['env' => new ServerVariable(defaultValue: 'api', enumValues: ['api', 'staging'])],

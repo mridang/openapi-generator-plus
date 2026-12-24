@@ -25,7 +25,7 @@ public class MetadataTest
         Assert.NotNull(json);
     }
 
-    [Fact(DisplayName = "deserialize empty object")]
+    [Fact(DisplayName = "an empty JSON object decodes to an empty model")]
     [Trait("bhv", "models003")]
     public void DeserializeEmptyObject()
     {
@@ -94,7 +94,7 @@ public class MetadataTest
         Assert.Equal("hello", metadata.AdditionalProperties!["customField"]);
     }
 
-    [Fact(DisplayName = "a round trip preserves additional properties")]
+    [Fact(DisplayName = "a round trip preserves the additional properties of a model")]
     [Trait("bhv", "models011")]
     public void TestRoundTripPreservesAdditionalProperties()
     {

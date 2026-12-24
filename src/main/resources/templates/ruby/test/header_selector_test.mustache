@@ -49,7 +49,7 @@ describe {{moduleName}}::HeaderSelector do
     end
 
     # bhv: headers015
-    it 'a nil media type is not a JSON media type' do
+    it 'a null media type is not a JSON media type' do
       _(@header_selector.json_mime?(nil)).must_equal(false)
     end
 
@@ -131,7 +131,7 @@ describe {{moduleName}}::HeaderSelector do
     end
 
     # bhv: headers002
-    it 'defaults Content-Type to application json when nil' do
+    it 'the Content-Type defaults to application/json when none is given' do
       headers = @header_selector.select_headers(
         ['application/json'],
         nil,
@@ -218,7 +218,7 @@ describe {{moduleName}}::HeaderSelector do
     end
 
     # bhv: headers023
-    it 'a single accept type is sent as the Accept header' do
+    it 'a single accept value is used as the Accept header' do
       _(@header_selector.send(:select_accept_header, ['application/json'])).must_equal('application/json')
     end
 

@@ -404,7 +404,7 @@ class OpenTelemetryCallHookTest {
 
   @Test
   @Tag("telemetry013")
-  @DisplayName("the span ends exactly once also when the call throws")
+  @DisplayName("the span ends exactly once, also when the call fails")
   void theSpanEndsExactlyOnceAlsoWhenTheCallThrows() {
     BaseApiTest.RecordingHook inner = new BaseApiTest.RecordingHook();
     CallHook hook = CallHook.chain(OpenTelemetryCallHook.create(otel), inner);

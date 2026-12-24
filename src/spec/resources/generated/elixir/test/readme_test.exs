@@ -65,7 +65,7 @@ defmodule PetstoreClient.ReadmeTest do
   end
 
   @tag bhv: "options044"
-  test "README names the builder setter that rejects a SOCKS proxy" do
+  test "the README names the builder setter that rejects a SOCKS proxy" do
     readme = File.read!("README.md")
 
     assert readme =~ "The `proxy:` option of `TransportOptions.new/1` accepts only"
@@ -154,7 +154,7 @@ defmodule PetstoreClient.ReadmeTest do
   end
 
   @tag bhv: "examples006"
-  test "the SDK Makefile has an examples target that builds every file under examples" do
+  test "the SDK makefile has an examples target that builds every file under examples" do
     makefile = File.read!("Makefile")
 
     assert makefile =~ "\nexamples: install\n"

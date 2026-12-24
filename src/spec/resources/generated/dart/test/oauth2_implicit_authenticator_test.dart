@@ -111,7 +111,7 @@ void main() {
     );
 
     test(
-      'throws when access token set to empty',
+      'an empty access token is refused',
       tags: ['authoauthtwoimplicit013'],
       () {
         final auth = _createAuthenticator();
@@ -131,7 +131,7 @@ void main() {
     );
 
     test(
-      'throws when access token not set',
+      'a request fails when the access token is not set',
       tags: ['authoauthtwoimplicit012'],
       () {
         final auth = _createAuthenticator();
@@ -232,7 +232,7 @@ void main() {
     );
 
     test(
-      'the implicit flow builds an exact authorize URL with response type token and %20 between scopes',
+      'the implicit flow builds an exact authorize URL with response type token and scopes separated by %20',
       tags: ['auth049'],
       () {
         expect(

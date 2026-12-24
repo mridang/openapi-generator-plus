@@ -79,7 +79,7 @@ describe("OAuth2PasswordAuthenticator", () => {
   });
 
   // bhv: authoauthtwopassword014
-  test("sends password grant type", async () => {
+  test("the token request uses the password grant type", async () => {
     await authenticator.getAuthHeadersAsync();
 
     const body = mockClient.lastBody as string;
@@ -127,7 +127,7 @@ describe("OAuth2PasswordAuthenticator", () => {
   });
 
   // bhv: authoauthtwopassword016
-  test("sends username and password", async () => {
+  test("the token request carries the username and password", async () => {
     await authenticator.getAuthHeadersAsync();
 
     const body = mockClient.lastBody as string;

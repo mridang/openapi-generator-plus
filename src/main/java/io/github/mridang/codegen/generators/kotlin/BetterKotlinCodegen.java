@@ -280,11 +280,13 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
              * "/tmp/ktlint: Syntax error: redirection unexpected" (an HTML
              * error body executed as a script). --retry rides out transient
              * GitHub-release hiccups; -S surfaces the curl error on failure. */
-            "[ -x /cache/ktlint-1.5.0 ] || { curl -fSL --retry 5 --retry-delay 2"
-                + " --retry-all-errors -o /cache/ktlint-1.5.0.part.$$"
+            /* Every formatter container shares the cache volume and runs its shell
+             * as PID 1, so $$ is the same in all of them. mktemp gives each download
+             * its own name, and mv publishes a finished file in one step. */
+            "[ -x /cache/ktlint-1.5.0 ] || { t=$(mktemp /cache/ktlint-1.5.0.XXXXXX) && curl -fSL --retry 5"
+                + " --retry-delay 2 --retry-all-errors -o \"$t\""
                 + " https://github.com/pinterest/ktlint/releases/download/1.5.0/ktlint"
-                + " && chmod +x /cache/ktlint-1.5.0.part.$$"
-                + " && mv /cache/ktlint-1.5.0.part.$$ /cache/ktlint-1.5.0; }",
+                + " && chmod +x \"$t\" && mv \"$t\" /cache/ktlint-1.5.0 || { rm -f \"$t\"; false; }; }",
             "/cache/ktlint-1.5.0 --format '**/*.kt'"
         };
     }

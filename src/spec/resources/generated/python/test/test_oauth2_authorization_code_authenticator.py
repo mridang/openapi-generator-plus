@@ -130,7 +130,7 @@ class TestOAuth2AuthorizationCodeAuthenticator:
             auth.get_auth_headers()
 
     @pytest.mark.bhv("authoauthtwoauthcode010")
-    def test_exchange_code_rejects_empty_code(self) -> None:
+    def test_exchanging_an_empty_authorization_code_is_refused(self) -> None:
         auth = _create_authenticator()
         auth.set_api_client(_ScriptedApiClient())
         with pytest.raises(ValueError, match="^Authorization code must not be empty$"):
@@ -250,7 +250,9 @@ class TestOAuth2AuthorizationCodeAuthenticator:
         assert headers["Authorization"] == "Bearer access_2"
 
     @pytest.mark.bhv("authoauthtwoauthcode027")
-    def test_raises_before_exchange_code_called(self) -> None:
+    def test_a_request_made_before_the_authorization_code_is_exchanged_fails(
+        self,
+    ) -> None:
         # Requesting a token before the code exchange is a wrong call order:
         # the invalid-state RuntimeError, not an SDK error.
         auth = _create_authenticator()
@@ -360,7 +362,7 @@ class TestAuthorizationUrlEncoding:
         )
 
     @pytest.mark.bhv("auth014")
-    def test_the_authorization_url_encodes_spaces_between_scopes_as_percent_20_never_as_a_plus_sign(
+    def test_the_authorization_url_encodes_spaces_between_scopes_as_percent_20_and_never_as_a_plus_sign(
         self,
     ) -> None:
         url = _create_authenticator().build_authorization_url()
@@ -784,7 +786,7 @@ class TestInvalidateAccessToken:
 
 class TestPkceAppendixB:
     @pytest.mark.bhv("auth008")
-    def test_the_pkce_s256_challenge_matches_the_rfc_7636_appendix_b_value(
+    def test_the_pkces_256_challenge_matches_the_rfc_7636_appendix_b_value(
         self,
     ) -> None:
         challenge = OAuth2AuthorizationCodeAuthenticator._pkce_challenge(

@@ -55,7 +55,7 @@ test('undeclared keys are captured into additional properties', function (): voi
     expect($metadata->additionalProperties)->toHaveCount(0);
 })->group('models001');
 
-test('deserialize empty object', function (): void {
+test('an empty JSON object decodes to an empty model', function (): void {
     /** @var Metadata $metadata */
     $metadata = ObjectSerializer::deserialize('{}', Metadata::class);
 
@@ -78,7 +78,7 @@ test('deserializes additional string properties', function (): void {
     expect($metadata->additionalProperties->get('customField'))->toBe('hello');
 })->group('models004');
 
-test('a round trip preserves additional properties', function (): void {
+test('a round trip preserves the additional properties of a model', function (): void {
     /** @var \Ds\Map<string, string> $additionalProperties */
     $additionalProperties = new \Ds\Map(['customField' => 'hello', 'anotherField' => 'world']);
     $metadata = (new Metadata(new \DateTime('2024-01-01T00:00:00+00:00')))

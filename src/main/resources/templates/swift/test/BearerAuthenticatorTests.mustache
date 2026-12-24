@@ -54,7 +54,7 @@ import Testing
      * representation must never expose the stored token and must show the
      * `***` redaction marker. */
     // bhv: authbearer011
-    @Test("the string form of the bearer authenticator masks the token")
+    @Test("the string form of a bearer authenticator masks the token")
     func testTheStringFormOfTheBearerAuthenticatorMasksTheToken() async throws {
         let auth = try BearerAuthenticator(host: "https://api.example.com", token: "xyz")
         let description = String(describing: auth)

@@ -206,7 +206,7 @@ void main() {
     // whitespace-only authorization code must be rejected before the token
     // POST is issued.
     test(
-      'exchange code rejects empty code',
+      'exchanging an empty authorization code is refused',
       tags: ['authoauthtwoauthcode010'],
       () async {
         final auth = _createAuthenticator();
@@ -447,7 +447,7 @@ void main() {
     );
 
     test(
-      'a rejected refresh surfaces OAuth2 Server Exception after one POST',
+      'a rejected refresh surfaces OAuth2 server exception after one POST',
       tags: ['authoauthtwoauthcode002'],
       () async {
         final client = _FakeApiClient();
@@ -541,7 +541,7 @@ void main() {
     );
 
     test(
-      'throws before exchange code called',
+      'a request made before the authorization code is exchanged fails',
       tags: ['authoauthtwoauthcode027'],
       () {
         // Requesting a token before the code exchange is a wrong call order:
@@ -621,7 +621,7 @@ void main() {
     );
 
     test(
-      'the PKCE S256 challenge matches the RFC 7636 appendix B value',
+      'the PKCES 256 challenge matches the RFC 7636 appendix b value',
       tags: ['auth008'],
       () {
         expect(
@@ -944,7 +944,7 @@ void main() {
     );
 
     test(
-      'the authorization URL encodes spaces between scopes as %20 never as a plus sign',
+      'the authorization URL encodes spaces between scopes as %20 and never as a plus sign',
       tags: ['auth014'],
       () {
         final auth = _createAuthenticator();

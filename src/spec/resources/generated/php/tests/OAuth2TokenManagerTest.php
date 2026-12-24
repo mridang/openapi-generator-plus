@@ -45,7 +45,7 @@ function makeOAuth2TokenManagerResponse(
     return new ApiHttpResponse(200, (string) json_encode($body), new ResponseHeaders(['Content-Type' => 'application/json']));
 }
 
-test('stores refresh token', function (): void {
+test('the token manager stores the refresh token from a token response', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('access1', 3600, 'refresh1'));
 
@@ -84,7 +84,7 @@ test('returns cached token when not expired', function (): void {
     expect($client->capturedRequests)->toHaveCount(1);
 })->group('authoauthtwotokenmgr025');
 
-test('refetches token when expired', function (): void {
+test('an expired token is fetched again on the next call', function (): void {
     $client = new MockTokenApiClient();
     // First token expires immediately (expires_in = 0 means it will be in the past after the 30s buffer)
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('expired-token', 0));
@@ -147,7 +147,7 @@ test('invalidate access token forces refetch', function (): void {
     expect($client->capturedRequests)->toHaveCount(2);
 })->group('authoauthtwotokenmgr018');
 
-test('throws when no api client injected', function (): void {
+test('raises when no api client injected', function (): void {
     $manager = new OAuth2TokenManager();
 
     expect(fn () => $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']))
@@ -409,7 +409,7 @@ test('expires in as float is floored', function (): void {
     expect($client->capturedRequests)->toHaveCount(1);
 })->group('authoauthtwotokenmgr008');
 
-test('expires in negative skips caching', function (): void {
+test('a token response with a negative lifetime is not cached', function (): void {
     // D1: a negative expires_in (e.g. -1) must mark the token as
     // immediately stale so the very next call refetches.
     $client = new MockTokenApiClient();
@@ -431,7 +431,7 @@ test('expires in negative skips caching', function (): void {
     expect($client->capturedRequests)->toHaveCount(2);
 })->group('authoauthtwotokenmgr011');
 
-test('throws when token request fails', function (): void {
+test('a failed token request raises an error', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(
         401,
@@ -480,7 +480,7 @@ test('a token endpoint request is sent once and not retried even when the server
     expect(count($client->capturedRequests))->toBe(1);
 })->group('misc172');
 
-test('token transport failure propagates network exception', function (): void {
+test('a transport failure during the token request surfaces as a network error', function (): void {
     // A transport failure on the token POST reaches the caller unchanged.
     $failure = new \PetstoreClient\Errors\NetworkException('connection refused', new \RuntimeException('refused'));
     $client = new MockTokenApiClient();
@@ -519,7 +519,7 @@ test('failed refresh falls back to the original grant', function (): void {
     expect($client->capturedRequests[2]['body'] ?? '')->toContain('grant_type=client_credentials');
 })->group('authoauthtwotokenmgr016');
 
-test('token response missing access token throws typed error', function (): void {
+test('a token response without an access token raises the typed token error', function (): void {
     // A 2xx response whose body omits access_token must surface as the typed
     // OAuth2TokenException, not silently cache an empty token.
     $client = new MockTokenApiClient();

@@ -15,7 +15,7 @@ fn default_configuration_is_stateless() {
 
 #[test]
 /* bhv: config024 */
-fn there_is_no_process_wide_default_configuration_to_set() {
+fn no_process_wide_default_configuration_exists_so_each_lookup_returns_a_fresh_configuration() {
     let _ = ConfigurationBuilder::new().base_url("https://elsewhere.example.com").build();
 
     assert_eq!(Configuration::default().base_url(), "{{{basePathLiteral}}}");
@@ -146,7 +146,7 @@ fn builder_sets_multiple_default_headers() {
 
 #[test]
 /* bhv: config003 */
-fn builder_is_fluent() {
+fn every_builder_setter_returns_the_same_builder_so_calls_chain() {
     let config = ConfigurationBuilder::new()
         .base_url("https://api.example.com")
         .default_header("Authorization", "Bearer token")
@@ -210,7 +210,7 @@ fn a_server_url_template_resolves_its_variables_to_their_defaults() {
 
 #[test]
 /* bhv: config001 */
-fn base_url_overrides_server() {
+fn a_base_url_set_on_the_builder_takes_precedence_over_a_chosen_server() {
     let config = ConfigurationBuilder::new()
         .base_url("https://original.example.com")
         .base_url("https://override.example.com")
@@ -221,7 +221,7 @@ fn base_url_overrides_server() {
 
 #[test]
 /* bhv: config017 */
-fn configuration_is_immutable() {
+fn a_built_configuration_cannot_be_modified() {
     let config = ConfigurationBuilder::new()
         .default_header("X-Test", "value")
         .build();

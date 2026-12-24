@@ -16,7 +16,7 @@ test('a default constructed or built configuration uses the base URL from the sp
     expect($config->defaultHeaders)->toBe([]);
 })->group('config018');
 
-test('builder produces correct defaults', function (): void {
+test('a configuration built with no settings has the documented defaults', function (): void {
     $config = Configuration::builder()->build();
 
     expect($config->baseUrl)->toBe('/api/v3');
@@ -29,7 +29,7 @@ test('builder returns configuration builder instance', function (): void {
     expect($builder)->toBeInstanceOf(ConfigurationBuilder::class);
 })->group('config007');
 
-test('builder sets base url', function (): void {
+test('the base URL that is set is read back', function (): void {
     $config = Configuration::builder()
         ->baseUrl('https://custom.example.com')
         ->build();
@@ -168,7 +168,7 @@ test('builder server with variable overrides', function (): void {
     expect($config->baseUrl)->toBe('https://staging.example.com/api/v2');
 })->group('config009');
 
-test('invalid server variable enum value throws', function (): void {
+test('a server variable value outside its enum is refused', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com',
         variables: [
@@ -636,7 +636,7 @@ test('no fence tagged with the SDK language holds a placeholder line', function 
     }
 })->group('examples005');
 
-test('the SDK Makefile has an examples target that builds every file under examples', function (): void {
+test('the SDK makefile has an examples target that builds every file under examples', function (): void {
     $makefile = examplesRootFile('Makefile');
 
     expect($makefile)->toContain("\nexamples: install\n");

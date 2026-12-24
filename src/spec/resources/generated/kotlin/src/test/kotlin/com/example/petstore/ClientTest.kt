@@ -144,7 +144,7 @@ class ClientTest {
 
     @Test
     @Tag("lifecycle006")
-    @DisplayName("the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230")
+    @DisplayName("the bearer authenticator rejects CRLF and non ASCII characters per RFC 7230")
     fun bearerRejectsCrlfAndNonAscii() {
         assertThrows(IllegalArgumentException::class.java) {
             BearerAuthenticator("/api/v3", "tok\r\nInjected: yes")
@@ -686,7 +686,7 @@ class ClientTest {
 
     @Test
     @Tag("lifecycle001")
-    @DisplayName("api groups are accessible")
+    @DisplayName("the client exposes every API group")
     fun apiGroupsAreAccessible() {
         val client = Client(authenticator)
 

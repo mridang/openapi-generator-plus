@@ -49,13 +49,13 @@ class TestInjectTraceContext:
         assert "tracestate" not in headers
 
     @pytest.mark.bhv("tracing010")
-    def test_preserves_authorization_header(self) -> None:
+    def test_adding_trace_context_preserves_the_authorization_header(self) -> None:
         headers: dict[str, str] = {"Authorization": "Bearer token123"}
         inject_trace_context(headers)
         assert headers["Authorization"] == "Bearer token123"
 
     @pytest.mark.bhv("tracing011")
-    def test_preserves_content_type_header(self) -> None:
+    def test_adding_trace_context_preserves_the_content_type_header(self) -> None:
         headers: dict[str, str] = {"Content-Type": "application/json"}
         inject_trace_context(headers)
         assert headers["Content-Type"] == "application/json"
@@ -67,7 +67,7 @@ class TestInjectTraceContext:
         assert headers["X-Request-ID"] == "req-12345"
 
     @pytest.mark.bhv("tracing009")
-    def test_preserves_all_existing_headers(self) -> None:
+    def test_adding_trace_context_preserves_all_existing_headers(self) -> None:
         headers: dict[str, str] = {
             "Authorization": "Bearer token",
             "Content-Type": "application/json",

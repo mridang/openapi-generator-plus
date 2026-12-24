@@ -115,7 +115,7 @@ void main() {
       expect(config.url(), equals('https://api.example.com:8443/v2'));
     });
 
-    test('allows a null description', tags: ['servers015'], () {
+    test('a null description is allowed', tags: ['servers015'], () {
       const config = ServerConfiguration(urlTemplate: 'https://api.example.com');
 
       expect(config.description, isEmpty);

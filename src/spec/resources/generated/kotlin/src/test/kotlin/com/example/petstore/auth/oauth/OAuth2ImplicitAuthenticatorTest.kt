@@ -121,7 +121,7 @@ class OAuth2ImplicitAuthenticatorTest {
 
     @Test
     @Tag("authoauthtwoimplicit013")
-    @DisplayName("throws when access token set to empty")
+    @DisplayName("an empty access token is refused")
     fun emptyAccessTokenIsTreatedAsUnset() {
         val auth = createAuthenticator()
         auth.setAccessToken("")
@@ -147,7 +147,7 @@ class OAuth2ImplicitAuthenticatorTest {
 
     @Test
     @Tag("authoauthtwoimplicit012")
-    @DisplayName("throws when access token not set")
+    @DisplayName("a request fails when the access token is not set")
     fun throwsWhenAccessTokenNotSet() {
         val auth = createAuthenticator()
 

@@ -169,7 +169,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoclientcred008"
-    test "the access token is returned as a Bearer Authorization header" do
+    test "the access token is returned as a bearer authorization header" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -656,7 +656,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwopassword004"
-    test "invalidate Access Token keeps the refresh token and refreshes with it" do
+    test "invalidate access token keeps the refresh token and refreshes with it" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{

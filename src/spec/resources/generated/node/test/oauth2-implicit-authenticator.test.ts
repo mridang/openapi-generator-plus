@@ -23,7 +23,7 @@ describe("OAuth2ImplicitAuthenticator", () => {
   });
 
   // bhv: auth049
-  test("the implicit flow builds an exact authorize URL with response type token and %20 between scopes", () => {
+  test("the implicit flow builds an exact authorize URL with response type token and scopes separated by %20", () => {
     const url = authenticator.buildAuthorizationUrl();
     expect(url).toContain("response_type=token");
     expect(url).toContain("scope=read%20write");
@@ -70,7 +70,7 @@ describe("OAuth2ImplicitAuthenticator", () => {
   });
 
   // bhv: authoauthtwoimplicit013
-  test("throws when access token set to empty", () => {
+  test("an empty access token is refused", () => {
     authenticator.setAccessToken("");
 
     expect(() => authenticator.getAuthHeaders()).toThrow(
@@ -102,7 +102,7 @@ describe("OAuth2ImplicitAuthenticator", () => {
   });
 
   // bhv: langnode091
-  test("set Access Token rejects a token containing a forbidden character", () => {
+  test("set access token rejects a token containing a forbidden character", () => {
     for (const [, token] of [
       ["CR/LF", "abc\r\nInjected: yes"],
       ["LF", "abc\ndef"],
@@ -128,7 +128,7 @@ describe("OAuth2ImplicitAuthenticator", () => {
   });
 
   // bhv: authoauthtwoimplicit012
-  test("throws when access token not set", () => {
+  test("a request fails when the access token is not set", () => {
     let caught: unknown;
     try {
       authenticator.getAuthHeaders();

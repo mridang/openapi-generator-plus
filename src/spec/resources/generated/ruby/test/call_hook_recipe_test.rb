@@ -48,7 +48,7 @@ class TelemetryCallHook
       when ::Petstore::Client::Errors::NetworkTimeoutException then 'timeout'
       when ::Petstore::Client::Errors::NetworkException then 'network_error'
       when ::Petstore::Client::Errors::SerializationException then 'serialization_error'
-      when ::SignalException then 'cancelled'
+      when ::Petstore::Client::Errors::CancelledException then 'cancelled'
       else '_OTHER'
       end
     end
@@ -241,13 +241,13 @@ describe TelemetryCallHook do
     {
       'timeout' => -> { raise Petstore::Client::Errors::NetworkTimeoutException.new(message: 'timed out') },
       'network_error' => -> { raise Petstore::Client::Errors::NetworkException.new(message: 'refused') },
-      'cancelled' => -> { raise Interrupt },
+      'cancelled' => -> { raise Petstore::Client::Errors::CancelledException },
       '_OTHER' => -> { raise 'something else' },
       'serialization_error' => -> { Petstore::Client::ApiHttpResponse.new(status_code: 200, body: 'not json', headers: { 'content-type' => 'text/plain' }) }
     }.each_case do |token, failure|
       telemetry = RecipeTelemetry.new
 
-      assert_raises(StandardError, Interrupt) { api_for(RecipeClient.new(&failure), telemetry.hook).call('/items/7', return_type: 'Object') }
+      assert_raises(StandardError) { api_for(RecipeClient.new(&failure), telemetry.hook).call('/items/7', return_type: 'Object') }
 
       _(telemetry.spans.first.attributes['error.type']).must_equal token
       _(telemetry.spans.first.status.code).must_equal OpenTelemetry::Trace::Status::ERROR
@@ -393,7 +393,7 @@ describe TelemetryCallHook do
   end
 
   # bhv: telemetry013
-  it 'the span ends exactly once also when the call raises' do
+  it 'the span ends exactly once, also when the call fails' do
     telemetry = RecipeTelemetry.new
     counting = RecipeCountingTracerProvider.new(telemetry.tracer_provider)
     hook = TelemetryCallHook.new(tracer_provider: counting, meter_provider: OpenTelemetry.meter_provider)

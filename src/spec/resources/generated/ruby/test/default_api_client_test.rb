@@ -773,7 +773,7 @@ describe Petstore::Client::DefaultApiClient do
 
   describe 'User-Agent header' do
     # bhv: transport012
-    it 'injects custom User-Agent header' do
+    it 'the configured User-Agent header is sent' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = Petstore::Client::TransportOptions.builder
@@ -935,7 +935,7 @@ describe Petstore::Client::DefaultApiClient do
     end
 
     # bhv: redirects005
-    it 'redirect 303 switches to GET and drops body' do
+    it 'a 303 redirect switches the method to GET and drops the body' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = Petstore::Client::TransportOptions.builder
@@ -992,7 +992,7 @@ describe Petstore::Client::DefaultApiClient do
     end
 
     # bhv: retries012
-    it 'multipart body replayed on 307 redirect' do
+    it 'a multipart body is replayed on a 307 redirect' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = Petstore::Client::TransportOptions.builder
@@ -1289,7 +1289,7 @@ describe Petstore::Client::DefaultApiClient do
     end
 
     # bhv: transport022
-    it 'repeated response headers are kept as separate values in order' do
+    it 'a repeated response header is returned as the platform gives it, in order' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
       response = Petstore::Client::DefaultApiClient.new.send_request(:GET, "#{chasm_url}/test/response-headers", {}, nil)
 
@@ -1301,7 +1301,7 @@ describe Petstore::Client::DefaultApiClient do
     end
 
     # bhv: transport097
-    it 'each Set-Cookie line is kept whole and in order, and get returns the first value' do
+    it 'each Set-Cookie response line stays its own value, in order, and get returns the first' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
       response = Petstore::Client::DefaultApiClient.new.send_request(:GET, "#{chasm_url}/test/response-headers", {}, nil)
 
@@ -1596,7 +1596,7 @@ describe Petstore::Client::DefaultApiClient do
     end
 
     # bhv: redirects052
-    it 'a redirect to a different origin removes Authorization Cookie and secret headers' do
+    it 'a redirect to a different origin removes authorization cookie and secret headers' do
       seen = [] # : Array[Hash[String, String]]
       stubs = Faraday::Adapter::Test::Stubs.new do |stub|
         stub.get('http://localhost/start') { [302, { 'location' => 'http://other.example/final' }, ''] }

@@ -754,7 +754,7 @@ public class BaseApiTest
     }
 
     [Fact(
-        DisplayName = "finish gets the status and lower cased response headers with no error on a 2 xx"
+        DisplayName = "finish gets the status and lower cased response headers with no error on a 2xx"
     )]
     [Trait("bhv", "hooks011")]
     public async global::System.Threading.Tasks.Task FinishGetsTheStatusAndLowerCasedResponseHeadersWithNoErrorOnA2xx()
@@ -823,7 +823,7 @@ public class BaseApiTest
     }
 
     [Fact(
-        DisplayName = "finish gets status 0 null headers and the network error when no response arrived"
+        DisplayName = "the finish hook gets status 0, no headers and the network error when no response arrived"
     )]
     [Trait("bhv", "hooks013")]
     public async global::System.Threading.Tasks.Task FinishGetsStatus0NullHeadersAndTheNetworkErrorWhenNoResponseArrived()
@@ -877,7 +877,7 @@ public class BaseApiTest
     }
 
     [Fact(
-        DisplayName = "finish gets the cancellation and the call rethrows it never as the timeout error"
+        DisplayName = "the finish hook gets the cancellation and the call raises it again, never as the timeout error"
     )]
     [Trait("bhv", "hooks015")]
     public async global::System.Threading.Tasks.Task FinishGetsTheCancellationAndTheCallRethrowsItNeverAsTheTimeoutError()
@@ -1022,7 +1022,7 @@ public class BaseApiTest
         };
 
     [Fact(
-        DisplayName = "a cookie parameter carrying AJSON model is fully percent encoded colons and dots included"
+        DisplayName = "a cookie parameter carrying a JSON model is fully percent encoded colons and dots included"
     )]
     [Trait("bhv", "misc233")]
     public void ACookieParameterCarryingAJSONModelIsFullyPercentEncodedColonsAndDotsIncluded()
@@ -1139,7 +1139,7 @@ public class BaseApiTest
         }
     }
 
-    [Fact(DisplayName = "a malformed request URL raises an argument error")]
+    [Fact(DisplayName = "a malformed request URL raises an invalid argument error")]
     [Trait("bhv", "errors040")]
     public async global::System.Threading.Tasks.Task MalformedRequestURLRaisesArgumentError()
     {
@@ -1364,7 +1364,7 @@ public class BaseApiTest
     }
 
     [Fact(
-        DisplayName = "a call whose required argument is nil raises an argument error naming it and nothing is sent"
+        DisplayName = "a call whose required argument is null raises an argument error naming it and nothing is sent"
     )]
     [Trait("bhv", "misc012")]
     public async global::System.Threading.Tasks.Task ACallWhoseRequiredArgumentIsNilRaisesAnArgumentErrorNamingItAndNothingIsSent()
@@ -1974,7 +1974,7 @@ public class BaseApiTest
     }
 
     [Fact(
-        DisplayName = "a non 2 xx streaming call raises the typed error with the status and body never a stream"
+        DisplayName = "a non 2xx streaming call raises the typed error with the status and body never a stream"
     )]
     [Trait("bhv", "streaming008")]
     public async global::System.Threading.Tasks.Task ANon2xxStreamingCallRaisesTheTypedErrorWithTheStatusAndBodyNeverAStream()
@@ -2002,7 +2002,7 @@ public class BaseApiTest
     }
 
     [Fact(
-        DisplayName = "a streaming call sends the same user agent request id trace and auth headers as buffered"
+        DisplayName = "a stream call sends the same user agent, request id, trace context and authentication as a buffered call"
     )]
     [Trait("bhv", "streaming017")]
     public async global::System.Threading.Tasks.Task AStreamingCallSendsTheSameUserAgentRequestIdTraceAndAuthHeadersAsBuffered()
@@ -2235,7 +2235,7 @@ public class BaseApiTest
     }
 
     [Fact(
-        DisplayName = "a streaming media type gets a stream method and AJSON lines only operation gets no buffered one"
+        DisplayName = "a streaming media type gets a stream method and a JSON Lines only operation gets no buffered one"
     )]
     [Trait("bhv", "streaming028")]
     public void AStreamingMediaTypeGetsAStreamMethodAndAJSONLinesOnlyOperationGetsNoBufferedOne()
@@ -2260,7 +2260,7 @@ public class BaseApiTest
     }
 
     [Fact(
-        DisplayName = "an SSE request sends the event stream accept header no cache and identity encoding"
+        DisplayName = "an SSE request sends the event stream Accept header no cache and identity encoding"
     )]
     [Trait("bhv", "sse006")]
     public async global::System.Threading.Tasks.Task AnSSERequestSendsTheEventStreamAcceptHeaderNoCacheAndIdentityEncoding()
@@ -2864,7 +2864,7 @@ public class BaseApiTest
         Assert.IsType<OpenAPIException>(ex, exactMatch: false);
     }
 
-    [Fact(DisplayName = "invalid enum value throws error")]
+    [Fact(DisplayName = "an invalid enum value raises an error")]
     [Trait("bhv", "errors032")]
     public void InvalidEnumValueThrowsError()
     {
@@ -2938,7 +2938,7 @@ public class BaseApiTest
         Assert.Contains("text/plain", ex.Message, StringComparison.Ordinal);
     }
 
-    [Theory(DisplayName = "throws correct exception")]
+    [Theory(DisplayName = "a response status raises the exception class declared for that status")]
     [Trait("bhv", "errors037")]
     [MemberData(nameof(StatusToException))]
     public async global::System.Threading.Tasks.Task ThrowsCorrectException(
@@ -3047,7 +3047,7 @@ public class BaseApiTest
         Assert.Equal("https://staging.example.com/api/v3", config.BaseUrl);
     }
 
-    [Fact(DisplayName = "the raw body is a non-null string even for an empty body")]
+    [Fact(DisplayName = "the raw body is a string and never null even for an empty body")]
     [Trait("bhv", "operations006")]
     public async global::System.Threading.Tasks.Task TheRawBodyIsANonNilStringEvenForAnEmptyBody()
     {
@@ -3203,7 +3203,7 @@ public class BaseApiTest
         );
     }
 
-    [Fact(DisplayName = "passes binary body as is")]
+    [Fact(DisplayName = "a binary request body is sent as is")]
     [Trait("bhv", "operations014")]
     public async global::System.Threading.Tasks.Task PassesBinaryBodyAsIs()
     {
@@ -3221,7 +3221,7 @@ public class BaseApiTest
         Assert.Equal(new byte[] { 0x01, 0x02, 0x03 }, Assert.IsType<byte[]>(client.CapturedBody));
     }
 
-    [Fact(DisplayName = "a call with no return type returns null")]
+    [Fact(DisplayName = "an operation with no return type returns nothing")]
     [Trait("bhv", "operations015")]
     public async global::System.Threading.Tasks.Task ReturnsNilWhenTheReturnTypeIsNil()
     {
@@ -3238,7 +3238,7 @@ public class BaseApiTest
         Assert.Null(result);
     }
 
-    [Fact(DisplayName = "sends no body when null")]
+    [Fact(DisplayName = "a null body sends no request body")]
     [Trait("bhv", "operations016")]
     public async global::System.Threading.Tasks.Task SendsNoBodyWhenNull()
     {
@@ -3502,7 +3502,7 @@ public class BaseApiTest
         );
     }
 
-    [Fact(DisplayName = "a digest 401 is answered once and a second 401 is returned as is")]
+    [Fact(DisplayName = "a Digest 401 is answered once and a second 401 is returned as is")]
     [Trait("bhv", "authdigest702")]
     public async global::System.Threading.Tasks.Task ADigest401IsAnsweredOnceAndASecond401IsReturnedAsIs()
     {
@@ -3567,7 +3567,7 @@ public class BaseApiTest
         Assert.DoesNotContain("status=", client.CapturedUrl!.ToString(), StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "appends query params to URL")]
+    [Fact(DisplayName = "query parameters are appended to the request URL")]
     [Trait("bhv", "serializationwire002")]
     public async global::System.Threading.Tasks.Task AppendsQueryParamsToURL()
     {
@@ -3643,7 +3643,7 @@ public class BaseApiTest
         Assert.Equal("Not Found", result!["title"]?.GetValue<string>());
     }
 
-    [Fact(DisplayName = "empty binary body yields null")]
+    [Fact(DisplayName = "an empty binary response body yields no value")]
     [Trait("bhv", "serializationwire006")]
     public async global::System.Threading.Tasks.Task EmptyBinaryBodyYieldsNull()
     {
@@ -3706,7 +3706,7 @@ public class BaseApiTest
         Assert.Contains("{}", client.CapturedBody!.ToString()!, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "an array query parameter is expanded into one pair per element")]
+    [Fact(DisplayName = "an array query parameter is expanded into one pair per element by default")]
     [Trait("bhv", "serializationwire009")]
     public async global::System.Threading.Tasks.Task ExpandsArrayQueryParams()
     {
@@ -3747,7 +3747,7 @@ public class BaseApiTest
         Assert.DoesNotContain("status", client.CapturedUrl!.Query, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "form optional null field is omitted")]
+    [Fact(DisplayName = "an optional form field that is null is left out of the form body")]
     [Trait("bhv", "serializationwire011")]
     public async global::System.Threading.Tasks.Task FormOptionalNullFieldIsOmitted()
     {
@@ -3873,7 +3873,7 @@ public class BaseApiTest
         }
     }
 
-    [Fact(DisplayName = "handles empty query params")]
+    [Fact(DisplayName = "a call with no query parameters sends no query string")]
     [Trait("bhv", "serializationwire015")]
     public async global::System.Threading.Tasks.Task HandlesEmptyQueryParams()
     {
@@ -3908,7 +3908,7 @@ public class BaseApiTest
         Assert.Equal("http://localhost/test/echo?filter=", client.CapturedUrl!.AbsoluteUri);
     }
 
-    [Fact(DisplayName = "octet stream binary response roundtrips exactly via base 64 decode")]
+    [Fact(DisplayName = "octet stream binary response roundtrips exactly via base64 decode")]
     [Trait("bhv", "serializationwire017")]
     public async global::System.Threading.Tasks.Task OctetStreamBinaryResponseRoundtripsExactlyViaBase64Decode()
     {
@@ -3932,7 +3932,7 @@ public class BaseApiTest
         Assert.Equal(original, result);
     }
 
-    [Fact(DisplayName = "octet stream response decoded as base 64 bytes")]
+    [Fact(DisplayName = "octet stream response decoded as base64 bytes")]
     [Trait("bhv", "serializationwire018")]
     public async global::System.Threading.Tasks.Task OctetStreamResponseDecodedAsBase64Bytes()
     {
@@ -3957,7 +3957,7 @@ public class BaseApiTest
     }
 
     [Fact(
-        DisplayName = "a string result under a binary content type is the decoded body never base 64 text"
+        DisplayName = "a string result under a binary content type is the decoded body never base64 text"
     )]
     [Trait("bhv", "misc081")]
     public async global::System.Threading.Tasks.Task AStringResultUnderABinaryContentTypeIsTheDecodedBodyNeverBase64Text()
@@ -4366,7 +4366,7 @@ public class BaseApiTest
         Assert.Equal("nickname=a~b%2Ac%21d%27e%28f%29g", client.CapturedBody);
     }
 
-    [Fact(DisplayName = "a binary return type gets the raw bytes of AJSON body")]
+    [Fact(DisplayName = "a binary return type gets the raw bytes of a JSON body")]
     [Trait("bhv", "serializationwire060")]
     public async global::System.Threading.Tasks.Task ABinaryReturnTypeGetsTheRawBytesOfAJSONBody()
     {
@@ -4560,7 +4560,7 @@ public class BaseApiTest
     }
 
     [Theory(
-        DisplayName = "server address is the host without port and without the brackets of an i pv 6 literal"
+        DisplayName = "the server address is the host without the port and without the brackets of an IPv6 literal"
     )]
     [Trait("bhv", "hooks003")]
     [InlineData("http://Example.COM:8080/v1", "example.com")]
@@ -5777,7 +5777,7 @@ public class BaseApiTest
     }
 
     [Fact(
-        DisplayName = "an operation with ambiguous cursors several arrays or a non GET method gets no paged method"
+        DisplayName = "an operation with two candidate cursors, two array properties, a non-GET method or several 2xx bodies gets no paged method"
     )]
     [Trait("bhv", "pagination024")]
     public void AnOperationWithAmbiguousCursorsSeveralArraysOrANonGETMethodGetsNoPagedMethod()

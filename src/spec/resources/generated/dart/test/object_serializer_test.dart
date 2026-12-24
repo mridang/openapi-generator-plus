@@ -236,7 +236,7 @@ void main() {
     );
 
     test(
-      'object keys that differ only by an escape sequence are one key and the last value wins',
+      'two object keys that differ only by an escape sequence are one key and the last value wins',
       tags: ['misc119'],
       () {
         final decoded = deserialize<Category>(
@@ -685,7 +685,7 @@ void main() {
     // strips it transparently (parity with Java Jackson / C# System.Text.Json)
     // so a BOM-prefixed body still deserializes into the model. GREEN here.
     test(
-      'deserialize strips a leading UTF 8 BOM before parsing into a model',
+      'deserialize strips a leading UTF-8 BOM before parsing into a model',
       tags: ['serializationobject060'],
       () {
         const bomJson = '﻿{"id":1,"name":"Dogs"}';
@@ -979,7 +979,7 @@ void main() {
     );
 
     test(
-      'a string query value is written as is',
+      'a string is written as itself in a query value',
       tags: ['serializationobject167'],
       () {
         expect(toQueryValue('hello', ''), equals('hello'));
@@ -1242,7 +1242,7 @@ void main() {
     );
 
     test(
-      'stringify returns a string unchanged',
+      'a string is written as itself',
       tags: ['serializationobject159'],
       () {
         expect(stringify('hello'), equals('hello'));
@@ -1348,7 +1348,7 @@ void main() {
     );
 
     test(
-      'stringify writes a boolean as true or false',
+      'a boolean is stringified as true or false',
       tags: ['serializationobject155'],
       () {
         expect(stringify(true), equals('true'));
@@ -1533,7 +1533,7 @@ void main() {
     );
 
     test(
-      'tab character escaped properly in json',
+      'a tab character is escaped in JSON',
       tags: ['serializationobject160'],
       () {
         final result = serialize({'key': 'a\tb'});
@@ -1757,7 +1757,7 @@ void main() {
     );
 
     test(
-      'request JSON writes the line and paragraph separators and DEL literally and escapes only quote and backslash',
+      'request JSON writes U 2028 U 2029 and DEL literally and escapes only quote and backslash',
       tags: ['serializationobject124'],
       () {
         final out = serialize({'k': 'a\u2028b\u2029c\u007fd/<>&\u00e9'});
@@ -2113,7 +2113,7 @@ void main() {
     );
 
     test(
-      'declared keys decode into their model fields',
+      'the declared keys of a strict model decode into their fields',
       tags: ['serializationobject047'],
       () {
         final tag = deserialize('{"id":1,"name":"x"}', StrictTag.fromJson);
@@ -2308,7 +2308,7 @@ void main() {
     );
 
     test(
-      'serializes a Date Time in the canonical date time form',
+      'serializes a date time in the canonical date time form',
       tags: ['serializationobject151'],
       () {
         expect(
@@ -2357,7 +2357,7 @@ void main() {
     );
 
     test(
-      'unknown enum value raises SerializationError',
+      'an unknown enum value raises a serialization error',
       tags: ['serializationobject172'],
       () {
         expect(
@@ -2418,7 +2418,7 @@ void main() {
     );
 
     test(
-      'wrong primitive type throws SerializationException',
+      'a JSON value of the wrong primitive type raises a serialization error',
       tags: ['serializationobject180'],
       () {
         expect(
@@ -2432,7 +2432,7 @@ void main() {
     );
 
     test(
-      'truncated JSON raises SerializationError',
+      'truncated JSON raises a serialization error',
       tags: ['serializationobject170'],
       () {
         expect(
@@ -2443,7 +2443,7 @@ void main() {
     );
 
     test(
-      'incomplete JSON object raises SerializationError',
+      'an incomplete JSON object raises a serialization error',
       tags: ['serializationobject089'],
       () {
         expect(
@@ -2454,7 +2454,7 @@ void main() {
     );
 
     test(
-      'thrown SerializationError has a cause referencing original error',
+      'a serialization error keeps the original error as its cause',
       tags: ['serializationobject162'],
       () {
         try {
@@ -2523,7 +2523,7 @@ void main() {
     // container. With no discriminator value the switch lands on the
     // `default:` branch (disc == null) and throws.
     test(
-      'fromJson throws when the discriminator property is missing',
+      'a model decoded from JSON without its discriminator property raises a serialization error',
       tags: ['serializationobject085'],
       () {
         final input = <String, dynamic>{'weightKg': 5.0};
@@ -2883,7 +2883,7 @@ void main() {
     );
 
     test(
-      'fromJson silently ignores unknown extra fields',
+      'a model decoded from JSON silently ignores unknown extra fields',
       tags: ['serializationobject082'],
       () {
         final input = <String, dynamic>{
@@ -2911,7 +2911,7 @@ void main() {
     // than silently building a partial object. Pet requires both `name` and
     // `photoUrls`.
     test(
-      'fromJson throws when a required field is absent',
+      'fromJson raises when a required field is absent',
       tags: ['serializationobject083'],
       () {
         final input = <String, dynamic>{
@@ -2927,7 +2927,7 @@ void main() {
     );
 
     test(
-      'fromJson throws when a required field is explicitly null',
+      'fromJson raises when a required field is explicitly null',
       tags: ['serializationobject084'],
       () {
         final input = <String, dynamic>{
@@ -2943,7 +2943,7 @@ void main() {
     );
 
     test(
-      'deserialize throws when a required field is missing',
+      'deserialize raises when a required field is missing',
       tags: ['serializationobject063'],
       () {
         final input = <String, dynamic>{
@@ -2959,7 +2959,7 @@ void main() {
     );
 
     test(
-      'deserialize throws when a required container field is explicitly null',
+      'deserialize raises when a required container field is explicitly null',
       tags: ['serializationobject062'],
       () {
         final input = <String, dynamic>{
@@ -3061,7 +3061,7 @@ void main() {
     // suffixed with `s`, e.g. `5400s`) and `Duration` in memory.
 
     test(
-      'parseProtobufDuration parses whole seconds',
+      'a whole-second duration string is parsed to a duration',
       tags: ['serializationobject112'],
       () {
         expect(
@@ -3083,7 +3083,7 @@ void main() {
     );
 
     test(
-      'zero Duration stringifies as 0s',
+      'a zero duration is written as 0s',
       tags: ['serializationobject181'],
       () {
         expect(parseProtobufDuration('0s'), equals(Duration.zero));
@@ -3141,7 +3141,7 @@ void main() {
       },
     );
 
-    test('parses negative durations', tags: ['serializationobject113'], () {
+    test('a negative duration is parsed', tags: ['serializationobject113'], () {
       expect(
         parseProtobufDuration('-3600s'),
         equals(const Duration(hours: -1)),
@@ -3174,7 +3174,7 @@ void main() {
     );
 
     test(
-      'iso8601 duration string rejected',
+      'an ISO 8601 duration string is refused',
       tags: ['serializationobject184'],
       () {
         expect(
@@ -3197,7 +3197,7 @@ void main() {
     );
 
     test(
-      'formatProtobufDuration emits whole seconds',
+      'a whole-second duration is written without a fraction',
       tags: ['serializationobject081'],
       () {
         expect(
@@ -3284,7 +3284,7 @@ void main() {
     );
 
     test(
-      'malformed date time throws SerializationException',
+      'a malformed date-time string raises a serialization error',
       tags: ['serializationobject102'],
       () {
         // A bad argument to a public helper is an ArgumentError, never a raw
@@ -3643,7 +3643,7 @@ void main() {
     // duration must round-trip. The bulk of the duration matrix is covered
     // above; this nails the no-scientific-notation guard explicitly.
     test(
-      'a duration shorter than a hundred microseconds or negative is written without scientific notation',
+      'a sub 0 0001 second or negative duration is written without scientific notation',
       tags: ['serializationobject212'],
       () {
         final tiny = formatProtobufDuration(const Duration(microseconds: 50));
@@ -3672,7 +3672,7 @@ void main() {
     // returns the first matching variant, and throws a SerializationException
     // (never returns null) when no variant matches.
     test(
-      'resolveOneOf returns first matching variant',
+      'a oneOf value decodes to the first matching variant',
       tags: ['serializationobject128'],
       () {
         final result = resolveOneOf<String>(
@@ -3687,7 +3687,7 @@ void main() {
     );
 
     test(
-      'resolveOneOf throws when no variant matches',
+      'a oneOf value with no matching variant raises a serialization error',
       tags: ['serializationobject129'],
       () {
         expect(
@@ -3704,7 +3704,7 @@ void main() {
     );
 
     test(
-      'resolveAnyOf throws when no variant matches',
+      'an anyOf value with no matching variant raises a serialization error',
       tags: ['serializationobject127'],
       () {
         expect(
@@ -3733,7 +3733,7 @@ void main() {
     // silently emitted (RFC 8259 §6 has no such token). jsonEncode throws a
     // JsonUnsupportedObjectError, which serialize wraps as SerializationException.
     test(
-      'serializing a non finite double throws SerializationException',
+      'serializing a non-finite double raises a serialization error',
       tags: ['serializationobject153'],
       () {
         expect(
@@ -3774,7 +3774,7 @@ void main() {
     // base64 string is rejected: base64Decode throws a FormatException rather
     // than silently truncating, surfaced as the SDK's SerializationException.
     test(
-      'invalid base64 in a byte field throws SerializationException',
+      'invalid base64 in a byte field raises SerializationException',
       tags: ['serializationobject094'],
       () {
         expect(
@@ -4025,7 +4025,7 @@ void main() {
     );
 
     test(
-      'a null on a required non nullable field throws',
+      'a null on a required non nullable field raises',
       tags: ['serializationobject086'],
       () {
         expect(
@@ -4045,7 +4045,7 @@ void main() {
     );
 
     test(
-      'invalid json structure throws SerializationException',
+      'invalid JSON structure raises a serialization error',
       tags: ['serializationobject095'],
       () {
         expect(
@@ -4219,7 +4219,7 @@ void main() {
     );
 
     test(
-      'a top-level body that is a JSON scalar decodes to a value of that scalar type',
+      'a top-level body that is a JSON scalar decodes to a value of its own scalar type',
       tags: ['serialization022'],
       () {
         expect(deserializeRaw('42'), equals(42));

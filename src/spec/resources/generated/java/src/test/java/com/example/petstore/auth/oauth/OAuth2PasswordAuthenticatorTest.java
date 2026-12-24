@@ -41,7 +41,7 @@ class OAuth2PasswordAuthenticatorTest {
 
   @Test
   @Tag("authoauthtwopassword014")
-  @DisplayName("sends password grant type")
+  @DisplayName("the token request uses the password grant type")
   void sendsPasswordGrantType() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
@@ -65,7 +65,7 @@ class OAuth2PasswordAuthenticatorTest {
 
   @Test
   @Tag("authoauthtwopassword016")
-  @DisplayName("sends username and password")
+  @DisplayName("the token request carries the username and password")
   void sendsUsernameAndPassword() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =

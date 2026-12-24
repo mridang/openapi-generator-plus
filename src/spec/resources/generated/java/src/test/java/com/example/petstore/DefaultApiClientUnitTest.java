@@ -924,7 +924,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("transport022")
-  @DisplayName("repeated response headers are kept as separate values in order")
+  @DisplayName("a repeated response header is returned as the platform gives it, in order")
   void repeatedResponseHeadersAreJoinedInOrder() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response =
@@ -1094,7 +1094,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("transport043")
-  @DisplayName("injects request id")
+  @DisplayName("a request id header is added when request id injection is turned on")
   void injectsRequestId() throws Exception {
     TransportOptions transport = TransportOptions.builder().injectRequestId(true).build();
     DefaultApiClient client = new DefaultApiClient(transport);
@@ -1389,7 +1389,7 @@ class DefaultApiClientUnitTest {
    */
   @Test
   @Tag("redirects015")
-  @DisplayName("a redirect response is returned as is when the call turns redirects off")
+  @DisplayName("a redirect response is returned as is when redirects are turned off for the call")
   void noRedirectReturns307Response() throws Exception {
     TransportOptions transport = TransportOptions.builder().followRedirects(true).build();
     DefaultApiClient client = new DefaultApiClient(transport);
@@ -1859,7 +1859,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("transport031")
-  @DisplayName("connect deadline raises network timeout exception")
+  @DisplayName("a connect deadline raises a network timeout error")
   void connectDeadlineRaisesNetworkTimeoutException() {
     // The `timeout` option arms two deadlines: the connect timeout on the
     // HttpClient and the read timeout on the HttpRequest. Both expire on the
@@ -1883,7 +1883,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("transport029")
-  @DisplayName("a response body that stalls after the headers throws network timeout exception")
+  @DisplayName("a response body that stalls after the headers raises a network timeout error")
   void responseBodyThatStallsAfterTheHeadersThrowsNetworkTimeoutException() {
     // The request timeout is documented as end-to-end, so a server that sends
     // the headers and then stalls the body must time out, not block until it
@@ -1955,7 +1955,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("errors039")
-  @DisplayName("garbage PEM ca cert path throws argument error at construction")
+  @DisplayName("garbage PEM ca cert path raises argument error at construction")
   void garbagePEMCaCertPathThrowsArgumentErrorAtConstruction() throws Exception {
     // A CA cert file that exists but contains invalid/garbage PEM content
     // must also fail as IllegalArgumentException, never a leaked
@@ -2416,7 +2416,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("serializationwire044")
-  @DisplayName("a non-ASCII multipart filename is written in the RFC 5987 form")
+  @DisplayName("a non-ASCII multipart filename is sent with an RFC 5987 encoded form")
   void multipartFilenameNonAsciiEmitsRfc5987() {
     String directive = DefaultApiClient.buildFilenameDirective("日本.pdf");
     assertTrue(directive.contains("filename*=UTF-8''"));
@@ -2902,7 +2902,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("errors038")
-  @DisplayName("a body truncated after the headers throws network error with status 0")
+  @DisplayName("a body truncated after the headers raises NetworkError with status 0")
   void bodyTruncatedAfterTheHeadersThrowsNetworkErrorWithStatus0() {
     DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().build());
     com.example.petstore.errors.NetworkException ex =
@@ -2939,7 +2939,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("errors040")
-  @DisplayName("a malformed request URL raises an argument error")
+  @DisplayName("a malformed request URL raises an invalid argument error")
   void malformedRequestURLRaisesArgumentError() {
     DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().build());
     assertThrowsExactly(
@@ -3088,7 +3088,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("redirects026")
-  @DisplayName("throws api exception when max redirects is exceeded")
+  @DisplayName("exceeding the redirect limit raises an API error")
   void throwsApiExceptionWhenMaxRedirectsIsExceeded() throws Exception {
     TransportOptions transport =
         TransportOptions.builder().followRedirects(true).maxRedirects(0).build();
@@ -3154,7 +3154,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("lifecycle023")
-  @DisplayName("calling send after close throws the invalid state error")
+  @DisplayName("sending a request after the client is closed raises the invalid-state error")
   void callingSendAfterCloseThrowsTheInvalidStateError() throws Exception {
     // Using a client after close() is a wrong call order: the built-in
     // invalid-state error, not an SDK error.
@@ -3346,7 +3346,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("serializationobject183")
-  @DisplayName("handles null")
+  @DisplayName("a response with no declared charset is decoded as UTF-8")
   void handlesNull() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/utf8-default", Map.of(), null);
@@ -3885,7 +3885,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("retries018")
-  @DisplayName("with max retries 0 a failing request is sent once")
+  @DisplayName("a retry limit of 0 sends the request once")
   void maxRetries0SendsTheRequestOnce() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(503, "0"), hits);
@@ -4016,7 +4016,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("retries023")
-  @DisplayName("retry after is capped at 60 seconds")
+  @DisplayName("a Retry-After delay is capped at 60 seconds")
   void retryAfterIsCappedAt60Seconds() {
     java.time.Instant now = java.time.Instant.parse("2026-01-01T00:00:00Z");
     assertEquals(0L, DefaultApiClient.retryAfterMillis("0", now));
@@ -4033,7 +4033,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("retries022")
-  @DisplayName("retry after as an HTTP date is honoured")
+  @DisplayName("a Retry-After header given as an HTTP date is honoured")
   void retryAfterAsAnHTTPDateIsHonoured() {
     java.time.Instant now = java.time.Instant.parse("2026-01-01T00:00:00Z");
     assertEquals(5000L, DefaultApiClient.retryAfterMillis("Thu, 01 Jan 2026 00:00:05 GMT", now));
@@ -5244,7 +5244,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("misc128")
-  @DisplayName("a cross origin redirect keeps the transport proxy credential")
+  @DisplayName("a cross origin redirect never removes the proxy credential applied to every request")
   void crossOriginRedirectKeepsTheTransportProxyCredential() throws IOException {
     List<String> credentials = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
     HttpServer proxy =
@@ -5282,7 +5282,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("misc129")
-  @DisplayName("a proxy credential the sdk adds is not sent again on an https cross origin hop")
+  @DisplayName("a proxy credential the SDK adds is not sent again when a redirect changes origin")
   void proxyCredentialTheSdkAddsIsNotSentAgainOnAnHttpsCrossOriginHop() {
     RecordingHttpClient transport = redirectingOnceTo(302, "https://other.example.invalid/landed");
     DefaultApiClient client =
@@ -6019,7 +6019,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("clock005")
-  @DisplayName("the retry budget ends a call once the injected clock passes its timeout")
+  @DisplayName("the retry budget ends a call with its last response once the injected clock passes the timeout")
   void theRetryBudgetEndsACallOnceTheInjectedClockPassesItsTimeout() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(503, "1"), hits);
@@ -6192,7 +6192,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("misc237")
-  @DisplayName("an ISO 88591 error response body decodes to UTF 8 text in the error")
+  @DisplayName("an ISO 88591 error response body decodes to UTF-8 text in the error")
   void anISO88591ErrorResponseBodyDecodesToUTF8TextInTheError() throws Exception {
     HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
     server.createContext(
@@ -7560,7 +7560,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("cancellationtoken001")
-  @DisplayName("a listener added to a cancelled token runs outside the token's monitor")
+  @DisplayName("a listener added to a cancelled token runs outside its lock")
   void theListenerAddedToACancelledTokenRunsOutsideTheTokensMonitor() {
     CancellationToken token = new CancellationToken();
     token.cancel();

@@ -185,7 +185,7 @@ describe("Metadata", () => {
     });
 
     // bhv: models003
-    test("deserialize empty object", () => {
+    test("an empty JSON object decodes to an empty model", () => {
       const metadata = ObjectSerializer.deserialize({}, Metadata);
       expect(metadata).toBeDefined();
     });
@@ -200,7 +200,7 @@ describe("Metadata", () => {
     });
 
     // bhv: models012
-    test("toString dumps the fields and the additionalProperties map", () => {
+    test("the string form shows the fields and the additional properties map", () => {
       const metadata = new Metadata({
         createdAt: new Date("2024-01-15T10:30:00Z"),
         customField: "hello",

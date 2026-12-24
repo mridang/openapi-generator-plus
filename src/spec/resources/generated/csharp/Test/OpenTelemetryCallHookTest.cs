@@ -142,7 +142,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     }
 
     [Fact(
-        DisplayName = "a 2xx response sets the method, URL template, server address and status code and leaves the span status unset"
+        DisplayName = "a 2xx response sets the method, URL template, server address and status code on the span and leaves the span status unset"
     )]
     [Trait("bhv", "telemetry002")]
     public void A2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeSpanUnset()
@@ -470,7 +470,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         Assert.Empty(_measurements);
     }
 
-    [Fact(DisplayName = "the span ends exactly once also when the call throws")]
+    [Fact(DisplayName = "the span ends exactly once, also when the call fails")]
     [Trait("bhv", "telemetry013")]
     public async global::System.Threading.Tasks.Task TheSpanEndsExactlyOnceAlsoWhenTheCallThrows()
     {
