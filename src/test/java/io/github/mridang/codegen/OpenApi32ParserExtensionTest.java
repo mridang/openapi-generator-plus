@@ -757,6 +757,23 @@ class OpenApi32ParserExtensionTest {
     }
 
     @Test
+    @DisplayName("a file is referred to by its path, and by its URI where a path holds backslashes")
+    void aReferenceToAFileIsAUri() {
+        final java.net.URI file = java.net.URI.create("file:///D:/my%20specs/shared/common.yaml");
+        assertAll(
+                () -> assertEquals("file:/D:/my%20specs/shared/common.yaml",
+                        OpenApi32ParserExtension.written(file, '\\')),
+                () -> assertEquals("file:/D:/my%20specs/shared/common.yaml", OpenApi32ParserExtension.written(
+                        java.net.URI.create("file:/D:/my%20specs/shared/common.yaml"), '\\')),
+                () -> assertEquals("https://example.com/common.yaml", OpenApi32ParserExtension.written(
+                        java.net.URI.create("https://example.com/common.yaml"), '\\')),
+                () -> assertEquals("file:/D:/common.yaml",
+                        OpenApi32ParserExtension.ownLocation("file:///D:/common.yaml", '\\')),
+                () -> assertEquals("specs/common.yaml",
+                        OpenApi32ParserExtension.ownLocation("specs/common.yaml", '/')));
+    }
+
+    @Test
     @DisplayName("query and additionalOperations of components.pathItems and webhooks are relocated")
     void pathItemsInComponentsAndWebhooksAreRelocated(@TempDir final Path dir) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");
