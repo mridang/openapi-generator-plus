@@ -339,7 +339,7 @@ class StoreApiProtocol(Protocol):
     async def get_ledger_entry(
         self,
         account_id: StrictStr,
-        path: StrictStr,
+        path_param: StrictStr,
         options: Optional[GetLedgerEntryOptions] = None,
     ) -> ApiResponse:
         """The ``get_ledger_entry`` operation."""
@@ -348,7 +348,7 @@ class StoreApiProtocol(Protocol):
     async def get_ledger_entry_with_http_info(
         self,
         account_id: StrictStr,
-        path: StrictStr,
+        path_param: StrictStr,
         options: Optional[GetLedgerEntryOptions] = None,
     ) -> "ApiResult[ApiResponse]":
         """The ``get_ledger_entry`` operation with its status code, headers and body."""
@@ -1700,20 +1700,20 @@ class StoreApi(BaseApi):
     async def get_ledger_entry(
         self,
         account_id: StrictStr,
-        path: StrictStr,
+        path_param: StrictStr,
         options: Optional[GetLedgerEntryOptions] = None,
     ) -> ApiResponse:
         """Read a ledger entry, whose path parameter is named like a local of the generated method
         The query parameter has the wire name of a path parameter, and the path parameter is named path.
         :param account_id:  (required)
-        :param path:  (required)
+        :param path_param:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: ApiResponse
         :raises ApiException: if fails to make API call
         """
         result = await self.get_ledger_entry_with_http_info(
             account_id,
-            path,
+            path_param,
             options=options,
         )
 
