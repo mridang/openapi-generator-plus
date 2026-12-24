@@ -18,7 +18,7 @@ describe Petstore::Client::SecretString do
 
   # bhv: langruby103
   it 'refuses to be marshalled so the value is never written' do
-    error = _(-> Marshal.dump(Petstore::Client::SecretString.new('hunter2'))).must_raise TypeError
+    error = _(-> { Marshal.dump(Petstore::Client::SecretString.new('hunter2')) }).must_raise TypeError
     _(error.message).must_equal 'SecretString cannot be marshalled'
   end
 

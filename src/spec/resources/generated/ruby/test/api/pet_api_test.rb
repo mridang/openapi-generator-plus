@@ -2925,8 +2925,8 @@ describe Petstore::Client::Api::PetApi do
         Petstore::Client::ApiResult.new(status_code: 200, data: ["i#{asked.size}"], raw_body: '', headers: {})
       end
       pages = Petstore::Client::Paginator.of_next_url(base_url: 'http://localhost/items', fetch: fetch,
-                                                    items: :itself.to_proc, request_path: '/items',
-                                                    next_url: ->(_body) { asked.size == 1 ? " \r\n/items?page=2\n " : nil })
+                                                      items: :itself.to_proc, request_path: '/items',
+                                                      next_url: ->(_body) { asked.size == 1 ? " \r\n/items?page=2\n " : nil })
       _(pages.to_a).must_equal %w[i1 i2]
       _(asked).must_equal [nil, 'http://localhost/items?page=2']
     end

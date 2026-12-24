@@ -199,15 +199,15 @@ describe 'Petstore::Client::EventStream' do
   it 'a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record' do
     decoder = ->(text) { JSON.parse(text) }
     lines_stream = Petstore::Client::JsonLinesStream.new(source: bytes("{\"a\":1}\nnull\n"), decoder: decoder,
-                                                        max_line_bytes: 1024, method: 'GET', path: '/items')
+                                                         max_line_bytes: 1024, method: 'GET', path: '/items')
     items = []
     failure = assert_raises(Petstore::Client::Errors::SerializationException) { lines_stream.each { |item| items << item } }
     _(items).must_equal [{ 'a' => 1 }]
     _(failure.message).must_include 'Line 2 of the JSON Lines response does not decode: the item is null'
 
     sequence = Petstore::Client::JsonLinesStream.new(source: bytes("\u001e{\"a\":1}\n\u001enull\n"), decoder: decoder,
-                                                    max_line_bytes: 1024, method: 'GET', path: '/items',
-                                                    record_separated: true)
+                                                     max_line_bytes: 1024, method: 'GET', path: '/items',
+                                                     record_separated: true)
     items = []
     failure = assert_raises(Petstore::Client::Errors::SerializationException) { sequence.each { |item| items << item } }
     _(items).must_equal [{ 'a' => 1 }]
