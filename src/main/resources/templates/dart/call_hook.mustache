@@ -1,17 +1,32 @@
 {{>api_info}}
 import 'call_info.dart';
 import 'call_outcome.dart';
+import 'retry_info.dart';
 
 /// Watches one call from its start to its end.
 ///
 /// Returned by [CallHook.start]; [finish] is called exactly once when the call
-/// has ended, however it ended.
+/// has ended, however it ended. An observer that is also a [RetryObserver] is
+/// told of each retry too.
 abstract interface class CallObserver {
   /// Called once when the call has ended, with its [outcome].
   ///
   /// An error thrown here is swallowed: the call still returns its result or
   /// its own error.
   void finish(CallOutcome outcome);
+}
+
+/// A [CallObserver] that is also told of each retry of the call.
+///
+/// Return one from [CallHook.start] to see how many attempts a call made, why
+/// one was retried and how long the client waited.
+abstract interface class RetryObserver implements CallObserver {
+  /// Called once for each retry, before the wait starts, with its [info].
+  ///
+  /// It is not called for the last attempt, for a retry the time budget
+  /// refuses, for the replay after a 401 or for a redirect. An error thrown
+  /// here is swallowed: the call goes on.
+  void retry(RetryInfo info);
 }
 
 /// One small hook around every call of the SDK.
@@ -37,7 +52,8 @@ abstract interface class CallHook {
 }
 
 /// Returns a hook that starts [hooks] in the order given and finishes their
-/// observers in the reverse order. A hook that returns no observer is skipped.
+/// observers in the reverse order. A retry is told to the observers in the
+/// order of the hooks. A hook that returns no observer is skipped.
 CallHook chainCallHooks(List<CallHook> hooks) =>
     _ChainedCallHook(List<CallHook>.of(hooks));
 
@@ -75,10 +91,24 @@ class _ChainedCallHook implements CallHook {
   }
 }
 
-class _ChainedObserver implements CallObserver {
+class _ChainedObserver implements RetryObserver {
   _ChainedObserver(this._observers);
 
+  /* The last hook comes first, the order they finish in. */
   final List<CallObserver> _observers;
+
+  @override
+  void retry(RetryInfo info) {
+    for (final observer in _observers.reversed) {
+      if (observer is RetryObserver) {
+        try {
+          observer.retry(info);
+        } catch (_) {
+          /* The other observers are told, and the call goes on. */
+        }
+      }
+    }
+  }
 
   @override
   void finish(CallOutcome outcome) {
