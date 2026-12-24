@@ -5,7 +5,7 @@ use std::error::Error;
 use std::fmt;
 use std::panic::{catch_unwind, resume_unwind, AssertUnwindSafe};
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use chrono::TimeDelta;
 
@@ -77,6 +77,22 @@ pub struct CallOutcome<'a> {
     pub duration: TimeDelta,
 }
 
+/// One retry of a call, handed to [`CallObserver::retry`].
+#[derive(Debug, Clone, Copy)]
+#[non_exhaustive]
+pub struct RetryInfo<'a> {
+    /// The number of the attempt that failed, `1` for the first send. The attempts
+    /// of the replay after a `401` count from `1` again.
+    pub attempt: u32,
+    /// The wait before the next attempt: the larger of the backoff and what the
+    /// server asked for.
+    pub delay: TimeDelta,
+    /// The HTTP status of the failed attempt, or `0` when no response arrived.
+    pub status_code: u16,
+    /// The error of the failed attempt, or `None` when a status caused the retry.
+    pub error: Option<&'a (dyn Error + 'static)>,
+}
+
 /// The error a [`CallObserver`] is given when the call ends without an outcome:
 /// the future was dropped before it finished (native Rust cancellation), or a
 /// later hook of a [`chain`] refused the call.
@@ -94,6 +110,13 @@ impl Error for CallCancelled {}
 /// The observer a hook returns from [`CallHook::start`]; it carries whatever
 /// state the hook needs between the start and the end of the call.
 pub trait CallObserver: Send {
+    /// Called once for each retry of the call, before the wait starts. It does
+    /// nothing unless an observer writes it. It is not called for the last attempt,
+    /// for a retry the timeout leaves no time for, for the replay after a `401` or for
+    /// a redirect. It runs inline in the call's task, so it must not block. A panic in
+    /// `retry` is swallowed.
+    fn retry(&mut self, _info: &RetryInfo<'_>) {}
+
     /// Called exactly once when the call ends, whichever way it ends: success,
     /// an error response, a network failure, a timeout, a body that cannot be
     /// encoded or decoded, or the future being dropped (reported as
@@ -124,7 +147,8 @@ pub trait CallHook: Send + Sync {
 }
 
 /// Combines hooks into one. The hooks start in the order given and their
-/// observers finish in the reverse order. A hook that returns `None` is skipped.
+/// observers finish in the reverse order. A retry is told to the observers in the
+/// order of the hooks. A hook that returns `None` is skipped.
 pub fn chain(hooks: Vec<Arc<dyn CallHook>>) -> Arc<dyn CallHook> {
     Arc::new(ChainHook { hooks })
 }
@@ -173,9 +197,20 @@ impl CallHook for ChainHook {
 }
 
 impl CallObserver for ChainObserver {
+    fn retry(&mut self, info: &RetryInfo<'_>) {
+        for observer in &mut self.started {
+            tell_quietly(observer.as_mut(), info);
+        }
+    }
+
     fn finish(self: Box<Self>, outcome: &CallOutcome<'_>) {
         finish_all(self.started, outcome);
     }
+}
+
+/// Tells an observer of a retry; a panic in it never stops the retry.
+fn tell_quietly(observer: &mut dyn CallObserver, info: &RetryInfo<'_>) {
+    let _ = catch_unwind(AssertUnwindSafe(|| observer.retry(info)));
 }
 
 /// Finishes the observers in reverse order; one that panics never stops the
@@ -249,6 +284,20 @@ impl CallScope {
         }
     }
 
+    /// Tells the observer of a retry that is about to be waited for.
+    pub(crate) fn retrying(
+        &mut self,
+        attempt: u32,
+        delay: Duration,
+        status_code: u16,
+        error: Option<&(dyn Error + 'static)>,
+    ) {
+        if let Some(observer) = self.observer.as_mut() {
+            let delay = TimeDelta::from_std(delay).unwrap_or(TimeDelta::MAX);
+            tell_quietly(observer.as_mut(), &RetryInfo { attempt, delay, status_code, error });
+        }
+    }
+
     /// Finishes the observer with the result the caller is about to receive.
     pub(crate) fn finish<T>(&mut self, result: &Result<T, Box<dyn Error + Send + Sync>>) {
         if let Some(observer) = self.observer.take() {
@@ -290,7 +339,6 @@ mod tests {
     use super::*;
     use crate::clock::SystemClock;
     use std::sync::Mutex;
-    use std::time::Duration;
 
     fn info() -> CallInfo {
         CallInfo {

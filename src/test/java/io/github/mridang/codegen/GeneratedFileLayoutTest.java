@@ -268,6 +268,7 @@ class GeneratedFileLayoutTest {
           "credentials",
           "credential value types for the authenticators, which other languages declare inline");
     }
+    allow(ALLOWED_EXTRA, "rust", "decodepath", "the tracker of the path of a decode error (D407), a serde deserializer of its own because serde keeps no path");
     allow(ALLOWED_EXTRA, "rust", "datetime", "rust date-time (de)serialisation helpers");
     allow(ALLOWED_EXTRA, "node", "deepinput", "TypeScript helper that deep-freezes configuration input");
     allow(ALLOWED_EXTRA, "dart", "defaultapiclientio", "dart:io implementation chosen by conditional import");
