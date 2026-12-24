@@ -72,7 +72,7 @@ public record UploadPetDocumentRequest : global::System.Text.Json.Serialization.
                 "vaccination_record" => DocumentTypeEnum.VaccinationRecord,
                 "microchip_record" => DocumentTypeEnum.MicrochipRecord,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum DocumentTypeEnum."
+                    $"Unexpected value '{value}' for enum DocumentTypeEnum"
                 ),
             };
         }
@@ -91,7 +91,7 @@ public record UploadPetDocumentRequest : global::System.Text.Json.Serialization.
                     DocumentTypeEnum.VaccinationRecord => "vaccination_record",
                     DocumentTypeEnum.MicrochipRecord => "microchip_record",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum DocumentTypeEnum."
+                        $"Unexpected value '{value}' for enum DocumentTypeEnum"
                     ),
                 },
                 options

@@ -89,13 +89,14 @@ class GenerateCSharpClientTest {
    */
   @Test
   @ResourceLock(value = "generated-csharp", mode = ResourceAccessMode.READ)
-  void anyOfUnionKeepsItsClassNameAsItsStringForm() throws IOException {
+  void anyOfUnionPrintsTheValuesItHoldsAsItsStringForm() throws IOException {
     final String union =
         Files.readString(OUTPUT_DIR.resolve("src/PetstoreClient/Models/TreatmentRecord.cs"));
 
     assertThat(union)
-        .as("the union overrides ToString so a record does not print its members")
+        .as("the union overrides ToString to print the values it holds (D23, #773)")
         .contains("public override string ToString()")
-        .contains("return base.ToString() ?? string.Empty;");
+        .contains("(MatchedInstances={global::PetstoreClient.ObjectSerializer.Describe(")
+        .doesNotContain("return base.ToString() ?? string.Empty;");
   }
 }

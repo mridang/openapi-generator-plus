@@ -85,7 +85,7 @@ public record Adoption
                 "approved" => StatusEnum.Approved,
                 "rejected" => StatusEnum.Rejected,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum StatusEnum."
+                    $"Unexpected value '{value}' for enum StatusEnum"
                 ),
             };
         }
@@ -104,7 +104,7 @@ public record Adoption
                     StatusEnum.Approved => "approved",
                     StatusEnum.Rejected => "rejected",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum StatusEnum."
+                        $"Unexpected value '{value}' for enum StatusEnum"
                     ),
                 },
                 options
@@ -142,7 +142,7 @@ public record Adoption
                 "economy" => ClassEnum.Economy,
                 "business" => ClassEnum.Business,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum ClassEnum."
+                    $"Unexpected value '{value}' for enum ClassEnum"
                 ),
             };
         }
@@ -160,7 +160,7 @@ public record Adoption
                     ClassEnum.Economy => "economy",
                     ClassEnum.Business => "business",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum ClassEnum."
+                        $"Unexpected value '{value}' for enum ClassEnum"
                     ),
                 },
                 options

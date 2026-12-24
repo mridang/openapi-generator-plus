@@ -44,7 +44,7 @@ public record DossierStep
                 "attach" => EffectEnum.Attach,
                 "detach" => EffectEnum.Detach,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum EffectEnum."
+                    $"Unexpected value '{value}' for enum EffectEnum"
                 ),
             };
         }
@@ -62,7 +62,7 @@ public record DossierStep
                     EffectEnum.Attach => "attach",
                     EffectEnum.Detach => "detach",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum EffectEnum."
+                        $"Unexpected value '{value}' for enum EffectEnum"
                     ),
                 },
                 options

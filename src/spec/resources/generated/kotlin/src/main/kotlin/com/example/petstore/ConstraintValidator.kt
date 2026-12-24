@@ -182,6 +182,58 @@ internal object ConstraintValidator {
         }
     }
 
+    /* An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound. */
+    fun minimumExact(
+        value: Number?,
+        limit: String,
+        prefix: String,
+        name: String,
+        message: String,
+    ) {
+        if (value != null && java.math.BigInteger(value.toString()) < java.math.BigInteger(limit)) {
+            throw refused(prefix, name, message)
+        }
+    }
+
+    /* An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound. */
+    fun maximumExact(
+        value: Number?,
+        limit: String,
+        prefix: String,
+        name: String,
+        message: String,
+    ) {
+        if (value != null && java.math.BigInteger(value.toString()) > java.math.BigInteger(limit)) {
+            throw refused(prefix, name, message)
+        }
+    }
+
+    /* An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound. */
+    fun exclusiveMinimumExact(
+        value: Number?,
+        limit: String,
+        prefix: String,
+        name: String,
+        message: String,
+    ) {
+        if (value != null && java.math.BigInteger(value.toString()) <= java.math.BigInteger(limit)) {
+            throw refused(prefix, name, message)
+        }
+    }
+
+    /* An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound. */
+    fun exclusiveMaximumExact(
+        value: Number?,
+        limit: String,
+        prefix: String,
+        name: String,
+        message: String,
+    ) {
+        if (value != null && java.math.BigInteger(value.toString()) >= java.math.BigInteger(limit)) {
+            throw refused(prefix, name, message)
+        }
+    }
+
     fun multipleOf(
         value: Number?,
         limit: Double,
@@ -297,8 +349,8 @@ private object ConstraintValidatorPart0 {
         ConstraintValidator.minLength(model.label, 2, prefix, "label", "must be at least 2 characters long")
         ConstraintValidator.maxLength(model.label, 5, prefix, "label", "must be at most 5 characters long")
         ConstraintValidator.pattern(model.label, "^[a-z]+\$", prefix, "label", "must match the pattern ^[a-z]+\$")
-        ConstraintValidator.minimum(model.count, 1.0, prefix, "count", "must be greater than or equal to 1")
-        ConstraintValidator.maximum(model.count, 10.0, prefix, "count", "must be less than or equal to 10")
+        ConstraintValidator.minimumExact(model.count, "1", prefix, "count", "must be greater than or equal to 1")
+        ConstraintValidator.maximumExact(model.count, "10", prefix, "count", "must be less than or equal to 10")
         ConstraintValidator.exclusiveMinimum(model.ratio, 0.0, prefix, "ratio", "must be greater than 0")
         ConstraintValidator.exclusiveMaximum(model.ratio, 1.0, prefix, "ratio", "must be less than 1")
         ConstraintValidator.multipleOf(model.step, 5.0, prefix, "step", "must be a multiple of 5")
@@ -324,9 +376,9 @@ private object ConstraintValidatorPart0 {
         model: AllowanceTier,
         prefix: String,
     ) {
-        ConstraintValidator.minimum(model.level, 0.0, prefix, "level", "must be greater than or equal to 0")
+        ConstraintValidator.minimumExact(model.level, "0", prefix, "level", "must be greater than or equal to 0")
         ConstraintValidator.maxLength(model.name, 3, prefix, "name", "must be at most 3 characters long")
-        ConstraintValidator.maximum(model.serial, 1.8014398509481984E16, prefix, "serial", "must be less than or equal to 18014398509481983")
+        ConstraintValidator.maximumExact(model.serial, "18014398509481983", prefix, "serial", "must be less than or equal to 18014398509481983")
     }
 
     private fun validateMemo(
@@ -340,8 +392,8 @@ private object ConstraintValidatorPart0 {
         model: Order,
         prefix: String,
     ) {
-        ConstraintValidator.minimum(model.quantity, 1.0, prefix, "quantity", "must be greater than or equal to 1")
-        ConstraintValidator.maximum(model.quantity, 100.0, prefix, "quantity", "must be less than or equal to 100")
+        ConstraintValidator.minimumExact(model.quantity, "1", prefix, "quantity", "must be greater than or equal to 1")
+        ConstraintValidator.maximumExact(model.quantity, "100", prefix, "quantity", "must be less than or equal to 100")
     }
 
     private fun validatePet(

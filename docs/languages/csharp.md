@@ -66,7 +66,7 @@ The project also builds with documentation file and symbol package (`.snupkg`) o
 | `sourceFolder` | `src` | directory that holds the project |
 | `repositoryUrl` | none | written to the package manifest as `RepositoryUrl` |
 | `homepageUrl` | none | written as `PackageProjectUrl` |
-| `authors` | none | written as `Authors` |
+| `authors` | the contact name of the specification, when it has one | written as `Authors` |
 | `documentationUrl` | none | linked from the README |
 | `issueTrackerUrl` | none | linked from the README |
 | `envVarPrefix` | the API title in upper snake case without a trailing `SDK`, else `API` | prefix of the credential environment variables (`{PREFIX}_BASE_URL`, `{PREFIX}_TOKEN` and one `{PREFIX}_{FIELD}` per credential field of each security scheme); the same option and default in every language |

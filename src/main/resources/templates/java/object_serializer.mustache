@@ -207,6 +207,15 @@ public final class ObjectSerializer {
         if (value instanceof Boolean b) {
             return b.toString();
         }
+        if (value instanceof Number number && (value instanceof Double || value instanceof Float)) {
+            /* NaN and the infinities are no value of a parameter, as they are none of a JSON body. */
+            if (!Double.isFinite(number.doubleValue())) {
+                throw new SerializationException(
+                        "Non-finite " + (value instanceof Double ? "double" : "float") + " value '"
+                                + value + "' is not permitted by RFC 8259");
+            }
+            return value.toString();
+        }
         if (value instanceof java.math.BigDecimal decimal) {
             /* Plain notation, never an exponent (D83). */
             return decimal.toPlainString();

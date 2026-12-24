@@ -280,7 +280,7 @@ class EventStreamTest {
     }
 
     @Test
-    @Tag("langjava068")
+    @Tag("langjava067")
     @DisplayName("the first boundary parameter is used and a lone quote stays in the boundary")
     void theFirstBoundaryParameterIsUsedAndALoneQuoteStaysInTheBoundary() {
         assertEquals(
@@ -650,6 +650,18 @@ class EventStreamTest {
         SseStream<String> stream = sse(script, fast());
         assertEquals(List.of("a", "b"), dataOf(stream));
         assertEquals(List.of("", "2"), script.lastIds.subList(0, 2));
+    }
+
+    @Test
+    @Tag("langjava071")
+    @DisplayName("an SSE stream exposes the id of the last event it saw, empty until one carries an id")
+    void anSSEStreamExposesTheIdOfTheLastEventItSawEmptyUntilOneCarriesAnId() {
+        SseStream<String> stream = sse(new Script("data: a\nid: 1\n\ndata: b\nid: 7\n\n"), fast());
+        assertEquals("", stream.getLastEventId());
+        assertEquals("a", stream.next().data());
+        assertEquals("1", stream.getLastEventId());
+        assertEquals("b", stream.next().data());
+        assertEquals("7", stream.getLastEventId());
     }
 
     @Test

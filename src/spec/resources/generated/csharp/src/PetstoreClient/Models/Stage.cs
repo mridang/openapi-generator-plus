@@ -53,7 +53,7 @@ internal sealed class StageConverter : JsonConverter<Stage>
             "paused" => Stage.OnHold,
             "active" => Stage.Active,
             "live" => Stage.Active2,
-            _ => throw new JsonException($"Unknown value '{value}' for enum Stage."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Stage"),
         };
     }
 
@@ -66,7 +66,7 @@ internal sealed class StageConverter : JsonConverter<Stage>
                 Stage.OnHold => "paused",
                 Stage.Active => "active",
                 Stage.Active2 => "live",
-                _ => throw new JsonException($"Unknown value '{value}' for enum Stage."),
+                _ => throw new JsonException($"Unexpected value '{value}' for enum Stage"),
             },
             options
         );

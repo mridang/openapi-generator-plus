@@ -628,6 +628,26 @@ langcsharp075 | An item holding a comma stays one item of a repeated query value
 langcsharp076 | A call that joined a token request outlives the cancellation of the call that started it, and a joiner that is cancelled leaves the request running
 langcsharp077 | A call that waited for a failed exchange is served by the session the exchange kept
 langcsharp078 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
+langcsharp079 | A discovery document that does not parse raises a serialization error with no parser detail
+langcsharp080 | An unknown enum value is refused with the one message every SDK uses
+langcsharp081 | A multipart field name with a line break or NUL is refused with the field name text
+langcsharp082 | The response headers give the first value of a header in any letter case
+langcsharp083 | A link relation list is split on any white space
+langcsharp084 | The printable transport options mask a proxy user name that stands alone
+langcsharp085 | An SSE stream exposes the id of the last event it read
+langcsharp086 | An anyOf wrapper holding a value that is not a variant or nothing is refused naming the union
+langcsharp087 | An anyOf wrapper prints the value it holds
+langcsharp088 | An anyOf value that matches two variants equals the value built by a factory
+langcsharp089 | A NaN in a bounded number is refused as outside its bound
+langcsharp090 | An integer bound above 2 to the power 53 is compared exactly
+langcsharp091 | A pattern with an end anchor refuses a value that ends with a line feed
+langcsharp092 | A string response under a JSON content type is the decoded JSON value and with none it must be JSON
+langcsharp093 | A multipart request sends its boundary unquoted and an ordered body keeps its boundary under a declared subtype
+langcsharp094 | A negative interval or expiry in a device authorization response is read as zero
+langcsharp095 | A key from a provider function is checked like a fixed key each time it is obtained
+langcsharp096 | An anyOf value that matches two object variants is written in the order of the variants and their properties
+langcsharp097 | An additional property named like an unset declared property is not written
+langcsharp098 | A page prints its item count, whether a next page follows and its status and never its items
 langdart001 | a path or query value holding reserved punctuation is refused before any request is sent
 langdart002 | operation prose from the spec appears verbatim in the generated documentation
 langdart003 | a server variant substitutes each of its variables into the URL when selected
@@ -1024,8 +1044,24 @@ langjava063 | A 3xx response with an unusable or missing Location is returned to
 langjava064 | A null path parameter beside a null required options object is the first violation reported.
 langjava065 | A key made only of control characters reports as empty, not as a control-character failure.
 langjava066 | A client credentials wrapper reads both of its credentials from its own environment variables when none are passed.
-langjava067 | A renewal that fails after a 401 leaves the 401 as the answer instead of raising the renewal error.
-langjava068 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
+langjava067 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
+langjava068 | A line break or NUL byte in a transport default header or a per-call header is refused with one text, naming the header and not its value, before anything is sent.
+langjava069 | Serializing an anyOf union that holds no instance is refused with the serialization error naming the union, as for a oneOf union.
+langjava070 | A union prints the value it holds, with a model printing its own masked form, instead of a class name and an identity hash.
+langjava071 | An event stream exposes the id of the last event it saw, empty until an event carries one.
+langjava072 | An integer bound above 2^53 is compared with an integer limit, so a value one past it is refused instead of rounding onto it.
+langjava073 | A NaN fails a numeric bound and is refused by the constraint check before the request is sent, as in the SDKs that test that the bound holds.
+langjava074 | An API key authenticator takes a key provider that is called again for each request in a header, a query parameter or a cookie, and each key it returns is checked.
+langjava075 | A discovery document that does not parse raises the serialization error with one text and no parser detail or cause.
+langjava076 | A page prints its item count and status code and never its items, cursor or raw body.
+langjava077 | A 401 is replayed once even when the authenticator returns the headers it already sent, and a second 401 is the usual error.
+langjava078 | A Basic authenticator with no user name or no password is refused at construction instead of sending an empty credential.
+langjava079 | A pattern end anchor means the end of the whole value, so a value with a trailing line feed is refused by a pattern that ends in a dollar sign.
+langjava080 | An anyOf value that matched two variants alike equals the value built by a factory from it, and their hash codes agree.
+langjava081 | A NaN or an infinity in a path, query, header, cookie or form parameter is refused before anything is sent, with the text a JSON body gives.
+langjava082 | The response header collection tells whether it is empty and gives a copy without one header, whatever the case of the name.
+langjava083 | A device authorization poll the caller cancels with its cancellation token ends with the cancelled error and sends no further token request.
+langjava084 | A renewal that fails after a 401 leaves the 401 as the answer instead of raising the renewal error.
 langkotlin001 | The generated scheme wrapper reads each of its credentials from its own environment variable
 langkotlin002 | A generated scheme wrapper with no credential of its own falls back to the authenticator it was built with
 langkotlin003 | An API key containing a line break or a NUL character is refused when the authenticator is built
@@ -1081,6 +1117,10 @@ langkotlin053 | A partial time value is sent in its shortened form
 langkotlin054 | A password grant wrapper whose refresh is rejected falls back to the original grant
 langkotlin055 | An invalidate that lands while a refresh stores its token never leaves that token without its expiry
 langkotlin056 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
+langkotlin057 | A union wrapper prints the value it holds instead of its type name and an identity hash
+langkotlin058 | An integer bound above 2 to the power 53 is compared with the integer value exactly
+langkotlin059 | An anyOf value that matched several variants equals the value a factory builds from the same data
+langkotlin060 | An additional property named like an unset declared property is dropped, so a declared name is never written with an undeclared value
 langnode001 | An HTTP date in Retry-After is read as the seconds left until that moment
 langnode002 | An error constructor accepts an optional cause
 langnode003 | Reading an error's message property returns the rendered text

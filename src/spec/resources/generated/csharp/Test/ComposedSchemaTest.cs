@@ -326,6 +326,18 @@ public class ComposedSchemaTest
         Assert.Contains("\"durationMinutes\":45", serialized, StringComparison.Ordinal);
     }
 
+    [Fact(
+        DisplayName = "an any of value that matches two object variants is written in the order of the variants and their properties"
+    )]
+    [Trait("bhv", "langcsharp096")]
+    public void AnAnyOfValueThatMatchesTwoObjectVariantsIsWrittenInTheOrderOfTheVariantsAndTheirProperties()
+    {
+        var json =
+            "{\"drugName\":\"a\",\"dosage\":\"d\",\"procedureName\":\"p\",\"durationMinutes\":5}";
+
+        Assert.Equal(json, _serializer.Serialize(_serializer.Deserialize<PetTreatment>(json)));
+    }
+
     [Fact(DisplayName = "any of shared property collision keeps the last variant emitted once")]
     [Trait("bhv", "unions010")]
     public void AnyOfSharedPropertyCollisionKeepsTheLastVariantEmittedOnce()
@@ -921,6 +933,52 @@ public class ComposedSchemaTest
         var built = new PetTreatment(new Medication { DrugName = "Amoxicillin", Dosage = "500mg" });
 
         Assert.Equal(built, decoded);
+    }
+
+    [Fact(
+        DisplayName = "an any of wrapper holding a value that is not a variant or nothing is refused naming the union"
+    )]
+    [Trait("bhv", "langcsharp086")]
+    public void AnAnyOfWrapperHoldingAValueThatIsNotAVariantOrNothingIsRefusedNamingTheUnion()
+    {
+        var notAVariant = Assert.Throws<SerializationException>(() =>
+            _serializer.Serialize(new PetTreatment("kibble"))
+        );
+        var empty = Assert.Throws<SerializationException>(() =>
+            _serializer.Serialize(new PetTreatment(new List<object>()))
+        );
+
+        Assert.Contains(
+            "is not a variant of the PetTreatment union",
+            notAVariant.Message,
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "is not a variant of the PetTreatment union",
+            empty.Message,
+            StringComparison.Ordinal
+        );
+    }
+
+    [Fact(DisplayName = "an any of wrapper prints the value it holds")]
+    [Trait("bhv", "langcsharp087")]
+    public void AnAnyOfWrapperPrintsTheValueItHolds()
+    {
+        Assert.Equal(
+            "ReadingLevel(MatchedInstances=[high])",
+            ReadingLevel.FromString("high").ToString()
+        );
+    }
+
+    [Fact(
+        DisplayName = "an any of value that matches two variants equals the value built by a factory"
+    )]
+    [Trait("bhv", "langcsharp088")]
+    public void AnAnyOfValueThatMatchesTwoVariantsEqualsTheValueBuiltByAFactory()
+    {
+        var decoded = _serializer.Deserialize<DossierSeconds>("45");
+
+        Assert.Equal(DossierSeconds.FromDecimal(45m), decoded);
     }
 
     [Fact(

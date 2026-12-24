@@ -2556,6 +2556,27 @@ public class OAuth2TokenManagerTest
         );
     }
 
+    [Fact(
+        DisplayName = "a negative interval or expiry in a device authorization response is read as zero"
+    )]
+    [Trait("bhv", "langcsharp094")]
+    public async global::System.Threading.Tasks.Task ANegativeIntervalOrExpiryInADeviceAuthorizationResponseIsReadAsZero()
+    {
+        var client = new FakeApiClient();
+        client.Enqueue(
+            "{\"device_code\":\"dc\",\"user_code\":\"UC-1\",\"verification_uri\":\"https://auth.example.com/activate\","
+                + "\"expires_in\":-600,\"interval\":-1}"
+        );
+        var auth = DeviceAuthenticator(client);
+
+        var authorization = await auth.RequestDeviceAuthorizationAsync(
+            TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal(0L, authorization.ExpiresIn);
+        Assert.Equal(0L, authorization.Interval);
+    }
+
     [Theory(DisplayName = "an unusable device authorization response is a token error")]
     [Trait("bhv", "authoauthtwodevice701")]
     [InlineData("not json", "Device authorization response is not valid JSON")]
