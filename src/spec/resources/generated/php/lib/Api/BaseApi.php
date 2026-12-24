@@ -1108,7 +1108,7 @@ class BaseApi
         /* A 401 to the caller's own Authorization says nothing about the authenticator's credential,
          * so nothing is renewed and nothing is sent again. */
         $renewableAuth = isset(array_change_key_case($callHeaders ?? [])['authorization']) ? null : $effectiveAuth;
-        $noBody = $body === null;
+        $noBody = $body === null && !$hasExtraBody;
         /* The idempotency key is made once per call, before the call hook starts, and goes under the
          * headers of every attempt: a header of its name in any of them wins. */
         $idempotencyHeaders = $this->apiClient instanceof AbstractApiClient
@@ -1116,9 +1116,6 @@ class BaseApi
             : [];
         $headersForAttempt = function () use ($buildHeaders, $noBody, $idempotencyHeaders): array {
             $built = $this->mergeHeaders($idempotencyHeaders, $buildHeaders());
-        $noBody = $body === null && !$hasExtraBody;
-        $headersForAttempt = function () use ($buildHeaders, $noBody): array {
-            $built = $buildHeaders();
             if ($noBody) {
                 /* No body means no entity: never announce a Content-Type for it. */
                 foreach (array_keys($built) as $name) {
