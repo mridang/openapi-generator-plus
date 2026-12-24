@@ -155,8 +155,8 @@ public class {{classname}} {
             p,
             {{classname}}.class,
             found == null
-                ? "Missing discriminator property '{{property}}'"
-                : "Unknown discriminator value for {{classname}}: '" + found + "'");
+                ? "Missing discriminator property '{{property}}' in {{classname}}"
+                : "Unknown discriminator value '" + found + "' for {{classname}}");
       }
       Object variant = ctxt.readTreeAsValue(node, ctxt.getTypeFactory().constructType(selected));
       return new {{classname}}(variant);

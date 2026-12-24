@@ -57,12 +57,12 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
                         options
                     ),
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown discriminator value for Vehicle: '{discValue}'"
+                        $"Unknown discriminator value '{discValue}' for Vehicle"
                     ),
                 };
             }
             throw new global::System.Text.Json.JsonException(
-                "Missing discriminator property 'vehicleType'"
+                "Missing discriminator property 'vehicleType' in Vehicle"
             );
         }
 

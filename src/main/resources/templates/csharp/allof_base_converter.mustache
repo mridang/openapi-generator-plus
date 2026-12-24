@@ -41,10 +41,10 @@
                     "{{{discriminatorValueLiteral}}}" => global::{{packageName}}.ObjectSerializer.ReadJson<{{{typeText}}}>(raw, options),
                     {{/vendorExtensions.decided.variants}}
                         _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown discriminator value for {{classname}}: '{discValue}'")
+                        $"Unknown discriminator value '{discValue}' for {{classname}}")
                 };
             }
-            throw new global::System.Text.Json.JsonException("Missing discriminator property '{{{vendorExtensions.decided.discriminatorLiteral}}}'");
+            throw new global::System.Text.Json.JsonException("Missing discriminator property '{{{vendorExtensions.decided.discriminatorLiteral}}}' in {{classname}}");
         }
 
         public override void Write(global::System.Text.Json.Utf8JsonWriter writer, {{classname}} value, global::System.Text.Json.JsonSerializerOptions options)

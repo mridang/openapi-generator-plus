@@ -30,7 +30,7 @@ public abstract record CatalogEntry
             {
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
-                    throw new JsonException("Missing discriminator property 'type'");
+                    throw new JsonException("Missing discriminator property 'type' in CatalogEntry");
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {
@@ -50,11 +50,11 @@ public abstract record CatalogEntry
                         options
                     ),
                     _ => throw new JsonException(
-                        $"Unknown discriminator value for CatalogEntry: '{discValue}'"
+                        $"Unknown discriminator value '{discValue}' for CatalogEntry"
                     ),
                 };
             }
-            throw new JsonException("Missing discriminator property 'type'");
+            throw new JsonException("Missing discriminator property 'type' in CatalogEntry");
         }
 
         public override void Write(

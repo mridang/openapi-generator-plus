@@ -3094,8 +3094,8 @@ class TestGarbageCaCertPath:
 
         assert type(excinfo.value) is ValueError
         assert not isinstance(excinfo.value, {{rootErrorClassName}})
-        assert str(excinfo.value).startswith(
-            f'failed to parse CA certificate from "{ca_file}": '
+        assert str(excinfo.value) == (
+            f'failed to parse CA certificate from "{ca_file}": no PEM blocks found'
         )
 
 
@@ -4060,7 +4060,7 @@ class TestByteStreamTransport:
         assert await asyncio.to_thread(server.client_gone.wait, 10), (
             'the server saw the connection dropped and was not made to finish the body'
         )
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match='^The byte stream is closed$'):
             await stream.read()
 
     @pytest.mark.bhv("streaming022")

@@ -45,7 +45,7 @@ impl<'de> serde::Deserialize<'de> for PetFood {
         let value: serde_json::Value = serde_json::from_str(&text).map_err(D::Error::custom)?;
         let found = value.get("foodType").and_then(|v| v.as_str());
         let discriminator = found.ok_or_else(|| {
-            D::Error::custom("missing discriminator field `foodType` for PetFood".to_string())
+            D::Error::custom("Missing discriminator property 'foodType' in PetFood".to_string())
         })?;
         match discriminator {
             "dry" => crate::object_serializer::from_json_text::<DryFood>(&text)
@@ -55,7 +55,7 @@ impl<'de> serde::Deserialize<'de> for PetFood {
                 .map(PetFood::WetFood)
                 .map_err(D::Error::custom),
             other => Err(D::Error::custom(format!(
-                "unknown discriminator value `{}` for PetFood",
+                "Unknown discriminator value '{}' for PetFood",
                 other
             ))),
         }

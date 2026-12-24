@@ -345,3 +345,5 @@ go | mocking010 | Go types are part of the source, and the compiler is the only 
 rust | mocking010 | Rust types are part of the source, and the compiler is the only checker, so the crate ships no type definitions in files of their own
 swift | mocking010 | Swift types are part of the source, and the compiler is the only checker, so the package ships no type definitions in files of their own
 elixir | mocking010 | Elixir typespecs are in the modules, and Dialyzer reads them there, so the package ships no type definitions in files of their own
+java | misc043 | The JDK HttpClient adds its own User-Agent (Java-http-client/<version>) to every request that carries none and has no switch to drop it, so an explicitly cleared user agent cannot be omitted from the wire; the SDK sends no header of its own (langjava085)
+kotlin | misc043 | Ktor adds its own User-Agent (Ktor client) to every request that carries none, in the engine, with no switch to drop it, so an explicitly cleared user agent cannot be omitted from the wire; the SDK sends no header of its own (langkotlin061)

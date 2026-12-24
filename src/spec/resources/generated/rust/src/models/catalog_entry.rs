@@ -45,7 +45,7 @@ impl<'de> serde::Deserialize<'de> for CatalogEntry {
         let value: serde_json::Value = serde_json::from_str(&text).map_err(D::Error::custom)?;
         let found = value.get("type").and_then(|v| v.as_str());
         let discriminator = found.ok_or_else(|| {
-            D::Error::custom("missing discriminator field `type` for CatalogEntry".to_string())
+            D::Error::custom("Missing discriminator property 'type' in CatalogEntry".to_string())
         })?;
         match discriminator {
             "episode" => crate::object_serializer::from_json_text::<EpisodeEntry>(&text)
@@ -55,7 +55,7 @@ impl<'de> serde::Deserialize<'de> for CatalogEntry {
                 .map(CatalogEntry::TrackEntry)
                 .map_err(D::Error::custom),
             other => Err(D::Error::custom(format!(
-                "unknown discriminator value `{}` for CatalogEntry",
+                "Unknown discriminator value '{}' for CatalogEntry",
                 other
             ))),
         }

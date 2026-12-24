@@ -189,13 +189,13 @@ module {{moduleName}}
           # SDKs already strict; we promote the other 7 here).
           if discriminator_value.nil?
             raise ::{{moduleName}}::Errors::SerializationException,
-                  "Missing discriminator '#{openapi_discriminator_name}' for {{classname}}"
+                  "Missing discriminator property '#{openapi_discriminator_name}' in {{classname}}"
           end
 
           klass_name = openapi_discriminator_mapping[discriminator_value.to_s]
           unless klass_name
             raise ::{{moduleName}}::Errors::SerializationException,
-                  "Unknown discriminator value for {{classname}}: '#{discriminator_value}'"
+                  "Unknown discriminator value '#{discriminator_value}' for {{classname}}"
           end
 
           ::{{moduleName}}::ObjectSerializer.convert_to_type(data, klass_name.to_s)
@@ -599,13 +599,13 @@ module {{moduleName}}
 {{#vendorExtensions.rubyM.baseStrict}}
         if discriminator_value.nil?
           raise ::{{moduleName}}::Errors::SerializationException,
-                "Missing discriminator '#{OPENAPI_DISCRIMINATOR_NAME}' for {{classname}}"
+                "Missing discriminator property '#{OPENAPI_DISCRIMINATOR_NAME}' in {{classname}}"
         end
 
         klass_name = OPENAPI_DISCRIMINATOR_MAPPING[discriminator_value.to_s]
         unless klass_name
           raise ::{{moduleName}}::Errors::SerializationException,
-                "Unknown discriminator value for {{classname}}: '#{discriminator_value}'"
+                "Unknown discriminator value '#{discriminator_value}' for {{classname}}"
         end
 
         ::{{moduleName}}::ObjectSerializer.convert_to_type(data, klass_name)

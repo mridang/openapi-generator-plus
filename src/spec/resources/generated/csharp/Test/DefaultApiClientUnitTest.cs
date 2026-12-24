@@ -8805,7 +8805,8 @@ public class DefaultApiClientUnitTest
             await server.ClientGoneAsync(TimeSpan.FromSeconds(10)),
             "the server saw the connection dropped and was not made to finish the body"
         );
-        _ = Assert.Throws<ObjectDisposedException>(() => stream.ReadByte());
+        ObjectDisposedException refused = Assert.Throws<ObjectDisposedException>(() => stream.ReadByte());
+        Assert.Equal("The byte stream is closed", refused.Message);
     }
 
     [Fact(DisplayName = "cancelling the call aborts the stream and is never raised as a timeout")]
