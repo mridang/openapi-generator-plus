@@ -5172,7 +5172,7 @@ class TestThreeStates:
             nickname="Rex",
             birthday=datetime.date(2024, 2, 29),
             aliases=["Rexy"],
-            access_code=SecretString("1234"),
+            accessCode=SecretString("1234"),
             keeper=PetKeeperUpdate(phone=None),
         )
         assert json.loads(ObjectSerializer().serialize(update)) == json.loads(

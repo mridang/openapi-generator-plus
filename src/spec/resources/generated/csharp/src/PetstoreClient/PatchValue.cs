@@ -44,6 +44,11 @@ public readonly struct PatchValue<T> : IEquatable<PatchValue<T>>
 
     /// <summary>Sets a property to a value, or to <c>null</c>.</summary>
     /// <param name="value">The value.</param>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Usage",
+        "CA2225:Operator overloads have named alternates",
+        Justification = "The constructor is the named alternate."
+    )]
     public static implicit operator PatchValue<T>(T? value) => new(value);
 
     /// <summary>Whether two properties are equal.</summary>
@@ -100,10 +105,13 @@ internal sealed class PatchValueConverterFactory : JsonConverterFactory
 internal sealed class PatchValueConverterAttribute(global::System.Type held)
     : JsonConverterAttribute
 {
+    /// <summary>The type of the converter of the value.</summary>
+    public global::System.Type Held { get; } = held;
+
     public override JsonConverter? CreateConverter(global::System.Type typeToConvert) =>
         PatchValueConverterFactory.Create(
             typeToConvert,
-            (JsonConverter?)Activator.CreateInstance(held)
+            (JsonConverter?)Activator.CreateInstance(Held)
         );
 }
 

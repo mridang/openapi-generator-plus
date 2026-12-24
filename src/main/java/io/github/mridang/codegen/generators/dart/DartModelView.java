@@ -213,7 +213,7 @@ public final class DartModelView {
     }
 
     /** The default of a three-state parameter: a property the caller does not name is absent (D460). */
-    private static final String ABSENT = ModelDescriptor.THREE_STATE_TYPE + ".absent()";
+    private static final String ABSENT = "const " + ModelDescriptor.THREE_STATE_TYPE + ".absent()";
 
     /** The comparison of one declared field in the equality operator. */
     static String equalityTerm(DecidedModel.Field field) {

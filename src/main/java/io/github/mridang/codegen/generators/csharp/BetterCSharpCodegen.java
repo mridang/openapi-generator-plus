@@ -1539,7 +1539,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The C# expression that describes the property's value: a mask when it is redacted. */
         public String describeValue() {
             final String name = name();
-            return decided().redacted()
+            return decided().redacted() && !decided().threeState()
                     ? "this." + name + " is null ? \"null\" : \"***\""
                     : "global::" + rootNamespace + ".ObjectSerializer.Describe(this." + name + ")";
         }

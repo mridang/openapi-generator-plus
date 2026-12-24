@@ -36,6 +36,11 @@ public readonly struct {{threeStateType}}<T> : IEquatable<{{threeStateType}}<T>>
 
     /// <summary>Sets a property to a value, or to <c>null</c>.</summary>
     /// <param name="value">The value.</param>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Usage",
+        "CA2225:Operator overloads have named alternates",
+        Justification = "The constructor is the named alternate."
+    )]
     public static implicit operator {{threeStateType}}<T>(T? value) => new(value);
 
     /// <summary>Whether two properties are equal.</summary>
@@ -87,8 +92,11 @@ internal sealed class {{threeStateType}}ConverterFactory : JsonConverterFactory
 [AttributeUsage(AttributeTargets.Property)]
 internal sealed class {{threeStateType}}ConverterAttribute(global::System.Type held) : JsonConverterAttribute
 {
+    /// <summary>The type of the converter of the value.</summary>
+    public global::System.Type Held { get; } = held;
+
     public override JsonConverter? CreateConverter(global::System.Type typeToConvert) =>
-        {{threeStateType}}ConverterFactory.Create(typeToConvert, (JsonConverter?)Activator.CreateInstance(held));
+        {{threeStateType}}ConverterFactory.Create(typeToConvert, (JsonConverter?)Activator.CreateInstance(Held));
 }
 
 /// <summary>Reads and writes the value, or <c>null</c>; an absent property never reaches it.</summary>
