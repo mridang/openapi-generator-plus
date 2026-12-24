@@ -1160,11 +1160,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         public List<Map<String, Object>> dispatches() {
             final List<Map<String, Object>> out = new ArrayList<>();
             for (final DecidedModel.Dispatch dispatch : decided().dispatches()) {
-                final String property = dispatch.property();
-                final String other = dispatch.defaultType() == null
-                        ? "null => throw new JsonException(\"Missing discriminator property '" + property + "'\"),"
-                        : "_ => JsonSerializer.Deserialize<" + dispatch.defaultType() + ">(raw, options),";
-                out.add(Map.of("property", property, "entries", dispatch.mapping(), "fallback", other,
+                out.add(Map.of("property", dispatch.property(), "entries", dispatch.mapping(),
+                        "fallbackTypes", OptionalBlock.of(dispatch.defaultType()),
                         "refusals", OptionalBlock.when(dispatch.defaultType() == null)));
             }
             return out;

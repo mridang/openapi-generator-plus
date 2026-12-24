@@ -39,6 +39,7 @@ final class CSharpJsonTypes {
 
     private static final Map<String, String> REFERENCE_SCALARS = Map.of(
             "string", "string", "object", "object", "byte[]", "byte[]",
+            "string[]", "string[]", "object[]", "object[]",
             "Uri", "global::System.Uri", "IPAddress", "global::System.Net.IPAddress",
             "JsonNode", "global::System.Text.Json.Nodes.JsonNode",
             "JsonObject", "global::System.Text.Json.Nodes.JsonObject",
@@ -55,7 +56,7 @@ final class CSharpJsonTypes {
             "object", "string", "bool", "byte", "sbyte", "short", "ushort", "int", "uint", "long", "ulong",
             "float", "double", "decimal", "char", "byte[]", "Guid", "DateTime", "DateTimeOffset", "DateOnly",
             "TimeOnly", "TimeSpan", "Uri", "IPAddress", "JsonElement", "JsonNode", "JsonObject", "JsonArray",
-            "List<object>", "List<string>", "Dictionary<string, object>", "Dictionary<string, string>",
+            "object[]", "string[]", "List<object>", "List<string>", "Dictionary<string, object>", "Dictionary<string, string>",
             "Dictionary<string, JsonElement>", "SortedDictionary<string, object>");
 
     /**

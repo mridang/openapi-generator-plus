@@ -301,3 +301,36 @@ swift | serializationobject107 | A Swift Date is an absolute instant with no zon
 swift | serializationobject116 | A Swift Date is an absolute instant with no zone, so the input offset cannot be kept; the instant is kept and written in UTC
 rust | streaming046 | A Rust body length is a u64, so a negative length cannot be written
 swift | streaming046 | The Swift refusal is a precondition failure, which ends the process and cannot be asserted in a test
+java | serializationobject852 | System.Text.Json source generation is specific to C#: Jackson binds the models by its own introspection and the SDK ships GraalVM reachability metadata instead of a compiled serializer context
+java | serializationobject853 | System.Text.Json source generation is specific to C#: Jackson binds the models by its own introspection and the SDK ships GraalVM reachability metadata instead of a compiled serializer context
+java | serializationobject854 | System.Text.Json source generation is specific to C#: Jackson binds the models by its own introspection and the SDK ships GraalVM reachability metadata instead of a compiled serializer context
+kotlin | serializationobject852 | System.Text.Json source generation is specific to C#: the kotlinx.serialization compiler plugin makes the serializer of each class, so there is no list of types that could miss one
+kotlin | serializationobject853 | System.Text.Json source generation is specific to C#: the kotlinx.serialization compiler plugin makes the serializer of each class, so there is no list of types that could miss one
+kotlin | serializationobject854 | System.Text.Json source generation is specific to C#: the kotlinx.serialization compiler plugin makes the serializer of each class, so there is no list of types that could miss one
+php | serializationobject852 | System.Text.Json source generation is specific to C#: PHP is interpreted and has no ahead-of-time compiler that removes reflection
+php | serializationobject853 | System.Text.Json source generation is specific to C#: PHP is interpreted and has no ahead-of-time compiler that removes reflection
+php | serializationobject854 | System.Text.Json source generation is specific to C#: PHP is interpreted and has no ahead-of-time compiler that removes reflection
+python | serializationobject852 | System.Text.Json source generation is specific to C#: Python is interpreted and has no ahead-of-time compiler that removes reflection
+python | serializationobject853 | System.Text.Json source generation is specific to C#: Python is interpreted and has no ahead-of-time compiler that removes reflection
+python | serializationobject854 | System.Text.Json source generation is specific to C#: Python is interpreted and has no ahead-of-time compiler that removes reflection
+ruby | serializationobject852 | System.Text.Json source generation is specific to C#: Ruby is interpreted and has no ahead-of-time compiler that removes reflection
+ruby | serializationobject853 | System.Text.Json source generation is specific to C#: Ruby is interpreted and has no ahead-of-time compiler that removes reflection
+ruby | serializationobject854 | System.Text.Json source generation is specific to C#: Ruby is interpreted and has no ahead-of-time compiler that removes reflection
+node | serializationobject852 | System.Text.Json source generation is specific to C#: JavaScript objects carry their own members and no publish step removes reflection
+node | serializationobject853 | System.Text.Json source generation is specific to C#: JavaScript objects carry their own members and no publish step removes reflection
+node | serializationobject854 | System.Text.Json source generation is specific to C#: JavaScript objects carry their own members and no publish step removes reflection
+dart | serializationobject852 | System.Text.Json source generation is specific to C#: Dart has no run-time reflection in the SDK: each model has a written fromJson and toJson
+dart | serializationobject853 | System.Text.Json source generation is specific to C#: Dart has no run-time reflection in the SDK: each model has a written fromJson and toJson
+dart | serializationobject854 | System.Text.Json source generation is specific to C#: Dart has no run-time reflection in the SDK: each model has a written fromJson and toJson
+go | serializationobject852 | System.Text.Json source generation is specific to C#: encoding/json reflects on types the Go linker always keeps, so there is no list of types that could miss one
+go | serializationobject853 | System.Text.Json source generation is specific to C#: encoding/json reflects on types the Go linker always keeps, so there is no list of types that could miss one
+go | serializationobject854 | System.Text.Json source generation is specific to C#: encoding/json reflects on types the Go linker always keeps, so there is no list of types that could miss one
+rust | serializationobject852 | System.Text.Json source generation is specific to C#: serde derives the code of each type at compile time and Rust has no run-time reflection
+rust | serializationobject853 | System.Text.Json source generation is specific to C#: serde derives the code of each type at compile time and Rust has no run-time reflection
+rust | serializationobject854 | System.Text.Json source generation is specific to C#: serde derives the code of each type at compile time and Rust has no run-time reflection
+swift | serializationobject852 | System.Text.Json source generation is specific to C#: the Swift compiler synthesises Codable for each type, so there is no list of types that could miss one
+swift | serializationobject853 | System.Text.Json source generation is specific to C#: the Swift compiler synthesises Codable for each type, so there is no list of types that could miss one
+swift | serializationobject854 | System.Text.Json source generation is specific to C#: the Swift compiler synthesises Codable for each type, so there is no list of types that could miss one
+elixir | serializationobject852 | System.Text.Json source generation is specific to C#: Elixir reads structs on the BEAM, which has no publish step that removes reflection
+elixir | serializationobject853 | System.Text.Json source generation is specific to C#: Elixir reads structs on the BEAM, which has no publish step that removes reflection
+elixir | serializationobject854 | System.Text.Json source generation is specific to C#: Elixir reads structs on the BEAM, which has no publish step that removes reflection

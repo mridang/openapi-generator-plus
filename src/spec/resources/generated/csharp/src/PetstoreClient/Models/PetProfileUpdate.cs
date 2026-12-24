@@ -102,7 +102,7 @@ public record PetProfileUpdate
     [JsonPropertyName("trackerId")]
     public PatchValue<Guid?> TrackerId { get; init; }
 
-    [PatchValueConverter(typeof(DecimalStringConverter))]
+    [JsonConverter(typeof(PatchValueConverter<decimal?, DecimalStringConverter>))]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [JsonPropertyName("insuredFor")]
     public PatchValue<decimal?> InsuredFor { get; init; }

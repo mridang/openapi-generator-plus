@@ -560,6 +560,8 @@ internal partial class ObjectSerializer
             new HashSetJsonConverter<global::PetstoreClient.Models.Measurement>()
         );
         options.Converters.Add(new HashSetJsonConverter<string>());
+        options.Converters.Add(new PatchValueConverter<byte[]>());
+        options.Converters.Add(new PatchValueConverter<decimal?>());
         options.Converters.Add(new PatchValueConverter<double?>());
         options.Converters.Add(
             new PatchValueConverter<global::PetstoreClient.Models.PetKeeperUpdate>()
@@ -573,6 +575,8 @@ internal partial class ObjectSerializer
         );
         options.Converters.Add(new PatchValueConverter<global::System.DateOnly?>());
         options.Converters.Add(new PatchValueConverter<global::System.DateTimeOffset?>());
+        options.Converters.Add(new PatchValueConverter<global::System.Guid?>());
+        options.Converters.Add(new PatchValueConverter<global::System.TimeSpan?>());
         options.Converters.Add(new PatchValueConverter<string>());
         if (ReflectionEnabled)
         {

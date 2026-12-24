@@ -1134,7 +1134,7 @@ class BetterCSharpCodegenTest {
         .contains("    Red,\n\n    Green,\n}")
         .contains("\"red\" => Colour.Red,")
         .contains(" = 1,\n\n")
-        .contains("private sealed class");
+        .contains("internal sealed class LidEnumConverter");
   }
 
   @Test
@@ -1912,13 +1912,14 @@ class BetterCSharpCodegenTest {
   void aUnionWhoseVariantsBelongToAnotherUnionReadsItsDiscriminator(
       @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) throws java.io.IOException {
     final String text = io.github.mridang.codegen.generators.ProbeGenerator.generateText("csharp-plus",
-        io.github.mridang.codegen.generators.ProbeGenerator.SHARED_VARIANTS_SPEC, directory);
-    assertTrue(text.contains("\"kitty\" => JsonSerializer.Deserialize<Cat>(raw, options)"));
-    assertTrue(text.contains("\"puppy\" => JsonSerializer.Deserialize<Dog>(raw, options)"));
-    assertTrue(text.contains("_ => JsonSerializer.Deserialize<Other>(raw, options)"));
+        io.github.mridang.codegen.generators.ProbeGenerator.SHARED_VARIANTS_SPEC, directory)
+        .replaceAll("global::[\\w.]+\\.ObjectSerializer", "ObjectSerializer");
+    assertTrue(text.contains("\"kitty\" => ObjectSerializer.ReadJson<Cat>(raw, options)"));
+    assertTrue(text.contains("\"puppy\" => ObjectSerializer.ReadJson<Dog>(raw, options)"));
+    assertTrue(text.contains("_ => ObjectSerializer.ReadJson<Other>(raw, options)"));
     assertTrue(text.contains("_ => throw new JsonException($\"Unknown discriminator value for Visitor: '{found}'\")"));
-    assertTrue(text.contains("\"bare\" => JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options)"));
-    assertTrue(text.contains("_ => JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options)"));
+    assertTrue(text.contains("\"bare\" => ObjectSerializer.ReadJson<Dictionary<string, object>>(raw, options)"));
+    assertTrue(text.contains("_ => ObjectSerializer.ReadJson<Dictionary<string, object>>(raw, options)"));
   }
 
   @Test

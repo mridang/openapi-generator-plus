@@ -3147,6 +3147,9 @@ serializationobject412 | A type: number value the native decimal cannot hold fai
 serializationobject413 | A format: decimal field, number- or string-shaped, is the language's exact decimal type and never a binary float
 serializationobject850 | A boolean, array or object property with a schema default that is absent from the payload decodes to that default, as a scalar one does
 serializationobject851 | A number-valued enum decodes its fractional member | multi
+serializationobject852 | Every model and every enum inside one has serializer metadata made at compile time, so none needs reflection
+serializationobject853 | The decoder sets each property of a model through its own accessor, inherited properties included
+serializationobject854 | A map key is written and read by the converter of the SDK, with no built-in converter to fall back to
 serializationparam001 | A null array element keeps its empty slot
 serializationparam002 | Allow reserved leaves reserved chars literal but still encodes others | multi
 serializationparam003 | An allowReserved value still percent-encodes non-ASCII characters
