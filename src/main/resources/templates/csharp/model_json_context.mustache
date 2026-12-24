@@ -1,0 +1,17 @@
+{{>api_info}}
+
+using System.Text.Json.Serialization;
+
+namespace {{packageName}};
+
+/// <summary>
+/// The JSON metadata of every type the SDK reads or writes, made at compile time by the source generator
+/// of System.Text.Json. The serializer therefore needs no reflection, so the SDK works in an application
+/// published trimmed or with Native AOT. Each type has a property name of its own, because two models may
+/// declare an enum of the same name.
+/// </summary>
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]
+{{#csJsonTypes}}
+[JsonSerializable(typeof({{{typeText}}}), TypeInfoPropertyName = "{{propertyName}}")]
+{{/csJsonTypes}}
+internal sealed partial class ModelJsonContext : JsonSerializerContext { }

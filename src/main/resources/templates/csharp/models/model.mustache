@@ -41,7 +41,7 @@ internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
 {
     public override {{classname}} Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
     {
-        {{{rawType}}}? value = global::System.Text.Json.JsonSerializer.Deserialize<{{{rawType}}}>(ref reader, options);
+        {{{rawType}}}? value = global::{{packageName}}.ObjectSerializer.ReadJson<{{{rawType}}}>(ref reader, options);
         return value switch
         {
             {{#members}}
@@ -53,7 +53,7 @@ internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
 
     public override void Write(Utf8JsonWriter writer, {{classname}} value, JsonSerializerOptions options)
     {
-        global::System.Text.Json.JsonSerializer.Serialize(writer, value switch
+        global::{{packageName}}.ObjectSerializer.WriteJson(writer, value switch
         {
             {{#members}}
             {{classname}}.{{name}} => {{{literal}}},
@@ -177,7 +177,7 @@ public record {{classname}}
     }
 {{/vendorExtensions.cs.variantRows}}
 
-    private sealed class {{classname}}Converter : JsonConverter<{{classname}}>
+    internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
     {
         public override {{classname}}? Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
         {
@@ -186,7 +186,7 @@ public record {{classname}}
             List<object> matched = new List<object>();
             /* Declaration order: the bare anyOf set is alphabetical. */
             {{#vendorExtensions.decided.variants}}
-            try { AddDistinct(matched, JsonSerializer.Deserialize<{{{typeText}}}>(raw, options)!); }
+            try { AddDistinct(matched, global::{{packageName}}.ObjectSerializer.ReadJson<{{{typeText}}}>(raw, options)!); }
             catch (JsonException) { }
             {{/vendorExtensions.decided.variants}}
             if (matched.Count > 0)
@@ -226,7 +226,7 @@ public record {{classname}}
              * losslessly. Each key is emitted exactly once (no duplicate). */
             if (value.MatchedInstances.Count == 1)
             {
-                JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);
+                global::{{packageName}}.ObjectSerializer.WriteJson(writer, value.MatchedInstances[0], options);
                 return;
             }
             List<string> order = new List<string>();
@@ -234,12 +234,12 @@ public record {{classname}}
             foreach (object instance in value.MatchedInstances)
             {
                 using JsonDocument part = JsonDocument.Parse(
-                    JsonSerializer.Serialize(instance, options));
+                    global::{{packageName}}.ObjectSerializer.ToJson(instance, options));
                 if (part.RootElement.ValueKind != JsonValueKind.Object)
                 {
                     /* A value that is not an object cannot be merged with another variant: it is
                      * the whole value, so the first retained variant is written. */
-                    JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);
+                    global::{{packageName}}.ObjectSerializer.WriteJson(writer, value.MatchedInstances[0], options);
                     return;
                 }
                 foreach (JsonProperty property in part.RootElement.EnumerateObject())

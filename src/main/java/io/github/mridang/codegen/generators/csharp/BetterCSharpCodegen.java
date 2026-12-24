@@ -325,6 +325,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add("server_configuration.mustache", invokerFolder, "ServerConfiguration.cs");
             filePlan.add("servers.mustache", invokerFolder, "Servers.cs");
             filePlan.add("object_serializer.mustache", invokerFolder, "ObjectSerializer.cs");
+            filePlan.add("model_json_context.mustache", invokerFolder, "ModelJsonContext.cs");
+            filePlan.add("model_shapes.mustache", invokerFolder, "ModelShapes.cs");
             filePlan.add("value_serializer.mustache", invokerFolder, "ValueSerializer.cs");
             filePlan.add("header_selector.mustache", invokerFolder, "HeaderSelector.cs");
             filePlan.add("constraint_validator.mustache", invokerFolder, "ConstraintValidator.cs");
@@ -337,7 +339,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add(
                 "open_telemetry_call_hook.mustache", invokerFolder, "OpenTelemetryCallHook.cs");
             filePlan.add("authenticator.mustache", Path.of(invokerFolder, "Auth").toString(), "IAuthenticator.cs");
-            filePlan.add("illink_descriptors.mustache", invokerFolder, "ILLink.Descriptors.xml");
             filePlan.add("csproj.mustache", invokerFolder, pkg + ".csproj");
             filePlan.add("editorconfig.mustache", "", ".editorconfig");
             filePlan.add("gitignore.mustache", "", ".gitignore");
