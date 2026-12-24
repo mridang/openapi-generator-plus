@@ -1369,8 +1369,22 @@ langphp077 | A format byte model field holding malformed base64 fails decoding w
 langphp078 | A format byte list element of a model holding malformed base64 fails decoding with a serialization error.
 langphp079 | A format byte model field holding url-safe base64 fails decoding with a serialization error.
 langphp080 | A request signed by a security requirement that names several schemes renews the token of the scheme that caches one when it is refused with 401, and sends the request again
-langphp081 | The replay after a 401 is part of the same call: it is retried under the retries of the call, like the first send.
-langphp082 | The native serialisation of a secret is refused, so the value is never written by serialize().
+langphp081 | The native serialisation of a secret is refused, so the value is never written by serialize().
+langphp082 | Serializing a union wrapper that holds nothing is refused with an error that names the union.
+langphp083 | The string form of a union, and of a model that holds one, shows the value the union holds.
+langphp084 | Two union variants of one type have a factory, a test and a reader each, the second set numbered from 2.
+langphp085 | Only the first rel parameter of a Link header entry counts, even when it is empty.
+langphp086 | A discovery document that does not parse and one that is no JSON object each have their own error text, with no parser detail.
+langphp087 | The discovery request is retried under the retry settings of the transport and the token request is sent once.
+langphp088 | A negative or malformed expires_in or interval in a device authorization response is read as zero.
+langphp089 | Cancelling the poll for a device token ends the wait at once with the cancelled error and sends nothing more.
+langphp090 | A NaN or infinite number is refused with the serialization error in a path, query, header and cookie parameter.
+langphp091 | An operation sends a path value percent-encoded exactly once.
+langphp092 | An event stream reports the id of the last event read, so a caller can resume from it later.
+langphp093 | The SDK version is one public constant, which the default user agent carries.
+langphp094 | A 401 is replayed for a custom authenticator that can drop its access token, and not for one that holds none.
+langphp095 | Several cookie credentials are written in the order of the security requirement, and an empty Cookie header counts as absent.
+langphp096 | The replay after a 401 is part of the same call: it is retried under the retries of the call, like the first send.
 langpython001 | Operation prose reaches the docstring verbatim.
 langpython002 | Path parameter doc carries the required label.
 langpython003 | Every constructor chains the given cause.
@@ -1582,6 +1596,26 @@ langpython217 | A canonical uuid given as a string to a uuid parameter is writte
 langpython218 | A refused token is dropped on a worker thread, so the event loop never waits for a token request of another call
 langpython219 | A custom authenticator receives the scopes of an operation through a public with_scopes method.
 langpython220 | The public cancellation token has a cancel method and an is_cancelled flag, and its listener hook is private.
+langpython221 | A union wrapper that holds nothing is refused when it is serialized, and the error names the union.
+langpython222 | An anyOf value equals another that writes the same JSON through a different number of variants, and their hashes are equal.
+langpython223 | A number parameter that is NaN or an infinity is refused in every location, alone and in a list.
+langpython224 | A NaN passes the numeric bounds, is a multiple of nothing, and is refused before anything is sent.
+langpython225 | A text/plain body writes a boolean and a number in their canonical text.
+langpython226 | The first rel parameter of a link counts even when it is empty, and a later one is ignored.
+langpython227 | A page prints its item count and status and never its items or the body.
+langpython228 | An event stream exposes the last event id, so a caller can resume later.
+langpython229 | An API key passed together with a key provider is refused, and so is a bad key that a provider returns.
+langpython230 | A generated API key scheme wrapper takes a key provider in place of the environment variable.
+langpython231 | A discovery document that is not JSON has one error text with no parser detail.
+langpython232 | Cancelling the token given to the device poll ends the wait with the cancelled error, and nothing more is sent.
+langpython233 | A negative interval or lifetime in a device authorization response counts as zero.
+langpython234 | An idempotent request sent directly through the transport is retried and a POST is sent once.
+langpython235 | A line break or NUL in a default header or a per-call header is refused before anything is sent.
+langpython236 | A streamed response read with a bound is a buffered response, and its body is closed.
+langpython237 | A deprecated operation is marked on the protocol as it is on the class.
+langpython238 | An empty object in a non-exploded form query is sent as an empty value.
+langpython239 | The contact of the document is the author in the package manifest.
+langpython240 | A success body of only white space goes to the decoder and is a serialization error.
 langruby001 | The generated YARD documentation shows operation prose without literal escape sequences
 langruby002 | The generated YARD options documentation shows prose without literal escape sequences
 langruby003 | A generated server class built from enum-valued variables resolves its URL from those values
@@ -1675,6 +1709,23 @@ langruby100 | A body shorter than its Content-Length on a kept-alive connection 
 langruby101 | The gemspec does not depend on the set gem, because Set is a core class.
 langruby102 | The gemspec requires Ruby 4.0 or later and refuses Ruby 3.4.
 langruby103 | The native serialisation of a secret is refused, so the value is never written by Marshal.dump.
+langruby104 | An API key and an API key provider passed together are refused, and a key the provider returns is checked like a given one.
+langruby105 | An anyOf value that holds no variant is refused when it is serialized and is not written as an empty object.
+langruby106 | A number that is NaN or infinite breaks every numeric validation keyword of the constraint validator.
+langruby107 | The text form of a page shows the number of items and the status, and never an item, the cursor or the body.
+langruby108 | The last event id of a server-sent event stream can be read from the stream, to resume later.
+langruby109 | The response headers list the names of the headers, lower-cased and in the order they arrived.
+langruby110 | The first rel parameter of a link decides its relation types, even when it is empty, and a later rel is ignored.
+langruby111 | Cancelling the token given to a device flow poll ends its wait with the cancelled error and sends no further request.
+langruby112 | The replay after a 401 goes on with the timeout and the retry count that the first request of the call left.
+langruby113 | Several credential cookies are written in the order of the security requirement, and an empty Cookie header counts as absent.
+langruby114 | A float parameter that is NaN or infinite is refused in every location before anything is sent.
+langruby115 | The replay after a 401 depends on whether the authenticator can invalidate its token, not on its type.
+langruby116 | A negative or malformed interval or expires_in in a device authorization response is read as zero seconds.
+langruby117 | Cancelling the client-level cancellation token ends the wait of a device flow poll.
+langruby118 | A binary return type gets a JSON string, array or scalar body as the bytes that arrived.
+langruby119 | A success body of only white space is a body and goes to the decoder.
+langruby120 | An OpenID Connect discovery request answered with 503 is sent again under the retry settings of the transport.
 langrust001 | A body that is already serialized JSON text is sent without being serialized a second time
 langrust002 | Inserting a header replaces an existing header whose name differs only in letter case
 langrust003 | A date-time accepts every accepted ISO-8601 variant on input while only the canonical form is written

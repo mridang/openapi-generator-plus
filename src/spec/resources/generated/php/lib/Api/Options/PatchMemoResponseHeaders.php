@@ -106,6 +106,7 @@ final class PatchMemoResponseHeaders
             $canonical = ($match[1] === '-' && $match[2] !== '0' ? '-' : '') . $match[2];
             $number = (int) $canonical;
             /* A plain integer is 32 bits wide in every SDK; a long is 64 bits. */
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             if ((string) $number === $canonical && ($kind !== 'integer' || ($number >= -2147483648 && $number <= 2147483647))) {
                 return $number;
             }

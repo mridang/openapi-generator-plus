@@ -41,6 +41,31 @@ module Petstore::Client
       @lock.synchronize { @cancelled }
     end
 
+    # Runs the block so that cancelling +token+ raises
+    # {Errors::CancelledException} into the thread running it, which is Ruby's own
+    # way to cancel a call. A token that is already cancelled refuses the block
+    # before it starts, and without a token the block just runs.
+    # @api private
+    # @param token [CancellationToken, nil]
+    # @return [Object] what the block returns
+    def self.guard(token)
+      return yield if token.nil?
+      raise Errors::CancelledException if token.cancelled?
+
+      caller_thread = Thread.current
+      running_lock = Mutex.new
+      running = true
+      unregister = token.on_cancel do
+        running_lock.synchronize { caller_thread.raise(Errors::CancelledException) if running }
+      end
+      begin
+        yield
+      ensure
+        running_lock.synchronize { running = false }
+        unregister.call
+      end
+    end
+
     # Runs the block on cancellation, or at once when the token is already
     # cancelled.
     # @api private

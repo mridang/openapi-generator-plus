@@ -330,6 +330,7 @@ test('the replay after a 401 is retried under the retries of the call', function
     /** @var \ArrayObject<int, string> $attempts */
     $attempts = new \ArrayObject();
     $mock = new \Symfony\Component\HttpClient\MockHttpClient(
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         function (string $method, string $url, array $options) use ($attempts): \Symfony\Component\HttpClient\Response\MockResponse {
             if ($url === 'https://auth.example.com/token') {
                 return new \Symfony\Component\HttpClient\Response\MockResponse(
@@ -360,7 +361,7 @@ test('the replay after a 401 is retried under the retries of the call', function
     $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object', null, maxRetries: 1);
 
     expect(count($attempts))->toBe(3);
-})->group('langphp081');
+})->group('langphp096');
 
 test('a query parameter whose value is empty or unset produces no query entry at all', function (): void {
     $client = new CapturingApiClient();
@@ -1260,8 +1261,13 @@ test('skips deserialization for non json content type', function (): void {
     expect($result)->toBe('hello');
 })->group('serializationwire025');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a text plain body for a model return is rejected naming the content type', function (string $returnType, string $contentType): void {
-    $client = new class implements ApiClient {
+    $client = new readonly class ($contentType) implements ApiClient {
+        public function __construct(private string $contentType)
+        {
+        }
+
         public function close(): void
         {
         }
@@ -1275,7 +1281,7 @@ test('a text plain body for a model return is rejected naming the content type',
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, 'hello', new ResponseHeaders(['Content-Type' => $contentType]));
+            return new ApiHttpResponse(200, 'hello', new ResponseHeaders(['Content-Type' => $this->contentType]));
         }
     };
     $config = new Configuration('http://localhost');
@@ -1298,35 +1304,6 @@ test('a text plain body for a model return is rejected naming the content type',
 })->group('errors035')
     ->with([\PetstoreClient\Models\Pet::class, 'int', 'array<string>'])
     ->with(['text/plain; charset=utf-8', 'application/octet-stream', 'image/png']);
-
-test('a binary body for a model return is rejected naming the content type', function (string $returnType): void {
-    $client = new class implements ApiClient {
-        public function close(): void
-        {
-        }
-
-        /** @param array<string, string> $headers */
-        public function sendRequest(
-            string $method,
-            string $url,
-            array $headers,
-            mixed $body,
-            bool $noRedirect = false,
-            bool $noDefaultHeaders = false,
-        ): ApiHttpResponse {
-            return new ApiHttpResponse(200, 'AAEC', new ResponseHeaders(['Content-Type' => 'application/octet-stream']));
-        }
-    };
-    $config = new Configuration('http://localhost');
-    $testApi = new TestableApi($client, $config);
-
-    expect(fn () => $testApi->call('GET', '/test/echo', [], [], null,
-        ['application/json'], 'application/json', $returnType))
-        ->toThrow(
-            \PetstoreClient\Errors\SerializationException::class,
-            "Content-Type 'application/octet-stream'"
-        );
-})->group('errors035')->with(['\PetstoreClient\Models\Pet', 'int', 'array<string>']);
 
 test('an unexpected content type error names the operation rather than the HTTP verb', function (): void {
     $client = new class implements ApiClient {
@@ -2450,6 +2427,69 @@ test('a failed re authentication leaves the 401 as it is', function (): void {
     expect($apiCalls)->toHaveCount(1);
 })->group('authintegration001');
 
+test('a 401 is replayed only for an authenticator that can drop its access token', function (): void {
+    /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
+    $requests = new \ArrayObject();
+    $dropping = new class extends \PetstoreClient\Auth\BaseAuthenticator {
+        private int $generation = 1;
+
+        public function getHost(): string
+        {
+            return 'http://localhost';
+        }
+
+        /** @return array<string, string> */
+        public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
+        {
+            return ['Authorization' => 'Bearer t' . $this->generation];
+        }
+
+        public function invalidateAccessToken(): void
+        {
+            $this->generation++;
+        }
+    };
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $holdingNone = new class extends \PetstoreClient\Auth\BaseAuthenticator implements \PetstoreClient\Auth\HttpAwareAuthenticator {
+        public function getHost(): string
+        {
+            return 'http://localhost';
+        }
+
+        public function setApiClient(ApiClient $apiClient): void
+        {
+        }
+
+        /** @return array<string, string> */
+        public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
+        {
+            return ['Authorization' => 'Bearer fixed'];
+        }
+    };
+
+    foreach ([$dropping, $holdingNone] as $auth) {
+        $api = new TestableApi(alwaysUnauthorizedApiClient($requests, 2), new Configuration('http://localhost'), $auth);
+        expect(fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object'))
+            ->toThrow(UnauthorizedException::class);
+    }
+
+    expect(array_map(static fn (array $r): string => $r['headers']['Authorization'], $requests->getArrayCopy()))
+        ->toBe(['Bearer t1', 'Bearer t2', 'Bearer fixed']);
+})->group('langphp094');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('several cookie credentials keep the order of the requirement and an empty Cookie header counts as absent', function (): void {
+    $cookie = static fn (string $name): ApiKeyAuthenticator =>
+        new ApiKeyAuthenticator('http://localhost', $name, 'v', ApiKeyLocation::COOKIE);
+    $client = new CapturingApiClient();
+    $api = new TestableApi($client, new Configuration('http://localhost'));
+    $auth = new \PetstoreClient\Auth\CompositeAuthenticator([$cookie('zCookie'), $cookie('aCookie')]);
+
+    $api->call('GET', '/items', [], ['Cookie' => ''], null, ['application/json'], null, 'object', $auth);
+
+    expect($client->capturedHeaders['Cookie'])->toBe('zCookie=v; aCookie=v');
+})->group('langphp095');
+
 test('reports a second 401 as Unauthorized after exactly one replay', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();
@@ -3409,7 +3449,7 @@ test('a binary response is returned as decoded bytes while the raw body keeps th
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse(200, 'aGVsbG8=', new ResponseHeaders(['Content-Type' => 'application/octet-stream']))]), new Configuration('https://example.test'));
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    $result = $api->callOperation('getBytes', '/x', 'GET', '/x', [], [], null, ['application/octet-stream'], 'application/json', 'bytes');
+    $result = $api->callOperation('getBytes', '/x', 'GET', '/x', [], [], null, ['application/octet-stream'], 'application/json', 'string');
     expect($result->data)->toBe('hello');
     expect($result->rawBody)->toBe('aGVsbG8=');
 })->group('misc216');
@@ -4621,8 +4661,16 @@ test('a body that breaks one validation keyword is refused before it is sent', f
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     'maxLength' => [static fn (Allowance $a): Allowance => $a->withLabel('abcdef'), 'label must be at most 5 characters long'],
     'pattern' => [static fn (Allowance $a): Allowance => $a->withLabel('ab1'), 'label must match the pattern ^[a-z]+$'],
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    'pattern on a second line' => [static fn (Allowance $a): Allowance => $a->withLabel("ab\nC"), 'label must match the pattern ^[a-z]+$'],
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    'pattern before a last line feed' => [static fn (Allowance $a): Allowance => $a->withLabel("ab\n"), 'label must match the pattern ^[a-z]+$'],
     'minimum' => [static fn (Allowance $a): Allowance => $a->withCount(0), 'count must be greater than or equal to 1'],
     'maximum' => [static fn (Allowance $a): Allowance => $a->withCount(11), 'count must be less than or equal to 10'],
+    'maximum above 2^53' => [
+        static fn (Allowance $a): Allowance => $a->withTier(new AllowanceTier(serial: 18014398509481984)),
+        'tier.serial must be less than or equal to 18014398509481983',
+    ],
     'exclusiveMinimum' => [static fn (Allowance $a): Allowance => $a->withRatio(0.0), 'ratio must be greater than 0'],
     'exclusiveMaximum' => [static fn (Allowance $a): Allowance => $a->withRatio(1.0), 'ratio must be less than 1'],
     'multipleOf' => [static fn (Allowance $a): Allowance => $a->withStep(7), 'step must be a multiple of 5'],

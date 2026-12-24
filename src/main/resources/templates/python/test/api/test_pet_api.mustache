@@ -845,7 +845,7 @@ class TestPetApi:
         sent = {name.lower(): value for name, value in captured['headers'].items()}
         assert sent['x-criteria'] == 'breed,lab,min_age,3'
 
-    @pytest.mark.bhv("operations067")
+    @pytest.mark.bhv("langpython238")
     async def test_an_empty_object_in_a_non_exploded_form_query_is_sent_as_an_empty_value(self) -> None:
         captured = await _capture_get(
             lambda api: api.get_pet_tag(
@@ -1848,3 +1848,12 @@ class TestPetApiMocking:
         await _look_up(_as_protocol(fake), 7)
 
         assert fake.calls == [(7, None, None)]
+
+
+class TestProtocolDocumentation:
+    @pytest.mark.bhv("langpython237")
+    def test_a_deprecated_operation_is_marked_on_the_protocol_as_on_the_class(self) -> None:
+        protocol = PetApiProtocol.find_pets_by_status
+        assert 'This operation is deprecated.' in str(PetApi.find_pets_by_status.__doc__)
+        assert 'This operation is deprecated.' in str(protocol.__doc__)
+        assert 'This operation is deprecated.' not in str(PetApiProtocol.add_pet.__doc__)

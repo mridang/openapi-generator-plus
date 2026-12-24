@@ -61,7 +61,7 @@ final class OpenTelemetryCallHook implements CallHook
 {
     private const string SCOPE_NAME = 'openapi/petstoreclient';
 
-    private const string SCOPE_VERSION = '2.4.1';
+    private const string SCOPE_VERSION = Client::VERSION;
 
     private function __construct(
         private readonly ?TracerProviderInterface $tracerProvider,

@@ -16,8 +16,16 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Models;
 
-class ParcelSeal implements \Ds\Hashable
+class ParcelSeal implements \Ds\Hashable, \Stringable
 {
+    /**
+     * The types of the variants, which the serializer refuses any other value by; null when one of
+     * them has no type that tells it from the others.
+     *
+     * @var list<string>|null
+     */
+    protected const ?array VARIANT_TYPES = null;
+
     private const string DISCRIMINATOR_PROPERTY = 'kind';
 
     /** @var array<int|string, class-string|'object'> */
@@ -93,6 +101,14 @@ class ParcelSeal implements \Ds\Hashable
             );
         }
         return new self(\PetstoreClient\ObjectSerializer::deserialize($data, $class));
+    }
+
+    /**
+     * The name of this union and the value it holds, shown as a model shows a property.
+     */
+    public function __toString(): string
+    {
+        return \PetstoreClient\ObjectSerializer::describeUnion($this, [$this->actualInstance]);
     }
 
     /**

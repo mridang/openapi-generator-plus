@@ -111,6 +111,9 @@ describe 'Metadata' do
 
     _(json.scan('"createdAt"').length).must_equal(1)
     _(JSON.parse(json)['createdAt']).must_equal('2024-01-01T00:00:00.000+00:00')
+
+    unset = Petstore::Client::Models::Metadata.new(additional_properties: { 'createdAt' => 'x' })
+    _(Petstore::Client::ObjectSerializer.serialize(unset)).must_equal('{}')
   end
 end
 
@@ -458,6 +461,11 @@ describe 'Metadata', 'copy, equality and enum contract' do
     short = Petstore::Client::ObjectSerializer.deserialize('{"name":"Rex","photoUrls":[],"weightKg":1.5}', 'Pet')
     padded = Petstore::Client::ObjectSerializer.deserialize('{"name":"Rex","photoUrls":[],"weightKg":1.50}', 'Pet')
     _(short).must_equal(padded)
+
+    price = Petstore::Client::Models::DryFood.new(weight_kg: 2.5, price_per_kg: BigDecimal('1.5'))
+    same = Petstore::Client::ObjectSerializer.deserialize('{"weightKg":2.5,"pricePerKg":1.50}', 'DryFood')
+    _(price).must_equal(same)
+    _(price.hash).must_equal(same.hash)
   end
 end
 
