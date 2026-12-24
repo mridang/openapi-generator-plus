@@ -92,6 +92,7 @@ template elixir/models_module.mustache
 template elixir/object_serializer.mustache
 template elixir/page.mustache
 template elixir/paginator.mustache
+template elixir/patch_value.mustache
 template elixir/readme.mustache
 template elixir/request_options.mustache
 template elixir/response_headers.mustache
@@ -239,6 +240,7 @@ loop exSecretFields
 loop exStatusesSeparated
 loop exStructFields
 loop exSuperArguments
+loop exThreeStates
 loop exTypedAdditionalProperties
 loop exUndefaulted
 loop exUrls
@@ -256,6 +258,7 @@ loop pathParams
 loop queryParams
 loop serverTypeDefs
 loop serverVariables
+loop threeStateSections
 loop variants
 loop vendorExtensions.ex
 loop vendorExtensions.ex.binaryBodies

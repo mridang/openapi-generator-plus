@@ -76,6 +76,7 @@ template swift/link_header.mustache
 template swift/object_serializer.mustache
 template swift/page.mustache
 template swift/paginator.mustache
+template swift/patch_value.mustache
 template swift/request_options.mustache
 template swift/server_configuration.mustache
 template swift/server_sent_event.mustache
@@ -129,6 +130,9 @@ loop undescribed
 loop examples
 loop textListReads
 loop textReads
+loop threeStateReadLines
+loop threeStateSections
+loop threeStateWriteLines
 loop parsedListReads
 loop parsedReads
 loop params

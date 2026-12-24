@@ -80,4 +80,21 @@ class RequestBodyReachTest {
         new PathItem().post(new Operation().requestBody(new RequestBody().$ref("#/components/requestBodies/PetBody")))));
     assertEquals(Set.of("Pet"), RequestBodyReach.schemaNames(api));
   }
+
+  @Test
+  @DisplayName("only the schemas of a JSON body of a PATCH operation are those of a partial update")
+  void patchBodies() {
+    final OpenAPI api = document(ref("NewPet"));
+    api.getComponents().addSchemas("NewPet", new ObjectSchema());
+    api.getComponents().addSchemas("PetPatch", new ObjectSchema().addProperty("owner", ref("OwnerPatch")));
+    api.getComponents().addSchemas("OwnerPatch", new ObjectSchema());
+    api.getComponents().addSchemas("PetForm", new ObjectSchema());
+    final Content content = new Content()
+        .addMediaType("application/merge-patch+json; charset=utf-8", new MediaType().schema(ref("PetPatch")))
+        .addMediaType("application/x-www-form-urlencoded", new MediaType().schema(ref("PetForm")));
+    java.util.Objects.requireNonNull(api.getPaths().get("/pets")).patch(new Operation().requestBody(new RequestBody().content(content)));
+    assertEquals(Set.of("PetPatch", "OwnerPatch"), RequestBodyReach.patchSchemaNames(api));
+    assertEquals(Set.of("NewPet", "PetPatch", "OwnerPatch", "PetForm"), RequestBodyReach.schemaNames(api));
+    assertTrue(RequestBodyReach.patchSchemaNames(null).isEmpty());
+  }
 }
