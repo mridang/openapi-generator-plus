@@ -1488,6 +1488,9 @@ public abstract class BaseApi {
       /* A renewal that fails leaves the 401 as the answer. */
       return response;
     }
+    if (fresh.equals(sentAuthHeaders)) {
+      return response;
+    }
     response.close();
     headers.keySet().removeIf(name -> fresh.keySet().stream().anyMatch(name::equalsIgnoreCase));
     headers.putAll(fresh);
@@ -1658,6 +1661,9 @@ public abstract class BaseApi {
       fresh = tokenAuth.getAuthHeaders();
     } catch (com.example.petstore.errors.OpenAPIException ignored) {
       /* A renewal that fails leaves the 401 as the answer. */
+      return response;
+    }
+    if (fresh.equals(sentAuthHeaders)) {
       return response;
     }
     headers.keySet().removeIf(name -> fresh.keySet().stream().anyMatch(name::equalsIgnoreCase));
