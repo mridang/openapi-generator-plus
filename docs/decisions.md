@@ -1645,7 +1645,6 @@ No text carries parser detail or the name of a class of the platform.
 - Several cookie credentials are written in the order of the security requirement, never sorted, and an empty `Cookie` header from the caller is treated as absent.
 - The API class carries the tag description and the tag's external documentation in every SDK that has a class (Dart documents the class, not the interface), and a deprecated operation is marked on the interface member wherever the language has one (Go and Python included).
 
-<<<<<<< HEAD
 ## D430: Three-state optional and nullable properties are an opt-in of PATCH request bodies (design, not yet built)
 
 **Context.** An optional and nullable property keeps the language's own optional type, so an absent key and an explicit `null` read and write the same (F834, D112). A caller cannot clear a field with a PATCH body ([#902](https://github.com/mridang/openapi-generator-plus/issues/902)). D112 asked for a design that is identical in all twelve before it is revisited.
@@ -1670,10 +1669,7 @@ No text carries parser detail or the name of a class of the platform.
 
 **Status.** Not built. The golden holds 397 RBS files, and the RBI goldens must be written by the generator.
 
-## D405: The OpenTelemetry adapters and recipes set no span status description and no instrument description
-=======
 ## D440: The OpenTelemetry adapters and recipes set no span status description and no instrument description
->>>>>>> origin/feat/better-generated-clients
 
 **Context.** [#780](https://github.com/mridang/openapi-generator-plus/issues/780): the Rust adapter and the Ruby, Elixir and Swift recipes set the error status of the span with the error type as its description, and the other adapters and recipes set none. D141 says they record the same span and the same instruments and was silent on both texts.
 
@@ -1772,8 +1768,4 @@ No text carries parser detail or the name of a class of the platform.
 
 ## Decision numbers in use
 
-<<<<<<< HEAD
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
-=======
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D412 and D413, which are those of the final review (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
->>>>>>> origin/feat/better-generated-clients
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
