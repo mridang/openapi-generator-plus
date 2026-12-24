@@ -37,7 +37,21 @@ export interface CallOutcome {
 }
 
 /**
- * Observes the end of one call.
+ * A retry that is about to be waited for.
+ */
+export interface RetryInfo {
+  /** The number of the attempt that failed, 1 for the first send. */
+  readonly attempt: number;
+  /** The wait before the next attempt. */
+  readonly delay: Temporal.Duration;
+  /** The status code of the failed attempt, or 0 when no response arrived. */
+  readonly statusCode: number;
+  /** The error that caused the retry, or null when a status caused it. */
+  readonly error: unknown;
+}
+
+/**
+ * Observes the retries and the end of one call.
  */
 export interface CallObserver {
   /**
@@ -47,6 +61,18 @@ export interface CallObserver {
    * @param outcome how the call ended
    */
   finish(outcome: CallOutcome): void;
+
+  /**
+   * Called once for each automatic retry, before its wait. Optional: an
+   * observer without it is only told how the call ended. The last attempt, a
+   * retry the timeout leaves no time for, the replay after a 401 and a redirect
+   * are not retries, so the number of attempts of a call is one more than the
+   * number of notifications. The attempts of the replay after a 401 count from
+   * 1 again. An error it throws is swallowed.
+   *
+   * @param info the attempt that failed and the wait that follows
+   */
+  retry?(info: RetryInfo): void;
 }
 
 /**
@@ -73,8 +99,8 @@ export interface CallHook {
 }
 
 /**
- * Combines hooks into one: `start` runs the hooks in the order given and
- * `finish` runs their observers in the reverse order. A hook that returns no
+ * Combines hooks into one: `start` runs the hooks in the order given, `retry`
+ * tells their observers in that order and `finish` runs them in the reverse order. A hook that returns no
  * observer is skipped when the call ends.
  *
  * @param hooks the hooks to combine
@@ -98,9 +124,20 @@ export function chain(...hooks: CallHook[]): CallHook {
           observers.push(observer);
         }
       }
-      return { finish: (outcome) => finishAll(observers, outcome) };
+      return { finish: (outcome) => finishAll(observers, outcome), retry: (info) => retryAll(observers, info) };
     }
   };
+}
+
+/** Tells the observers of a retry in the order they started. */
+function retryAll(observers: readonly CallObserver[], info: RetryInfo): void {
+  for (const observer of observers) {
+    try {
+      observer.retry?.(info);
+    } catch {
+      /* A failing observer never stops the others. */
+    }
+  }
 }
 
 /** Finishes the observers in the reverse of the order they started. */

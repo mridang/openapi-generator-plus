@@ -47,6 +47,7 @@ template node/configuration.mustache
 template node/constraint_validator.mustache
 template node/credentials.mustache
 template node/decided_enum.mustache
+template node/decode_path.mustache
 template node/deep_input.mustache
 template node/default_api_client.mustache
 template node/dev_dependencies.mustache
@@ -428,7 +429,7 @@ loop durationBlocks
 loop fieldRows
 loop int64Blocks
 loop integerBlocks
-loop integerDecoders
+loop containerDecoders
 loop libraries
 loop mapping
 loop memberRows
@@ -531,6 +532,7 @@ loop secretBlocks
 loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
+loop idempotency.safeMethods
 loop vendorExtensions.nodeView.secretBlocks
 template node/secret_string.mustache
 template node/test/paginator.test.mustache
