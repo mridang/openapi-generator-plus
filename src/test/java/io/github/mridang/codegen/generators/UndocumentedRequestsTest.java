@@ -53,5 +53,8 @@ class UndocumentedRequestsTest {
         "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE",
         UndocumentedRequests.templateValues().get("methodList"));
     assertEquals("request", UndocumentedRequests.templateValues().get("hookOperationId"));
+    assertEquals(
+        "\"GET\", \"HEAD\", \"POST\", \"PUT\", \"PATCH\", \"DELETE\", \"OPTIONS\", \"TRACE\"",
+        UndocumentedRequests.templateValues().get("quotedMethodList"));
   }
 }

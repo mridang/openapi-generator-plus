@@ -77,6 +77,15 @@ public final class UndocumentedRequests {
     }
 
     /**
+     * The methods as quoted, comma separated literals, for a list in source code.
+     *
+     * @return {@code "GET", "HEAD", ...}
+     */
+    public static String quotedMethodList() {
+        return METHODS.stream().map(m -> "\"" + m + "\"").collect(java.util.stream.Collectors.joining(", "));
+    }
+
+    /**
      * The values the templates read, as {@code undocumented.*}.
      *
      * @return the methods, the refusals and the hook operation id
@@ -85,6 +94,7 @@ public final class UndocumentedRequests {
         return Map.of(
                 "methods", METHODS,
                 "methodList", String.join(", ", METHODS),
+                "quotedMethodList", quotedMethodList(),
                 "hookOperationId", HOOK_OPERATION_ID,
                 "rawBodyMessage", RAW_BODY_MESSAGE,
                 "rawBodyMessageLower", lowerFirst(RAW_BODY_MESSAGE),

@@ -1102,7 +1102,7 @@ func (b *baseApi) acceptsRawBody(params invokeApiParams) bool {
 }
 
 // requestMethods are the HTTP methods Request sends.
-var requestMethods = []string{ {{#undocumented.methods}}"{{{.}}}", {{/undocumented.methods}} }
+var requestMethods = []string{ {{{undocumented.quotedMethodList}}} }
 
 // requestMethod returns the method of a Request call in upper case, or the
 // refusal of a method that is not one of {{{undocumented.methodList}}}.

@@ -1134,7 +1134,8 @@ defmodule PetstoreClient.Api.PetApiTest do
   defp raw_body_api do
     {:ok, name} = StubResponseApiClient.start(200, "", "application/json")
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
-    {PetstoreClient.Api.PetApi.new(StubResponseApiClient, config), name}
+    api = PetstoreClient.Api.PetApi.new(StubResponseApiClient, config)
+    {api, name}
   end
 
   @tag bhv: "options802"

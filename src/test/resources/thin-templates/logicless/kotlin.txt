@@ -147,6 +147,7 @@ template kotlin/test/api/StoreApiTest.mustache
 template kotlin/trace_context_util.mustache
 template kotlin/trace_context_util_jvm.mustache
 template kotlin/transport_options.mustache
+template kotlin/undocumented_fields.mustache
 template kotlin/usage_statements.mustache
 template kotlin/value_serializer.mustache
 loop always

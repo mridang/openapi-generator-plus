@@ -1004,7 +1004,8 @@ defmodule {{moduleName}}.Api.PetApiTest do
   defp raw_body_api do
     {:ok, name} = StubResponseApiClient.start(200, "", "application/json")
     config = {{moduleName}}.Configuration.new(base_url: "http://localhost")
-    {{{moduleName}}.Api.PetApi.new(StubResponseApiClient, config), name}
+    api = {{moduleName}}.Api.PetApi.new(StubResponseApiClient, config)
+    {api, name}
   end
 
   @tag bhv: "options802"
