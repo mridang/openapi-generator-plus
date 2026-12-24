@@ -50,7 +50,7 @@ internal sealed class ColorConverter : JsonConverter<Color>
             "red" => Color.Red,
             "green" => Color.Green,
             "blue" => Color.Blue,
-            _ => throw new JsonException($"Unknown value '{value}' for enum Color."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Color"),
         };
     }
 
@@ -63,7 +63,7 @@ internal sealed class ColorConverter : JsonConverter<Color>
                 Color.Red => "red",
                 Color.Green => "green",
                 Color.Blue => "blue",
-                _ => throw new JsonException($"Unknown value '{value}' for enum Color."),
+                _ => throw new JsonException($"Unexpected value '{value}' for enum Color"),
             },
             options
         );

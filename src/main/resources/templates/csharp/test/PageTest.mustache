@@ -1,0 +1,21 @@
+{{>api_info}}
+
+using {{packageName}};
+using Xunit;
+
+namespace Test;
+
+public class PageTest
+{
+    [Fact(DisplayName = "a page prints its item count, whether a next page follows and its status and never its items")]
+    [Trait("bhv", "langcsharp098")]
+    public void APagePrintsItsItemCountWhetherANextPageFollowsAndItsStatusAndNeverItsItems()
+    {
+        var result = new ApiResult<string>(200, "hidden-body", "hidden-body", ResponseHeaders.Empty);
+        var page = new Page<string, string?>(["hidden-item", "other"], "next", result);
+        var last = new Page<string, string?>(["hidden-item"], null, result);
+
+        Assert.Equal("Page(Items=2, NextCursor=True, StatusCode=200)", page.ToString());
+        Assert.Equal("Page(Items=1, NextCursor=False, StatusCode=200)", last.ToString());
+    }
+}

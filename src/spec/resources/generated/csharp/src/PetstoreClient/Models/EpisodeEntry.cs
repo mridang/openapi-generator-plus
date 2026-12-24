@@ -68,7 +68,7 @@ public record EpisodeEntry
             {
                 "episode" => TypeEnum.Episode,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum TypeEnum."
+                    $"Unexpected value '{value}' for enum TypeEnum"
                 ),
             };
         }
@@ -85,7 +85,7 @@ public record EpisodeEntry
                 {
                     TypeEnum.Episode => "episode",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum TypeEnum."
+                        $"Unexpected value '{value}' for enum TypeEnum"
                     ),
                 },
                 options

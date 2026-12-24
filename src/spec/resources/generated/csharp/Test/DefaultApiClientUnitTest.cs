@@ -1046,6 +1046,41 @@ public class DefaultApiClientUnitTest
         Assert.StartsWith(expectedPrefix, sent, StringComparison.Ordinal);
     }
 
+    [Fact(
+        DisplayName = "a multipart request sends its boundary unquoted and an ordered body keeps it under a declared subtype"
+    )]
+    [Trait("bhv", "langcsharp093")]
+    public async global::System.Threading.Tasks.Task AMultipartRequestSendsItsBoundaryUnquotedAndAnOrderedBodyKeepsItUnderADeclaredSubtype()
+    {
+        var sent = new List<string?>();
+        var handler = new CapturingHandler(req =>
+        {
+            sent.Add(req.Content!.Headers.ContentType?.ToString());
+            return global::System.Threading.Tasks.Task.CompletedTask;
+        });
+        var client = new DefaultApiClient(new HttpClient(handler));
+        var headers = new Dictionary<string, string> { ["Content-Type"] = "multipart/mixed" };
+        await client.SendRequestAsync(
+            "POST",
+            new Uri("http://example.com/upload"),
+            headers,
+            new Dictionary<string, object> { { "field", "value" } }
+        );
+        await client.SendRequestAsync(
+            "POST",
+            new Uri("http://example.com/upload"),
+            headers,
+            new ValueSerializer.OrderedParts(new List<object?> { "first", "second" })
+        );
+
+        Assert.Equal(2, sent.Count);
+        foreach (string? contentType in sent)
+        {
+            Assert.StartsWith("multipart/mixed; boundary=", contentType, StringComparison.Ordinal);
+            Assert.DoesNotContain("\"", contentType, StringComparison.Ordinal);
+        }
+    }
+
     [Fact(DisplayName = "every multipart filename becomes one canonical content disposition")]
     [Trait("bhv", "misc099")]
     public void EveryMultipartFilenameBecomesOneCanonicalContentDisposition()
@@ -1731,6 +1766,26 @@ public class DefaultApiClientUnitTest
         );
         // ASCII filenames are accepted
         DefaultApiClient.ValidateMultipartFilename("file.png");
+    }
+
+    [Theory(
+        DisplayName = "a multipart field name with a line break or NUL is refused with the field name text"
+    )]
+    [Trait("bhv", "langcsharp081")]
+    [InlineData("a\rb")]
+    [InlineData("a\nb")]
+    [InlineData("a\0b")]
+    public void AMultipartFieldNameWithALineBreakOrNULIsRefusedWithTheFieldNameText(string name)
+    {
+        var ex = Assert.Throws<ArgumentException>(() =>
+            DefaultApiClient.ValidateMultipartFieldName(name)
+        );
+        Assert.StartsWith(
+            "multipart field name must not contain CR, LF, or NUL characters",
+            ex.Message,
+            StringComparison.Ordinal
+        );
+        DefaultApiClient.ValidateMultipartFieldName("plain");
     }
 
     [Fact(

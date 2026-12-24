@@ -69,7 +69,7 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
                 "text" => ReplyChannelsEnum.Text,
                 "audio" => ReplyChannelsEnum.Audio,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum ReplyChannelsEnum."
+                    $"Unexpected value '{value}' for enum ReplyChannelsEnum"
                 ),
             };
         }
@@ -87,7 +87,7 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
                     ReplyChannelsEnum.Text => "text",
                     ReplyChannelsEnum.Audio => "audio",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum ReplyChannelsEnum."
+                        $"Unexpected value '{value}' for enum ReplyChannelsEnum"
                     ),
                 },
                 options

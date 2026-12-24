@@ -628,6 +628,26 @@ langcsharp075 | An item holding a comma stays one item of a repeated query value
 langcsharp076 | A call that joined a token request outlives the cancellation of the call that started it, and a joiner that is cancelled leaves the request running
 langcsharp077 | A call that waited for a failed exchange is served by the session the exchange kept
 langcsharp078 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
+langcsharp079 | A discovery document that does not parse raises a serialization error with no parser detail
+langcsharp080 | An unknown enum value is refused with the one message every SDK uses
+langcsharp081 | A multipart field name with a line break or NUL is refused with the field name text
+langcsharp082 | The response headers give the first value of a header in any letter case
+langcsharp083 | A link relation list is split on any white space
+langcsharp084 | The printable transport options mask a proxy user name that stands alone
+langcsharp085 | An SSE stream exposes the id of the last event it read
+langcsharp086 | An anyOf wrapper holding a value that is not a variant or nothing is refused naming the union
+langcsharp087 | An anyOf wrapper prints the value it holds
+langcsharp088 | An anyOf value that matches two variants equals the value built by a factory
+langcsharp089 | A NaN in a bounded number is refused as outside its bound
+langcsharp090 | An integer bound above 2 to the power 53 is compared exactly
+langcsharp091 | A pattern with an end anchor refuses a value that ends with a line feed
+langcsharp092 | A string response under a JSON content type is the decoded JSON value and with none it must be JSON
+langcsharp093 | A multipart request sends its boundary unquoted and an ordered body keeps its boundary under a declared subtype
+langcsharp094 | A negative interval or expiry in a device authorization response is read as zero
+langcsharp095 | A key from a provider function is checked like a fixed key each time it is obtained
+langcsharp096 | An anyOf value that matches two object variants is written in the order of the variants and their properties
+langcsharp097 | An additional property named like an unset declared property is not written
+langcsharp098 | A page prints its item count, whether a next page follows and its status and never its items
 langdart001 | a path or query value holding reserved punctuation is refused before any request is sent
 langdart002 | operation prose from the spec appears verbatim in the generated documentation
 langdart003 | a server variant substitutes each of its variables into the URL when selected

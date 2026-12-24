@@ -4334,6 +4334,14 @@ public static class ObjectSerializerTest
             Assert.Contains("Tier", ex.Message, StringComparison.Ordinal);
         }
 
+        [Fact(DisplayName = "an unknown enum value is refused with the one message every SDK uses")]
+        [Trait("bhv", "langcsharp080")]
+        public void AnUnknownEnumValueIsRefusedWithTheOneMessageEverySdkUses()
+        {
+            var ex = Assert.Throws<SerializationException>(() => _serializer.Deserialize<Subscription>("{\"rank\":1,\"tier\":\"xl\"}"));
+            Assert.Contains("Unexpected value 'xl' for enum Tier", ex.Message, StringComparison.Ordinal);
+        }
+
         [Fact(DisplayName = "a member with a description carries it as a one line doc comment directly above it")]
         [Trait("bhv", "enums009")]
         public void AMemberWithADescriptionCarriesItAsAOneLineDocCommentDirectlyAboveIt()
