@@ -32,19 +32,25 @@ class PhotoMetadata {
   factory PhotoMetadata.fromJson(Map<String, dynamic> json) {
     try {
       return PhotoMetadata(
-        caption: json['caption'] as String?,
-        isPrimary: json['isPrimary'] as bool?,
-        takenAt: json['takenAt'] != null
-            ? parseDateTime(json['takenAt'] as String)
-            : null,
-        location: json['location'] != null
-            ? PhotoMetadataLocation.fromJson(
-                json['location'] as Map<String, dynamic>,
-              )
-            : null,
+        caption: decodeAt('caption', () => json['caption'] as String?),
+        isPrimary: decodeAt('isPrimary', () => json['isPrimary'] as bool?),
+        takenAt: decodeAt(
+          'takenAt',
+          () => json['takenAt'] != null
+              ? parseDateTime(json['takenAt'] as String)
+              : null,
+        ),
+        location: decodeAt(
+          'location',
+          () => json['location'] != null
+              ? PhotoMetadataLocation.fromJson(
+                  json['location'] as Map<String, dynamic>,
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for PhotoMetadata: $e', e);
+      throw invalidValue('PhotoMetadata', e);
     }
   }
 

@@ -18,12 +18,11 @@ class SubmitTicketOptionsModel {
   /// Creates a [SubmitTicketOptionsModel] from a JSON map.
   factory SubmitTicketOptionsModel.fromJson(Map<String, dynamic> json) {
     try {
-      return SubmitTicketOptionsModel(urgent: json['urgent'] as bool?);
-    } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for SubmitTicketOptionsModel: $e',
-        e,
+      return SubmitTicketOptionsModel(
+        urgent: decodeAt('urgent', () => json['urgent'] as bool?),
       );
+    } on TypeError catch (e) {
+      throw invalidValue('SubmitTicketOptionsModel', e);
     }
   }
 

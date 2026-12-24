@@ -26,19 +26,19 @@ class PetPageNumberPage {
   factory PetPageNumberPage.fromJson(Map<String, dynamic> json) {
     try {
       return PetPageNumberPage(
-        items: json['items'] != null
-            ? deserializeArray(
-                json['items'] as List,
-                (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
-              )
-            : null,
-        hasMore: json['has_more'] as bool?,
+        items: decodeAt(
+          'items',
+          () => json['items'] != null
+              ? deserializeArray(
+                  json['items'] as List,
+                  (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
+                )
+              : null,
+        ),
+        hasMore: decodeAt('has_more', () => json['has_more'] as bool?),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for PetPageNumberPage: $e',
-        e,
-      );
+      throw invalidValue('PetPageNumberPage', e);
     }
   }
 

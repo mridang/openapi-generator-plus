@@ -45,11 +45,11 @@ class Moments {
     );
     try {
       return Moments(
-        label: json['label'] as String?,
+        label: decodeAt('label', () => json['label'] as String?),
         additionalProperties: additionalProperties,
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Moments: $e', e);
+      throw invalidValue('Moments', e);
     }
   }
 

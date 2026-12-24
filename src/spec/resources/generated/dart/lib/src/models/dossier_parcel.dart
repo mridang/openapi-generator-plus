@@ -27,19 +27,20 @@ class DossierParcel {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['grams'] == null) {
-      throw SerializationException(
-        "Missing required field 'grams' for DossierParcel",
-      );
+      throw missingField(json, 'grams', 'DossierParcel');
     }
     try {
       return DossierParcel(
-        grams: readInt64(json['grams']),
-        signer: json['signer'] != null
-            ? DossierSigner.fromJson(json['signer'] as Map<String, dynamic>)
-            : null,
+        grams: decodeAt('grams', () => readInt64(json['grams'])),
+        signer: decodeAt(
+          'signer',
+          () => json['signer'] != null
+              ? DossierSigner.fromJson(json['signer'] as Map<String, dynamic>)
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for DossierParcel: $e', e);
+      throw invalidValue('DossierParcel', e);
     }
   }
 

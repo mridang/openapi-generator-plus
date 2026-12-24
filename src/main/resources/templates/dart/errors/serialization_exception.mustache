@@ -73,8 +73,12 @@ class SerializationException extends {{rootErrorClassName}} {
 
   @override
   String toString() {
-    if (cause != null) {
-      return 'SerializationException: $message: $cause';
+    final text = '$cause';
+    /* A message that quotes the cause and goes on, with the path of the failing
+     * value, is the whole text, so it ends with that path. */
+    final quoted = message.contains(text) && !message.endsWith(text);
+    if (cause != null && !quoted) {
+      return 'SerializationException: $message: $text';
     }
     return 'SerializationException: $message';
   }

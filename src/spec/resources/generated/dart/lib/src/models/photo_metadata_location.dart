@@ -21,14 +21,11 @@ class PhotoMetadataLocation {
   factory PhotoMetadataLocation.fromJson(Map<String, dynamic> json) {
     try {
       return PhotoMetadataLocation(
-        lat: readDoubleOrNull(json['lat']),
-        lng: readDoubleOrNull(json['lng']),
+        lat: decodeAt('lat', () => readDoubleOrNull(json['lat'])),
+        lng: decodeAt('lng', () => readDoubleOrNull(json['lng'])),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for PhotoMetadataLocation: $e',
-        e,
-      );
+      throw invalidValue('PhotoMetadataLocation', e);
     }
   }
 

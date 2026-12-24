@@ -50,16 +50,17 @@ class DossierOrigin {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['system'] == null) {
-      throw SerializationException(
-        "Missing required field 'system' for DossierOrigin",
-      );
+      throw missingField(json, 'system', 'DossierOrigin');
     }
     try {
       return DossierOrigin(
-        system: DossierOriginSystemEnum.fromJson(json['system'] as String),
+        system: decodeAt(
+          'system',
+          () => DossierOriginSystemEnum.fromJson(json['system'] as String),
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for DossierOrigin: $e', e);
+      throw invalidValue('DossierOrigin', e);
     }
   }
 

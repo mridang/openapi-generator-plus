@@ -18,9 +18,11 @@ class ModelDefault {
   /// Creates a [ModelDefault] from a JSON map.
   factory ModelDefault.fromJson(Map<String, dynamic> json) {
     try {
-      return ModelDefault(kind: json['kind'] as String?);
+      return ModelDefault(
+        kind: decodeAt('kind', () => json['kind'] as String?),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for ModelDefault: $e', e);
+      throw invalidValue('ModelDefault', e);
     }
   }
 

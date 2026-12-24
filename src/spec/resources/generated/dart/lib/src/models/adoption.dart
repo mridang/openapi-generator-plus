@@ -111,7 +111,7 @@ class Adoption {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['id'] == null) {
-      throw SerializationException("Missing required field 'id' for Adoption");
+      throw missingField(json, 'id', 'Adoption');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -119,9 +119,7 @@ class Adoption {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['petId'] == null) {
-      throw SerializationException(
-        "Missing required field 'petId' for Adoption",
-      );
+      throw missingField(json, 'petId', 'Adoption');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -129,9 +127,7 @@ class Adoption {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['adoptedAt'] == null) {
-      throw SerializationException(
-        "Missing required field 'adoptedAt' for Adoption",
-      );
+      throw missingField(json, 'adoptedAt', 'Adoption');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -139,9 +135,7 @@ class Adoption {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['homeVisit'] == null) {
-      throw SerializationException(
-        "Missing required field 'homeVisit' for Adoption",
-      );
+      throw missingField(json, 'homeVisit', 'Adoption');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -149,33 +143,43 @@ class Adoption {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['status'] == null) {
-      throw SerializationException(
-        "Missing required field 'status' for Adoption",
-      );
+      throw missingField(json, 'status', 'Adoption');
     }
     try {
       return Adoption(
-        id: UuidValue.fromString(json['id'] as String),
-        petId: readInt64(json['petId']),
-        adoptedAt: parseDateTime(json['adoptedAt'] as String),
-        homeVisit: json['homeVisit'] as bool,
-        status: AdoptionStatusEnum.fromJson(json['status'] as String),
+        id: decodeAt('id', () => UuidValue.fromString(json['id'] as String)),
+        petId: decodeAt('petId', () => readInt64(json['petId'])),
+        adoptedAt: decodeAt(
+          'adoptedAt',
+          () => parseDateTime(json['adoptedAt'] as String),
+        ),
+        homeVisit: decodeAt('homeVisit', () => json['homeVisit'] as bool),
+        status: decodeAt(
+          'status',
+          () => AdoptionStatusEnum.fromJson(json['status'] as String),
+        ),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         feeUsd: json.containsKey('feeUsd')
-            ? (readDoubleOrNull(json['feeUsd']))
+            ? decodeAt('feeUsd', () => readDoubleOrNull(json['feeUsd']))
             : 0.5,
-        coverage: json['coverage'] != null
-            ? Coverage.fromJson(json['coverage'] as String)
-            : null,
-        object: json['object'] as String?,
-        type: json['type'] as String?,
-        class_: json['class'] != null
-            ? AdoptionClassEnum.fromJson(json['class'] as String)
-            : null,
+        coverage: decodeAt(
+          'coverage',
+          () => json['coverage'] != null
+              ? Coverage.fromJson(json['coverage'] as String)
+              : null,
+        ),
+        object: decodeAt('object', () => json['object'] as String?),
+        type: decodeAt('type', () => json['type'] as String?),
+        class_: decodeAt(
+          'class',
+          () => json['class'] != null
+              ? AdoptionClassEnum.fromJson(json['class'] as String)
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Adoption: $e', e);
+      throw invalidValue('Adoption', e);
     }
   }
 

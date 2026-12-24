@@ -23,21 +23,27 @@ class ShelfCounts {
   factory ShelfCounts.fromJson(Map<String, dynamic> json) {
     try {
       return ShelfCounts(
-        counts: json['counts'] != null
-            ? deserializeArray(
-                json['counts'] as List,
-                (Object? e) => readInt64(e),
-              )
-            : null,
-        byBin: json['byBin'] != null
-            ? deserializeMap(
-                json['byBin'] as Map<String, dynamic>,
-                (Object? e) => readInt64(e),
-              )
-            : null,
+        counts: decodeAt(
+          'counts',
+          () => json['counts'] != null
+              ? deserializeArray(
+                  json['counts'] as List,
+                  (Object? e) => readInt64(e),
+                )
+              : null,
+        ),
+        byBin: decodeAt(
+          'byBin',
+          () => json['byBin'] != null
+              ? deserializeMap(
+                  json['byBin'] as Map<String, dynamic>,
+                  (Object? e) => readInt64(e),
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for ShelfCounts: $e', e);
+      throw invalidValue('ShelfCounts', e);
     }
   }
 

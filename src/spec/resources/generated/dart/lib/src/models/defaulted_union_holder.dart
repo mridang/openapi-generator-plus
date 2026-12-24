@@ -21,13 +21,13 @@ class DefaultedUnionHolder {
   factory DefaultedUnionHolder.fromJson(Map<String, dynamic> json) {
     try {
       return DefaultedUnionHolder(
-        mode: json['mode'] != null ? IdOrCode.fromJson(json['mode']) : null,
+        mode: decodeAt(
+          'mode',
+          () => json['mode'] != null ? IdOrCode.fromJson(json['mode']) : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for DefaultedUnionHolder: $e',
-        e,
-      );
+      throw invalidValue('DefaultedUnionHolder', e);
     }
   }
 

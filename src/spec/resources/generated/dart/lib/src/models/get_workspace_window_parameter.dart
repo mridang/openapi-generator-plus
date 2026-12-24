@@ -23,17 +23,14 @@ class GetWorkspaceWindowParameter {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['from'] == null) {
-      throw SerializationException(
-        "Missing required field 'from' for GetWorkspaceWindowParameter",
-      );
+      throw missingField(json, 'from', 'GetWorkspaceWindowParameter');
     }
     try {
-      return GetWorkspaceWindowParameter(from: json['from'] as String);
-    } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for GetWorkspaceWindowParameter: $e',
-        e,
+      return GetWorkspaceWindowParameter(
+        from: decodeAt('from', () => json['from'] as String),
       );
+    } on TypeError catch (e) {
+      throw invalidValue('GetWorkspaceWindowParameter', e);
     }
   }
 

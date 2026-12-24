@@ -79,37 +79,44 @@ class UploadPetDocumentRequest {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['file'] == null) {
-      throw SerializationException(
-        "Missing required field 'file' for UploadPetDocumentRequest",
-      );
+      throw missingField(json, 'file', 'UploadPetDocumentRequest');
     }
     try {
       return UploadPetDocumentRequest(
-        file: json['file'] as Uint8List,
-        documentType: json['documentType'] != null
-            ? UploadPetDocumentRequestDocumentTypeEnum.fromJson(
-                json['documentType'] as String,
-              )
-            : null,
-        notes: json['notes'] as String?,
-        isPrimary: json['isPrimary'] as bool?,
-        pageCount: readInt64OrNull(json['pageCount']),
-        takenAt: json['takenAt'] != null
-            ? parseDateTime(json['takenAt'] as String)
-            : null,
+        file: decodeAt('file', () => json['file'] as Uint8List),
+        documentType: decodeAt(
+          'documentType',
+          () => json['documentType'] != null
+              ? UploadPetDocumentRequestDocumentTypeEnum.fromJson(
+                  json['documentType'] as String,
+                )
+              : null,
+        ),
+        notes: decodeAt('notes', () => json['notes'] as String?),
+        isPrimary: decodeAt('isPrimary', () => json['isPrimary'] as bool?),
+        pageCount: decodeAt(
+          'pageCount',
+          () => readInt64OrNull(json['pageCount']),
+        ),
+        takenAt: decodeAt(
+          'takenAt',
+          () => json['takenAt'] != null
+              ? parseDateTime(json['takenAt'] as String)
+              : null,
+        ),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         swatch: json.containsKey('swatch')
-            ? (json['swatch'] != null
-                  ? Swatch.fromJson(json['swatch'] as String)
-                  : null)
+            ? decodeAt(
+                'swatch',
+                () => json['swatch'] != null
+                    ? Swatch.fromJson(json['swatch'] as String)
+                    : null,
+              )
             : Swatch.green,
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for UploadPetDocumentRequest: $e',
-        e,
-      );
+      throw invalidValue('UploadPetDocumentRequest', e);
     }
   }
 

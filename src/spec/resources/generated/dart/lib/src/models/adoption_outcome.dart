@@ -25,14 +25,17 @@ class AdoptionOutcome {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['result'] == null) {
-      throw SerializationException(
-        "Missing required field 'result' for AdoptionOutcome",
-      );
+      throw missingField(json, 'result', 'AdoptionOutcome');
     }
     try {
-      return AdoptionOutcome(result: AdoptionResult.fromJson(json['result']));
+      return AdoptionOutcome(
+        result: decodeAt(
+          'result',
+          () => AdoptionResult.fromJson(json['result']),
+        ),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for AdoptionOutcome: $e', e);
+      throw invalidValue('AdoptionOutcome', e);
     }
   }
 

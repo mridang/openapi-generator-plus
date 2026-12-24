@@ -60,29 +60,30 @@ class SubmitTicket {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['subject'] == null) {
-      throw SerializationException(
-        "Missing required field 'subject' for SubmitTicket",
-      );
+      throw missingField(json, 'subject', 'SubmitTicket');
     }
     try {
       return SubmitTicket(
-        subject: json['subject'] as String,
+        subject: decodeAt('subject', () => json['subject'] as String),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         replyChannels: json.containsKey('reply_channels')
-            ? (json['reply_channels'] != null
-                  ? deserializeArray(
-                      json['reply_channels'] as List,
-                      (Object? e) =>
-                          SubmitTicketReplyChannelsEnum.fromJson(e as String),
-                    )
-                  : null)
+            ? decodeAt(
+                'reply_channels',
+                () => json['reply_channels'] != null
+                    ? deserializeArray(
+                        json['reply_channels'] as List,
+                        (Object? e) =>
+                            SubmitTicketReplyChannelsEnum.fromJson(e as String),
+                      )
+                    : null,
+              )
             : const <SubmitTicketReplyChannelsEnum>[
                 SubmitTicketReplyChannelsEnum.audio,
               ],
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for SubmitTicket: $e', e);
+      throw invalidValue('SubmitTicket', e);
     }
   }
 

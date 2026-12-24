@@ -21,12 +21,15 @@ class DossierHighlight {
   factory DossierHighlight.fromJson(Map<String, dynamic> json) {
     try {
       return DossierHighlight(
-        subject: json['subject'] != null
-            ? DossierHighlightSubject.fromJson(json['subject'])
-            : null,
+        subject: decodeAt(
+          'subject',
+          () => json['subject'] != null
+              ? DossierHighlightSubject.fromJson(json['subject'])
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for DossierHighlight: $e', e);
+      throw invalidValue('DossierHighlight', e);
     }
   }
 

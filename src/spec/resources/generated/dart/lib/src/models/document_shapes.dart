@@ -121,26 +121,37 @@ class DocumentShapes {
   factory DocumentShapes.fromJson(Map<String, dynamic> json) {
     try {
       return DocumentShapes(
-        signers: json['signers'] != null
-            ? deserializeArray(
-                json['signers'] as List,
-                (Object? e) => deserializeArray(
-                  e,
-                  (Object? e) =>
-                      DocumentShapesSignersEnum.fromJson(e as String),
-                ),
-              )
-            : null,
-        mode: json['mode'] != null
-            ? DocumentShapesModeEnum.fromJson(json['mode'] as String)
-            : null,
-        validation: json['validation'] as String?,
-        direction: json['direction'] != null
-            ? DocumentShapesDirectionEnum.fromJson(json['direction'] as String)
-            : null,
+        signers: decodeAt(
+          'signers',
+          () => json['signers'] != null
+              ? deserializeArray(
+                  json['signers'] as List,
+                  (Object? e) => deserializeArray(
+                    e,
+                    (Object? e) =>
+                        DocumentShapesSignersEnum.fromJson(e as String),
+                  ),
+                )
+              : null,
+        ),
+        mode: decodeAt(
+          'mode',
+          () => json['mode'] != null
+              ? DocumentShapesModeEnum.fromJson(json['mode'] as String)
+              : null,
+        ),
+        validation: decodeAt('validation', () => json['validation'] as String?),
+        direction: decodeAt(
+          'direction',
+          () => json['direction'] != null
+              ? DocumentShapesDirectionEnum.fromJson(
+                  json['direction'] as String,
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for DocumentShapes: $e', e);
+      throw invalidValue('DocumentShapes', e);
     }
   }
 

@@ -21,11 +21,11 @@ class UpstreamFailure {
   factory UpstreamFailure.fromJson(Map<String, dynamic> json) {
     try {
       return UpstreamFailure(
-        code: readInt32OrNull(json['code']),
-        message: json['message'] as String?,
+        code: decodeAt('code', () => readInt32OrNull(json['code'])),
+        message: decodeAt('message', () => json['message'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for UpstreamFailure: $e', e);
+      throw invalidValue('UpstreamFailure', e);
     }
   }
 

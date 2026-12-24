@@ -21,14 +21,14 @@ class TracingConfiguration2 {
   factory TracingConfiguration2.fromJson(Map<String, dynamic> json) {
     try {
       return TracingConfiguration2(
-        workflowName: json['workflowName'] as String?,
-        teamKey: json['teamKey'] as String?,
+        workflowName: decodeAt(
+          'workflowName',
+          () => json['workflowName'] as String?,
+        ),
+        teamKey: decodeAt('teamKey', () => json['teamKey'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for TracingConfiguration2: $e',
-        e,
-      );
+      throw invalidValue('TracingConfiguration2', e);
     }
   }
 

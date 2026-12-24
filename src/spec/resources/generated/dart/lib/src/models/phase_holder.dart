@@ -21,12 +21,15 @@ class PhaseHolder {
   factory PhaseHolder.fromJson(Map<String, dynamic> json) {
     try {
       return PhaseHolder(
-        phase: json['phase'] != null
-            ? Phase2.fromJson(json['phase'] as String)
-            : null,
+        phase: decodeAt(
+          'phase',
+          () => json['phase'] != null
+              ? Phase2.fromJson(json['phase'] as String)
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for PhaseHolder: $e', e);
+      throw invalidValue('PhaseHolder', e);
     }
   }
 

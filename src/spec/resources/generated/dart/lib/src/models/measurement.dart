@@ -18,9 +18,11 @@ class Measurement {
   /// Creates a [Measurement] from a JSON map.
   factory Measurement.fromJson(Map<String, dynamic> json) {
     try {
-      return Measurement(value: readDoubleOrNull(json['value']));
+      return Measurement(
+        value: decodeAt('value', () => readDoubleOrNull(json['value'])),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Measurement: $e', e);
+      throw invalidValue('Measurement', e);
     }
   }
 

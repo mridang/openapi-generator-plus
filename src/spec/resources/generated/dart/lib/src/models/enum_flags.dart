@@ -78,20 +78,24 @@ class EnumFlags {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['flag'] == null) {
-      throw SerializationException(
-        "Missing required field 'flag' for EnumFlags",
-      );
+      throw missingField(json, 'flag', 'EnumFlags');
     }
     try {
       return EnumFlags(
-        flag: EnumFlagsFlagEnum.fromJson(json['flag'] as bool),
-        ratio: json['ratio'] != null
-            ? EnumFlagsRatioEnum.fromJson((json['ratio'] as num).toDouble())
-            : null,
-        name: json['name'] as String?,
+        flag: decodeAt(
+          'flag',
+          () => EnumFlagsFlagEnum.fromJson(json['flag'] as bool),
+        ),
+        ratio: decodeAt(
+          'ratio',
+          () => json['ratio'] != null
+              ? EnumFlagsRatioEnum.fromJson((json['ratio'] as num).toDouble())
+              : null,
+        ),
+        name: decodeAt('name', () => json['name'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for EnumFlags: $e', e);
+      throw invalidValue('EnumFlags', e);
     }
   }
 

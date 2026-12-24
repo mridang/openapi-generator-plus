@@ -50,17 +50,18 @@ class StampedRecord {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['object'] == null) {
-      throw SerializationException(
-        "Missing required field 'object' for StampedRecord",
-      );
+      throw missingField(json, 'object', 'StampedRecord');
     }
     try {
       return StampedRecord(
-        id: json['id'] as String?,
-        object: StampedRecordObjectEnum.fromJson(json['object'] as String),
+        id: decodeAt('id', () => json['id'] as String?),
+        object: decodeAt(
+          'object',
+          () => StampedRecordObjectEnum.fromJson(json['object'] as String),
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for StampedRecord: $e', e);
+      throw invalidValue('StampedRecord', e);
     }
   }
 

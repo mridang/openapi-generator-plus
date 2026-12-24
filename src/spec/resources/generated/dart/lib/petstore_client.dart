@@ -363,6 +363,7 @@ export 'src/models/wrapper.dart';
 export 'src/models/wrapper_inner.dart';
 export 'src/page.dart';
 export 'src/paginator.dart';
+export 'src/retry_info.dart';
 export 'src/server_configuration.dart';
 export 'src/server_sent_event.dart';
 export 'src/servers.dart';

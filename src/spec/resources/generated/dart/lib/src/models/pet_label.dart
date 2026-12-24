@@ -25,14 +25,12 @@ class PetLabel {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['label'] == null) {
-      throw SerializationException(
-        "Missing required field 'label' for PetLabel",
-      );
+      throw missingField(json, 'label', 'PetLabel');
     }
     try {
-      return PetLabel(label: json['label'] as String);
+      return PetLabel(label: decodeAt('label', () => json['label'] as String));
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for PetLabel: $e', e);
+      throw invalidValue('PetLabel', e);
     }
   }
 

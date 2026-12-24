@@ -63,54 +63,76 @@ class SetPetPreferencesRequest {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['nickname'] == null) {
-      throw SerializationException(
-        "Missing required field 'nickname' for SetPetPreferencesRequest",
-      );
+      throw missingField(json, 'nickname', 'SetPetPreferencesRequest');
     }
     try {
       return SetPetPreferencesRequest(
-        nickname: json['nickname'] as String,
-        tags: json['tags'] != null
-            ? deserializeArray(json['tags'] as List, (Object? e) => e as String)
-            : null,
-        note: json['note'] as String?,
-        renewalDate: json['renewalDate'] != null
-            ? parseDate(json['renewalDate'] as String)
-            : null,
-        reminder: json['reminder'] != null
-            ? parseDateTime(json['reminder'] as String)
-            : null,
-        intervalDays: readInt32OrNull(json['intervalDays']),
-        ratio: readDoubleOrNull(json['ratio']),
-        urgent: json['urgent'] as bool?,
-        snooze: json['snooze'] != null
-            ? parseProtobufDuration(json['snooze'] as String)
-            : null,
-        route: json['route'] as String?,
-        aliases: json['aliases'] != null
-            ? deserializeArray(
-                json['aliases'] as List,
-                (Object? e) => e as String,
-              )
-            : null,
-        limits: json['limits'] != null
-            ? deserializeMap(
-                json['limits'] as Map<String, dynamic>,
-                (Object? e) => readInt32(e),
-              )
-            : null,
-        labels: json['labels'] != null
-            ? deserializeArray(
-                json['labels'] as List,
-                (Object? e) => e as String,
-              )
-            : null,
+        nickname: decodeAt('nickname', () => json['nickname'] as String),
+        tags: decodeAt(
+          'tags',
+          () => json['tags'] != null
+              ? deserializeArray(
+                  json['tags'] as List,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
+        note: decodeAt('note', () => json['note'] as String?),
+        renewalDate: decodeAt(
+          'renewalDate',
+          () => json['renewalDate'] != null
+              ? parseDate(json['renewalDate'] as String)
+              : null,
+        ),
+        reminder: decodeAt(
+          'reminder',
+          () => json['reminder'] != null
+              ? parseDateTime(json['reminder'] as String)
+              : null,
+        ),
+        intervalDays: decodeAt(
+          'intervalDays',
+          () => readInt32OrNull(json['intervalDays']),
+        ),
+        ratio: decodeAt('ratio', () => readDoubleOrNull(json['ratio'])),
+        urgent: decodeAt('urgent', () => json['urgent'] as bool?),
+        snooze: decodeAt(
+          'snooze',
+          () => json['snooze'] != null
+              ? parseProtobufDuration(json['snooze'] as String)
+              : null,
+        ),
+        route: decodeAt('route', () => json['route'] as String?),
+        aliases: decodeAt(
+          'aliases',
+          () => json['aliases'] != null
+              ? deserializeArray(
+                  json['aliases'] as List,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
+        limits: decodeAt(
+          'limits',
+          () => json['limits'] != null
+              ? deserializeMap(
+                  json['limits'] as Map<String, dynamic>,
+                  (Object? e) => readInt32(e),
+                )
+              : null,
+        ),
+        labels: decodeAt(
+          'labels',
+          () => json['labels'] != null
+              ? deserializeArray(
+                  json['labels'] as List,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for SetPetPreferencesRequest: $e',
-        e,
-      );
+      throw invalidValue('SetPetPreferencesRequest', e);
     }
   }
 

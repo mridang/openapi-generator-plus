@@ -18,9 +18,11 @@ class File2 {
   /// Creates a [File2] from a JSON map.
   factory File2.fromJson(Map<String, dynamic> json) {
     try {
-      return File2(checksum: json['checksum'] as String?);
+      return File2(
+        checksum: decodeAt('checksum', () => json['checksum'] as String?),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for File2: $e', e);
+      throw invalidValue('File2', e);
     }
   }
 

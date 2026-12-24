@@ -23,17 +23,14 @@ class RegisterPetWebhookRequest {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['Url'] == null) {
-      throw SerializationException(
-        "Missing required field 'Url' for RegisterPetWebhookRequest",
-      );
+      throw missingField(json, 'Url', 'RegisterPetWebhookRequest');
     }
     try {
-      return RegisterPetWebhookRequest(url: parseUri(json['Url'] as String));
-    } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for RegisterPetWebhookRequest: $e',
-        e,
+      return RegisterPetWebhookRequest(
+        url: decodeAt('Url', () => parseUri(json['Url'] as String)),
       );
+    } on TypeError catch (e) {
+      throw invalidValue('RegisterPetWebhookRequest', e);
     }
   }
 

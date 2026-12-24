@@ -841,7 +841,7 @@ void main() {
     );
 
     test(
-      'throws when no api client injected',
+      'raises when no api client injected',
       tags: ['authoauthtwotokenmgr030'],
       () {
         final auth = _createAuthenticator();

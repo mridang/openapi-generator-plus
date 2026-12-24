@@ -26,14 +26,20 @@ class Audit {
   factory Audit.fromJson(Map<String, dynamic> json) {
     try {
       return Audit(
-        tags: json['tags'] != null
-            ? deserializeArray(json['tags'] as List, (Object? e) => e as String)
-            : null,
-        score: readInt32OrNull(json['score']),
-        payload: json['payload'] as String?,
+        tags: decodeAt(
+          'tags',
+          () => json['tags'] != null
+              ? deserializeArray(
+                  json['tags'] as List,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
+        score: decodeAt('score', () => readInt32OrNull(json['score'])),
+        payload: decodeAt('payload', () => json['payload'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Audit: $e', e);
+      throw invalidValue('Audit', e);
     }
   }
 

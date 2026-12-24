@@ -27,18 +27,16 @@ class Medication {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['drugName'] == null) {
-      throw SerializationException(
-        "Missing required field 'drugName' for Medication",
-      );
+      throw missingField(json, 'drugName', 'Medication');
     }
     try {
       return Medication(
-        drugName: json['drugName'] as String,
-        dosage: json['dosage'] as String?,
-        notes: json['notes'] as String?,
+        drugName: decodeAt('drugName', () => json['drugName'] as String),
+        dosage: decodeAt('dosage', () => json['dosage'] as String?),
+        notes: decodeAt('notes', () => json['notes'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Medication: $e', e);
+      throw invalidValue('Medication', e);
     }
   }
 

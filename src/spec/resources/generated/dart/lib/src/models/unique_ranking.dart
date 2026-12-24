@@ -26,21 +26,28 @@ class UniqueRanking {
   factory UniqueRanking.fromJson(Map<String, dynamic> json) {
     try {
       return UniqueRanking(
-        measurements: json['measurements'] != null
-            ? deserializeArray(
-                json['measurements'] as List,
-                (Object? e) => Measurement.fromJson(e as Map<String, dynamic>),
-              ).toSet()
-            : null,
-        labels: json['labels'] != null
-            ? deserializeArray(
-                json['labels'] as List,
-                (Object? e) => Label.fromJson(e as Map<String, dynamic>),
-              ).toSet()
-            : null,
+        measurements: decodeAt(
+          'measurements',
+          () => json['measurements'] != null
+              ? deserializeArray(
+                  json['measurements'] as List,
+                  (Object? e) =>
+                      Measurement.fromJson(e as Map<String, dynamic>),
+                ).toSet()
+              : null,
+        ),
+        labels: decodeAt(
+          'labels',
+          () => json['labels'] != null
+              ? deserializeArray(
+                  json['labels'] as List,
+                  (Object? e) => Label.fromJson(e as Map<String, dynamic>),
+                ).toSet()
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for UniqueRanking: $e', e);
+      throw invalidValue('UniqueRanking', e);
     }
   }
 

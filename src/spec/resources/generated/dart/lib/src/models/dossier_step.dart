@@ -82,46 +82,73 @@ class DossierStep {
   factory DossierStep.fromJson(Map<String, dynamic> json) {
     try {
       return DossierStep(
-        outputs: json['outputs'] != null
-            ? deserializeArray(
-                json['outputs'] as List,
-                (Object? e) => e as String,
-              )
-            : null,
-        gate: json['gate'] != null
-            ? DossierStepGate.fromJson(json['gate'] as Map<String, dynamic>)
-            : null,
-        effect: json['effect'] != null
-            ? DossierStepEffectEnum.fromJson(json['effect'] as String)
-            : null,
-        kind: json['kind'] != null
-            ? DossierStepKind.fromJson(json['kind'] as String)
-            : null,
-        verdict: json['verdict'] != null
-            ? DossierVerdict.fromJson(json['verdict'])
-            : null,
-        phase: json['phase'] != null
-            ? DossierStepKind.fromJson(json['phase'] as String)
-            : null,
-        labels: json['labels'] != null
-            ? deserializeArray(
-                json['labels'] as List,
-                (Object? e) => e as String,
-              )
-            : null,
+        outputs: decodeAt(
+          'outputs',
+          () => json['outputs'] != null
+              ? deserializeArray(
+                  json['outputs'] as List,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
+        gate: decodeAt(
+          'gate',
+          () => json['gate'] != null
+              ? DossierStepGate.fromJson(json['gate'] as Map<String, dynamic>)
+              : null,
+        ),
+        effect: decodeAt(
+          'effect',
+          () => json['effect'] != null
+              ? DossierStepEffectEnum.fromJson(json['effect'] as String)
+              : null,
+        ),
+        kind: decodeAt(
+          'kind',
+          () => json['kind'] != null
+              ? DossierStepKind.fromJson(json['kind'] as String)
+              : null,
+        ),
+        verdict: decodeAt(
+          'verdict',
+          () => json['verdict'] != null
+              ? DossierVerdict.fromJson(json['verdict'])
+              : null,
+        ),
+        phase: decodeAt(
+          'phase',
+          () => json['phase'] != null
+              ? DossierStepKind.fromJson(json['phase'] as String)
+              : null,
+        ),
+        labels: decodeAt(
+          'labels',
+          () => json['labels'] != null
+              ? deserializeArray(
+                  json['labels'] as List,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         mode: json.containsKey('mode')
-            ? (json['mode'] != null
-                  ? DossierMode.fromJson(json['mode'] as String)
-                  : null)
+            ? decodeAt(
+                'mode',
+                () => json['mode'] != null
+                    ? DossierMode.fromJson(json['mode'] as String)
+                    : null,
+              )
             : DossierMode.default_,
-        tag: json['tag'] != null
-            ? DossierTag.fromJson(json['tag'] as Map<String, dynamic>)
-            : null,
+        tag: decodeAt(
+          'tag',
+          () => json['tag'] != null
+              ? DossierTag.fromJson(json['tag'] as Map<String, dynamic>)
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for DossierStep: $e', e);
+      throw invalidValue('DossierStep', e);
     }
   }
 

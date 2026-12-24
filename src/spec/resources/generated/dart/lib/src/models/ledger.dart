@@ -27,22 +27,23 @@ class Ledger {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['entryId'] == null) {
-      throw SerializationException(
-        "Missing required field 'entryId' for Ledger",
-      );
+      throw missingField(json, 'entryId', 'Ledger');
     }
     try {
       return Ledger(
-        entryId: readInt64(json['entryId']),
-        entryIds: json['entryIds'] != null
-            ? deserializeArray(
-                json['entryIds'] as List,
-                (Object? e) => readInt64(e),
-              )
-            : null,
+        entryId: decodeAt('entryId', () => readInt64(json['entryId'])),
+        entryIds: decodeAt(
+          'entryIds',
+          () => json['entryIds'] != null
+              ? deserializeArray(
+                  json['entryIds'] as List,
+                  (Object? e) => readInt64(e),
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Ledger: $e', e);
+      throw invalidValue('Ledger', e);
     }
   }
 

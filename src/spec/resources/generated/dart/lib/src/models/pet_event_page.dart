@@ -23,16 +23,19 @@ class PetEventPage {
   factory PetEventPage.fromJson(Map<String, dynamic> json) {
     try {
       return PetEventPage(
-        events: json['events'] != null
-            ? deserializeArray(
-                json['events'] as List,
-                (Object? e) => e as String,
-              )
-            : null,
-        upto: json['upto'] as String?,
+        events: decodeAt(
+          'events',
+          () => json['events'] != null
+              ? deserializeArray(
+                  json['events'] as List,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
+        upto: decodeAt('upto', () => json['upto'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for PetEventPage: $e', e);
+      throw invalidValue('PetEventPage', e);
     }
   }
 

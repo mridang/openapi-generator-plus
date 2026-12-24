@@ -27,9 +27,7 @@ class Reservation {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['reservationId'] == null) {
-      throw SerializationException(
-        "Missing required field 'reservationId' for Reservation",
-      );
+      throw missingField(json, 'reservationId', 'Reservation');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -37,17 +35,18 @@ class Reservation {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['quantity'] == null) {
-      throw SerializationException(
-        "Missing required field 'quantity' for Reservation",
-      );
+      throw missingField(json, 'quantity', 'Reservation');
     }
     try {
       return Reservation(
-        reservationId: readInt64(json['reservationId']),
-        quantity: readInt32(json['quantity']),
+        reservationId: decodeAt(
+          'reservationId',
+          () => readInt64(json['reservationId']),
+        ),
+        quantity: decodeAt('quantity', () => readInt32(json['quantity'])),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Reservation: $e', e);
+      throw invalidValue('Reservation', e);
     }
   }
 

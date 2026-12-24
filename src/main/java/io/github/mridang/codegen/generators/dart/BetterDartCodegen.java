@@ -290,6 +290,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add("call_hook.mustache", srcDir, "call_hook.dart");
             filePlan.add("call_info.mustache", srcDir, "call_info.dart");
             filePlan.add("call_outcome.mustache", srcDir, "call_outcome.dart");
+            filePlan.add("retry_info.mustache", srcDir, "retry_info.dart");
             filePlan.add("api_response.mustache", srcDir, "api_http_response.dart");
             filePlan.add("api_result.mustache", srcDir, "api_result.dart");
             filePlan.add("api_stream_response.mustache", srcDir, "api_stream_response.dart");
@@ -641,9 +642,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             if (items == null) {
                 return null;
             }
-            return items.isArray || items.isMap
-                    ? "deserializeMapFromJson(body, " + itemDecoder(items) + as
-                    : "(deserializeRaw(body) as Map<dynamic, dynamic>).cast<String, " + items.dataType + ">()";
+            return "deserializeMapFromJson(body, " + itemDecoder(items) + as;
         }
         return returnDecode != null
                 ? returnDecode
@@ -807,8 +806,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             return null;
         }
         if (model.positional()) {
-            return Character.toLowerCase(type.charAt(0)) + type.substring(1)
-                    + "FromJson(deserializeRaw(" + source + "))";
+            return "decodeBody(" + source + ", " + Character.toLowerCase(type.charAt(0)) + type.substring(1)
+                    + "FromJson)";
         }
         if (model.kind() == DecidedModel.Kind.ENUM) {
             return type + ".fromJson(deserializeRaw(" + source + ") as " + model.rawType() + ")";

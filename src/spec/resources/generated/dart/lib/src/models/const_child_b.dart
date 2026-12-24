@@ -47,16 +47,17 @@ class ConstChildB {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['object'] == null) {
-      throw SerializationException(
-        "Missing required field 'object' for ConstChildB",
-      );
+      throw missingField(json, 'object', 'ConstChildB');
     }
     try {
       return ConstChildB(
-        object: ConstChildBObjectEnum.fromJson(json['object'] as String),
+        object: decodeAt(
+          'object',
+          () => ConstChildBObjectEnum.fromJson(json['object'] as String),
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for ConstChildB: $e', e);
+      throw invalidValue('ConstChildB', e);
     }
   }
 

@@ -29,9 +29,7 @@ class Ship extends Vessel {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['registration'] == null) {
-      throw SerializationException(
-        "Missing required field 'registration' for Ship",
-      );
+      throw missingField(json, 'registration', 'Ship');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -39,20 +37,23 @@ class Ship extends Vessel {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['tonnage'] == null) {
-      throw SerializationException("Missing required field 'tonnage' for Ship");
+      throw missingField(json, 'tonnage', 'Ship');
     }
     try {
       return Ship(
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         vesselType: json.containsKey('vesselType')
-            ? (json['vesselType'] as String?)
+            ? decodeAt('vesselType', () => json['vesselType'] as String?)
             : 'ship',
-        registration: json['registration'] as String,
-        tonnage: readInt32(json['tonnage']),
+        registration: decodeAt(
+          'registration',
+          () => json['registration'] as String,
+        ),
+        tonnage: decodeAt('tonnage', () => readInt32(json['tonnage'])),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Ship: $e', e);
+      throw invalidValue('Ship', e);
     }
   }
 

@@ -19,13 +19,13 @@ class WeeklyRestriction {
   factory WeeklyRestriction.fromJson(Map<String, dynamic> json) {
     try {
       return WeeklyRestriction(
-        startDayOfWeek: readInt64OrNull(json['start_day_of_week']),
+        startDayOfWeek: decodeAt(
+          'start_day_of_week',
+          () => readInt64OrNull(json['start_day_of_week']),
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for WeeklyRestriction: $e',
-        e,
-      );
+      throw invalidValue('WeeklyRestriction', e);
     }
   }
 

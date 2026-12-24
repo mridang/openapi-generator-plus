@@ -684,6 +684,28 @@ void main() {
     });
   });
 
+  group('TransportOptions idempotencyHeader', () {
+    test('an idempotency header is off by default and a name that is not a valid header name is refused', tags: ['retries069'], () {
+      expect(TransportOptionsBuilder().build().idempotencyHeader, isNull);
+
+      final named = TransportOptionsBuilder().idempotencyHeader('{{{idempotency.exampleHeader}}}').build();
+      expect(named.idempotencyHeader, equals('{{{idempotency.exampleHeader}}}'));
+      expect(named.toString(), contains('idempotencyHeader: {{{idempotency.exampleHeader}}}'));
+      expect(TransportOptionsBuilder().idempotencyHeader('X').idempotencyHeader(null).build().idempotencyHeader, isNull);
+
+      for (final name in ['', 'Idempotency Key', 'Key:', 'Key\r\nX-Evil', 'Key\n', 'Clé']) {
+        expect(
+          () => TransportOptionsBuilder().idempotencyHeader(name),
+          throwsA(isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            equals("Invalid idempotencyHeader: must be a valid HTTP header name (got '$name')"),
+          )),
+        );
+      }
+    });
+  });
+
   group('TransportOptions maxResponseBytes', () {
     test('the maximum response size is off by default and refuses zero or a negative value', tags: ['options069'], () {
       expect(TransportOptionsBuilder().build().maxResponseBytes, isNull);

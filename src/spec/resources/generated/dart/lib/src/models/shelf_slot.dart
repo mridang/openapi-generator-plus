@@ -18,9 +18,11 @@ class ShelfSlot {
   /// Creates a [ShelfSlot] from a JSON map.
   factory ShelfSlot.fromJson(Map<String, dynamic> json) {
     try {
-      return ShelfSlot(aisle: json['aisle'] as String?);
+      return ShelfSlot(
+        aisle: decodeAt('aisle', () => json['aisle'] as String?),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for ShelfSlot: $e', e);
+      throw invalidValue('ShelfSlot', e);
     }
   }
 

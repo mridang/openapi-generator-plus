@@ -23,14 +23,14 @@ class PostNoteRequest {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['text'] == null) {
-      throw SerializationException(
-        "Missing required field 'text' for PostNoteRequest",
-      );
+      throw missingField(json, 'text', 'PostNoteRequest');
     }
     try {
-      return PostNoteRequest(text: json['text'] as String);
+      return PostNoteRequest(
+        text: decodeAt('text', () => json['text'] as String),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for PostNoteRequest: $e', e);
+      throw invalidValue('PostNoteRequest', e);
     }
   }
 

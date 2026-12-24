@@ -59,77 +59,101 @@ class FormatDefaults {
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         identifier: json.containsKey('identifier')
-            ? (json['identifier'] != null
-                  ? UuidValue.fromString(json['identifier'] as String)
-                  : null)
+            ? decodeAt(
+                'identifier',
+                () => json['identifier'] != null
+                    ? UuidValue.fromString(json['identifier'] as String)
+                    : null,
+              )
             : UuidValue.fromString('3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f'),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         homepage: json.containsKey('homepage')
-            ? (json['homepage'] != null
-                  ? parseUri(json['homepage'] as String)
-                  : null)
+            ? decodeAt(
+                'homepage',
+                () => json['homepage'] != null
+                    ? parseUri(json['homepage'] as String)
+                    : null,
+              )
             : 'https://example.com/start',
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         alarm: json.containsKey('alarm')
-            ? (json['alarm'] as String?)
+            ? decodeAt('alarm', () => json['alarm'] as String?)
             : '08:30:15',
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         interval: json.containsKey('interval')
-            ? (json['interval'] != null
-                  ? parseProtobufDuration(json['interval'] as String)
-                  : null)
+            ? decodeAt(
+                'interval',
+                () => json['interval'] != null
+                    ? parseProtobufDuration(json['interval'] as String)
+                    : null,
+              )
             : const Duration(microseconds: 5400000000),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         token: json.containsKey('token')
-            ? (json['token'] != null
-                  ? decodeBase64(json['token'] as String)
-                  : null)
+            ? decodeAt(
+                'token',
+                () => json['token'] != null
+                    ? decodeBase64(json['token'] as String)
+                    : null,
+              )
             : Uint8List.fromList([104, 101, 108, 108, 111]),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         gateway: json.containsKey('gateway')
-            ? (json['gateway'] != null
-                  ? parseIpv4Address(json['gateway'] as String)
-                  : null)
+            ? decodeAt(
+                'gateway',
+                () => json['gateway'] != null
+                    ? parseIpv4Address(json['gateway'] as String)
+                    : null,
+              )
             : '192.0.2.1',
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         relay: json.containsKey('relay')
-            ? (json['relay'] != null
-                  ? parseIpv6Address(json['relay'] as String)
-                  : null)
+            ? decodeAt(
+                'relay',
+                () => json['relay'] != null
+                    ? parseIpv6Address(json['relay'] as String)
+                    : null,
+              )
             : '2001:db8::1',
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         fee: json.containsKey('fee')
-            ? (readDecimalOrNull(json, 'fee'))
+            ? decodeAt('fee', () => readDecimalOrNull(json, 'fee'))
             : Decimal.parse('12.5'),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         total: json.containsKey('total')
-            ? (parseDecimalStringOrNull(json['total']))
+            ? decodeAt('total', () => parseDecimalStringOrNull(json['total']))
             : Decimal.parse('7.25'),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         createdOn: json.containsKey('createdOn')
-            ? (json['createdOn'] != null
-                  ? parseDate(json['createdOn'] as String)
-                  : null)
+            ? decodeAt(
+                'createdOn',
+                () => json['createdOn'] != null
+                    ? parseDate(json['createdOn'] as String)
+                    : null,
+              )
             : DateTime.parse('2024-01-02'),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         createdAt: json.containsKey('createdAt')
-            ? (json['createdAt'] != null
-                  ? parseDateTime(json['createdAt'] as String)
-                  : null)
+            ? decodeAt(
+                'createdAt',
+                () => json['createdAt'] != null
+                    ? parseDateTime(json['createdAt'] as String)
+                    : null,
+              )
             : DateTime.parse('2024-01-02T03:04:05Z'),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for FormatDefaults: $e', e);
+      throw invalidValue('FormatDefaults', e);
     }
   }
 

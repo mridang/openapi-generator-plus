@@ -22,6 +22,88 @@ export 'iso8601_duration.dart'
         parseProtobufDuration,
         validatePartialTime;
 
+/// The path from the body to the value each decode failure is about, the
+/// innermost segment first: a [String] is a property name or a map key and an
+/// [int] is a list index. A failure of the whole body has no entry.
+final Expando<List<Object>> _failurePaths = Expando<List<Object>>('failurePaths');
+
+/// Runs [read], the decoder of the value at [segment] (a property name, a map key
+/// or a list index), and records [segment] in the path of an error it throws. The
+/// error itself is thrown on unchanged.
+T decodeAt<T>(Object segment, T Function() read) {
+  try {
+    return read();
+  } catch (e) {
+    (_failurePaths[e] ??= <Object>[]).add(segment);
+    rethrow;
+  }
+}
+
+/// [failure], raised in place of [cause], as the error of the same value.
+SerializationException _inPlaceOf(Object cause, SerializationException failure) {
+  _failurePaths[failure] = _failurePaths[cause];
+  return failure;
+}
+
+/// The error of a JSON value of the wrong type in a property of [model].
+SerializationException invalidValue(String model, TypeError cause) => _inPlaceOf(
+    cause, SerializationException('Invalid value for $model: $cause', cause));
+
+/// The error of a required property [name] of [model] that [json] does not hold.
+/// One that is present but null is an error of the property, and one that is
+/// absent an error of the model.
+SerializationException missingField(
+    Map<String, dynamic> json, String name, String model) {
+  final failure =
+      SerializationException("Missing required field '$name' for $model");
+  if (json.containsKey(name)) {
+    _failurePaths[failure] = <Object>[name];
+  }
+  return failure;
+}
+
+/// A name written in a path as it is; any other is written as a quoted key.
+final RegExp _plainPathName = RegExp(r'^[{{{decodePath.plainNameClass}}}]+$');
+
+/// The end of a decode error's text, which names the place of the failing value;
+/// empty for a failure of the whole body.
+String _placeOf(Object error) {
+  final path =
+      error is Error || error is Exception ? _failurePaths[error] : null;
+  if (path == null) return '';
+  final text = StringBuffer();
+  for (final segment in path.reversed) {
+    if (segment is int) {
+      text.write('[$segment]');
+    } else if (_plainPathName.hasMatch('$segment')) {
+      if (text.isNotEmpty) text.write('{{{decodePath.separator}}}');
+      text.write(segment);
+    } else {
+      final escaped =
+          '$segment'.replaceAll(r'\', r'\\').replaceAll('"', r'\"');
+      text.write('["$escaped"]');
+    }
+  }
+  return '{{{decodePath.open}}}$text{{{decodePath.close}}}';
+}
+
+/// Throws [error], raised while a body was decoded, as the
+/// [SerializationException] the caller sees, which ends with the path of the
+/// failing value.
+Never _failDecode(Object error, StackTrace trace) {
+  final place = _placeOf(error);
+  if (error is! SerializationException) {
+    throw SerializationException(
+        'Failed to deserialize JSON: $error$place', error);
+  }
+  Error.throwWithStackTrace(
+    place.isEmpty
+        ? error
+        : SerializationException('${error.message}$place', error.cause),
+    trace,
+  );
+}
+
 /// Reads [value], a decoded JSON number, as a finite [double].
 ///
 /// A literal beyond the double range (`1e400`) decodes to infinity, which the
@@ -594,9 +676,8 @@ T? deserialize<T>(String data, T Function(Map<String, dynamic>) fromJson) {
       return fromJson(decoded);
     }
     throw SerializationException('Expected JSON object, got ${decoded.runtimeType}');
-  } catch (e) {
-    if (e is SerializationException) rethrow;
-    throw SerializationException('Failed to deserialize JSON: $e', e);
+  } catch (e, s) {
+    _failDecode(e, s);
   }
 }
 
@@ -614,13 +695,14 @@ List<T>? deserializeList<T>(String data, T Function(Map<String, dynamic>) fromJs
     final decoded = parseJson(data);
     if (decoded is List) {
       return decoded
-          .map((item) => fromJson(item as Map<String, dynamic>))
+          .indexed
+          .map((entry) => decodeAt(
+              entry.$1, () => fromJson(entry.$2 as Map<String, dynamic>)))
           .toList();
     }
     throw SerializationException('Expected JSON array, got ${decoded.runtimeType}');
-  } catch (e) {
-    if (e is SerializationException) rethrow;
-    throw SerializationException('Failed to deserialize JSON: $e', e);
+  } catch (e, s) {
+    _failDecode(e, s);
   }
 }
 
@@ -643,14 +725,16 @@ List<T> deserializeArray<T>(Object? json, T Function(dynamic) deserializeElement
   final sources = _numberSources[json];
   return [
     for (var i = 0; i < json.length; i++)
-      _deserializeElement(json[i], deserializeElement, sources?[i]),
+      _deserializeElement(i, json[i], deserializeElement, sources?[i]),
   ];
 }
 
-/// Applies [deserializeElement] to one element of a container. A cast or type
+/// Applies [deserializeElement] to one element of a container, the one at
+/// [segment] (a list index or a map key). A cast or type
 /// failure inside it becomes a [SerializationException], as at the top level.
 /// [source] is the element's number source text, if one was recorded.
 T _deserializeElement<T>(
+  Object segment,
   Object? item,
   T Function(dynamic) deserializeElement, [
   String? source,
@@ -658,10 +742,11 @@ T _deserializeElement<T>(
   final saved = _pendingNumberSource;
   _pendingNumberSource = source;
   try {
-    return deserializeElement(item);
+    return decodeAt(segment, () => deserializeElement(item));
   } catch (e) {
     if (e is SerializationException) rethrow;
-    throw SerializationException('Failed to deserialize element: $e', e);
+    throw _inPlaceOf(
+        e, SerializationException('Failed to deserialize element: $e', e));
   } finally {
     _pendingNumberSource = saved;
   }
@@ -740,7 +825,7 @@ Map<String, T> deserializeMap<T>(Object? json, T Function(dynamic) deserializeVa
   return json.map(
     (k, v) => MapEntry(
       k as String,
-      _deserializeElement(v, deserializeValue, sources?[k]),
+      _deserializeElement(k, v, deserializeValue, sources?[k]),
     ),
   );
 }
@@ -765,9 +850,8 @@ Map<String, T>? deserializeMapFromJson<T>(
   }
   try {
     return deserializeMap(parseJson(data), deserializeValue);
-  } catch (e) {
-    if (e is SerializationException) rethrow;
-    throw SerializationException('Failed to deserialize JSON: $e', e);
+  } catch (e, s) {
+    _failDecode(e, s);
   }
 }
 
@@ -789,9 +873,19 @@ List<T>? deserializeArrayFromJson<T>(
   }
   try {
     return deserializeArray(parseJson(data), deserializeElement);
-  } catch (e) {
-    if (e is SerializationException) rethrow;
-    throw SerializationException('Failed to deserialize JSON: $e', e);
+  } catch (e, s) {
+    _failDecode(e, s);
+  }
+}
+
+/// Decodes [data], a JSON response body, with [decode], for a type with no
+/// `fromJson` of its own, such as a tuple.
+T decodeBody<T>(String data, T Function(Object?) decode) {
+  final decoded = deserializeRaw(data);
+  try {
+    return decode(decoded);
+  } catch (e, s) {
+    _failDecode(e, s);
   }
 }
 

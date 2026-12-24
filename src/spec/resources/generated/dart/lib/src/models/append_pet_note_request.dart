@@ -21,14 +21,11 @@ class AppendPetNoteRequest {
   factory AppendPetNoteRequest.fromJson(Map<String, dynamic> json) {
     try {
       return AppendPetNoteRequest(
-        note: json['note'] as String?,
-        pinned: json['pinned'] as bool?,
+        note: decodeAt('note', () => json['note'] as String?),
+        pinned: decodeAt('pinned', () => json['pinned'] as bool?),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for AppendPetNoteRequest: $e',
-        e,
-      );
+      throw invalidValue('AppendPetNoteRequest', e);
     }
   }
 

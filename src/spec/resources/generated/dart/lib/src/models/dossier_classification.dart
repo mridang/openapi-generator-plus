@@ -46,17 +46,17 @@ class DossierClassification {
   factory DossierClassification.fromJson(Map<String, dynamic> json) {
     try {
       return DossierClassification(
-        template: json['\$template'] != null
-            ? DossierClassificationTemplateEnum.fromJson(
-                json['\$template'] as String,
-              )
-            : null,
+        template: decodeAt(
+          '\$template',
+          () => json['\$template'] != null
+              ? DossierClassificationTemplateEnum.fromJson(
+                  json['\$template'] as String,
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for DossierClassification: $e',
-        e,
-      );
+      throw invalidValue('DossierClassification', e);
     }
   }
 

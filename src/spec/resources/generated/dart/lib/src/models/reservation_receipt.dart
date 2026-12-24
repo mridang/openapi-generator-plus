@@ -35,9 +35,7 @@ class ReservationReceipt {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['receiptCode'] == null) {
-      throw SerializationException(
-        "Missing required field 'receiptCode' for ReservationReceipt",
-      );
+      throw missingField(json, 'receiptCode', 'ReservationReceipt');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -45,23 +43,27 @@ class ReservationReceipt {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['expiresAt'] == null) {
-      throw SerializationException(
-        "Missing required field 'expiresAt' for ReservationReceipt",
-      );
+      throw missingField(json, 'expiresAt', 'ReservationReceipt');
     }
     try {
       return ReservationReceipt(
-        receiptCode: json['receiptCode'] as String,
-        expiresAt: parseDateTime(json['expiresAt'] as String),
-        treatment: json['treatment'] != null
-            ? TreatmentChoice.fromJson(json['treatment'])
-            : null,
+        receiptCode: decodeAt(
+          'receiptCode',
+          () => json['receiptCode'] as String,
+        ),
+        expiresAt: decodeAt(
+          'expiresAt',
+          () => parseDateTime(json['expiresAt'] as String),
+        ),
+        treatment: decodeAt(
+          'treatment',
+          () => json['treatment'] != null
+              ? TreatmentChoice.fromJson(json['treatment'])
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for ReservationReceipt: $e',
-        e,
-      );
+      throw invalidValue('ReservationReceipt', e);
     }
   }
 

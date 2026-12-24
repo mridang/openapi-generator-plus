@@ -315,10 +315,10 @@ public final class DartModelDescriptor {
                 .rule("read", "tuple", "%{fn}FromJson(" + value + ")")
                 .rule("read", "object", "%{type}.fromJson(" + value + " as Map<String, dynamic>)")
                 .rule("read", "union", "%{type}.fromJson(" + value + ")");
-        codec.rule("readMapOf", "bytes",
-                        "(" + value + " as Map<String, dynamic>).map((k, v) => MapEntry(k, decodeBase64(v as String)))")
-                .rule("readMapOf", "castable", "(" + value + " as Map<String, dynamic>).cast<String, %{type}%{nullable??}>()")
-                .rule("readMapOf", "!bytes,!castable", "deserializeMap(" + value + " as Map<String, dynamic>, %{self:decode})");
+        final String entries = "deserializeMap(" + value + " as Map<String, dynamic>, ";
+        codec.rule("readMapOf", "castable,any", "(" + value + " as Map<String, dynamic>).cast<String, %{type}%{nullable??}>()")
+                .rule("readMapOf", "castable,!any", entries + fn + "e as %{type}%{nullable??})")
+                .rule("readMapOf", "!castable", entries + "%{self:decode})");
         final String present = value + " != null ? %{self:read} : null";
         codec.rule("readOptional", "list", present)
                 .rule("readOptional", "map", "%{item:readOptionalMapOf}")
@@ -334,12 +334,12 @@ public final class DartModelDescriptor {
             "ipv4", "ipv6", "secret", "tuple", "object", "union"}) {
             codec.rule("readOptional", converted, present);
         }
-        codec.rule("readOptionalMapOf", "bytes",
-                        "(" + value + " as Map<String, dynamic>?)?.map((k, v) => MapEntry(k, decodeBase64(v as String)))")
-                .rule("readOptionalMapOf", "castable",
+        codec.rule("readOptionalMapOf", "castable,any",
                         "(" + value + " as Map<String, dynamic>?)?.cast<String, %{type}%{nullable??}>()")
-                .rule("readOptionalMapOf", "!bytes,!castable",
-                        value + " != null ? deserializeMap(" + value + " as Map<String, dynamic>, %{self:decode}) : null");
+                .rule("readOptionalMapOf", "castable,!any",
+                        value + " != null ? " + entries + fn + "e as %{type}%{nullable??}) : null")
+                .rule("readOptionalMapOf", "!castable",
+                        value + " != null ? " + entries + "%{self:decode}) : null");
         codec.rule("variant", "int32", "readInt32(json)")
                 .rule("variant", "int64", "readInt64(json)")
                 .rule("variant", "unformattedInteger", "readInt64(json)")

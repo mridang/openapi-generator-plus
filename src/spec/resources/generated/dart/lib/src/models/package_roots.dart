@@ -88,9 +88,7 @@ class PackageRoots {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['java'] == null) {
-      throw SerializationException(
-        "Missing required field 'java' for PackageRoots",
-      );
+      throw missingField(json, 'java', 'PackageRoots');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -98,29 +96,33 @@ class PackageRoots {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['system'] == null) {
-      throw SerializationException(
-        "Missing required field 'system' for PackageRoots",
-      );
+      throw missingField(json, 'system', 'PackageRoots');
     }
     try {
       return PackageRoots(
-        java: json['java'] as String,
-        system: json['system'] as String,
-        kind: json['kind'] != null
-            ? PackageRootsKindEnum.fromJson(json['kind'] as String)
-            : null,
+        java: decodeAt('java', () => json['java'] as String),
+        system: decodeAt('system', () => json['system'] as String),
+        kind: decodeAt(
+          'kind',
+          () => json['kind'] != null
+              ? PackageRootsKindEnum.fromJson(json['kind'] as String)
+              : null,
+        ),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         uiControl: json.containsKey('ui:control')
-            ? (json['ui:control'] != null
-                  ? PackageRootsUiControlEnum.fromJson(
-                      json['ui:control'] as String,
-                    )
-                  : null)
+            ? decodeAt(
+                'ui:control',
+                () => json['ui:control'] != null
+                    ? PackageRootsUiControlEnum.fromJson(
+                        json['ui:control'] as String,
+                      )
+                    : null,
+              )
             : PackageRootsUiControlEnum.input,
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for PackageRoots: $e', e);
+      throw invalidValue('PackageRoots', e);
     }
   }
 

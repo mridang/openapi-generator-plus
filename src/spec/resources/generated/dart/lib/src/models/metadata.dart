@@ -44,13 +44,16 @@ class Metadata {
     );
     try {
       return Metadata(
-        createdAt: json['createdAt'] != null
-            ? parseDateTime(json['createdAt'] as String)
-            : null,
+        createdAt: decodeAt(
+          'createdAt',
+          () => json['createdAt'] != null
+              ? parseDateTime(json['createdAt'] as String)
+              : null,
+        ),
         additionalProperties: additionalProperties,
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Metadata: $e', e);
+      throw invalidValue('Metadata', e);
     }
   }
 

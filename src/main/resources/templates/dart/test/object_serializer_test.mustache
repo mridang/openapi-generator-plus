@@ -3043,6 +3043,136 @@ void main() {
     });
   });
 
+  group('path of a decode failure', () {
+    Object? tags(String body) => deserializeList(body, Tag.fromJson);
+    Object? pets(String body) => deserializeList(body, Pet.fromJson);
+    Object? pet(String body) => deserialize(body, Pet.fromJson);
+    Object? nested(String body) => deserialize(body, NestedMapHolder.fromJson);
+    Object? defaults(String body) => deserialize(body, Defaults.fromJson);
+    Object? order(String body) => deserialize(body, Order.fromJson);
+    Object? natives(String body) => deserialize(body, NativeValues.fromJson);
+    Object? parcels(String body) => deserializeArrayFromJson(body, (e) => Parcel.fromJson(e));
+    Object? foods(String body) => deserializeArrayFromJson(body, (e) => PetFood.fromJson(e));
+    Object? tagMap(String body) =>
+        deserializeMapFromJson(body, (e) => Tag.fromJson(e as Map<String, dynamic>));
+
+    SerializationException failureOf(String body, Object? Function(String) decode) {
+      try {
+        decode(body);
+      } on SerializationException catch (e) {
+        return e;
+      }
+      fail('$body was decoded');
+    }
+
+    void expectPath(String body, Object? Function(String) decode, String path) {
+      final failure = failureOf(body, decode);
+      final place = '{{{decodePath.open}}}$path{{{decodePath.close}}}';
+      expect(failure.message, endsWith(place), reason: body);
+      expect(failure.toString(), endsWith(place), reason: body);
+      expect('{{{decodePath.open}}}'.allMatches(failure.message), hasLength(1), reason: body);
+    }
+
+    test('a decode failure inside a nested value ends with the path of that value', tags: ['errors206'], () async {
+      const pair = '"name":"a","photoUrls":[]';
+      final cases = <(String, Object? Function(String), String)>[
+        ('{"id":"x"}', (b) => deserialize(b, Category.fromJson), 'id'),
+        ('{$pair,"category":{"id":"x"}}', pet, 'category.id'),
+        ('{$pair,"category":5}', pet, 'category'),
+        ('{$pair,"tags":[{},{},{"id":"x"}]}', pet, 'tags[2].id'),
+        ('{"value":"a","child":{"value":"b","child":{"value":3}}}', (b) => deserialize(b, TreeNode.fromJson), 'child.child.value'),
+        ('[{"id":1},{"id":"x"}]', tags, '[1].id'),
+        ('[{},null]', tags, '[1]'),
+        ('{"priority":3,"matrix":[[1],[2,3,1.5]]}', (b) => deserialize(b, StockItem.fromJson), 'matrix[1][2]'),
+        ('{"a":{"id":1},"b":{"id":"x"}}', tagMap, 'b.id'),
+        ('{"scopes":{"one":{"two":{"id":"x"}}}}', nested, 'scopes.one.two.id'),
+        ('{"a":1,"b":"x"}', (b) => deserialize(b, Counters.fromJson), 'b'),
+        ('{"window":1,"annotations":{"a":"b","c":1}}', (b) => deserialize(b, DossierRecord.fromJson), 'annotations.c'),
+        ('{"labels":{"a":"AA==","b":"A"}}', (b) => deserialize(b, BinaryVault.fromJson), 'labels.b'),
+        ('{$pair,"status":"gone"}', pet, 'status'),
+        ('[{$pair,"status":"gone"}]', pets, '[0].status'),
+        ('[{"name":null,"photoUrls":[]}]', pets, '[0].name'),
+        ('[{$pair},{"photoUrls":[]}]', pets, '[1]'),
+        ('[{"size":1}]', foods, '[0]'),
+        ('[{"foodType":"none"}]', foods, '[0]'),
+        ('[{},{"rogue":1}]', (b) => deserializeList(b, StrictTag.fromJson), '[1]'),
+        ('[{"kind":"letter","route":["depot","x"]}]', parcels, '[0].route[1]'),
+        ('["depot","x"]', (b) => decodeBody(b, letterRouteFromJson), '[1]'),
+        ('{"readings":[1,true]}', defaults, 'readings[1]'),
+        ('{"dates":["2024-01-01","2024-02-31"]}', defaults, 'dates[1]'),
+        ('[{"quantity":2147483648}]', (b) => deserializeList(b, Order.fromJson), '[0].quantity'),
+        ('{"trackingId":"x"}', order, 'trackingId'),
+        ('{"shipDate":"tomorrow"}', order, 'shipDate'),
+        ('{"wait":""}', natives, 'wait'),
+        ('{"amount":"1.5"}', natives, 'amount'),
+        ('{"scans":["AA==","A"]}', (b) => deserialize(b, PetPassport.fromJson), 'scans[1]'),
+        ('{$pair,"location":[1.5,"a","x"]}', pet, 'location[1]'),
+        ('{$pair,"location":[1.5,2.5]}', pet, 'location'),
+        ('{"items":[{$pair,"homepageUrl":"/x"}]}', (b) => deserialize(b, PetOffsetPage.fromJson), 'items[0].homepageUrl'),
+      ];
+      for (final (body, decode, path) in cases) {
+        expectPath(body, decode, path);
+        /* The same failure a second time names the same path. */
+        expectPath(body, decode, path);
+      }
+
+      /* The body of a call fails with the same text. */
+      const body = '{$pair,"tags":[{"id":"x"}]}';
+      final server = await io.HttpServer.bind(io.InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        request.response
+          ..headers.contentType = io.ContentType.json
+          ..write(body)
+          ..close();
+      });
+      try {
+        final api = PetApi(
+          apiClient: DefaultApiClient(),
+          config: ConfigurationBuilder().baseUrl('http://localhost:${server.port}').build(),
+        );
+        await expectLater(
+          api.getPetById(7, null, null),
+          throwsA(isA<SerializationException>()
+              .having((e) => e.message, 'message', equals(failureOf(body, pet).message))
+              .having((e) => e.toString(), 'toString', equals(failureOf(body, pet).toString()))
+              .having((e) => e.statusCode, 'statusCode', 200)),
+        );
+      } finally {
+        await server.close();
+      }
+    });
+
+    test('a name outside letters digits underscore and hyphen is a quoted key in the path', tags: ['errors207'], () {
+      expectPath('{"a.b":{"id":"x"}}', tagMap, '["a.b"].id');
+      expectPath('{"scopes":{"a.b":{"c d":{"id":"x"}}}}', nested, 'scopes["a.b"]["c d"].id');
+      expectPath(r'{"q\"\\":{"id":"x"}}', tagMap, r'["q\"\\"].id');
+      expectPath('{"":{"id":"x"}}', tagMap, '[""].id');
+      expectPath('{"é":{"id":"x"}}', tagMap, '["é"].id');
+      expectPath(r'{"a\n":{"id":"x"}}', tagMap, '["a\n"].id');
+      expectPath('{"scopes":{"0":{"7":{"id":"x"}}}}', nested, 'scopes.0.7.id');
+      expectPath('{"pet-name_1":{"id":"x"}}', tagMap, 'pet-name_1.id');
+    });
+
+    test('a decode failure of the whole body carries no path and keeps its text', tags: ['errors208'], () {
+      final cases = <(String, Object? Function(String), String)>[
+        ('5', (b) => deserialize(b, Tag.fromJson), 'Expected JSON object, got int'),
+        ('5', tags, 'Expected JSON array, got int'),
+        ('5', tagMap, 'Expected JSON object, got int'),
+        ('{"photoUrls":[]}', pet, "Missing required field 'name' for Pet"),
+        ('{"rogue":1}', (b) => deserialize(b, StrictTag.fromJson),
+            "Failed to deserialize JSON: Invalid argument(s): Unknown property 'rogue' on StrictTag (unevaluatedProperties:false)"),
+        ('["depot"]', (b) => decodeBody(b, letterRouteFromJson), 'Expected 2 items for LetterRoute, got 1'),
+      ];
+      for (final (body, decode, message) in cases) {
+        expect(failureOf(body, decode).message, equals(message));
+      }
+      final malformed = failureOf('[1, 2', tags);
+      expect(malformed.cause, isA<FormatException>());
+      expect(malformed.message, equals('Failed to deserialize JSON: ${malformed.cause}'));
+      expect(malformed.toString(), equals('SerializationException: ${malformed.message}: ${malformed.cause}'));
+    });
+  });
+
   group('enum member names and descriptions', () {
     String source(String name) => {{builtin.File}}('lib/src/models/$name.dart').readAsStringSync();
 

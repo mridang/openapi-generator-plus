@@ -29,17 +29,20 @@ class PetAfterPage {
   factory PetAfterPage.fromJson(Map<String, dynamic> json) {
     try {
       return PetAfterPage(
-        data: json['data'] != null
-            ? deserializeArray(
-                json['data'] as List,
-                (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
-              )
-            : null,
-        hasMore: json['has_more'] as bool?,
-        lastId: json['last_id'] as String?,
+        data: decodeAt(
+          'data',
+          () => json['data'] != null
+              ? deserializeArray(
+                  json['data'] as List,
+                  (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
+                )
+              : null,
+        ),
+        hasMore: decodeAt('has_more', () => json['has_more'] as bool?),
+        lastId: decodeAt('last_id', () => json['last_id'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for PetAfterPage: $e', e);
+      throw invalidValue('PetAfterPage', e);
     }
   }
 

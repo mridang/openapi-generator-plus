@@ -18,9 +18,11 @@ class Environment {
   /// Creates a [Environment] from a JSON map.
   factory Environment.fromJson(Map<String, dynamic> json) {
     try {
-      return Environment(region: json['region'] as String?);
+      return Environment(
+        region: decodeAt('region', () => json['region'] as String?),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Environment: $e', e);
+      throw invalidValue('Environment', e);
     }
   }
 

@@ -18,9 +18,11 @@ class ResponseTooLarge {
   /// Creates a [ResponseTooLarge] from a JSON map.
   factory ResponseTooLarge.fromJson(Map<String, dynamic> json) {
     try {
-      return ResponseTooLarge(reason: json['reason'] as String?);
+      return ResponseTooLarge(
+        reason: decodeAt('reason', () => json['reason'] as String?),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for ResponseTooLarge: $e', e);
+      throw invalidValue('ResponseTooLarge', e);
     }
   }
 

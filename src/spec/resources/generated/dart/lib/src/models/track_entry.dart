@@ -81,9 +81,7 @@ class TrackEntry {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['legacyCode'] == null) {
-      throw SerializationException(
-        "Missing required field 'legacyCode' for TrackEntry",
-      );
+      throw missingField(json, 'legacyCode', 'TrackEntry');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -91,24 +89,28 @@ class TrackEntry {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['type'] == null) {
-      throw SerializationException(
-        "Missing required field 'type' for TrackEntry",
-      );
+      throw missingField(json, 'type', 'TrackEntry');
     }
     try {
       return TrackEntry(
-        legacyCode: json['legacyCode'] as String,
-        type: TrackEntryTypeEnum.fromJson(json['type'] as String),
+        legacyCode: decodeAt('legacyCode', () => json['legacyCode'] as String),
+        type: decodeAt(
+          'type',
+          () => TrackEntryTypeEnum.fromJson(json['type'] as String),
+        ),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         medium: json.containsKey('medium')
-            ? (json['medium'] != null
-                  ? TrackEntryMediumEnum.fromJson(json['medium'] as String)
-                  : null)
+            ? decodeAt(
+                'medium',
+                () => json['medium'] != null
+                    ? TrackEntryMediumEnum.fromJson(json['medium'] as String)
+                    : null,
+              )
             : TrackEntryMediumEnum.audio,
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for TrackEntry: $e', e);
+      throw invalidValue('TrackEntry', e);
     }
   }
 

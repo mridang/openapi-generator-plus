@@ -18,9 +18,9 @@ class Task {
   /// Creates a [Task] from a JSON map.
   factory Task.fromJson(Map<String, dynamic> json) {
     try {
-      return Task(title: json['title'] as String?);
+      return Task(title: decodeAt('title', () => json['title'] as String?));
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Task: $e', e);
+      throw invalidValue('Task', e);
     }
   }
 

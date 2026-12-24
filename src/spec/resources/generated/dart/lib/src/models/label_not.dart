@@ -25,12 +25,14 @@ class LabelNot {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['not'] == null) {
-      throw SerializationException("Missing required field 'not' for LabelNot");
+      throw missingField(json, 'not', 'LabelNot');
     }
     try {
-      return LabelNot(not: LabelFilter.fromJson(json['not']));
+      return LabelNot(
+        not: decodeAt('not', () => LabelFilter.fromJson(json['not'])),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for LabelNot: $e', e);
+      throw invalidValue('LabelNot', e);
     }
   }
 

@@ -25,9 +25,11 @@ class RequiredNullable {
       );
     }
     try {
-      return RequiredNullable(note: json['note'] as String?);
+      return RequiredNullable(
+        note: decodeAt('note', () => json['note'] as String?),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for RequiredNullable: $e', e);
+      throw invalidValue('RequiredNullable', e);
     }
   }
 

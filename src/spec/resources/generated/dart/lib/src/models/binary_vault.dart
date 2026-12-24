@@ -31,21 +31,33 @@ class BinaryVault {
   factory BinaryVault.fromJson(Map<String, dynamic> json) {
     try {
       return BinaryVault(
-        seal: json['seal'] != null
-            ? decodeBase64(json['seal'] as String)
-            : null,
-        shards: json['shards'] != null
-            ? deserializeArray(
-                json['shards'] as List,
-                (Object? e) => decodeBase64(e as String),
-              )
-            : null,
-        labels: (json['labels'] as Map<String, dynamic>?)?.map(
-          (k, v) => MapEntry(k, decodeBase64(v as String)),
+        seal: decodeAt(
+          'seal',
+          () => json['seal'] != null
+              ? decodeBase64(json['seal'] as String)
+              : null,
+        ),
+        shards: decodeAt(
+          'shards',
+          () => json['shards'] != null
+              ? deserializeArray(
+                  json['shards'] as List,
+                  (Object? e) => decodeBase64(e as String),
+                )
+              : null,
+        ),
+        labels: decodeAt(
+          'labels',
+          () => json['labels'] != null
+              ? deserializeMap(
+                  json['labels'] as Map<String, dynamic>,
+                  (Object? e) => decodeBase64(e as String),
+                )
+              : null,
         ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for BinaryVault: $e', e);
+      throw invalidValue('BinaryVault', e);
     }
   }
 

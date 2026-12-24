@@ -51,6 +51,9 @@ import 'transport_options.dart';
 ///     auth, operation headers)
 ///  3. [TransportOptions.userAgent] -- injected if not already set
 ///  4. [TransportOptions.injectRequestId] -- injected if not already set
+///
+/// The idempotency key ([TransportOptions.idempotencyHeader]) belongs to the
+/// call and not to an attempt, so the API classes add it once per call.
 abstract class AbstractApiClient
     implements
         RetryingApiClient,
@@ -110,6 +113,24 @@ abstract class AbstractApiClient
   /// It is merged with the token of each request: either one cancels it.
   CancellationToken? get cancellationToken =>
       _transportOptions.cancellationToken;
+
+  /// The generated idempotency key of one new call with [method], as a header
+  /// map. It is empty when the options name no idempotency header, the method
+  /// is safe to repeat, or a transport default header has that name. Every
+  /// call returns a new key, so an API class asks once per call.
+  Map<String, String> idempotencyHeaders(String method) {
+    final name = _transportOptions.idempotencyHeader;
+    if (name == null ||
+        _safeMethods.contains(method.toUpperCase()) ||
+        _hasHeader(_transportOptions.defaultHeaders, name)) {
+      return const {};
+    }
+    return {name: _generateUuid()};
+  }
+
+  /* The methods that never get an idempotency key, because they are safe to
+   * repeat (D405). */
+  static const _safeMethods = <String>{'GET', 'HEAD', 'OPTIONS', 'TRACE'};
 
   /// Returns the Proxy-Authorization header value extracted from the proxy
   /// URL's userinfo, or null when no credentials are configured. Exposed
@@ -1682,8 +1703,13 @@ abstract class AbstractApiClient
     caseSensitive: false,
   );
 
-  static bool _isCredentialHeader(String name, Set<String> sensitive) =>
-      sensitive.contains(name.toLowerCase()) || _credentialName.hasMatch(name);
+  /* The idempotency key belongs to the call and every hop sends it, so its
+   * header is not judged by the words in its name. */
+  bool _isCredentialHeader(String name, Set<String> sensitive) =>
+      sensitive.contains(name.toLowerCase()) ||
+      (name.toLowerCase() !=
+              _transportOptions.idempotencyHeader?.toLowerCase() &&
+          _credentialName.hasMatch(name));
 
   static String _generateUuid() {
     final random = Random.secure();
