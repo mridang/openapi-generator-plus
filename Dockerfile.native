@@ -1,0 +1,39 @@
+# The command line as a GraalVM native binary in an image without a JVM or a shell. The Dockerfile beside this one
+# builds the JVM image. Build it with: docker build -f Dockerfile.native .
+
+FROM gradle:9.1.0-jdk25-corretto AS gradle
+
+# GraalVM has the static musl libraries for x64 only, so the arm64 binary is linked against glibc.
+FROM container-registry.oracle.com/graalvm/native-image:25.0.4-muslib AS graalvm-amd64
+ENV NATIVE_LINKAGE=musl
+
+FROM container-registry.oracle.com/graalvm/native-image:25.0.4 AS graalvm-arm64
+ENV NATIVE_LINKAGE=mostly-static
+
+FROM graalvm-${TARGETARCH} AS builder
+
+WORKDIR /app
+
+COPY --from=gradle /opt/gradle /opt/gradle
+
+COPY build.gradle settings.gradle gradle.properties ./
+
+RUN /opt/gradle/bin/gradle --no-daemon dependencies --configuration compileClasspath \
+    && /opt/gradle/bin/gradle --no-daemon dependencies --configuration nativeScripting \
+    && /opt/gradle/bin/gradle --no-daemon copyOpenapiGeneratorCli
+
+COPY . .
+
+RUN /opt/gradle/bin/gradle --no-daemon nativeCompile -PnativeLinkage=${NATIVE_LINKAGE}
+
+FROM gcr.io/distroless/static-debian13 AS runtime-amd64
+
+FROM gcr.io/distroless/base-debian13 AS runtime-arm64
+
+FROM runtime-${TARGETARCH}
+
+WORKDIR /local
+
+COPY --from=builder /app/build/native/openapi-generator-plus /usr/local/bin/openapi-generator-plus
+
+ENTRYPOINT ["/usr/local/bin/openapi-generator-plus"]

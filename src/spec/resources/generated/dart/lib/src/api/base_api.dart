@@ -630,7 +630,7 @@ class BaseApi {
             }
           } else if (replayable &&
               retries < maxRetriesLeft &&
-              _isRetryableStatus(response.statusCode)) {
+              _shouldRetry(response)) {
             final delay = _retryDelay(
               retries,
               response.headers,
@@ -1052,6 +1052,25 @@ class BaseApi {
       status == 429 ||
       (status >= 500 && status <= 599 && status != 501);
 
+  /// Whether [response] is worth sending again. An `X-Should-Retry` header of
+  /// `true` or `false` decides for a status of 400 or more; without it, or with
+  /// another value, the status decides. A status below 400 is never retried.
+  static bool _shouldRetry(ApiHttpResponse response) {
+    final status = response.statusCode;
+    if (status < 400) {
+      return false;
+    }
+    final hint = response.headers.value('x-should-retry');
+    final text = (hint ?? '').trim().toLowerCase();
+    if (text == 'true') {
+      return true;
+    }
+    if (text == 'false') {
+      return false;
+    }
+    return _isRetryableStatus(status);
+  }
+
   /// Whether a network [failure] is a TLS or certificate failure. The shared
   /// loop cannot name the dart:io types (the web build has none), so it matches
   /// the type name or the platform text the transport carries in the message
@@ -1082,15 +1101,15 @@ class BaseApi {
       delay.inMilliseconds < _budgetLeft(budgetMs, elapsedMs).inMilliseconds;
 
   /// The wait before retry number [retries] (0 for the first): the server's
-  /// `Retry-After` (seconds or an HTTP date) capped at 60 s, else 0.5 s doubling
-  /// to 8 s less up to 25% jitter.
+  /// `Retry-After-Ms` (milliseconds), else its `Retry-After` (seconds or an HTTP
+  /// date), capped at 60 s, else 0.5 s doubling to 8 s less up to 25% jitter.
   static Duration _retryDelay(
     int retries,
     ResponseHeaders headers,
     DateTime now,
     bool jitter,
   ) {
-    final retryAfter = retryAfterOf(headers, now);
+    final retryAfter = retryAfterMsOf(headers) ?? retryAfterOf(headers, now);
     if (retryAfter != null) {
       return retryAfter;
     }

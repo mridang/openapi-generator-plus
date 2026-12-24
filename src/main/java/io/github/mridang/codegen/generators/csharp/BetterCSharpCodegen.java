@@ -113,6 +113,31 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 "Documentation URL, linked from the README."));
         cliOptions.add(CliOption.newString("issueTrackerUrl",
                 "Issue tracker URL, linked from the README."));
+        cliOptions.add(CliOption.newString("targetFramework",
+                "Target framework moniker of the library project (default: net10.0).")
+                .defaultValue(DEFAULT_TARGET_FRAMEWORK));
+    }
+
+    /** The target framework moniker written when the option is not set. */
+    static final String DEFAULT_TARGET_FRAMEWORK = "net10.0";
+
+    /**
+     * Checks the {@code targetFramework} option against the supported monikers.
+     *
+     * @param requested the option value, or null when it is not set
+     * @return the moniker to write to the library project
+     * @throws IllegalArgumentException when the moniker is not supported
+     */
+    static String resolveTargetFramework(@Nullable final String requested) {
+        if (requested == null || requested.isEmpty()) {
+            return DEFAULT_TARGET_FRAMEWORK;
+        }
+        if (!DEFAULT_TARGET_FRAMEWORK.equals(requested)) {
+            throw new IllegalArgumentException(
+                    "targetFramework '" + requested + "' is not supported; the supported value is "
+                            + DEFAULT_TARGET_FRAMEWORK);
+        }
+        return requested;
     }
 
     @Override
@@ -352,6 +377,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         sourceFolder = getPropertyOrDefault(CodegenConstants.SOURCE_FOLDER, sourceFolder);
         packageName = getPropertyOrDefault(CodegenConstants.PACKAGE_NAME, packageName);
         additionalProperties.put("packageName", packageName);
+        additionalProperties.put(
+                "targetFramework",
+                resolveTargetFramework((String) additionalProperties.get("targetFramework")));
         final String packageVersion =
                 versionFromOptionOrSpec(
                         CodegenConstants.PACKAGE_VERSION, "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isSemver);

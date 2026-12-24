@@ -1260,7 +1260,7 @@ public sealed class ClientTest : IDisposable
     }
 
     [Fact(DisplayName = "a key from a provider function is obtained again for each request")]
-    [Trait("bhv", "auth005")]
+    [Trait("bhv", "langcsharp100")]
     public async global::System.Threading.Tasks.Task AKeyFromAProviderFunctionIsObtainedAgainForEachRequest()
     {
         using var handler = new RecordingHandler();
