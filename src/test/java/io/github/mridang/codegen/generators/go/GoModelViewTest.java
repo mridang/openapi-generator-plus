@@ -148,8 +148,6 @@ class GoModelViewTest {
   @Test
   void aPlainModelIsWrittenAsPlainJsonAndClosed() {
     final GoModelView plain = modelView(ModelFixtures.object(Map.of("a", ModelFixtures.plainString())));
-    assertThat(plain.plainStringLines()).containsExactly(true);
-    assertThat(plain.secretStringLines()).isEmpty();
     assertThat(plain.closedJsonLines()).containsExactly(true);
     assertThat(plain.openFieldLines()).isEmpty();
     assertThat(plain.plainAliasLines()).containsExactly(true);
@@ -157,10 +155,7 @@ class GoModelViewTest {
   }
 
   @Test
-  void aSecretOrADecimalWritesItsFieldsThroughItsOwnForm() {
-    final GoModelView secret = modelView(ModelFixtures.object(Map.of("token", ModelFixtures.string("password"))));
-    assertThat(secret.secretStringLines()).containsExactly(true);
-    assertThat(secret.plainStringLines()).isEmpty();
+  void aDecimalWritesItsFieldsThroughItsOwnForm() {
     final GoModelView decimal = modelView(ModelFixtures.object(Map.of("fee", ModelFixtures.primitive("number", "decimal"))));
     assertThat(decimal.rewritesFieldLines()).containsExactly(true);
     assertThat(decimal.plainAliasLines()).isEmpty();
@@ -230,7 +225,7 @@ class GoModelViewTest {
         .contains("func (o Cat) WithoutOwner() Cat {")
         .doesNotContain("func (o Cat) WithoutName() Cat {")
         .contains("func (o Cat) WithoutLives() Cat {")
-        .contains("masked")
+        .contains("return printed(\"Cat\", o)")
         .contains("required field 'name' must not be null in Cat")
         .doesNotContain("required field 'owner' must not be null")
         .contains("required field 'owner' is missing in Cat")

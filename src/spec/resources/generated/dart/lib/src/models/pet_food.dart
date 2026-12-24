@@ -14,7 +14,7 @@ import '../object_serializer.dart';
 import 'dry_food.dart';
 import 'wet_food.dart';
 
-/// PetFood Food for pets, discriminated by foodType
+/// Food for pets, discriminated by foodType
 class PetFood {
   final Object? _value;
 
@@ -53,7 +53,11 @@ class PetFood {
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
     final v = _value;
-    if (v == null) return null;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize PetFood: it holds no variant',
+      );
+    }
     if (v is Map) return wireValue(v);
     if (!(v is DryFood || v is WetFood || false)) {
       throw SerializationException(
@@ -77,7 +81,7 @@ class PetFood {
     final disc = json['foodType'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'foodType' in payload for PetFood",
+        "Missing discriminator property 'foodType' in PetFood",
       );
     }
     switch (disc) {
@@ -91,7 +95,7 @@ class PetFood {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-          'Unknown discriminator value for PetFood: $disc',
+          "Unknown discriminator value '$disc' for PetFood",
         );
     }
   }

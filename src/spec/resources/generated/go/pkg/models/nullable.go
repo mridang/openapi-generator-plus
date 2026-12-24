@@ -89,3 +89,11 @@ func (n *Nullable[T]) UnmarshalJSON(data []byte) error {
 	*n = NewNullable(v)
 	return nil
 }
+
+// withLeaves returns a copy of the Nullable whose value went through rewriteLeaves.
+func (n Nullable[T]) withLeaves(leaf leafRewrite) any {
+	if n.value == nil {
+		return n
+	}
+	return Nullable[T]{value: rewriteHeld(n.value, leaf).(*T)}
+}

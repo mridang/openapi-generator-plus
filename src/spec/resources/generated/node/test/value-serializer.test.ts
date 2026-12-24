@@ -18,6 +18,77 @@ import { Decimal } from "../src/brand.js";
 import { Temporal } from "temporal-polyfill";
 
 describe("ValueSerializer", () => {
+  // bhv: langnode198
+  test("a number has one text in every location and one that is not finite is refused", () => {
+    for (const [value, text] of [
+      [1e25, "1e+25"],
+      [1e-7, "1e-7"],
+      [100000000000000000000, "100000000000000000000"],
+      [0.000001, "0.000001"],
+      [-0, "0"],
+      [2.5, "2.5"],
+    ] as const) {
+      for (const location of [
+        "path",
+        "query",
+        "header",
+        "cookie",
+        "form",
+      ] as const) {
+        expect(ValueSerializer.serialize(value, location, "number")).toBe(text);
+        expect(
+          ValueSerializer.serializeStyled(
+            "ratio",
+            value,
+            location,
+            "number",
+            null,
+            "simple",
+            false,
+          ),
+        ).toBe(text);
+      }
+    }
+    for (const value of [
+      NaN,
+      Infinity,
+      -Infinity,
+      new Decimal(NaN),
+      [1, Infinity],
+      new Set([NaN]),
+    ]) {
+      for (const location of [
+        "path",
+        "query",
+        "header",
+        "cookie",
+        "form",
+      ] as const) {
+        expect(() =>
+          ValueSerializer.serializeStyled(
+            "ratio",
+            value,
+            location,
+            "number",
+            null,
+            "simple",
+            false,
+          ),
+        ).toThrow(
+          new SerializationException(
+            "Parameter 'ratio' is not a finite number",
+          ),
+        );
+      }
+      expect(() => ValueSerializer.cookiePairs("ratio", value, false)).toThrow(
+        SerializationException,
+      );
+    }
+    expect(() => ObjectSerializer.stringify(NaN)).toThrow(
+      new SerializationException("NaN is not a finite number"),
+    );
+  });
+
   describe("path location", () => {
     // bhv: misc082
     test("an enum value given in a path query or header parameter is sent as its wire value", () => {

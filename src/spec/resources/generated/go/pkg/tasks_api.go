@@ -46,7 +46,7 @@ type TasksApiInterface interface {
 var _ TasksApiInterface = (*TasksApi)(nil)
 
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
 //
 // GET /tasks/current
 func (a *TasksApi) GetCurrentTask(ctx context.Context, callOptions ...RequestOption) (*Task, error) {

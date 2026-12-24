@@ -28,7 +28,7 @@ enum SubmitTicketReplyChannelsEnum {
     return SubmitTicketReplyChannelsEnum.values.firstWhere(
       (e) => e.value == value,
       orElse: () => throw ArgumentError(
-        'Unknown SubmitTicketReplyChannelsEnum value: $value',
+        "Unexpected value '$value' for enum SubmitTicketReplyChannelsEnum",
       ),
     );
   }

@@ -416,8 +416,8 @@ describe("BearerAuthenticator", () => {
       ).toThrow(TypeError);
     });
 
-    // bhv: auth005
-    it("a key from a provider function is obtained again for each request", async () => {
+    // bhv: langnode184
+    it("a bearer token from a provider function is obtained again for each request", async () => {
       let asked = 0;
       const auth = new BearerAuthenticator(
         "https://api.example.com",

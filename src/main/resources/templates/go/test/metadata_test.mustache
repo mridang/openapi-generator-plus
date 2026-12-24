@@ -54,6 +54,10 @@ func TestMetadata_ADeclaredPropertyWinsOverACollidingAdditionalProperty(t *testi
 	if metadata.AdditionalProperties["createdAt"] != "x" {
 		t.Error("the caller's AdditionalProperties map must not be modified")
 	}
+	unset := models.Metadata{AdditionalProperties: map[string]string{"createdAt": "x"}}
+	if data, err = json.Marshal(unset); err != nil || string(data) != `{}` {
+		t.Errorf("expected an extra named like an unset declared property to be dropped, got %s (%v)", data, err)
+	}
 }
 
 // bhv: langgo052

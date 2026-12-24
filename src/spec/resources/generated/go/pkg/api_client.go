@@ -68,6 +68,18 @@ type RequestOptions struct {
 	 * may stay silent between two reads. Nil keeps the transport's own
 	 * setting (TransportOptions.IdleTimeout); a pointer to 0 disables it. */
 	IdleTimeout *time.Duration
+
+	/* call is set by the base API, which retries the request itself; a request
+	 * without it was sent directly through the transport. */
+	call *callLimit
+}
+
+// callLimit is what an attempt needs to report a used-up timeout of its call.
+type callLimit struct {
+	/* timeout is the end-to-end timeout of the whole call, zero for none. */
+	timeout time.Duration
+	/* caller is the context the caller passed, without the timeout of the call. */
+	caller context.Context
 }
 
 // ApiClient is the interface for API HTTP transport.

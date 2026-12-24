@@ -40,7 +40,8 @@ class DeviceAuthorization {
   /// Seconds until the device code expires.
   final int expiresIn;
 
-  /// Seconds to wait between two polls (5 when the server sent none).
+  /// Seconds to wait between two polls (5 when the server sent none or
+  /// a value that is not a lifetime).
   final int interval;
 
   /// Creates a device authorization value.
@@ -177,7 +178,13 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
   /// `authorization_pending` keeps polling and `slow_down` adds five seconds
   /// to the interval. Any other error is thrown as [OAuth2ServerException],
   /// and a device code that expires first throws [OAuth2TokenException].
-  Future<void> pollForToken(DeviceAuthorization authorization) async {
+  ///
+  /// Cancelling [cancellationToken] ends the wait, or the token request in
+  /// flight, at once with a `CancelledException`.
+  Future<void> pollForToken(
+    DeviceAuthorization authorization, {
+    CancellationToken? cancellationToken,
+  }) async {
     var interval = authorization.interval;
     final started = monotonicMilliseconds();
     final params = <String, String>{
@@ -192,9 +199,20 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
           'Device authorization expired before the user approved it',
         );
       }
-      await sleepBeforePoll(Duration(seconds: interval));
+      if (interval > 0) {
+        await raceCancellation(sleepBeforePoll(Duration(seconds: interval)), [
+          cancellationToken,
+        ]);
+      }
+      throwIfCancelled([cancellationToken]);
       try {
-        await _tokenManager.exchange(_tokenUrl, params);
+        await _tokenManager.exchange(
+          _tokenUrl,
+          params,
+          const {},
+          null,
+          cancellationToken,
+        );
         _tokenObtained = true;
         return;
       } on OAuth2ServerException catch (e) {
@@ -249,7 +267,6 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
     final userCode = requireField('user_code');
     final verificationUri = requireField('verification_uri');
     final complete = parsed['verification_uri_complete'];
-    final interval = parsed['interval'];
     return DeviceAuthorization(
       deviceCode: deviceCode,
       userCode: userCode,
@@ -258,9 +275,10 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
           ? complete
           : null,
       expiresIn: OAuth2TokenManager.lifetimeSeconds(parsed['expires_in']),
-      interval: interval == null
-          ? _defaultIntervalSeconds
-          : OAuth2TokenManager.lifetimeSeconds(interval),
+      interval: OAuth2TokenManager.lifetimeSeconds(
+        parsed['interval'],
+        malformed: _defaultIntervalSeconds,
+      ),
     );
   }
 

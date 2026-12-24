@@ -65,7 +65,10 @@ public final class GoModelDescriptor {
             }
             return uses;
         }
-        uses.add("json.Marshal");
+        if (model.enumeration() || !model.nestedEnums().isEmpty()
+                || model.fields().stream().anyMatch(f -> declaresInlineEnum(model, f, all))) {
+            uses.add("json.Unmarshal");
+        }
         final boolean refuses = model.closed()
                 || (model.openProperties() && model.typedAdditionalProperties() && !model.additionalNullable())
                 || model.fields().stream().anyMatch(f -> f.required() && (!f.nullable() || f.defaultText() == null));

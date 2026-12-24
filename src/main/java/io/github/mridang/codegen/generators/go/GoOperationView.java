@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -302,9 +303,9 @@ public final class GoOperationView {
                 + (plainDecoding() ? "deserialize([]byte(response.Body), &data)" : "");
     }
 
-    /** The sentences of the call options that the operation's content type and stream add to the list. */
+    /** The call options that the operation's content type and stream add to the list of every operation. */
     public String callOptionsNote() {
-        return (contentTypeOptions() ? " and WithRequestContentType" : "")
+        return (contentTypeOptions() ? ", WithRequestContentType" : "")
                 + (streamOptions() ? ", WithIdleTimeout and WithMaxEventBytes" : "")
                 + (reconnectionOptions()
                         ? ", and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID" : "");
@@ -481,13 +482,24 @@ public final class GoOperationView {
         return parameterDocs(parameters);
     }
 
-    private boolean takesOptions() {
+    private boolean takes(final Predicate<DecidedArgumentSlot> kind) {
         for (final Map<String, Object> slot : rows(decided().opSignatureArgs())) {
-            if (((DecidedArgumentSlot) Objects.requireNonNull(slot.get("decidedSlot"))).slotOptions()) {
+            if (kind.test((DecidedArgumentSlot) Objects.requireNonNull(slot.get("decidedSlot")))) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** The comment that describes the server argument, when the signature takes one. */
+    public List<String> serverDocLines() {
+        return OptionalBlock.of(takes(DecidedArgumentSlot::slotServer)
+                ? "param server: The server to send the request to, or nil for the default." : null);
+    }
+
+    /** The comment that marks a deprecated operation on the interface of its group. */
+    public List<String> interfaceDeprecations() {
+        return OptionalBlock.of(deprecations() ? "Deprecated: This operation is deprecated." : null);
     }
 
     /**
@@ -495,7 +507,7 @@ public final class GoOperationView {
      * it holds no parameters. Nothing is printed when the signature takes no options.
      */
     public List<String> optionsDocLines() {
-        if (!takesOptions()) {
+        if (!takes(DecidedArgumentSlot::slotOptions)) {
             return List.of();
         }
         return OptionalBlock.of(OptionalBlock.isSet(decided().opHasOptionsParam())

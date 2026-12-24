@@ -25,7 +25,8 @@ enum Swatch {
   static Swatch fromJson(String value) {
     return Swatch.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown Swatch value: $value'),
+      orElse: () =>
+          throw ArgumentError("Unexpected value '$value' for enum Swatch"),
     );
   }
 

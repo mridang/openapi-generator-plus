@@ -36,7 +36,7 @@ const (
 	// published package name.
 	ScopeName = "petstore"
 	// ScopeVersion is the SDK version, carried by the instrumentation scope.
-	ScopeVersion = "2.4.1"
+	ScopeVersion = petstore.Version
 )
 
 // Hook is a petstore.CallHook that records one span, one request count

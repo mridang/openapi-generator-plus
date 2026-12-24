@@ -22,7 +22,8 @@ enum DossierMode {
   static DossierMode fromJson(String value) {
     return DossierMode.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown DossierMode value: $value'),
+      orElse: () =>
+          throw ArgumentError("Unexpected value '$value' for enum DossierMode"),
     );
   }
 

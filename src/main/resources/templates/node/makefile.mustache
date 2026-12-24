@@ -1,4 +1,4 @@
-.PHONY: install build test lint format typecheck audit docs clean{{{makefileExampleTargets}}}
+.PHONY: install build test lint format analyze audit docs clean{{{makefileExampleTargets}}}
 
 install:
 	npm install
@@ -16,7 +16,7 @@ lint: install
 format: install
 	npx prettier --write .
 
-typecheck: install
+analyze: install
 	npx tsc --noEmit
 
 audit: install

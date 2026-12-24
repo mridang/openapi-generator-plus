@@ -349,8 +349,7 @@ export class Workspace {
       const outcomeValues = Object.values(WorkspaceOutcomeEnum);
       if (!(outcomeValues as readonly unknown[]).includes(this.outcome)) {
         throw new TypeError(
-          `Unknown enum value for outcome (WorkspaceOutcomeEnum): ${JSON.stringify(this.outcome)}. ` +
-            `Expected one of [${outcomeValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.outcome)}' for enum WorkspaceOutcomeEnum`,
         );
       }
     }

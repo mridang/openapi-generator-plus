@@ -363,8 +363,7 @@ export class Pet {
       const statusValues = Object.values(PetStatusEnum);
       if (!(statusValues as readonly unknown[]).includes(this.status)) {
         throw new TypeError(
-          `Unknown enum value for status (PetStatusEnum): ${JSON.stringify(this.status)}. ` +
-            `Expected one of [${statusValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.status)}' for enum PetStatusEnum`,
         );
       }
     }

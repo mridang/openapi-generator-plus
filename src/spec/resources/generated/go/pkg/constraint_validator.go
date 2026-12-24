@@ -15,12 +15,15 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"math/big"
 	"reflect"
 	"regexp"
 	"sync"
 	"unicode/utf8"
 
 	"petstore/pkg/models"
+
+	"github.com/shopspring/decimal"
 )
 
 // ErrInvalidRequestBody is returned, before anything is sent, when the
@@ -64,11 +67,13 @@ const (
 	constraintMaxProperties
 )
 
-/* constraintCheck is one keyword of one property: its kind, its limit, its
+/* constraintCheck is one keyword of one property: its kind, its limit (for a
+ * number also its exact text, as a float64 cannot hold every integer), its
  * pattern and the rule text of the message. */
 type constraintCheck struct {
 	kind    constraintKind
 	limit   float64
+	exact   string
 	pattern string
 	rule    string
 }
@@ -99,22 +104,22 @@ var constraintsAllowanceLabel = []constraintCheck{
 }
 
 var constraintsAllowanceCount = []constraintCheck{
-	{kind: constraintMinimum, limit: 1, rule: "must be greater than or equal to 1"},
-	{kind: constraintMaximum, limit: 10, rule: "must be less than or equal to 10"},
+	{kind: constraintMinimum, limit: 1, exact: "1", rule: "must be greater than or equal to 1"},
+	{kind: constraintMaximum, limit: 10, exact: "10", rule: "must be less than or equal to 10"},
 }
 
 var constraintsAllowanceRatio = []constraintCheck{
-	{kind: constraintExclusiveMinimum, limit: 0, rule: "must be greater than 0"},
-	{kind: constraintExclusiveMaximum, limit: 1, rule: "must be less than 1"},
+	{kind: constraintExclusiveMinimum, limit: 0, exact: "0", rule: "must be greater than 0"},
+	{kind: constraintExclusiveMaximum, limit: 1, exact: "1", rule: "must be less than 1"},
 }
 
 var constraintsAllowanceStep = []constraintCheck{
-	{kind: constraintMultipleOf, limit: 5, rule: "must be a multiple of 5"},
+	{kind: constraintMultipleOf, limit: 5, exact: "5", rule: "must be a multiple of 5"},
 }
 
 var constraintsAllowanceFee = []constraintCheck{
-	{kind: constraintMaximum, limit: 100, rule: "must be less than or equal to 100"},
-	{kind: constraintMultipleOf, limit: 0.01, rule: "must be a multiple of 0.01"},
+	{kind: constraintMaximum, limit: 100, exact: "100", rule: "must be less than or equal to 100"},
+	{kind: constraintMultipleOf, limit: 0.01, exact: "0.01", rule: "must be a multiple of 0.01"},
 }
 
 var constraintsAllowanceCodes = []constraintCheck{
@@ -132,7 +137,7 @@ var constraintsAllowanceBadgeCode = []constraintCheck{
 }
 
 var constraintsAllowanceTierLevel = []constraintCheck{
-	{kind: constraintMinimum, limit: 0, rule: "must be greater than or equal to 0"},
+	{kind: constraintMinimum, limit: 0, exact: "0", rule: "must be greater than or equal to 0"},
 }
 
 var constraintsAllowanceTierName = []constraintCheck{
@@ -140,12 +145,12 @@ var constraintsAllowanceTierName = []constraintCheck{
 }
 
 var constraintsAllowanceTierSerial = []constraintCheck{
-	{kind: constraintMaximum, limit: 18014398509481983, rule: "must be less than or equal to 18014398509481983"},
+	{kind: constraintMaximum, limit: 18014398509481983, exact: "18014398509481983", rule: "must be less than or equal to 18014398509481983"},
 }
 
 var constraintsOrderQuantity = []constraintCheck{
-	{kind: constraintMinimum, limit: 1, rule: "must be greater than or equal to 1"},
-	{kind: constraintMaximum, limit: 100, rule: "must be less than or equal to 100"},
+	{kind: constraintMinimum, limit: 1, exact: "1", rule: "must be greater than or equal to 1"},
+	{kind: constraintMaximum, limit: 100, exact: "100", rule: "must be less than or equal to 100"},
 }
 
 var constraintsPetNickname = []constraintCheck{
@@ -169,7 +174,7 @@ var constraintsPetWithOwnerNickname = []constraintCheck{
 }
 
 var constraintsQuotaRate = []constraintCheck{
-	{kind: constraintMultipleOf, limit: 0.01, rule: "must be a multiple of 0.01"},
+	{kind: constraintMultipleOf, limit: 0.01, exact: "0.01", rule: "must be a multiple of 0.01"},
 }
 
 /* validateRequestBody checks a request body against the validation keywords of
@@ -523,10 +528,13 @@ func constraintHolds(rv reflect.Value, check constraintCheck) bool {
 		}
 		return float64(rv.Len()) <= check.limit
 	}
-	number, ok := constraintNumber(rv)
-	if !ok {
+	if exact := exactConstraintNumber(rv); exact != nil {
+		return exactConstraintHolds(exact, check)
+	}
+	if rv.Kind() != reflect.Float32 && rv.Kind() != reflect.Float64 {
 		return true
 	}
+	number := rv.Float()
 	switch check.kind {
 	case constraintMinimum:
 		return number >= check.limit
@@ -542,15 +550,40 @@ func constraintHolds(rv reflect.Value, check constraintCheck) bool {
 	}
 }
 
-/* constraintNumber reads an integer or a float as a float64. */
-func constraintNumber(rv reflect.Value) (float64, bool) {
+/* exactConstraintHolds is constraintHolds for an integer or a decimal, compared
+ * without rounding. */
+func exactConstraintHolds(number *big.Rat, check constraintCheck) bool {
+	limit, ok := new(big.Rat).SetString(check.exact)
+	if !ok {
+		return true
+	}
+	order := number.Cmp(limit)
+	switch check.kind {
+	case constraintMinimum:
+		return order >= 0
+	case constraintMaximum:
+		return order <= 0
+	case constraintExclusiveMinimum:
+		return order > 0
+	case constraintExclusiveMaximum:
+		return order < 0
+	default:
+		return new(big.Rat).Quo(number, limit).IsInt()
+	}
+}
+
+/* exactConstraintNumber reads an integer or a decimal, or returns nil for any
+ * other value. */
+func exactConstraintNumber(rv reflect.Value) *big.Rat {
 	switch rv.Kind() {
 	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
-		return float64(rv.Int()), true
+		return new(big.Rat).SetInt64(rv.Int())
 	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
-		return float64(rv.Uint()), true
-	case reflect.Float32, reflect.Float64:
-		return rv.Float(), true
+		return new(big.Rat).SetUint64(rv.Uint())
+	case reflect.Struct:
+		if value, ok := rv.Interface().(decimal.Decimal); ok {
+			return value.Rat()
+		}
 	}
-	return 0, false
+	return nil
 }

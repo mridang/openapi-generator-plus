@@ -14,7 +14,7 @@ import '../object_serializer.dart';
 import 'medication.dart';
 import 'surgery.dart';
 
-/// TreatmentChoice A medication or a surgery, without a discriminator
+/// A medication or a surgery, without a discriminator
 class TreatmentChoice {
   final Object? _value;
 
@@ -53,7 +53,11 @@ class TreatmentChoice {
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
     final v = _value;
-    if (v == null) return null;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize TreatmentChoice: it holds no variant',
+      );
+    }
     if (v is Map) return wireValue(v);
     if (!(v is Medication || v is Surgery || false)) {
       throw SerializationException(

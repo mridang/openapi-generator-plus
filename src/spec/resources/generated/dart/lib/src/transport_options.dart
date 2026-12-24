@@ -11,11 +11,16 @@ import 'package:http/http.dart' as http;
 
 import 'cancellation_token.dart';
 
+/// The version of this package, as the default `User-Agent` names it.
+const String sdkVersion = '2.4.1';
+
 final _proxyUserInfo = RegExp(r'^([A-Za-z][A-Za-z0-9+.\-]*://)?[^/?#]*@');
 
 /// [proxy] for an error message, its `user:password@` shown as `***@`.
 String _proxyForMessage(String proxy) => proxy.replaceFirstMapped(
-    _proxyUserInfo, (match) => '${match[1] ?? ''}***@');
+  _proxyUserInfo,
+  (match) => '${match[1] ?? ''}***@',
+);
 
 /// Decodes a response body sent with one `Content-Encoding`: the body as it
 /// arrived on the wire in, the decoded body out. It may throw when the body is
@@ -215,8 +220,10 @@ class TransportOptions {
   String? _redactedProxy() {
     final url = proxy;
     if (url == null || url.userInfo.isEmpty) return url?.toString();
-    final user = url.userInfo.split(':').first;
-    return url.replace(userInfo: '$user:***').toString();
+    /* A user name that stands alone may be a token, so it is masked too. */
+    final colon = url.userInfo.indexOf(':');
+    final shown = colon < 0 ? '***' : '${url.userInfo.substring(0, colon)}:***';
+    return url.replace(userInfo: shown).toString();
   }
 
   static bool _isSecretHeader(String name) {
@@ -267,7 +274,7 @@ class TransportOptionsBuilder {
   int? _timeout = 60000;
   bool _followRedirects = true;
   int? _maxRedirects;
-  String? _userAgent = 'petstore_client/2.4.1 (dart)';
+  String? _userAgent = 'petstore_client/$sdkVersion (dart)';
   final Map<String, String> _defaultHeaders = {};
   bool _injectRequestId = false;
   http.Client? _httpClient;

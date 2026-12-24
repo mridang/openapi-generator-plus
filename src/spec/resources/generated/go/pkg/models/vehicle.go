@@ -12,7 +12,6 @@
 package models
 
 import (
-	"encoding/json"
 	"fmt"
 )
 
@@ -108,13 +107,9 @@ func (o *Vehicle) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 	if discriminator == "" {
-		return fmt.Errorf("missing discriminator property %q for Vehicle", "vehicleType")
+		return fmt.Errorf("missing discriminator property '%s' in Vehicle", "vehicleType")
 	}
-	// Gap AU — unknown discriminator value. Other 11 SDKs throw; Go
-	// previously returned nil silently, leaving the union uninitialized
-	// and producing a hard-to-debug `nil` downstream. Align by surfacing
-	// the error so callers see the malformed server response.
-	return fmt.Errorf("unknown discriminator value %q for Vehicle", discriminator)
+	return fmt.Errorf("unknown discriminator value '%s' for Vehicle", discriminator)
 }
 
 // ActualInstance returns the matched variant of the union type.
@@ -124,15 +119,19 @@ func (o Vehicle) ActualInstance() any {
 
 // Equal reports whether this Vehicle is value-equal to other, comparing
 // the canonical JSON encodings so a union holding a slice variant compares
-// without the panic the built-in `==` raises on such values.
+// without the panic the built-in `==` raises on such values. Decimals that differ
+// only in trailing zeros are equal.
 func (o *Vehicle) Equal(other *Vehicle) bool {
-	if o == nil || other == nil {
-		return o == other
-	}
-	a, errA := json.Marshal(o)
-	b, errB := json.Marshal(other)
-	if errA != nil || errB != nil {
-		return false
-	}
-	return string(a) == string(b)
+	return equalValues(o, other)
+}
+
+// String returns the held value as JSON, so a logged union, alone or inside a model,
+// shows its content. A secret at any depth is printed as its placeholder.
+func (o Vehicle) String() string {
+	return printed("Vehicle", o)
+}
+
+// withLeaves returns a copy of the union whose held value went through rewriteLeaves.
+func (o Vehicle) withLeaves(leaf leafRewrite) any {
+	return Vehicle{value: rewriteHeld(o.value, leaf)}
 }

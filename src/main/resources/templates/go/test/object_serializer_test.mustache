@@ -2525,10 +2525,11 @@ func TestObjectSerializer_AWholeNumberFloatingPointValueIsWrittenWithADecimalPoi
 		-2.0:  "-2.0",
 		100.0: "100.0",
 		1.5:   "1.5",
-		1e20:  "1e+20",
+		1e20:  "100000000000000000000.0",
+		1e21:  "1e+21",
 	}
 	for in, want := range cases {
-		if got := formatFloat(in); got != want {
+		if got := formatFloat(in, 64); got != want {
 			t.Errorf("formatFloat(%v) = %q, want %q", in, got, want)
 		}
 	}
@@ -2542,12 +2543,12 @@ func TestObjectSerializer_AnUnknownEnumValueRaisesASerializationError(t *testing
 	t.Parallel()
 	bogus := models.OrderStatusEnum("bogus")
 	_, err := serialize(models.Order{Status: &bogus})
-	if err == nil || !strings.Contains(err.Error(), "unexpected value bogus for enum OrderStatusEnum") {
+	if err == nil || !strings.Contains(err.Error(), "unexpected value 'bogus' for enum OrderStatusEnum") {
 		t.Fatalf("expected the undeclared inline enum value to be rejected, got %v", err)
 	}
 
 	_, err = serialize(models.Swatch("bogus"))
-	if err == nil || !strings.Contains(err.Error(), "unexpected value bogus for enum Swatch") {
+	if err == nil || !strings.Contains(err.Error(), "unexpected value 'bogus' for enum Swatch") {
 		t.Fatalf("expected the undeclared enum value to be rejected, got %v", err)
 	}
 }

@@ -9,7 +9,7 @@
 
 import '../object_serializer.dart';
 
-/// ReservedWordRequired A required property named after a keyword in Go and C#.
+/// A required property named after a keyword in Go and C#.
 class ReservedWordRequired {
   final String type;
 

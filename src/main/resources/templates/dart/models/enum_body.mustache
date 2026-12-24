@@ -12,7 +12,7 @@ enum {{typeName}} {
   static {{typeName}} fromJson({{{rawType}}} value) {
     return {{typeName}}.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown {{typeName}} value: $value'),
+      orElse: () => throw ArgumentError("Unexpected value '$value' for enum {{typeName}}"),
     );
   }
 

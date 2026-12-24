@@ -30,8 +30,9 @@ enum SubscriptionIntervalEnum {
   static SubscriptionIntervalEnum fromJson(String value) {
     return SubscriptionIntervalEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown SubscriptionIntervalEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum SubscriptionIntervalEnum",
+      ),
     );
   }
 

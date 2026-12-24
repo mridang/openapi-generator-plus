@@ -77,7 +77,7 @@ class DartModelViewTest {
     model.description = "A pet";
     Map<String, Object> declared = only(view(decide(props("Pet", object(props("name", string(null)))), "Pet"), model).objects());
     assertThat(declared).containsEntry("descriptions", List.of("A pet")).containsEntry("undescribed", List.of())
-        .containsEntry("docLine", "Pet A pet");
+        .containsEntry("docLine", "A pet");
   }
 
   @Test

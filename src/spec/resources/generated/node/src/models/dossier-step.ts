@@ -210,8 +210,7 @@ export class DossierStep {
       const effectValues = Object.values(DossierStepEffectEnum);
       if (!(effectValues as readonly unknown[]).includes(this.effect)) {
         throw new TypeError(
-          `Unknown enum value for effect (DossierStepEffectEnum): ${JSON.stringify(this.effect)}. ` +
-            `Expected one of [${effectValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.effect)}' for enum DossierStepEffectEnum`,
         );
       }
     }
@@ -219,8 +218,7 @@ export class DossierStep {
       const kindValues = Object.values(DossierStepKind);
       if (!(kindValues as readonly unknown[]).includes(this.kind)) {
         throw new TypeError(
-          `Unknown enum value for kind (DossierStepKind): ${JSON.stringify(this.kind)}. ` +
-            `Expected one of [${kindValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.kind)}' for enum DossierStepKind`,
         );
       }
     }
@@ -228,8 +226,7 @@ export class DossierStep {
       const phaseValues = Object.values(DossierStepKind);
       if (!(phaseValues as readonly unknown[]).includes(this.phase)) {
         throw new TypeError(
-          `Unknown enum value for phase (DossierStepKind): ${JSON.stringify(this.phase)}. ` +
-            `Expected one of [${phaseValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.phase)}' for enum DossierStepKind`,
         );
       }
     }
@@ -237,8 +234,7 @@ export class DossierStep {
       const modeValues = Object.values(DossierMode);
       if (!(modeValues as readonly unknown[]).includes(this.mode)) {
         throw new TypeError(
-          `Unknown enum value for mode (DossierMode): ${JSON.stringify(this.mode)}. ` +
-            `Expected one of [${modeValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.mode)}' for enum DossierMode`,
         );
       }
     }

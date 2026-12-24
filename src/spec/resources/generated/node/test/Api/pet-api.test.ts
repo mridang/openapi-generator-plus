@@ -24,7 +24,6 @@ import {
   GetStagingPetInfoServerStagingServer,
   GetStagingPetInfoServerVersion,
   PetApi,
-  UploadPetDocumentDocumentTypeEnum,
   type PetApiInterface,
 } from "../../src/api/pet-api.js";
 import type {
@@ -253,7 +252,7 @@ describe("PetApi", () => {
 
     const result = await api.uploadPetDocument(1n, {
       file,
-      documentType: UploadPetDocumentDocumentTypeEnum.HealthCertificate,
+      documentType: "health_certificate",
       notes: "Annual checkup document",
     });
 
@@ -1747,7 +1746,7 @@ describe("PetApi request content-type selector", () => {
       ]);
       const options: UploadPetDocumentOptions = {
         file: BodySource.of(fileBytes),
-        documentType: UploadPetDocumentDocumentTypeEnum.HealthCertificate,
+        documentType: "health_certificate",
       };
 
       try {
@@ -1775,7 +1774,7 @@ describe("PetApi request content-type selector", () => {
       // The options are handed over in the reverse of the declared order.
       const options: UploadPetDocumentOptions = {
         notes: "n",
-        documentType: UploadPetDocumentDocumentTypeEnum.HealthCertificate,
+        documentType: "health_certificate",
         file: BodySource.of(Buffer.from([0x25, 0x50, 0x44, 0x46])),
       };
 
@@ -1932,11 +1931,15 @@ describe("PetApi against a recording client", () => {
       headers: Record<string, string>,
     ): Promise<ApiHttpResponse> {
       recorded.push({ method, url, headers });
+      const list =
+        url.includes("/pet/born-on/") || url.includes("/pet/findByStatus");
+      const text = url.includes("/summary/");
       return {
         statusCode: 200,
-        body:
-          url.includes("/pet/born-on/") || url.includes("/pet/findByStatus")
-            ? "[]"
+        body: list
+          ? "[]"
+          : text
+            ? '"summary"'
             : '{"id":7,"name":"recorded","photoUrls":[]}',
         headers: new ResponseHeaders({ "content-type": "application/json" }),
       };

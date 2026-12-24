@@ -51,7 +51,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
   });
 
   /// Acknowledge a notice
-  /// `options` options for query, header, form, and cookie parameters
+  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
   ///
   /// Response 200 example: Example
   /// ```json
@@ -136,7 +136,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
   }
 
   /// Attach an image to the notice board
-  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `options` options carrying the per-call timeout, retry count, headers and raw query
   @override
   Future<void> attachNoticeImage(
     BodySource body,

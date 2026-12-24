@@ -26,7 +26,7 @@ enum DossierClassificationTemplateEnum {
     return DossierClassificationTemplateEnum.values.firstWhere(
       (e) => e.value == value,
       orElse: () => throw ArgumentError(
-        'Unknown DossierClassificationTemplateEnum value: $value',
+        "Unexpected value '$value' for enum DossierClassificationTemplateEnum",
       ),
     );
   }

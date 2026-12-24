@@ -28,6 +28,7 @@ import type {
   TextMapPropagator,
   TracerProvider,
 } from "@opentelemetry/api";
+import { VERSION } from "./version.js";
 import type {
   CallHook,
   CallInfo,
@@ -42,9 +43,6 @@ import {
 
 /** The instrumentation scope: the published package name. */
 const SCOPE_NAME = "petstore-client";
-
-/** The instrumentation scope version: the version of this SDK. */
-const SCOPE_VERSION = "2.4.1";
 
 /**
  * Options of {@link createOpenTelemetryCallHook}. Every field is optional: a
@@ -81,18 +79,16 @@ export function createOpenTelemetryCallHook(
 ): CallHook {
   const tracer = (
     options.tracerProvider ?? trace.getTracerProvider()
-  ).getTracer(SCOPE_NAME, SCOPE_VERSION);
+  ).getTracer(SCOPE_NAME, VERSION);
   const meter = (options.meterProvider ?? metrics.getMeterProvider()).getMeter(
     SCOPE_NAME,
-    SCOPE_VERSION,
+    VERSION,
   );
   const counter = meter.createCounter("http.client.request.count", {
     unit: "{request}",
-    description: "Client requests, one per call.",
   });
   const duration = meter.createHistogram("http.client.request.duration", {
     unit: "s",
-    description: "Duration of a call from start to finish, in seconds.",
   });
   const propagator: Pick<TextMapPropagator, "inject"> =
     options.propagator ?? propagation;

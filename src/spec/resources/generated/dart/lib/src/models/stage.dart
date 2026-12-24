@@ -25,7 +25,8 @@ enum Stage {
   static Stage fromJson(String value) {
     return Stage.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown Stage value: $value'),
+      orElse: () =>
+          throw ArgumentError("Unexpected value '$value' for enum Stage"),
     );
   }
 

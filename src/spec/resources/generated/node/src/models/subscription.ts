@@ -103,8 +103,7 @@ export class Subscription {
       const tierValues = Object.values(Tier);
       if (!(tierValues as readonly unknown[]).includes(this.tier)) {
         throw new TypeError(
-          `Unknown enum value for tier (Tier): ${JSON.stringify(this.tier)}. ` +
-            `Expected one of [${tierValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.tier)}' for enum Tier`,
         );
       }
     }
@@ -112,8 +111,7 @@ export class Subscription {
       const rankValues = Object.values(Rank);
       if (!(rankValues as readonly unknown[]).includes(this.rank)) {
         throw new TypeError(
-          `Unknown enum value for rank (Rank): ${JSON.stringify(this.rank)}. ` +
-            `Expected one of [${rankValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.rank)}' for enum Rank`,
         );
       }
     }
@@ -121,8 +119,7 @@ export class Subscription {
       const stageValues = Object.values(Stage);
       if (!(stageValues as readonly unknown[]).includes(this.stage)) {
         throw new TypeError(
-          `Unknown enum value for stage (Stage): ${JSON.stringify(this.stage)}. ` +
-            `Expected one of [${stageValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.stage)}' for enum Stage`,
         );
       }
     }
@@ -130,8 +127,7 @@ export class Subscription {
       const bucketValues = Object.values(Bucket);
       if (!(bucketValues as readonly unknown[]).includes(this.bucket)) {
         throw new TypeError(
-          `Unknown enum value for bucket (Bucket): ${JSON.stringify(this.bucket)}. ` +
-            `Expected one of [${bucketValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.bucket)}' for enum Bucket`,
         );
       }
     }
@@ -139,8 +135,7 @@ export class Subscription {
       const intervalValues = Object.values(SubscriptionIntervalEnum);
       if (!(intervalValues as readonly unknown[]).includes(this.interval)) {
         throw new TypeError(
-          `Unknown enum value for interval (SubscriptionIntervalEnum): ${JSON.stringify(this.interval)}. ` +
-            `Expected one of [${intervalValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.interval)}' for enum SubscriptionIntervalEnum`,
         );
       }
     }

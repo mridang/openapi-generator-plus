@@ -35,6 +35,15 @@ type ByteStream struct {
 
 var _ io.ReadCloser = (*ByteStream)(nil)
 
+// closedStreamError is the error of a read after Close. It satisfies io.ErrClosedPipe.
+type closedStreamError struct{}
+
+func (closedStreamError) Error() string {
+	return "The byte stream is closed"
+}
+
+func (closedStreamError) Unwrap() error { return io.ErrClosedPipe }
+
 // NewByteStream wraps an open response body. The headers are kept and the
 // stream closes the body.
 func NewByteStream(statusCode int, headers ResponseHeaders, body io.ReadCloser) *ByteStream {
@@ -52,7 +61,7 @@ func (s *ByteStream) Headers() ResponseHeaders { return s.headers }
 // error satisfying io.ErrClosedPipe once the stream was closed.
 func (s *ByteStream) Read(p []byte) (int, error) {
 	if s.closed.Load() {
-		return 0, io.ErrClosedPipe
+		return 0, closedStreamError{}
 	}
 	n, err := s.body.Read(p)
 	if n > 0 {

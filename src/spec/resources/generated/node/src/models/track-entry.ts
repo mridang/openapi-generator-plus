@@ -102,8 +102,7 @@ export class TrackEntry {
       const typeValues = Object.values(TrackEntryTypeEnum);
       if (!(typeValues as readonly unknown[]).includes(this.type)) {
         throw new TypeError(
-          `Unknown enum value for type (TrackEntryTypeEnum): ${JSON.stringify(this.type)}. ` +
-            `Expected one of [${typeValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.type)}' for enum TrackEntryTypeEnum`,
         );
       }
     }
@@ -111,8 +110,7 @@ export class TrackEntry {
       const mediumValues = Object.values(TrackEntryMediumEnum);
       if (!(mediumValues as readonly unknown[]).includes(this.medium)) {
         throw new TypeError(
-          `Unknown enum value for medium (TrackEntryMediumEnum): ${JSON.stringify(this.medium)}. ` +
-            `Expected one of [${mediumValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.medium)}' for enum TrackEntryMediumEnum`,
         );
       }
     }

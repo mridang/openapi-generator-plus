@@ -23,27 +23,68 @@ class ReadingShape {
 
   /// Wraps an already-decoded value. The value must match one of the
   /// declared anyOf variants; it is re-encoded verbatim by [toJson].
-  const ReadingShape(Object? actualInstance) : _value = actualInstance;
+  const ReadingShape(Object? actualInstance)
+    : _value = actualInstance,
+      _decoded = null;
 
-  /// Returns the resolved variant of the union.
+  ReadingShape._(List<Object?> decoded)
+    : _value = decoded.first,
+      _decoded = decoded;
+
+  /* Every variant the JSON value decoded as, in declaration order; null for a
+     union built in code, which holds the one value it was given. */
+  final List<Object?>? _decoded;
+
+  /// Returns the first variant that matched.
   Object? get actualInstance => _value;
 
-  /// Converts this union type back to its JSON wire value.
-  Object? toJson() => _encodeValue(_value);
+  /// Returns every variant the JSON value decoded as, in declaration order, or
+  /// the one value a union built in code holds.
+  List<Object?> get matchedInstances =>
+      List.unmodifiable(_decoded ?? [if (_value != null) _value]);
+
+  /// Returns the matched variant of type [T], or null when no variant is one.
+  T? valueOf<T>() {
+    for (final v in matchedInstances) {
+      if (v is T) return v;
+    }
+    return null;
+  }
+
+  /// Converts this union type back to its JSON wire value. A union that holds
+  /// nothing, or a value that is not one of its variants, fails with a
+  /// [SerializationException] naming the union.
+  Object? toJson() {
+    final v = _value;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize ReadingShape: it holds no variant',
+      );
+    }
+    if (v is Map) return wireValue(v);
+    if (!(v is List<String> || v is Map<String, String> || false)) {
+      throw SerializationException(
+        'Cannot serialize ReadingShape: ${v.runtimeType} is not a variant of ReadingShape',
+      );
+    }
+    return _encodeValue(v);
+  }
 
   /// Creates a [ReadingShape] from a decoded JSON value.
   ///
   /// Accepts a base64 [String] for a `byte` variant, a [List] for an array
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory ReadingShape.fromJson(Object? json) {
+    final decoded = <Object?>[];
     try {
-      return ReadingShape(
+      decoded.add(
         ((Object? e) => deserializeArray(e, (Object? e) => e as String))(json),
       );
     } catch (_) {}
     try {
-      return ReadingShape(deserializeMap(json, (Object? e) => e as String));
+      decoded.add(deserializeMap(json, (Object? e) => e as String));
     } catch (_) {}
+    if (decoded.isNotEmpty) return ReadingShape._(decoded);
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException rather than
        returning a silently-empty union that drops the payload. */
@@ -67,7 +108,8 @@ class ReadingShape {
     }
   }
 
-  /// Value-equality on the decoded payload. The wrapped value may be a
+  /// Value-equality on the first variant that matched, so a union decoded from
+  /// JSON equals the one a constructor builds from that value. The wrapped value may be a
   /// [Uint8List] (byte variant) or a [List] (array variant), whose built-in
   /// `==` is identity — so two unions decoded from identical wire bytes would
   /// otherwise compare unequal. `DeepCollectionEquality` compares those

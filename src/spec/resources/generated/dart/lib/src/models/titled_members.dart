@@ -53,7 +53,11 @@ class TitledMembers {
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
     final v = _value;
-    if (v == null) return null;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize TitledMembers: it holds no variant',
+      );
+    }
     if (v is Map) return wireValue(v);
     if (!(v is Note || v is Tagged || false)) {
       throw SerializationException(
