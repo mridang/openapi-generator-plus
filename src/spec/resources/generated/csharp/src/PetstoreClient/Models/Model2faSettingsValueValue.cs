@@ -37,7 +37,7 @@ public record Model2faSettingsValueValue
     /// <summary>The string form shows the values the union holds, each in its own string form, so a secret stays masked.</summary>
     public override string ToString()
     {
-        return $"{GetType().Name}(MatchedInstances={global::PetstoreClient.ObjectSerializer.Describe(MatchedInstances)})";
+        return $"{GetType().Name}(MatchedInstances={(global::PetstoreClient.ObjectSerializer.Describe(MatchedInstances))})";
     }
 
     /// <summary>Whether the union holds at least one value and every value it holds is one of its variants.</summary>
