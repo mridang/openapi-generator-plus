@@ -35,7 +35,7 @@ class BetterRustCodegenTest {
     assertEquals(List.of(), BetterRustCodegen.optionsModuleDeclarations(api));
     Files.createDirectories(api.resolve("options"));
     Files.createDirectories(models.resolve("options"));
-    assertEquals(List.of(true), BetterRustCodegen.optionsModuleDeclarations(api));
+    assertEquals(List.of("pub mod options;"), BetterRustCodegen.optionsModuleDeclarations(api));
     assertEquals(List.of(), BetterRustCodegen.optionsModuleDeclarations(models));
   }
 

@@ -307,12 +307,7 @@ Every operation returns `Result<T, {{packageName}}::Error>`. `Error` is a `#[non
 {{#rustClient.firstOperations}}
 ```rust file
 {{#vendorExtensions.rust.slotImports}}
-{{#options}}
-use {{packageName}}::api::options::{{{dataType}}};
-{{/options}}
-{{#server}}
-use {{packageName}}::api::{{{dataType}}};
-{{/server}}
+use {{packageName}}::{{{.}}};
 {{/vendorExtensions.rust.slotImports}}
 {{#vendorExtensions.rust.declaredBodyTypes}}
 use {{packageName}}::models::{{{.}}};

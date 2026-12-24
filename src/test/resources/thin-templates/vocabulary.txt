@@ -376,7 +376,6 @@ collection csApiGroups
 collection csClientSchemes
 collection csDigests
 collection csTests
-collection csModels
 collection csAuthors
 collection csManifestAuthors
 collection csHomepages
@@ -2747,7 +2746,6 @@ collection vendorExtensions.rust.deprecationLines
 collection vendorExtensions.rust.discriminatorErrorBlock
 collection vendorExtensions.rust.doneArmLines
 collection vendorExtensions.rust.emptyErrorSchemaLines
-collection vendorExtensions.rust.emptyFieldBlock
 collection vendorExtensions.rust.emptyResultCallLines
 collection vendorExtensions.rust.exposedExtensionsSeparatorLines
 collection vendorExtensions.rust.formOptionPushLines
@@ -2772,15 +2770,12 @@ collection vendorExtensions.rust.pagingPageClosureLines
 collection vendorExtensions.rust.pagingTokenClosureLines
 collection vendorExtensions.rust.partItemsLines
 collection vendorExtensions.rust.pathItemsLines
-collection vendorExtensions.rust.plainParameterBlock
 collection vendorExtensions.rust.plainPathReplaceLines
 collection vendorExtensions.rust.plainResultCallLines
-collection vendorExtensions.rust.requiredPlainBlock
 collection vendorExtensions.rust.requiredValueSerdeLines
 collection vendorExtensions.rust.returnsNothingLines
 collection vendorExtensions.rust.schemaDeprecationLines
 collection vendorExtensions.rust.scopeNoteLines
-collection vendorExtensions.rust.seededFieldBlock
 collection vendorExtensions.rust.singleContentTypeNoneLines
 collection vendorExtensions.rust.streamOnlyMethodName
 collection vendorExtensions.rust.summaryLines
@@ -2830,3 +2825,11 @@ collection elixirPlainUrls
 collection exAdditionalTypes
 collection exAdditionalEntries
 collection exSecretAliases
+collection serdeLines
+collection threeStateOptional
+collection validationLines
+collection vendorExtensions.rust.emptyFieldLines
+collection vendorExtensions.rust.heldSerdeLines
+collection vendorExtensions.rust.plainParameters
+collection vendorExtensions.rust.requiredPlainNames
+collection vendorExtensions.rust.seededFieldLines

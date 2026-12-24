@@ -83,20 +83,23 @@ public final class RustOperationView {
         return op.bodyParam != null && op.bodyParam.isModel ? op.bodyParam : null;
     }
 
-    /** The signature slots that need an import, in signature order, each marked with its kind. */
-    public List<Map<String, Object>> slotImports() {
-        final List<Map<String, Object>> rows = new ArrayList<>();
+    /** The paths, inside the crate, of the types the signature slots need, in signature order. */
+    public List<String> slotImports() {
+        final List<String> paths = new ArrayList<>();
         for (final Object slot : RustTexts.items(decided().opSignatureArgs())) {
             final Object view = slot instanceof Map ? ((Map<?, ?>) slot).get("decidedSlot") : slot;
             if (!(view instanceof DecidedArgumentSlot decidedArgumentSlot)) {
                 continue;
             }
-            final Map<String, Object> row = RustTexts.copy(slot);
-            row.put("options", when(decidedArgumentSlot.slotOptions()));
-            row.put("server", when(decidedArgumentSlot.slotServer()));
-            rows.add(row);
+            final String type = RustTexts.text(RustTexts.copy(slot).get("dataType"));
+            if (decidedArgumentSlot.slotOptions()) {
+                paths.add("api::options::" + type);
+            }
+            if (decidedArgumentSlot.slotServer()) {
+                paths.add("api::" + type);
+            }
         }
-        return rows;
+        return paths;
     }
 
     private boolean typedResult() {

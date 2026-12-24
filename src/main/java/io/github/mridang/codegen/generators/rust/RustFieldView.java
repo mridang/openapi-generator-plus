@@ -289,23 +289,23 @@ public final class RustFieldView {
         return OptionalBlock.of(deprecations() ? "#[deprecated(note = \"This property is deprecated.\")]" : null);
     }
 
-    /** One item when a plain property is an argument of the constructor, which prints its parameter. */
-    public List<Boolean> plainParameterBlock() {
-        return OptionalBlock.when(plain());
+    /** The parameter of the constructor for a plain property, none for a discriminator. */
+    public List<String> plainParameters() {
+        return OptionalBlock.of(plain() ? field().fieldText().get("constructorParameter") : null);
     }
 
-    /** One item when a required property that is not a discriminator is set by the struct's default. */
-    public List<Boolean> requiredPlainBlock() {
-        return OptionalBlock.when(requiredPlain());
+    /** The name of a required property that is not a discriminator, which the constructor and the default set. */
+    public List<String> requiredPlainNames() {
+        return OptionalBlock.of(requiredPlain() ? field().name() : null);
     }
 
-    /** One item when an optional property with a schema default is seeded with that default. */
-    public List<Boolean> seededFieldBlock() {
-        return OptionalBlock.when(optionalSeeded());
+    /** The initialiser of an optional property with a schema default, which is seeded with that default. */
+    public List<String> seededFieldLines() {
+        return OptionalBlock.of(optionalSeeded() ? field().name() + ": " + field().fieldOptionalDefault() + "," : null);
     }
 
-    /** One item when an optional property with no default starts as None. */
-    public List<Boolean> emptyFieldBlock() {
-        return OptionalBlock.when(optionalEmpty());
+    /** The initialiser of an optional property with no default, which starts as None. */
+    public List<String> emptyFieldLines() {
+        return OptionalBlock.of(optionalEmpty() ? field().name() + ": None," : null);
     }
 }

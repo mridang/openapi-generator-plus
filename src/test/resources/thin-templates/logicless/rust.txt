@@ -153,7 +153,6 @@ template rust/utils/mod.mustache
 template rust/value_serializer.mustache
 loop bytesList
 loop bytesScalar
-loop checked
 loop checks
 loop closing
 loop cookieParams
@@ -184,11 +183,8 @@ loop models
 loop modules
 loop named
 loop names
-loop nested
-loop nestedItems
 loop opening
 loop operation
-loop options
 loop optionsModuleDeclarations
 loop pathParams
 loop perSchemeAuthModules
@@ -245,9 +241,7 @@ loop rustOptions.fields
 loop rustOptions.optionalFields
 loop rustOptions.requiredFields
 loop schemes
-loop server
 loop serverVariables
-loop undescribed
 loop urls
 loop variables
 loop variants
@@ -338,6 +332,10 @@ template rust/api/api_query_styled_required_flag.mustache
 template rust/models/model_has_fields.mustache
 template rust/models/model_open_properties.mustache
 template rust/models/model_written_default.mustache
+template rust/string_enum.mustache
+template rust/models/model_mapped_union.mustache
+template rust/models/model_plain_union.mustache
+template rust/models/model_base_union.mustache
 loop decidedSlot.slotLines.baseOptionsLine
 loop decidedSlot.slotLines.cloneLine
 loop decidedSlot.slotLines.declare
@@ -410,7 +408,6 @@ loop vendorExtensions.rust.deprecationLines
 loop vendorExtensions.rust.discriminatorErrorBlock
 loop vendorExtensions.rust.doneArmLines
 loop vendorExtensions.rust.emptyErrorSchemaLines
-loop vendorExtensions.rust.emptyFieldBlock
 loop vendorExtensions.rust.emptyResultCallLines
 loop vendorExtensions.rust.exposedExtensionsSeparatorLines
 loop vendorExtensions.rust.formOptionPushLines
@@ -435,15 +432,12 @@ loop vendorExtensions.rust.pagingPageClosureLines
 loop vendorExtensions.rust.pagingTokenClosureLines
 loop vendorExtensions.rust.partItemsLines
 loop vendorExtensions.rust.pathItemsLines
-loop vendorExtensions.rust.plainParameterBlock
 loop vendorExtensions.rust.plainPathReplaceLines
 loop vendorExtensions.rust.plainResultCallLines
-loop vendorExtensions.rust.requiredPlainBlock
 loop vendorExtensions.rust.requiredValueSerdeLines
 loop vendorExtensions.rust.returnsNothingLines
 loop vendorExtensions.rust.schemaDeprecationLines
 loop vendorExtensions.rust.scopeNoteLines
-loop vendorExtensions.rust.seededFieldBlock
 loop vendorExtensions.rust.singleContentTypeNoneLines
 loop vendorExtensions.rust.streamOnlyMethodName
 loop vendorExtensions.rust.summaryLines
@@ -451,3 +445,11 @@ loop vendorExtensions.rust.urlPagedNoneLines
 loop vendorExtensions.rust.valueItemsLines
 loop base64CoreNames
 loop rustVersionValues
+loop serdeLines
+loop threeStateOptional
+loop validationLines
+loop vendorExtensions.rust.emptyFieldLines
+loop vendorExtensions.rust.heldSerdeLines
+loop vendorExtensions.rust.plainParameters
+loop vendorExtensions.rust.requiredPlainNames
+loop vendorExtensions.rust.seededFieldLines

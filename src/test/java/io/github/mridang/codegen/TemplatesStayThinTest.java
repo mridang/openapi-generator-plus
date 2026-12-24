@@ -84,7 +84,7 @@ public class TemplatesStayThinTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"elixir"})
+  @ValueSource(strings = {"elixir", "rust"})
   void aFlagHandedOverAsAListAddsABlockAndNothingElse(String language) throws IOException {
     final List<String> problems =
         LogiclessTemplates.misusedFlagLists(

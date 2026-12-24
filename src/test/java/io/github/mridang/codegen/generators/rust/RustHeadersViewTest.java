@@ -111,7 +111,6 @@ class RustHeadersViewTest {
     @Test
     void aHeaderWithoutADescriptionIsDocumentedByItsName() {
         assertEquals(NO, header(property("trace", "String")).decided().when().getOrDefault("hasDescription", java.util.List.of()));
-        assertEquals(YES, header(property("trace", "String")).undescribed());
         assertEquals(List.of(), header(property("trace", "String")).examples());
     }
 
@@ -131,8 +130,9 @@ class RustHeadersViewTest {
     }
 
     @Test
-    void anUndescribedHeaderPrintsNoDescriptionLine() {
-        assertEquals(List.of(), header(property("trace", "String")).descriptionLines());
+    void anUndescribedHeaderPrintsItsNameAsTheDescriptionLine() {
+        assertEquals(
+                List.of("/// The `trace` response header."), header(property("trace", "String")).descriptionLines());
     }
 
     @Test
