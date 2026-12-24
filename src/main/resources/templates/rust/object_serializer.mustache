@@ -3637,6 +3637,7 @@ mod tests {
         assert!(!err.to_string().is_empty(), "the error must carry a message");
     }
 
+{{#decided.clientWhen.generateTests}}
     /* The text of the failure of `json` as a `T`. The path ends the message and, once,
      * the text a caller prints. */
     fn decode_failure<T: serde::de::DeserializeOwned + 'static>(json: &str) -> String {
@@ -3786,4 +3787,5 @@ mod tests {
         assert_eq!(kind(&bare), kind(&nested), "the text of a failure is the same inside a list");
         assert!(nested.ends_with("{{{decodePath.open}}}[0]{{{decodePath.close}}}"), "got: {nested}");
     }
+{{/decided.clientWhen.generateTests}}
 }
