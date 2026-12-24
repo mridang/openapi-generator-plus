@@ -1545,6 +1545,52 @@ A C# `anyOf` also has a typed factory per variant (`ReadingLevel.FromLong`), as 
 
 **Consequences.** The wire is unchanged. A model with both `_id` and `id` has the Python fields `id` and `id2`.
 
+## D400: An operation parameter overrides a referenced path-level parameter
+
+**Context.** A parameter of an operation replaces the parameter of its path item with the same name and place. The reader of a 3.0 document merged the path-level parameter into the operation and dropped the operation's own one when the path-level parameter was a `$ref` ([#833](https://github.com/mridang/openapi-generator-plus/issues/833)).
+
+**Decision.** The operation's own parameter wins in 3.0, 3.1 and 3.2 alike, whether the path-level parameter is written inline or by reference. `OverridePathParametersRule` restores the parameter from the document as written.
+
+## D401: The no-model warning names operations only
+
+**Context.** The warning that an inline schema of an operation declares no model printed for a document whose operations hold no such schema, because the base generator types a model's own schema through the same resolver ([#836](https://github.com/mridang/openapi-generator-plus/issues/836)).
+
+**Decision.** The warning is written only when an operation is being built, never while a model is.
+
+## D402: Wording of the failures that every SDK raises
+
+**Context.** The same failure had up to ten texts across the SDKs ([#696](https://github.com/mridang/openapi-generator-plus/issues/696), [#697](https://github.com/mridang/openapi-generator-plus/issues/697), [#709](https://github.com/mridang/openapi-generator-plus/issues/709), [#738](https://github.com/mridang/openapi-generator-plus/issues/738), [#753](https://github.com/mridang/openapi-generator-plus/issues/753), [#727](https://github.com/mridang/openapi-generator-plus/issues/727)). No language feature forces a difference in the words.
+
+**Decision.** Each failure has one text, with the error kind the language already uses for it, and the placeholders are the value as the spec or the wire states it:
+
+| Failure | Text |
+|---|---|
+| An enum value the SDK does not know (D200) | `Unexpected value '<value>' for enum <Enum>` |
+| A union payload without its discriminator property | `Missing discriminator property '<property>' in <Model>` |
+| A discriminator value that maps to no variant | `Unknown discriminator value '<value>' for <Model>` |
+| A read from a closed byte stream | `The byte stream is closed` |
+| A call that used up its end-to-end timeout | `Request timed out after <n> ms` (`<n>` is the timeout in milliseconds; no class name, no cause, no `API` prefix) |
+| An OIDC discovery document that does not parse | `The discovery document is not valid JSON` |
+| An OIDC discovery document that is JSON but not an object | `The discovery document is not a JSON object` |
+| A request header value with CR, LF or NUL, from any source (a transport default, a per-call header or a header parameter), refused before anything is sent | `Header '<name>' must not contain CR, LF or NUL characters` (the argument error of the language; the value is never shown) |
+
+No text carries parser detail or the name of a class of the platform.
+
+## D403: Behaviour that was left to each SDK
+
+**Context.** Several cases had no shared rule, and each SDK did something different ([#735](https://github.com/mridang/openapi-generator-plus/issues/735), [#749](https://github.com/mridang/openapi-generator-plus/issues/749), [#754](https://github.com/mridang/openapi-generator-plus/issues/754), [#755](https://github.com/mridang/openapi-generator-plus/issues/755), [#719](https://github.com/mridang/openapi-generator-plus/issues/719), [#801](https://github.com/mridang/openapi-generator-plus/issues/801), [#802](https://github.com/mridang/openapi-generator-plus/issues/802), [#806](https://github.com/mridang/openapi-generator-plus/issues/806)).
+
+**Decision.**
+
+- A success body of only white space is decoded like any other body, so it fails with the serialization error when the operation declares a model. Only a body of length zero is no data.
+- An expired access token with no refresh token fails locally, in the authorization code flow and the device flow alike, with the OAuth 2 error of the language and the text `The access token has expired and no refresh token is held`. No refresh grant with an empty value is sent.
+- The device flow poll can be cancelled with the cancellation form the language uses for a call, and it ends with the shared cancelled error. A sleep that is not positive is skipped.
+- A negative or malformed `interval` of a device response is the default of 5 seconds, and a negative or malformed `expires_in` is zero. A string value is read as digits with an optional fraction (`3600` and `3600.5`); `3600.` and `.5` are malformed.
+- When the fields of an exploded object query parameter share a name with another query parameter, both pairs are sent, in declaration order. Nothing is overwritten.
+- A `pattern` reads `^` as the start and `$` as the end of the whole value in every SDK: a value with a line break in it, or one that ends with a line feed, is refused when the pattern is anchored at both ends.
+- An integer bound is compared with an integer, never with a double, for an integer property: a value one above `2^53` is refused by a bound of `2^53 - 1` in every SDK.
+- A non-finite number (`NaN`) fails every bound and `multipleOf` check of its property with the message of that check.
+
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D341 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, and D390 to D396, which are the decisions of the third. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D341 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D403, which are the decisions of the core completion (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
