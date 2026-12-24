@@ -74,19 +74,19 @@ class PetProfileUpdate {
   final bool? listed;
 
   const PetProfileUpdate({
-    this.nickname = PatchValue.absent(),
-    this.weight = PatchValue.absent(),
-    this.birthday = PatchValue.absent(),
-    this.checkedAt = PatchValue.absent(),
-    this.temperament = PatchValue.absent(),
-    this.aliases = PatchValue.absent(),
-    this.accessCode = PatchValue.absent(),
-    this.trackerId = PatchValue.absent(),
-    this.insuredFor = PatchValue.absent(),
-    this.walkTime = PatchValue.absent(),
-    this.pawPrint = PatchValue.absent(),
-    this.motto = PatchValue.absent(),
-    this.keeper = PatchValue.absent(),
+    this.nickname = const PatchValue.absent(),
+    this.weight = const PatchValue.absent(),
+    this.birthday = const PatchValue.absent(),
+    this.checkedAt = const PatchValue.absent(),
+    this.temperament = const PatchValue.absent(),
+    this.aliases = const PatchValue.absent(),
+    this.accessCode = const PatchValue.absent(),
+    this.trackerId = const PatchValue.absent(),
+    this.insuredFor = const PatchValue.absent(),
+    this.walkTime = const PatchValue.absent(),
+    this.pawPrint = const PatchValue.absent(),
+    this.motto = const PatchValue.absent(),
+    this.keeper = const PatchValue.absent(),
     this.listed,
   });
 

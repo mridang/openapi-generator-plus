@@ -128,14 +128,22 @@ defmodule PetstoreClient.Api.BaseApi do
     end)
   end
 
-  @call_keys [:timeout, :headers, :max_retries, :idle_timeout, :raw_query, :cancellation_token]
+  @call_keys [
+    :timeout,
+    :headers,
+    :max_retries,
+    :idle_timeout,
+    :raw_query,
+    :raw_body,
+    :cancellation_token
+  ]
 
   # The most of an error body a streamed call reads before it raises the error.
   @stream_error_body_limit 64 * 1024
 
   @doc false
   # The per-call settings of one operation call: `:timeout` (milliseconds),
-  # `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token` (a `CancellationToken`),
+  # `:headers`, `:max_retries`, `:raw_query`, `:raw_body` and `:cancellation_token` (a `CancellationToken`),
   # read from the operation's options struct and then from its `opts` keyword
   # list, which wins. A setting that is nil is left out. An invalid one raises
   # `ArgumentError` before any request is built.
@@ -192,6 +200,25 @@ defmodule PetstoreClient.Api.BaseApi do
           "Invalid raw query: must hold only URL query characters and complete percent-encodings"
   end
 
+  # A raw body is a map from a field name (a string) to any JSON value, or a list of
+  # `{name, value}` pairs when the order of the fields matters. It is kept as the list of pairs
+  # in the order they are sent; the value is never repeated in the error.
+  defp validate_call_setting({:raw_body, body}) when is_map(body) and not is_struct(body) do
+    validate_call_setting({:raw_body, Enum.sort_by(body, fn {name, _value} -> name end)})
+  end
+
+  defp validate_call_setting({:raw_body, body}) when is_list(body) do
+    if Enum.all?(body, &match?({name, _value} when is_binary(name), &1)) do
+      {:raw_body, body}
+    else
+      raise ArgumentError, "Invalid rawBody: must be a map with string keys"
+    end
+  end
+
+  defp validate_call_setting({:raw_body, _body}) do
+    raise ArgumentError, "Invalid rawBody: must be a map with string keys"
+  end
+
   defp validate_call_setting({:idle_timeout, idle}) when is_integer(idle) and idle >= 0,
     do: {:idle_timeout, idle}
 
@@ -233,6 +260,131 @@ defmodule PetstoreClient.Api.BaseApi do
     |> Map.put(name, value)
   end
 
+  # The HTTP methods the `request` call of the client accepts.
+  @request_methods String.split("GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE", ", ")
+
+  # What the `request` call of the client decodes an answer as: untyped JSON.
+  @untyped_json "term()"
+
+  @doc false
+  # The `request` call of the client: a call to an endpoint the document does not describe. It
+  # goes through the pipeline of a documented operation (the authenticator of the client, the
+  # default headers, the call hook with the operation id `request`, retries, redirects, the
+  # timeout and cancellation) and returns what a `_with_http_info` call returns, with the decoded
+  # JSON of the answer as `data` when the answer is JSON. A method, path, query, headers or
+  # options that are not valid raise `ArgumentError` before anything is sent.
+  @spec request(state(), String.t() | atom(), String.t(), term(), term(), term(), term()) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  def request(state, method, path, query, headers, body, options) do
+    method = request_method(method)
+    path = checked_request_path(path)
+    query_params = request_query(query)
+    call = call_settings(nil, [{:headers, headers} | request_settings(options)])
+    operation = {"request", path}
+
+    invoke_api_for_result(
+      state,
+      method,
+      path,
+      query_params,
+      %{},
+      body,
+      ["application/json"],
+      "application/json",
+      @untyped_json,
+      nil,
+      Keyword.put(call, :operation, operation),
+      %{}
+    )
+  end
+
+  defp request_method(method) when is_binary(method) or is_atom(method) do
+    upper = method |> to_string() |> String.upcase()
+
+    if upper in @request_methods do
+      upper |> String.downcase() |> String.to_atom()
+    else
+      raise ArgumentError, "Unsupported HTTP method '#{method}'"
+    end
+  end
+
+  defp request_method(method) do
+    raise ArgumentError, "Unsupported HTTP method '#{inspect(method)}'"
+  end
+
+  defp checked_request_path(path) when is_binary(path) do
+    if String.starts_with?(path, ["/", "http://", "https://"]) do
+      path
+    else
+      raise ArgumentError, "The path must start with '/' or be an absolute URL"
+    end
+  end
+
+  defp checked_request_path(_path) do
+    raise ArgumentError, "The path must start with '/' or be an absolute URL"
+  end
+
+  # The query of a `request` call as the list of `{name, value}` pairs that is sent, in order: a
+  # map is sent in the order of its keys. A value is a string, a number, a boolean or a list of
+  # those (the name repeats); a nil value is left out.
+  defp request_query(nil), do: []
+
+  defp request_query(query) when is_map(query) and not is_struct(query) do
+    query |> Enum.sort_by(fn {name, _value} -> to_string(name) end) |> request_query()
+  end
+
+  defp request_query(query) when is_list(query) do
+    Enum.flat_map(query, fn
+      {name, value} when is_binary(name) or is_atom(name) ->
+        case request_query_value(to_string(name), value) do
+          nil -> []
+          sent -> [{to_string(name), sent}]
+        end
+
+      _other ->
+        raise ArgumentError, "Invalid query: must be a map of names to values"
+    end)
+  end
+
+  defp request_query(_query) do
+    raise ArgumentError, "Invalid query: must be a map of names to values"
+  end
+
+  defp request_query_value(_name, nil), do: nil
+
+  defp request_query_value(name, values) when is_list(values) do
+    case Enum.reject(values, &is_nil/1) do
+      [] -> nil
+      sent -> Enum.map(sent, &request_query_scalar(name, &1))
+    end
+  end
+
+  defp request_query_value(name, value), do: request_query_scalar(name, value)
+
+  defp request_query_scalar(name, value) do
+    if is_binary(value) or is_number(value) or is_boolean(value) do
+      value
+    else
+      raise ArgumentError,
+            "Invalid value for query '#{name}': a string, number, boolean or a list is expected"
+    end
+  end
+
+  # The per-call settings of a `request` call: a `RequestOptions` struct or a keyword list.
+  defp request_settings(nil), do: []
+
+  defp request_settings(%PetstoreClient.RequestOptions{} = options) do
+    options |> Map.take([:timeout, :max_retries, :cancellation_token]) |> Map.to_list()
+  end
+
+  defp request_settings(options) when is_list(options) do
+    Keyword.validate!(options, [:timeout, :max_retries, :cancellation_token])
+  end
+
+  defp request_settings(_options) do
+    raise ArgumentError, "Invalid options: must be a RequestOptions struct or a keyword list"
+  end
+
   @doc """
   Invoke an API operation.
 
@@ -259,7 +411,7 @@ defmodule PetstoreClient.Api.BaseApi do
       security schemes, the no-auth sentinel for `security: []`, or `nil` to use
       the client-level authenticator.
     * `call` - Per-call settings (`:timeout`, `:headers`, `:max_retries`, `:raw_query`,
-      `:cancellation_token`), as built by `call_settings/2`. Defaults to none.
+      `:raw_body`, `:cancellation_token`), as built by `call_settings/2`. Defaults to none.
     * `errors` - The error module of each error schema the operation declares, by
       declared status (`"404"`, `"4XX"`, `"5XX"` or `"default"`); see
       `PetstoreClient.Errors.ApiException.from_response/4`. Defaults to none.
@@ -360,6 +512,10 @@ defmodule PetstoreClient.Api.BaseApi do
       PetstoreClient.ConstraintValidator.validate!(body)
     end
 
+    # A raw body is merged into a JSON object body only: any other body is refused
+    # before anything is built, hooked or sent.
+    check_raw_body!(body, content_type, call)
+
     # A call that starts after `close/1` fails with the one canonical error. A
     # call admitted before it runs to the end: the processes its authenticators
     # started are stopped when the last such call is over. A transport that is
@@ -385,6 +541,25 @@ defmodule PetstoreClient.Api.BaseApi do
     after
       leave(state, api_client)
     end
+  end
+
+  defp check_raw_body!(body, content_type, call) do
+    raw_body = Keyword.get(call, :raw_body, [])
+
+    if raw_body != [] and not is_nil(body) and not json_object_body?(body, content_type) do
+      raise ArgumentError, "rawBody can only be added to a JSON object body"
+    end
+
+    :ok
+  end
+
+  # Whether a body is sent as one JSON object, so that a raw body can be merged into it.
+  defp json_object_body?({:raw_body, _bytes}, _content_type), do: false
+  defp json_object_body?({:ordered_parts, _parts}, _content_type), do: false
+
+  defp json_object_body?(body, content_type) do
+    json? = is_nil(content_type) or PetstoreClient.HeaderSelector.json_mime?(content_type)
+    json? and PetstoreClient.ObjectSerializer.json_object?(body)
   end
 
   defp leave(state, api_client) do
@@ -721,8 +896,15 @@ defmodule PetstoreClient.Api.BaseApi do
 
     headers = PetstoreClient.TraceContextUtil.inject_trace_context(headers)
     headers = apply_call_hook(hook_mode, headers, {effective_auth, auth_context(state, call)})
-    serialized_body = serialize_body(body, content_type)
-    headers = if is_nil(serialized_body), do: Map.delete(headers, "Content-Type"), else: headers
+    raw_body = Keyword.get(call, :raw_body, [])
+    serialized_body = serialize_body(body, content_type, raw_body)
+
+    headers =
+      cond do
+        is_nil(serialized_body) -> Map.delete(headers, "Content-Type")
+        is_nil(body) -> json_content_type(headers, call)
+        true -> headers
+      end
 
     {url, headers, serialized_body}
   end
@@ -1523,6 +1705,16 @@ defmodule PetstoreClient.Api.BaseApi do
 
   defp full_year(digits, _now), do: String.to_integer(digits)
 
+  defp decode_success_body(response, @untyped_json, _operation_id) do
+    {:ok,
+     %PetstoreClient.ApiResult{
+       status_code: response.status_code,
+       data: decode_untyped_json(response),
+       raw_body: response.body,
+       headers: PetstoreClient.ResponseHeaders.new(response.headers)
+     }}
+  end
+
   # Decode a 2xx response body into the declared return type. A body that
   # does not match the declared schema is a contract violation and the
   # deserialize path RAISES a SerializationException (bad base64 / UUID / unknown
@@ -1614,6 +1806,31 @@ defmodule PetstoreClient.Api.BaseApi do
        headers: PetstoreClient.ResponseHeaders.new(response.headers)
      }}
   end
+
+  # The decoded JSON of an answer to a `request` call: the value when the answer has a body and says
+  # it is JSON, nil otherwise.
+  defp decode_untyped_json(%{body: body} = response) when is_binary(body) and body != "" do
+    content_type =
+      case PetstoreClient.ResponseHeaders.get(response.headers, "content-type") do
+        nil -> nil
+        value -> value |> String.split(";") |> List.first() |> String.trim()
+      end
+
+    if PetstoreClient.HeaderSelector.json_mime?(content_type) do
+      case PetstoreClient.ObjectSerializer.parse_json(body) do
+        {:ok, value} ->
+          value
+
+        {:error, reason} ->
+          detail = if is_exception(reason), do: Exception.message(reason), else: reason
+
+          raise PetstoreClient.Errors.SerializationException,
+            message: "Failed to decode the JSON response body: #{detail}"
+      end
+    end
+  end
+
+  defp decode_untyped_json(_response), do: nil
 
   # Text content types reach the caller as the body text; every other one is a binary
   # type whose body the transport carries as base64.
@@ -1876,6 +2093,23 @@ defmodule PetstoreClient.Api.BaseApi do
   end
 
   defp serialize_body(body, _content_type), do: PetstoreClient.ObjectSerializer.serialize(body)
+
+  # A raw body is merged into the top level of the JSON of the body after its documented
+  # properties; with no body it is the whole body.
+  defp serialize_body(body, content_type, []), do: serialize_body(body, content_type)
+
+  defp serialize_body(body, _content_type, raw_body),
+    do: PetstoreClient.ObjectSerializer.serialize_with_extras(body, raw_body)
+
+  # The content type of a body made of a raw body alone is JSON, unless the caller set one.
+  defp json_content_type(headers, call) do
+    own? =
+      Enum.any?(call_headers(call), fn {name, _value} ->
+        String.downcase(to_string(name)) == "content-type"
+      end)
+
+    if own?, do: headers, else: put_header(headers, "Content-Type", "application/json")
+  end
 
   defp strip_allow_reserved({:encoded_part, value, content_type, headers, nested}),
     do: {:encoded_part, strip_allow_reserved(value), content_type, headers, nested}

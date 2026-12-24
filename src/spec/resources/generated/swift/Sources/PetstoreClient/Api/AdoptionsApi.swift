@@ -27,7 +27,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   ///
   /// - Parameters:
   ///   - adoption: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func createAdoption(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws
     -> Adoption
   {
@@ -71,7 +71,8 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: Adoption.self)
@@ -81,7 +82,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   /// See https://example.com/docs/filtering Find out more about filtering
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -172,7 +173,8 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: [Pet].self)
@@ -183,7 +185,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   ///
   /// - Parameters:
   ///   - adoptionId: The adoptionId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -255,7 +257,8 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: AdoptionResult.self)
@@ -266,7 +269,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   /// - Parameters:
   ///   - adoptionId: The adoptionId path parameter.
   ///   - body: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -319,7 +322,8 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForEmptyResult(params)

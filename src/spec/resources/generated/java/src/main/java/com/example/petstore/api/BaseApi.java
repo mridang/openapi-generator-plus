@@ -513,6 +513,7 @@ public abstract class BaseApi {
         errorSchemas,
         operationId,
         path,
+        null,
         null);
   }
 
@@ -540,6 +541,8 @@ public abstract class BaseApi {
    * @param urlTemplate the spec path template of the operation, given to the hook
    * @param rawQuery query text appended after the encoded query exactly as written, or {@code null}
    *     (or empty) for none
+   * @param rawBody fields merged into the top level of a JSON object body after the documented
+   *     properties, or {@code null} (or empty) for none
    * @return ApiResult containing deserialized data, status code, raw body, and headers
    * @throws ApiException if the API call fails
    */
@@ -560,7 +563,8 @@ public abstract class BaseApi {
       @Nullable Map<String, ErrorFactory> errorSchemas,
       String specOperationId,
       String urlTemplate,
-      @Nullable String rawQuery) {
+      @Nullable String rawQuery,
+      @Nullable Map<String, Object> rawBody) {
     return invokeCall(
         false,
         operationId,
@@ -580,7 +584,8 @@ public abstract class BaseApi {
         errorSchemas,
         specOperationId,
         urlTemplate,
-        rawQuery);
+        rawQuery,
+        rawBody);
   }
 
   /**
@@ -605,6 +610,8 @@ public abstract class BaseApi {
    * @param urlTemplate the spec path template of the operation, given to the hook
    * @param rawQuery query text appended after the encoded query exactly as written, or {@code null}
    *     (or empty) for none
+   * @param rawBody fields merged into the top level of a JSON object body after the documented
+   *     properties, or {@code null} (or empty) for none
    * @return the result whose data is the open {@link ByteStream}; its raw body is empty
    * @throws ApiException if the API call fails
    */
@@ -623,7 +630,8 @@ public abstract class BaseApi {
       @Nullable Map<String, ErrorFactory> errorSchemas,
       String specOperationId,
       String urlTemplate,
-      @Nullable String rawQuery) {
+      @Nullable String rawQuery,
+      @Nullable Map<String, Object> rawBody) {
     return invokeCall(
         true,
         operationId,
@@ -643,7 +651,8 @@ public abstract class BaseApi {
         errorSchemas,
         specOperationId,
         urlTemplate,
-        rawQuery);
+        rawQuery,
+        rawBody);
   }
 
   /**
@@ -668,6 +677,8 @@ public abstract class BaseApi {
    * @param urlTemplate the spec path template of the operation, given to the hook
    * @param rawQuery query text appended after the encoded query exactly as written, or {@code null}
    *     (or empty) for none
+   * @param rawBody fields merged into the top level of a JSON object body after the documented
+   *     properties, or {@code null} (or empty) for none
    * @param itemType the type of each line, or {@code null} to hand each line over as a string
    * @param streamOptions the stream settings, or {@code null}
    * @param recordSeparated {@code true} when the body is a JSON text sequence (RFC 7464) rather
@@ -691,6 +702,7 @@ public abstract class BaseApi {
       String specOperationId,
       String urlTemplate,
       @Nullable String rawQuery,
+      @Nullable Map<String, Object> rawBody,
       @Nullable Type itemType,
       @Nullable StreamOptions streamOptions,
       boolean recordSeparated) {
@@ -716,7 +728,8 @@ public abstract class BaseApi {
                     errorSchemas,
                     specOperationId,
                     urlTemplate,
-                    rawQuery)
+                    rawQuery,
+                    rawBody)
                 .data());
     Function<String, T> decoder =
         itemType == null
@@ -751,6 +764,8 @@ public abstract class BaseApi {
    * @param urlTemplate the spec path template of the operation, given to the hook
    * @param rawQuery query text appended after the encoded query exactly as written, or {@code null}
    *     (or empty) for none
+   * @param rawBody fields merged into the top level of a JSON object body after the documented
+   *     properties, or {@code null} (or empty) for none
    * @param itemType the type of the data, or {@code null} to hand it over as a string
    * @param terminator a {@code data} value that ends the stream, or {@code null}
    * @param streamOptions the stream settings, or {@code null}
@@ -773,6 +788,7 @@ public abstract class BaseApi {
       String specOperationId,
       String urlTemplate,
       @Nullable String rawQuery,
+      @Nullable Map<String, Object> rawBody,
       @Nullable Type itemType,
       @Nullable String terminator,
       @Nullable StreamOptions streamOptions) {
@@ -812,7 +828,8 @@ public abstract class BaseApi {
                       errorSchemas,
                       specOperationId,
                       urlTemplate,
-                      rawQuery)
+                      rawQuery,
+                      rawBody)
                   .data());
         };
     @Nullable
@@ -851,7 +868,14 @@ public abstract class BaseApi {
       @Nullable Map<String, ErrorFactory> errorSchemas,
       String specOperationId,
       String urlTemplate,
-      @Nullable String rawQuery) {
+      @Nullable String rawQuery,
+      @Nullable Map<String, Object> rawBody) {
+
+    /* D405: a rawBody is only merged into a JSON object body; any other body is refused here,
+     * before anything is encoded, the hook starts or a request is sent. */
+    if (rawBody != null && !rawBody.isEmpty() && body != null && !isJsonBody(body, contentType)) {
+      throw new IllegalArgumentException("rawBody can only be added to a JSON object body");
+    }
 
     /* D189: with constraint validation on, a body that breaks a keyword of its schema is
      * refused here, before anything is encoded, the hook starts or a request is sent. */
@@ -859,14 +883,7 @@ public abstract class BaseApi {
       ConstraintValidator.validate(body);
     }
 
-    String url;
-    if (path.startsWith("http://") || path.startsWith("https://")) {
-      url = path;
-    } else {
-      String base =
-          path.startsWith("/") ? config.getBaseUrl().replaceAll("/+$", "") : config.getBaseUrl();
-      url = base + path;
-    }
+    String url = resolveUrl(path);
 
     Authenticator effectiveAuth;
     if (auth == NO_AUTH) {
@@ -1019,7 +1036,8 @@ public abstract class BaseApi {
           maxRetries,
           idleTimeoutMillis,
           successDecoder,
-          errorSchemas);
+          errorSchemas,
+          rawBody);
     }
     final ApiResult<T> result;
     try {
@@ -1040,7 +1058,8 @@ public abstract class BaseApi {
               maxRetries,
               idleTimeoutMillis,
               successDecoder,
-              errorSchemas);
+              errorSchemas,
+              rawBody);
     } catch (RuntimeException | Error failure) {
       finishQuietly(
           observer,
@@ -1055,6 +1074,32 @@ public abstract class BaseApi {
             null,
             Duration.ofNanos(apiClient.clock().nanoTime() - observedFromNanos)));
     return result;
+  }
+
+  /** The URL of a path: an absolute URL as it is, any other path joined to the base URL. */
+  private String resolveUrl(String path) {
+    if (path.startsWith("http://") || path.startsWith("https://")) {
+      return path;
+    }
+    String base =
+        path.startsWith("/") ? config.getBaseUrl().replaceAll("/+$", "") : config.getBaseUrl();
+    return base + path;
+  }
+
+  /**
+   * Whether a body of this content type is encoded as JSON, the only kind a raw body can join: not
+   * a binary, text, form or multipart body.
+   */
+  private static boolean isJsonBody(Object body, String contentType) {
+    return !(body instanceof byte[]
+        || body instanceof BodySource
+        || body instanceof InputStream
+        || body instanceof java.io.File
+        || contentType.startsWith("image/")
+        || "application/octet-stream".equals(contentType)
+        || contentType.toLowerCase(java.util.Locale.ROOT).startsWith("multipart/")
+        || "text/plain".equals(contentType)
+        || ("application/x-www-form-urlencoded".equals(contentType) && body instanceof Map<?, ?>));
   }
 
   /**
@@ -1156,8 +1201,11 @@ public abstract class BaseApi {
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis,
       @Nullable BiFunction<Integer, String, T> successDecoder,
-      @Nullable Map<String, ErrorFactory> errorSchemas) {
+      @Nullable Map<String, ErrorFactory> errorSchemas,
+      @Nullable Map<String, Object> rawFields) {
     Object requestBody = null;
+    final Map<String, Object> extraFields =
+        rawFields != null && !rawFields.isEmpty() ? rawFields : null;
     if (body != null) {
       if (("application/octet-stream".equals(contentType) || contentType.startsWith("image/"))
           && body instanceof Map<?, ?> binaryForm) {
@@ -1235,7 +1283,16 @@ public abstract class BaseApi {
         }
         requestBody = joiner.toString();
       } else {
-        requestBody = objectSerializer.serialize(body);
+        String json = objectSerializer.serialize(body);
+        requestBody = extraFields == null ? json : objectSerializer.mergeRawBody(json, extraFields);
+      }
+    } else if (extraFields != null) {
+      /* D405: with no request body of its own the map is the whole body. */
+      requestBody = objectSerializer.serialize(extraFields);
+      if (headerParams == null
+          || headerParams.keySet().stream().noneMatch("Content-Type"::equalsIgnoreCase)) {
+        headers.keySet().removeIf(name -> name.equalsIgnoreCase("Content-Type"));
+        headers.put("Content-Type", "application/json");
       }
     }
 
@@ -1831,6 +1888,104 @@ public abstract class BaseApi {
             returnType,
             auth)
         .data();
+  }
+
+  /** The HTTP methods that {@link #invokeRequest} accepts. */
+  private static final java.util.Set<String> REQUEST_METHODS =
+      java.util.regex.Pattern.compile(", ")
+          .splitAsStream("GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE")
+          .collect(java.util.stream.Collectors.toSet());
+
+  /**
+   * Send a request to an endpoint the document does not describe (D405). It goes through the same
+   * pipeline as a documented operation: the authenticator of the client, the default headers, the
+   * call hook (which sees the operation id {@code request} and the path as the URL template),
+   * retries, redirects, the timeout and the typed errors of the status.
+   *
+   * @param method one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case
+   * @param path a path that starts with {@code /} (joined to the base URL) or an absolute {@code
+   *     http} or {@code https} URL (used as it is)
+   * @param query query values by name: a string, number or boolean, or a list of them (the key
+   *     repeats); a {@code null} value is left out
+   * @param headers request headers, which win over the default headers
+   * @param body any JSON value, sent as {@code application/json}, or {@code null} for none
+   * @param timeoutMillis end-to-end timeout in milliseconds for this call, or {@code null}
+   * @param maxRetries retry count for this call, or {@code null} to use the transport's
+   * @return the status code, headers, raw body and, for a JSON answer with a body, the decoded JSON
+   * @throws IllegalArgumentException if the method or the path is not accepted
+   * @throws ApiException if the API call fails
+   */
+  protected ApiResult<Object> invokeRequest(
+      String method,
+      String path,
+      @Nullable Map<String, Object> query,
+      @Nullable Map<String, String> headers,
+      @Nullable Object body,
+      @Nullable Integer timeoutMillis,
+      @Nullable Integer maxRetries) {
+    String verb = method.toUpperCase(java.util.Locale.ROOT);
+    if (!REQUEST_METHODS.contains(verb)) {
+      throw new IllegalArgumentException("Unsupported HTTP method '" + method + "'");
+    }
+    if (!(path.startsWith("/") || path.startsWith("http://") || path.startsWith("https://"))) {
+      throw new IllegalArgumentException("The path must start with '/' or be an absolute URL");
+    }
+    Map<String, Object> queryParams = new java.util.LinkedHashMap<>();
+    if (query != null) {
+      for (Map.Entry<String, Object> entry : query.entrySet()) {
+        Object value = entry.getValue();
+        if (value instanceof Iterable<?> items) {
+          List<Object> kept = new java.util.ArrayList<>();
+          for (Object item : items) {
+            if (item != null) {
+              kept.add(item);
+            }
+          }
+          queryParams.put(entry.getKey(), kept);
+        } else if (value != null) {
+          queryParams.put(entry.getKey(), value);
+        }
+      }
+    }
+    Map<String, String> headerParams =
+        headers == null ? new java.util.HashMap<>() : new java.util.HashMap<>(headers);
+    ApiResult<Object> raw =
+        this.<Object>invokeApiForResult(
+            "request",
+            verb,
+            path,
+            queryParams,
+            headerParams,
+            body,
+            new String[] {"application/json"},
+            "application/json",
+            null,
+            null,
+            timeoutMillis,
+            maxRetries,
+            null,
+            null,
+            "request",
+            path,
+            null,
+            null);
+    Object data = null;
+    if (!raw.rawBody().isEmpty()
+        && headerSelector.isJsonMime(raw.headers().firstValue("content-type").orElse(""))) {
+      try {
+        data = objectSerializer.<Object>deserialize(raw.rawBody(), Object.class);
+      } catch (SerializationException decodeFailure) {
+        throw new SerializationException(
+            String.valueOf(decodeFailure.getMessage()),
+            decodeFailure,
+            raw.statusCode(),
+            raw.headers(),
+            raw.rawBody(),
+            verb,
+            requestPathOf(resolveUrl(path)));
+      }
+    }
+    return new ApiResult<>(raw.statusCode(), data, raw.rawBody(), raw.headers());
   }
 
   /**

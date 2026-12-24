@@ -222,7 +222,8 @@ public record PetProfileUpdate
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Temperament));
         sb.Append(", Aliases=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Aliases));
-        sb.Append(", AccessCode=").Append(this.AccessCode is null ? "null" : "***");
+        sb.Append(", AccessCode=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.AccessCode));
         sb.Append(", TrackerId=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.TrackerId));
         sb.Append(", InsuredFor=")

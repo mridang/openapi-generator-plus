@@ -422,9 +422,17 @@ pub(crate) struct CallOptions {
     /// written. Refused with `ConfigurationException::InvalidRawQuery` unless it holds
     /// only URL query characters and complete percent-encodings.
     pub raw_query: Option<String>,
+    /// Fields merged into the top level of the JSON object body after the
+    /// documented properties, in order; a name equal to a documented property
+    /// replaces its value in place. Refused with
+    /// `ConfigurationException::InvalidRawBody` when the body is not a JSON object.
+    pub raw_body: Option<Vec<(String, crate::json_value::JsonValue)>>,
     /// Replaces the idle timeout of the stream this call opens; zero disables
     /// it. Set by a stream method from its `StreamOptions`.
     pub idle_timeout: Option<std::time::Duration>,
+    /// Cancels this call when it is cancelled; set by `request` from its
+    /// `RequestOptions`.
+    pub cancellation_token: Option<tokio_util::sync::CancellationToken>,
 }
 
 /// Base struct for all API groups. Provides the `invoke_api` method that
@@ -654,6 +662,24 @@ impl BaseApi {
         {
             return Err(Box::new(ConfigurationException::InvalidRawQuery));
         }
+        /* A raw body is merged into the JSON object body before anything is sent;
+         * a body that is not a JSON object refuses the call here. */
+        let raw_body_merged: Option<Vec<u8>> = match params
+            .call
+            .raw_body
+            .as_deref()
+            .filter(|extra| !extra.is_empty())
+        {
+            None => None,
+            Some(extra) => Some(merge_raw_body(
+                extra,
+                params.body.as_deref(),
+                params.multipart.is_some()
+                    || params.ordered_multipart.is_some()
+                    || params.source.is_some(),
+                params.content_type,
+            )?),
+        };
         /* A header value with a CR, LF or NUL would split the request head; refuse it before anything is sent. */
         for (name, value) in params
             .header_params
@@ -879,6 +905,23 @@ impl BaseApi {
         } else if let Some(source) = params.source {
             /* A raw binary body is sent unchanged as it is read; nothing is serialized. */
             Some(RequestBody::Source(source))
+        } else if let Some(merged) = raw_body_merged {
+            /* The documented properties and the raw body, as one JSON object. A call that
+             * had no body sends it as application/json unless the caller named a type. */
+            if params.body.is_none()
+                && !params
+                    .call
+                    .headers
+                    .keys()
+                    .any(|name| name.eq_ignore_ascii_case("content-type"))
+            {
+                insert_header(
+                    &mut headers,
+                    "Content-Type".to_string(),
+                    "application/json".to_string(),
+                );
+            }
+            Some(RequestBody::Bytes(merged))
         } else {
             serialize_body(params.body, params.content_type)?.map(RequestBody::Bytes)
         };
@@ -922,7 +965,8 @@ impl BaseApi {
             .map(|budget| clock.instant() + budget);
         let send_options = RequestOptions::new()
             .deadline(deadline)
-            .idle_timeout(params.call.idle_timeout);
+            .idle_timeout(params.call.idle_timeout)
+            .cancellation_token(params.call.cancellation_token.clone());
         let mut attempt: u32 = 0;
         let mut renewed_after_401 = false;
         let response = loop {
@@ -1336,6 +1380,28 @@ impl BaseApi {
         result
     }
 
+    /// Invokes a call the document does not describe and returns the full result:
+    /// `data` is the decoded JSON of the body when the response content type is
+    /// JSON and the body is not empty, and `None` otherwise. A status that is not
+    /// a success raises the typed error of that status.
+    pub async fn invoke_api_for_untyped_result(
+        &self,
+        params: InvokeApiParams<'_>,
+    ) -> Result<ApiResult<crate::json_value::JsonValue>, Box<dyn std::error::Error + Send + Sync>>
+    {
+        let method = params.method;
+        let request_path =
+            crate::errors::api_exception::request_path_of(&self.request_url_of(params.path));
+        let mut scope = CallScope::new();
+        let result = match self.invoke_scoped(params, &mut scope).await {
+            Ok(response) => decode_untyped_response(&response)
+                .map_err(|err| attach_response(err, &response, method, &request_path)),
+            Err(err) => Err(err),
+        };
+        scope.finish(&result);
+        result
+    }
+
     /// Invokes an API operation with no return type and returns the full
     /// result (status code, headers, and raw body) with unit data.
     pub async fn invoke_api_for_empty_result(
@@ -1368,6 +1434,123 @@ fn attach_response(
         ),
         Err(other) => other,
     }
+}
+
+/// Decodes the body of a response to an undocumented call: the JSON value when
+/// the content type is JSON and the body is not empty, `None` otherwise.
+fn decode_untyped_response(
+    response: &ApiHttpResponse,
+) -> Result<ApiResult<crate::json_value::JsonValue>, Box<dyn std::error::Error + Send + Sync>> {
+    let is_json = response
+        .headers()
+        .get("content-type")
+        .is_some_and(|value| HeaderSelector::new().is_json_mime(value.trim()));
+    let data = if is_json && !response.body().is_empty() {
+        crate::object_serializer::deserialize::<crate::json_value::JsonValue>(
+            response.body().as_bytes(),
+        )?
+    } else {
+        None
+    };
+    Ok(ApiResult::new(
+        response.status_code(),
+        data,
+        response.body().to_string(),
+        response.headers().clone(),
+    ))
+}
+
+/// A JSON object read as its members in order, each member kept as the text it
+/// was written with, so the documented properties keep their wire format.
+struct RawObject(Vec<(String, Box<serde_json::value::RawValue>)>);
+
+impl<'de> serde::Deserialize<'de> for RawObject {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Members;
+
+        impl<'de> serde::de::Visitor<'de> for Members {
+            type Value = RawObject;
+
+            fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                f.write_str("a JSON object")
+            }
+
+            fn visit_map<A: serde::de::MapAccess<'de>>(
+                self,
+                mut map: A,
+            ) -> Result<RawObject, A::Error> {
+                let mut members = Vec::new();
+                while let Some(member) =
+                    map.next_entry::<String, Box<serde_json::value::RawValue>>()?
+                {
+                    members.push(member);
+                }
+                Ok(RawObject(members))
+            }
+        }
+
+        deserializer.deserialize_map(Members)
+    }
+}
+
+/// Merges `extra` into the top level of the JSON object `body`, after its
+/// properties and in order: a name equal to a property replaces its value where it
+/// stands, any other name is added at the end. Without a body the fields are the
+/// whole object. A body that is not a JSON object (another content type, a
+/// multipart, form or binary body, an array or a scalar) is refused with
+/// `ConfigurationException::InvalidRawBody`.
+fn merge_raw_body(
+    extra: &[(String, crate::json_value::JsonValue)],
+    body: Option<&[u8]>,
+    other_body: bool,
+    content_type: &str,
+) -> Result<Vec<u8>, Box<dyn std::error::Error + Send + Sync>> {
+    let refused = || -> Box<dyn std::error::Error + Send + Sync> {
+        Box::new(ConfigurationException::InvalidRawBody)
+    };
+    if other_body {
+        return Err(refused());
+    }
+    let mut members: Vec<(String, Box<serde_json::value::RawValue>)> = match body {
+        None => Vec::new(),
+        Some(bytes) => {
+            if !HeaderSelector::new().is_json_mime(content_type) {
+                return Err(refused());
+            }
+            match serde_json::from_slice::<RawObject>(bytes) {
+                Ok(RawObject(members)) => members,
+                Err(_) => return Err(refused()),
+            }
+        }
+    };
+    let serialization_error = |e: serde_json::Error| -> Box<dyn std::error::Error + Send + Sync> {
+        Box::new(
+            crate::errors::serialization_exception::SerializationException::new(
+                e.to_string(),
+                Some(Box::new(e)),
+            ),
+        )
+    };
+    for (name, value) in extra {
+        let text = serde_json::to_string(&serde_json::Value::from(value.clone()))
+            .map_err(serialization_error)?;
+        let raw = serde_json::value::RawValue::from_string(text).map_err(serialization_error)?;
+        match members.iter_mut().find(|(held, _)| held == name) {
+            Some(member) => member.1 = raw,
+            None => members.push((name.clone(), raw)),
+        }
+    }
+    let mut merged = String::from("{");
+    for (index, (name, value)) in members.iter().enumerate() {
+        if index > 0 {
+            merged.push(',');
+        }
+        merged.push_str(&serde_json::to_string(name).map_err(serialization_error)?);
+        merged.push(':');
+        merged.push_str(value.get());
+    }
+    merged.push('}');
+    Ok(merged.into_bytes())
 }
 
 /// Decodes the body of a successful response as the return type `T`.

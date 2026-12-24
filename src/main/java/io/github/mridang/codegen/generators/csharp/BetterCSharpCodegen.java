@@ -314,6 +314,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add("event_stream.mustache", invokerFolder, "EventStream.cs");
             filePlan.add("server_sent_event.mustache", invokerFolder, "ServerSentEvent.cs");
             filePlan.add("stream_options.mustache", invokerFolder, "StreamOptions.cs");
+            filePlan.add("request_options.mustache", invokerFolder, "RequestOptions.cs");
             filePlan.add("json_lines_stream.mustache", invokerFolder, "JsonLinesStream.cs");
             filePlan.add("sse_stream.mustache", invokerFolder, "SseStream.cs");
             filePlan.add("paginator.mustache", invokerFolder, "Paginator.cs");
@@ -1543,7 +1544,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The C# expression that describes the property's value: a mask when it is redacted. */
         public String describeValue() {
             final String name = name();
-            return decided().redacted()
+            return decided().redacted() && !decided().threeState()
                     ? "this." + name + " is null ? \"null\" : \"***\""
                     : "global::" + rootNamespace + ".ObjectSerializer.Describe(this." + name + ")";
         }

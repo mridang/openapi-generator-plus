@@ -308,14 +308,50 @@ A new operation in the API adds a method to the interface, so a fake that implem
 Every operation takes an optional trailing options object named after it
 (`FindItemsOptions` and the like), even an operation that has no query, header,
 form or cookie parameter and no security. Besides the operation's own optional
-parameters, it accepts four per-call settings that apply to that one call only:
+parameters, it accepts five per-call settings that apply to that one call only:
 `timeout(millis)` replaces the transport's end-to-end timeout, `maxRetries(n)`
 replaces its retry count (`0` turns retries off), `headers(map)` adds
 request headers after the default headers (authentication headers are applied
-last and still win), and `rawQuery(text)` adds query text.
+last and still win), `rawQuery(text)` adds query text, and `rawBody(map)` adds body fields.
 `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 Leave the options object out, or pass `null`, to use the client's settings. An options object carries no authenticator: the credential comes
 from the client, as described next.
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+```java file
+import com.example.petstore.Client;
+import com.example.petstore.models.Adoption;
+import com.example.petstore.api.options.CreateAdoptionOptions;
+import java.util.Map;
+
+class UndocumentedField {
+    static void createAdoptionWithExtraField(Client client, Adoption adoption, CreateAdoptionOptions options) {
+        options.rawBody(Map.of("campaign", "spring"));
+        client.adoptions.createAdoption(adoption, options);
+    }
+}
+```
+
+```java statements
+import com.example.petstore.ApiResult;
+import com.example.petstore.Client;
+import java.util.List;
+import java.util.Map;
+
+try (Client client = Client.withToken("https://api.example.com", "token")) {
+    ApiResult<Object> result = client.request(
+            "POST",
+            "/reports/refresh",
+            Map.of("region", List.of("eu", "us")),
+            Map.of("X-Trace", "abc123"),
+            Map.of("force", true),
+            null);
+    System.out.println(result.statusCode() + " " + result.data());
+}
+```
 
 ### Hooks and telemetry
 

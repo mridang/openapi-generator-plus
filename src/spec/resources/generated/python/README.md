@@ -197,7 +197,7 @@ A new operation in the API adds a method to the interface, so a fake that implem
 
 ### Per-call options
 
-Every operation takes an optional `options` argument, an Options object that also carries four settings for that one call: `timeout` (milliseconds, one end-to-end budget of at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off) and `raw_query`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+Every operation takes an optional `options` argument, an Options object that also carries five settings for that one call: `timeout` (milliseconds, one end-to-end budget of at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off), `raw_query` and `raw_body`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ```python file
 from petstore_client.api.options import SearchDocumentsOptions
@@ -207,7 +207,27 @@ async def call(client: Client) -> object:
     return await client.documents.search_documents(options=SearchDocumentsOptions(timeout=2000, max_retries=0))
 ```
 
-A custom `ApiClient` owns its own timeout, so only the headers, the retry budget and the raw query reach it.
+A custom `ApiClient` owns its own timeout, so only the headers, the retry budget, the raw query and the raw body reach it.
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+```python file
+from petstore_client.api.options import SearchDocumentsOptions
+from petstore_client.client import Client
+
+async def call(client: Client) -> object:
+    return await client.documents.search_documents(options=SearchDocumentsOptions(raw_body={'nickname': 'Rex'}))
+```
+
+```python file
+from petstore_client import Client, RequestOptions
+
+async def call(client: Client) -> object:
+    result = await client.request('POST', '/items/7/label', query={'dryRun': True}, body={'label': 'north'}, options=RequestOptions(timeout=2000))
+    return result.data
+```
 
 ### Hooks and telemetry
 

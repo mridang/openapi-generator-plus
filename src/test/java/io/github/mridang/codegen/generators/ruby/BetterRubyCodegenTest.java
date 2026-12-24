@@ -176,6 +176,7 @@ class BetterRubyCodegenTest {
         assertEquals("headers_param", codegen.toParamName("headers"));
         assertEquals("max_retries_param", codegen.toParamName("maxRetries"));
         assertEquals("raw_query_param", codegen.toParamName("rawQuery"));
+        assertEquals("raw_body_param", codegen.toParamName("rawBody"));
     }
 
     @Test
@@ -463,7 +464,9 @@ class BetterRubyCodegenTest {
         final String source = java.util.Objects.requireNonNull(codegen.generateOptionsFileContent(op, List.of(), "AddThingOptions"));
 
         assertFalse(source.contains("auth"), source);
-        assertTrue(source.contains("attr_reader :timeout, :headers, :max_retries, :raw_query"), source);
+        assertTrue(
+                source.contains("attr_reader :timeout, :headers, :max_retries, :raw_query, :raw_body"), source);
+        assertTrue(source.contains("raw_query: nil, raw_body: nil"), source);
     }
 
   @Test

@@ -35,6 +35,11 @@ public readonly struct {{threeStateType}}<T> : IEquatable<{{threeStateType}}<T>>
 
     /// <summary>Sets a property to a value, or to <c>null</c>.</summary>
     /// <param name="value">The value.</param>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Usage",
+        "CA2225:Operator overloads have named alternates",
+        Justification = "The constructor is the named alternate."
+    )]
     public static implicit operator {{threeStateType}}<T>(T? value) => new(value);
 
     /// <summary>Whether two properties are equal.</summary>

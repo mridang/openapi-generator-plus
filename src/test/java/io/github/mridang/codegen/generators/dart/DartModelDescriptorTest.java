@@ -72,6 +72,13 @@ class DartModelDescriptorTest {
     }
 
     @Test
+    void theOptionsMembersOfACallAreInjectedArguments() {
+        // A parameter named like a member of the per-call options would clash with it (D208, D405).
+        assertTrue(DART.injectedArguments()
+                .containsAll(Set.of("timeout", "headers", "maxRetries", "rawQuery", "rawBody")));
+    }
+
+    @Test
     void theModelNamingPassRenamesAnEnumMemberThatAnEnumAlreadyHolds() {
         // An enum constant named index clashes with the Enum.index getter every Dart enum inherits;
         // the model naming pass reads taken(), so it must hold the inherited members too.

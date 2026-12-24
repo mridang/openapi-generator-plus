@@ -43,6 +43,11 @@ public readonly struct PatchValue<T> : IEquatable<PatchValue<T>>
 
     /// <summary>Sets a property to a value, or to <c>null</c>.</summary>
     /// <param name="value">The value.</param>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Usage",
+        "CA2225:Operator overloads have named alternates",
+        Justification = "The constructor is the named alternate."
+    )]
     public static implicit operator PatchValue<T>(T? value) => new(value);
 
     /// <summary>Whether two properties are equal.</summary>

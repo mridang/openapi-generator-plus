@@ -51,6 +51,14 @@ class SearchPetsByOwnerOptions {
   /// percent-encodings.
   final String? rawQuery;
 
+  /// Fields the specification does not declare, merged into the top level of a
+  /// JSON object body after the documented properties, in the order of the map.
+  /// A key named like a documented property replaces its value where it stands.
+  /// An operation with no request body sends the map as its whole JSON body; an
+  /// empty or null map adds nothing. A body that is not a JSON object is refused
+  /// with an `ArgumentError`.
+  final Map<String, Object?>? rawBody;
+
   /// Cancels this call: a token that is already cancelled sends nothing, and
   /// one cancelled while the call runs aborts its request (and the token
   /// request it started). Either way the call raises `CancelledException`
@@ -68,12 +76,13 @@ class SearchPetsByOwnerOptions {
     this.headers,
     this.maxRetries,
     this.rawQuery,
+    this.rawBody,
     this.cancellationToken,
   });
 
   /// Returns a copy of these options that continues the list at [cursor]: the
   /// same value for every other parameter and the same timeout, headers,
-  /// retry count, raw query and cancellation token. A paged list uses it to send
+  /// retry count, raw query, raw body and cancellation token. A paged list uses it to send
   /// each page with
   /// its own cursor.
   SearchPetsByOwnerOptions withCursor(String cursor) =>
@@ -87,6 +96,7 @@ class SearchPetsByOwnerOptions {
         headers: headers,
         maxRetries: maxRetries,
         rawQuery: rawQuery,
+        rawBody: rawBody,
         cancellationToken: cancellationToken,
       );
 }
