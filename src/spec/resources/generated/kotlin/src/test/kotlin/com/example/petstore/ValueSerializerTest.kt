@@ -932,6 +932,8 @@ class ValueSerializerTest {
             // Space is illegal in a URL and must still be percent-encoded even
             // when reserved characters are preserved.
             assertEquals("a%20b:c", ValueSerializer.encodeQueryAllowingReserved("a b:c"))
+            // A percent sign is encoded like any character, so an existing triplet is not kept.
+            assertEquals("a%252Fb", ValueSerializer.encodeQueryAllowingReserved("a%2Fb"))
         }
 
         @Test

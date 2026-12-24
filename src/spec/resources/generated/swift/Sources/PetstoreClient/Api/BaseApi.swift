@@ -611,15 +611,17 @@ public class BaseApi: @unchecked Sendable {
 
     /* An object-valued parameter that holds a nested field cannot be sent. */
     for (_, value) in queryParams {
-      if let object = value as? ValueSerializer.ObjectParameter, let failure = object.failure {
+      let inner = (value as? ValueSerializer.AllowReservedValue)?.value ?? value
+      if let object = inner as? ValueSerializer.ObjectParameter, let failure = object.failure {
         throw failure
       }
     }
 
     /* Build query string */
     let queryString = Self.buildQueryString(queryParams)
-    /* The query joins with `&` when the URL already has one (a paged link, a base URL). */
-    requestURL = Self.appendRawQuery(requestURL, queryString)
+    if !queryString.isEmpty {
+            requestURL = requestURL + (requestURL.contains("?") ? "&" : "?") + queryString
+    }
     /* The per-call raw query goes after everything the SDK encoded, as written. */
     requestURL = Self.appendRawQuery(requestURL, params.rawQuery)
 
@@ -680,7 +682,7 @@ public class BaseApi: @unchecked Sendable {
     } else if params.contentType.lowercased().hasPrefix("multipart/"),
       let ordered = params.body as? ValueSerializer.OrderedParts
     {
-      let boundary = UUID().uuidString
+      let boundary = UUID().uuidString.lowercased()
       /* The declared subtype (form-data, related, mixed) is kept; only the boundary is added. */
       headers["Content-Type"] =
         "\(Self.multipartMediaType(params.contentType)); boundary=\(boundary)"
@@ -688,7 +690,7 @@ public class BaseApi: @unchecked Sendable {
     } else if params.contentType.lowercased().hasPrefix("multipart/"),
       let formFields = Self.formFields(params.body)
     {
-      let boundary = UUID().uuidString
+      let boundary = UUID().uuidString.lowercased()
       /* The declared subtype (form-data, related, mixed) is kept; only the boundary is added. */
       headers["Content-Type"] =
         "\(Self.multipartMediaType(params.contentType)); boundary=\(boundary)"
@@ -1124,14 +1126,19 @@ public class BaseApi: @unchecked Sendable {
       guard let v = v else { continue }
       /* An exploded object-valued parameter is one `field=value` pair per
        * field, under the field's own name rather than the parameter's. */
-      if let object = v as? ValueSerializer.ObjectParameter {
+      let reservedObject = v as? ValueSerializer.AllowReservedValue
+      if let object = (reservedObject?.value ?? v) as? ValueSerializer.ObjectParameter {
+        /* allowReserved applies to the value of each field, not to its name. */
+        let allowedForField =
+          reservedObject == nil
+          ? BaseApi.queryComponentAllowed : BaseApi.queryComponentAllowedReserved
         for field in object.fields {
           let name =
             field.name.addingPercentEncoding(
               withAllowedCharacters: BaseApi.queryComponentAllowed) ?? field.name
           let value =
             field.value.addingPercentEncoding(
-              withAllowedCharacters: BaseApi.queryComponentAllowed) ?? field.value
+              withAllowedCharacters: allowedForField) ?? field.value
           parts.append("\(name)=\(value)")
         }
         continue
@@ -1231,8 +1238,7 @@ public class BaseApi: @unchecked Sendable {
             guard let wrapped = mirror.children.first?.value else { return true }
             return isFormScalar(wrapped)
           }
-          return value is String || isMultipartPrimitive(value) || value is Decimal
-            || value is ExactDecimal || value is Data
+                    return value is String || isMultipartPrimitive(value) || value is Data || value is Decimal || value is ExactDecimal
         }
         /* A field whose Encoding Object sets `allowReserved: true` arrives
          * wrapped; its values keep the RFC 3986 reserved characters literal
@@ -1500,7 +1506,7 @@ public class BaseApi: @unchecked Sendable {
     declared: String, headers: [(name: String, value: String)], value: Any,
     nested: ValueSerializer.NestedEncoding
   ) throws {
-    let inner = UUID().uuidString
+        let inner = UUID().uuidString.lowercased()
     var lines = "\r\nContent-Type: \(declared); boundary=\(inner)"
     for header in headers {
       lines += "\r\n\(header.name): \(header.value)"
@@ -1554,7 +1560,8 @@ public class BaseApi: @unchecked Sendable {
         }
       }
     }
-    body.append(Data("--\(inner)--\r\n".utf8))
+        /* The closing delimiter of the inner body, then the line break that ends the part. */
+        body.append(Data("--\(inner)--\r\n\r\n".utf8))
   }
 
   /// Whether a non-string multipart value is a primitive that is written as

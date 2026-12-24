@@ -348,7 +348,7 @@ export class OAuth2TokenManager {
         .filter((key) => !TOKEN_FORM_KEY_ORDER.includes(key))
         .sort(),
     ];
-    const body = new URLSearchParams(keys.map((key) => [key, params[key]]))
+    const body = new URLSearchParams(keys.map((key): [string, string] => [key, params[key]]))
       .toString()
       .replace(/%7E/g, '~')
       .replace(/\*/g, '%2A');

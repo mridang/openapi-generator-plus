@@ -33,9 +33,9 @@ module {{moduleName}}
         end
 
         # Reads the declared headers from the response headers, matching each
-        # name without regard to case. A list header reads every line it
-        # arrived on; a Set-Cookie line is never split, since a cookie may carry a
-        # comma, and any other list header is split on its commas.
+        # name without regard to case. A list header reads every line of its
+        # header; a Set-Cookie line is one item, since a cookie may carry a
+        # comma, and any other line is split on its commas.
         #
         # @param headers [ResponseHeaders, Hash{String => String}] the response headers
         # @return [{{className}}] the headers in their declared types
@@ -49,7 +49,7 @@ module {{moduleName}}
             {{varName}}: lines_of(headers, '{{{wireLiteral}}}')&.map { |line| parse_value('{{{wireLiteral}}}', '{{kind}}', '{{parser}}', line) }{{lineSeparator}}
 {{/cookieLists}}
 {{#splitLists}}
-            {{varName}}: lines_of(headers, '{{{wireLiteral}}}')&.flat_map { |line| line.split(',', -1).then { |items| items.empty? ? [''] : items } }&.map { |item| parse_value('{{{wireLiteral}}}', '{{kind}}', '{{parser}}', item.strip) }{{lineSeparator}}
+            {{varName}}: lines_of(headers, '{{{wireLiteral}}}')&.flat_map { |line| line.split(',', -1) }&.map { |item| parse_value('{{{wireLiteral}}}', '{{kind}}', '{{parser}}', item.strip) }{{lineSeparator}}
 {{/splitLists}}
 {{#scalars}}
             {{varName}}: headers.get('{{{wireLiteral}}}')&.then { |value| parse_value('{{{wireLiteral}}}', '{{kind}}', '{{parser}}', value) }{{lineSeparator}}

@@ -1408,6 +1408,97 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** The text of D70 now matches the code, so nobody changes the code to match the old text.
 
+## D337: A PKCE verifier is spent by a successful exchange
+
+**Context.** The PKCE code verifier of the authorization code flow had three lifetimes: dropped before the exchange in Java and Go, dropped after a success in nine SDKs and never dropped in Elixir ([#750](https://github.com/mridang/openapi-generator-plus/issues/750)).
+
+**Decision.** The verifier built with the authorization URL is sent with every code exchange until one succeeds, then it is forgotten. A failed exchange keeps it, so the same code can be tried again with it. A refresh never sends it. A verifier drawn by a later authorization URL is not forgotten by an exchange that sent the earlier one.
+
+**Consequences.** Java and Go no longer drop the verifier before the request is sent. Elixir forgets it after a success through `OAuth2TokenManager.clear_pkce/2`. Test: `auth020`.
+
+## D338: A 3xx at the operation layer is an API error
+
+**Context.** A 3xx that reached the operation layer was a success in Go and in Python (without `Location`) and an `ApiException` in the other ten SDKs ([#729](https://github.com/mridang/openapi-generator-plus/issues/729)).
+
+**Decision.** The transport returns a 3xx without a usable `Location` as it is (D70, `misc225`). An operation treats only 200 to 299 as success: any other status, a 3xx included, is raised as the API error of that status (`misc264`).
+
+**Consequences.** Go and Python raise for 3xx at the operation layer, as the other ten do.
+
+## D339: A proxy is checked at build and an empty string is refused
+
+**Context.** An invalid proxy URL was refused in the setter in Node, Python and Ruby, an empty string cleared the proxy in five SDKs, and six SDKs printed texts that D79 does not have ([#759](https://github.com/mridang/openapi-generator-plus/issues/759), [#760](https://github.com/mridang/openapi-generator-plus/issues/760), [#761](https://github.com/mridang/openapi-generator-plus/issues/761)).
+
+**Decision.** The proxy setter only stores the value and `build()` validates it (`options013`). An empty string is refused like any other value that is not an http or https URL with a host, and a proxy is cleared with no value (`null`, `None`, `nil`), never with an empty string (D109, `misc056`, `options031`). Go gains `ClearProxy()` and Rust `clear_proxy()` for the clear, because their setters take a string that cannot be absent. A URL that cannot be parsed at all is `Invalid proxy URL: <url>`, a value with another scheme or none is `Invalid proxy URL (must use http or https scheme): <url>` and a value with no host is `Invalid proxy URL (missing host): <url>`, each with the userinfo shown as `***@` (D79). No text names a parser detail such as an unterminated IPv6 literal.
+
+**Consequences.** Node, Python and Ruby stop raising in the setter. Node, Kotlin, Python, Ruby, Elixir and Dart print the D79 texts, and Dart now shows the redacted URL. Node, Dart and C# refuse the empty string.
+
+## D340: One text when a token and a token provider are both passed
+
+**Context.** The refusal of a token together with a provider had five wordings, and Swift let the provider win silently ([#809](https://github.com/mridang/openapi-generator-plus/issues/809)).
+
+**Decision.** Passing both is refused in every SDK that can receive both (D108, `auth039`) with `Pass either token or tokenProvider, not both`, and for an API key `Pass either apiKey or apiKeyProvider, not both`, the names written the way the language writes them (`token_provider`, `api_key_provider` in Python and Ruby).
+
+**Consequences.** Swift `Client.fromEnvironment` refuses the pair.
+
+## D370: A path value is encoded once, and a content path value is encoded as a path segment
+
+**Context.** PHP encoded every styled path value twice, so `a b` reached the server as `a%2520b` ([#717](https://github.com/mridang/openapi-generator-plus/issues/717)). Python and Elixir encoded a `content:` path value with the unreserved set where the other ten kept the path-segment characters literal ([#722](https://github.com/mridang/openapi-generator-plus/issues/722)).
+
+**Decision.** A path value is encoded exactly once, by the serializer of its style. A `content:` path value is the JSON text of the serializer encoded as a path segment, which keeps `;=,:@!$&'()*+` literal, in all twelve SDKs.
+
+## D371: A percent sign in an allowReserved query value is encoded
+
+**Context.** Node and C# kept an existing percent triplet in an `allowReserved` query value and ten SDKs wrote `%25` ([#723](https://github.com/mridang/openapi-generator-plus/issues/723)), so the value `a%2Fb` reached the server as two different values.
+
+**Decision.** D49 lists the characters that stay literal and `%` is not one of them. A percent sign is encoded as `%25` in all twelve SDKs, whether or not two digits follow it.
+
+## D372: A text response keeps a leading byte order mark, and its charset parameter is found by its exact name
+
+**Context.** Node, Dart and Rust removed a leading U+FEFF from a UTF-8 text body where the others kept it ([#732](https://github.com/mridang/openapi-generator-plus/issues/732)). Node, Dart, PHP and Ruby found `charset` anywhere in the `Content-Type`, so `xcharset` was honoured and `charset = x` was not ([#731](https://github.com/mridang/openapi-generator-plus/issues/731)).
+
+**Decision.** D18 removes the mark on JSON paths only; a text body keeps it in all twelve SDKs. The `charset` parameter is the parameter of that exact name, matched without case and with white space around the equals sign allowed.
+
+## D373: A response header of type integer is 32 bits, and a list header reads every line
+
+**Context.** A plain integer response header was limited to 32 bits in six SDKs, to 64 bits in three and not at all in three ([#849](https://github.com/mridang/openapi-generator-plus/issues/849)). Ruby, Node and Rust read only the first line of a repeated list header ([#848](https://github.com/mridang/openapi-generator-plus/issues/848)).
+
+**Decision.** D168 lists integer and long as separate kinds: an integer header outside the 32-bit range is a serialization error and a long header is held to 64 bits. A list header reads every line of the header and splits each line on its commas, keeping empty items.
+
+## D374: A negative body length is refused with one text
+
+**Context.** A negative length given to a `BodySource` was refused four ways, accepted by Go and written as `Content-Length: -5` by Swift, and the text form of the type had four shapes ([#823](https://github.com/mridang/openapi-generator-plus/issues/823)).
+
+**Decision.** Every SDK that can receive a negative length refuses it with the text `The length of a body cannot be negative` and the argument error of its language (a panic in Go and a precondition in Swift). The text form is `BodySource[kind, N bytes]` or `BodySource[kind, length unknown]`, with `single use` as the kind of a body that is read once.
+
+## D375: A multipart body has one boundary format and one reading of a null item
+
+**Context.** The boundary had five formats ([#854](https://github.com/mridang/openapi-generator-plus/issues/854)), a `multipart/mixed` response with two `boundary` parameters was split on a different one per SDK ([#730](https://github.com/mridang/openapi-generator-plus/issues/730)), a null item of a list field had three outcomes ([#847](https://github.com/mridang/openapi-generator-plus/issues/847)) and a nested part ended differently in three SDKs ([#850](https://github.com/mridang/openapi-generator-plus/issues/850)).
+
+**Decision.** The boundary of a request is a lower-case UUID with dashes. A response uses the first `boundary` parameter, and a quote is removed only as a pair. A null item of a list field is no part. The inner body of a nested part ends with its closing delimiter and then the line break that ends the part.
+
+## D376: An unset secret prints as null, and a secret is not written by the native serialisation
+
+**Context.** A `format: password` property that was not set printed as `***` in four SDKs ([#858](https://github.com/mridang/openapi-generator-plus/issues/858)), and `serialize()` and `Marshal.dump` wrote the raw value in PHP and Ruby ([#785](https://github.com/mridang/openapi-generator-plus/issues/785)).
+
+**Decision.** A set secret prints the placeholder and an unset one prints null (Rust and Swift print the optional as it is), so a log shows whether a secret was present. PHP and Ruby refuse the native serialisation of a secret like Python refuses to pickle one. The JSON form of the Rust and Swift type stays the codec of the SDK and is left open in #785.
+
+## D377: An event stream read after close ends with no items
+
+**Context.** Elixir raised when a server-sent event stream was read after it was closed and the other eleven SDKs ended the iteration ([#786](https://github.com/mridang/openapi-generator-plus/issues/786)).
+
+**Decision.** Reading a closed event stream ends with no items in all twelve SDKs. A `ByteStream` read after close stays an error (`streaming019`).
+
+## D378: A success body of a type the operation cannot decode is the Content-Type error
+
+**Context.** Elixir and Rust used their own text for the refusal of a non-JSON success body ([#734](https://github.com/mridang/openapi-generator-plus/issues/734)), PHP returned base64-decoded bytes in place of a model ([#852](https://github.com/mridang/openapi-generator-plus/issues/852)) and treated a body of white space as no data ([#735](https://github.com/mridang/openapi-generator-plus/issues/735)).
+
+**Decision.** D32 holds in all twelve SDKs: a non-JSON success body for a return that is not a string, text or binary is a serialization error with the text `Unexpected response Content-Type '<media-type>' for <Api>.<operation>: expected a JSON body`. A body of only white space is a body and goes to the decoder.
+
+## D379: An empty object in a non-exploded form query is sent as an empty value
+
+**Context.** Python and Go left the parameter out where nine SDKs sent `name=` ([#721](https://github.com/mridang/openapi-generator-plus/issues/721)).
+
+**Decision.** An object with no set field in a query parameter of `form` style with `explode: false` is written as `name=`, like an empty array.
 ## D390: A declared property never shares the name of the additional-properties holder
 
 **Context.** A model that takes undeclared properties holds them in a member with a fixed name (`additionalProperties`, `AdditionalProperties`, `additional_properties`), and a declared property of that name got the same identifier ([#863](https://github.com/mridang/openapi-generator-plus/issues/863)).
@@ -1456,4 +1547,4 @@ A C# `anyOf` also has a typed factory per variant (`ReadingLevel.FromLong`), as 
 
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D337 onward, except D396, are free on this branch. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D341 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, and D390 to D396, which are the decisions of the third. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

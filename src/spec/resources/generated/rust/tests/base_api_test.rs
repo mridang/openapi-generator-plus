@@ -1977,7 +1977,7 @@ async fn an_unexpected_content_type_error_names_the_operation_rather_than_the_ht
     assert!(
         serialization
             .message()
-            .ends_with("for PetApi.get_pet_by_id"),
+            .ends_with("for PetApi.get_pet_by_id: expected a JSON body"),
         "the error must name the operation, got: {}",
         serialization.message()
     );

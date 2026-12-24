@@ -214,8 +214,8 @@ class ValueSerializer:
         """Encodes the JSON text of a ``content: application/json`` parameter.
 
         The text comes from the SDK's own object serializer and is encoded
-        once, by the rule of its location: a path or cookie value is
-        percent-encoded in full, a header value is sent verbatim after a CR/LF
+        once, by the rule of its location: a path value is encoded as
+        a path segment (D164), a cookie value is percent-encoded in full, a header value is sent verbatim after a CR/LF
         check, and a query value is returned untouched because the query
         builder encodes it.
 
@@ -231,7 +231,7 @@ class ValueSerializer:
             ValueError: If a header value carries a CR or LF.
         """
         if location == "path":
-            return quote(json_text, safe="")
+            return ValueSerializer.encode_path_segment(json_text)
         if location == "cookie":
             # Only A-Za-z0-9 - _ ~ stay literal: quote() keeps the dot, so encode it too.
             return quote(json_text, safe="").replace(".", "%2E")
@@ -750,7 +750,10 @@ class ValueSerializer:
             else:
                 pairs.append((str(key), text))
         if not pairs:
-            return None if location == "query" else ""
+            # An empty object in a non-exploded form query is sent as `name=`, like an empty array.
+            if location == "query" and not (style == "form" and not explode):
+                return None
+            return ""
         flat = [part for pair in pairs for part in pair]
         assigned = [f"{key}={text}" for key, text in pairs]
         csv = ",".join(flat)

@@ -110,7 +110,11 @@ public sealed class BodySource
     public static BodySource FromFactory(Func<Stream> factory, long length)
     {
         ArgumentNullException.ThrowIfNull(factory);
-        ArgumentOutOfRangeException.ThrowIfNegative(length);
+        if (length < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(length), "The length of a body cannot be negative");
+        }
+
         return new BodySource(SourceKind.Factory, null, null, factory, null, length);
     }
 
@@ -137,7 +141,11 @@ public sealed class BodySource
     public static BodySource Once(Stream stream, long length)
     {
         ArgumentNullException.ThrowIfNull(stream);
-        ArgumentOutOfRangeException.ThrowIfNegative(length);
+        if (length < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(length), "The length of a body cannot be negative");
+        }
+
         return new BodySource(SourceKind.Once, null, null, null, stream, length);
     }
 

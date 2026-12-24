@@ -93,7 +93,8 @@ defmodule PetstoreClient.BodySource do
           replayable: true
         }
   def from_factory(factory, length \\ nil)
-      when is_function(factory, 0) and (is_nil(length) or (is_integer(length) and length >= 0)) do
+      when is_function(factory, 0) and (is_nil(length) or is_integer(length)) do
+    check_length!(length)
     %__MODULE__{kind: :factory, source: factory, length: length, replayable: true}
   end
 
@@ -109,7 +110,9 @@ defmodule PetstoreClient.BodySource do
           length: non_neg_integer() | nil,
           replayable: false
         }
-  def once(source, length \\ nil) when is_nil(length) or (is_integer(length) and length >= 0) do
+  def once(source, length \\ nil) when is_nil(length) or is_integer(length) do
+    check_length!(length)
+
     unless is_pid(source) or (not is_binary(source) and Enumerable.impl_for(source) != nil) do
       raise ArgumentError,
             "BodySource.once/2 takes an Enumerable of binaries or an IO device; use BodySource.of/1 for bytes"
@@ -245,11 +248,18 @@ defmodule PetstoreClient.BodySource do
     end)
   end
 
+  defp check_length!(length) when is_integer(length) and length < 0 do
+    raise ArgumentError, "The length of a body cannot be negative"
+  end
+
+  defp check_length!(_length), do: :ok
+
   @doc false
   @spec describe(t()) :: String.t()
-  def describe(%__MODULE__{kind: kind, length: length, replayable: replayable}) do
-    size = if is_integer(length), do: "#{length} bytes", else: "unknown length"
-    "#BodySource<#{kind}, #{size}, #{if replayable, do: "replayable", else: "single use"}>"
+  def describe(%__MODULE__{kind: kind, length: length}) do
+    size = if is_integer(length), do: "#{length} bytes", else: "length unknown"
+    label = if kind == :once, do: "single use", else: kind
+    "BodySource[#{label}, #{size}]"
   end
 end
 

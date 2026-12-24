@@ -1150,6 +1150,11 @@ data class {{classname}}(
       is Iterable<*> -> value.joinToString(", ", "[", "]") { renderForToString(it) }
       else -> value.toString()
     }
+{{#ktMasksSecrets}}
+
+  /* A secret that is set prints as the mask and one that is not set prints as null. */
+  private fun maskForToString(value: Any?): String = if (value == null) "null" else "{{secretPlaceholder}}"
+{{/ktMasksSecrets}}
 {{/ktWrittenEquality}}
 {{#ktPositional}}
 

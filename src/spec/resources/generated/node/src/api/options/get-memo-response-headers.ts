@@ -29,12 +29,14 @@ export class GetMemoResponseHeaders {
     this.xRevision = readHeader(headers, "X-Revision", (value) =>
       parseIntegerHeader("X-Revision", "integer", value),
     );
-    this.xLabels = readHeader(
-      headers,
-      "X-Labels",
-      (value) => value.split(",").map((item) => item.trim()),
-      true,
-    );
+    {
+      /* Every line of the header is read, and each line is split on its commas. */
+      const lines = headers.getAll("X-Labels");
+      this.xLabels =
+        lines.length === 0
+          ? undefined
+          : lines.flatMap((line) => line.split(",").map((item) => item.trim()));
+    }
     this.xArchived = readHeader(headers, "X-Archived", (value) =>
       parseBooleanHeader("X-Archived", "boolean", value),
     );
@@ -45,8 +47,8 @@ export class GetMemoResponseHeaders {
 
   /**
    * Reads the declared headers from a response's headers, matching each name
-   * without regard to case. A declared Set-Cookie list takes every line; any
-   * other header is read as its single value.
+   * without regard to case. A declared list takes every line and splits
+   * each on its commas; any other header is read as its single value.
    *
    * @param headers the response headers, for example `ApiResult.headers`
    * @returns the headers in their declared types
@@ -57,21 +59,13 @@ export class GetMemoResponseHeaders {
   }
 }
 
-/**
- * The value of the header with this name in any case, parsed, or undefined when it is absent. A list header
- * (`everyLine`) is read from every line it arrives on, joined with commas; any other header from its first line.
- */
+/** The value of the header with this name in any case, parsed, or undefined when it is absent. */
 function readHeader<T>(
   headers: ResponseHeaders,
   wireName: string,
   parse: (value: string) => T,
-  everyLine = false,
 ): T | undefined {
-  const lines = headers.getAll(wireName);
-  if (lines.length === 0) {
-    return undefined;
-  }
-  const value = everyLine ? lines.join(",") : headers.get(wireName);
+  const value = headers.get(wireName);
   return value === undefined ? undefined : parse(value);
 }
 
@@ -95,7 +89,12 @@ function parseIntegerHeader(
   if (!/^[+-]?\d+$/.test(value)) {
     throw invalidHeader(wireName, kind, value);
   }
-  return Number(value);
+  const number = Number(value);
+  /* A plain integer is 32 bits wide in every SDK; a long is 64 bits. */
+  if (kind === "integer" && (number < -2147483648 || number > 2147483647)) {
+    throw invalidHeader(wireName, kind, value);
+  }
+  return number;
 }
 
 /** Exactly `true` or `false`. */

@@ -46,9 +46,9 @@ module Petstore::Client
         end
 
         # Reads the declared headers from the response headers, matching each
-        # name without regard to case. A list header reads every line it
-        # arrived on; a Set-Cookie line is never split, since a cookie may carry a
-        # comma, and any other list header is split on its commas.
+        # name without regard to case. A list header reads every line of its
+        # header; a Set-Cookie line is one item, since a cookie may carry a
+        # comma, and any other line is split on its commas.
         #
         # @param headers [ResponseHeaders, Hash{String => String}] the response headers
         # @return [GetMemoResponseHeaders] the headers in their declared types
@@ -58,7 +58,7 @@ module Petstore::Client
           headers = ::Petstore::Client::ResponseHeaders.wrap(headers) || ::Petstore::Client::ResponseHeaders.new
           new(
             x_revision: headers.get('X-Revision')&.then { |value| parse_value('X-Revision', 'integer', 'integer', value) },
-            x_labels: lines_of(headers, 'X-Labels')&.flat_map { |line| line.split(',', -1).then { |items| items.empty? ? [''] : items } }&.map { |item| parse_value('X-Labels', 'string', 'string', item.strip) },
+            x_labels: lines_of(headers, 'X-Labels')&.flat_map { |line| line.split(',', -1) }&.map { |item| parse_value('X-Labels', 'string', 'string', item.strip) },
             x_archived: headers.get('X-Archived')&.then { |value| parse_value('X-Archived', 'boolean', 'boolean', value) },
             x_expires_at: headers.get('X-Expires-At')&.then { |value| parse_value('X-Expires-At', 'date-time', 'date-time', value) }
           )

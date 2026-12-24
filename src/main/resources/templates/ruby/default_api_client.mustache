@@ -1456,7 +1456,8 @@ module {{moduleName}}
         encoding = value.is_a?(ValueSerializer::EncodedPart) ? value : nil
         value = encoding.value if encoding
         if value.is_a?(Array)
-          value.each { |item| parts.concat(multipart_pieces(name, item, boundary, encoding)) }
+          # A nil item of a list field is no part, as in the other SDKs.
+          value.each { |item| parts.concat(multipart_pieces(name, item, boundary, encoding)) unless item.nil? }
         else
           parts.concat(multipart_pieces(name, value, boundary, encoding))
         end

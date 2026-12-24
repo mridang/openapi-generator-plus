@@ -1072,6 +1072,7 @@ collection ktParents
 collection ktPlainAdditionals
 collection ktPlainDocs
 collection ktPluralExamples
+collection ktMasksSecrets
 collection ktPositional
 collection ktProperties
 collection ktPropertyDescriptions

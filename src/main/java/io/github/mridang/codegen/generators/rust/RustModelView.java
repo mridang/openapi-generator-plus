@@ -186,10 +186,23 @@ public final class RustModelView {
         for (final DecidedModel.Field field : model().fields()) {
             final Map<String, Object> row = new HashMap<>();
             row.put("label", field.fieldBareName());
-            row.put("value", field.redacted() ? "&\"***\"" : "&self." + field.name());
+            row.put("value", debugValue(field));
             rows.add(row);
         }
         return rows;
+    }
+
+    /**
+     * The value a hand-written Debug impl shows for a field: a plain one as it is, a redacted one that is set
+     * as the mask and a redacted optional one that is not set as None.
+     */
+    static String debugValue(DecidedModel.Field field) {
+        if (!field.redacted()) {
+            return "&self." + field.name();
+        }
+        return field.typeText().startsWith("Option<")
+                ? "&self." + field.name() + ".as_ref().map(|_| \"***\")"
+                : "&\"***\"";
     }
 
     public List<DecidedModel.Field> declaredFields() {

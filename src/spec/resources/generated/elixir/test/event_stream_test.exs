@@ -308,6 +308,16 @@ defmodule PetstoreClient.EventStreamTest do
     assert shown == ~s(#PetstoreClient.ServerSentEvent<event: "tick", id: "7">)
   end
 
+  @tag bhv: "langelixir099"
+  test "the text form of an event shows its name and id and never its data" do
+    event = %ServerSentEvent{id: "7", event: "tick", data: "secret-payload", raw: "secret-payload"}
+
+    text = inspect(event)
+
+    assert text == "#PetstoreClient.ServerSentEvent<event: \"tick\", id: \"7\">"
+    refute text =~ "secret-payload"
+  end
+
   @tag bhv: "sse002"
   test "an SSE stream joins consecutive data lines with a newline and skips comment lines" do
     assert [%{data: "one\ntwo"}] = parse(": a comment\ndata: one\n: another\ndata: two\n\n")
@@ -631,6 +641,14 @@ defmodule PetstoreClient.EventStreamTest do
     assert failure.response_body == ~s({"why":"bad"})
     assert_received {:event, "update"}
     assert length(ids(agent)) == 1, "an error event is not reconnected"
+  end
+
+  @tag bhv: "langelixir101"
+  test "an SSE stream read after it was closed ends with no items" do
+    {stream, _agent} = sse(["data: a\n\n", no_content()])
+    assert SseStream.close(stream) == :ok
+
+    assert Enum.to_list(stream) == []
   end
 
   @tag bhv: "langelixir095"

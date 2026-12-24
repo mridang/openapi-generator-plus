@@ -750,7 +750,8 @@ class BaseApi:
                     else:
                         serialized_body = body
                 elif content_type == "text/plain":
-                    serialized_body = self._object_serializer.stringify(body)
+                    # The shared stringify writes a bool as `true` and a date and a number in their canonical form.
+                    serialized_body = ObjectSerializer.stringify(body)
                 elif content_type == "application/x-www-form-urlencoded":
                     # Build a (key, value) pair list so array values become
                     # repeated keys (`tags=a&tags=b`) rather than a single
@@ -870,12 +871,7 @@ class BaseApi:
                 error._with_request(method, request_path)
                 raise
 
-            is_terminal_3xx = (
-                300 <= response.status_code < 400 and "location" not in response.headers
-            )
-            if (
-                response.status_code < 200 or response.status_code >= 300
-            ) and not is_terminal_3xx:
+            if response.status_code < 200 or response.status_code >= 300:
                 self._throw_api_exception(response, method, request_path, error_schemas)
 
             data: Any = None

@@ -745,6 +745,26 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
         assertNotNull(field(bodies.get(0), "code_verifier"));
         assertEquals("refresh_token", field(bodies.get(1), "grant_type"));
         assertNull(field(bodies.get(1), "code_verifier"));
+
+        /* A failed exchange keeps the verifier, so the same code can be tried again with it; a
+         * successful one spends it. */
+        java.util.List<String> retryBodies = new java.util.ArrayList<>();
+        ApiClient flaky = (method, url, headers, body) -> {
+            retryBodies.add(body != null ? body.toString() : "");
+            boolean refused = retryBodies.size() == 1;
+            return new ApiHttpResponse(refused ? 400 : 200,
+                    refused ? "{\"error\":\"invalid_grant\"}" : "{\"access_token\":\"at\",\"expires_in\":3600}",
+                    ApiHttpResponse.ResponseHeaders.empty());
+        };
+        OAuth2AuthorizationCodeAuthenticator retrying = createAuthenticator();
+        retrying.setApiClient(flaky);
+        retrying.buildAuthorizationUrl(null);
+        assertThrowsExactly(OAuth2ServerException.class, () -> retrying.exchangeCode("first"));
+        retrying.exchangeCode("first");
+        retrying.exchangeCode("second");
+        assertNotNull(field(retryBodies.get(1), "code_verifier"));
+        assertEquals(field(retryBodies.get(0), "code_verifier"), field(retryBodies.get(1), "code_verifier"));
+        assertNull(field(retryBodies.get(2), "code_verifier"));
     }
 
     @Test

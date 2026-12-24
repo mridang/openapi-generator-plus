@@ -731,7 +731,9 @@ describe("TransportOptions misc proxy schemes", () => {
   // bhv: options068
   test("a SOCKS proxy scheme fails at construction with the documented error message", () => {
     expect(() =>
-      TransportOptions.builder().proxy("socks5://proxy.example.com:1080"),
+      TransportOptions.builder()
+        .proxy("socks5://proxy.example.com:1080")
+        .build(),
     ).toThrow("Invalid proxy URL (must use http or https scheme)");
   });
 });

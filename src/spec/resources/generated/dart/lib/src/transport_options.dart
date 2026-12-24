@@ -11,6 +11,12 @@ import 'package:http/http.dart' as http;
 
 import 'cancellation_token.dart';
 
+final _proxyUserInfo = RegExp(r'^([A-Za-z][A-Za-z0-9+.\-]*://)?[^/?#]*@');
+
+/// [proxy] for an error message, its `user:password@` shown as `***@`.
+String _proxyForMessage(String proxy) => proxy.replaceFirstMapped(
+    _proxyUserInfo, (match) => '${match[1] ?? ''}***@');
+
 /// Decodes a response body sent with one `Content-Encoding`: the body as it
 /// arrived on the wire in, the decoded body out. It may throw when the body is
 /// not valid in its encoding.
@@ -290,14 +296,15 @@ class TransportOptionsBuilder {
 
   /// Set the HTTP/HTTPS proxy URL.
   ///
-  /// Pass a proxy URL (e.g. `http://proxy:3128`), or null (or an empty
-  /// string) for no proxy. Only HTTP and HTTPS proxy URLs are supported.
+  /// Pass a proxy URL (e.g. `http://proxy:3128`), or null for no proxy; an
+  /// empty string is refused by [build]. Only HTTP and HTTPS proxy URLs are
+  /// supported.
   ///
   /// The URL is validated by [build], which throws [ArgumentError] if it is not
-  /// a valid HTTP or HTTPS URL. The error never carries the URL, which may
-  /// embed `user:password` credentials.
+  /// a valid HTTP or HTTPS URL. The error shows the URL with its
+  /// `user:password@` replaced by `***@`.
   TransportOptionsBuilder proxy(String? val) {
-    _proxy = val == null || val.isEmpty ? null : val;
+    _proxy = val;
     return this;
   }
 
@@ -476,17 +483,18 @@ class TransportOptionsBuilder {
     Uri? proxy;
     final rawProxy = _proxy;
     if (rawProxy != null) {
+      final shown = _proxyForMessage(rawProxy);
       final parsed = Uri.tryParse(rawProxy);
-      if (parsed == null || parsed.scheme.isEmpty) {
-        throw ArgumentError('Invalid proxy URL');
+      if (parsed == null) {
+        throw ArgumentError('Invalid proxy URL: $shown');
       }
       if (parsed.scheme != 'http' && parsed.scheme != 'https') {
         throw ArgumentError(
-          'Invalid proxy URL (must use http or https scheme)',
+          'Invalid proxy URL (must use http or https scheme): $shown',
         );
       }
       if (parsed.host.isEmpty) {
-        throw ArgumentError('Invalid proxy URL (missing host)');
+        throw ArgumentError('Invalid proxy URL (missing host): $shown');
       }
       proxy = parsed;
     }

@@ -3784,7 +3784,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
     @tag bhv: "misc097"
     test "each element of a multipart array field is sent as its own part in order" do
-      body = PetstoreClient.DefaultApiClient.build_multipart_body([{"tag", ["a", "b"]}], "B")
+      body = PetstoreClient.DefaultApiClient.build_multipart_body([{"tag", ["a", nil, "b"]}], "B")
       assert length(Regex.scan(~r/name="tag"/, body)) == 2
       assert body =~ ~r/\r\n\r\na\r\n.*\r\n\r\nb\r\n/s
 

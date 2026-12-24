@@ -179,7 +179,7 @@ module Petstore::Client
 
       begin
         uri = URI.parse(val)
-      rescue URI::InvalidURIError => e
+      rescue URI::InvalidURIError
         raise ArgumentError, mask_userinfo("Invalid proxy URL: #{val}")
       end
       raise ArgumentError, mask_userinfo("Invalid proxy URL (must use http or https scheme): #{val}") unless uri.scheme && %w[http https].include?(uri.scheme.downcase)

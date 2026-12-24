@@ -2770,6 +2770,8 @@ fn a_password_property_is_masked_in_the_string_and_debug_forms_of_a_model() {
     use petstore::models::Account;
     let account = Account::new("u".to_string()).with_password("p-secret-value".into());
     assert!(!format!("{:?}", account).contains("p-secret-value"));
+    assert!(format!("{:?}", account).contains(r#"password: Some("***")"#));
+    assert!(format!("{:?}", Account::new("u".to_string())).contains("password: None"));
     let text = serde_json::to_string(&account).unwrap();
     assert!(
         text.contains(r#""password":"p-secret-value""#),

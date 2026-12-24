@@ -2079,6 +2079,10 @@ export abstract class AbstractApiClient implements ApiClient {
       }
       if (Array.isArray(value)) {
         for (const item of value) {
+          /* A null item of a list field is no part, as in the other SDKs. */
+          if (item === null || item === undefined) {
+            continue;
+          }
           parts.push(...this.multipartPart(name, item, boundary, encoding));
         }
       } else {
@@ -2471,7 +2475,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * @returns the decoded text
    */
   static decodeBody(buf: Uint8Array, contentType?: string): string {
-    const m = /(?:^|;)\s*charset\s*=\s*([^;]+)/i.exec(contentType ?? "");
+    const m = /(?:^|;)\s*charset\s*=\s*"?([^";\s]+)"?/i.exec(contentType ?? "");
     let cs = m
       ? m[1]
           .trim()
@@ -2488,7 +2492,11 @@ export abstract class AbstractApiClient implements ApiClient {
           : "utf-16be";
     }
     try {
-      return new TextDecoder(cs, { fatal: false }).decode(buf);
+      /* A leading byte order mark of a UTF-8 text stays in the string, as in every other SDK. */
+      return new TextDecoder(cs, {
+        fatal: false,
+        ignoreBOM: cs === "utf-8" || cs === "utf8",
+      }).decode(buf);
     } catch {
       return utf8Text(buf);
     }

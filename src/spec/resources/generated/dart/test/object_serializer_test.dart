@@ -5920,6 +5920,8 @@ void main() {
           password: SecretString('p-secret-value'),
         );
         expect(account.toString(), isNot(contains('p-secret-value')));
+      expect(account.toString(), contains('password: ***'));
+      expect(const Account(username: 'u').toString(), contains('password: null'));
         expect(serialize(account), contains('"password":"p-secret-value"'));
       },
     );

@@ -38,9 +38,6 @@ final class CancellationToken {
   /// Whether [cancel] has been called.
   bool get isCancelled => _cancelled.isCompleted;
 
-  /// Completes when [cancel] is called; it never completes with an error.
-  Future<void> get whenCancelled => _cancelled.future;
-
   /// Cancels every call that carries this token. Cancelling again does
   /// nothing.
   void cancel() {
@@ -67,6 +64,10 @@ final class _Registration {
 
   final void Function() callback;
 }
+
+/// Completes when [token] is cancelled; it never completes with an error.
+/// Internal to the SDK.
+Future<void> whenCancelled(CancellationToken token) => token._cancelled.future;
 
 /// Runs [callback] once when [token] is cancelled, or now when it already is,
 /// and returns the function that stops waiting. Internal to the SDK.

@@ -1171,6 +1171,13 @@ defmodule PetstoreClient.Api.StoreApiTest do
       end
 
     assert error.message == "Response header 'X-Revision' is not a valid integer: 'seven'"
+
+    too_wide =
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
+        PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders.from_headers(%{"x-revision" => "3000000000"})
+      end
+
+    assert too_wide.message == "Response header 'X-Revision' is not a valid integer: '3000000000'"
   end
 
   @tag bhv: "headers800"

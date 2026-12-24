@@ -711,8 +711,8 @@ class TestEncodeContent:
     """A `content` parameter's JSON text is encoded once, by its location."""
 
     @pytest.mark.bhv("langpython198")
-    def test_path_value_is_fully_percent_encoded(self) -> None:
-        assert ValueSerializer.encode_content('p', '{"a":"b/c"}', 'path') == '%7B%22a%22%3A%22b%2Fc%22%7D'
+    def test_path_value_is_encoded_as_a_path_segment(self) -> None:
+        assert ValueSerializer.encode_content('p', '{"a":"b/c"}', 'path') == '%7B%22a%22:%22b%2Fc%22%7D'
 
     @pytest.mark.bhv("langpython209")
     def test_cookie_value_is_fully_percent_encoded(self) -> None:

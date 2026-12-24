@@ -586,9 +586,6 @@
 @type PetstoreClient.Errors.UnprocessableEntityException.t() :: %PetstoreClient.Errors.UnprocessableEntityException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
 @type PetstoreClient.Errors.UnsupportedMediaTypeException.t() :: %PetstoreClient.Errors.UnsupportedMediaTypeException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
 @type PetstoreClient.Errors.UpstreamFailureException.t() :: %PetstoreClient.Errors.UpstreamFailureException{__exception__: true, cause: Exception.t() | nil, error_body: PetstoreClient.Models.UpstreamFailure.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
-@type PetstoreClient.EventStream.lines() :: %{buffer: binary(), skip_lf: boolean(), first: boolean(), max: pos_integer()}
-@type PetstoreClient.EventStream.parser() :: %{lines: lines(), data: [binary()], data_size: non_neg_integer(), name: String.t(), id_buffer: String.t(), last_event_id: String.t(), retry: non_neg_integer() | nil, max: pos_integer()}
-@type PetstoreClient.EventStream.raw_event() :: %{id: String.t() | nil, event: String.t(), data: String.t(), retry: non_neg_integer() | nil}
 @type PetstoreClient.JsonLinesStream.t() :: %PetstoreClient.JsonLinesStream{counters: :atomics.atomics_ref(), decoder: (String.t() -> term()) | nil, headers: PetstoreClient.ResponseHeaders.t(), max_bytes: pos_integer(), record_separated: boolean(), source: PetstoreClient.ByteStream.t(), status_code: integer()}
 @type PetstoreClient.Models.AccessRefusal.t() :: %PetstoreClient.Models.AccessRefusal{error: PetstoreClient.Models.AccessRefusalError.t()}
 @type PetstoreClient.Models.AccessRefusalError.t() :: %PetstoreClient.Models.AccessRefusalError{code: String.t() | nil}
@@ -1312,6 +1309,7 @@ def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.new/8 (String.t(), Str
 def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.with_scopes/2 (t(), [String.t()]) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2TokenManager.begin_pkce/1 (pid()) :: String.t()
 def PetstoreClient.Auth.OAuth.OAuth2TokenManager.child_spec/1
+def PetstoreClient.Auth.OAuth.OAuth2TokenManager.clear_pkce/2 (pid(), String.t() | nil) :: :ok
 def PetstoreClient.Auth.OAuth.OAuth2TokenManager.code_verifier/1 (pid()) :: String.t() | nil
 def PetstoreClient.Auth.OAuth.OAuth2TokenManager.exchange/5 (pid(), String.t(), %{optional(String.t()) => String.t()}, %{optional(String.t()) => String.t()}, (String.t() | nil -> any()) | nil) :: String.t()
 def PetstoreClient.Auth.OAuth.OAuth2TokenManager.exchanged?/1 (pid()) :: boolean()
@@ -1430,18 +1428,6 @@ def PetstoreClient.Errors.UnprocessableEntityException.unprocessable_entity?/1 (
 def PetstoreClient.Errors.UnsupportedMediaTypeException.unsupported_media_type?/1 (term()) :: boolean()
 def PetstoreClient.Errors.UpstreamFailureException.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
 def PetstoreClient.Errors.UpstreamFailureException.typed_error_body/1 (t()) :: PetstoreClient.Models.UpstreamFailure.t() | nil
-def PetstoreClient.EventStream.last_event_id/1 (parser()) :: String.t()
-def PetstoreClient.EventStream.new_lines/1 (pos_integer()) :: lines()
-def PetstoreClient.EventStream.new_parser/2 (pos_integer(), String.t() | nil) :: parser()
-def PetstoreClient.EventStream.parse/2 (parser(), binary()) :: {parser(), [raw_event() | {:error, Exception.t()}]}
-def PetstoreClient.EventStream.reconnect_wait/5 (pos_integer(), non_neg_integer(), non_neg_integer() | nil, non_neg_integer() | nil, float()) :: non_neg_integer()
-def PetstoreClient.EventStream.request_options/3 (keyword(), [{String.t(), String.t()}], [{String.t(), String.t()}]) :: keyword()
-def PetstoreClient.EventStream.rest/1 (lines()) :: binary() | nil
-def PetstoreClient.EventStream.retry/1 (parser()) :: non_neg_integer() | nil
-def PetstoreClient.EventStream.split/2 (lines(), binary()) :: {lines(), [binary() | {:error, Exception.t()}]}
-def PetstoreClient.EventStream.validate_options!/1 (keyword()) :: :ok
-def PetstoreClient.HeaderSelector.json_mime?/1 (String.t() | nil) :: boolean()
-def PetstoreClient.HeaderSelector.select_headers/3 ([String.t()] | nil, String.t(), boolean()) :: %{optional(String.t()) => String.t()}
 def PetstoreClient.JsonLinesStream.close/1 (t()) :: :ok
 def PetstoreClient.JsonLinesStream.from_source/4 (PetstoreClient.ByteStream.t(), (String.t() -> term()) | nil, pos_integer(), boolean()) :: t()
 def PetstoreClient.JsonLinesStream.open/3 ((keyword() -> {:ok, map()} | {:error, Exception.t()}), keyword(), keyword()) :: {:ok, t()} | {:error, Exception.t()}
@@ -3135,22 +3121,6 @@ def PetstoreClient.StreamBody.open/3 (spec(), integer() | nil, module()) :: {:ok
 def PetstoreClient.StreamBody.read/1 (t()) :: {:chunk, binary()} | :done | {:error, Exception.t()}
 def PetstoreClient.TraceContextUtil.inject_trace_context/1 (%{optional(String.t()) => String.t()}) :: %{optional(String.t()) => String.t()}
 def PetstoreClient.TransportOptions.new/1 (keyword()) :: t()
-def PetstoreClient.ValueSerializer.allow_reserved_in_path/1 (String.t()) :: String.t()
-def PetstoreClient.ValueSerializer.cookie_pairs/4 (String.t(), term(), boolean(), String.t() | nil) :: String.t()
-def PetstoreClient.ValueSerializer.encode_content_cookie/1 (String.t()) :: String.t()
-def PetstoreClient.ValueSerializer.encode_path_segment/1 (String.t()) :: String.t()
-def PetstoreClient.ValueSerializer.encode_query_allowing_reserved/1 (String.t()) :: String.t()
-def PetstoreClient.ValueSerializer.encoded_part/3 (term(), String.t() | nil, [{String.t(), String.t()}]) :: {:encoded_part, term(), String.t() | nil, [{String.t(), String.t()}], map() | nil} | nil
-def PetstoreClient.ValueSerializer.encoded_part/4
-def PetstoreClient.ValueSerializer.maybe_allow_reserved/2 (term(), boolean()) :: term()
-def PetstoreClient.ValueSerializer.nested_encoding/3
-def PetstoreClient.ValueSerializer.ordered_parts/3
-def PetstoreClient.ValueSerializer.part_content_type/3 (String.t(), String.t() | nil, [String.t()]) :: String.t() | nil
-def PetstoreClient.ValueSerializer.part_headers/3 (String.t(), [{String.t(), String.t()}], [{String.t(), String.t() | nil}]) :: [{String.t(), String.t()}]
-def PetstoreClient.ValueSerializer.serialize/4 (term(), atom(), String.t(), keyword()) :: String.t() | [String.t()] | nil
-def PetstoreClient.ValueSerializer.serialize_deep_object/2 (String.t(), map() | list() | nil) :: [{String.t(), String.t()}]
-def PetstoreClient.ValueSerializer.serialize_query_string/4 (String.t(), term(), %{optional(String.t()) => String.t()}, [String.t()]) :: [{String.t(), term()}]
-def PetstoreClient.ValueSerializer.serialize_styled/7 (String.t(), term(), atom(), String.t(), atom() | nil, String.t() | nil, boolean()) :: String.t() | [String.t()] | {:exploded_object, [{String.t(), String.t()}]} | nil
 def PetstoreClient.error?/1 (term()) :: boolean()
 def PetstoreClient.errors/0 () :: [module(), ...]
 defmodule PetstoreClient
@@ -3408,8 +3378,6 @@ defmodule PetstoreClient.Errors.UnexpectedFailureException
 defmodule PetstoreClient.Errors.UnprocessableEntityException
 defmodule PetstoreClient.Errors.UnsupportedMediaTypeException
 defmodule PetstoreClient.Errors.UpstreamFailureException
-defmodule PetstoreClient.EventStream
-defmodule PetstoreClient.HeaderSelector
 defmodule PetstoreClient.JsonLinesStream
 defmodule PetstoreClient.Models
 defmodule PetstoreClient.Models.AccessRefusal
@@ -3699,7 +3667,6 @@ defmodule PetstoreClient.SseStream
 defmodule PetstoreClient.StreamBody
 defmodule PetstoreClient.TraceContextUtil
 defmodule PetstoreClient.TransportOptions
-defmodule PetstoreClient.ValueSerializer
 defstruct PetstoreClient.AnyOfComposite [:fields, :instances]
 defstruct PetstoreClient.Api.AdoptionsApi [:api_client, :authenticator, :config, :scheme_authenticators]
 defstruct PetstoreClient.Api.DocumentsApi [:api_client, :authenticator, :config, :scheme_authenticators]

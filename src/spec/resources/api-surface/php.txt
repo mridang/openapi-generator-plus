@@ -4432,6 +4432,7 @@ PetstoreClient\ResponseHeaders::public function lines(): array [doc return array
 PetstoreClient\ResponseHeaders::public function without(string ...$names): PetstoreClient\ResponseHeaders
 PetstoreClient\SecretString::public function __construct(string $value)
 PetstoreClient\SecretString::public function __debugInfo(): array [doc return array<string,string>]
+PetstoreClient\SecretString::public function __serialize(): array [doc return array<string,string>]
 PetstoreClient\SecretString::public function __toString(): string
 PetstoreClient\SecretString::public function equals(PetstoreClient\SecretString $other): bool
 PetstoreClient\SecretString::public function expose(): string

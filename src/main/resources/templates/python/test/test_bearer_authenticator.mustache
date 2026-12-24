@@ -84,7 +84,7 @@ class TestBearerAuthenticator:
 
     @pytest.mark.bhv("misc060")
     def test_supplying_both_an_api_key_and_an_api_key_provider_is_refused(self) -> None:
-        with pytest.raises(ValueError, match='not both'):
+        with pytest.raises(ValueError, match='Pass either token or token_provider, not both'):
             BearerAuthenticator(host='https://api.example.com', token='explicit', token_provider=lambda: 'p')
 
     @pytest.mark.bhv("authbearer005")
@@ -233,7 +233,7 @@ class TestBearerTokenProvider:
 
     @pytest.mark.bhv("authbearer026")
     def test_a_token_and_a_token_provider_passed_together_are_refused(self) -> None:
-        with pytest.raises(ValueError, match='not both'):
+        with pytest.raises(ValueError, match='Pass either token or token_provider, not both'):
             BearerAuthenticator(host='https://api.example.com', token='xyz', token_provider=lambda: 'abc')
 
     @pytest.mark.bhv("auth016")

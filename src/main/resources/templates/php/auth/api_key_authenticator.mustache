@@ -39,7 +39,7 @@ class ApiKeyAuthenticator extends BaseAuthenticator
             $apiKey = $apiKey->{{secretAccessor}}();
         }
         if ($apiKey !== null && $apiKeyProvider !== null) {
-            throw new \InvalidArgumentException('Pass either an API key or an API key provider, not both');
+            throw new \InvalidArgumentException('Pass either apiKey or apiKeyProvider, not both');
         }
         if ($apiKey === null && $apiKeyProvider === null) {
             /* Order: explicit key or provider, then the environment variable. A provider that

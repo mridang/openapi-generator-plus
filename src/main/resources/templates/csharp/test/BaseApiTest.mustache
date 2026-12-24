@@ -2965,6 +2965,32 @@ public class BaseApiTest
         Assert.Equal("true", client.CapturedBody!.ToString());
     }
 
+    [Fact(DisplayName = "a text plain body that is not a string is written as the shared text")]
+    [Trait("bhv", "serializationwire024")]
+    public async {{builtin.Task}} ATextPlainBodyThatIsNotAStringIsWrittenAsTheSharedText()
+    {
+        var oldCulture = System.Globalization.CultureInfo.CurrentCulture;
+        System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
+        try
+        {
+            foreach (var (value, text) in new (object, string)[] { (true, "true"), (1.5, "1.5") })
+            {
+                var client = new CapturingApiClient();
+                var testApi = new TestableApi(client, "http://localhost");
+                await testApi.CallAsync<object>(
+                    "POST", "/test/echo",
+                    new Dictionary<string, object?>(),
+                    new Dictionary<string, string>(),
+                    value, ["application/json"], "text/plain");
+                Assert.Equal(text, client.CapturedBody!.ToString());
+            }
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = oldCulture;
+        }
+    }
+
     [Fact(DisplayName = "skips deserialization for non json content type")]
     [Trait("bhv", "serializationwire025")]
     public async {{builtin.Task}} SkipsDeserializationForNonJsonContentType()

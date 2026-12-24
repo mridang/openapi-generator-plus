@@ -47,7 +47,7 @@ class BearerAuthenticator(BaseAuthenticator):
         raw = plain(self.token)
         if self.token_provider is not None:
             if raw:
-                raise ValueError('Give a bearer token or a token provider, not both')
+                raise ValueError('Pass either token or token_provider, not both')
             return
         _check_token(raw)
         object.__setattr__(self, 'token', {{secretTypeName}}(raw))

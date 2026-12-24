@@ -196,8 +196,8 @@ defmodule PetstoreClient.SseStream do
     current
   end
 
-  # A stream that was closed before the read ends the iteration with no items, as in every other SDK.
   defp start(stream) do
+    # A stream read after it was closed has no items, as it has in every other SDK.
     if closed?(stream) do
       %{finished: true}
     else
