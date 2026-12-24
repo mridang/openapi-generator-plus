@@ -5610,6 +5610,144 @@ class ObjectSerializerTest {
     }
 
     @Test
+    @Tag("threestate001")
+    @DisplayName("a PATCH body property that is left out is not written and takes no schema default")
+    fun aPatchBodyPropertyThatIsLeftOutIsNotWrittenAndTakesNoSchemaDefault() {
+        assertEquals(
+            "{}",
+            serializer.serialize(
+                com.example.petstore.models
+                    .PetProfileUpdate(),
+            ),
+        )
+    }
+
+    @Test
+    @Tag("threestate002")
+    @DisplayName("a PATCH body property set to null is written as null")
+    fun aPatchBodyPropertySetToNullIsWrittenAsNull() {
+        val update =
+            com.example.petstore.models
+                .PetProfileUpdate(
+                    nickname =
+                        com.example.petstore.PatchValue
+                            .ofNull(),
+                    motto =
+                        com.example.petstore.PatchValue
+                            .ofNull(),
+                )
+        assertEquals("{\"nickname\":null,\"motto\":null}", serializer.serialize(update))
+    }
+
+    @Test
+    @Tag("threestate003")
+    @DisplayName("a PATCH body property set to a value is written as that value")
+    fun aPatchBodyPropertySetToAValueIsWrittenAsThatValue() {
+        val update =
+            com.example.petstore.models.PetProfileUpdate(
+                nickname =
+                    com.example.petstore.PatchValue
+                        .of("Rex"),
+                birthday =
+                    com.example.petstore.PatchValue
+                        .of(java.time.LocalDate.of(2024, 2, 29)),
+                aliases =
+                    com.example.petstore.PatchValue
+                        .of(listOf("Rexy")),
+                accessCode =
+                    com.example.petstore.PatchValue
+                        .of(com.example.petstore.SecretString("1234")),
+                keeper =
+                    com.example.petstore.PatchValue
+                        .of(
+                            com.example.petstore.models
+                                .PetKeeperUpdate(
+                                    phone =
+                                        com.example.petstore.PatchValue
+                                            .ofNull(),
+                                ),
+                        ),
+            )
+        val expected = "{\"nickname\":\"Rex\",\"birthday\":\"2024-02-29\",\"aliases\":[\"Rexy\"],\"accessCode\":\"1234\",\"keeper\":{\"phone\":null}}"
+        assertEquals(
+            kotlinx.serialization.json.Json
+                .parseToJsonElement(expected),
+            kotlinx.serialization.json.Json
+                .parseToJsonElement(serializer.serialize(update)),
+        )
+        assertFalse(update.toString().contains("1234"))
+    }
+
+    @Test
+    @Tag("threestate004")
+    @DisplayName("a PATCH body reads an absent key, a null and a value as three states and writes each back")
+    fun aPatchBodyReadsAnAbsentKeyANullAndAValueAsThreeStatesAndWritesEachBack() {
+        val json = "{\"nickname\":null,\"weight\":4.5,\"temperament\":\"calm\",\"keeper\":{\"phone\":null}}"
+        val update = serializer.deserialize<com.example.petstore.models.PetProfileUpdate>(json)!!
+        assertTrue(update.nickname.isNull)
+        assertEquals(4.5, update.weight.value)
+        assertTrue(update.motto.isAbsent)
+        assertTrue(
+            update.keeper.value!!
+                .phone.isNull,
+        )
+        assertEquals(
+            kotlinx.serialization.json.Json
+                .parseToJsonElement(json),
+            kotlinx.serialization.json.Json
+                .parseToJsonElement(serializer.serialize(update)),
+        )
+    }
+
+    @Test
+    @Tag("threestate005")
+    @DisplayName("a PATCH body with a null property is not equal to one with that property absent")
+    fun aPatchBodyWithANullPropertyIsNotEqualToOneWithThatPropertyAbsent() {
+        val cleared =
+            com.example.petstore.models
+                .PetProfileUpdate(
+                    nickname =
+                        com.example.petstore.PatchValue
+                            .ofNull(),
+                )
+        assertNotEquals(
+            com.example.petstore.models
+                .PetProfileUpdate(),
+            cleared,
+        )
+        assertEquals(
+            com.example.petstore.models
+                .PetProfileUpdate(
+                    nickname =
+                        com.example.petstore.PatchValue
+                            .ofNull(),
+                ),
+            cleared,
+        )
+    }
+
+    @Test
+    @Tag("threestate006")
+    @DisplayName("a copy of a PATCH body can clear one property and keeps the absent ones absent")
+    fun aCopyOfAPatchBodyCanClearOnePropertyAndKeepsTheAbsentOnesAbsent() {
+        val update =
+            com.example.petstore.models
+                .PetProfileUpdate(
+                    nickname =
+                        com.example.petstore.PatchValue
+                            .of("Rex"),
+                )
+        val cleared =
+            update.copy(
+                nickname =
+                    com.example.petstore.PatchValue
+                        .ofNull(),
+            )
+        assertEquals("{\"nickname\":null}", serializer.serialize(cleared))
+        assertEquals("{\"nickname\":\"Rex\"}", serializer.serialize(update))
+    }
+
+    @Test
     @Tag("serialization851")
     @DisplayName("a nullable property with a default that is null is written as null and reads back as null")
     fun aNullablePropertyWithADefaultThatIsNullIsWrittenAsNull() {

@@ -6148,6 +6148,97 @@ func TestObjectSerializer_AReadOnlyOrWriteOnlyPropertyHasNoWireEffectAndIsReadAn
 	}
 }
 
+// serializedProfile encodes a profile update and fails the test when it cannot.
+func serializedProfile(t *testing.T, update models.PetProfileUpdate) string {
+	t.Helper()
+	data, err := serialize(&update)
+	if err != nil {
+		t.Fatalf("failed to encode: %v", err)
+	}
+	return strings.TrimSpace(string(data))
+}
+
+// bhv: threestate001
+func TestObjectSerializer_APATCHBodyPropertyThatIsLeftOutIsNotWrittenAndTakesNoSchemaDefault(t *testing.T) {
+	t.Parallel()
+	if got := serializedProfile(t, models.PetProfileUpdate{}); got != `{}` {
+		t.Errorf("expected no key, got %s", got)
+	}
+}
+
+// bhv: threestate002
+func TestObjectSerializer_APATCHBodyPropertySetToNullIsWrittenAsNull(t *testing.T) {
+	t.Parallel()
+	update := models.PetProfileUpdate{Nickname: models.NewNull[string](), Motto: models.NewNull[string]()}
+	if got := serializedProfile(t, update); got != `{"nickname":null,"motto":null}` {
+		t.Errorf("expected both keys as null, got %s", got)
+	}
+}
+
+// bhv: threestate003
+func TestObjectSerializer_APATCHBodyPropertySetToAValueIsWrittenAsThatValue(t *testing.T) {
+	t.Parallel()
+	update := models.PetProfileUpdate{
+		Nickname:   models.NewNullable("Rex"),
+		Birthday:   models.NewNullable(civil.Date{Year: 2024, Month: 2, Day: 29}),
+		Aliases:    models.NewNullable([]string{"Rexy"}),
+		AccessCode: models.NewNullable(secret.NewSecretString("1234")),
+		Keeper:     models.NewNullable(models.PetKeeperUpdate{Phone: models.NewNull[string]()}),
+	}
+	want := `{"nickname":"Rex","birthday":"2024-02-29","aliases":["Rexy"],"accessCode":"1234","keeper":{"phone":null}}`
+	if got := serializedProfile(t, update); got != want {
+		t.Errorf("expected %s, got %s", want, got)
+	}
+}
+
+// bhv: threestate004
+func TestObjectSerializer_APATCHBodyReadsAnAbsentKeyANullAndAValueAsThreeStatesAndWritesEachBack(t *testing.T) {
+	t.Parallel()
+	text := `{"nickname":null,"weight":4.5,"temperament":"calm","keeper":{"phone":null}}`
+	var update models.PetProfileUpdate
+	if err := deserialize([]byte(text), &update); err != nil {
+		t.Fatalf("failed to decode: %v", err)
+	}
+	if !update.Nickname.IsNull() || !update.Motto.IsUnset() {
+		t.Errorf("expected nickname null and motto unset, got %v and %v", update.Nickname, update.Motto)
+	}
+	if weight, ok := update.Weight.Get(); !ok || weight != 4.5 {
+		t.Errorf("expected weight 4.5, got %v", weight)
+	}
+	if keeper, ok := update.Keeper.Get(); !ok || !keeper.Phone.IsNull() {
+		t.Errorf("expected the phone of the keeper to be null, got %v", keeper)
+	}
+	if got := serializedProfile(t, update); got != text {
+		t.Errorf("expected %s, got %s", text, got)
+	}
+}
+
+// bhv: threestate005
+func TestObjectSerializer_APATCHBodyWithANullPropertyIsNotEqualToOneWithThatPropertyAbsent(t *testing.T) {
+	t.Parallel()
+	cleared := models.PetProfileUpdate{Nickname: models.NewNull[string]()}
+	if cleared.Equal(&models.PetProfileUpdate{}) {
+		t.Errorf("expected a null nickname to differ from an unset one")
+	}
+	if !cleared.Equal(&models.PetProfileUpdate{Nickname: models.NewNull[string]()}) {
+		t.Errorf("expected two null nicknames to be equal")
+	}
+}
+
+// bhv: threestate006
+func TestObjectSerializer_ACopyOfAPATCHBodyCanClearOnePropertyAndKeepsTheAbsentOnesAbsent(t *testing.T) {
+	t.Parallel()
+	update := models.PetProfileUpdate{}.WithNickname("Rex")
+	cleared := update
+	cleared.Nickname = models.NewNull[string]()
+	if got := serializedProfile(t, cleared); got != `{"nickname":null}` {
+		t.Errorf("expected only a null nickname, got %s", got)
+	}
+	if got := serializedProfile(t, update); got != `{"nickname":"Rex"}` {
+		t.Errorf("expected the original unchanged, got %s", got)
+	}
+}
+
 // bhv: serialization851
 func TestObjectSerializer_ANullablePropertyWithADefaultThatIsNullIsWrittenAsNullAndReadsBackAsNull(t *testing.T) {
 	t.Parallel()

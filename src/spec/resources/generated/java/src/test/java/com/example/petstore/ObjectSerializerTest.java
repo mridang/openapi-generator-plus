@@ -5955,6 +5955,83 @@ class ObjectSerializerTest {
   }
 
   @Test
+  @Tag("threestate001")
+  @DisplayName("a PATCH body property that is left out is not written and takes no schema default")
+  void aPatchBodyPropertyThatIsLeftOutIsNotWrittenAndTakesNoSchemaDefault() throws Exception {
+    assertEquals("{}", serializer.serialize(new com.example.petstore.models.PetProfileUpdate()));
+  }
+
+  @Test
+  @Tag("threestate002")
+  @DisplayName("a PATCH body property set to null is written as null")
+  void aPatchBodyPropertySetToNullIsWrittenAsNull() throws Exception {
+    com.example.petstore.models.PetProfileUpdate update =
+        com.example.petstore.models.PetProfileUpdate.builder().nickname(null).motto(null).build();
+    assertEquals("{\"nickname\":null,\"motto\":null}", serializer.serialize(update));
+  }
+
+  @Test
+  @Tag("threestate003")
+  @DisplayName("a PATCH body property set to a value is written as that value")
+  void aPatchBodyPropertySetToAValueIsWrittenAsThatValue() throws Exception {
+    com.example.petstore.models.PetProfileUpdate update =
+        com.example.petstore.models.PetProfileUpdate.builder()
+            .nickname("Rex")
+            .birthday(java.time.LocalDate.of(2024, 2, 29))
+            .aliases(List.of("Rexy"))
+            .accessCode("1234")
+            .keeper(com.example.petstore.models.PetKeeperUpdate.builder().phone(null).build())
+            .build();
+    com.fasterxml.jackson.databind.ObjectMapper mapper =
+        new com.fasterxml.jackson.databind.ObjectMapper();
+    String expected =
+        "{\"nickname\":\"Rex\",\"birthday\":\"2024-02-29\",\"aliases\":[\"Rexy\"],\"accessCode\":\"1234\",\"keeper\":{\"phone\":null}}";
+    assertEquals(mapper.readTree(expected), mapper.readTree(serializer.serialize(update)));
+    assertFalse(update.toString().contains("1234"));
+  }
+
+  @Test
+  @Tag("threestate004")
+  @DisplayName(
+      "a PATCH body reads an absent key, a null and a value as three states and writes each back")
+  void aPatchBodyReadsAnAbsentKeyANullAndAValueAsThreeStatesAndWritesEachBack() throws Exception {
+    String json =
+        "{\"nickname\":null,\"weight\":4.5,\"temperament\":\"calm\",\"keeper\":{\"phone\":null}}";
+    com.example.petstore.models.PetProfileUpdate update =
+        serializer.deserialize(json, com.example.petstore.models.PetProfileUpdate.class);
+    assertTrue(update.nickname.isNull());
+    assertEquals(4.5, update.weight.value());
+    assertTrue(update.motto.isAbsent());
+    assertTrue(update.keeper.value().phone.isNull());
+    com.fasterxml.jackson.databind.ObjectMapper mapper =
+        new com.fasterxml.jackson.databind.ObjectMapper();
+    assertEquals(mapper.readTree(json), mapper.readTree(serializer.serialize(update)));
+  }
+
+  @Test
+  @Tag("threestate005")
+  @DisplayName("a PATCH body with a null property is not equal to one with that property absent")
+  void aPatchBodyWithANullPropertyIsNotEqualToOneWithThatPropertyAbsent() throws Exception {
+    com.example.petstore.models.PetProfileUpdate cleared =
+        com.example.petstore.models.PetProfileUpdate.builder().nickname(null).build();
+    assertNotEquals(new com.example.petstore.models.PetProfileUpdate(), cleared);
+    assertEquals(
+        com.example.petstore.models.PetProfileUpdate.builder().nickname(null).build(), cleared);
+  }
+
+  @Test
+  @Tag("threestate006")
+  @DisplayName("a copy of a PATCH body can clear one property and keeps the absent ones absent")
+  void aCopyOfAPatchBodyCanClearOnePropertyAndKeepsTheAbsentOnesAbsent() throws Exception {
+    com.example.petstore.models.PetProfileUpdate update =
+        com.example.petstore.models.PetProfileUpdate.builder().nickname("Rex").build();
+    com.example.petstore.models.PetProfileUpdate cleared =
+        update.toBuilder().nickname(null).build();
+    assertEquals("{\"nickname\":null}", serializer.serialize(cleared));
+    assertEquals("{\"nickname\":\"Rex\"}", serializer.serialize(update));
+  }
+
+  @Test
   @Tag("serialization851")
   @DisplayName(
       "a nullable property with a default that is null is written as null and reads back as null")

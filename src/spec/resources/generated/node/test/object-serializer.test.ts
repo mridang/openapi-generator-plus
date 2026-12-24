@@ -44,6 +44,8 @@ import {
   PetFood,
   PetPassport,
   Pet,
+  PetKeeperUpdate,
+  PetProfileUpdate,
   PetStatusEnum,
   Order,
   OrderStatusEnum,
@@ -8141,6 +8143,72 @@ describe("round trip of every model", () => {
       Pet,
     ) as Pet;
     expect(second.location).toEqual([1.5, 2.25, "north"]);
+  });
+
+  // bhv: threestate001
+  test("a PATCH body property that is left out is not written and takes no schema default", () => {
+    expect(ObjectSerializer.serialize(new PetProfileUpdate())).toBe("{}");
+  });
+
+  // bhv: threestate002
+  test("a PATCH body property set to null is written as null", () => {
+    const update = new PetProfileUpdate({ nickname: null, motto: null });
+    expect(JSON.parse(ObjectSerializer.serialize(update))).toEqual({
+      nickname: null,
+      motto: null,
+    });
+  });
+
+  // bhv: threestate003
+  test("a PATCH body property set to a value is written as that value", () => {
+    const json =
+      '{"nickname":"Rex","birthday":"2024-02-29","aliases":["Rexy"],"accessCode":"1234","keeper":{"phone":null}}';
+    const update = ObjectSerializer.deserialize(
+      JSON.parse(json),
+      PetProfileUpdate,
+    ) as PetProfileUpdate;
+    const built = new PetProfileUpdate({
+      nickname: "Rex",
+      birthday: update.birthday,
+      aliases: ["Rexy"],
+      accessCode: new SecretString("1234"),
+      keeper: new PetKeeperUpdate({ phone: null }),
+    });
+    expect(JSON.parse(ObjectSerializer.serialize(built))).toEqual(
+      JSON.parse(json),
+    );
+  });
+
+  // bhv: threestate004
+  test("a PATCH body reads an absent key, a null and a value as three states and writes each back", () => {
+    const json =
+      '{"nickname":null,"weight":4.5,"temperament":"calm","keeper":{"phone":null}}';
+    const update = ObjectSerializer.deserialize(
+      JSON.parse(json),
+      PetProfileUpdate,
+    ) as PetProfileUpdate;
+    expect(update.nickname).toBeNull();
+    expect(update.weight).toBe(4.5);
+    expect(update.motto).toBeUndefined();
+    expect(update.keeper?.phone).toBeNull();
+    expect(JSON.parse(ObjectSerializer.serialize(update))).toEqual(
+      JSON.parse(json),
+    );
+  });
+
+  // bhv: threestate005
+  test("a PATCH body with a null property is not equal to one with that property absent", () => {
+    const cleared = new PetProfileUpdate({ nickname: null });
+    expect(cleared.equals(new PetProfileUpdate())).toBe(false);
+    expect(cleared.equals(new PetProfileUpdate({ nickname: null }))).toBe(true);
+  });
+
+  // bhv: threestate006
+  test("a copy of a PATCH body can clear one property and keeps the absent ones absent", () => {
+    const update = new PetProfileUpdate({ nickname: "Rex" });
+    const cleared = update.with({ nickname: null });
+    expect(ObjectSerializer.serialize(cleared)).toBe('{"nickname":null}');
+    expect(ObjectSerializer.serialize(update)).toBe('{"nickname":"Rex"}');
   });
 
   // bhv: serialization851

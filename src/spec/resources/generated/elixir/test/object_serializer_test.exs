@@ -5843,6 +5843,77 @@ defmodule PetstoreClient.ObjectSerializerTest do
     WrapperInner
   )
 
+  describe "three states of a PATCH body" do
+    @tag bhv: "threestate001"
+    test "a PATCH body property that is left out is not written and takes no schema default" do
+      assert PetstoreClient.ObjectSerializer.serialize(%PetstoreClient.Models.PetProfileUpdate{}) ==
+               "{}"
+    end
+
+    @tag bhv: "threestate002"
+    test "a PATCH body property set to null is written as null" do
+      update = %PetstoreClient.Models.PetProfileUpdate{nickname: nil, motto: nil}
+
+      assert Jason.decode!(PetstoreClient.ObjectSerializer.serialize(update)) == %{
+               "nickname" => nil,
+               "motto" => nil
+             }
+    end
+
+    @tag bhv: "threestate003"
+    test "a PATCH body property set to a value is written as that value" do
+      update = %PetstoreClient.Models.PetProfileUpdate{
+        nickname: "Rex",
+        birthday: ~D[2024-02-29],
+        aliases: ["Rexy"],
+        access_code: PetstoreClient.SecretString.new("1234"),
+        keeper: %PetstoreClient.Models.PetKeeperUpdate{phone: nil}
+      }
+
+      expected =
+        ~s({"nickname":"Rex","birthday":"2024-02-29","aliases":["Rexy"],"accessCode":"1234","keeper":{"phone":null}})
+
+      assert Jason.decode!(PetstoreClient.ObjectSerializer.serialize(update)) ==
+               Jason.decode!(expected)
+    end
+
+    @tag bhv: "threestate004"
+    test "a PATCH body reads an absent key, a null and a value as three states and writes each back" do
+      json = ~s({"nickname":null,"weight":4.5,"temperament":"calm","keeper":{"phone":null}})
+      update = PetstoreClient.ObjectSerializer.deserialize(json, "PetProfileUpdate")
+      assert update.nickname == nil
+      assert update.weight == 4.5
+      assert PetstoreClient.PatchValue.absent?(update.motto)
+      assert update.keeper.phone == nil
+
+      assert Jason.decode!(PetstoreClient.ObjectSerializer.serialize(update)) ==
+               Jason.decode!(json)
+    end
+
+    @tag bhv: "threestate005"
+    test "a PATCH body with a null property is not equal to one with that property absent" do
+      cleared = %PetstoreClient.Models.PetProfileUpdate{nickname: nil}
+
+      refute PetstoreClient.ObjectSerializer.equal?(
+               cleared,
+               %PetstoreClient.Models.PetProfileUpdate{}
+             )
+
+      assert PetstoreClient.ObjectSerializer.equal?(
+               cleared,
+               %PetstoreClient.Models.PetProfileUpdate{nickname: nil}
+             )
+    end
+
+    @tag bhv: "threestate006"
+    test "a copy of a PATCH body can clear one property and keeps the absent ones absent" do
+      update = %PetstoreClient.Models.PetProfileUpdate{nickname: "Rex"}
+      cleared = %{update | nickname: nil}
+      assert PetstoreClient.ObjectSerializer.serialize(cleared) == ~s({"nickname":null})
+      assert PetstoreClient.ObjectSerializer.serialize(update) == ~s({"nickname":"Rex"})
+    end
+  end
+
   describe "round trip of every model" do
     @tag bhv: "serialization851"
     test "a nullable property with a default that is null is written as null and reads back as null" do

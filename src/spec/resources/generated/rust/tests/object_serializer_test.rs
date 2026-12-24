@@ -2793,6 +2793,83 @@ fn a_uuid_string_with_the_wrong_segment_lengths_is_rejected() {
     assert!(serde_json::from_str::<uuid::Uuid>(r#""1234-5678-1234-5678-1234567890""#).is_err());
 }
 
+/// Encodes a profile update as the body of a request.
+fn serialized_profile(update: &petstore::models::PetProfileUpdate) -> String {
+    serde_json::to_string(update).expect("failed to encode")
+}
+
+#[test]
+/* bhv: threestate001 */
+fn a_patch_body_property_that_is_left_out_is_not_written_and_takes_no_schema_default() {
+    assert_eq!(
+        serialized_profile(&petstore::models::PetProfileUpdate::new()),
+        "{}"
+    );
+}
+
+#[test]
+/* bhv: threestate002 */
+fn a_patch_body_property_set_to_null_is_written_as_null() {
+    let update = petstore::models::PetProfileUpdate::new()
+        .with_nickname(None)
+        .with_motto(None);
+    assert_eq!(
+        serialized_profile(&update),
+        r#"{"nickname":null,"motto":null}"#
+    );
+}
+
+#[test]
+/* bhv: threestate003 */
+fn a_patch_body_property_set_to_a_value_is_written_as_that_value() {
+    use petstore::models::{PetKeeperUpdate, PetProfileUpdate};
+
+    let update = PetProfileUpdate::new()
+        .with_nickname(Some("Rex".to_string()))
+        .with_birthday(chrono::NaiveDate::from_ymd_opt(2024, 2, 29))
+        .with_aliases(Some(vec!["Rexy".to_string()]))
+        .with_access_code(Some(petstore::SecretString::new("1234")))
+        .with_keeper(Some(PetKeeperUpdate::new().with_phone(None)));
+    assert_eq!(
+        serialized_profile(&update),
+        r#"{"nickname":"Rex","birthday":"2024-02-29","aliases":["Rexy"],"accessCode":"1234","keeper":{"phone":null}}"#
+    );
+    assert!(!format!("{update:?}").contains("1234"));
+}
+
+#[test]
+/* bhv: threestate004 */
+fn a_patch_body_reads_an_absent_key_a_null_and_a_value_as_three_states_and_writes_each_back() {
+    let json = r#"{"nickname":null,"weight":4.5,"temperament":"calm","keeper":{"phone":null}}"#;
+    let update: petstore::models::PetProfileUpdate =
+        serde_json::from_str(json).expect("failed to decode");
+    assert_eq!(update.nickname, Some(None));
+    assert_eq!(update.weight, Some(Some(4.5)));
+    assert_eq!(update.motto, None);
+    let keeper = update.keeper.clone().flatten().expect("expected a keeper");
+    assert_eq!(keeper.phone, Some(None));
+    assert_eq!(serialized_profile(&update), json);
+}
+
+#[test]
+/* bhv: threestate005 */
+fn a_patch_body_with_a_null_property_is_not_equal_to_one_with_that_property_absent() {
+    use petstore::models::PetProfileUpdate;
+
+    let cleared = PetProfileUpdate::new().with_nickname(None);
+    assert_ne!(cleared, PetProfileUpdate::new());
+    assert_eq!(cleared, PetProfileUpdate::new().with_nickname(None));
+}
+
+#[test]
+/* bhv: threestate006 */
+fn a_copy_of_a_patch_body_can_clear_one_property_and_keeps_the_absent_ones_absent() {
+    let update = petstore::models::PetProfileUpdate::new().with_nickname(Some("Rex".to_string()));
+    let cleared = update.clone().with_nickname(None);
+    assert_eq!(serialized_profile(&cleared), r#"{"nickname":null}"#);
+    assert_eq!(serialized_profile(&update), r#"{"nickname":"Rex"}"#);
+}
+
 #[test]
 /* bhv: serialization851 */
 fn a_nullable_property_with_a_default_that_is_null_is_written_as_null_and_reads_back_as_null() {

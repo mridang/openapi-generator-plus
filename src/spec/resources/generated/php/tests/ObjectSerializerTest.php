@@ -20,6 +20,7 @@ use PetstoreClient\Models\Order;
 use PetstoreClient\Models\OrderStatusEnum;
 use PetstoreClient\Models\Pet;
 use PetstoreClient\Models\PetPassport;
+use PetstoreClient\Models\PetProfileUpdate;
 use PetstoreClient\Models\PhotoMetadataLocation;
 use PetstoreClient\Models\Priority;
 use PetstoreClient\Models\ReadingShape;
@@ -3910,6 +3911,54 @@ test('a nullable property with a default that is null is written as null and rea
     assert($again instanceof Defaults);
     expect($again->label)->toBeNull();
 })->group('serialization851');
+
+test('a PATCH body property that is left out is not written and takes no schema default', function (): void {
+    expect(ObjectSerializer::serialize(new PetProfileUpdate()))->toBe('{}');
+})->group('threestate001');
+
+test('a PATCH body property set to null is written as null', function (): void {
+    $json = ObjectSerializer::serialize(new PetProfileUpdate(nickname: null, motto: null));
+    expect(json_decode($json, true, 512, JSON_THROW_ON_ERROR))->toBe(['nickname' => null, 'motto' => null]);
+})->group('threestate002');
+
+test('a PATCH body property set to a value is written as that value', function (): void {
+    $update = new PetProfileUpdate(
+        nickname: 'Rex',
+        birthday: new DateTime('2024-02-29'),
+        aliases: new \Ds\Vector(['Rexy']),
+        accessCode: new \PetstoreClient\SecretString('1234'),
+        keeper: new \PetstoreClient\Models\PetKeeperUpdate(phone: null),
+    );
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $expected = '{"nickname":"Rex","birthday":"2024-02-29","aliases":["Rexy"],"accessCode":"1234","keeper":{"phone":null}}';
+    expect(json_decode(ObjectSerializer::serialize($update), true, 512, JSON_THROW_ON_ERROR))
+        ->toEqual(json_decode($expected, true, 512, JSON_THROW_ON_ERROR));
+})->group('threestate003');
+
+test('a PATCH body reads an absent key, a null and a value as three states and writes each back', function (): void {
+    $json = '{"nickname":null,"weight":4.5,"temperament":"calm","keeper":{"phone":null}}';
+    $update = ObjectSerializer::deserialize($json, PetProfileUpdate::class);
+    assert($update instanceof PetProfileUpdate);
+    expect($update->nickname)->toBeNull()
+        ->and($update->isAbsent('nickname'))->toBeFalse()
+        ->and($update->weight)->toBe(4.5)
+        ->and($update->isAbsent('motto'))->toBeTrue()
+        ->and($update->keeper?->isAbsent('phone'))->toBeFalse()
+        ->and(json_decode(ObjectSerializer::serialize($update), true, 512, JSON_THROW_ON_ERROR))
+        ->toEqual(json_decode($json, true, 512, JSON_THROW_ON_ERROR));
+})->group('threestate004');
+
+test('a PATCH body with a null property is not equal to one with that property absent', function (): void {
+    $cleared = new PetProfileUpdate(nickname: null);
+    expect($cleared->equals(new PetProfileUpdate()))->toBeFalse()
+        ->and($cleared->equals(new PetProfileUpdate(nickname: null)))->toBeTrue();
+})->group('threestate005');
+
+test('a copy of a PATCH body can clear one property and keeps the absent ones absent', function (): void {
+    $update = new PetProfileUpdate(nickname: 'Rex');
+    expect(ObjectSerializer::serialize($update->withNickname(null)))->toBe('{"nickname":null}')
+        ->and(ObjectSerializer::serialize($update))->toBe('{"nickname":"Rex"}');
+})->group('threestate006');
 
 /*
  * D220: every model, filled with random schema-valid values from a seeded faker
