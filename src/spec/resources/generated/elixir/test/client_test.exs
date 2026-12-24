@@ -1630,7 +1630,7 @@ defmodule PetstoreClient.ClientTest do
 
     assert {:ok, _result} = result
     assert [bodiless] = attempts()
-    assert bodiless.body == nil
+    assert bodiless.body == ""
     assert Req.Request.get_header(bodiless, "content-type") == []
   end
 
