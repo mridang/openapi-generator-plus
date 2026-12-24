@@ -652,8 +652,8 @@ public class BaseApiTest {
 
     @Test
     @Tag("authintegration001")
-    @DisplayName("a renewal that fails after a 401 leaves the 401 as it is")
-    void renewalThatFailsAfterA401LeavesThe401AsItIs() {
+    @DisplayName("a failed re authentication leaves the 401 as it is")
+    void failedReAuthenticationLeavesThe401AsItIs() {
       var client = new ScriptedApiClient(401, 200);
       var auth =
           new RotatingTokenAuthenticator(true) {
