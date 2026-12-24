@@ -252,13 +252,16 @@ module Petstore::Client
           # authentication among them, which may now hold a renewed token) are
           # rebuilt from the same inputs.
           sent_headers = request_headers
+          retries = 0
           fresh_headers = lambda do |replay = false|
+            retries += 1 unless replay
             sent_headers = rebuilt_headers(headers, effective_auth, serialized_body.nil?, hook_delta, replay, method,
                                            url, own_headers)
           end
           call_options = transport_call_options(request_options)
           call_options = remaining_deadline(call_options, started_at)
           call_options = call_options.merge(idle_timeout: idle_timeout) if stream && !idle_timeout.nil?
+          sent_at = ::Petstore::Client.clock_of(@api_client).monotonic
           response = send_call(stream, method, url, request_headers, serialized_body, fresh_headers, call_options)
           if response.status_code == 401 && renewable_auth.respond_to?(:invalidate_access_token) && replayable_body?(serialized_body)
             # A revoked or rotated token keeps failing while it is cached. Drop it,
@@ -275,7 +278,8 @@ module Petstore::Client
             if renewed
               # The refused response is closed unread before the replay.
               response.close if stream
-              response = send_call(stream, method, url, renewed, serialized_body, fresh_headers, call_options)
+              response = send_call(stream, method, url, renewed, serialized_body, fresh_headers,
+                                   replay_options(call_options, sent_at, retries))
             end
           elsif response.status_code == 401 && renewable_auth.respond_to?(:accept_challenge) &&
                 replayable_body?(serialized_body)
@@ -287,8 +291,9 @@ module Petstore::Client
             if renewable_auth.accept_challenge(challenge)
               # The refused response is closed unread before the replay.
               response.close if stream
-              response = send_call(stream, method, url, fresh_headers.call(true), serialized_body, fresh_headers,
-                                   call_options)
+              renewed = fresh_headers.call(true)
+              response = send_call(stream, method, url, renewed, serialized_body, fresh_headers,
+                                   replay_options(call_options, sent_at, retries))
             end
           end
           if response.status_code < 200 || response.status_code >= 300
@@ -532,8 +537,10 @@ module Petstore::Client
 
             "#{name}=#{value}"
           end.join('; ')
-          existing = headers['Cookie']
-          headers['Cookie'] = existing ? "#{existing}; #{cookie_str}" : cookie_str
+          # A Cookie header is extended whatever its casing; an empty one holds no cookie.
+          field = headers.keys.find { |name| name.casecmp?('Cookie') } || 'Cookie'
+          existing = headers[field].to_s
+          headers[field] = existing.empty? ? cookie_str : "#{existing}; #{cookie_str}"
         end
         headers
       end
@@ -799,6 +806,16 @@ module Petstore::Client
         raise ::Petstore::Client::Errors::NetworkTimeoutException.new(message: 'The call timed out before it was sent') if elapsed_ms >= timeout
 
         call_options.merge(timeout: timeout - elapsed_ms)
+      end
+
+      # The options of the replay after a 401, which goes on with the timeout
+      # and the retry count that the first request, sent at +sent_at+, left. A
+      # custom client takes no options.
+      def replay_options(call_options, sent_at, retries)
+        client = @api_client
+        return call_options unless client.is_a?(::Petstore::Client::DefaultApiClient)
+
+        client.remaining_call_options(call_options, client.clock.monotonic - sent_at, retries)
       end
 
       # Adds the headers of one call to +headers+; a name replaces one of the

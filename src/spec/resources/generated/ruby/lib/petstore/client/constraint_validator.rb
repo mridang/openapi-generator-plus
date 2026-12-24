@@ -19,19 +19,20 @@ module Petstore::Client
   #
   # @api private
   module ConstraintValidator
-    # Compiles a schema pattern, or returns +nil+ when Ruby's engine cannot
+    # Compiles a schema pattern, whose anchors the generator has written as the
+    # start and the end of the whole value, or returns +nil+ when Ruby's engine cannot
     # compile it, in which case the pattern is not enforced.
-    # @param source [String] the pattern as the schema spells it
+    # @param source [String] the pattern
     # @return [Regexp, nil]
     def self.compile(source)
       Regexp.new(source)
     rescue RegexpError
       nil
     end
-    ALLOWANCE_LABEL_PATTERN = compile('^[a-z]+$')
-    ALLOWANCE_BADGE_CODE_PATTERN = compile('^[A-Z]+$')
-    PET_NICKNAME_PATTERN = compile('^(?!admin)[a-z\']+$')
-    PET_WITH_OWNER_NICKNAME_PATTERN = compile('^(?!admin)[a-z\']+$')
+    ALLOWANCE_LABEL_PATTERN = compile('\\A[a-z]+\\z')
+    ALLOWANCE_BADGE_CODE_PATTERN = compile('\\A[A-Z]+\\z')
+    PET_NICKNAME_PATTERN = compile('\\A(?!admin)[a-z\']+\\z')
+    PET_WITH_OWNER_NICKNAME_PATTERN = compile('\\A(?!admin)[a-z\']+\\z')
 
     # Checks a request body. A list body is checked item by item; any other
     # value that is not a model with constraints passes.
@@ -80,8 +81,8 @@ module Petstore::Client
       field = value.count
       unless field.nil?
         path = "#{prefix}count"
-        fail_at(path, 'must be greater than or equal to 1') if below?(field, 1)
-        fail_at(path, 'must be less than or equal to 10') if above?(field, 10)
+        fail_at(path, 'must be greater than or equal to 1') unless at_least?(field, 1)
+        fail_at(path, 'must be less than or equal to 10') unless at_most?(field, 10)
       end
       field = value.ratio
       unless field.nil?
@@ -97,7 +98,7 @@ module Petstore::Client
       field = value.fee
       unless field.nil?
         path = "#{prefix}fee"
-        fail_at(path, 'must be less than or equal to 100') if above?(field, 100)
+        fail_at(path, 'must be less than or equal to 100') unless at_most?(field, 100)
         fail_at(path, 'must be a multiple of 0.01') unless multiple_of?(field, 0.01)
       end
       field = value.codes
@@ -151,7 +152,7 @@ module Petstore::Client
       field = value.level
       unless field.nil?
         path = "#{prefix}level"
-        fail_at(path, 'must be greater than or equal to 0') if below?(field, 0)
+        fail_at(path, 'must be greater than or equal to 0') unless at_least?(field, 0)
       end
       field = value.name
       unless field.nil?
@@ -161,7 +162,7 @@ module Petstore::Client
       field = value.serial
       unless field.nil?
         path = "#{prefix}serial"
-        fail_at(path, 'must be less than or equal to 18014398509481983') if above?(field, 18_014_398_509_481_983)
+        fail_at(path, 'must be less than or equal to 18014398509481983') unless at_most?(field, 18_014_398_509_481_983)
       end
       nil
     end
@@ -187,8 +188,8 @@ module Petstore::Client
       field = value.quantity
       unless field.nil?
         path = "#{prefix}quantity"
-        fail_at(path, 'must be greater than or equal to 1') if below?(field, 1)
-        fail_at(path, 'must be less than or equal to 100') if above?(field, 100)
+        fail_at(path, 'must be greater than or equal to 1') unless at_least?(field, 1)
+        fail_at(path, 'must be less than or equal to 100') unless at_most?(field, 100)
       end
       nil
     end
@@ -286,13 +287,30 @@ module Petstore::Client
       value > limit
     end
 
+    # Whether +value+ is greater than or equal to +limit+. NaN is not.
+    # @param value [Numeric] the value
+    # @param limit [Numeric] the bound
+    # @return [Boolean]
+    def self.at_least?(value, limit)
+      value >= limit
+    end
+
+    # Whether +value+ is less than or equal to +limit+. NaN is not.
+    # @param value [Numeric] the value
+    # @param limit [Numeric] the bound
+    # @return [Boolean]
+    def self.at_most?(value, limit)
+      value <= limit
+    end
+
     # Whether +value+ divided by +limit+ is a whole number, within 1e-9.
+    # A value that is not finite is a multiple of nothing.
     # @param value [Numeric] the value
     # @param limit [Float] the divisor
     # @return [Boolean]
     def self.multiple_of?(value, limit)
       quotient = value.to_f / limit
-      (quotient - quotient.round).abs < 1e-9
+      quotient.finite? && (quotient - quotient.round).abs < 1e-9
     end
 
     # Raises the argument error for a violation.
@@ -302,7 +320,7 @@ module Petstore::Client
     def self.fail_at(path, message)
       raise ArgumentError, "Invalid request body: #{path} #{message}"
     end
-    private_class_method :compile, :validate_value, :mismatch?, :below?, :above?, :multiple_of?, :fail_at,
+    private_class_method :compile, :validate_value, :mismatch?, :below?, :above?, :at_least?, :at_most?, :multiple_of?, :fail_at,
                          :check_allowance,
                          :check_allowance_badge,
                          :check_allowance_tier,

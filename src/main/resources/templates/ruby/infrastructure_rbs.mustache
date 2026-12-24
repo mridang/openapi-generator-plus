@@ -193,6 +193,7 @@
     def get: (String) -> String?
     def get_fields: (String) -> Array[String]
     def to_h: () -> Hash[String, Array[String]]
+    def names: () -> Array[String]
     def empty?: () -> bool
     def without: (*String) -> ResponseHeaders
   end
@@ -240,6 +241,7 @@
     def cancel: () -> void
     def cancelled?: () -> bool
     def on_cancel: () { () -> void } -> ^() -> void
+    def self.guard: [T] (CancellationToken?) { () -> T } -> T
   end
 
   class BodySource
@@ -264,7 +266,6 @@
     def self.of_file: (String | Pathname) -> BodySource
     def self.from_factory: (?untyped, ?length: Integer?) ?{ () -> untyped } -> BodySource
     def self.once: (untyped, ?length: Integer?) -> BodySource
-    def self.from: (untyped, ?length: Integer?) -> BodySource
     def self.checked_length: (Integer?) -> Integer?
     attr_reader bytes: String?
     def replayable?: () -> bool
@@ -405,6 +406,7 @@
     def self.open: (opener: _Opener, decoder: (^(String) -> untyped)?, terminator: String?, options: StreamOptions?, has_body: bool, method: String, path: String, ?single_use_body: bool, ?clock: untyped, ?jitter: bool) -> SseStream
     def self.connect_to: (_Opener, String, String, String) -> ByteStream
     def self.reconnect_wait_ms: (Integer, Integer, Integer?, Integer?, Float) -> Integer
+    attr_reader last_event_id: String
     def status_code: () -> Integer
     def headers: () -> ResponseHeaders
     def each: () { (ServerSentEvent) -> void } -> self
@@ -431,6 +433,8 @@
     attr_reader next_cursor: C?
     attr_reader result: ApiResult[untyped]
     def initialize: (items: Array[T], next_cursor: C?, result: ApiResult[untyped]) -> void
+    def inspect: () -> String
+    def to_s: () -> String
   end
 
   module LinkHeader
@@ -744,6 +748,8 @@
     def initialize: (?TransportOptions?, ?clock: untyped) -> void
     def send_request: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?) -> ApiHttpResponse
     def send_streaming: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?, ?idle_timeout: (Integer | Float)?) -> ApiStreamResponse
+    def with_client_cancellation: [T] () { () -> T } -> T
+    def remaining_call_options: (Hash[Symbol, untyped], Numeric, Integer) -> Hash[Symbol, untyped]
     def close: () -> void
     def self.supported_encodings: () -> String
     def self.retry_after_seconds: (String?, Time) -> Float?
@@ -754,7 +760,6 @@
     def register_stream: (StreamBody) -> void
     def abort_hop: (untyped) -> void
     def open_hop: (Symbol, String, untyped, Hash[String, String], Float?, Numeric?, StreamSpec) -> StreamBody
-    def with_client_cancellation: [T] () { () -> T } -> T
     def perform_request: (Symbol | String, String, Hash[String, String], untyped, bool, (^() -> Hash[String, String])?, bool, (Numeric | false)?, Integer?) -> ApiHttpResponse
     def enter_request: () -> void
     def leave_request: () -> void
@@ -976,6 +981,8 @@
     def self.mismatch?: (Regexp?, String) -> bool
     def self.below?: (Integer | Float, Integer | Float) -> bool
     def self.above?: (Integer | Float, Integer | Float) -> bool
+    def self.at_least?: (Integer | Float, Integer | Float) -> bool
+    def self.at_most?: (Integer | Float, Integer | Float) -> bool
     def self.multiple_of?: (Integer | Float, Float) -> bool
     def self.fail_at: (String, String) -> bot
 {{/rubyConstraintBlocks}}
@@ -1087,10 +1094,11 @@
 {{#rubyApiKeyBlocks}}
 
     class ApiKeyAuthenticator < BaseAuthenticator
-      def initialize: (String, String, (String | {{secretTypeName}})?, Symbol, ?env: untyped, ?api_key_env: String) -> void
+      def initialize: (String, String, (String | {{secretTypeName}})?, Symbol, ?api_key_provider: (^() -> String)?, ?env: untyped, ?api_key_env: String) -> void
       def inspect: () -> String
       def to_s: () -> String
       private
+      def current_key: () -> String
       def validate_api_key!: (String, String?, Symbol) -> void
     end
 {{/rubyApiKeyBlocks}}
@@ -1178,8 +1186,9 @@
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
         def request_device_authorization: () -> DeviceAuthorization
-        def poll_for_token: (DeviceAuthorization) -> void
+        def poll_for_token: (DeviceAuthorization, ?cancellation_token: CancellationToken?) -> void
         private
+        def poll: (DeviceAuthorization) -> void
         def parse_device_authorization: (String) -> DeviceAuthorization
       end
 {{/rubyDeviceAuthBlocks}}

@@ -1018,4 +1018,13 @@ describe Petstore::Client::ValueSerializer do
     flat = Petstore::Client::ValueSerializer.serialize_styled('filter', { 'b' => '2', 'a' => '1', 'gone' => nil }, :query, 'object', nil, 'form', false)
     _(flat).must_equal 'a,1,b,2'
   end
+
+  # bhv: langruby114
+  it 'a float parameter that is not finite is refused in every location' do
+    [Float::NAN, Float::INFINITY, -Float::INFINITY].each do |value|
+      %i[path query header cookie form].each do |location|
+        _(-> { Petstore::Client::ValueSerializer.serialize(value, location, 'number') }).must_raise Petstore::Client::Errors::SerializationException
+      end
+    end
+  end
 end

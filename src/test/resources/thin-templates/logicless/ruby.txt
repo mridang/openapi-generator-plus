@@ -59,7 +59,7 @@ template ruby/constraint_validator.mustache
 template ruby/default_api_client.mustache
 template ruby/dev_dependencies.mustache
 template ruby/editorconfig.mustache
-template ruby/errors/api_error.mustache
+template ruby/errors/api_exception.mustache
 template ruby/errors/bad_gateway_error.mustache
 template ruby/errors/bad_request_error.mustache
 template ruby/errors/cancelled_error.mustache
@@ -125,7 +125,7 @@ template ruby/stream_options.mustache
 template ruby/system_clock.mustache
 template ruby/test/api/pet_api_test.mustache
 template ruby/test/api/store_api_test.mustache
-template ruby/test/api_error_test.mustache
+template ruby/test/api_exception_test.mustache
 template ruby/test/api_key_authenticator_test.mustache
 template ruby/test/api_result_test.mustache
 template ruby/test/base_api_test.mustache
@@ -149,6 +149,7 @@ template ruby/test/oauth2_password_authenticator_test.mustache
 template ruby/test/oauth2_token_manager_test.mustache
 template ruby/test/object_serializer_test.mustache
 template ruby/test/openid_connect_authenticator_test.mustache
+template ruby/test/paginator_test.mustache
 template ruby/test/readme_test.mustache
 template ruby/test/scheme_authenticator_test.mustache
 template ruby/test/server_configuration_test.mustache

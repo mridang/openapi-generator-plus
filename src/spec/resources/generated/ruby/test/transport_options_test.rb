@@ -631,6 +631,13 @@ describe Petstore::Client::TransportOptions, 'builder entry point and printable 
 
     _(opts.inspect).wont_include 'hunter2'
     _(opts.to_s).wont_include 'hunter2'
+
+    {
+      'http://tok3n@proxy.example.com:8080' => 'http://***@proxy.example.com:8080',
+      'http://user:hun@ter2@proxy.example.com:8080' => 'http://user:***@proxy.example.com:8080'
+    }.each_case do |url, shown|
+      _(Petstore::Client::TransportOptions.redact_url(url)).must_equal shown
+    end
   end
 
   # bhv: options066

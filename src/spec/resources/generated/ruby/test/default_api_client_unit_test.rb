@@ -2672,8 +2672,7 @@ describe 'DefaultApiClientUnit' do
 
     err = assert_raises(ArgumentError) { Petstore::Client::DefaultApiClient.new(transport) }
     _(err).must_be_instance_of ArgumentError
-    _(err.message).must_include %(failed to parse CA certificate from "#{file.path}")
-    _(err.message).must_include 'no PEM blocks found or unparseable'
+    _(err.message).must_equal %(failed to parse CA certificate from "#{file.path}": no PEM blocks found)
   ensure
     file&.unlink
   end
@@ -3854,10 +3853,13 @@ describe 'DefaultApiClientUnit' do
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    ["a\r\nInjected: b", "a\nb"].each do |value|
+    ["a\r\nInjected: b", "a\nb", "a\rb", "a\0b"].each do |value|
       assert_raises(ArgumentError) do
         client.send_request(:GET, 'http://localhost/echo', { 'X-Trace' => value }, nil)
       end
+      defaults = Petstore::Client::TransportOptions.builder.default_header('X-Trace', value).build
+      with_default = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), defaults))
+      assert_raises(ArgumentError) { with_default.send_request(:GET, 'http://localhost/echo', {}, nil) }
     end
     _(sent).must_equal false
   end

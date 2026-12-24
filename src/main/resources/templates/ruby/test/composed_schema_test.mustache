@@ -386,11 +386,15 @@ describe 'Composed Schema' do
 
       # Re-serialize: the union of ALL FOUR fields round-trips losslessly.
       serialized = {{moduleName}}::ObjectSerializer.serialize(result)
-      reparsed = JSON.parse(serialized)
-      _(reparsed['drugName']).must_equal('Amoxicillin')
-      _(reparsed['dosage']).must_equal('250mg')
-      _(reparsed['procedureName']).must_equal('Spay')
-      _(reparsed['durationMinutes']).must_equal(45)
+      _(serialized).must_equal(json)
+    end
+
+    # bhv: langruby105
+    it 'an anyOf value that holds no variant is refused and not written as an empty object' do
+      empty = {{moduleName}}::Models::PetTreatment::Composite.new([])
+
+      error = _(-> { {{moduleName}}::ObjectSerializer.serialize(empty) }).must_raise({{moduleName}}::Errors::SerializationException)
+      _(error.message).must_include 'PetTreatment has no instance to serialize'
     end
 
     # bhv: unions010
@@ -406,6 +410,7 @@ describe 'Composed Schema' do
       serialized = {{moduleName}}::ObjectSerializer.serialize(composite)
       reparsed = JSON.parse(serialized)
 
+      _(serialized).must_equal('{"drugName":"Amoxicillin","notes":"from-surgery","procedureName":"Spay"}')
       # Surgery is the later-declared member, so its `notes` wins the collision.
       _(reparsed['notes']).must_equal('from-surgery')
       # `notes` appears exactly once — no duplicate key.

@@ -444,7 +444,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
 
   # bhv: misc070
   it 'a discovery document that is not a JSON object raises a serialization error without the body' do
-    client = FakeOidcClient.new([{ status: 200, body: '<html>not json</html>' }])
+    client = FakeOidcClient.new([{ status: 200, body: '["secret-text"]' }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
       'https://auth.example.com/.well-known/openid-configuration',
@@ -454,6 +454,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     auth.api_client = client
     err = assert_raises(Petstore::Client::Errors::SerializationException) { auth.build_authorization_url }
     _(err).must_be_instance_of Petstore::Client::Errors::SerializationException
+    _(err.message).must_equal 'OIDC discovery document is not a JSON object'
   end
 
   # bhv: authoidc016
@@ -468,6 +469,8 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     auth.api_client = client
     err = assert_raises(Petstore::Client::Errors::SerializationException) { auth.build_authorization_url }
     _(err).must_be_instance_of Petstore::Client::Errors::SerializationException
+    _(err.message).must_equal 'OIDC discovery document is not valid JSON'
+    _(err.cause).must_be_nil
   end
 
   # Discovery is an HTTP call like any other: a non-2xx answer raises the

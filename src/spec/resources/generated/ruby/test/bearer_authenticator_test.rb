@@ -343,18 +343,6 @@ describe Petstore::Client::Auth::BearerAuthenticator do
       _(auth.auth_headers['Authorization']).must_equal 'Bearer token-2'
     end
 
-    # bhv: auth005
-    it 'a key from a provider function is obtained again for each request' do
-      calls = 0
-      provider = -> { "token-#{calls += 1}" }
-      auth = Petstore::Client::Auth::BearerAuthenticator.new(
-        'https://api.example.com', token_provider: provider, env: { "#{prefix}_TOKEN" => '' }
-      )
-
-      _(auth.auth_headers['Authorization']).must_equal 'Bearer token-1'
-      _(auth.auth_headers['Authorization']).must_equal 'Bearer token-2'
-    end
-
     # bhv: authbearer014
     it 'token provider is called for every request' do
       auth = Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', token_provider: -> { '' })

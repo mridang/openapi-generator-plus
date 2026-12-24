@@ -162,4 +162,10 @@ class RubySupportValuesTest {
         assertEquals(NO, check.get("rubyMinimumBlocks"));
         assertEquals("it\\'s", check.get("rubyMessage"));
     }
+
+    @Test
+    void aPatternAnchorIsTheStartOrTheEndOfTheWholeValue() {
+        assertEquals("\\A[a-z]+\\z", RubySupportValues.wholeValueAnchors("^[a-z]+$"));
+        assertEquals("\\A(?:a|b\\z)\\$[^$\\]^]\\^", RubySupportValues.wholeValueAnchors("^(?:a|b$)\\$[^$\\]^]\\^"));
+    }
 }
