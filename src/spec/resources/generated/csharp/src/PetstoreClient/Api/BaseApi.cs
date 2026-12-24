@@ -1371,7 +1371,7 @@ public abstract class BaseApi
                             );
                     }
                     else if (
-                        responseContentType != null
+                        !string.IsNullOrEmpty(responseContentType)
                         && !HeaderSelector.IsJsonMime(responseContentType)
                     )
                     {
