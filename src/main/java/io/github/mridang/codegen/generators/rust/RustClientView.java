@@ -392,6 +392,7 @@ public final class RustClientView {
     }
 
     /** The contact of the specification as a manifest author, {@code Name <email>}, when it names one. */
+    @Nullable
     private String contactAuthor() {
         final String name = OptionalBlock.isSet(data.get("infoContactName")) ? RustTexts.text(data.get("infoContactName")) : "";
         final String email = OptionalBlock.isSet(data.get("infoContactEmail")) ? RustTexts.text(data.get("infoContactEmail")) : "";

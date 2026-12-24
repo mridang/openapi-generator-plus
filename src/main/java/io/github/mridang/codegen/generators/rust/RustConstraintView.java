@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
 
 /** One model of the logicless constraint validator template, with its optional parts decided. */
@@ -86,7 +87,7 @@ public final class RustConstraintView {
      * The integer bound of a check as a Rust option: kept only when a double cannot hold it exactly, so a value one
      * above a bound beyond 2^53 is not rounded onto the bound. Every other bound is compared as a double, as before.
      */
-    static String integerLimitText(final Object integerLimit) {
+    static String integerLimitText(@Nullable final Object integerLimit) {
         final String text = RustTexts.text(integerLimit);
         if (text.isEmpty()) {
             return "None";
