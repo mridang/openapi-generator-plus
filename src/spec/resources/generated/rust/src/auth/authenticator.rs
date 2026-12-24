@@ -67,6 +67,12 @@ pub trait Authenticator: Send + Sync {
         HashMap::new()
     }
 
+    /// Returns the names of the cookie parameters in the order they are
+    /// written; a cookie not named here follows, sorted by name.
+    fn cookie_order(&self) -> Vec<String> {
+        Vec::new()
+    }
+
     /// Hands the authenticator the transport to use for its own requests (token
     /// endpoints, discovery) when it has none yet.
     ///
