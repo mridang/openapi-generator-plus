@@ -7642,6 +7642,41 @@ public class DefaultApiClientUnitTest
         Assert.Equal(seconds is null, DefaultApiClient.ParseRetryAfter(value, now) is null);
     }
 
+    [Fact(DisplayName = "an X-Should-Retry header decides whether an error response is retried")]
+    [Trait("bhv", "retries064")]
+    public void AnXShouldRetryHeaderDecidesWhetherAnErrorResponseIsRetried()
+    {
+        Assert.True(DefaultApiClient.ShouldRetry(400, Named("X-Should-Retry", "true")));
+        Assert.True(DefaultApiClient.ShouldRetry(503, Named("X-Should-Retry", " TRUE ")));
+        Assert.False(DefaultApiClient.ShouldRetry(503, Named("X-Should-Retry", "false")));
+        Assert.False(DefaultApiClient.ShouldRetry(429, Named("X-Should-Retry", "False")));
+        Assert.True(DefaultApiClient.ShouldRetry(503, Named("X-Should-Retry", "maybe")));
+        Assert.False(DefaultApiClient.ShouldRetry(400, Named("X-Should-Retry", "maybe")));
+        Assert.False(DefaultApiClient.ShouldRetry(200, Named("X-Should-Retry", "true")));
+    }
+
+    [Fact(DisplayName = "a Retry-After-Ms header in milliseconds wins over Retry-After")]
+    [Trait("bhv", "retries065")]
+    public void ARetryAfterMsHeaderInMillisecondsWinsOverRetryAfter()
+    {
+        var now = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        var both = ResponseHeaders.From(
+            new Dictionary<string, string> { ["retry-after-ms"] = "250", ["retry-after"] = "7" });
+        var soon = ResponseHeaders.From(
+            new Dictionary<string, string> { ["retry-after-ms"] = "soon", ["retry-after"] = "7" });
+
+        Assert.Equal(TimeSpan.FromMilliseconds(250), DefaultApiClient.RetryDelay(0, both, now, 0));
+        Assert.Equal(
+            TimeSpan.FromMilliseconds(12), DefaultApiClient.RetryDelay(0, Named("Retry-After-Ms", "12.5"), now, 0));
+        Assert.Equal(
+            TimeSpan.FromSeconds(60), DefaultApiClient.RetryDelay(0, Named("Retry-After-Ms", "900000"), now, 0));
+        Assert.Equal(TimeSpan.FromSeconds(7), DefaultApiClient.RetryDelay(0, Header("7"), now, 0));
+        Assert.Equal(TimeSpan.FromSeconds(7), DefaultApiClient.RetryDelay(0, soon, now, 0));
+        Assert.Equal(
+            TimeSpan.FromSeconds(0.5), DefaultApiClient.RetryDelay(0, Named("Retry-After-Ms", "-5"), now, 0));
+        Assert.Equal(TimeSpan.FromSeconds(0.5), DefaultApiClient.RetryDelay(0, Named("X-Other", "1"), now, 0));
+    }
+
     [Fact(DisplayName = "a Retry-After header given as an HTTP date is honoured")]
     [Trait("bhv", "retries022")]
     public void RetryAfterAsAnHTTPDateIsHonoured()
@@ -7690,6 +7725,9 @@ public class DefaultApiClientUnitTest
             DefaultApiClient.RetryDelay(0, Header("soon"), now, 0)
         );
     }
+
+    private static ResponseHeaders Named(string name, string value) =>
+        ResponseHeaders.From(new Dictionary<string, string> { [name.ToLowerInvariant()] = value });
 
     private static ResponseHeaders Header(string retryAfter) =>
         ResponseHeaders.From(new Dictionary<string, string> { ["retry-after"] = retryAfter });
