@@ -85,6 +85,7 @@ defmodule PetstoreClient.Client do
   @type t :: %__MODULE__{
           api_client: PetstoreClient.DefaultApiClient.t(),
           authenticator: term() | nil,
+          config: PetstoreClient.Configuration.t(),
           schemes: %{optional(String.t()) => term()},
           adoptions: PetstoreClient.Api.AdoptionsApi.t(),
           documents: PetstoreClient.Api.DocumentsApi.t(),
@@ -99,6 +100,7 @@ defmodule PetstoreClient.Client do
   defstruct [
     :api_client,
     :authenticator,
+    :config,
     :adoptions,
     :documents,
     :health,
@@ -208,6 +210,7 @@ defmodule PetstoreClient.Client do
     %__MODULE__{
       api_client: api_client,
       authenticator: authenticator,
+      config: config,
       schemes: credentials,
       adoptions:
         PetstoreClient.Api.AdoptionsApi.new(api_client, config, authenticator, credentials),
@@ -324,6 +327,76 @@ defmodule PetstoreClient.Client do
   @impl true
   @spec tasks(t()) :: PetstoreClient.Api.TasksApi.t()
   def tasks(%__MODULE__{} = client), do: client.tasks
+
+  @doc """
+  Sends a request to an endpoint the document does not describe.
+
+  The call goes through the same pipeline as a documented operation: the
+  authenticator of the client, the default headers, the call hook (with the
+  operation id `request` and the path as the URL template), retries,
+  redirects, the timeout and cancellation. A failure is the typed error of its
+  status, as for a documented operation that declares no error schema.
+
+  ## Parameters
+
+    * `client` - The client.
+    * `method` - One of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, as a string or an atom in any
+      case. Any other method raises `ArgumentError`.
+    * `path` - A path that starts with `/` (joined to the base URL of the
+      client) or an absolute `http://` or `https://` URL (used as it is). It is
+      sent as written; a `?` in it starts the query. Any other path raises
+      `ArgumentError`.
+    * `query` - A map from a name to a string, a number, a boolean or a list of
+      those (the name repeats); a `nil` value is left out. A list of
+      `{name, value}` pairs is sent in its order. May be `nil`.
+    * `headers` - A map from a header name to a string. They win over the
+      default headers. May be `nil`.
+    * `body` - Any JSON value, sent as JSON with the content type
+      `application/json` unless `headers` names its own; `nil` sends no body.
+    * `options` - A `#{inspect(PetstoreClient.RequestOptions)}`, or a keyword list with
+      its keys (`:timeout`, `:max_retries`, `:cancellation_token`). May be `nil`.
+
+  ## Returns
+
+    `{:ok, result}`, a `#{inspect(PetstoreClient.ApiResult)}` with the status code, the
+    headers, the raw body and `data`, the decoded JSON of the answer when its
+    content type is JSON and the body is not empty (`nil` otherwise), or
+    `{:error, exception}`.
+
+  ## Examples
+
+      {:ok, result} =
+        PetstoreClient.Client.request(client, :get, "/pets/search", %{"q" => "rex"})
+
+      result.data
+  """
+  @spec request(
+          t(),
+          String.t() | atom(),
+          String.t(),
+          map() | [{String.t(), term()}] | nil,
+          %{optional(String.t()) => String.t()} | nil,
+          term(),
+          PetstoreClient.RequestOptions.t() | keyword() | nil
+        ) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  def request(
+        %__MODULE__{} = client,
+        method,
+        path,
+        query \\ nil,
+        headers \\ nil,
+        body \\ nil,
+        options \\ nil
+      ) do
+    state = %{
+      api_client: client.api_client,
+      config: client.config,
+      authenticator: client.authenticator || client.schemes |> Map.values() |> List.first(),
+      scheme_authenticators: client.schemes
+    }
+
+    PetstoreClient.Api.BaseApi.request(state, method, path, query, headers, body, options)
+  end
 
   @doc """
   Closes the client. Idempotent.
