@@ -676,4 +676,51 @@ class RawSpecReaderTest {
                 () -> assertEquals("integer", parameters.getFirst().getSchema().getType()),
                 () -> assertNull(RawSpecReader.declaredOperations(null)));
     }
+
+    @Test
+    @DisplayName("only a path item with parameters is read again, together with the reusable parameters")
+    void declaredOperationsLeaveOutWhatHasNoPathLevelParameter(@TempDir final Path dir) throws IOException {
+        final Path spec = write(dir, """
+                openapi: 3.0.3
+                info: {title: t, version: '1'}
+                paths:
+                  /plain:
+                    get:
+                      parameters:
+                        - {name: q, in: query, schema: {type: string}}
+                      responses:
+                        '204': {description: done}
+                  /shared:
+                    parameters:
+                      - {$ref: '#/components/parameters/Trace'}
+                    get:
+                      responses:
+                        '204': {description: done}
+                components:
+                  parameters:
+                    Trace: {name: X-Trace, in: header, schema: {type: string}}
+                """);
+        final OpenAPI declared = Objects.requireNonNull(RawSpecReader.declaredOperations(spec.toString()));
+        final var shared = Objects.requireNonNull(declared.getPaths().get("/shared"));
+        final var trace = Objects.requireNonNull(declared.getComponents().getParameters().get("Trace"));
+        assertAll(
+                () -> assertEquals(java.util.Set.of("/shared"), declared.getPaths().keySet()),
+                () -> assertNull(shared.getGet().getParameters()),
+                () -> assertEquals("X-Trace", trace.getName()));
+    }
+
+    @Test
+    @DisplayName("a document whose path items declare no parameters is not read again")
+    void declaredOperationsAreNullWithoutPathLevelParameters(@TempDir final Path dir) throws IOException {
+        final Path spec = write(dir, """
+                openapi: 3.0.3
+                info: {title: t, version: '1'}
+                paths:
+                  /plain:
+                    get:
+                      responses:
+                        '204': {description: done}
+                """);
+        assertNull(RawSpecReader.declaredOperations(spec.toString()));
+    }
 }
