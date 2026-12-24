@@ -2945,3 +2945,118 @@ describe("PetApi misc behaviours", () => {
     );
   });
 });
+
+describe("PetApi undocumented body fields", () => {
+  const sent: Array<{
+    method: string;
+    url: string;
+    headers: Record<string, string>;
+    body: unknown;
+  }> = [];
+  const capturingClient: ApiClient = {
+    async sendRequest(
+      method: string,
+      url: string,
+      headers: Record<string, string>,
+      body: unknown,
+    ): Promise<ApiHttpResponse> {
+      sent.push({ method, url, headers, body });
+      return {
+        statusCode: 200,
+        body: '{"id":7,"name":"recorded","photoUrls":[]}',
+        headers: new ResponseHeaders({ "content-type": "application/json" }),
+      };
+    },
+  };
+  const capturingApi = new PetApi(
+    capturingClient,
+    Configuration.builder().baseUrl("https://client-base.example.com").build(),
+  );
+  const pet = new Pet({
+    id: 12345n,
+    name: "TestDog",
+    photoUrls: new Set(["http://example.com/photo.jpg"]),
+  });
+
+  beforeEach(() => {
+    sent.length = 0;
+  });
+
+  // bhv: options802
+  test("a raw body on a call with a JSON object body is merged after the documented properties in the order of the map and a key named like a documented property replaces its value in place", async () => {
+    await capturingApi.addPet(pet);
+    await capturingApi.addPet(pet, {
+      rawBody: { zeta: 1, name: "Renamed", alpha: true },
+    });
+
+    const documented = String(sent[0]!.body);
+    expect(String(sent[1]!.body)).toBe(
+      documented.replace('"name":"TestDog"', '"name":"Renamed"').slice(0, -1) +
+        ',"zeta":1,"alpha":true}',
+    );
+    expect(Object.keys(JSON.parse(String(sent[1]!.body)) as object)).toEqual([
+      ...Object.keys(JSON.parse(documented) as object),
+      "zeta",
+      "alpha",
+    ]);
+  });
+
+  // bhv: options803
+  test("a raw body on a call with no request body is the whole JSON body and an empty raw body adds nothing and creates no body", async () => {
+    await capturingApi.deletePet(1n, undefined, {
+      rawBody: { reason: "sold", tags: ["a", "b"] },
+    });
+    await capturingApi.deletePet(1n, undefined, { rawBody: {} });
+    await capturingApi.deletePet(1n, undefined, {});
+
+    expect(sent[0]!.body).toBe('{"reason":"sold","tags":["a","b"]}');
+    expect(sent[0]!.headers["Content-Type"]).toBe("application/json");
+    for (const call of sent.slice(1)) {
+      expect(call.body).toBeNull();
+      expect(
+        Object.keys(call.headers).map((name) => name.toLowerCase()),
+      ).not.toContain("content-type");
+    }
+  });
+
+  // bhv: options804
+  test("a raw body on a call whose request body is not a JSON object is refused before any request with the canonical message", async () => {
+    const calls = [
+      capturingApi.addPetLabelForm(
+        1n,
+        { label: "x" },
+        { rawBody: { extra: 1 } },
+      ),
+      capturingApi.setPetAvatarJpeg(
+        1n,
+        BodySource.of(Buffer.from([0xff, 0xd8])),
+        { rawBody: { extra: 1 } },
+      ),
+    ];
+
+    for (const call of calls) {
+      const error = await call.catch((e: unknown) => e);
+      expect((error as Error).constructor).toBe(TypeError);
+      expect((error as Error).message).toBe(
+        "rawBody can only be added to a JSON object body",
+      );
+    }
+    expect(sent).toHaveLength(0);
+  });
+
+  // bhv: options805
+  test("a raw body value of null is sent as JSON null and nested maps and lists keep their shape and a raw body does not change the next call", async () => {
+    await capturingApi.addPet(pet);
+    await capturingApi.addPet(pet, {
+      rawBody: { gone: null, deep: { list: [1, { x: null }], text: 'a"b' } },
+    });
+    await capturingApi.addPet(pet);
+
+    const documented = String(sent[0]!.body);
+    expect(String(sent[1]!.body)).toBe(
+      documented.slice(0, -1) +
+        ',"gone":null,"deep":{"list":[1,{"x":null}],"text":"a\\"b"}}',
+    );
+    expect(String(sent[2]!.body)).toBe(documented);
+  });
+});
