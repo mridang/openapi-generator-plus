@@ -4201,6 +4201,33 @@ class DefaultApiClientUnitTest {
         }
 
         @Test
+        @Tag("retries064")
+        @DisplayName("an X-Should-Retry header decides whether an error response is retried")
+        fun anXShouldRetryHeaderDecidesWhetherAnErrorResponseIsRetried() {
+            assertTrue(RetryPolicy.shouldRetry(400, "true"))
+            assertTrue(RetryPolicy.shouldRetry(503, " TRUE "))
+            assertFalse(RetryPolicy.shouldRetry(503, "false"))
+            assertFalse(RetryPolicy.shouldRetry(429, "False"))
+            assertTrue(RetryPolicy.shouldRetry(503, "maybe"))
+            assertFalse(RetryPolicy.shouldRetry(400, "maybe"))
+            assertFalse(RetryPolicy.shouldRetry(200, "true"))
+        }
+
+        @Test
+        @Tag("retries065")
+        @DisplayName("a Retry-After-Ms header in milliseconds wins over Retry-After")
+        fun aRetryAfterMsHeaderInMillisecondsWinsOverRetryAfter() {
+            val now = kotlin.time.Instant.parse("2026-01-01T00:00:00Z")
+            assertEquals(250L, RetryPolicy.delayMillis(0, "7", 0.0, now, "250"))
+            assertEquals(12L, RetryPolicy.delayMillis(0, null, 0.0, now, "12.5"))
+            assertEquals(60_000L, RetryPolicy.delayMillis(0, null, 0.0, now, "900000"))
+            assertEquals(7000L, RetryPolicy.delayMillis(0, "7", 0.0, now, null))
+            assertEquals(7000L, RetryPolicy.delayMillis(0, "7", 0.0, now, "soon"))
+            assertEquals(500L, RetryPolicy.delayMillis(0, null, 0.0, now, "-5"))
+            assertEquals(500L, RetryPolicy.delayMillis(0, null, 0.0, now, null))
+        }
+
+        @Test
         @Tag("retries023")
         @DisplayName("a Retry-After delay is capped at 60 seconds")
         fun retryAfterIsCappedAtSixtySeconds() {

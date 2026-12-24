@@ -61,7 +61,7 @@ default 2; `0` turns retries off). A request is retried after a network error
 that happened before any response arrived, and after a 408, 409, 429 or 5xx
 answer except 501. The wait starts at 0.5 seconds, doubles up to 8 seconds and
 loses up to 25% of its length at random; a `Retry-After` header (seconds or an
-HTTP date) replaces it, capped at 60 seconds. Retries share the one end-to-end
+HTTP date) replaces it, capped at 60 seconds. A `Retry-After-Ms` header (milliseconds, at most 60 seconds) is read before it, and an `X-Should-Retry` header of `true` or `false` overrides the status list for a status of 400 or more. Retries share the one end-to-end
 `timeout`: a wait that does not fit in what is left of it ends the retrying and
 the last answer or error is reported. A timeout is never retried, and
 cancelling the calling coroutine stops the wait. Every retry is a new request:

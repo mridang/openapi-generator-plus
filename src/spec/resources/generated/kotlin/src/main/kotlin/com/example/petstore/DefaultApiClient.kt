@@ -381,8 +381,8 @@ class DefaultApiClient internal constructor(
                     continue
                 }
             val pause =
-                if (RetryPolicy.isRetryableStatus(response.statusCode)) {
-                    retryPause(attempt, maxRetries, response.headers["retry-after"], budget)
+                if (RetryPolicy.shouldRetry(response.statusCode, response.headers["x-should-retry"])) {
+                    retryPause(attempt, maxRetries, response.headers["retry-after"], budget, response.headers["retry-after-ms"])
                 } else {
                     null
                 }
@@ -424,6 +424,7 @@ class DefaultApiClient internal constructor(
         maxRetries: Int,
         retryAfter: String?,
         budget: TimeoutBudget,
+        retryAfterMs: String? = null,
     ): Long? {
         if (attempt >= maxRetries) {
             return null
@@ -440,6 +441,7 @@ class DefaultApiClient internal constructor(
                     0.0
                 },
                 clock.now(),
+                retryAfterMs,
             )
         val remaining = budget.remainingMillis()
         return if (remaining != null && pause >= remaining) null else pause
@@ -1727,7 +1729,8 @@ internal class TimeoutBudget(
  *
  * The backoff starts at 0.5 s and doubles up to 8 s, and up to 25% of it is shaved off at random
  * so that many clients do not retry in step. A `Retry-After` header, as a number of seconds or an
- * HTTP date, replaces the backoff and is capped at 60 s.
+ * HTTP date, replaces the backoff and is capped at 60 s; a `Retry-After-Ms` header, in milliseconds, is read
+ * before it. An `X-Should-Retry` header of `true` or `false` decides whether a status of 400 or more is retried.
  */
 internal object RetryPolicy {
     private const val INITIAL_DELAY_MILLIS = 500L
@@ -1749,6 +1752,28 @@ internal object RetryPolicy {
     fun isRetryableStatus(status: Int): Boolean = status == 408 || status == 409 || status == 429 || (status in 500..599 && status != 501)
 
     /**
+     * Whether a response is worth another attempt. An `X-Should-Retry` header ([hint]) of `true` or
+     * `false` decides for a status of 400 or more; without it, or with another value, the status decides.
+     * A status below 400 is never retried.
+     */
+    fun shouldRetry(
+        status: Int,
+        hint: String?,
+    ): Boolean {
+        if (status < 400) {
+            return false
+        }
+        val text = hint?.trim().orEmpty()
+        if (text.equals("true", ignoreCase = true)) {
+            return true
+        }
+        if (text.equals("false", ignoreCase = true)) {
+            return false
+        }
+        return isRetryableStatus(status)
+    }
+
+    /**
      * The wait in milliseconds before the retry that follows attempt number [attempt] (the first
      * attempt is 0). [jitter] is a value in `[0, 1)`; [retryAfter] is the raw header, if any.
      */
@@ -1757,13 +1782,23 @@ internal object RetryPolicy {
         retryAfter: String?,
         jitter: Double,
         now: Instant,
+        retryAfterMs: String? = null,
     ): Long {
-        val requested = parseRetryAfter(retryAfter, now)
+        val requested = parseRetryAfterMs(retryAfterMs) ?: parseRetryAfter(retryAfter, now)
         if (requested != null) {
             return requested
         }
         val doubled = if (attempt >= 5) MAX_DELAY_MILLIS else minOf(INITIAL_DELAY_MILLIS shl attempt, MAX_DELAY_MILLIS)
         return (doubled * (1.0 - JITTER_SHARE * jitter)).toLong()
+    }
+
+    /** The `Retry-After-Ms` value (digits with an optional fraction), capped at 60 s, or null when absent or unusable. */
+    fun parseRetryAfterMs(value: String?): Long? {
+        val text = value?.trim()
+        if (text.isNullOrEmpty() || !SECONDS.matches(text)) {
+            return null
+        }
+        return minOf(text.toDouble(), MAX_RETRY_AFTER_MILLIS.toDouble()).toLong()
     }
 
     /**
