@@ -13,6 +13,7 @@ use std::collections::HashMap;
 
 use opentelemetry::global::BoxedTracer;
 use opentelemetry::metrics::{Counter, Histogram, Meter, MeterProvider};
+use opentelemetry::propagation::{Injector, TextMapPropagator};
 use opentelemetry::trace::{SpanKind, Status, TraceContextExt, Tracer, TracerProvider};
 use opentelemetry::{global, Context, InstrumentationScope, KeyValue};
 
@@ -31,8 +32,9 @@ use crate::errors::{NetworkException, NetworkTimeoutException, SerializationExce
 /// The counter `http.client.request.count` (unit `{request}`) and the histogram
 /// `http.client.request.duration` (unit `s`) carry the same attributes. The
 /// instrumentation scope is the package name and its version. The hook writes
-/// `traceparent` (and `tracestate`) itself, so the request names the client span
-/// as its parent. Nothing records a query string, a header value or a
+/// the trace headers through the propagator the application installed globally
+/// (W3C `traceparent` and `tracestate` when none is), so the request names the
+/// client span as its parent. Nothing records a query string, a header value or a
 /// credential.
 ///
 /// It needs the `opentelemetry` feature, and only the OpenTelemetry API: the
@@ -122,29 +124,11 @@ impl CallHook for OpenTelemetryCallHook {
         );
         let cx = parent.with_span(span);
 
-        /* The adapter writes the W3C headers itself, after the propagated
-         * context of the caller's span, so the request names the client span as
-         * its parent. A span that is not recording a valid context (no provider)
-         * leaves the headers alone. */
-        let span_context = cx.span().span_context().clone();
-        if span_context.is_valid() {
-            insert_header(
-                headers,
-                "traceparent".to_string(),
-                format!(
-                    "00-{}-{}-{:02x}",
-                    span_context.trace_id(),
-                    span_context.span_id(),
-                    span_context.trace_flags().to_u8()
-                ),
-            );
-            let state = span_context.trace_state().header();
-            if state.is_empty() {
-                remove_header(headers, "tracestate");
-            } else {
-                insert_header(headers, "tracestate".to_string(), state);
-            }
-        }
+        /* The headers are written through the propagator the application
+         * installed, so a B3 or composite propagator is honoured and the request
+         * names the client span as its parent. With no propagator installed (the
+         * no-op default) the adapter writes the W3C headers itself. */
+        inject_trace_headers(&cx, headers);
 
         Some(Box::new(Observer {
             cx,
@@ -152,6 +136,52 @@ impl CallHook for OpenTelemetryCallHook {
             counter: self.counter.clone(),
             duration: self.duration.clone(),
         }))
+    }
+}
+
+/// Writes the trace headers of `cx` through the propagator the application
+/// installed globally. With none installed the adapter writes `traceparent` and
+/// `tracestate` itself, so the request still names the client span as its
+/// parent. A span that is not recording a valid context leaves the headers alone.
+fn inject_trace_headers(cx: &Context, headers: &mut HashMap<String, String>) {
+    struct HeaderInjector<'a>(&'a mut HashMap<String, String>);
+
+    impl Injector for HeaderInjector<'_> {
+        fn set(&mut self, key: &str, value: String) {
+            if value.is_empty() {
+                remove_header(self.0, key);
+            } else {
+                insert_header(self.0, key.to_string(), value);
+            }
+        }
+    }
+
+    let installed =
+        global::get_text_map_propagator(|propagator| propagator.fields().next().is_some());
+    if installed {
+        global::get_text_map_propagator(|propagator| {
+            propagator.inject_context(cx, &mut HeaderInjector(headers));
+        });
+        return;
+    }
+    let span_context = cx.span().span_context().clone();
+    if span_context.is_valid() {
+        insert_header(
+            headers,
+            "traceparent".to_string(),
+            format!(
+                "00-{}-{}-{:02x}",
+                span_context.trace_id(),
+                span_context.span_id(),
+                span_context.trace_flags().to_u8()
+            ),
+        );
+        let state = span_context.trace_state().header();
+        if state.is_empty() {
+            remove_header(headers, "tracestate");
+        } else {
+            insert_header(headers, "tracestate".to_string(), state);
+        }
     }
 }
 
@@ -548,6 +578,12 @@ mod tests {
     /* bhv: telemetry006 */
     fn the_span_is_a_child_of_the_callers_active_span_and_the_traceparent_names_it_as_parent() {
         let h = harness();
+        let _serial = crate::trace_context_util::PROPAGATOR_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        global::set_text_map_propagator(
+            opentelemetry_sdk::propagation::TraceContextPropagator::new(),
+        );
         let parent = h.traces.tracer("parent").start("caller");
         let parent_context = parent.span_context().clone();
         let cx = opentelemetry::Context::new().with_span(parent);
@@ -580,6 +616,64 @@ mod tests {
                 child.span_context.trace_flags().to_u8()
             ),
             headers["traceparent"]
+        );
+    }
+
+    #[derive(Debug)]
+    struct MarkerPropagator {
+        fields: Vec<String>,
+    }
+
+    impl TextMapPropagator for MarkerPropagator {
+        fn inject_context(&self, cx: &Context, injector: &mut dyn Injector) {
+            injector.set("x-marker", cx.span().span_context().span_id().to_string());
+        }
+
+        fn extract_with_context(
+            &self,
+            cx: &Context,
+            _extractor: &dyn opentelemetry::propagation::Extractor,
+        ) -> Context {
+            cx.clone()
+        }
+
+        fn fields(&self) -> opentelemetry::propagation::text_map_propagator::FieldIter<'_> {
+            opentelemetry::propagation::text_map_propagator::FieldIter::new(&self.fields)
+        }
+    }
+
+    #[test]
+    /* bhv: langrust108 */
+    fn the_trace_headers_are_written_through_the_propagator_the_application_installed() {
+        let _serial = crate::trace_context_util::PROPAGATOR_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        global::set_text_map_propagator(MarkerPropagator {
+            fields: vec!["x-marker".to_string()],
+        });
+        let h = harness();
+        let mut headers = HashMap::new();
+        let observer = h.hook.start(&info(), &mut headers).expect("an observer");
+        observer.finish(&CallOutcome {
+            status_code: 200,
+            headers: None,
+            error: None,
+            duration: chrono::TimeDelta::zero(),
+        });
+
+        let child = &finished(&h)[0];
+        assert_eq!(
+            Some(child.span_context.span_id().to_string()),
+            headers.get("x-marker").cloned()
+        );
+        assert!(
+            !headers
+                .keys()
+                .any(|k| k.eq_ignore_ascii_case("traceparent")),
+            "the adapter must not write a W3C header beside the installed propagator: {headers:?}"
+        );
+        global::set_text_map_propagator(
+            opentelemetry_sdk::propagation::TraceContextPropagator::new(),
         );
     }
 

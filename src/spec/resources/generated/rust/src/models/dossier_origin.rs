@@ -40,7 +40,7 @@ impl<'de> serde::Deserialize<'de> for DossierOriginSystemEnum {
             "portal" => Ok(DossierOriginSystemEnum::Portal),
             "courier" => Ok(DossierOriginSystemEnum::Courier),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum DossierOriginSystemEnum"
+                "Unexpected value '{value}' for enum DossierOriginSystemEnum"
             ))),
         }
     }

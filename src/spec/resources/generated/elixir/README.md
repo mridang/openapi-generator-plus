@@ -555,7 +555,7 @@ end
 
 ### Cookie parameters
 
-A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ArgumentError` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ArgumentError` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you. The credential cookies of one security requirement are written in the order the requirement names its schemes, and a `Cookie` header that you pass empty counts as absent.
 
 ### Errors
 
@@ -567,7 +567,7 @@ When an operation declares several 2xx responses with different schemas, it retu
 
 ### Models
 
-A model is a struct, and a struct never changes in place. Make a changed copy with the update syntax, `%{model | name: "new"}`, which leaves the original as it was.
+A model is a struct, and a struct never changes in place. Make a changed copy with the update syntax, `%{model | name: "new"}`, which leaves the original as it was. Two models compare with `==`, except that two `Decimal` fields differing only in trailing zeros (`1.5` and `1.50`) are unequal there: `PetstoreClient.ObjectSerializer.equal?/2` compares models, lists and maps by value, decimals included.
 
 ### Closing the client
 
@@ -589,7 +589,7 @@ The SDK writes no logs. To log requests, wrap a call, or give `TransportOptions`
 
 ### Versioning
 
-The version of this package is `2.4.1`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life.
+The version of this package is `2.4.1`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life. `PetstoreClient.version/0` returns the version.
 
 ## Development
 
@@ -674,7 +674,7 @@ An enum value the document does not list, and a discriminator value that maps to
 
 ### Response headers
 
-Every line of a header the server repeats is kept as its own value, in the order received, and nothing is joined. Names match without regard to case. `ResponseHeaders.get(headers, name)` returns the first value and `ResponseHeaders.get_all(headers, name)` returns every value, so a `Set-Cookie` whose `Expires` contains a comma comes back intact.
+Every line of a header the server repeats is kept as its own value, in the order received, and nothing is joined. Names match without regard to case. `ResponseHeaders.get(headers, name)` returns the first value and `ResponseHeaders.get_all(headers, name)` returns every value, so a `Set-Cookie` whose `Expires` contains a comma comes back intact. `ResponseHeaders.names/1` lists the names, `ResponseHeaders.empty?/1` tells whether there are none and `ResponseHeaders.drop/2` returns a copy without some of them.
 
 ### Schema constraints
 

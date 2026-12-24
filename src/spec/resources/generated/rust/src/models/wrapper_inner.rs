@@ -40,7 +40,7 @@ impl<'de> serde::Deserialize<'de> for WrapperInnerModesEnum {
             "low" => Ok(WrapperInnerModesEnum::Low),
             "high" => Ok(WrapperInnerModesEnum::High),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum WrapperInnerModesEnum"
+                "Unexpected value '{value}' for enum WrapperInnerModesEnum"
             ))),
         }
     }

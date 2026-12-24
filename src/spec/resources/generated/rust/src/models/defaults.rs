@@ -50,7 +50,7 @@ impl<'de> serde::Deserialize<'de> for DefaultsModeEnum {
             "medium" => Ok(DefaultsModeEnum::Medium),
             "high" => Ok(DefaultsModeEnum::High),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum DefaultsModeEnum"
+                "Unexpected value '{value}' for enum DefaultsModeEnum"
             ))),
         }
     }
@@ -92,7 +92,7 @@ impl<'de> serde::Deserialize<'de> for DefaultsModesEnum {
             "medium" => Ok(DefaultsModesEnum::Medium),
             "high" => Ok(DefaultsModesEnum::High),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum DefaultsModesEnum"
+                "Unexpected value '{value}' for enum DefaultsModesEnum"
             ))),
         }
     }

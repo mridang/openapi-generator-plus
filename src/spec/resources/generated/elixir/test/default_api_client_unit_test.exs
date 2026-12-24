@@ -419,16 +419,19 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new(transport)
     started = System.monotonic_time(:millisecond)
 
-    assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
-      PetstoreClient.DefaultApiClient.send_request(
-        client,
-        :get,
-        "http://custom.invalid/echo",
-        %{},
-        nil,
-        timeout: 100
-      )
-    end
+    error =
+      assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
+        PetstoreClient.DefaultApiClient.send_request(
+          client,
+          :get,
+          "http://custom.invalid/echo",
+          %{},
+          nil,
+          timeout: 100
+        )
+      end
+
+    assert error.message == "Request timed out after 100 ms"
 
     assert System.monotonic_time(:millisecond) - started < 1_500
   end
@@ -1073,7 +1076,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "headers031"
-  test "a request header value with a carriage return or line feed is refused before sending" do
+  test "a request header value with a carriage return, line feed or NUL is refused before sending" do
     {:ok, listen_socket} =
       :gen_tcp.listen(0, [:binary, packet: :raw, active: false, reuseaddr: true])
 
@@ -1090,18 +1093,38 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
     client = PetstoreClient.DefaultApiClient.new()
 
-    for value <- ["ok\r\nX-Injected: yes", "ok\nX-Injected: yes"] do
-      assert_raise PetstoreClient.Errors.NetworkException, fn ->
+    for value <- ["ok\r\nX-Injected: yes", "ok\nX-Injected: yes", "ok\0x"] do
+      error =
+        assert_raise ArgumentError, fn ->
+          PetstoreClient.DefaultApiClient.send_request(
+            client,
+            :get,
+            "http://127.0.0.1:#{port}/items",
+            %{"X-Probe" => value},
+            nil
+          )
+        end
+
+      assert error.message == "Header 'X-Probe' must not contain CR, LF or NUL characters"
+    end
+
+    defaulted =
+      PetstoreClient.DefaultApiClient.new(
+        PetstoreClient.TransportOptions.new(default_headers: %{"X-Trace" => "a\r\nInjected: 1"})
+      )
+
+    error =
+      assert_raise ArgumentError, fn ->
         PetstoreClient.DefaultApiClient.send_request(
-          client,
+          defaulted,
           :get,
           "http://127.0.0.1:#{port}/items",
-          %{"X-Probe" => value},
+          %{},
           nil
         )
       end
-    end
 
+    assert error.message == "Header 'X-Trace' must not contain CR, LF or NUL characters"
     assert {:error, _reason} = Task.await(receiver, 10_000)
     :ok = :gen_tcp.close(listen_socket)
   end
@@ -2388,7 +2411,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       end
 
     assert err.message ==
-             "failed to parse CA certificate from #{inspect(path)}: no PEM blocks found or unparseable"
+             "failed to parse CA certificate from #{inspect(path)}: no PEM blocks found"
 
     refute PetstoreClient.Errors.OpenAPIException.open_api_error?(err)
   end
@@ -4777,6 +4800,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert [<<_::binary-size(4096)>>] = Enum.take(stream, 1)
 
     assert PetstoreClient.ByteStream.close(stream) == :ok
+    assert PetstoreClient.ByteStream.closed?(stream)
     assert PetstoreClient.ByteStream.close(stream) == :ok
     assert response.close.() == :ok
 
@@ -4784,7 +4808,8 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
                    10_000,
                    "the server saw the connection dropped and was not made to finish the body"
 
-    assert_raise RuntimeError, fn -> Enum.to_list(stream) end
+    error = assert_raise RuntimeError, fn -> Enum.to_list(stream) end
+    assert error.message == "ByteStream is closed and can no longer be read"
   end
 
   @tag bhv: "streaming020"

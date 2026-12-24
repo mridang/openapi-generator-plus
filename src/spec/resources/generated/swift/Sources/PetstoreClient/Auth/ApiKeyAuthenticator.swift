@@ -93,6 +93,36 @@ public class ApiKeyAuthenticator: BaseAuthenticator, @unchecked Sendable {
     super.init()
   }
 
+  /// Creates an API key authenticator whose key is the argument, else the environment variable
+  /// `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY` (read once, here; an empty value counts as unset).
+  ///
+  /// - Parameters:
+  ///   - host: The base URL of the API.
+  ///   - keyParamName: The name of the header, query parameter, or cookie carrying the key.
+  ///   - apiKey: The API key value, or nil to read it from the environment.
+  ///   - location: Where the API key is sent on each request.
+  /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when neither supplies a key, naming the
+  ///   variable, or when the key cannot be sent safely.
+  public static func fromEnvironment(
+    host: String, keyParamName: String, apiKey: String? = nil, location: ApiKeyLocation
+  ) throws -> ApiKeyAuthenticator {
+    return try fromEnvironment(
+      host: host, keyParamName: keyParamName, apiKey: apiKey, location: location,
+      environment: ProcessInfo.processInfo.environment)
+  }
+
+  /// The same over a given environment, so the lookup can be exercised without touching the
+  /// process's own.
+  static func fromEnvironment(
+    host: String, keyParamName: String, apiKey: String?, location: ApiKeyLocation,
+    environment: [String: String]
+  ) throws -> ApiKeyAuthenticator {
+    let resolved = try BaseAuthenticator.credential(
+      apiKey, name: "apiKey", variable: "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY", environment: environment)
+    return try ApiKeyAuthenticator(
+      host: host, keyParamName: keyParamName, apiKey: resolved, location: location)
+  }
+
   private func currentKey() -> String {
     return apiKeyProvider?() ?? apiKey?.expose() ?? ""
   }

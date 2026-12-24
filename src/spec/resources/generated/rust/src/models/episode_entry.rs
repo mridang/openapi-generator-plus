@@ -35,7 +35,7 @@ impl<'de> serde::Deserialize<'de> for EpisodeEntryTypeEnum {
         match value.as_str() {
             "episode" => Ok(EpisodeEntryTypeEnum::Episode),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum EpisodeEntryTypeEnum"
+                "Unexpected value '{value}' for enum EpisodeEntryTypeEnum"
             ))),
         }
     }

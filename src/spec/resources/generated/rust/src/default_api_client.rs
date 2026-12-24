@@ -212,6 +212,7 @@ impl DefaultApiClient {
         for (k, v) in &headers {
             insert_header(&mut merged, k.clone(), v.clone());
         }
+        refuse_unsafe_headers(&merged)?;
         /* RFC 9110 section 5.1: field names are case-insensitive, so a caller
          * header in any case suppresses the injected value and keeps its own
          * spelling and value untouched. */
@@ -1411,6 +1412,21 @@ pub(crate) fn redacted_url(url: &reqwest::Url) -> String {
     let _ = redacted.set_username("");
     let _ = redacted.set_password(None);
     redacted.to_string()
+}
+
+/// A header value with a CR, LF or NUL would split or corrupt the request head, so
+/// a merged header that holds one is refused before anything is sent. The error is
+/// the argument error, not a network failure, and it does not show the value.
+fn refuse_unsafe_headers(headers: &HashMap<String, String>) -> Result<(), ConfigurationException> {
+    for (name, value) in headers {
+        if value.contains(['\r', '\n', '\0']) {
+            return Err(ConfigurationException::InvalidArgument(format!(
+                "header '{}' must not contain CR, LF or NUL characters",
+                name
+            )));
+        }
+    }
+    Ok(())
 }
 
 /// Returns true when `headers` holds `name` under ASCII case-folding.

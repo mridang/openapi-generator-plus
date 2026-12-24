@@ -27,6 +27,28 @@ import Testing
     #expect(headers["Authorization"] == "Bearer xyz")
   }
 
+  /* A token is the argument, else the environment variable; one found in neither place fails at construction. */
+  // bhv: langswift109
+  @Test(
+    "a bearer token comes from the argument else the environment and one found in neither names the variable"
+  )
+  func testABearerTokenComesFromTheArgumentElseTheEnvironment() async throws {
+    let env = ["SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN": "env-token"]
+    let fromEnvironment = try BearerAuthenticator.fromEnvironment(
+      host: "https://api.example.com", token: nil, environment: env)
+    #expect(try await fromEnvironment.authHeaders() == ["Authorization": "Bearer env-token"])
+    let explicit = try BearerAuthenticator.fromEnvironment(
+      host: "https://api.example.com", token: "explicit-token", environment: env)
+    #expect(try await explicit.authHeaders() == ["Authorization": "Bearer explicit-token"])
+    #expect(
+      throws: ConfigurationException.invalidArgument(
+        "Missing the credential 'token': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN environment variable")
+    ) {
+      _ = try BearerAuthenticator.fromEnvironment(
+        host: "https://api.example.com", token: nil, environment: ["SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN": ""])
+    }
+  }
+
   // bhv: authbearer003
   @Test("already prefixed token is not doubled")
   func testAlreadyPrefixedTokenIsNotDoubled() async throws {

@@ -116,6 +116,10 @@ defmodule PetstoreClient.ByteStream do
     :ok
   end
 
+  @doc "Whether the stream was closed, by the caller or because it was read to its end."
+  @spec closed?(t()) :: boolean()
+  def closed?(%__MODULE__{counters: counters}), do: :atomics.get(counters, 2) == 1
+
   @doc "The number of bytes handed to the caller so far."
   @spec bytes_delivered(t()) :: non_neg_integer()
   def bytes_delivered(%__MODULE__{counters: counters}), do: :atomics.get(counters, 1)
@@ -138,7 +142,7 @@ defmodule PetstoreClient.ByteStream do
 
   defp open!(%__MODULE__{counters: counters, source: source}) do
     if :atomics.get(counters, 2) == 1 do
-      raise RuntimeError, "ByteStream has been closed and can no longer be read"
+      raise RuntimeError, "ByteStream is closed and can no longer be read"
     end
 
     &Enumerable.reduce(source, &1, fn chunk, _acc -> {:suspend, chunk} end)

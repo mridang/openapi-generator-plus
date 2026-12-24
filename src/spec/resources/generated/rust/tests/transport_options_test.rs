@@ -896,6 +896,37 @@ fn the_printable_transport_options_show_a_proxy_url_with_no_credentials_exactly_
 }
 
 #[test]
+/* bhv: langrust103 */
+fn a_lone_proxy_user_name_is_masked_and_the_rest_of_the_proxy_url_is_left_as_written() {
+    for (proxy, shown) in [
+        (
+            "http://alice:pw-1@proxy.example.com:8080",
+            "\"http://alice:***@proxy.example.com:8080\"",
+        ),
+        (
+            "http://tok-3n@proxy.example.com:8080",
+            "\"http://***@proxy.example.com:8080\"",
+        ),
+        (
+            "http://alice:pw-1@proxy.example.com:8080/path?x=1",
+            "\"http://alice:***@proxy.example.com:8080/path?x=1\"",
+        ),
+    ] {
+        let opts = TransportOptionsBuilder::new()
+            .proxy(proxy)
+            .build()
+            .expect("valid transport options");
+        let text = format!("{:?}", opts);
+        assert!(text.contains(shown), "{}", text);
+        assert!(
+            !text.contains("pw-1") && !text.contains("tok-3n"),
+            "{}",
+            text
+        );
+    }
+}
+
+#[test]
 /* bhv: options067 */
 fn transport_options_built_with_a_valid_proxy_url_keep_it_and_with_no_proxy_it_is_unset() {
     let with = TransportOptionsBuilder::new()

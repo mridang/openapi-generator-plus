@@ -4504,3 +4504,14 @@ fn a_client_built_without_a_host_or_token_takes_each_from_the_environment_when_n
     std::env::remove_var("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN");
     built.expect("the environment supplies both the host and the token");
 }
+
+/// The contact of the specification is the author of the package manifest.
+#[test]
+/* bhv: langrust106 */
+fn the_manifest_lists_the_contact_of_the_specification_as_its_author() {
+    let manifest = include_str!("../Cargo.toml");
+    assert!(
+        manifest.contains(r#"authors = ["Petstore API support <support@example.com>"]"#),
+        "the manifest must carry the contact as its author"
+    );
+}

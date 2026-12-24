@@ -144,11 +144,24 @@ impl UrlOf for Option<String> {
 /// `T` is the item type, `C` the type of the cursor request parameter (`()` for
 /// a list that is followed by a `Link` header or a next URL in the body) and `B` the type of the decoded
 /// page body.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Page<T, C, B> {
     items: Vec<T>,
     next_cursor: Option<C>,
     result: ApiResult<B>,
+}
+
+/// The text form is a summary: the number of items and the status code, never the
+/// items or the raw body, which can carry personal data.
+impl<T, C, B> std::fmt::Debug for Page<T, C, B> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "Page(items: {}, statusCode: {})",
+            self.items.len(),
+            self.result.status_code()
+        )
+    }
 }
 
 impl<T, C, B> Page<T, C, B> {

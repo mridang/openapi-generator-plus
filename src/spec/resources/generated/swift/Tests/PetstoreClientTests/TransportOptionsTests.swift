@@ -728,6 +728,16 @@ import Testing
     #expect(opts.description.contains("proxy: http://proxy.example.com:8080,"))
   }
 
+  /* A user name with no password is the credential, so the printable form masks it. */
+  // bhv: langswift113
+  @Test("the printable transport options mask a proxy user name that stands alone")
+  func testThePrintableTransportOptionsMaskAProxyUserNameThatStandsAlone() throws {
+    let token = "tok" + "3n"
+    let opts = try TransportOptionsBuilder().proxy("http://\(token)@proxy.example.com:8080").build()
+    #expect(!opts.description.contains(token))
+    #expect(opts.description.contains("proxy: http://***@proxy.example.com:8080,"))
+  }
+
   /* A valid proxy URL is kept on directly built options, and no proxy leaves it unset. */
   // bhv: options067
   @Test("transport options built with a valid proxy URL keep it and with no proxy it is unset")

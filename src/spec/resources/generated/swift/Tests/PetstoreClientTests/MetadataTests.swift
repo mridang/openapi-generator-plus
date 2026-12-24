@@ -233,6 +233,14 @@ import Testing
     #expect(!json.contains("\"x\""))
   }
 
+  /* An additional property named like a declared property that is not set is dropped, not written under the declared key. */
+  // bhv: langswift114
+  @Test("an additional property named like an unset declared property is not written")
+  func testAnAdditionalPropertyNamedLikeAnUnsetDeclaredPropertyIsNotWritten() throws {
+    let metadata = Metadata(additionalProperties: ["createdAt": "x"])
+    #expect(try ObjectSerializer.serialize(metadata) == "{}")
+  }
+
   // bhv: models011
   @Test("a round trip preserves additional properties")
   func testARoundTripPreservesAdditionalProperties() throws {

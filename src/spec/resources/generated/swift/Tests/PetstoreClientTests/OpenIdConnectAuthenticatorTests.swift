@@ -925,6 +925,29 @@ import Testing
     #expect(body.contains("refresh_token=rt-1"))
   }
 
+  /* A body that does not parse and a JSON value that is not an object each have one text, with no parser detail. */
+  // bhv: langswift104
+  @Test("a discovery body that does not parse and one that is not an object each have one fixed text")
+  func testADiscoveryBodyThatDoesNotParseAndOneThatIsNotAnObjectEachHaveOneFixedText() async throws
+  {
+    let cases = [
+      ("<html>", "OIDC discovery document is not valid JSON"),
+      ("[1,2]", "OIDC discovery document is not a JSON object"),
+      ("\"text\"", "OIDC discovery document is not a JSON object"),
+    ]
+    for (body, message) in cases {
+      let client = MockApiClient()
+      client.responses.append(.success(makeResponse(body: body)))
+      let auth = createAuthenticator()
+      auth.setApiClient(client)
+
+      let error = await #expect(throws: SerializationException.self) {
+        _ = try await auth.buildAuthorizationURL()
+      }
+      #expect(error?.message == message)
+    }
+  }
+
   // bhv: authoidc016
   @Test("malformed discovery document raises serialization exception")
   func testMalformedDiscoveryDocumentRaisesSerializationException() async throws {
@@ -936,7 +959,7 @@ import Testing
     let error = await #expect(throws: SerializationException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
-    #expect(error?.message == "OIDC discovery document is not a JSON object")
+    #expect(error?.message == "OIDC discovery document is not valid JSON")
   }
 
   /* A discovery document that is not a JSON object keeps no cause and does not repeat the body. */
@@ -947,7 +970,7 @@ import Testing
     async throws
   {
     let client = MockApiClient()
-    client.responses.append(.success(makeResponse(body: "<html>not json</html>")))
+    client.responses.append(.success(makeResponse(body: "[\"<html>not json</html>\"]")))
     let auth = createAuthenticator()
     auth.setApiClient(client)
 

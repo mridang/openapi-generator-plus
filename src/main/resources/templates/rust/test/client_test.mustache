@@ -659,3 +659,16 @@ fn a_client_built_without_a_host_or_token_takes_each_from_the_environment_when_n
     std::env::remove_var("{{envTokenVariable}}");
     built.expect("the environment supplies both the host and the token");
 }
+
+{{#rustClient.authorsManifestLines}}
+/// The contact of the specification is the author of the package manifest.
+#[test]
+/* bhv: langrust106 */
+fn the_manifest_lists_the_contact_of_the_specification_as_its_author() {
+    let manifest = include_str!("../Cargo.toml");
+    assert!(
+        manifest.contains(r#"{{{.}}}"#),
+        "the manifest must carry the contact as its author"
+    );
+}
+{{/rustClient.authorsManifestLines}}

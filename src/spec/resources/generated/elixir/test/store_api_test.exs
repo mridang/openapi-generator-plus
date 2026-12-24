@@ -1022,6 +1022,8 @@ defmodule PetstoreClient.Api.StoreApiTest do
     {"minLength", [label: "a"], "label must be at least 2 characters long"},
     {"maxLength", [label: "abcdef"], "label must be at most 5 characters long"},
     {"pattern", [label: "AB"], "label must match the pattern ^[a-z]+$"},
+    {"pattern with a final line feed", [label: "abc\n"], "label must match the pattern ^[a-z]+$"},
+    {"pattern with a second line", [label: "ab\nc"], "label must match the pattern ^[a-z]+$"},
     {"minimum", [count: 0], "count must be greater than or equal to 1"},
     {"maximum", [count: 11], "count must be less than or equal to 10"},
     {"exclusiveMinimum", [ratio: 0.0], "ratio must be greater than 0"},
@@ -1039,6 +1041,8 @@ defmodule PetstoreClient.Api.StoreApiTest do
      "tier.level must be greater than or equal to 0"},
     {[tier: %PetstoreClient.Models.AllowanceTier{name: "abcd"}],
      "tier.name must be at most 3 characters long"},
+    {[tier: %PetstoreClient.Models.AllowanceTier{serial: 18_014_398_509_481_984}],
+     "tier.serial must be less than or equal to 18014398509481983"},
     {[
        parts: [
          %PetstoreClient.Models.AllowanceTier{level: 0},

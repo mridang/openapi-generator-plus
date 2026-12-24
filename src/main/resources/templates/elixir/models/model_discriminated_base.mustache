@@ -39,15 +39,13 @@
 {{#when.exNoDiscriminatorDefaults}}
 
     if is_nil(discriminator_value) do
-      raise {{moduleName}}.Errors.SerializationException,
-            message: "Missing discriminator '#{openapi_discriminator_name()}' for {{classname}}"
+      {{moduleName}}.ObjectSerializer.missing_discriminator!(__MODULE__)
     end
 
     klass_name = Map.get(openapi_discriminator_mapping(), to_string(discriminator_value))
 
     if is_nil(klass_name) do
-      raise {{moduleName}}.Errors.SerializationException,
-            message: "Unknown discriminator value for {{classname}}: '#{discriminator_value}'"
+      {{moduleName}}.ObjectSerializer.unknown_discriminator!(__MODULE__, discriminator_value)
     end
 
     {{moduleName}}.ObjectSerializer.convert_to_type(data, to_string(klass_name))

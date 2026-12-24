@@ -44,7 +44,7 @@ template elixir/credo_exs.mustache
 template elixir/default_api_client.mustache
 template elixir/dev_dependencies.mustache
 template elixir/editorconfig.mustache
-template elixir/errors/api_error.mustache
+template elixir/errors/api_exception.mustache
 template elixir/errors/bad_gateway_error.mustache
 template elixir/errors/bad_request_error.mustache
 template elixir/errors/cancelled_error.mustache
@@ -102,7 +102,7 @@ template elixir/sse_stream.mustache
 template elixir/stream_body.mustache
 template elixir/test/api/pet_api_test.mustache
 template elixir/test/api/store_api_test.mustache
-template elixir/test/api_error_test.mustache
+template elixir/test/api_exception_test.mustache
 template elixir/test/api_key_authenticator_test.mustache
 template elixir/test/api_result_test.mustache
 template elixir/test/base_api_test.mustache
