@@ -1258,7 +1258,7 @@ test('skips deserialization for non json content type', function (): void {
 })->group('serializationwire025');
 
 test('a text plain body for a model return is rejected naming the content type', function (string $returnType, string $contentType): void {
-    $client = new class ($contentType) implements ApiClient {
+    $client = new class($contentType) implements ApiClient {
         public function __construct(private readonly string $contentType)
         {
         }
