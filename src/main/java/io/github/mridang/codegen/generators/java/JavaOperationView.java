@@ -180,6 +180,11 @@ public final class JavaOperationView {
         return call().callPassesSettings() ? "callRawQuery" : "null";
     }
 
+    /** The raw body argument of a call: the call's own fields, or null when it has no options. */
+    public String rawBodyArgument() {
+        return call().callPassesSettings() ? "callRawBody" : "null";
+    }
+
     /** The lambda result of a body-paged call that reads the next URL, null when the page has none. */
     public String nextUrlValue() {
         final Object paged = decorators().get("pagination");
