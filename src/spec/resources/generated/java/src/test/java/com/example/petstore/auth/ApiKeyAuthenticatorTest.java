@@ -108,7 +108,7 @@ class ApiKeyAuthenticatorTest {
 
   @Test
   @Tag("authapikey009")
-  @DisplayName("QUERY location accepts a non ASCII key")
+  @DisplayName("the query location accepts a non-ASCII API key")
   void queryLocationAcceptsANonASCIIKey() {
     ApiKeyAuthenticator query =
         new ApiKeyAuthenticator("https://api.example.com", "api_key", "café", ApiKeyLocation.QUERY);
@@ -122,7 +122,7 @@ class ApiKeyAuthenticatorTest {
 
   @Test
   @Tag("authapikey005")
-  @DisplayName("empty key header throws at construction")
+  @DisplayName("an empty header API key is refused at construction")
   void emptyKeyHeaderThrowsAtConstruction() {
     IllegalArgumentException ex =
         assertThrows(
@@ -137,7 +137,7 @@ class ApiKeyAuthenticatorTest {
 
   @Test
   @Tag("authapikey006")
-  @DisplayName("empty key query throws at construction")
+  @DisplayName("an empty query API key is refused at construction")
   void emptyKeyQueryThrowsAtConstruction() {
     assertThrows(
         IllegalArgumentException.class,
@@ -148,7 +148,7 @@ class ApiKeyAuthenticatorTest {
 
   @Test
   @Tag("authapikey004")
-  @DisplayName("empty key cookie throws at construction")
+  @DisplayName("an empty cookie API key is refused at construction")
   void emptyKeyCookieThrowsAtConstruction() {
     assertThrows(
         IllegalArgumentException.class,
@@ -159,7 +159,7 @@ class ApiKeyAuthenticatorTest {
 
   @Test
   @Tag("authapikey017")
-  @DisplayName("whitespace only key throws at construction")
+  @DisplayName("an API key made only of whitespace is refused at construction")
   void whitespaceOnlyKeyThrowsAtConstruction() {
     assertThrows(
         IllegalArgumentException.class,
@@ -184,6 +184,34 @@ class ApiKeyAuthenticatorTest {
         assertEquals("API key value for 'X-API-Key' must not be empty", ex.getMessage());
       }
     }
+  }
+
+  @Test
+  @Tag("langjava074")
+  @DisplayName(
+      "a key from a provider function is obtained again for each request in every location and"
+          + " checked each time")
+  void keyFromAProviderFunctionIsObtainedAgainForEachRequestInEveryLocationAndCheckedEachTime() {
+    int[] calls = {0};
+    ApiKeyAuthenticator header =
+        new ApiKeyAuthenticator(
+            "https://api.example.com", "X-API-Key", () -> "k" + ++calls[0], ApiKeyLocation.HEADER);
+    assertEquals("k1", header.getAuthHeaders().get("X-API-Key"));
+    assertEquals("k2", header.getAuthHeaders().get("X-API-Key"));
+    ApiKeyAuthenticator query =
+        new ApiKeyAuthenticator(
+            "https://api.example.com", "api_key", () -> "k" + ++calls[0], ApiKeyLocation.QUERY);
+    assertEquals("k3", query.getQueryParams().get("api_key"));
+    ApiKeyAuthenticator cookie =
+        new ApiKeyAuthenticator(
+            "https://api.example.com", "session", () -> "k" + ++calls[0], ApiKeyLocation.COOKIE);
+    assertEquals("k4", cookie.getCookieParams().get("session"));
+    ApiKeyAuthenticator blank =
+        new ApiKeyAuthenticator(
+            "https://api.example.com", "X-API-Key", () -> " ", ApiKeyLocation.HEADER);
+    assertEquals(
+        "API key value for 'X-API-Key' must not be empty",
+        assertThrows(IllegalArgumentException.class, blank::getAuthHeaders).getMessage());
   }
 
   @Test
@@ -237,7 +265,7 @@ class ApiKeyAuthenticatorTest {
 
   @Test
   @Tag("authapikey003")
-  @DisplayName("crlf in query key throws at construction")
+  @DisplayName("a CR or LF in a query API key is refused at construction")
   void crlfInQueryKeyThrowsAtConstruction() {
     IllegalArgumentException ex =
         assertThrows(
@@ -252,7 +280,7 @@ class ApiKeyAuthenticatorTest {
 
   @Test
   @Tag("authapikey002")
-  @DisplayName("crlf in cookie key throws at construction")
+  @DisplayName("a CR or LF in a cookie API key is refused at construction")
   void crlfInCookieKeyThrowsAtConstruction() {
     assertThrows(
         IllegalArgumentException.class,
@@ -263,7 +291,7 @@ class ApiKeyAuthenticatorTest {
 
   @Test
   @Tag("authapikey018")
-  @DisplayName("rejects ACR in a header API key value at construction")
+  @DisplayName("rejects a CR in a header API key value at construction")
   void rejectsACRInAHeaderAPIKeyValueAtConstruction() {
     assertThrows(
         IllegalArgumentException.class,

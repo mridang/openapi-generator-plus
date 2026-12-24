@@ -473,7 +473,7 @@ describe("OpenTelemetryCallHook", () => {
   });
 
   // bhv: telemetry013
-  test("the span ends exactly once also when the call throws", async () => {
+  test("the span ends exactly once, also when the call fails", async () => {
     const { hook, exporter } = telemetry();
     const { client } = scripted(new NetworkException("refused"));
     const testable = new TestableApi(

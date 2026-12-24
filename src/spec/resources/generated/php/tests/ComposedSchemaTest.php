@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use PetstoreClient\Errors\SerializationException;
 use PetstoreClient\ObjectSerializer;
 use PetstoreClient\Models\DryFood;
 use PetstoreClient\Models\WetFood;
@@ -63,27 +64,27 @@ test('a factory wraps its variant and only its is accessor answers true', functi
     expect($treatment->asMedication())->toBeNull();
 })->group('unions001');
 
-test('raises Serialization Error for missing discriminator', function (): void {
+test('a missing discriminator raises a serialization error', function (): void {
     // Gap AU: missing discriminator field must throw, not silently wrap.
     $data = ['weightKg' => 2.5];
     expect(fn () => PetFood::build($data))
         ->toThrow(\InvalidArgumentException::class, 'Missing discriminator');
 })->group('unions015');
 
-test('throws when discriminator value is empty', function (): void {
+test('an empty discriminator value is refused', function (): void {
     // Gap AU: empty discriminator value must throw.
     $data = ['foodType' => '', 'weightKg' => 2.5];
     expect(fn () => PetFood::build($data))->toThrow(\InvalidArgumentException::class);
 })->group('unions024');
 
-test('raises Serialization Error for unknown discriminator value', function (): void {
+test('an unknown discriminator value raises a serialization error', function (): void {
     // Gap AU: unknown discriminator value must throw.
     $data = ['foodType' => 'raw', 'calories' => 300];
     expect(fn () => PetFood::build($data))
         ->toThrow(\InvalidArgumentException::class, 'Unknown discriminator');
 })->group('unions016');
 
-test('serializes Dry Food back to JSON', function (): void {
+test('a DryFood serializes back to JSON', function (): void {
     $data = ['foodType' => 'dry', 'weightKg' => 2.5];
     $result = PetFood::build($data);
     $serialized = ObjectSerializer::serialize($result->getActualInstance());
@@ -133,7 +134,7 @@ test('an anyOf value survives a serialize and deserialize round trip', function 
     expect($serialized)->not->toBeEmpty();
 })->group('unions008');
 
-test('any of no matching variant throws', function (): void {
+test('an anyOf payload that matches no variant is refused', function (): void {
     // oneof-nondiscriminator-no-match-silent: a body matching neither
     // Medication nor Surgery must throw rather than yield a silently-empty
     // union. resolveAnyOfAll throws UnexpectedValueException on union no-match.
@@ -206,19 +207,8 @@ test('an any Of keeps all matching variants medication and surgery losslessly', 
 
     // Re-serialize the WRAPPER: the union of all retained variants' fields must
     // round-trip — all four fields present, nothing silently dropped.
-    $serialized = ObjectSerializer::serialize($result);
-    expect($serialized)->toContain('drugName');
-    expect($serialized)->toContain('dosage');
-    expect($serialized)->toContain('procedureName');
-    expect($serialized)->toContain('durationMinutes');
-    $roundTripped = json_decode($serialized, true);
-    \assert(is_array($roundTripped));
-    expect($roundTripped)->toMatchArray([
-        'drugName' => 'Amoxicillin',
-        'dosage' => '250mg',
-        'procedureName' => 'Spay',
-        'durationMinutes' => 45,
-    ]);
+    expect(ObjectSerializer::serialize($result))
+        ->toBe('{"drugName":"Amoxicillin","dosage":"250mg","procedureName":"Spay","durationMinutes":45}');
 })->group('unions009');
 
 test('any Of shared property collision keeps the last variant emitted once', function (): void {
@@ -232,11 +222,9 @@ test('any Of shared property collision keeps the last variant emitted once', fun
 
     $serialized = ObjectSerializer::serialize($treatment);
 
-    // Surgery is the later-declared member, so its `notes` wins the collision.
-    expect($serialized)->toContain('from-surgery');
-    expect($serialized)->not->toContain('from-medication');
-    // `notes` appears exactly once — no duplicate key.
-    expect(substr_count($serialized, '"notes"'))->toBe(1);
+    // Surgery is the later-declared member, so its `notes` wins the collision, and `notes` appears
+    // exactly once, in the place the first member gives it.
+    expect($serialized)->toBe('{"drugName":"Amoxicillin","notes":"from-surgery","procedureName":"Spay"}');
 })->group('unions010');
 
 test('an any Of keeps its variants in declaration order not alphabetical order', function (): void {
@@ -270,7 +258,8 @@ test('an any Of variant with only numeric additional properties serializes as an
     $secondExtra = new \Ds\Map(['1' => 'y']);
     $second = (new Metadata())->withAdditionalProperties($secondExtra);
 
-    expect(ObjectSerializer::serialize(new PetTreatment([$first, $second])))->toBe('{"0":"x","1":"y"}');
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect(ObjectSerializer::serialize(new \PetstoreClient\Models\SlotChoice2([$first, $second])))->toBe('{"0":"x","1":"y"}');
 })->group('langphp061');
 
 test('a single variant any Of is its own actual and matched instance', function (): void {
@@ -341,7 +330,7 @@ test('an all Of composite deserializes all of its properties', function (): void
     expect($result->ownerEmail)->toBe('john@example.com');
 })->group('unions004');
 
-test('serializes Pet With Owner to JSON', function (): void {
+test('a PetWithOwner serializes to JSON', function (): void {
     $json = '{"name":"Fido","photoUrls":["http://example.com/fido.jpg"],"ownerName":"John Doe"}';
     /** @var PetWithOwner $result */
     $result = ObjectSerializer::deserialize($json, PetWithOwner::class);
@@ -351,7 +340,7 @@ test('serializes Pet With Owner to JSON', function (): void {
     expect($serialized)->toContain('John Doe');
 })->group('unions021');
 
-test('round trip preserves all fields', function (): void {
+test('an allOf PetWithOwner round trip preserves all fields', function (): void {
     $json = '{"name":"Buddy","photoUrls":["http://example.com/buddy.jpg"],"ownerName":"Jane Smith"}';
     /** @var PetWithOwner $original */
     $original = ObjectSerializer::deserialize($json, PetWithOwner::class);
@@ -468,8 +457,8 @@ test('any Of wrappers have value equality and a matching hash', function (): voi
     $second = PetTreatment::build($data);
     $other = PetTreatment::build(['drugName' => 'Aspirin']);
 
-    expect($first == $second)->toBeTrue();
-    expect($first == $other)->toBeFalse();
+    expect($first->equals($second))->toBeTrue();
+    expect($first->equals($other))->toBeFalse();
 })->group('unions011');
 
 test('one Of wrappers have value equality', function (): void {
@@ -480,8 +469,8 @@ test('one Of wrappers have value equality', function (): void {
     $other = ObjectSerializer::deserialize('"BQYHCA=="', SetPetAvatarThumbnailRequest::class);
     \assert($other instanceof SetPetAvatarThumbnailRequest);
 
-    expect($first == $second)->toBeTrue();
-    expect($first == $other)->toBeFalse();
+    expect($first->equals($second))->toBeTrue();
+    expect($first->equals($other))->toBeFalse();
 })->group('unions029');
 
 test('a union wrapper built from a variant holds that exact value and cannot replace it', function (): void {
@@ -558,11 +547,48 @@ test('unions with equal content compare and hash equally and unequal content com
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('serializing a union holding a value outside its variants fails with an error naming it', function (array $data): void {
     expect(fn () => PetFood::build($data))->toThrow(\InvalidArgumentException::class, 'PetFood');
+
+    /* Built with a value that is no variant, the wrapper is refused when it is written. */
+    $unions = [
+        'PetFood' => new PetFood('kibble'),
+        'PetTreatment' => new PetTreatment(['kibble']),
+        'ReadingLevel' => new \PetstoreClient\Models\ReadingLevel([true]),
+    ];
+    foreach ($unions as $name => $union) {
+        expect(fn (): string => ObjectSerializer::serialize($union))
+            ->toThrow(SerializationException::class, $name . ' holds a value that is not one of its variants');
+    }
 })->group('misc047')->with([
     'unknown discriminator' => [['foodType' => 'raw', 'calories' => 300]],
     'missing discriminator' => [['weightKg' => 2.5]],
     'empty discriminator' => [['foodType' => '', 'weightKg' => 2.5]],
 ]);
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('serializing a union wrapper that holds nothing is refused naming the union', function (object $union, string $name): void {
+    expect(fn (): string => ObjectSerializer::serialize($union))
+        ->toThrow(SerializationException::class, $name . ' holds a value that is not one of its variants');
+})->group('langphp082')->with([
+    'one of' => [new PetFood(), 'PetFood'],
+    'any of' => [new \PetstoreClient\Models\ReadingLevel(), 'ReadingLevel'],
+]);
+
+test('the string form of a model shows the value a union property holds', function (): void {
+    $reading = new \PetstoreClient\Models\Reading(level: \PetstoreClient\Models\ReadingLevel::fromInt(5));
+
+    expect((string) $reading)->toContain('level=ReadingLevel(5)');
+    expect((string) PetFood::fromDryFood(new DryFood(weightKg: 1.5)))->toStartWith('PetFood(DryFood(')
+        ->toContain('weightKg=1.5');
+})->group('langphp083');
+
+test('two union variants of one type have numbered factories and accessors', function (): void {
+    $code = \PetstoreClient\Models\IdOrCode::fromString2('a1');
+
+    expect($code->isString2())->toBeTrue();
+    expect($code->asString2())->toBe('a1');
+    expect($code->equals(\PetstoreClient\Models\IdOrCode::fromString('a1')))->toBeTrue();
+    expect(\PetstoreClient\Models\DossierSeconds::fromFloat2(45.0)->asFloat2())->toBe(45.0);
+})->group('langphp084');
 
 test('a binary value or a list of binary values is written as a list of base64 text items', function (): void {
     $request = new SetPetAvatarThumbnailRequest(new \Ds\Vector(["\x01\x02\x03\x04"]));
@@ -643,8 +669,16 @@ test('two union values built from the same data compare equal decoded or built b
     $other = ObjectSerializer::deserialize('"BQYHCA=="', SetPetAvatarThumbnailRequest::class);
     \assert($other instanceof SetPetAvatarThumbnailRequest);
 
-    expect($first == $second)->toBeTrue();
-    expect($first == $other)->toBeFalse();
+    expect($first->equals($second))->toBeTrue();
+    expect($first->equals($other))->toBeFalse();
+    expect($first->equals(SetPetAvatarThumbnailRequest::fromString("\x01\x02\x03\x04")))->toBeTrue();
+
+    /* 45 matches both number variants, so the decoded value holds it twice and the factory-built one once. */
+    $decoded = ObjectSerializer::deserialize('45', \PetstoreClient\Models\DossierSeconds::class);
+    \assert($decoded instanceof \PetstoreClient\Models\DossierSeconds);
+    expect($decoded->getMatchedInstances())->toHaveCount(2);
+    expect($decoded->equals(\PetstoreClient\Models\DossierSeconds::fromFloat(45.0)))->toBeTrue();
+    expect($decoded->equals(\PetstoreClient\Models\DossierSeconds::fromFloat(46.0)))->toBeFalse();
 })->group('unions045');
 
 test('when a payload matches several any Of variants each matching variant reports itself', function (): void {

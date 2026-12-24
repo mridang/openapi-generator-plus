@@ -581,7 +581,7 @@ function methodsOf(string $class): array
     );
 }
 
-test('an operation with ambiguous cursors several arrays or a non GET method gets no paged method', function (): void {
+test('an operation with two candidate cursors, two array properties, a non-GET method or several 2xx bodies gets no paged method', function (): void {
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $paged = array_values(array_filter(methodsOf(PetApi::class), static fn (string $name): bool => str_ends_with($name, 'Pages')));
     sort($paged);
@@ -779,3 +779,11 @@ test('an operation that is streamed is never also given a paged method', functio
     }
     expect(methodsOf(StoreApi::class))->toContain('exportOrdersStream');
 })->group('pagination032');
+
+test('only the first rel of a link counts even when it is empty', function (string $line, array $relations): void {
+    expect(\PetstoreClient\LinkHeader::parse($line)[0]['relations'])->toBe($relations);
+})->group('langphp085')->with([
+    'an empty first rel' => ['<https://api.example.com/items?page=2>; rel=""; rel="next"', []],
+    'a second rel' => ['<https://api.example.com/items?page=2>; rel="prev"; rel="next"', ['prev']],
+    'one rel with two relations' => ['<https://api.example.com/items?page=2>; rel="next last"', ['next', 'last']],
+]);

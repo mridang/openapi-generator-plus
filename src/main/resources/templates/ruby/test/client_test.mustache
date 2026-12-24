@@ -38,7 +38,7 @@ describe 'Client' do
   end
 
   # bhv: lifecycle010
-  it 'a client can be built with an authenticator and no transport options' do
+  it 'a client can be built with an authenticator and null transport options' do
     authenticator = {{moduleName}}::Auth::BearerAuthenticator.new('{{{basePathLiteral}}}', 'test-token')
 
     client = {{moduleName}}::{{clientClassName}}.new(authenticator, nil)
@@ -77,7 +77,7 @@ describe 'Client' do
   end
 
   # bhv: lifecycle017
-  it 'with Token takes a token provider instead of a token' do
+  it 'a client built with a token provider asks it for the token' do
     tokens = %w[one two]
     client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePathLiteral}}}', token_provider: -> { tokens.shift })
     api = client.instance_variables.map { |name| client.instance_variable_get(name) }.grep({{moduleName}}::Api::BaseApi).first
@@ -98,7 +98,7 @@ describe 'Client' do
   end
 
   # bhv: lifecycle006
-  it 'the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230' do
+  it 'the bearer authenticator rejects CRLF and non ASCII characters per RFC 7230' do
     # RFC 7230 §3.2.6 — Bearer tokens commonly arrive with trailing
     # newlines from .env / file reads, which would CRLF-inject the
     # Authorization header. Also reject non-ASCII.
@@ -112,7 +112,7 @@ describe 'Client' do
   end
 
   # bhv: lifecycle005
-  it 'bearer rejects empty token' do
+  it 'a bearer authenticator refuses an empty token' do
     # bearer-no-empty-token-guard: an empty/whitespace token would emit a
     # bare "Authorization: Bearer " header, sending the request
     # unauthenticated, so the constructor must reject it.
@@ -126,7 +126,7 @@ describe 'Client' do
   end
 
   # bhv: lifecycle002
-  it 'api key header rejects crlf and non ascii' do
+  it 'an API key in header mode rejects CRLF and non-ASCII characters' do
     # RFC 7230 section 3.2.6: a header value must not carry CR or LF, or the
     # key would inject a second header.
     _(-> {
@@ -162,7 +162,7 @@ describe 'Client' do
   end
 
   # bhv: lifecycle001
-  it 'api groups are accessible' do
+  it 'the client exposes every API group' do
     authenticator = {{moduleName}}::Auth::BearerAuthenticator.new('{{{basePathLiteral}}}', 'test-token')
 
     client = {{moduleName}}::{{clientClassName}}.new(authenticator)

@@ -378,6 +378,7 @@ collection csDigests
 collection csTests
 collection csModels
 collection csAuthors
+collection csManifestAuthors
 collection csHomepages
 collection csRepositories
 collection csGitHubRepositories
@@ -469,7 +470,6 @@ collection elixirTagParents
 collection elixirTagSummaries
 collection elixirView.appNameComments
 collection ex.apiKeyHeaderNames
-collection ex.authorNames
 collection ex.binaryStreamCalls
 collection ex.clientSchemes
 collection ex.constraintModels
@@ -2493,6 +2493,7 @@ collection elixirView.roundTripDependencyLines
 collection ex.authorLines
 collection ex.closeWithoutExampleLines
 collection ex.digestLines
+collection ex.maintainerNames
 collection ex.oauthDeviceLines
 collection ex.schemelessApiLines
 collection readLines

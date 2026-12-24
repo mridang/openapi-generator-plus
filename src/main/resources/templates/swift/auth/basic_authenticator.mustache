@@ -58,6 +58,36 @@ public class BasicAuthenticator: BaseAuthenticator, @unchecked Sendable {
         try self.init(host: host, username: username, password: password.{{secretAccessor}}())
     }
 
+    /// Creates an HTTP Basic authenticator whose credentials are the arguments, else the environment
+    /// variables `{{envUsernameVariable}}` and `{{envPasswordVariable}}` (read once, here; an empty value
+    /// counts as unset).
+    ///
+    /// - Parameters:
+    ///   - host: The base URL of the API.
+    ///   - username: The Basic auth user-id, or nil to read it from the environment.
+    ///   - password: The Basic auth password, or nil to read it from the environment.
+    /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when a credential is found nowhere, naming
+    ///   its variable, or is malformed.
+    public static func fromEnvironment(
+        host: String, username: String? = nil, password: String? = nil
+    ) throws -> BasicAuthenticator {
+        return try fromEnvironment(
+            host: host, username: username, password: password,
+            environment: ProcessInfo.processInfo.environment)
+    }
+
+    /// The same over a given environment, so the lookup can be exercised without touching the
+    /// process's own.
+    static func fromEnvironment(
+        host: String, username: String?, password: String?, environment: [String: String]
+    ) throws -> BasicAuthenticator {
+        let resolvedUsername = try BaseAuthenticator.credential(
+            username, name: "username", variable: "{{envUsernameVariable}}", environment: environment)
+        let resolvedPassword = try BaseAuthenticator.credential(
+            password, name: "password", variable: "{{envPasswordVariable}}", environment: environment)
+        return try BasicAuthenticator(host: host, username: resolvedUsername, password: resolvedPassword)
+    }
+
     /// Returns the base URL of the API.
     override public func host() -> String {
         return _host

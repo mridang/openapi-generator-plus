@@ -4,6 +4,7 @@ version = "2.4.1"
 description = "A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, \"quoted\" text, it's $USD and #{x}. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds \"\"\" triple quotes."
 license = "Apache-2.0"
 requires-python = ">=3.10"
+authors = [{ name = "Petstore API support", email = "support@example.com" }]
 dependencies = [
     "urllib3>=2.8.0,<3.0.0",
     "pydantic>=2.11,<3",

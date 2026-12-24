@@ -15,7 +15,8 @@ from opentelemetry.trace import SpanKind, StatusCode
 
 from {{packageName}}.api.base_api import BaseApi
 from {{packageName}}.api_http_response import ApiHttpResponse, ResponseHeaders
-from {{packageName}}.call_hook import CallHook
+from {{packageName}}.call_hook import CallHook, CallInfo
+from {{packageName}}.clock import SystemClock
 from {{packageName}}.configuration import Configuration
 from {{packageName}}.default_api_client import DefaultApiClient
 from {{packageName}}.errors import (
@@ -237,6 +238,7 @@ class TestSpan:
         [
             (NetworkTimeoutException('budget'), 'timeout'),
             (NetworkException('refused'), 'network_error'),
+            (RuntimeError('The call was cancelled'), 'cancelled'),
             (RuntimeError('boom'), '_OTHER'),
             (ApiHttpResponse(status_code=200, body='{"id": 1, ', headers=ResponseHeaders(_JSON)), 'serialization_error'),
         ],
@@ -314,6 +316,11 @@ class TestSpan:
             def fields(self) -> Any:
                 return {'x-marker'}
 
+        given = OpenTelemetryCallHook(recorded.tracer_provider, recorded.meter_provider, propagator=_Marker())
+        headers: dict[str, str] = {}
+        given.start(CallInfo('getItem', 'GET', '/items', 'https://example.test/items', 'example.test', SystemClock()), headers)
+        assert headers == {'x-marker': 'client-span'}, 'a propagator given to the hook is used in place of the global one'
+
         previous = propagate.get_global_textmap()
         propagate.set_global_textmap(_Marker())
         try:
@@ -340,7 +347,7 @@ class TestSpan:
         assert [point.value for point in count.data.data_points] == [1]
 
     @pytest.mark.bhv("telemetry013")
-    async def test_the_span_ends_exactly_once_also_when_the_call_raises(
+    async def test_the_span_ends_exactly_once_also_when_the_call_fails(
         self, recorded: _Recorded, caplog: pytest.LogCaptureFixture
     ) -> None:
         reply = ApiHttpResponse(status_code=404, body='{}', headers=ResponseHeaders(_JSON))

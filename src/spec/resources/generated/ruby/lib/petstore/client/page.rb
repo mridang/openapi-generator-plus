@@ -33,5 +33,13 @@ module Petstore::Client
       @result = result
       freeze
     end
+
+    # A summary with the number of items and the status, never an item, the
+    # cursor or the body, which can hold personal data.
+    # @return [String]
+    def inspect
+      "#<#{self.class.name} items=#{@items.length} status_code=#{@result.status_code}>"
+    end
+    alias to_s inspect
   end
 end

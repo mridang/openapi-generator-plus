@@ -45,7 +45,7 @@ impl<'de> serde::Deserialize<'de> for Color {
             "green" => Ok(Color::Green),
             "blue" => Ok(Color::Blue),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum Color"
+                "Unexpected value '{value}' for enum Color"
             ))),
         }
     }

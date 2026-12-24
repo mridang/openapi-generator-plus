@@ -302,7 +302,7 @@ public class ServerConfigurationTest
     }
 
     [Fact(
-        DisplayName = "passing nil for an enum variable is rejected with an error instead of being substituted"
+        DisplayName = "passing null for an enum variable is rejected with an error instead of being substituted"
     )]
     [Trait("bhv", "misc260")]
     public void PassingNilForAnEnumVariableIsRejectedWithAnErrorInsteadOfBeingSubstituted()

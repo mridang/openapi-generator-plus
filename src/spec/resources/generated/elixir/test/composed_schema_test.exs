@@ -7,7 +7,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
 
   describe "oneOf with discriminator PetFood" do
     @tag bhv: "unions012"
-    test "a PetFood payload with the dry discriminator decodes to DryFood" do
+    test "a oneOf value with a dry food payload decodes to its dry food variant" do
       json = ~s({"foodType":"dry","weightKg":2.5})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
 
@@ -15,7 +15,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
     end
 
     @tag bhv: "unions013"
-    test "a PetFood payload with the wet discriminator decodes to WetFood" do
+    test "a oneOf value with a wet food payload decodes to its wet food variant" do
       json = ~s({"foodType":"wet","volumeMl":400})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
 
@@ -29,9 +29,12 @@ defmodule PetstoreClient.ComposedSchemaTest do
       # Python / Swift / Dart / Go / Rust.
       json = ~s({"foodType":"raw","calories":300})
 
-      assert_raise PetstoreClient.Errors.SerializationException, fn ->
-        PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
-      end
+      err =
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
+        end
+
+      assert err.message == "Unknown discriminator value 'raw' for property 'foodType' of PetFood"
     end
 
     @tag bhv: "unions015"
@@ -41,9 +44,12 @@ defmodule PetstoreClient.ComposedSchemaTest do
       # Aligns Elixir with Python / Swift / PHP / Ruby / Dart / Rust.
       json = ~s({"weightKg":2.5})
 
-      assert_raise PetstoreClient.Errors.SerializationException, fn ->
-        PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
-      end
+      err =
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
+        end
+
+      assert err.message == "Missing discriminator property 'foodType' for PetFood"
     end
 
     @tag bhv: "langelixir003"
@@ -298,7 +304,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
 
   describe "anyOf PetTreatment" do
     @tag bhv: "unions014"
-    test "a PetTreatment payload decodes to a Medication" do
+    test "an anyOf value with a medication payload decodes to its medication variant" do
       json = ~s({"drugName":"Amoxicillin","dosage":"500mg"})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetTreatment")
 
@@ -307,7 +313,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
     end
 
     @tag bhv: "unions006"
-    test "an anyOf payload decodes into the matching variant" do
+    test "an anyOf value with a surgery payload decodes to its surgery variant" do
       json = ~s({"procedureName":"Spay","durationMinutes":45})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetTreatment")
 
@@ -355,7 +361,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
     end
 
     @tag bhv: "unions008"
-    test "any of serialize round trip" do
+    test "an anyOf value survives a serialize and deserialize round trip" do
       json = ~s({"drugName":"Amoxicillin","dosage":"500mg"})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetTreatment")
       serialized = PetstoreClient.ObjectSerializer.serialize(result)
@@ -418,6 +424,19 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert serialized =~ "Spay"
       assert serialized =~ "durationMinutes"
       assert serialized =~ "45"
+
+      # The merged object keeps the order of the variants and of their properties.
+      assert serialized == json
+    end
+
+    @tag bhv: "langelixir112"
+    test "an any Of composite that holds no variant is refused when it is serialized" do
+      error =
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.serialize(%PetstoreClient.AnyOfComposite{})
+        end
+
+      assert error.message == "An anyOf value that holds no variant cannot be serialized"
     end
 
     @tag bhv: "unions010"
@@ -440,6 +459,19 @@ defmodule PetstoreClient.ComposedSchemaTest do
       refute serialized =~ "from-medication"
       # `notes` appears exactly once — no duplicate key.
       assert length(String.split(serialized, ~s("notes"))) == 2
+    end
+
+    @tag bhv: "langelixir113"
+    test "an any Of keeps every variant that decodes even when the payload shares no key with it" do
+      candidates = [
+        fn data -> PetstoreClient.ObjectSerializer.convert_to_type(data, "Category") end,
+        fn data -> PetstoreClient.ObjectSerializer.convert_to_type(data, "Tag") end
+      ]
+
+      assert {:ok, %PetstoreClient.AnyOfComposite{instances: instances}} =
+               PetstoreClient.ObjectSerializer.match_any_of(%{"unrelated" => 1}, candidates)
+
+      assert [%PetstoreClient.Models.Category{}, %PetstoreClient.Models.Tag{}] = instances
     end
 
     @tag bhv: "unions005"
@@ -614,7 +646,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
     end
 
     @tag bhv: "unions023"
-    test "set Pet Avatar Thumbnail byte one Of round trips through base64" do
+    test "a byte variant of a oneOf round trips through base64" do
       # A scalar base64 string must resolve to the SCALAR variant (one
       # `binary()`), NOT be mis-parsed element-by-element into a list. The
       # array variant "[binary()]" is listed first, so this also pins the
@@ -640,7 +672,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
     end
 
     @tag bhv: "unions022"
-    test "set Pet Avatar Thumbnail array byte one Of round trips through base64" do
+    test "an array-of-byte variant of a oneOf round trips through base64" do
       first = <<0x01, 0x02, 0x03, 0x04>>
       second = <<0x05, 0x06>>
 
@@ -697,7 +729,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
     end
 
     @tag bhv: "unions017"
-    test "round trip preserves all fields" do
+    test "an allOf PetWithOwner round trip preserves all fields" do
       json =
         ~s({"name":"Buddy","photoUrls":["http://example.com/buddy.jpg"],"ownerName":"Jane Smith"})
 

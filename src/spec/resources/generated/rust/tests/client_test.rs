@@ -42,7 +42,7 @@ use petstore::TransportOptionsBuilder;
 
 #[test]
 /* bhv: lifecycle012 */
-fn a_client_is_built_with_an_authenticator_alone() {
+fn a_client_can_be_built_with_an_authenticator_alone() {
     let authenticator = BearerAuthenticator::new("/api/v3", "test-token").unwrap();
 
     let client = Client::new(Box::new(authenticator), None);
@@ -53,7 +53,7 @@ fn a_client_is_built_with_an_authenticator_alone() {
 
 #[test]
 /* bhv: lifecycle010 */
-fn construct_with_authenticator_and_nil_transport_options() {
+fn a_client_can_be_built_with_an_authenticator_and_null_transport_options() {
     // A None transport must fall back to the default builder output, so the
     // constructor stays usable when callers do not customise transport.
     let authenticator = BearerAuthenticator::new("/api/v3", "test-token").unwrap();
@@ -81,7 +81,7 @@ fn construct_with_authenticator_and_transport_options() {
 /// empty or whitespace-only token instead of panicking.
 #[tokio::test]
 /* bhv: lifecycle017 */
-async fn with_token_takes_a_token_provider_instead_of_a_token() {
+async fn a_client_built_with_a_token_provider_asks_it_for_the_token() {
     let server = RawServer::serve(|conn| {
         let _ = conn.head(204, &[]);
     });
@@ -124,7 +124,7 @@ async fn with_token_takes_a_token_provider_instead_of_a_token() {
 /// mangling) with `ConfigurationException::InvalidArgument`.
 #[test]
 /* bhv: lifecycle002 */
-fn api_key_header_rejects_crlf_and_non_ascii() {
+fn an_api_key_in_header_mode_rejects_crlf_and_non_ascii_characters() {
     for key in ["abc\r\nInjected: yes", "kéy"] {
         let result = ApiKeyAuthenticator::new("/api/v3", "X-Api-Key", key, ApiKeyLocation::Header);
         assert!(
@@ -138,7 +138,7 @@ fn api_key_header_rejects_crlf_and_non_ascii() {
 
 #[test]
 /* bhv: lifecycle003 */
-fn api_key_query_accepts_non_ascii() {
+fn the_api_key_authenticator_in_query_mode_accepts_non_ascii_characters() {
     // Non-header locations accept arbitrary chars.
     let auth =
         ApiKeyAuthenticator::new("/api/v3", "api_key", "kéy", ApiKeyLocation::Query).unwrap();
@@ -4503,4 +4503,15 @@ fn a_client_built_without_a_host_or_token_takes_each_from_the_environment_when_n
     std::env::remove_var("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL");
     std::env::remove_var("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN");
     built.expect("the environment supplies both the host and the token");
+}
+
+/// The contact of the specification is the author of the package manifest.
+#[test]
+/* bhv: langrust106 */
+fn the_manifest_lists_the_contact_of_the_specification_as_its_author() {
+    let manifest = include_str!("../Cargo.toml");
+    assert!(
+        manifest.contains(r#"authors = ["Petstore API support <support@example.com>"]"#),
+        "the manifest must carry the contact as its author"
+    );
 }

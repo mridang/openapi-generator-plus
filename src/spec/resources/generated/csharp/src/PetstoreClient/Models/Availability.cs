@@ -62,7 +62,7 @@ internal sealed class AvailabilityConverter : JsonConverter<Availability>
             "a\\b" => Availability.AB,
             "$eq" => Availability.Eq,
             "#{x}" => Availability.X,
-            _ => throw new JsonException($"Unknown value '{value}' for enum Availability."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Availability"),
         };
     }
 
@@ -83,7 +83,7 @@ internal sealed class AvailabilityConverter : JsonConverter<Availability>
                 Availability.AB => "a\\b",
                 Availability.Eq => "$eq",
                 Availability.X => "#{x}",
-                _ => throw new JsonException($"Unknown value '{value}' for enum Availability."),
+                _ => throw new JsonException($"Unexpected value '{value}' for enum Availability"),
             },
             options
         );

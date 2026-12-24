@@ -95,7 +95,7 @@ class DefaultApiClient extends AbstractApiClient
             if (@openssl_x509_read($pem) === false) {
                 throw new \InvalidArgumentException(
                     sprintf(
-                        'failed to parse CA certificate from "%s": no PEM blocks found or unparseable',
+                        'failed to parse CA certificate from "%s": no PEM blocks found',
                         $configuredCa
                     )
                 );

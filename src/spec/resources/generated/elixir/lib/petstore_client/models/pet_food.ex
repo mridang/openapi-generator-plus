@@ -100,8 +100,7 @@ defmodule PetstoreClient.Models.PetFood do
     # which throw on union no-match (5 of 12 SDKs already strict;
     # we promote Elixir to the same behaviour here).
     if is_nil(discriminator_value) do
-      raise PetstoreClient.Errors.SerializationException,
-        message: "Missing discriminator '#{openapi_discriminator_name()}' for PetFood"
+      PetstoreClient.ObjectSerializer.missing_discriminator!(__MODULE__)
     end
 
     do_build_discriminated(data, discriminator_value)
@@ -111,8 +110,7 @@ defmodule PetstoreClient.Models.PetFood do
     klass_name = Map.get(openapi_discriminator_mapping(), to_string(discriminator_value))
 
     if is_nil(klass_name) do
-      raise PetstoreClient.Errors.SerializationException,
-        message: "Unknown discriminator value for PetFood: '#{discriminator_value}'"
+      PetstoreClient.ObjectSerializer.unknown_discriminator!(__MODULE__, discriminator_value)
     end
 
     # Gap 4.7: the discriminator mapping must point at one of the

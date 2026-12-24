@@ -222,7 +222,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     });
 
     // bhv: auth008
-    test("the PKCE S256 challenge matches the RFC 7636 appendix B value", () => {
+    test("the PKCES 256 challenge matches the RFC 7636 appendix b value", () => {
       expect(pkceChallenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")).toBe(
         "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
       );
@@ -311,7 +311,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
   });
 
   // bhv: authoauthtwoauthcode027
-  test("throws before exchange code called", async () => {
+  test("a request made before the authorization code is exchanged fails", async () => {
     // Requesting a token before the code exchange is a wrong call order: the
     // invalid-state built-in Error, not an SDK error.
     const error = await authenticator
@@ -397,7 +397,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
   });
 
   // bhv: authoauthtwoauthcode010
-  test("exchange code rejects empty code", async () => {
+  test("exchanging an empty authorization code is refused", async () => {
     // oauth-exchangecode-no-empty-code-guard: an empty code can only fail
     // at the token endpoint, so reject it up front.
     await expect(authenticator.exchangeCode("")).rejects.toThrow(
@@ -520,7 +520,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
   });
 
   // bhv: authoauthtwoauthcode002
-  test("a rejected refresh surfaces OAuth2 Server Exception after one POST", async () => {
+  test("a rejected refresh surfaces OAuth2 server exception after one POST", async () => {
     mockClient.queued = [
       {
         status: 200,
@@ -660,7 +660,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     });
   });
   // bhv: auth014
-  test("the authorization URL encodes spaces between scopes as %20 never as a plus sign", () => {
+  test("the authorization URL encodes spaces between scopes as %20 and never as a plus sign", () => {
     const scoped = new OAuth2AuthorizationCodeAuthenticator(
       "https://api.example.com",
       "my-client-id",

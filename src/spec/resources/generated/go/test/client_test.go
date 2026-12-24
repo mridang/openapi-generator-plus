@@ -34,7 +34,7 @@ import (
 )
 
 // bhv: lifecycle012
-func TestClient_AClientIsBuiltWithAnAuthenticatorAlone(t *testing.T) {
+func TestClient_AClientCanBeBuiltWithAnAuthenticatorAlone(t *testing.T) {
 	t.Parallel()
 	authenticator := mustBearer(t, "/api/v3", "test-token")
 
@@ -66,7 +66,7 @@ func TestClient_TheBaseURLComesFromTheDefaultAuthenticatorThenTheFirstSchemeCred
 }
 
 // bhv: lifecycle010
-func TestClient_ConstructWithAuthenticatorAndNilTransportOptions(t *testing.T) {
+func TestClient_AClientCanBeBuiltWithAnAuthenticatorAndNullTransportOptions(t *testing.T) {
 	t.Parallel()
 	// A nil transport must fall back to the default builder output, so the
 	// constructor stays usable when callers do not customise transport.
@@ -130,7 +130,7 @@ func TestClient_WithTokenTakesATokenProviderInsteadOfAToken(t *testing.T) {
 }
 
 // bhv: lifecycle002
-func TestClient_ApiKeyHeaderRejectsCrlfAndNonAscii(t *testing.T) {
+func TestClient_AnAPIKeyInHeaderModeRejectsCRLFAndNonASCIICharacters(t *testing.T) {
 	t.Parallel()
 	// RFC 7230 §3.2.6 — ApiKeyAuthenticator's Header location must
 	// reject anything outside printable ASCII + TAB to prevent header
@@ -417,7 +417,7 @@ func TestClient_ReadsTheTokenFromTheEnvironmentWhenNoneIsPassed(t *testing.T) {
 }
 
 // bhv: lifecycle003
-func TestClient_ApiKeyQueryAcceptsNonAscii(t *testing.T) {
+func TestClient_TheAPIKeyAuthenticatorInQueryModeAcceptsNonASCIICharacters(t *testing.T) {
 	t.Parallel()
 	queryAuth := mustApiKey(t, "/api/v3", "api_key", "kéy", auth.ApiKeyLocationQuery)
 	if got := queryAuth.QueryParams()["api_key"]; got != "kéy" {
@@ -446,7 +446,7 @@ func TestClient_ABearerAuthenticatorRefusesAnEmptyToken(t *testing.T) {
 }
 
 // bhv: lifecycle006
-func TestClient_ABearerAuthenticatorRefusesATokenWithCRLFOrNonASCIICharacters(t *testing.T) {
+func TestClient_TheBearerAuthenticatorRejectsCRLFAndNonASCIICharactersPerRFC7230(t *testing.T) {
 	t.Parallel()
 	for _, bad := range []string{"tok\r\nInjected: yes", "ñoño"} {
 		if _, err := auth.NewBearerAuthenticator("/api/v3", bad); !errors.Is(err, auth.ErrInvalidBearerToken) {
@@ -580,7 +580,7 @@ type fakeTasksApi struct {
 }
 
 // bhv: mocking007
-func TestClient_ClientInterfaceExposesEveryGroupTypedAsItsInterfaceAndClose(t *testing.T) {
+func TestClient_TheTopLevelClientInterfaceExposesEveryGroupAsItsGroupInterfacePlusClose(t *testing.T) {
 	t.Parallel()
 	client, err := petstore.NewClientWithToken("http://127.0.0.1:1", "test-token", nil)
 	if err != nil {

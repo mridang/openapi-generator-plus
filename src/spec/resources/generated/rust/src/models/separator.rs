@@ -50,7 +50,7 @@ impl<'de> serde::Deserialize<'de> for Separator {
             "a-b" => Ok(Separator::AB),
             "a_b" => Ok(Separator::AB2),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum Separator"
+                "Unexpected value '{value}' for enum Separator"
             ))),
         }
     }

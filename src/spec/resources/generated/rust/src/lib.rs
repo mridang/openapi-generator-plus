@@ -122,3 +122,16 @@ pub use json_value::JsonValue;
 pub use open_telemetry_call_hook::OpenTelemetryCallHook;
 pub use server_configuration::{ServerConfiguration, ServerVariable};
 pub use transport_options::{ContentDecoder, TransportOptions, TransportOptionsBuilder};
+
+/// The version of this SDK, the one in its `Cargo.toml`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    /* bhv: langrust105 */
+    fn the_sdk_version_is_public_and_is_the_version_of_the_package() {
+        assert_eq!(env!("CARGO_PKG_VERSION"), crate::VERSION);
+        assert!(!crate::VERSION.is_empty());
+    }
+}

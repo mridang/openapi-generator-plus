@@ -446,7 +446,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoauthcode002"
-    test "a rejected refresh surfaces the OAuth2 server error after one POST" do
+    test "a rejected refresh surfaces OAuth2 server exception after one POST" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -648,14 +648,14 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
                "https://auth.example.com/authorize?response_type=code&client_id=my-client-id" <>
                  "&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback&scope=read%20write&state=s"
 
+      verifier = PetstoreClient.Auth.OAuth.OAuth2TokenManager.code_verifier(auth.token_manager)
+
       auth =
         PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.exchange_code(auth, "C")
 
       PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.auth_headers(auth)
 
       assert [{_, exchange}, {_, refresh}] = FakeApiClient.requests(fake_client)
-
-      verifier = PetstoreClient.Auth.OAuth.OAuth2TokenManager.code_verifier(auth.token_manager)
 
       assert exchange ==
                "grant_type=authorization_code&code=C&client_id=my-client-id&client_secret=my-client-secret" <>
@@ -1072,7 +1072,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoauthcode016"
-    test "invalidate Access Token drops the access token and keeps the refresh token" do
+    test "invalidate access token drops the access token and keeps the refresh token" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -1138,7 +1138,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
     end
 
     @tag bhv: "auth008"
-    test "the S256 PKCE challenge matches the RFC 7636 appendix B value" do
+    test "the PKCES 256 challenge matches the RFC 7636 appendix b value" do
       verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
 
       assert Base.url_encode64(:crypto.hash(:sha256, verifier), padding: false) ==

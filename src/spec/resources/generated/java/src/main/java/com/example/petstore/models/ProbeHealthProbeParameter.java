@@ -127,6 +127,17 @@ public class ProbeHealthProbeParameter {
     return com.example.petstore.ObjectSerializer.structuralHashCode(actualInstance);
   }
 
+  /* The held value in brackets: a model prints its own masked form and bytes print only their
+   * length, so the text never carries a secret. */
+  @Override
+  public String toString() {
+    return "ProbeHealthProbeParameter("
+        + (actualInstance instanceof byte[] bytes
+            ? "byte[" + bytes.length + "]"
+            : String.valueOf(actualInstance))
+        + ")";
+  }
+
   static class ProbeHealthProbeParameterDeserializer
       extends com.fasterxml.jackson.databind.JsonDeserializer<ProbeHealthProbeParameter> {
     @Override

@@ -364,7 +364,7 @@ void main() {
       );
     });
 
-    test('serializeValue expands a Set like a List', tags: ['serializationparam083'], () {
+    test('a set parameter is expanded like a list', tags: ['serializationparam083'], () {
       expect(serializeValue(<int>{1, 2}, 'query', 'array', 'csv'), equals('1,2'));
     });
 
@@ -440,7 +440,7 @@ void main() {
       expect(result['filter[type]'], equals('dog'));
     });
 
-    test('a null deep object value serializes to no parameters', tags: ['serializationparam061'], () {
+    test('a null deep object parameter serializes to no pairs', tags: ['serializationparam061'], () {
       final result = serializeDeepObject('filter', null);
       expect(result, isEmpty);
     });
@@ -650,7 +650,7 @@ void main() {
         expect(result, equals('a+b'));
       });
 
-      test('unicode encoded as UTF 8 percent', tags: ['serializationparam103'], () {
+      test('unicode encoded as UTF-8 percent', tags: ['serializationparam103'], () {
         final result = serializeValue('日本', 'path', 'string', '');
         expect(result, equals('%E6%97%A5%E6%9C%AC'));
       });
@@ -724,7 +724,7 @@ void main() {
       });
     });
 
-    test('empty string path param throws', tags: ['serializationparam033'], () {
+    test('empty string path param raises', tags: ['serializationparam033'], () {
       // Gap W — empty-string path values silently produce malformed
       // URLs like `/resource//details`; reject at serialization time so
       // callers see the real error rather than a downstream 404.
@@ -809,11 +809,11 @@ void main() {
             equals("a:b/c?d%5Be%5Df@g!h\$i&j'k(l)m*n+o,p;q=r~s%23t%20u"));
       });
 
-      test('allow reserved still percent encodes non ascii', tags: ['serializationparam003'], () {
+      test('an allowReserved value still percent-encodes non-ASCII characters', tags: ['serializationparam003'], () {
         expect(encodeQueryAllowingReserved('é/日'), equals('%C3%A9/%E6%97%A5'));
       });
 
-      test('maybeAllowReserved wraps only when allowReserved is true', tags: ['serializationparam060'], () {
+      test('a value is marked allow-reserved only when the parameter allows reserved characters', tags: ['serializationparam060'], () {
         expect(maybeAllowReserved('plain', false), equals('plain'));
         final wrapped = maybeAllowReserved('v1/beta', true);
         expect(wrapped, isA<AllowReservedValue>());
@@ -900,7 +900,7 @@ void main() {
       expect(serializeValue('a;b', 'path', 'string', ''), equals('a;b'));
     });
 
-    test('path encoding parity null returns empty', tags: ['serializationparam070'], () {
+    test('a null path value is written as an empty string', tags: ['serializationparam070'], () {
       expect(serializeValue(null, 'path', 'string', ''), equals(''));
     });
 
@@ -915,7 +915,7 @@ void main() {
       expect(encodeRfc3986QueryComponent('a&b=c d'), equals('a%26b%3Dc%20d'));
     });
 
-    test('a literal plus sign is sent as %2B and non ASCII text as percent encoded UTF-8 bytes', tags: ['serialization007'], () {
+    test('a literal plus sign is sent as %2B and non-ASCII text as percent-encoded UTF-8 bytes', tags: ['serialization007'], () {
       expect(encodeRfc3986QueryComponent('a+é'), equals('a%2B%C3%A9'));
     });
 

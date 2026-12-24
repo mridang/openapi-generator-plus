@@ -14,8 +14,7 @@
     # which throw on union no-match (5 of 12 SDKs already strict;
     # we promote Elixir to the same behaviour here).
     if is_nil(discriminator_value) do
-      raise {{moduleName}}.Errors.SerializationException,
-            message: "Missing discriminator '#{openapi_discriminator_name()}' for {{classname}}"
+      {{moduleName}}.ObjectSerializer.missing_discriminator!(__MODULE__)
     end
 
     do_build_discriminated(data, discriminator_value)

@@ -352,7 +352,7 @@ import Testing
   // MARK: - X-Request-ID injection
 
   // bhv: transport043
-  @Test("a request id header is injected")
+  @Test("a request id header is added when request id injection is turned on")
   func testARequestIdHeaderIsInjected() async throws {
     var capturedId: String?
     let transport = try TransportOptionsBuilder().injectRequestID(true).build()
@@ -511,7 +511,7 @@ import Testing
   }
 
   // bhv: transport055
-  @Test("the transport sends a PUT request")
+  @Test("the transport sends a PUT request with its body")
   func testTheTransportSendsAPUTRequest() async throws {
     let (client, origin) = try makeClient { _ in (self.body(#"{"method":"PUT"}"#), 200, [:]) }
     let resp = try await client.sendRequest(
@@ -521,7 +521,7 @@ import Testing
   }
 
   // bhv: transport053
-  @Test("sends delete request")
+  @Test("the transport sends a DELETE request")
   func testSendsDeleteRequest() async throws {
     let (client, origin) = try makeClient { _ in (self.body(#"{"method":"DELETE"}"#), 200, [:]) }
     let resp = try await client.sendRequest(
@@ -555,7 +555,7 @@ import Testing
   }
 
   // bhv: transport044
-  @Test("returns multi value response headers")
+  @Test("keeps multi value response headers as separate values")
   func testReturnsMultiValueResponseHeaders() async throws {
     let (client, origin) = try makeClient { _ in
       (self.body("ok"), 200, ["X-Custom-Value": "val1, val2"])
@@ -580,7 +580,7 @@ import Testing
   }
 
   // bhv: serialization057
-  @Test("a multipart field or file name with ANUL byte or line break is refused before sending")
+  @Test("a multipart field or file name with a NUL byte or line break is refused before sending")
   func testAMultipartFieldOrFileNameWithANULByteOrLineBreakIsRefusedBeforeSending() {
     let formParts: [String: Any] = ["foo\nbar": Data([0x01])]
     #expect(throws: ConfigurationException.self) {
@@ -671,7 +671,7 @@ import Testing
   // Content-Disposition `name="..."` parameter — not transliterated to `?`,
   // stripped, or percent-encoded.
   // bhv: serializationwire046
-  @Test("multipart non ascii field name preserved as utf 8")
+  @Test("a multipart field name with non-ASCII characters stays UTF-8 in the part header")
   func testMultipartNonAsciiFieldNamePreservedAsUtf8() throws {
     let formParts: [String: Any] = ["café": "value"]
     let body = try DefaultApiClient.buildMultipartBody(formParts, boundary: "BOUNDARY")
@@ -947,7 +947,7 @@ import Testing
   }
 
   // bhv: serializationwire034
-  @Test("defaults to UTF 8 when no charset is declared")
+  @Test("a response body with no declared charset is decoded as UTF-8")
   func testDefaultsToUTF8WhenNoCharsetIsDeclared() async throws {
     let utf8Body = "héllo"
     let (client, origin) = try makeClient { _ in
@@ -959,7 +959,7 @@ import Testing
   }
 
   // bhv: serializationwire035
-  @Test("falls back to utf 8 when charset is unknown")
+  @Test("a response body with an unknown charset is decoded as UTF-8")
   func testFallsBackToUtf8WhenCharsetIsUnknown() async throws {
     let utf8Body = "héllo"
     let (client, origin) = try makeClient { _ in
@@ -971,7 +971,7 @@ import Testing
   }
 
   // bhv: serializationwire036
-  @Test("is case insensitive on the extension")
+  @Test("a file extension is matched to its media type without regard to case")
   func testIsCaseInsensitiveOnTheExtension() async throws {
     let (client, origin) = try makeClient { _ in
       (Data([0xE9]), 200, ["Content-Type": "text/plain; CHARSET=iso-8859-1"])
@@ -984,7 +984,7 @@ import Testing
   /* A byte that is invalid in the declared charset AND in UTF-8 must not
    * blank the whole body: it decodes leniently with U+FFFD for the bad byte. */
   // bhv: langswift028
-  @Test("a response body with bytes that are not valid UTF 8 decodes without failing")
+  @Test("a response body with bytes that are not valid UTF-8 decodes without failing")
   func testAResponseBodyWithBytesThatAreNotValidUTF8DecodesWithoutFailing() async throws {
     let bytes = Data("{\"a\":\"".utf8) + Data([0xE9]) + Data("\"}".utf8)
     let (client, origin) = try makeClient { _ in
@@ -997,7 +997,7 @@ import Testing
   }
 
   // bhv: serialization119
-  @Test("a response body decodes with its declared charset falling back to UTF 8")
+  @Test("a response body decodes with its declared charset falling back to UTF-8")
   func testAResponseBodyDecodesWithItsDeclaredCharsetFallingBackToUTF8() async throws {
     let (client, origin) = try makeClient { _ in
       (Data([0x68, 0xE9]), 200, ["Content-Type": "text/plain; charset=us-ascii"])
@@ -1012,7 +1012,7 @@ import Testing
   /// read little-endian would be a different (CJK) string, so a correct
   /// decode proves the big-endian choice rather than the host default.
   // bhv: serializationwire030
-  @Test("decodes a big endian BOM utf 16 body as big endian")
+  @Test("a UTF-16 body with a big-endian BOM is decoded as big endian")
   func testDecodesABigEndianBOMUtf16BodyAsBigEndian() async throws {
     let bigEndianBytes = Data([0x00, 0x4B, 0x00, 0x65, 0x00, 0x79])
     let (client, origin) = try makeClient { _ in
@@ -1090,7 +1090,7 @@ import Testing
   /// regardless of spec. Codegen appends `type=apiKey, in=header`
   /// scheme names at generation time, but the base set is fixed.
   // bhv: transport057
-  @Test("sensitive header names includes static triple")
+  @Test("the sensitive header names include Authorization, Cookie and Proxy-Authorization")
   func testSensitiveHeaderNamesIncludesStaticTriple() {
     let lowered = DefaultApiClient.sensitiveRedirectHeaders.map { $0.lowercased() }
     #expect(
@@ -1141,7 +1141,7 @@ import Testing
   /// the caller verbatim rather than replaying the request body to the
   /// Location target. The token manager inspects/rejects the 3xx itself.
   // bhv: redirects015
-  @Test("a 307 is returned as the response when redirects are off")
+  @Test("a redirect response is returned as is when redirects are turned off for the call")
   func testA307IsReturnedAsTheResponseWhenRedirectsAreOff() async throws {
     let (client, origin) = try makeClient { _ in
       (self.body("moved"), 307, ["Location": "https://other.example/x"])
@@ -1189,7 +1189,7 @@ import Testing
   }
 
   // bhv: redirects014
-  @Test("no redirect false follows redirects as before")
+  @Test("a call that does not turn redirects off follows redirects as before")
   func testNoRedirectFalseFollowsRedirectsAsBefore() async throws {
     let (client, origin) = try makeClient { _ in (self.body("ok"), 200, [:]) }
     let resp = try await client.sendRequest(
@@ -1273,7 +1273,7 @@ import Testing
   // headers arrived is still a transport failure: status 0 and the URLError
   // kept as the cause, never an ApiException carrying the 200 that was received.
   // bhv: errors038
-  @Test("a body truncated after the headers throws network error with status 0")
+  @Test("a body truncated after the headers raises NetworkError with status 0")
   func testABodyTruncatedAfterTheHeadersThrowsNetworkErrorWithStatus0() async throws {
     let server = try RawServer { connection, _, _ in
       connection.head(200, "Content-Type: application/json", "Content-Length: 100")
@@ -1518,7 +1518,7 @@ import Testing
 
   /* The call timeout is waited on the client's clock: a server that holds the headers for a 60 second budget fails the call at once when the injected clock is moved past the budget. */
   // bhv: clock002
-  @Test("the call timeout ends a call once the injected clock passes it")
+  @Test("a call whose credential fetch moves the injected clock past its timeout fails before it is sent")
   func testTheCallTimeoutEndsACallOnceTheInjectedClockPassesIt() async throws {
     let server = try RawServer { connection, _, _ in connection.server.awaitRelease() }
     defer { server.stop() }
@@ -2943,7 +2943,7 @@ import Testing
   /* The retry budget is read on the injected clock: the first 1 second wait moves the clock on, so the second 1 second
      wait would pass the 1.5 second budget and the last 503 is returned without another request. */
   // bhv: clock005
-  @Test("the retry budget ends a call once the injected clock passes it")
+  @Test("the retry budget ends a call with its last response once the injected clock passes the timeout")
   func testTheRetryBudgetEndsACallOnceTheInjectedClockPassesIt() async throws {
     var calls = 0
     let clock = SleepRecordingClock()
@@ -3800,7 +3800,7 @@ import Testing
   /* A bare utf-16 label honours a leading byte-order mark and drops it; the
      big-endian default only applies when there is none. */
   // bhv: serializationwire054
-  @Test("decodes a little endian BOM utf 16 body as little endian")
+  @Test("a UTF-16 body with a little-endian BOM is decoded as little endian")
   func testDecodesALittleEndianBOMUtf16BodyAsLittleEndian() async throws {
     let (client, origin) = try makeClient { _ in
       (
@@ -3814,7 +3814,7 @@ import Testing
   }
 
   // bhv: serializationwire031
-  @Test("decodes bom less utf 16 body as big endian")
+  @Test("a UTF-16 body without a BOM is decoded as big endian")
   func testDecodesBomLessUtf16BodyAsBigEndian() async throws {
     let (client, origin) = try makeClient { _ in
       (
@@ -3842,7 +3842,7 @@ import Testing
   /* SecCertificateCreateWithData only takes DER, so PEM is unwrapped
      first, and a bundle yields every certificate in it. */
   // bhv: langswift039
-  @Test("parsing ACA certificate bundle reads every PEM block in it and ignores surrounding text")
+  @Test("parsing a CA certificate bundle reads every PEM block in it and ignores surrounding text")
   func testParsingACACertificateBundleReadsEveryPEMBlockInItAndIgnoresSurroundingText() {
     let pem = """
       header text
@@ -3862,7 +3862,7 @@ import Testing
   }
 
   // bhv: langswift040
-  @Test("ACA certificate in DER form is accepted and bytes that are not a certificate are rejected")
+  @Test("a CA certificate in DER form is accepted and bytes that are not a certificate are rejected")
   func testACACertificateInDERFormIsAcceptedAndBytesThatAreNotACertificateAreRejected() {
     let der = Data([0x30, 0x03, 0x02, 0x01, 0x05])
     #expect(DefaultApiClient.parseCaCertificates(der) == [der])
@@ -3974,7 +3974,7 @@ import Testing
   }
 
   // bhv: errors041
-  @Test("non existent ca cert path throws argument error at construction")
+  @Test("a CA certificate path that does not exist raises an argument error at construction")
   func testNonExistentCaCertPathThrowsArgumentErrorAtConstruction() throws {
     // ca-cert-fail-fast: an explicitly configured CA certificate path that
     // cannot be read or parsed must fail fast at construction with
@@ -4045,7 +4045,7 @@ import Testing
 
   /* A 301 or 302 turns a POST follow-up into a GET, and every other method keeps its own. */
   // bhv: redirects048
-  @Test("a 301 or 302 turns APOST follow up into AGET with no body other methods keep theirs")
+  @Test("a 301 or 302 turns a POST follow-up into a GET with no body, and other methods keep theirs")
   func testA301Or302TurnsAPOSTFollowUpIntoAGETWithNoBodyOtherMethodsKeepTheirs() {
     for status in [301, 302] {
       #expect(DefaultApiClient.redirectMethod(status: status, method: "POST") == "GET")
@@ -4110,7 +4110,7 @@ import Testing
 
   /* A request with no body sends no Content-Type, even when a default header supplied one under another case. */
   // bhv: operations163
-  @Test("a request with no body sends no content type header whatever the default headers case")
+  @Test("a request with no body sends no Content-Type header whatever the default headers case")
   func testARequestWithNoBodySendsNoContentTypeHeaderWhateverTheDefaultHeadersCase() async throws {
     let transport = try TransportOptionsBuilder().defaultHeaders([
       "content-type": "application/json"
@@ -4140,6 +4140,32 @@ import Testing
       _ = try await client.sendRequest(
         method: "GET", url: origin + "/headers", headers: ["X-Bad": "a\r\nInjected: yes"], body: nil
       )
+    }
+    #expect(sent == 0)
+  }
+
+  /* A default header and a per-call header are refused alike when they hold a line break or a NUL byte. */
+  // bhv: langswift102
+  @Test(
+    "a default header and a per call header holding a line break or a NUL byte are refused before sending"
+  )
+  func testADefaultHeaderAndAPerCallHeaderHoldingALineBreakOrANULByteAreRefusedBeforeSending()
+    async throws
+  {
+    var sent = 0
+    let transport = try TransportOptionsBuilder()
+      .defaultHeader(name: "X-Trace", value: "a\r\nInjected: 1").build()
+    let (client, origin) = try makeClient(transport: transport) { _ in
+      sent += 1
+      return (Data("{}".utf8), 200, [:])
+    }
+    await #expect(throws: ConfigurationException.self) {
+      _ = try await client.sendRequest(
+        method: "GET", url: origin + "/headers", headers: [:], body: nil)
+    }
+    await #expect(throws: ConfigurationException.self) {
+      _ = try await client.sendRequest(
+        method: "GET", url: origin + "/headers", headers: ["X-Trace": "a\u{0}b"], body: nil)
     }
     #expect(sent == 0)
   }

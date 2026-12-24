@@ -59,7 +59,7 @@ final class TransportOptionsBuilder
     private ?int $maxRedirects = null;
 
     /** @var string|null Custom User-Agent header value. */
-    private ?string $userAgent = 'petstoreclient/2.4.1 (php)';
+    private ?string $userAgent = 'petstoreclient/' . Client::VERSION . ' (php)';
 
     /** @var array<string, string> Transport-level default headers. */
     private array $defaultHeaders = [];

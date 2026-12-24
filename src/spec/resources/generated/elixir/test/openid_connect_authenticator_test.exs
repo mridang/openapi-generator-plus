@@ -66,6 +66,34 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     end
   end
 
+  # Answers the first discovery request with a 503 that asks for no wait and the second with a valid
+  # document, and counts the requests it had.
+  defmodule RetryingApiClient do
+    defstruct [:agent, :transport_options]
+
+    def send_request(%__MODULE__{agent: agent}, :get, _url, _headers, nil, _opts) do
+      count = Agent.get_and_update(agent, fn count -> {count + 1, count + 1} end)
+
+      if count == 1 do
+        %PetstoreClient.ApiHttpResponse{
+          status_code: 503,
+          headers: %{"retry-after" => "0"},
+          body: ""
+        }
+      else
+        %PetstoreClient.ApiHttpResponse{
+          status_code: 200,
+          body:
+            Jason.encode!(%{
+              "issuer" => "https://auth.example.com",
+              "authorization_endpoint" => "https://auth.example.com/authorize",
+              "token_endpoint" => "https://auth.example.com/token"
+            })
+        }
+      end
+    end
+  end
+
   @discovery_url "https://auth.example.com/.well-known/openid-configuration"
 
   defp create_authenticator(discovery_url \\ @discovery_url) do
@@ -191,7 +219,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     end
 
     @tag bhv: "authoidc010"
-    test "the discovery document is fetched" do
+    test "the OpenID Connect authenticator fetches the discovery document" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -317,7 +345,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwotokenmgr030"
-    test "throws when no api client injected" do
+    test "raises when no api client injected" do
       auth = create_authenticator()
 
       err =
@@ -394,7 +422,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     end
 
     @tag bhv: "authoidc027"
-    test "discovery that returns a non-2xx status raises an error" do
+    test "a discovery response with a non-2xx status raises an error" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -667,8 +695,26 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert expiry <= System.monotonic_time(:millisecond) + 31_536_000 * 1000
     end
 
+    @tag bhv: "langelixir126"
+    test "a 503 on the discovery request is retried under the retry settings of the transport" do
+      {:ok, agent} = Agent.start_link(fn -> 0 end)
+      transport = PetstoreClient.TransportOptions.new(max_retries: 2)
+      client = %RetryingApiClient{agent: agent, transport_options: transport}
+
+      auth =
+        PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(
+          create_authenticator(),
+          client
+        )
+
+      url = PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth)
+
+      assert url =~ "https://auth.example.com/authorize"
+      assert Agent.get(agent, & &1) == 2
+    end
+
     @tag bhv: "authoidc007"
-    test "a 404 from the discovery endpoint raises a not-found error" do
+    test "a discovery response with status 404 raises the not found error" do
       fake_client =
         FakeApiClient.new([%PetstoreClient.ApiHttpResponse{status_code: 404, body: "missing"}])
 
@@ -705,6 +751,26 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert err.message == "OIDC discovery document is not a JSON object"
       assert Map.get(err, :cause) == nil
       refute err.message =~ "[1, 2]"
+    end
+
+    @tag bhv: "langelixir103"
+    test "a discovery document that is not JSON raises a serialization error without the parser text" do
+      fake_client =
+        FakeApiClient.new([%PetstoreClient.ApiHttpResponse{status_code: 200, body: "<html>"}])
+
+      auth =
+        PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(
+          create_authenticator(),
+          fake_client
+        )
+
+      err =
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth)
+        end
+
+      assert err.message == "OIDC discovery document is not valid JSON"
+      assert Map.get(err, :cause) == nil
     end
 
     @tag bhv: "misc078"
@@ -1027,7 +1093,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     # header, and for the default when the header is absent or has no usable
     # max-age.
     @tag bhv: "authoidc003"
-    test "caches the discovery document for the Cache Control max age" do
+    test "caches the discovery document for the Cache-Control max age" do
       for headers <- [
             %{"Cache-Control" => "max-age=3600"},
             %{"cache-control" => "public, MAX-AGE=3600"},

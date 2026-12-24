@@ -312,7 +312,7 @@ void main() {
     // Cross-cutting `oauth-oidc-missing-endpoint-guard`: a discovery
     // document missing authorization_endpoint or token_endpoint must fail
     // loudly rather than building a delegate with empty endpoint URLs.
-    test('throws when discovery missing authorization endpoint', tags: ['authoidc025'], () async {
+    test('a discovery document without an authorization endpoint is refused', tags: ['authoidc025'], () async {
       final client = _FakeApiClient();
       client.enqueue('{"token_endpoint":"https://auth.example.com/token"}');
 
@@ -326,7 +326,7 @@ void main() {
       );
     });
 
-    test('throws when discovery missing token endpoint', tags: ['authoidc026'], () async {
+    test('a discovery document without a token endpoint is refused', tags: ['authoidc026'], () async {
       final client = _FakeApiClient();
       client.enqueue(
           '{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize"}');
@@ -340,7 +340,7 @@ void main() {
       );
     });
 
-    test('throws when discovery issuer does not match the discovery url', tags: ['authoidc024'], () async {
+    test('a discovery issuer that does not match the discovery URL is refused', tags: ['authoidc024'], () async {
       final client = _FakeApiClient();
       client.enqueue(
           '{"issuer":"https://evil.example.net",'
@@ -595,7 +595,7 @@ void main() {
       expect(failing.getCount, equals(3));
     });
 
-    test('throws when no api client injected', tags: ['authoauthtwotokenmgr030'], () {
+    test('raises when no api client injected', tags: ['authoauthtwotokenmgr030'], () {
       final auth = _createAuthenticator();
 
       expect(
@@ -634,7 +634,7 @@ void main() {
       );
     });
 
-    test('discovery that returns a non-2xx status raises an error', tags: ['authoidc027'], () async {
+    test('a discovery response with a non-2xx status raises an error', tags: ['authoidc027'], () async {
       final client = _FakeApiClient();
       client.enqueue('<html>internal server error</html>', statusCode: 500);
 
@@ -649,7 +649,7 @@ void main() {
       );
     });
 
-    test('discovery404 raises not found exception', tags: ['authoidc007'], () async {
+    test('a discovery response with status 404 raises the not found error', tags: ['authoidc007'], () async {
       final client = _FakeApiClient();
       client.enqueue('<html>not found</html>', statusCode: 404);
 

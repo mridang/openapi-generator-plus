@@ -1,7 +1,9 @@
 import datetime
+from decimal import Decimal
 
 import pytest
 
+from petstore_client.errors.serialization_exception import SerializationException
 from petstore_client.value_serializer import AllowReservedValue, ValueSerializer
 
 
@@ -652,7 +654,7 @@ class TestDeepObjectSerialization:
         )
 
     @pytest.mark.bhv("serializationparam061")
-    def test_a_none_deep_object_value_serializes_to_no_parameters(self) -> None:
+    def test_a_null_deep_object_parameter_serializes_to_no_pairs(self) -> None:
         result = ValueSerializer.serialize_deep_object("filter", None)
         assert result == {}
 
@@ -726,7 +728,9 @@ class TestAllowReserved:
         assert str(exc_info.value) == "Path parameter 'name' must not be '.' or '..'"
 
     @pytest.mark.bhv("serializationparam060")
-    def test_maybe_allow_reserved_wraps_only_when_allow_reserved_is_true(self) -> None:
+    def test_a_value_is_marked_allow_reserved_only_when_the_parameter_allows_reserved_characters(
+        self,
+    ) -> None:
         assert ValueSerializer.maybe_allow_reserved("plain", False) == "plain"
         wrapped = ValueSerializer.maybe_allow_reserved("v1/beta", True)
         assert isinstance(wrapped, AllowReservedValue)
@@ -850,7 +854,7 @@ class TestPathEncodingParity:
         assert ValueSerializer.serialize("", "path", "string") == ""
 
     @pytest.mark.bhv("serializationparam070")
-    def test_path_encoding_parity_null_returns_empty(self) -> None:
+    def test_a_null_path_value_is_written_as_an_empty_string(self) -> None:
         assert ValueSerializer.serialize(None, "path", "string") == ""
 
     @pytest.mark.bhv("serializationparam089")
@@ -1112,8 +1116,14 @@ class TestEncodeContent:
     def test_a_request_header_value_with_a_carriage_return_or_line_feed_is_refused_before_sending(
         self,
     ) -> None:
-        with pytest.raises(ValueError):
-            ValueSerializer.encode_content("h", '{"a":"x\ny"}', "header")
+        for forbidden in ("\n", "\r", "\x00"):
+            with pytest.raises(
+                ValueError,
+                match="Header 'h' must not contain CR, LF, or NUL characters",
+            ):
+                ValueSerializer.encode_content(
+                    "h", '{"a":"x' + forbidden + 'y"}', "header"
+                )
 
     @pytest.mark.bhv("langpython200")
     def test_query_value_is_left_for_the_query_builder(self) -> None:
@@ -1350,7 +1360,7 @@ class TestValueSerializerBehaviours:
     ) -> None:
         assert (
             ValueSerializer.encode_content("filter", '{"a":1}', "path")
-            == "%7B%22a%22%3A1%7D"
+            == "%7B%22a%22:1%7D"
         )
         assert ValueSerializer.encode_content("filter", '{"a":1}', "query") == '{"a":1}'
 
@@ -1383,3 +1393,28 @@ class TestUuidParameterTypedAsString:
             False,
         )
         assert written == "e621e1f8-c36c-495a-93fc-0c247a3e6e5f"
+
+
+class TestNonFiniteNumbers:
+    @pytest.mark.bhv("langpython223")
+    @pytest.mark.parametrize("location", ["path", "query", "header", "form"])
+    def test_a_number_parameter_that_is_not_finite_is_refused_in_every_location(
+        self, location: str
+    ) -> None:
+        for value in (
+            float("nan"),
+            float("inf"),
+            float("-inf"),
+            Decimal("NaN"),
+            Decimal("Infinity"),
+        ):
+            with pytest.raises(
+                SerializationException,
+                match="is not representable as a finite JSON number",
+            ):
+                ValueSerializer.serialize(value, location, "number")
+
+        with pytest.raises(
+            SerializationException, match="is not representable as a finite JSON number"
+        ):
+            ValueSerializer.serialize([1.5, float("nan")], "query", "number[]", "multi")

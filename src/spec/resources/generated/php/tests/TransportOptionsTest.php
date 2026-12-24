@@ -33,6 +33,10 @@ test('the printable transport options never show a proxy password or caller supp
 
     expect($printed)->not->toContain('hunter2');
     expect($printed)->not->toContain('s3cret-token');
+
+    /* A user name that stands alone is a token, so it is masked too. */
+    $lone = TransportOptions::builder()->proxy('http://tok3n@proxy.example.com:8080')->build();
+    expect($lone->__debugInfo()['proxy'])->toBe('http://***@proxy.example.com:8080');
 })->group('options065');
 
 test('the printable transport options show a proxy URL with no credentials exactly as configured', function (): void {
@@ -56,12 +60,12 @@ test('the verifySsl option defaults to true', function (): void {
     expect($opts->verifySsl)->toBeTrue();
 })->group('options043');
 
-test('the caCertPath option defaults to null', function (): void {
+test('the CA certificate path is unset by default', function (): void {
     $opts = TransportOptions::builder()->build();
     expect($opts->caCertPath)->toBeNull();
 })->group('options018');
 
-test('proxy defaults to null', function (): void {
+test('the proxy is unset by default', function (): void {
     $opts = TransportOptions::builder()->build();
     expect($opts->proxy)->toBeNull();
 })->group('options032');
@@ -107,7 +111,7 @@ test('default Headers defaults to empty map', function (): void {
     expect($opts->defaultHeaders)->toBe([]);
 })->group('options019');
 
-test('inject Request Id defaults to false', function (): void {
+test('inject request ID defaults to false', function (): void {
     $opts = TransportOptions::builder()->build();
     expect($opts->injectRequestId)->toBeFalse();
 })->group('options022');
@@ -168,7 +172,7 @@ test('a negative timeout is rejected at configuration', function (): void {
         ->toThrow(\InvalidArgumentException::class, 'Invalid timeout: must be a positive number of milliseconds (got -5)');
 })->group('options047');
 
-test('invalid proxy URL throws error', function (): void {
+test('an invalid proxy URL is refused', function (): void {
     // A bad proxy URL is a configuration mistake, not an SDK error.
     $caught = null;
     try {
@@ -252,7 +256,7 @@ test('two objects built from one builder are separate instances', function (): v
 
 // TimeoutConfigTests
 
-test('setting timeout to 5000 is accessible', function (): void {
+test('a timeout that is set is read back', function (): void {
     $opts = TransportOptions::builder()->timeout(5000)->build();
     expect($opts->timeout)->toBe(5000);
 })->group('options036');
@@ -375,7 +379,7 @@ test('inspect masks the proxy password and sensitive default headers', function 
     expect($opts->proxy)->toBe('http://user:s3cr3t@proxy.example.com:8080');
 })->group('options023');
 
-test('max Retries defaults to 2', function (): void {
+test('the retry limit defaults to 2', function (): void {
     expect(TransportOptions::builder()->build()->maxRetries)->toBe(2);
     expect((new TransportOptions())->maxRetries)->toBe(2);
 })->group('options026');

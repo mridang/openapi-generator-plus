@@ -438,6 +438,35 @@ defmodule PetstoreClient.EventStreamTest do
     assert hd(ids(agent)) == "42"
   end
 
+  @tag bhv: "langelixir118"
+  test "an SSE stream exposes the last event id, the events delivered and whether it is closed" do
+    {stream, _agent} = sse(["id: 7\ndata: a\n\nid: 8\ndata: b\n\n", no_content()])
+    parent = self()
+
+    Enum.each(stream, fn event ->
+      send(
+        parent,
+        {:state, event.data, SseStream.last_event_id(stream), SseStream.events_delivered(stream),
+         SseStream.closed?(stream)}
+      )
+    end)
+
+    assert_received {:state, "a", "8", 1, false}
+    assert_received {:state, "b", "8", 2, false}
+    assert SseStream.events_delivered(stream) == 2
+    assert SseStream.closed?(stream)
+  end
+
+  @tag bhv: "langelixir119"
+  test "a JSON Lines stream exposes the lines read and whether it is closed" do
+    stream = "1\n2\n" |> bytes() |> JsonLinesStream.from_source(& &1, 1024)
+
+    refute JsonLinesStream.closed?(stream)
+    assert Enum.to_list(stream) == ["1", "2"]
+    assert JsonLinesStream.lines_read(stream) == 2
+    assert JsonLinesStream.closed?(stream)
+  end
+
   @tag bhv: "sse030"
   test "a max reconnects below minus one is refused before any request is sent" do
     for value <- [-2, -5, 1.5] do
@@ -603,7 +632,7 @@ defmodule PetstoreClient.EventStreamTest do
   end
 
   @tag bhv: "sse020"
-  test "an SSE reconnect sends Last Event ID only when the last event id is not empty" do
+  test "an SSE reconnect sends Last-Event ID only when the last event id is not empty" do
     {stream, agent} = sse(["data: a\n\n", "data: b\nid: 5\n\n", no_content()])
 
     assert data_of(stream) == ["a", "b"]

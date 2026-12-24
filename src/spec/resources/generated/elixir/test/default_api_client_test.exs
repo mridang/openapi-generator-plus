@@ -214,7 +214,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
   end
 
   @tag bhv: "misc268"
-  test "a server presenting a certificate from a trusted CA is rejected when the hostname does not match" do
+  test "a server certificate from a trusted CA is still rejected when the hostname does not match" do
     uri = URI.parse(System.fetch_env!("CHASM_HTTPS_URL"))
     {:ok, address} = :inet.getaddr(String.to_charlist(uri.host), :inet)
     ip_url = "https://#{:inet.ntoa(address)}:#{uri.port}"
@@ -489,7 +489,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
   end
 
   @tag bhv: "retries015"
-  test "does not replay a Set Cookie response header on the next request" do
+  test "does not replay a Set-Cookie response header on the next request" do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
     client = PetstoreClient.DefaultApiClient.new()
 
@@ -526,7 +526,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
   end
 
   @tag bhv: "transport097"
-  test "every Set-Cookie line is kept apart and in the order received" do
+  test "each Set-Cookie response line stays its own value, in order, and get returns the first" do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
     client = PetstoreClient.DefaultApiClient.new()
 
@@ -718,7 +718,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
   end
 
   @tag bhv: "transport003"
-  test "a caller header in any letter case suppresses the injected User Agent and X Request ID" do
+  test "a caller header in any letter case suppresses the injected User-Agent and X Request ID" do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
 
     transport =
@@ -965,7 +965,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
   end
 
   @tag bhv: "misc237"
-  test "an ISO 8859 1 error response body decodes to UTF 8 text in the error" do
+  test "an ISO 8859 1 error response body decodes to UTF-8 text in the error" do
     assert PetstoreClient.DefaultApiClient.decode_text_body(
              <<0xE9>>,
              "text/plain; charset=ISO-8859-1"

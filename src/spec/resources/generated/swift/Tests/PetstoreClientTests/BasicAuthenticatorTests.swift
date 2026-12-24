@@ -18,7 +18,7 @@ import Testing
 @Suite final class BasicAuthenticatorTests {
 
   // bhv: authbasic011
-  @Test("valid credentials produce a Basic Authorization header")
+  @Test("valid credentials produce basic header")
   func testValidCredentialsProduceABasicAuthorizationHeader() async throws {
     let auth = try BasicAuthenticator(
       host: "https://api.example.com",
@@ -27,6 +27,29 @@ import Testing
     )
     let headers = await auth.authHeaders()
     #expect(headers["Authorization"] == "Basic YWxpY2U6czNjcmV0")
+  }
+
+  /* Each credential is the argument, else its environment variable; one found in neither place fails at construction. */
+  // bhv: langswift110
+  @Test(
+    "basic credentials come from the arguments else the environment and one found in neither names the variable"
+  )
+  func testBasicCredentialsComeFromTheArgumentsElseTheEnvironment() async throws {
+    let env = ["SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME": "alice", "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD": "s3cret"]
+    let fromEnvironment = try BasicAuthenticator.fromEnvironment(
+      host: "https://api.example.com", username: nil, password: nil, environment: env)
+    #expect(await fromEnvironment.authHeaders() == ["Authorization": "Basic YWxpY2U6czNjcmV0"])
+    let mixed = try BasicAuthenticator.fromEnvironment(
+      host: "https://api.example.com", username: "bob", password: nil, environment: env)
+    #expect(await mixed.authHeaders() == ["Authorization": "Basic Ym9iOnMzY3JldA=="])
+    #expect(
+      throws: ConfigurationException.invalidArgument(
+        "Missing the credential 'password': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD environment variable")
+    ) {
+      _ = try BasicAuthenticator.fromEnvironment(
+        host: "https://api.example.com", username: "alice", password: nil,
+        environment: ["SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME": "alice"])
+    }
   }
 
   /* Non-ASCII credentials are sent as their UTF-8 bytes. */
@@ -87,7 +110,7 @@ import Testing
   /* authenticator-secret-in-default-string-repr: the default string
    * representation must never expose the stored password. */
   // bhv: authbasic005
-  @Test("password is not leaked in default to string")
+  @Test("the string form of a basic authenticator never contains the password")
   func testPasswordIsNotLeakedInDefaultToString() async throws {
     let auth = try BasicAuthenticator(
       host: "https://api.example.com",

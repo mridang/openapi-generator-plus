@@ -40,7 +40,7 @@ impl<'de> serde::Deserialize<'de> for DossierStepKind {
             "review" => Ok(DossierStepKind::Review),
             "approve" => Ok(DossierStepKind::Approve),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum DossierStepKind"
+                "Unexpected value '{value}' for enum DossierStepKind"
             ))),
         }
     }

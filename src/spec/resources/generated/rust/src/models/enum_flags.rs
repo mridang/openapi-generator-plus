@@ -37,7 +37,7 @@ impl<'de> serde::Deserialize<'de> for EnumFlagsFlagEnum {
             return Ok(EnumFlagsFlagEnum::True);
         }
         Err(serde::de::Error::custom(format!(
-            "unknown value {value:?} for enum EnumFlagsFlagEnum"
+            "Unexpected value '{value}' for enum EnumFlagsFlagEnum"
         )))
     }
 }
@@ -83,7 +83,7 @@ impl<'de> serde::Deserialize<'de> for EnumFlagsRatioEnum {
             return Ok(EnumFlagsRatioEnum::Number2Dot5);
         }
         Err(serde::de::Error::custom(format!(
-            "unknown value {value:?} for enum EnumFlagsRatioEnum"
+            "Unexpected value '{value}' for enum EnumFlagsRatioEnum"
         )))
     }
 }

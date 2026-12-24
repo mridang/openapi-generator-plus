@@ -491,7 +491,7 @@ func requestHeaders(head string) map[string]string {
 }
 
 // bhv: streaming017
-func TestBaseApi_AStreamingCallSendsTheSameUserAgentRequestIdTraceAndAuthHeadersAsBuffered(t *testing.T) {
+func TestBaseApi_AStreamCallSendsTheSameUserAgentRequestIdTraceContextAndAuthenticationAsABufferedCall(t *testing.T) {
 	t.Parallel()
 	server := serveRaw(t, func(s *rawServer, conn net.Conn, hit int, head string) {
 		rawHead(conn, 200, "Content-Type: text/plain", "Content-Length: 2")

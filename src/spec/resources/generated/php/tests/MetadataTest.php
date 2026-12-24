@@ -55,7 +55,7 @@ test('undeclared keys are captured into additional properties', function (): voi
     expect($metadata->additionalProperties)->toHaveCount(0);
 })->group('models001');
 
-test('deserialize empty object', function (): void {
+test('an empty JSON object decodes to an empty model', function (): void {
     /** @var Metadata $metadata */
     $metadata = ObjectSerializer::deserialize('{}', Metadata::class);
 
@@ -78,7 +78,7 @@ test('deserializes additional string properties', function (): void {
     expect($metadata->additionalProperties->get('customField'))->toBe('hello');
 })->group('models004');
 
-test('a round trip preserves additional properties', function (): void {
+test('a round trip preserves the additional properties of a model', function (): void {
     /** @var \Ds\Map<string, string> $additionalProperties */
     $additionalProperties = new \Ds\Map(['customField' => 'hello', 'anotherField' => 'world']);
     $metadata = (new Metadata(new \DateTime('2024-01-01T00:00:00+00:00')))
@@ -231,6 +231,10 @@ test('a declared property wins over a colliding additional property', function (
 
     expect($json)->toBe('{"createdAt":"2024-01-15T10:30:00.000+00:00","other":"y"}');
     expect(substr_count($json, '"createdAt"'))->toBe(1);
+
+    /* An unset declared property still owns its name, so the extra entry is dropped. */
+    $unset = (new Metadata())->withAdditionalProperties($additionalProperties);
+    expect(ObjectSerializer::serialize($unset))->toBe('{"other":"y"}');
 })->group('models010');
 
 test('once a model is built its properties cannot be reassigned', function (): void {
@@ -285,9 +289,15 @@ test('a copy clears an optional field only when null is passed explicitly else k
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('models whose decimal fields are numerically equal compare equal whatever their trailing zeros', function (): void {
-    expect(new DryFood(weightKg: 1.50))->toEqual(new DryFood(weightKg: 1.5));
-    expect(ObjectSerializer::deserialize('{"weightKg":1.50}', DryFood::class))
-        ->toEqual(ObjectSerializer::deserialize('{"weightKg":1.5}', DryFood::class));
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $priced = static fn (string $price): DryFood => new DryFood(weightKg: 1.0, pricePerKg: \Brick\Math\BigDecimal::of($price));
+    expect($priced('1.50')->equals($priced('1.5')))->toBeTrue();
+    expect($priced('1.50')->equals($priced('1.51')))->toBeFalse();
+
+    $long = ObjectSerializer::deserialize('{"weightKg":1,"pricePerKg":1.50}', DryFood::class);
+    $short = ObjectSerializer::deserialize('{"weightKg":1,"pricePerKg":1.5}', DryFood::class);
+    \assert($long instanceof DryFood && $short instanceof DryFood);
+    expect($long->equals($short))->toBeTrue();
 })->group('models018');
 
 test('equality includes additional properties', function (): void {

@@ -880,7 +880,7 @@ void main() {
     );
 
     test(
-      'toString dumps the fields and the additionalProperties map',
+      'the string form shows the fields and the additional properties map',
       tags: ['models012'],
       () {
         final metadata = Freeform(
@@ -1029,7 +1029,7 @@ void main() {
     );
 
     test(
-      'the SDK Makefile has an examples target that builds every file under examples',
+      'the SDK makefile has an examples target that builds every file under examples',
       tags: ['examples006'],
       () {
         final makefile = rootFile('Makefile');

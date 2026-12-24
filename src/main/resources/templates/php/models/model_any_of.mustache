@@ -3,6 +3,14 @@
 {{/classDocs}}
 class {{classname}} implements \Ds\Hashable
 {
+    /**
+     * The types of the variants, which the serializer refuses any other value by; null when one of
+     * them has no type that tells it from the others.
+     *
+     * @var list<string>|null
+     */
+    protected const ?array VARIANT_TYPES = {{{variantTypes}}};
+
     /** @return array<callable> */
     private static function anyOfCandidates(): array
     {
@@ -70,7 +78,7 @@ class {{classname}} implements \Ds\Hashable
 {{#accessors}}
 
     /**
-     * Creates this union holding a {{label}}.
+     * Creates this union holding a {{kind}}.
      */
     public static function from{{label}}({{{nativeType}}} $value): self
     {
@@ -78,7 +86,7 @@ class {{classname}} implements \Ds\Hashable
     }
 
     /**
-     * Whether a matched variant is a {{label}}.
+     * Whether a matched variant is a {{kind}}.
      */
     public function is{{label}}(): bool
     {
@@ -86,7 +94,7 @@ class {{classname}} implements \Ds\Hashable
     }
 
     /**
-     * The first matched {{label}}, or null when no matched variant is one.
+     * The first matched {{kind}}, or null when no matched variant is one.
      */
     public function as{{label}}(): ?{{{nativeType}}}
     {
@@ -104,5 +112,45 @@ class {{classname}} implements \Ds\Hashable
     {
         return new self(\{{invokerPackage}}\ObjectSerializer::resolveAnyOfAll($data, self::anyOfCandidates()));
     }
-{{>model_equals}}
+
+    /**
+     * The name of this union and the value it holds, shown as a model shows a property.
+     */
+    public function __toString(): string
+    {
+        return \{{invokerPackage}}\ObjectSerializer::describeUnion($this, $this->matchedInstances{{{secretArgument}}});
+    }
+
+    /**
+     * Whether $other holds the same content: the same variants, or variants that are written as the
+     * same JSON, so a decoded value equals the value a factory builds. A value of another class, or
+     * null, is never equal.
+     */
+    public function equals(mixed $other): bool
+    {
+        return $other instanceof self
+            && \{{invokerPackage}}\ObjectSerializer::anyOfEqual(
+                $this,
+                $this->matchedInstances,
+                $other,
+                $other->matchedInstances
+            );
+    }
+
+    /**
+     * A hash that equal models share, so a Ds\Set or Ds\Map stores equal models once: it is built from
+     * the class and the string, integer and boolean properties, whose equal values are always identical.
+     */
+    public function hash(): mixed
+    {
+        $parts = [$this::class];
+        foreach (get_object_vars($this) as $name => $value) {
+            if (is_string($value) || is_int($value) || is_bool($value)) {
+                $parts[] = $name . '=' . var_export($value, true);
+            }
+        }
+
+        return md5(implode("\0", $parts));
+    }
+
 }

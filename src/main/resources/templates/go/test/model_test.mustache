@@ -195,7 +195,7 @@ func TestModel_CopyingAModelNeverValidatesTheValuesItIsGiven(t *testing.T) {
 }
 
 // bhv: serializationobject182
-func TestModel_DecodingAnUnknownEnumValueFails(t *testing.T) {
+func TestModel_DeserializingAnUnknownEnumValueFailsWithASerializationError(t *testing.T) {
 	t.Parallel()
 	var item models.StockItem
 	if err := json.Unmarshal([]byte(`{"priority":1,"availability":"not-a-member"}`), &item); err == nil {
@@ -894,7 +894,7 @@ func TestNullable_ZeroValueIsUnsetAndHoldsNothing(t *testing.T) {
 
 // NewNull holds null, which is not the unset state.
 // bhv: models711
-func TestNullable_NewNullHoldsNullNotUnset(t *testing.T) {
+func TestNullable_ANullablePropertyThatIsExplicitlyNullHoldsNullAndIsNotReplacedByItsDefault(t *testing.T) {
 	t.Parallel()
 	field := models.NewNull[string]()
 	if field.IsUnset() || !field.IsNull() {
@@ -907,7 +907,7 @@ func TestNullable_NewNullHoldsNullNotUnset(t *testing.T) {
 
 // NewNullable holds the value it is given.
 // bhv: models712
-func TestNullable_NewNullableHoldsTheValue(t *testing.T) {
+func TestNullable_ANullablePropertyDecodedWithAValueHoldsThatValue(t *testing.T) {
 	t.Parallel()
 	field := models.NewNullable("x")
 	got, ok := field.Get()
@@ -929,7 +929,7 @@ func TestNullable_PtrReturnsACopyOfTheValue(t *testing.T) {
 
 // Null is written as null, and a value as its JSON.
 // bhv: models714
-func TestNullable_MarshalsNullAsNull(t *testing.T) {
+func TestNullable_ANullablePropertyThatHoldsNullIsWrittenAsNull(t *testing.T) {
 	t.Parallel()
 	data, err := json.Marshal(models.NewNull[int]())
 	if err != nil {
@@ -955,7 +955,7 @@ func TestNullable_MarshalsAValueAsItsJSON(t *testing.T) {
 
 // A JSON null is read as null, not as unset.
 // bhv: models716
-func TestNullable_UnmarshalsNullAsNull(t *testing.T) {
+func TestNullable_AJSONNullReadAndWrittenAgainStaysNullAndDoesNotBecomeTheDefault(t *testing.T) {
 	t.Parallel()
 	var field models.Nullable[int]
 	if err := json.Unmarshal([]byte("null"), &field); err != nil {

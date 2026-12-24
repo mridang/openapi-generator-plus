@@ -44,7 +44,7 @@ internal sealed class FulfilmentStateConverter : JsonConverter<FulfilmentState>
         {
             "pending" => FulfilmentState.Pending,
             "shipped" => FulfilmentState.Shipped,
-            _ => throw new JsonException($"Unknown value '{value}' for enum FulfilmentState."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum FulfilmentState"),
         };
     }
 
@@ -60,7 +60,9 @@ internal sealed class FulfilmentStateConverter : JsonConverter<FulfilmentState>
             {
                 FulfilmentState.Pending => "pending",
                 FulfilmentState.Shipped => "shipped",
-                _ => throw new JsonException($"Unknown value '{value}' for enum FulfilmentState."),
+                _ => throw new JsonException(
+                    $"Unexpected value '{value}' for enum FulfilmentState"
+                ),
             },
             options
         );

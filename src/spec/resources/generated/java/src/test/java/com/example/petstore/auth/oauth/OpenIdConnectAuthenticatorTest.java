@@ -106,7 +106,7 @@ class OpenIdConnectAuthenticatorTest {
 
   @Test
   @Tag("authoidc010")
-  @DisplayName("fetches discovery document")
+  @DisplayName("the OpenID Connect authenticator fetches the discovery document")
   void fetchesDiscoveryDocument() {
     AtomicReference<String> capturedMethod = new AtomicReference<>();
     AtomicReference<String> capturedUrl = new AtomicReference<>();
@@ -172,7 +172,8 @@ class OpenIdConnectAuthenticatorTest {
   void discoveryFollowsARedirectAndCarriesNoneOfTheTransportDefaultHeaders() throws Exception {
     List<String> defaultHeaders = new java.util.concurrent.CopyOnWriteArrayList<>();
     com.sun.net.httpserver.HttpServer server =
-        com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+        com.sun.net.httpserver.HttpServer.create(
+            new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
     String base = "http://127.0.0.1:" + server.getAddress().getPort();
     server.createContext(
         "/.well-known/openid-configuration",
@@ -298,7 +299,7 @@ class OpenIdConnectAuthenticatorTest {
 
   @Test
   @Tag("authoauthtwotokenmgr030")
-  @DisplayName("throws when no api client injected")
+  @DisplayName("raises when no api client injected")
   void throwsWhenNoApiClientInjected() {
     OpenIdConnectAuthenticator auth = createAuthenticator();
 
@@ -375,7 +376,7 @@ class OpenIdConnectAuthenticatorTest {
 
   @Test
   @Tag("authoidc024")
-  @DisplayName("throws when discovery issuer does not match the discovery url")
+  @DisplayName("a discovery issuer that does not match the discovery URL is refused")
   void throwsWhenDiscoveryIssuerDoesNotMatchTheDiscoveryUrl() {
     ApiClient client =
         (method, url, headers, body) ->
@@ -603,7 +604,7 @@ class OpenIdConnectAuthenticatorTest {
 
   @Test
   @Tag("authoidc025")
-  @DisplayName("throws when discovery missing authorization endpoint")
+  @DisplayName("a discovery document without an authorization endpoint is refused")
   void throwsWhenDiscoveryMissingAuthorizationEndpoint() {
     ApiClient client =
         (method, url, headers, body) ->
@@ -626,7 +627,7 @@ class OpenIdConnectAuthenticatorTest {
 
   @Test
   @Tag("authoidc026")
-  @DisplayName("throws when discovery missing token endpoint")
+  @DisplayName("a discovery document without a token endpoint is refused")
   void throwsWhenDiscoveryMissingTokenEndpoint() {
     ApiClient client =
         (method, url, headers, body) ->
@@ -1242,6 +1243,25 @@ class OpenIdConnectAuthenticatorTest {
     assertEquals("OIDC discovery document is not a JSON object", ex.getMessage());
     assertNull(ex.getCause());
     assertFalse(ex.getMessage().contains("leaked-body"));
+  }
+
+  @Test
+  @Tag("langjava075")
+  @DisplayName(
+      "a discovery document that is not valid JSON raises a serialization error with no parser"
+          + " detail")
+  void discoveryDocumentThatIsNotValidJSONRaisesASerializationErrorWithNoParserDetail() {
+    ApiClient client =
+        (method, url, headers, body) ->
+            new ApiHttpResponse(200, "{leaked-body", ApiHttpResponse.ResponseHeaders.empty());
+
+    OpenIdConnectAuthenticator auth = createAuthenticator();
+    auth.setApiClient(client);
+
+    SerializationException ex =
+        assertThrowsExactly(SerializationException.class, () -> auth.buildAuthorizationUrl(null));
+    assertEquals("OIDC discovery document is not valid JSON", ex.getMessage());
+    assertNull(ex.getCause());
   }
 
   @Test

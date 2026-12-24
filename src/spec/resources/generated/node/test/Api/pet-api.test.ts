@@ -331,7 +331,7 @@ describe("PetApi", () => {
   });
 
   // bhv: operations502
-  test("a media type method sends only its own media type in Accept", async () => {
+  test("a method named for a non primary media type sends only that type in Accept", async () => {
     const sent: Record<string, string>[] = [];
     const capturingClient: ApiClient = {
       async sendRequest(): Promise<ApiHttpResponse> {
@@ -371,7 +371,7 @@ describe("PetApi", () => {
   });
 
   // bhv: operations503
-  test("the plain photo method sends every declared media type in Accept in declaration order", async () => {
+  test("a call without a per call Accept sends every declared media type in order", async () => {
     const sent: Record<string, string>[] = [];
     const capturingClient: ApiClient = {
       async sendRequest(): Promise<ApiHttpResponse> {
@@ -453,7 +453,7 @@ describe("PetApi", () => {
   // the declared */*, the bytes go out and come back verbatim, and a type
   // outside the range or a range itself is refused.
   // bhv: operations850
-  test("uploadPetScan sends the chosen type inside the declared media range", async () => {
+  test("upload pet scan sends the chosen type inside the declared media range", async () => {
     const sent: { headers: Record<string, string>; body: unknown }[] = [];
     const capturingClient: ApiClient = {
       async sendRequest(): Promise<ApiHttpResponse> {
@@ -956,7 +956,7 @@ describe("PetApi", () => {
   // arrives as a JSON string literal (quotes included). The SDK must JSON-parse
   // it and then base64-decode the inner string to the raw bytes.
   // bhv: operations062
-  test("getting a pet avatar thumbnail decodes a JSON string literal as base64 bytes", async () => {
+  test("get pet avatar thumbnail decodes a JSON string literal as base64 bytes", async () => {
     const { api: mockApi, close } = await createMockServer(
       200,
       "application/json",
@@ -993,7 +993,7 @@ describe("PetApi", () => {
   // 200 with an empty body must surface a typed ApiException from the plain
   // convenience method, never a silently-cast undefined.
   // bhv: operations036
-  test("empty body on a body returning op throws ApiError", async () => {
+  test("an empty body on an operation that returns a value raises an API error", async () => {
     const { api: mockApi, close } = await createMockServer(
       200,
       "application/json",
@@ -1131,7 +1131,7 @@ describe("PetApi", () => {
   // the empty string the same way it rejects null, matching go/rust/swift/elixir.
   // Validation happens before any HTTP call, so no mock server is needed.
   // bhv: operations049
-  test("get pet by name empty required string query param throws", async () => {
+  test("get pet by name empty required string query param raises", async () => {
     await expect(
       api.getPetByName("Rex", {
         category: "",
@@ -1167,7 +1167,7 @@ describe("PetApi", () => {
   });
 
   // bhv: operations052
-  test("get pet by name throws when required path param is empty", async () => {
+  test("an empty required path parameter is refused", async () => {
     await expect(
       api.getPetByName("", {
         category: "dog",
@@ -1543,7 +1543,7 @@ describe("PetApi multipart model-part serialization", () => {
   });
 
   // bhv: serializationwire505
-  test("a multipart part whose encoding lists several content types is sent with the default type when none is picked", async () => {
+  test("a multipart part whose encoding lists several content types sends the SDK default when none is picked", async () => {
     const { api, getCapture, close } = await captureMultipartBody();
     try {
       try {
@@ -1562,7 +1562,7 @@ describe("PetApi multipart model-part serialization", () => {
   });
 
   // bhv: serializationwire506
-  test("a content type a multipart part does not list is refused with the serialization error and nothing is sent", async () => {
+  test("a chosen content type outside the declared list is refused and nothing is sent", async () => {
     const { api, getCapture, close } = await captureMultipartBody();
     try {
       const failure: unknown = await api
@@ -1582,7 +1582,7 @@ describe("PetApi multipart model-part serialization", () => {
   });
 
   // bhv: serializationwire507
-  test("a supplied multipart part header is sent on its part after the fixed headers", async () => {
+  test("a supplied part header with no fixed value is sent on its part after the fixed headers", async () => {
     const { api, getCapture, close } = await captureMultipartBody();
     try {
       try {
@@ -1603,7 +1603,7 @@ describe("PetApi multipart model-part serialization", () => {
   });
 
   // bhv: serializationwire508
-  test("a multipart part header value holding a line break is refused with the serialization error and nothing is sent", async () => {
+  test("a part header value holding a line break is refused and nothing is sent", async () => {
     const { api, getCapture, close } = await captureMultipartBody();
     try {
       const failure: unknown = await api
@@ -1624,7 +1624,7 @@ describe("PetApi multipart model-part serialization", () => {
   });
 
   // bhv: serializationwire509
-  test("a multipart part header with no fixed value is not sent when the caller does not supply it", async () => {
+  test("a part header the caller does not supply is not sent and the fixed one still is", async () => {
     const { api, getCapture, close } = await captureMultipartBody();
     try {
       try {
@@ -2670,7 +2670,7 @@ describe("PetApi against a recording client", () => {
     });
 
     // bhv: operations080
-    test("add pet uses the first declared scheme the client holds a credential for", async () => {
+    test("test add pet uses the first declared scheme the client holds a credential for", async () => {
       const petApi = new PetApi(recordingClient, config, null, {
         petStoreBearer: bearer,
         apiKeyHeader: apiKey,

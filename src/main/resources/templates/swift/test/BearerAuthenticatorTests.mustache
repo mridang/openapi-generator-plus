@@ -18,6 +18,26 @@ import Testing
         #expect(headers["Authorization"] == "Bearer xyz")
     }
 
+    /* A token is the argument, else the environment variable; one found in neither place fails at construction. */
+    // bhv: langswift109
+    @Test("a bearer token comes from the argument else the environment and one found in neither names the variable")
+    func testABearerTokenComesFromTheArgumentElseTheEnvironment() async throws {
+        let env = ["{{envTokenVariable}}": "env-token"]
+        let fromEnvironment = try BearerAuthenticator.fromEnvironment(
+            host: "https://api.example.com", token: nil, environment: env)
+        #expect(try await fromEnvironment.authHeaders() == ["Authorization": "Bearer env-token"])
+        let explicit = try BearerAuthenticator.fromEnvironment(
+            host: "https://api.example.com", token: "explicit-token", environment: env)
+        #expect(try await explicit.authHeaders() == ["Authorization": "Bearer explicit-token"])
+        #expect(
+            throws: ConfigurationException.invalidArgument(
+                "Missing the credential 'token': pass it, or set the {{envTokenVariable}} environment variable")
+        ) {
+            _ = try BearerAuthenticator.fromEnvironment(
+                host: "https://api.example.com", token: nil, environment: ["{{envTokenVariable}}": ""])
+        }
+    }
+
     // bhv: authbearer003
     @Test("already prefixed token is not doubled")
     func testAlreadyPrefixedTokenIsNotDoubled() async throws {
@@ -54,7 +74,7 @@ import Testing
      * representation must never expose the stored token and must show the
      * `***` redaction marker. */
     // bhv: authbearer011
-    @Test("the string form of the bearer authenticator masks the token")
+    @Test("the string form of a bearer authenticator masks the token")
     func testTheStringFormOfTheBearerAuthenticatorMasksTheToken() async throws {
         let auth = try BearerAuthenticator(host: "https://api.example.com", token: "xyz")
         let description = String(describing: auth)

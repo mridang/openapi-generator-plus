@@ -121,11 +121,11 @@ defmodule PetstoreClient.BodySource do
     %__MODULE__{kind: :once, source: source, length: length, replayable: false}
   end
 
-  @doc """
-  A multipart body: `pieces` in wire order, each a binary (text the SDK holds) or a `BodySource`
-  (a file part, read as the body is sent). The length is the sum of the parts when every part's
-  length is known when the body is opened, else the body is sent chunked.
-  """
+  @doc false
+  # A multipart body: `pieces` in wire order, each a binary (text the SDK holds) or a `BodySource`
+  # (a file part, read as the body is sent). The length is the sum of the parts when every part's
+  # length is known when the body is opened, else the body is sent chunked. It is not part of the
+  # public surface: a caller sends a multipart body as the list of its fields.
   @spec multipart([binary() | t()]) :: t()
   def multipart(pieces) when is_list(pieces) do
     %__MODULE__{

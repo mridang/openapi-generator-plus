@@ -116,7 +116,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations081")
-  @DisplayName("add pet sends the configured credentials")
+  @DisplayName("adding a pet with a client level authenticator sends its credential")
   void testAddPetUsingConfiguredCredentials() throws Exception {
     // The Options arg is optional: omitting it sends the configured credentials
     // (the default Authorization header set in setUp), which must satisfy the
@@ -137,7 +137,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations025")
-  @DisplayName("add pet with http info")
+  @DisplayName("add pet with http info returns the full result with its status code")
   void addPetWithHttpInfo() throws Exception {
     Pet pet =
         Pet.builder()
@@ -167,7 +167,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations042")
-  @DisplayName("find pets by status with http info")
+  @DisplayName("find pets by status with http info returns the full result with its status code")
   void findPetsByStatusWithHttpInfo() throws Exception {
     var result =
         api.findPetsByStatusWithHttpInfo(new FindPetsByStatusOptions().status("available"));
@@ -189,7 +189,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations048")
-  @DisplayName("get pet by id with http info")
+  @DisplayName("get pet by id with http info returns the full result with its status code")
   void getPetByIdWithHttpInfo() throws Exception {
     var result = api.getPetByIdWithHttpInfo(1L);
     assertNotNull(result);
@@ -216,7 +216,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations088")
-  @DisplayName("update pet with http info")
+  @DisplayName("update pet with http info returns the full result with its status code")
   void updatePetWithHttpInfo() throws Exception {
     Pet pet =
         Pet.builder()
@@ -243,7 +243,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations031")
-  @DisplayName("delete pet with http info")
+  @DisplayName("delete pet with http info returns the full result with its status code")
   void deletePetWithHttpInfo() throws Exception {
     var result = api.deletePetWithHttpInfo(1L);
     assertNotNull(result);
@@ -290,7 +290,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations063")
-  @DisplayName("get pet avatar thumbnail rejects malformed base 64 with a serialization error")
+  @DisplayName("get pet avatar thumbnail rejects malformed base64 with a serialization error")
   void getPetAvatarThumbnailRejectsMalformedBase64WithASerializationError() {
     ApiClient malformed =
         (method, url, headers, body) ->
@@ -452,7 +452,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations054")
-  @DisplayName("get pet passport with http info")
+  @DisplayName("get pet passport with http info returns the full result with its status code")
   void getPetPassportWithHttpInfo() throws Exception {
     var result = api.getPetPassportWithHttpInfo(1L);
     assertNotNull(result);
@@ -512,7 +512,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations036")
-  @DisplayName("empty body on a body returning op throws api error")
+  @DisplayName("an empty body on an operation that returns a value raises an API error")
   void emptyBodyOnABodyReturningOpThrowsApiError() throws Exception {
     // A 200 with an empty body for a body-returning operation must surface
     // as a typed ApiException from the plain convenience accessor, never a
@@ -728,7 +728,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations082")
-  @DisplayName("no operation options class offers a per-call authenticator")
+  @DisplayName("no operation options object offers a per call authenticator")
   void testNoOperationOptionsOffersAPerCallAuthenticator() {
     for (Class<?> options : List.of(AddPetOptions.class, DeletePetOptions.class)) {
       assertThat(
@@ -743,7 +743,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations078")
-  @DisplayName("add pet uses configured credentials when no scheme credential is held")
+  @DisplayName("add pet uses the client credentials when no scheme credential is held")
   void testAddPetUsesConfiguredCredentialsWhenNoSchemeCredentialIsHeld() throws Exception {
     // When the client holds no credential for the operation's scheme, the
     // credentials configured on the Configuration (the default Authorization
@@ -862,7 +862,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations052")
-  @DisplayName("get pet by name throws when required path param is empty")
+  @DisplayName("an empty required path parameter is refused")
   void getPetByNameThrowsWhenRequiredPathParamIsEmpty() {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
@@ -987,7 +987,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations059")
-  @DisplayName("get pet tag sends byte parameters as standard padded base 64")
+  @DisplayName("get pet tag sends byte parameters as standard padded base64")
   void getPetTagSendsByteParametersAsStandardPaddedBase64() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
@@ -1153,7 +1153,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations049")
-  @DisplayName("get pet by name empty required string query param throws")
+  @DisplayName("get pet by name empty required string query param raises")
   void getPetByNameEmptyRequiredStringQueryParamThrows() throws Exception {
     // Parity with go/rust/swift/elixir: a required STRING param that is the
     // empty string "" is treated as absent and must fail client-side with
@@ -1454,7 +1454,7 @@ class PetApiTest {
 
   @Test
   @Tag("serializationwire504")
-  @DisplayName("a multipart part with a chosen content type sends that type as its content type")
+  @DisplayName("a multipart part whose encoding lists several content types is sent with the one the caller picks")
   void multipartPartWithAChosenContentTypeSendsThatTypeAsItsContentType() throws Exception {
     final byte[][] capturedBody = new byte[1][];
     HttpServer server = startWireCaptureServer(capturedBody);
@@ -1481,7 +1481,7 @@ class PetApiTest {
 
   @Test
   @Tag("serializationwire505")
-  @DisplayName("a multipart part with no chosen content type is sent as it was before")
+  @DisplayName("a multipart part whose encoding lists several content types sends the SDK default when none is picked")
   void multipartPartWithNoChosenContentTypeIsSentAsItWasBefore() throws Exception {
     final byte[][] capturedBody = new byte[1][];
     HttpServer server = startWireCaptureServer(capturedBody);
@@ -1531,7 +1531,7 @@ class PetApiTest {
 
   @Test
   @Tag("serializationwire507")
-  @DisplayName("a supplied part header is sent on its part after the fixed headers")
+  @DisplayName("a supplied part header with no fixed value is sent on its part after the fixed headers")
   void suppliedPartHeaderIsSentOnItsPartAfterTheFixedHeaders() throws Exception {
     final byte[][] capturedBody = new byte[1][];
     HttpServer server = startWireCaptureServer(capturedBody);
@@ -1587,7 +1587,7 @@ class PetApiTest {
 
   @Test
   @Tag("serializationwire509")
-  @DisplayName("a part header that is not supplied is not sent and the fixed header still is")
+  @DisplayName("a part header the caller does not supply is not sent and the fixed one still is")
   void partHeaderThatIsNotSuppliedIsNotSentAndTheFixedHeaderStillIs() throws Exception {
     final byte[][] capturedBody = new byte[1][];
     HttpServer server = startWireCaptureServer(capturedBody);
@@ -2180,7 +2180,7 @@ class PetApiTest {
 
   @Test
   @Tag("operations077")
-  @DisplayName("set pet avatar thumbnail still sends a byte body as a base 64 json string")
+  @DisplayName("set pet avatar thumbnail still sends a byte body as a base64 json string")
   void setPetAvatarThumbnailStillSendsAByteBodyAsABase64JsonString() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =

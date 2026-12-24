@@ -33,7 +33,7 @@ describe Petstore::Client::ApiResult do
   end
 
   # bhv: results001
-  it 'an API result allows nil data for an empty response' do
+  it 'an API result allows null data for an empty response' do
     result = Petstore::Client::ApiResult.new(
       status_code: 204, data: nil, raw_body: '', headers: {}
     )
@@ -49,7 +49,7 @@ describe Petstore::Client::ApiResult do
   end
 
   # bhv: results002
-  it 'an API result exposes the response headers' do
+  it 'an API result exposes the response headers it was built with' do
     headers = { 'Content-Type' => 'application/json', 'X-Request-Id' => 'abc123' }
     result = Petstore::Client::ApiResult.new(
       status_code: 200, data: nil, raw_body: '', headers: headers
@@ -64,6 +64,14 @@ describe Petstore::Client::ApiResult do
       status_code: 200, data: nil, raw_body: '', headers: { 'Content-Type' => 'application/json' }
     )
     _(result.headers).must_be :frozen?
+  end
+
+  # bhv: langruby109
+  it 'the response headers list their names in lower case in the order they arrived' do
+    headers = Petstore::Client::ResponseHeaders.new('X-Second' => 'b', 'Content-Type' => %w[a b])
+
+    _(headers.names).must_equal %w[x-second content-type]
+    _(headers.without('x-second').names).must_equal %w[content-type]
   end
 
   # bhv: langruby016

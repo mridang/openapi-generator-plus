@@ -78,7 +78,7 @@ describe Petstore::Client::Auth::BasicAuthenticator do
   end
 
   # bhv: langruby019
-  it 'ISO 8859 1 basic credentials are transcoded to UTF 8 before they are encoded' do
+  it 'ISO 8859 1 basic credentials are transcoded to UTF-8 before they are encoded' do
     latin1 = 'café'.encode(Encoding::ISO_8859_1)
     auth = Petstore::Client::Auth::BasicAuthenticator.new('https://api.example.com', latin1, 'pässwörd')
     _(auth.auth_headers['Authorization']).must_equal 'Basic Y2Fmw6k6cMOkc3N3w7ZyZA=='
@@ -122,7 +122,7 @@ describe Petstore::Client::Auth::BasicAuthenticator do
   end
 
   # bhv: authbasic005
-  it 'password is not leaked in default to string' do
+  it 'the string form of a basic authenticator never contains the password' do
     auth = Petstore::Client::Auth::BasicAuthenticator.new('https://api.example.com', 'alice', 's3cret')
     _(auth.to_s).wont_include 's3cret'
     _(auth.to_s).wont_include 's3cret'

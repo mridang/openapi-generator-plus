@@ -218,7 +218,7 @@ public class OAuth2TokenManagerTest
         Assert.Equal("application/json", client.LastHeaders["Accept"]);
     }
 
-    [Fact(DisplayName = "stores refresh token")]
+    [Fact(DisplayName = "the token manager stores the refresh token from a token response")]
     [Trait("bhv", "authoauthtwotokenmgr028")]
     public async global::System.Threading.Tasks.Task StoresRefreshToken()
     {
@@ -267,7 +267,7 @@ public class OAuth2TokenManagerTest
         Assert.Equal("tok1", second);
     }
 
-    [Fact(DisplayName = "refetches token when expired")]
+    [Fact(DisplayName = "an expired token is fetched again on the next call")]
     [Trait("bhv", "authoauthtwotokenmgr021")]
     public async global::System.Threading.Tasks.Task RefetchesTokenWhenExpired()
     {
@@ -346,7 +346,7 @@ public class OAuth2TokenManagerTest
         Assert.Equal("tok2", second);
     }
 
-    [Fact(DisplayName = "throws when no api client injected")]
+    [Fact(DisplayName = "raises when no api client injected")]
     [Trait("bhv", "authoauthtwotokenmgr030")]
     public async global::System.Threading.Tasks.Task ThrowsWhenNoApiClientInjected()
     {
@@ -774,7 +774,7 @@ public class OAuth2TokenManagerTest
         Assert.Equal("inf2", second);
     }
 
-    [Fact(DisplayName = "expires in negative skips caching")]
+    [Fact(DisplayName = "a token response with a negative lifetime is not cached")]
     [Trait("bhv", "authoauthtwotokenmgr011")]
     public async global::System.Threading.Tasks.Task ExpiresInNegativeSkipsCaching()
     {
@@ -909,7 +909,7 @@ public class OAuth2TokenManagerTest
         );
     }
 
-    [Fact(DisplayName = "throws when token request fails")]
+    [Fact(DisplayName = "a failed token request raises an error")]
     [Trait("bhv", "authoauthtwotokenmgr031")]
     public async global::System.Threading.Tasks.Task ThrowsWhenTokenRequestFails()
     {
@@ -1465,7 +1465,7 @@ public class OAuth2TokenManagerTest
         }
     }
 
-    [Fact(DisplayName = "token transport failure propagates network exception")]
+    [Fact(DisplayName = "a transport failure during the token request surfaces as a network error")]
     [Trait("bhv", "authoauthtwotokenmgr037")]
     public async global::System.Threading.Tasks.Task TokenTransportFailurePropagatesNetworkException()
     {
@@ -1515,7 +1515,7 @@ public class OAuth2TokenManagerTest
         Assert.IsNotAssignableFrom<ApiException>(serverError);
     }
 
-    [Fact(DisplayName = "token response missing access token throws typed error")]
+    [Fact(DisplayName = "a token response without an access token raises the typed token error")]
     [Trait("bhv", "authoauthtwotokenmgr036")]
     public async global::System.Threading.Tasks.Task TokenResponseMissingAccessTokenThrowsTypedError()
     {
@@ -2554,6 +2554,27 @@ public class OAuth2TokenManagerTest
             ),
             second
         );
+    }
+
+    [Fact(
+        DisplayName = "a negative interval or expiry in a device authorization response is read as zero"
+    )]
+    [Trait("bhv", "langcsharp094")]
+    public async global::System.Threading.Tasks.Task ANegativeIntervalOrExpiryInADeviceAuthorizationResponseIsReadAsZero()
+    {
+        var client = new FakeApiClient();
+        client.Enqueue(
+            "{\"device_code\":\"dc\",\"user_code\":\"UC-1\",\"verification_uri\":\"https://auth.example.com/activate\","
+                + "\"expires_in\":-600,\"interval\":-1}"
+        );
+        var auth = DeviceAuthenticator(client);
+
+        var authorization = await auth.RequestDeviceAuthorizationAsync(
+            TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal(0L, authorization.ExpiresIn);
+        Assert.Equal(0L, authorization.Interval);
     }
 
     [Theory(DisplayName = "an unusable device authorization response is a token error")]

@@ -4,12 +4,21 @@ defmodule PetstoreClient.SecretStringTest do
   alias PetstoreClient.SecretString
 
   @tag bhv: "secretstring001"
-  test "every print form shows the placeholder" do
+  test "every default text form prints the placeholder and never the value" do
     value = SecretString.new("hunter2")
 
     assert to_string(value) == "***"
     refute inspect(value) =~ "hunter2"
     refute "#{value}" =~ "hunter2"
+  end
+
+  @tag bhv: "langelixir114"
+  test "a secret held by a nested struct prints as the placeholder at any depth" do
+    inner = %{password: SecretString.new("hunter2")}
+    outer = %{account: inner, accounts: [inner]}
+
+    refute inspect(outer) =~ "hunter2"
+    assert inspect(outer) =~ "***"
   end
 
   @tag bhv: "secretstring002"

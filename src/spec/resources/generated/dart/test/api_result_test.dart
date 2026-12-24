@@ -81,7 +81,7 @@ void main() {
     });
 
     test(
-      'the headers of a response are a copy taken when the response is built',
+      'the headers of an API result are a read only copy taken when the result is built',
       tags: ['results006'],
       () {
         final source = {
@@ -115,7 +115,7 @@ void main() {
     );
 
     test(
-      'an API result exposes the response headers',
+      'an API result exposes the response headers it was built with',
       tags: ['results002'],
       () {
         final source = {

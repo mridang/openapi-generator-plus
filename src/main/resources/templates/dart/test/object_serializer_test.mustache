@@ -130,7 +130,7 @@ void main() {
       expect(decoded?.name, equals('Exact'));
     });
 
-    test('object keys that differ only by an escape sequence are one key and the last value wins', tags: ['misc119'], () {
+    test('two object keys that differ only by an escape sequence are one key and the last value wins', tags: ['misc119'], () {
       final decoded = deserialize<Category>(r'{"name":"First","name":"Last"}', Category.fromJson);
       expect(decoded?.name, equals('Last'));
     });
@@ -372,7 +372,7 @@ void main() {
     // generated payloads often emit one and jsonDecode rejects it. The SDK
     // strips it transparently (parity with Java Jackson / C# System.Text.Json)
     // so a BOM-prefixed body still deserializes into the model. GREEN here.
-    test('deserialize strips a leading UTF 8 BOM before parsing into a model', tags: ['serializationobject060'], () {
+    test('deserialize strips a leading UTF-8 BOM before parsing into a model', tags: ['serializationobject060'], () {
       const bomJson = '﻿{"id":1,"name":"Dogs"}';
       final category = deserialize<Category>(bomJson, Category.fromJson);
       expect(category, isNotNull);
@@ -561,7 +561,7 @@ void main() {
       expect(toPathValue(null), equals(''));
     });
 
-    test('a string query value is written as is', tags: ['serializationobject167'], () {
+    test('a string is written as itself in a query value', tags: ['serializationobject167'], () {
       expect(toQueryValue('hello', ''), equals('hello'));
     });
 
@@ -702,7 +702,7 @@ void main() {
       expect(secret.toString(), equals('{{secretPlaceholder}}'));
     });
 
-    test('stringify returns a string unchanged', tags: ['serializationobject159'], () {
+    test('a string is written as itself', tags: ['serializationobject159'], () {
       expect(stringify('hello'), equals('hello'));
     });
 
@@ -756,7 +756,7 @@ void main() {
           equals({'username': 'u', 'password': secret}));
     });
 
-    test('stringify writes a boolean as true or false', tags: ['serializationobject155'], () {
+    test('a boolean is stringified as true or false', tags: ['serializationobject155'], () {
       expect(stringify(true), equals('true'));
       expect(stringify(false), equals('false'));
     });
@@ -859,7 +859,7 @@ void main() {
       expect(result, contains('日本'));
     });
 
-    test('tab character escaped properly in json', tags: ['serializationobject160'], () {
+    test('a tab character is escaped in JSON', tags: ['serializationobject160'], () {
       final result = serialize({'key': 'a\tb'});
       expect(result, contains(r'\t'));
     });
@@ -990,7 +990,7 @@ void main() {
       }
     });
 
-    test('request JSON writes the line and paragraph separators and DEL literally and escapes only quote and backslash', tags: ['serializationobject124'], () {
+    test('request JSON writes U 2028 U 2029 and DEL literally and escapes only quote and backslash', tags: ['serializationobject124'], () {
       final out = serialize({'k': 'a\u2028b\u2029c\u007fd/<>&\u00e9'});
       expect(out, equals('{"k":"a\u2028b\u2029c\u007fd/<>&\u00e9"}'));
     });
@@ -1159,7 +1159,7 @@ void main() {
       });
     });
 
-    test('declared keys decode into their model fields', tags: ['serializationobject047'], () {
+    test('the declared keys of a strict model decode into their fields', tags: ['serializationobject047'], () {
       final tag = deserialize('{"id":1,"name":"x"}', StrictTag.fromJson);
       expect(tag!.id, equals(1));
       expect(tag.name, equals('x'));
@@ -1271,7 +1271,7 @@ void main() {
           matches(RegExp(r'[+-]\d{2}:\d{2}$')));
     });
 
-    test('serializes a Date Time in the canonical date time form', tags: ['serializationobject151'], () {
+    test('serializes a date time in the canonical date time form', tags: ['serializationobject151'], () {
       expect(stringify(DateTime.utc(2024, 1, 1, 12, 30, 45, 678)),
           matches(RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}\+00:00$')));
     });
@@ -1294,7 +1294,7 @@ void main() {
       expect(tag.name, equals('x'));
     });
 
-    test('unknown enum value raises SerializationError', tags: ['serializationobject172'], () {
+    test('an unknown enum value raises a serialization error', tags: ['serializationobject172'], () {
       expect(
         () => deserialize<StockItem>(
             '{"priority":1,"availability":"NotAStatus"}', StockItem.fromJson),
@@ -1322,28 +1322,28 @@ void main() {
           equals('2020-05-06T07:08:09.000+00:00'));
     });
 
-    test('wrong primitive type throws SerializationException', tags: ['serializationobject180'], () {
+    test('a JSON value of the wrong primitive type raises a serialization error', tags: ['serializationobject180'], () {
       expect(
         () => deserialize<Category>('{"id":"one","name":"x"}', Category.fromJson),
         throwsA(isA<SerializationException>()),
       );
     });
 
-    test('truncated JSON raises SerializationError', tags: ['serializationobject170'], () {
+    test('truncated JSON raises a serialization error', tags: ['serializationobject170'], () {
       expect(
         () => deserializeRaw('{'),
         throwsA(isA<SerializationException>()),
       );
     });
 
-    test('incomplete JSON object raises SerializationError', tags: ['serializationobject089'], () {
+    test('an incomplete JSON object raises a serialization error', tags: ['serializationobject089'], () {
       expect(
         () => deserializeRaw('{"name":'),
         throwsA(isA<SerializationException>()),
       );
     });
 
-    test('thrown SerializationError has a cause referencing original error', tags: ['serializationobject162'], () {
+    test('a serialization error keeps the original error as its cause', tags: ['serializationobject162'], () {
       try {
         deserializeRaw('{');
         fail('Expected SerializationException');
@@ -1388,7 +1388,7 @@ void main() {
     // SerializationException, NOT silently wrap the raw dict in a union
     // container. With no discriminator value the switch lands on the
     // `default:` branch (disc == null) and throws.
-    test('fromJson throws when the discriminator property is missing', tags: ['serializationobject085'], () {
+    test('a model decoded from JSON without its discriminator property raises a serialization error', tags: ['serializationobject085'], () {
       final input = <String, dynamic>{'weightKg': 5.0};
       expect(
         () => PetFood.fromJson(input),
@@ -1598,7 +1598,7 @@ void main() {
       );
     });
 
-    test('fromJson silently ignores unknown extra fields', tags: ['serializationobject082'], () {
+    test('a model decoded from JSON silently ignores unknown extra fields', tags: ['serializationobject082'], () {
       final input = <String, dynamic>{
         'id': 1,
         'name': 'Fido',
@@ -1622,7 +1622,7 @@ void main() {
     // explicitly NULL must hard-fail with the SDK's SerializationException rather
     // than silently building a partial object. Pet requires both `name` and
     // `photoUrls`.
-    test('fromJson throws when a required field is absent', tags: ['serializationobject083'], () {
+    test('fromJson raises when a required field is absent', tags: ['serializationobject083'], () {
       final input = <String, dynamic>{
         'id': 1,
         // 'name' omitted entirely
@@ -1634,7 +1634,7 @@ void main() {
       );
     });
 
-    test('fromJson throws when a required field is explicitly null', tags: ['serializationobject084'], () {
+    test('fromJson raises when a required field is explicitly null', tags: ['serializationobject084'], () {
       final input = <String, dynamic>{
         'id': 1,
         'name': null,
@@ -1646,7 +1646,7 @@ void main() {
       );
     });
 
-    test('deserialize throws when a required field is missing', tags: ['serializationobject063'], () {
+    test('deserialize raises when a required field is missing', tags: ['serializationobject063'], () {
       final input = <String, dynamic>{
         'id': 1,
         'name': 'Fido',
@@ -1658,7 +1658,7 @@ void main() {
       );
     });
 
-    test('deserialize throws when a required container field is explicitly null', tags: ['serializationobject062'], () {
+    test('deserialize raises when a required container field is explicitly null', tags: ['serializationobject062'], () {
       final input = <String, dynamic>{
         'id': 1,
         'name': 'Fido',
@@ -1738,7 +1738,7 @@ void main() {
     // the `google.protobuf.Duration` JSON form (a decimal second count
     // suffixed with `s`, e.g. `5400s`) and `Duration` in memory.
 
-    test('parseProtobufDuration parses whole seconds', tags: ['serializationobject112'], () {
+    test('a whole-second duration string is parsed to a duration', tags: ['serializationobject112'], () {
       expect(parseProtobufDuration('5400s'),
           equals(const Duration(hours: 1, minutes: 30)));
     });
@@ -1750,7 +1750,7 @@ void main() {
       );
     });
 
-    test('zero Duration stringifies as 0s', tags: ['serializationobject181'], () {
+    test('a zero duration is written as 0s', tags: ['serializationobject181'], () {
       expect(parseProtobufDuration('0s'), equals(Duration.zero));
     });
 
@@ -1786,7 +1786,7 @@ void main() {
       }
     });
 
-    test('parses negative durations', tags: ['serializationobject113'], () {
+    test('a negative duration is parsed', tags: ['serializationobject113'], () {
       expect(parseProtobufDuration('-3600s'),
           equals(const Duration(hours: -1)));
     });
@@ -1804,7 +1804,7 @@ void main() {
           throwsA(isA<SerializationException>()));
     });
 
-    test('iso8601 duration string rejected', tags: ['serializationobject184'], () {
+    test('an ISO 8601 duration string is refused', tags: ['serializationobject184'], () {
       expect(() => parseProtobufDuration('PT1H'),
           throwsA(isA<SerializationException>()));
       expect(() => parseProtobufDuration('P1Y'),
@@ -1815,7 +1815,7 @@ void main() {
       expect(formatProtobufDuration(Duration.zero), equals('0s'));
     });
 
-    test('formatProtobufDuration emits whole seconds', tags: ['serializationobject081'], () {
+    test('a whole-second duration is written without a fraction', tags: ['serializationobject081'], () {
       expect(
         formatProtobufDuration(const Duration(hours: 1, minutes: 30)),
         equals('5400s'),
@@ -1879,7 +1879,7 @@ void main() {
       );
     });
 
-    test('malformed date time throws SerializationException', tags: ['serializationobject102'], () {
+    test('a malformed date-time string raises a serialization error', tags: ['serializationobject102'], () {
       // A bad argument to a public helper is an ArgumentError, never a raw
       // FormatException.
       expect(() => validatePartialTime('2pm'), throwsArgumentError);
@@ -2104,7 +2104,7 @@ void main() {
     // in scientific notation (e.g. "0.000050s", not "5e-5s"), and a negative
     // duration must round-trip. The bulk of the duration matrix is covered
     // above; this nails the no-scientific-notation guard explicitly.
-    test('a duration shorter than a hundred microseconds or negative is written without scientific notation', tags: ['serializationobject212'], () {
+    test('a sub 0 0001 second or negative duration is written without scientific notation', tags: ['serializationobject212'], () {
       final tiny = formatProtobufDuration(const Duration(microseconds: 50));
       expect(tiny, equals('0.000050s'));
       expect(tiny.toLowerCase(), isNot(contains('e')));
@@ -2121,7 +2121,7 @@ void main() {
     // Cross-cutting `oneof-nondiscriminator-no-match-silent`: resolveOneOf
     // returns the first matching variant, and throws a SerializationException
     // (never returns null) when no variant matches.
-    test('resolveOneOf returns first matching variant', tags: ['serializationobject128'], () {
+    test('a oneOf value decodes to the first matching variant', tags: ['serializationobject128'], () {
       final result = resolveOneOf<String>(
         <String, dynamic>{'k': 'v'},
         [
@@ -2132,7 +2132,7 @@ void main() {
       expect(result, equals('matched'));
     });
 
-    test('resolveOneOf throws when no variant matches', tags: ['serializationobject129'], () {
+    test('a oneOf value with no matching variant raises a serialization error', tags: ['serializationobject129'], () {
       expect(
         () => resolveOneOf<String>(
           <String, dynamic>{'k': 'v'},
@@ -2145,7 +2145,7 @@ void main() {
       );
     });
 
-    test('resolveAnyOf throws when no variant matches', tags: ['serializationobject127'], () {
+    test('an anyOf value with no matching variant raises a serialization error', tags: ['serializationobject127'], () {
       expect(
         () => resolveAnyOf<String>(
           <String, dynamic>{'k': 'v'},
@@ -2166,7 +2166,7 @@ void main() {
     // A non-finite double (NaN, ±Infinity) must reject on ENCODE rather than be
     // silently emitted (RFC 8259 §6 has no such token). jsonEncode throws a
     // JsonUnsupportedObjectError, which serialize wraps as SerializationException.
-    test('serializing a non finite double throws SerializationException', tags: ['serializationobject153'], () {
+    test('serializing a non-finite double raises a serialization error', tags: ['serializationobject153'], () {
       expect(() => serialize(double.nan), throwsA(isA<SerializationException>()));
       expect(() => serialize(double.infinity), throwsA(isA<SerializationException>()));
       expect(
@@ -2189,7 +2189,7 @@ void main() {
     // A format:byte model field (PetPassport.thumbnail) carrying a bad-alphabet
     // base64 string is rejected: base64Decode throws a FormatException rather
     // than silently truncating, surfaced as the SDK's SerializationException.
-    test('invalid base64 in a byte field throws SerializationException', tags: ['serializationobject094'], () {
+    test('invalid base64 in a byte field raises SerializationException', tags: ['serializationobject094'], () {
       expect(
         () => deserialize<PetPassport>(
           '{"thumbnail":"!!!!"}',
@@ -2319,7 +2319,7 @@ void main() {
       expect(pet!.name, equals('Fido'));
     });
 
-    test('a null on a required non nullable field throws', tags: ['serializationobject086'], () {
+    test('a null on a required non nullable field raises', tags: ['serializationobject086'], () {
       expect(
         () => deserialize<Pet>('{"name":null,"photoUrls":["u"]}', Pet.fromJson),
         throwsA(isA<SerializationException>()),
@@ -2330,7 +2330,7 @@ void main() {
       expect(stringify(42), equals('42'));
     });
 
-    test('invalid json structure throws SerializationException', tags: ['serializationobject095'], () {
+    test('invalid JSON structure raises a serialization error', tags: ['serializationobject095'], () {
       expect(
         () => deserialize<Pet>('[1,2]', Pet.fromJson),
         throwsA(isA<SerializationException>()),
@@ -2429,7 +2429,7 @@ void main() {
       );
     });
 
-    test('a top-level body that is a JSON scalar decodes to a value of that scalar type', tags: ['serialization022'], () {
+    test('a top-level body that is a JSON scalar decodes to a value of its own scalar type', tags: ['serialization022'], () {
       expect(deserializeRaw('42'), equals(42));
       expect(deserializeRaw('"text"'), equals('text'));
       expect(deserializeRaw('true'), isTrue);

@@ -66,7 +66,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions016")
-        @DisplayName("raises Serialization Error for unknown discriminator value")
+        @DisplayName("an unknown discriminator value raises a serialization error")
         fun testUnknownDiscriminator() {
             val jsonString = """{"foodType":"raw","calories":300}"""
 
@@ -76,7 +76,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions015")
-        @DisplayName("raises Serialization Error for missing discriminator")
+        @DisplayName("a missing discriminator raises a serialization error")
         fun testMissingDiscriminator() {
             val jsonString = """{"weightKg":2.5}"""
 
@@ -86,7 +86,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions024")
-        @DisplayName("throws when discriminator value is empty")
+        @DisplayName("an empty discriminator value is refused")
         fun testEmptyDiscriminator() {
             // An empty discriminator value matches no listed subtype and must
             // not be silently routed; kotlinx fails the decode (null here).
@@ -283,7 +283,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions020")
-        @DisplayName("serializes Dry Food back to JSON")
+        @DisplayName("a DryFood serializes back to JSON")
         fun testSerializeDryFood() {
             val encodingJson =
                 Json {
@@ -453,7 +453,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions007")
-        @DisplayName("any of no matching variant throws")
+        @DisplayName("an anyOf payload that matches no variant is refused")
         fun testNoMatchThrows() {
             // Neither Medication (requires drugName) nor Surgery (requires
             // procedureName) can decode this payload, so the wrapper fails loud
@@ -611,7 +611,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions021")
-        @DisplayName("serializes Pet With Owner to JSON")
+        @DisplayName("a PetWithOwner serializes to JSON")
         fun testSerialize() {
             val petWithOwner =
                 PetWithOwner(
@@ -631,7 +631,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("langkotlin018")
-        @DisplayName("a composed model missing a required property throws on decode")
+        @DisplayName("a composed model missing a required property raises on decode")
         fun aComposedModelMissingARequiredPropertyThrowsOnDecode() {
             val jsonString =
                 """{"name":"doggie","ownerName":"John","ownerEmail":"john@example.com"}"""
@@ -645,7 +645,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions017")
-        @DisplayName("round trip preserves all fields")
+        @DisplayName("an allOf PetWithOwner round trip preserves all fields")
         fun testRoundTrip() {
             val original =
                 PetWithOwner(
@@ -1027,4 +1027,27 @@ class ComposedSchemaTest {
                 }
             assertTrue(ex.message!!.contains("fish"), ex.message)
         }
+
+    @Test
+    @Tag("langkotlin057")
+    @DisplayName("a union wrapper prints the value it holds instead of its type name and an identity hash")
+    fun aUnionWrapperPrintsTheValueItHoldsInsteadOfItsTypeNameAndAnIdentityHash() {
+        val food = PetFood.fromDryFood(DryFood(weightKg = 2.5))
+        assertTrue(food.toString().startsWith("PetFood(actualInstance=DryFood("), food.toString())
+        assertTrue(food.toString().contains("weightKg=2.5"), food.toString())
+        val treatment = json.decodeFromString<PetTreatment>("""{"drugName":"Amoxicillin","dosage":"500mg"}""")
+        assertTrue(treatment.toString().startsWith("PetTreatment(matchedInstances=[Medication("), treatment.toString())
+        assertTrue(treatment.toString().contains("drugName=Amoxicillin"), treatment.toString())
+    }
+
+    @Test
+    @Tag("langkotlin059")
+    @DisplayName("an any Of value that matched two variants equals the value a factory builds from the same number")
+    fun anAnyOfValueThatMatchedTwoVariantsEqualsTheValueAFactoryBuildsFromTheSameNumber() {
+        val decoded = json.decodeFromString<DossierSeconds>("45")
+        assertEquals(2, decoded.matchedInstances.size)
+        val built = DossierSeconds.fromBigDecimal(java.math.BigDecimal("45"))
+        assertEquals(built, decoded)
+        assertEquals(built.hashCode(), decoded.hashCode())
+    }
 }

@@ -100,6 +100,11 @@ fn inject_context(cx: &opentelemetry::Context, headers: &mut HashMap<String, Str
     });
 }
 
+/* The propagator is process-wide, so every test that installs one, or reads the
+ * one that is installed, holds this lock. */
+#[cfg(all(test, feature = "opentelemetry"))]
+pub(crate) static PROPAGATOR_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 /* These tests live in-crate (rather than in a separate test directory) because
  * `trace_context_util` is a crate-private module and is therefore not
  * reachable from the external integration-test crate. */
@@ -123,7 +128,7 @@ mod tests {
 
     #[test]
     /* bhv: tracing003 */
-    fn empty_headers_are_accepted() {
+    fn empty_headers_do_not_cause_exception() {
         let mut headers = HashMap::new();
 
         /* Should not panic with empty headers map */
@@ -158,7 +163,7 @@ mod tests {
 
     #[test]
     /* bhv: tracing010 */
-    fn preserves_authorization_header() {
+    fn adding_trace_context_preserves_the_authorization_header() {
         let mut headers = HashMap::new();
         headers.insert("Authorization".to_string(), "Bearer token123".to_string());
 
@@ -169,7 +174,7 @@ mod tests {
 
     #[test]
     /* bhv: tracing011 */
-    fn preserves_content_type_header() {
+    fn adding_trace_context_preserves_the_content_type_header() {
         let mut headers = HashMap::new();
         headers.insert("Content-Type".to_string(), "application/json".to_string());
 
@@ -191,7 +196,7 @@ mod tests {
 
     #[test]
     /* bhv: tracing009 */
-    fn preserves_all_existing_headers() {
+    fn adding_trace_context_preserves_all_existing_headers() {
         let mut headers = HashMap::new();
         headers.insert("Authorization".to_string(), "Bearer token".to_string());
         headers.insert("Content-Type".to_string(), "application/json".to_string());
@@ -210,6 +215,7 @@ mod tests {
     #[cfg(feature = "opentelemetry")]
     mod with_active_span {
         use super::inject_trace_context;
+        use crate::trace_context_util::PROPAGATOR_LOCK;
         use opentelemetry::propagation::text_map_propagator::FieldIter;
         use opentelemetry::propagation::{Extractor, Injector, TextMapPropagator};
         use opentelemetry::trace::{
@@ -220,9 +226,6 @@ mod tests {
         use opentelemetry_sdk::propagation::TraceContextPropagator;
         use opentelemetry_sdk::trace::{InMemorySpanExporter, Sampler, SdkTracerProvider};
         use std::collections::HashMap;
-
-        /* The propagator is process-wide, so every test that installs one holds this lock. */
-        static PROPAGATOR_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
         /// Installs the W3C propagator and a tracer provider that exports to
         /// memory, starts a span under `parent`, and injects the headers while

@@ -319,7 +319,7 @@ import Testing
   }
 
   // bhv: authoidc010
-  @Test("the discovery document is fetched")
+  @Test("the OpenID Connect authenticator fetches the discovery document")
   func testTheDiscoveryDocumentIsFetched() async throws {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: Self.discoveryJSON)))
@@ -371,7 +371,7 @@ import Testing
   }
 
   // bhv: authoauthtwotokenmgr030
-  @Test("throws when no api client injected")
+  @Test("raises when no api client injected")
   func testThrowsWhenNoApiClientInjected() async {
     let auth = createAuthenticator()
 
@@ -432,7 +432,7 @@ import Testing
   // must throw a status-based error rather than attempt to JSON-decode the
   // body and surface a misleading "invalid JSON" failure.
   // bhv: authoidc027
-  @Test("discovery that returns a non-2xx status raises an error")
+  @Test("a discovery response with a non-2xx status raises an error")
   func testDiscoveryThatReturnsANon2xxStatusRaisesAnError() async {
     let client = MockApiClient()
     // A 500 with an HTML body that is NOT valid discovery JSON.
@@ -764,7 +764,7 @@ import Testing
   }
 
   // bhv: authoidc007
-  @Test("a 404 from the discovery endpoint raises a not-found error")
+  @Test("a discovery response with status 404 raises the not found error")
   func testA404FromTheDiscoveryEndpointRaisesANotFoundError() async throws {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: "missing", statusCode: 404)))
@@ -925,6 +925,29 @@ import Testing
     #expect(body.contains("refresh_token=rt-1"))
   }
 
+  /* A body that does not parse and a JSON value that is not an object each have one text, with no parser detail. */
+  // bhv: langswift104
+  @Test("a discovery body that does not parse and one that is not an object each have one fixed text")
+  func testADiscoveryBodyThatDoesNotParseAndOneThatIsNotAnObjectEachHaveOneFixedText() async throws
+  {
+    let cases = [
+      ("<html>", "OIDC discovery document is not valid JSON"),
+      ("[1,2]", "OIDC discovery document is not a JSON object"),
+      ("\"text\"", "OIDC discovery document is not a JSON object"),
+    ]
+    for (body, message) in cases {
+      let client = MockApiClient()
+      client.responses.append(.success(makeResponse(body: body)))
+      let auth = createAuthenticator()
+      auth.setApiClient(client)
+
+      let error = await #expect(throws: SerializationException.self) {
+        _ = try await auth.buildAuthorizationURL()
+      }
+      #expect(error?.message == message)
+    }
+  }
+
   // bhv: authoidc016
   @Test("malformed discovery document raises serialization exception")
   func testMalformedDiscoveryDocumentRaisesSerializationException() async throws {
@@ -936,7 +959,7 @@ import Testing
     let error = await #expect(throws: SerializationException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
-    #expect(error?.message == "OIDC discovery document is not a JSON object")
+    #expect(error?.message == "OIDC discovery document is not valid JSON")
   }
 
   /* A discovery document that is not a JSON object keeps no cause and does not repeat the body. */
@@ -947,7 +970,7 @@ import Testing
     async throws
   {
     let client = MockApiClient()
-    client.responses.append(.success(makeResponse(body: "<html>not json</html>")))
+    client.responses.append(.success(makeResponse(body: "[\"<html>not json</html>\"]")))
     let auth = createAuthenticator()
     auth.setApiClient(client)
 

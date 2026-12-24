@@ -5,6 +5,7 @@ It runs when ``Configuration.validate_constraints`` is on. Internal plumbing: it
 is not exported from the package.
 """
 
+import math
 import re
 from decimal import Decimal
 from typing import Any, Callable, Dict, NoReturn, Optional, Pattern
@@ -55,8 +56,11 @@ def _join(prefix: str, name: str) -> str:
 
 
 def _is_number(value: Any) -> bool:
-    """Whether a value is a number the numeric keywords apply to."""
-    return isinstance(value, (int, float, Decimal)) and not isinstance(value, bool)
+    """Whether a value is a number the bounds apply to.
+
+    A NaN is neither above nor below a bound, so it passes here and the serializer refuses it.
+    """
+    return isinstance(value, (int, float, Decimal)) and not isinstance(value, bool) and not math.isnan(value)
 
 
 def _size(value: Any) -> int:
@@ -65,16 +69,52 @@ def _size(value: Any) -> int:
 
 
 def _is_multiple_of(value: Any, limit: float) -> bool:
-    """Whether a number is a multiple of a limit, within 1e-9 of a whole quotient."""
+    """Whether a number is a multiple of a limit, within 1e-9 of a whole quotient.
+
+    A NaN and an infinity are a multiple of nothing; a value that is no number is not checked.
+    """
+    if not isinstance(value, (int, float, Decimal)) or isinstance(value, bool):
+        return True
     quotient = float(value) / limit
+    if not math.isfinite(quotient):
+        return False
     return bool(abs(quotient - round(quotient)) < 1e-9)
+
+
+def _whole_value_anchors(pattern: str) -> str:
+    """The pattern with each ``$`` anchor written as ``\\Z``.
+
+    ``re`` lets ``$`` match before a final line feed, where the pattern dialect of JSON
+    Schema matches the end of the value only.
+    """
+    out = []
+    in_class = False
+    i = 0
+    while i < len(pattern):
+        char = pattern[i]
+        if char == '\\':
+            out.append(pattern[i:i + 2])
+            i += 2
+            continue
+        if char == '[' and not in_class:
+            in_class = True
+            # A bracket right after the opening one is a member of the class.
+            opening = re.compile(r'\[\^?\]?').match(pattern, i)
+            out.append(opening.group() if opening is not None else char)
+            i += len(out[-1])
+            continue
+        if char == ']':
+            in_class = False
+        out.append(r'\Z' if char == '$' and not in_class else char)
+        i += 1
+    return ''.join(out)
 
 
 def _matches(value: str, pattern: str) -> bool:
     """Whether a string contains a match of a pattern; a pattern ``re`` cannot compile always matches."""
     if pattern not in _PATTERNS:
         try:
-            _PATTERNS[pattern] = re.compile(pattern)
+            _PATTERNS[pattern] = re.compile(_whole_value_anchors(pattern))
         except re.error:
             _PATTERNS[pattern] = None
     compiled = _PATTERNS[pattern]

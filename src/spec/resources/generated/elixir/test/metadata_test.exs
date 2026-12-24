@@ -133,7 +133,7 @@ defmodule PetstoreClient.Models.MetadataTest do
     end
 
     @tag bhv: "models011"
-    test "a round trip preserves additional properties" do
+    test "a round trip preserves the additional properties of a model" do
       metadata = %PetstoreClient.Models.Metadata{
         additional_properties: %{"customField" => "hello", "anotherField" => "world"}
       }
@@ -165,6 +165,17 @@ defmodule PetstoreClient.Models.MetadataTest do
       assert data["createdAt"] =~ "2024-01-01"
       refute data["createdAt"] == "x"
       assert data["other"] == "y"
+    end
+
+    @tag bhv: "langelixir128"
+    test "an additional property named like an unset declared property is not written" do
+      metadata = %PetstoreClient.Models.Metadata{
+        additional_properties: %{"createdAt" => "x", "other" => "y"}
+      }
+
+      data = metadata |> PetstoreClient.ObjectSerializer.serialize() |> Jason.decode!()
+
+      assert data == %{"other" => "y"}
     end
 
     @tag bhv: "models005"
@@ -232,7 +243,7 @@ defmodule PetstoreClient.Models.MetadataTest do
     end
 
     @tag bhv: "models012"
-    test "to String dumps the fields and the additional Properties map" do
+    test "the string form shows the fields and the additional properties map" do
       metadata = %PetstoreClient.Models.Metadata{
         created_at: ~U[2024-01-15 10:30:00Z],
         additional_properties: %{"customField" => "hello"}

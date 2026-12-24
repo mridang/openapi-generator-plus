@@ -44,7 +44,7 @@ internal sealed class DossierModeConverter : JsonConverter<DossierMode>
         {
             "default" => DossierMode.Default,
             "strict" => DossierMode.Strict,
-            _ => throw new JsonException($"Unknown value '{value}' for enum DossierMode."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum DossierMode"),
         };
     }
 
@@ -60,7 +60,7 @@ internal sealed class DossierModeConverter : JsonConverter<DossierMode>
             {
                 DossierMode.Default => "default",
                 DossierMode.Strict => "strict",
-                _ => throw new JsonException($"Unknown value '{value}' for enum DossierMode."),
+                _ => throw new JsonException($"Unexpected value '{value}' for enum DossierMode"),
             },
             options
         );

@@ -4,7 +4,7 @@ defmodule {{moduleName}}.ClientTest do
   alias {{moduleName}}.ServerConfiguration
 
   @tag bhv: "lifecycle012"
-  test "a client is built with an authenticator alone" do
+  test "a client can be built with an authenticator alone" do
     authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "test-token")
 
     client = {{moduleName}}.{{clientClassName}}.new(authenticator)
@@ -13,7 +13,7 @@ defmodule {{moduleName}}.ClientTest do
   end
 
   @tag bhv: "lifecycle010"
-  test "construct with authenticator and nil transport options" do
+  test "a client can be built with an authenticator and null transport options" do
     authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "test-token")
 
     client = {{moduleName}}.{{clientClassName}}.new(authenticator, nil)
@@ -476,7 +476,7 @@ defmodule {{moduleName}}.ClientTest do
 
 {{/decided.clientWhen.hasClientSchemes}}
   @tag bhv: "lifecycle002"
-  test "api key header rejects crlf and non ascii" do
+  test "an API key in header mode rejects CRLF and non-ASCII characters" do
     for key <- ["abc\r", "abc\n", "kéy"] do
       assert_raise ArgumentError, fn ->
         {{moduleName}}.Auth.ApiKeyAuthenticator.new("{{{basePathLiteral}}}", "X-Api-Key", key, :header)
@@ -485,7 +485,7 @@ defmodule {{moduleName}}.ClientTest do
   end
 
   @tag bhv: "lifecycle003"
-  test "api key query accepts non ascii" do
+  test "the API key authenticator in query mode accepts non-ASCII characters" do
     authenticator = {{moduleName}}.Auth.ApiKeyAuthenticator.new("{{{basePathLiteral}}}", "api_key", "kéy ñ", :query)
 
     assert {{moduleName}}.Auth.ApiKeyAuthenticator.query_params(authenticator) == %{"api_key" => "kéy ñ"}
@@ -504,7 +504,7 @@ defmodule {{moduleName}}.ClientTest do
   end
 
   @tag bhv: "lifecycle017"
-  test "with Token takes a token provider instead of a token" do
+  test "a client built with a token provider asks it for the token" do
     {:ok, counter} = Agent.start_link(fn -> 0 end)
     provider = fn -> "t" <> Integer.to_string(Agent.get_and_update(counter, fn n -> {n + 1, n + 1} end)) end
     client = {{moduleName}}.{{clientClassName}}.new({{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", provider))
@@ -514,7 +514,7 @@ defmodule {{moduleName}}.ClientTest do
   end
 
   @tag bhv: "lifecycle006"
-  test "a bearer authenticator refuses a token with CR, LF or non-ASCII characters" do
+  test "the bearer authenticator rejects CRLF and non ASCII characters per RFC 7230" do
     assert_raise ArgumentError, fn ->
       {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "tok\r\nInjected: yes")
     end

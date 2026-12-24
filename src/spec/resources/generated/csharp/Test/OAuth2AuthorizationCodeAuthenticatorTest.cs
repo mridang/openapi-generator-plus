@@ -352,7 +352,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         );
     }
 
-    [Fact(DisplayName = "exchange code rejects empty code")]
+    [Fact(DisplayName = "exchanging an empty authorization code is refused")]
     [Trait("bhv", "authoauthtwoauthcode010")]
     public async global::System.Threading.Tasks.Task ExchangeCodeRejectsEmptyCode()
     {

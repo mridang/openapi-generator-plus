@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiHttpResponse;
+import com.example.petstore.CancellationToken;
 import com.example.petstore.Clock;
 import com.example.petstore.DefaultApiClient;
 import com.example.petstore.errors.OAuth2ServerException;
@@ -133,7 +134,7 @@ class OAuth2TokenManagerTest {
 
   @Test
   @Tag("authoauthtwotokenmgr028")
-  @DisplayName("stores refresh token")
+  @DisplayName("the token manager stores the refresh token from a token response")
   void storesRefreshToken() {
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(
@@ -193,7 +194,7 @@ class OAuth2TokenManagerTest {
 
   @Test
   @Tag("authoauthtwotokenmgr021")
-  @DisplayName("refetches token when expired")
+  @DisplayName("an expired token is fetched again on the next call")
   void refetchesTokenWhenExpired() {
     var responses =
         new Object() {
@@ -272,7 +273,7 @@ class OAuth2TokenManagerTest {
 
   @Test
   @Tag("authoauthtwotokenmgr030")
-  @DisplayName("throws when no api client injected")
+  @DisplayName("raises when no api client injected")
   void throwsWhenNoApiClientInjected() {
     OAuth2TokenManager manager = new OAuth2TokenManager();
 
@@ -994,7 +995,7 @@ class OAuth2TokenManagerTest {
 
   @Test
   @Tag("authoauthtwotokenmgr011")
-  @DisplayName("expires in negative skips caching")
+  @DisplayName("a token response with a negative lifetime is not cached")
   void expiresInNegativeSkipsCaching() {
     // D1: a negative expires_in (e.g. -1) must not produce a future expiry
     // via underflow. The manager must mark the token as immediately stale
@@ -1025,7 +1026,7 @@ class OAuth2TokenManagerTest {
 
   @Test
   @Tag("authoauthtwotokenmgr031")
-  @DisplayName("throws when token request fails")
+  @DisplayName("a failed token request raises an error")
   void throwsWhenTokenRequestFails() {
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(fakeClient(401, "{\"error\":\"invalid_client\"}"));
@@ -1078,7 +1079,7 @@ class OAuth2TokenManagerTest {
 
   @Test
   @Tag("authoauthtwotokenmgr037")
-  @DisplayName("token transport failure propagates network exception")
+  @DisplayName("a transport failure during the token request surfaces as a network error")
   void tokenTransportFailurePropagatesNetworkException() {
     // A transport failure on the token POST reaches the caller unchanged.
     com.example.petstore.errors.NetworkException failure =
@@ -1102,7 +1103,7 @@ class OAuth2TokenManagerTest {
 
   @Test
   @Tag("authoauthtwotokenmgr036")
-  @DisplayName("token response missing access token throws typed error")
+  @DisplayName("a token response without an access token raises the typed token error")
   void tokenResponseMissingAccessTokenThrowsTypedError() {
     // A 2xx response whose body omits access_token (e.g. only refresh_token)
     // must surface as the typed OAuth2TokenException, not silently cache an
@@ -2202,6 +2203,54 @@ class OAuth2TokenManagerTest {
             + "&client_id=my-client&device_code=dev-code";
     assertEquals(java.util.List.of(grant, grant, grant), bodies);
     assertEquals(java.util.List.of(TOKEN_URL, TOKEN_URL, TOKEN_URL), urls);
+  }
+
+  @Test
+  @Tag("langjava083")
+  @DisplayName(
+      "a device poll that the caller cancels ends with the cancelled error and sends no token"
+          + " request")
+  void devicePollThatTheCallerCancelsEndsWithTheCancelledErrorAndSendsNoTokenRequest() {
+    java.util.List<String> bodies = new java.util.ArrayList<>();
+    CancellationToken cancellation = new CancellationToken();
+    OAuth2DeviceAuthorizationAuthenticator auth =
+        new OAuth2DeviceAuthorizationAuthenticator(
+            "https://api.example.com",
+            "my-client",
+            DEVICE_URL,
+            TOKEN_URL,
+            java.util.List.of("read"));
+    FakeClock inner = new FakeClock();
+    auth.setApiClient(
+        withClock(
+            sequenceClient(
+                new java.util.ArrayList<>(),
+                bodies,
+                answer(200, "{\"access_token\":\"device-token\",\"expires_in\":3600}")),
+            new Clock() {
+              @Override
+              public Instant instant() {
+                return inner.instant();
+              }
+
+              @Override
+              public long nanoTime() {
+                return inner.nanoTime();
+              }
+
+              @Override
+              public void sleep(Duration duration) {
+                cancellation.cancel();
+                inner.sleep(duration);
+              }
+            }));
+
+    CancellationException cancelled =
+        assertThrowsExactly(
+            CancellationException.class, () -> auth.pollForToken(deviceCode(600, 5), cancellation));
+
+    assertEquals("The call was cancelled", cancelled.getMessage());
+    assertEquals(java.util.List.of(), bodies);
   }
 
   @Test

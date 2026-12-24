@@ -819,7 +819,7 @@ void main() {
     );
 
     test(
-      'the transport returns a JSON response body that parses to the echoed request',
+      'a JSON response body is deserialized into the declared return type',
       tags: ['serializationwire004'],
       () async {
         final client = DefaultApiClient();
@@ -1140,7 +1140,7 @@ void main() {
     // ApiException exposes getTypedErrorBody<T>(fromJson) which deserialises the
     // response body into a typed model when the server returned JSON.
     test(
-      'getTypedErrorBody deserializes the raw body into the requested type',
+      'the typed error body is the raw body deserialized into the requested type',
       tags: ['errors029'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1177,7 +1177,7 @@ void main() {
     );
 
     test(
-      'get typed error body returns null for empty body',
+      'the typed error body is null for an empty body',
       tags: ['errors028'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2119,7 +2119,7 @@ void main() {
     );
 
     test(
-      'null options omits allowEmptyValue param',
+      'options with no value leave out the allowEmptyValue parameter',
       tags: ['options002'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2329,7 +2329,7 @@ void main() {
     );
 
     test(
-      'handles empty query params',
+      'a call with no query parameters sends no query string',
       tags: ['serializationwire015'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2881,7 +2881,7 @@ void main() {
      * (`note`) must be omitted from the body entirely, not sent as
      * `note=` or `note=null`. */
     test(
-      'form optional null field is omitted',
+      'an optional form field that is null is left out of the form body',
       tags: ['serializationwire011'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2927,7 +2927,7 @@ void main() {
     /* form-body-space-encoding: application/x-www-form-urlencoded mandates
      * `+` for a space (WHATWG/HTML form-encoding), never `%20`. */
     test(
-      'a form urlencoded body encodes a space as plus not %20',
+      'a form-urlencoded body encodes a space as a plus sign and never as %20',
       tags: ['serializationwire012'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -3091,7 +3091,7 @@ void main() {
     );
 
     test(
-      'a multipart part whose encoding lists several content types is sent with the one the caller chose',
+      'a multipart part whose encoding lists several content types is sent with the one the caller picks',
       tags: ['serializationwire504'],
       () async {
         String receivedBody = '';
@@ -3133,7 +3133,7 @@ void main() {
     );
 
     test(
-      'a multipart part whose encoding lists several content types is sent as before when the caller chooses none',
+      'a multipart part whose encoding lists several content types sends the SDK default when none is picked',
       tags: ['serializationwire505'],
       () async {
         String receivedBody = '';
@@ -3172,7 +3172,7 @@ void main() {
     );
 
     test(
-      'a chosen content type outside the list the encoding declares is refused and nothing is sent',
+      'a chosen content type outside the declared list is refused and nothing is sent',
       tags: ['serializationwire506'],
       () async {
         var requests = 0;
@@ -3219,7 +3219,7 @@ void main() {
     );
 
     test(
-      'a supplied part header is sent after the fixed header of its part',
+      'a supplied part header with no fixed value is sent on its part after the fixed headers',
       tags: ['serializationwire507'],
       () async {
         String receivedBody = '';
@@ -3264,7 +3264,7 @@ void main() {
     );
 
     test(
-      'a supplied part header holding a line break is refused and nothing is sent',
+      'a part header value holding a line break is refused and nothing is sent',
       tags: ['serializationwire508'],
       () async {
         var requests = 0;
@@ -4165,7 +4165,7 @@ void main() {
     );
 
     test(
-      'an internal server error exception is a server exception',
+      'an internal server error is a server error',
       tags: ['errors031'],
       () async {
         final config = ConfigurationBuilder()
@@ -4190,7 +4190,7 @@ void main() {
     );
 
     test(
-      'a 418 response raises the generic client exception',
+      'a 418 response raises the generic client error',
       tags: ['errors048'],
       () async {
         final config = ConfigurationBuilder()
@@ -4386,7 +4386,7 @@ void main() {
       },
     );
 
-    test('invalid enum value throws error', tags: ['errors032'], () {
+    test('an invalid enum value raises an error', tags: ['errors032'], () {
       expect(
         () => ConfigurationBuilder().server(server1, {
           'environment': 'invalid',
@@ -4491,7 +4491,7 @@ void main() {
     );
 
     test(
-      'empty binary body yields null',
+      'an empty binary response body yields no value',
       tags: ['serializationwire006'],
       () async {
         final client = _ScriptedApiClient([
@@ -4633,7 +4633,7 @@ void main() {
     );
 
     test(
-      'an empty response body yields null for an operation that returns a value',
+      'an empty response body yields a null result',
       tags: ['operations010'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -4741,7 +4741,7 @@ void main() {
     );
 
     test(
-      'defaults to UTF 8 when no charset is declared',
+      'a response body with no declared charset is decoded as UTF-8',
       tags: ['serializationwire034'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -4769,7 +4769,7 @@ void main() {
     );
 
     test(
-      'an unknown charset in a response falls back to UTF 8 without raising an error',
+      'an unknown charset in a response falls back to UTF-8 without raising an error',
       tags: ['langdart014'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -5303,7 +5303,7 @@ void main() {
     );
 
     test(
-      'a non ASCII multipart field name is preserved as UTF 8 in the part header',
+      'a non ASCII multipart field name is preserved as UTF-8 in the part header',
       tags: ['serialization126'],
       () async {
         final client = _BodyCapturingApiClient();
@@ -5365,7 +5365,7 @@ void main() {
     );
 
     test(
-      'get by swatch sends the enum wire value in path query and header',
+      'get by swatch sends the enum wire value in the path, query and header',
       tags: ['operations122'],
       () async {
         String? capturedPath;
@@ -5518,7 +5518,7 @@ void main() {
     );
 
     test(
-      'a bearer authenticator never replays',
+      'a 401 is not replayed when the authenticator cannot refresh its token',
       tags: ['retries002'],
       () async {
         final client = _ScriptedApiClient([_reply(401)]);
@@ -5986,7 +5986,7 @@ void main() {
     );
 
     test(
-      'retry After as an HTTP date is honoured',
+      'a Retry-After header given as an HTTP date is honoured',
       tags: ['retries022'],
       () async {
         final date = HttpDate.format(
@@ -6005,7 +6005,7 @@ void main() {
     );
 
     test(
-      'a Retry-After HTTP date is counted from the injected clock',
+      'a retry after given as an HTTP date is counted on the injected clock',
       tags: ['clock007'],
       () async {
         final date = HttpDate.format(
@@ -6067,7 +6067,7 @@ void main() {
     );
 
     test(
-      'the end to end timeout fires on a retry when the client clock reaches it, with no real wait',
+      'the retry budget ends a call with its last response once the injected clock passes the timeout',
       tags: ['clock005'],
       () async {
         final client = _ClockedClient(replies: [_reply(503)]);
@@ -7221,7 +7221,7 @@ void main() {
     );
 
     test(
-      'timeout and maxRetries reach the transport',
+      'a per-call timeout and max retries reach the transport',
       tags: ['retries009'],
       () async {
         final client = _ScriptedApiClient([_reply(200)]);
@@ -7470,7 +7470,7 @@ void main() {
     );
 
     test(
-      'add pet uses the first declared scheme the client holds a credential for',
+      'test add pet uses the first declared scheme the client holds a credential for',
       tags: ['operations080'],
       () async {
         final sent = <String?>[];
@@ -9139,7 +9139,7 @@ void main() {
     );
 
     test(
-      'a streaming call sends the same User-Agent request id trace and auth headers as buffered',
+      'a stream call sends the same user agent, request id, trace context and authentication as a buffered call',
       tags: ['streaming017'],
       () async {
         final server = await RawServer.serve((self, socket, hit, head) async {
@@ -9513,7 +9513,7 @@ void main() {
     );
 
     test(
-      'an SSE reconnect sends Last Event ID only when the last event id is not empty',
+      'an SSE reconnect sends Last-Event ID only when the last event id is not empty',
       tags: ['sse020'],
       () async {
         final client = _EventStreamClient([
@@ -9618,7 +9618,7 @@ void main() {
     );
 
     test(
-      'server Address is the host without port and without the brackets of an IPv6 literal',
+      'the server address is the host without the port and without the brackets of an IPv6 literal',
       tags: ['hooks003'],
       () async {
         final hook = _RecordingHook();
@@ -9760,7 +9760,7 @@ void main() {
     );
 
     test(
-      'the plain and the With Http Info variant of an operation call the hook once each',
+      'the plain and the WithHttpInfo variant of an operation call the hook once each',
       tags: ['hooks009'],
       () async {
         final hook = _RecordingHook();
@@ -9826,7 +9826,7 @@ void main() {
     );
 
     test(
-      'finish gets status 0 null headers and the network error when no response arrived',
+      'the finish hook gets status 0, no headers and the network error when no response arrived',
       tags: ['hooks013'],
       () async {
         final hook = _RecordingHook();
@@ -9871,7 +9871,7 @@ void main() {
     );
 
     test(
-      'finish gets the cancellation and the call rethrows it never as the timeout error',
+      'the finish hook gets the cancellation and the call raises it again, never as the timeout error',
       tags: ['hooks015'],
       () async {
         final server = await _silentServer();

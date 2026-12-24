@@ -127,6 +127,17 @@ public class ReserveStockResponse {
     return com.example.petstore.ObjectSerializer.structuralHashCode(actualInstance);
   }
 
+  /* The held value in brackets: a model prints its own masked form and bytes print only their
+   * length, so the text never carries a secret. */
+  @Override
+  public String toString() {
+    return "ReserveStockResponse("
+        + (actualInstance instanceof byte[] bytes
+            ? "byte[" + bytes.length + "]"
+            : String.valueOf(actualInstance))
+        + ")";
+  }
+
   static class ReserveStockResponseDeserializer
       extends com.fasterxml.jackson.databind.JsonDeserializer<ReserveStockResponse> {
     @Override

@@ -24,7 +24,7 @@ public class TransportOptionsTest
         Assert.True(opts.VerifySsl);
     }
 
-    [Fact(DisplayName = "the caCertPath option defaults to null")]
+    [Fact(DisplayName = "the CA certificate path is unset by default")]
     [Trait("bhv", "options018")]
     public void CaCertPathDefaultsToNull()
     {
@@ -32,7 +32,7 @@ public class TransportOptionsTest
         Assert.Null(opts.CaCertPath);
     }
 
-    [Fact(DisplayName = "proxy defaults to null")]
+    [Fact(DisplayName = "the proxy is unset by default")]
     [Trait("bhv", "options032")]
     public void ProxyDefaultsToNull()
     {
@@ -156,7 +156,7 @@ public class TransportOptionsTest
         Assert.Empty(opts.DefaultHeaders);
     }
 
-    [Fact(DisplayName = "max retries defaults to 2")]
+    [Fact(DisplayName = "the retry limit defaults to 2")]
     [Trait("bhv", "options026")]
     public void MaxRetriesDefaultsTo2()
     {
@@ -165,7 +165,7 @@ public class TransportOptionsTest
         Assert.Equal(5, TransportOptions.Builder().MaxRetries(5).Build().MaxRetries);
     }
 
-    [Fact(DisplayName = "a negative max retries is rejected")]
+    [Fact(DisplayName = "a negative max Retries is rejected")]
     [Trait("bhv", "options007")]
     public void ANegativeMaxRetriesIsRejected()
     {
@@ -308,7 +308,7 @@ public class TransportOptionsTest
         Assert.Contains("must use http or https scheme", ex.Message, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "invalid proxy URL throws error")]
+    [Fact(DisplayName = "an invalid proxy URL is refused")]
     [Trait("bhv", "options024")]
     public void InvalidProxyURLThrowsError()
     {
@@ -368,7 +368,7 @@ public class TransportOptionsTest
         Assert.Equal(proxy, opts.Proxy);
     }
 
-    [Fact(DisplayName = "a proxy URL with an i pv 6 literal host is accepted and kept verbatim")]
+    [Fact(DisplayName = "a proxy URL with an IPv6 literal host is accepted and kept verbatim")]
     [Trait("bhv", "options009")]
     public void AProxyURLWithAnIPv6LiteralHostIsAcceptedAndKeptVerbatim()
     {
@@ -377,7 +377,7 @@ public class TransportOptionsTest
         Assert.Equal("http://[::1]:3128", opts.Proxy);
     }
 
-    [Theory(DisplayName = "a proxy URL with an unterminated i pv 6 literal is rejected")]
+    [Theory(DisplayName = "a proxy URL with an unterminated IPv6 literal is rejected")]
     [Trait("bhv", "options010")]
     [InlineData("http://[::1:3128")]
     [InlineData("http://user@[::1:3128")]
@@ -488,7 +488,7 @@ public class TransportOptionsTest
 
     // TimeoutConfigTests
 
-    [Fact(DisplayName = "setting timeout to 5000 is accessible")]
+    [Fact(DisplayName = "a timeout that is set is read back")]
     [Trait("bhv", "options036")]
     public void SettingTimeoutTo5000IsAccessible()
     {
@@ -771,6 +771,24 @@ public class TransportOptionsTest
         Assert.DoesNotContain("proxy-secret", withProxy, StringComparison.Ordinal);
     }
 
+    [Fact(DisplayName = "the printable transport options mask a proxy user name that stands alone")]
+    [Trait("bhv", "langcsharp084")]
+    public void ThePrintableTransportOptionsMaskAProxyUserNameThatStandsAlone()
+    {
+        string text = TransportOptions
+            .Builder()
+            .Proxy("http://tok3n@proxy.example.com:8080")
+            .Build()
+            .ToString();
+
+        Assert.Contains(
+            "Proxy=http://***@proxy.example.com:8080, ",
+            text,
+            StringComparison.Ordinal
+        );
+        Assert.DoesNotContain("tok3n", text, StringComparison.Ordinal);
+    }
+
     [Fact(
         DisplayName = "the printable transport options show a proxy URL with no credentials exactly as configured"
     )]
@@ -814,7 +832,7 @@ public class TransportOptionsTest
     }
 
     [Fact(
-        DisplayName = "ASOCKS proxy scheme fails at construction with the documented error message"
+        DisplayName = "a SOCKS proxy scheme fails at construction with the documented error message"
     )]
     [Trait("bhv", "options068")]
     public void ASOCKSProxySchemeFailsAtConstructionWithTheDocumentedErrorMessage()

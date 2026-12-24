@@ -714,18 +714,14 @@ pub(crate) fn parse_expires_in(value: Option<&serde_json::Value>) -> u64 {
     0
 }
 
-/// True when `s` is ASCII digits with at most one dot and at least one digit.
+/// True when `s` is ASCII digits with, optionally, one dot and more digits
+/// after it (`\d+(\.\d+)?`), so `3600.` and `.5` are not lifetimes.
 fn is_plain_decimal(s: &str) -> bool {
-    let mut digits = 0usize;
-    let mut dots = 0usize;
-    for b in s.bytes() {
-        match b {
-            b'0'..=b'9' => digits += 1,
-            b'.' => dots += 1,
-            _ => return false,
-        }
+    let all_digits = |part: &str| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit());
+    match s.split_once('.') {
+        Some((whole, fraction)) => all_digits(whole) && all_digits(fraction),
+        None => all_digits(s),
     }
-    digits > 0 && dots <= 1
 }
 
 /// The S256 PKCE code challenge of `verifier` (RFC 7636 section 4.2): the
@@ -742,10 +738,26 @@ mod pkce_tests {
 
     #[test]
     /* bhv: auth008 */
-    fn the_s256_pkce_challenge_matches_the_rfc_7636_appendix_b_value() {
+    fn the_pkces_256_challenge_matches_the_rfc_7636_appendix_b_value() {
         assert_eq!(
             "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
             pkce_s256_challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")
         );
+    }
+}
+
+#[cfg(test)]
+mod expires_in_tests {
+    use super::*;
+
+    #[test]
+    /* bhv: langrust097 */
+    fn a_lifetime_string_is_digits_with_an_optional_fraction_and_nothing_else() {
+        for text in ["3600.", ".5", "1e3", "-1", "0x10", "NaN", ""] {
+            assert_eq!(parse_expires_in(Some(&serde_json::json!(text))), 0, "{text}");
+        }
+        assert_eq!(parse_expires_in(Some(&serde_json::json!("3600"))), 3600);
+        assert_eq!(parse_expires_in(Some(&serde_json::json!("3600.5"))), 3600);
+        assert_eq!(parse_expires_in(Some(&serde_json::json!(" 12 "))), 12);
     }
 }

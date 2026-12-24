@@ -40,7 +40,7 @@ class MetadataTest {
 
     @Test
     @Tag("models003")
-    @DisplayName("deserialize empty object")
+    @DisplayName("an empty JSON object decodes to an empty model")
     fun testDeserializeEmptyObject() {
         val jsonString = "{}"
 
@@ -179,7 +179,7 @@ class MetadataTest {
 
     @Test
     @Tag("models011")
-    @DisplayName("a round trip preserves additional properties")
+    @DisplayName("a round trip preserves the additional properties of a model")
     fun testRoundTripPreservesAdditionalProperties() {
         val original = Metadata(additionalProperties = mutableMapOf("customField" to "hello", "anotherField" to "world"))
         val serializer = ObjectSerializer()
@@ -319,6 +319,18 @@ class MetadataTest {
 
         assertEquals(1, Regex("\"createdAt\"").findAll(encoded).count(), encoded)
         assertFalse(encoded.contains("\"x\""), encoded)
+    }
+
+    @Test
+    @Tag("langkotlin060")
+    @DisplayName("an additional property named like an unset declared property is dropped")
+    fun anAdditionalPropertyNamedLikeAnUnsetDeclaredPropertyIsDropped() {
+        val serializer = ObjectSerializer()
+        val metadata = Metadata()
+        metadata.additionalProperties["createdAt"] = "x"
+        metadata.additionalProperties["other"] = "y"
+
+        assertEquals("""{"other":"y"}""", serializer.serialize(metadata))
     }
 
     @Test
@@ -835,7 +847,7 @@ class MetadataTest {
 
     @Test
     @Tag("examples006")
-    @DisplayName("the SDK Makefile has an examples target that builds every file under examples")
+    @DisplayName("the SDK makefile has an examples target that builds every file under examples")
     fun theSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples() {
         val makefile = java.io.File("Makefile").readText()
         assertTrue(makefile.contains("\nexamples:\n"), "the Makefile must have an examples target")

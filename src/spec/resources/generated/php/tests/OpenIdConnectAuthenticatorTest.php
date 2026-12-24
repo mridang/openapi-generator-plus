@@ -18,6 +18,7 @@ namespace PetstoreClient\Test;
 
 use PetstoreClient\ResponseHeaders;
 use PetstoreClient\Errors\ApiException;
+use PetstoreClient\Errors\OAuth2ServerException;
 use PetstoreClient\Errors\SerializationException;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator;
@@ -102,6 +103,7 @@ test('discovery follows a redirect and carries none of the transport default hea
     $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
         $seen[] = [$url, strtolower(implode("\n", $options['headers']))];
         if ($url === 'https://auth.example.com/.well-known/openid-configuration') {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             return new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'https://auth.example.com/discovery/v1']]);
         }
         return new MockResponse((string) json_encode([
@@ -160,7 +162,7 @@ test('the authorization url always requests the openid scope once', function (ar
     'de-duplication is case sensitive' => [['OpenID'], 'openid OpenID'],
 ]);
 
-test('throws when discovery issuer does not match the discovery url', function (): void {
+test('a discovery issuer that does not match the discovery URL is refused', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'issuer' => 'https://evil.example.com',
@@ -424,7 +426,7 @@ test('fetches discovery document only once', function (): void {
     expect($discoveryRequests)->toHaveCount(1);
 })->group('authoidc011');
 
-test('fetches discovery document', function (): void {
+test('the OpenID Connect authenticator fetches the discovery document', function (): void {
     $client = makeOpenIdConnectMockClientWithDiscovery();
 
     $authenticator = new OpenIdConnectAuthenticator(
@@ -604,7 +606,7 @@ test('malformed discovery document raises serialization exception', function ():
         });
 })->group('authoidc016');
 
-test('throws when no api client injected', function (): void {
+test('raises when no api client injected', function (): void {
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
         'https://auth.example.com/.well-known/openid-configuration',
@@ -654,7 +656,7 @@ test('does not send the transport default headers to the discovery endpoint', fu
     expect($client->capturedRequests[0]['noDefaultHeaders'])->toBeTrue();
 })->group('authoidc008');
 
-test('throws when discovery missing authorization endpoint', function (): void {
+test('a discovery document without an authorization endpoint is refused', function (): void {
     $client = new MockTokenApiClient();
     // Discovery document missing authorization_endpoint must fail loudly.
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
@@ -676,7 +678,7 @@ test('throws when discovery missing authorization endpoint', function (): void {
         ->toThrow(\PetstoreClient\Errors\SerializationException::class, "OIDC discovery document is missing 'authorization_endpoint'");
 })->group('authoidc025');
 
-test('throws when discovery missing token endpoint', function (): void {
+test('a discovery document without a token endpoint is refused', function (): void {
     $client = new MockTokenApiClient();
     // Discovery document missing token_endpoint must fail loudly.
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
@@ -901,7 +903,7 @@ test('generated scheme wrapper discovers from its spec url and sends the open id
     expect($url)->toContain('scope=openid');
 })->group('authoidc012');
 
-test('caches the discovery document for the Cache Control max age', function (): void {
+test('caches the discovery document for the Cache-Control max age', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'issuer' => 'https://auth.example.com',
@@ -1032,6 +1034,54 @@ test('after the cached discovery document expires later calls use the newly fetc
     expect($authenticator->buildAuthorizationUrl())->toStartWith('https://auth2.example.com/authorize?');
     expect($client->capturedRequests)->toHaveCount(2);
 })->group('auth029');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a discovery document that does not parse or is no object has its own error text without parser detail', function (string $body, string $message): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, $body, new ResponseHeaders(['Content-Type' => 'text/html'])));
+    $authenticator = makeOpenIdConnectAuthenticatorForErrors($client);
+
+    expect(fn (): string => $authenticator->buildAuthorizationUrl())->toThrow(new SerializationException($message));
+})->group('langphp086')->with([
+    'an HTML page' => ['<html></html>', 'OIDC discovery document is not valid JSON'],
+    'an empty body' => ['', 'OIDC discovery document is not valid JSON'],
+    'a list' => ['["issuer"]', 'OIDC discovery document is not a JSON object'],
+    'a number' => ['1', 'OIDC discovery document is not a JSON object'],
+]);
+
+test('a discovery request is retried after a 503 and the token request is sent once', function (): void {
+    $sent = [];
+    $factory = function (string $method, string $url) use (&$sent): MockResponse {
+        $sent[] = $method . ' ' . $url;
+        if ($method === 'POST' || count($sent) === 1) {
+            return new MockResponse('', ['http_code' => 503]);
+        }
+
+        return new MockResponse((string) json_encode([
+            'issuer' => 'https://auth.example.com',
+            'authorization_endpoint' => 'https://auth.example.com/authorize',
+            'token_endpoint' => 'https://auth.example.com/token',
+        ]));
+    };
+    $transport = TransportOptions::builder()->maxRetries(2)->build();
+    $authenticator = new OpenIdConnectAuthenticator(
+        'https://api.example.com',
+        'https://auth.example.com/.well-known/openid-configuration',
+        'my-client-id',
+        'my-client-secret',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient(new StubbedDefaultApiClient(new MockHttpClient($factory), $transport));
+
+    expect($authenticator->buildAuthorizationUrl())->toStartWith('https://auth.example.com/authorize?');
+    expect(fn () => $authenticator->exchangeCode('code'))->toThrow(OAuth2ServerException::class);
+    expect($sent)->toBe([
+        'GET https://auth.example.com/.well-known/openid-configuration',
+        'GET https://auth.example.com/.well-known/openid-configuration',
+        'POST https://auth.example.com/token',
+    ]);
+})->group('langphp087');
 
 test('a discovery document that is not a JSON object raises a serialization error without the body', function (): void {
     $client = new MockTokenApiClient();
@@ -1330,7 +1380,7 @@ test('a rejected id token leaves no session behind', function (): void {
     expect(fn () => $authenticator->getAuthHeaders())->toThrow(\LogicException::class);
 })->group('authoidc041');
 
-test('an empty environment variable for the Sso Auth scheme counts as unset', function (): void {
+test('an empty environment variable for the sso auth scheme counts as unset', function (): void {
     $variables = [
         'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID' => '',
         'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET' => 'secret',

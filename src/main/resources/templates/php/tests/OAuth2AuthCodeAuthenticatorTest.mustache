@@ -73,7 +73,7 @@ test('exchanges code with correct grant type', function (): void {
     expect($request['body'] ?? '')->toContain('client_secret=my-client-secret');
 })->group('authoauthtwoauthcode012');
 
-test('exchange code rejects empty code', function (): void {
+test('exchanging an empty authorization code is refused', function (): void {
     /* exchangeCode must reject an empty / whitespace-only authorization
      * code before issuing the token POST, surfacing the caller bug as a
      * catchable InvalidArgumentException rather than a server-side
@@ -518,7 +518,7 @@ test('the refresh grant carries the client credentials', function (): void {
     );
 })->group('authoauthtwoauthcode026');
 
-test('a rejected refresh surfaces OAuth2 Server Exception after one POST', function (): void {
+test('a rejected refresh surfaces OAuth2 server exception after one POST', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'access1',
@@ -695,7 +695,7 @@ test('every authorization URL starts a new verifier', function (): void {
     expect(rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='))->toBe($second);
 })->group('authoauthtwoauthcode009');
 
-test('invalidate Access Token drops the access token and keeps the refresh token', function (): void {
+test('invalidate access token drops the access token and keeps the refresh token', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'access1',
@@ -808,7 +808,7 @@ function pkceChallengeOf(OAuth2AuthorizationCodeAuthenticator $authenticator): s
     return rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
 }
 
-test('the PKCE S256 challenge matches the RFC 7636 appendix B value', function (): void {
+test('the PKCES 256 challenge matches the RFC 7636 appendix b value', function (): void {
     $authenticator = makePkceAuthenticator('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk');
 
     $url = $authenticator->buildAuthorizationUrl('s');

@@ -6,7 +6,7 @@ import FoundationNetworking
 import Testing
 @testable import {{packageName}}
 
-@Suite final class ApiErrorTests {
+@Suite final class ApiExceptionTests {
 
     // bhv: errors004
     @Test("exposes status code message body headers error body")
@@ -65,7 +65,7 @@ import Testing
     /* A top-level scalar error body (JSON fragment) populates errorBody like
      * the other SDKs; a bare null stays absent. */
     // bhv: errors010
-    @Test("an error built from a response keeps a scalar JSON body as the error body")
+    @Test("an error built from a response keeps a scalar JSON body as its error body")
     func testAnErrorBuiltFromAResponseKeepsAScalarJSONBodyAsTheErrorBody() {
         let text = ApiException.fromResponse(statusCode: 404, headers: [:], body: "\"Not found\"")
         #expect(text.errorBody as? String == "Not found")
@@ -127,7 +127,7 @@ import Testing
     }
 
     // bhv: errors016
-    @Test("the typed error body of an empty response body is nothing")
+    @Test("the typed error body is null for an empty response body")
     func testTheTypedErrorBodyOfAnEmptyResponseBodyIsNothing() throws {
         let err = ApiException(statusCode: 500, message: "oops", responseBody: "")
 
@@ -272,8 +272,8 @@ import Testing
     }
 
     // bhv: errors047
-    @Test("{{errorPrefix}} a typed internal server error is an API error a server error and the branded root")
-    func test{{errorPrefix}}ATypedInternalServerErrorIsAnAPIErrorAServerErrorAndTheBrandedRoot() {
+    @Test("a typed internal server error is an API error a server error and the branded root")
+    func testATypedInternalServerErrorIsAnAPIErrorAServerErrorAndTheBrandedRoot() {
         // Branded root: every SDK-thrown error reaches {{rootErrorClassName}}, so a
         // caller can catch the whole hierarchy with one `as? {{rootErrorClassName}}`.
         let err: any Error = ApiException(statusCode: 500, message: "boom")
@@ -614,8 +614,8 @@ import Testing
     }
 
     // bhv: errors018
-    @Test("{{errorPrefix}} a typed error is an API error and the branded root of the SDK error family")
-    func test{{errorPrefix}}ATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSDKErrorFamily() {
+    @Test("a typed error is an API error and the branded root of the SDK error family")
+    func testATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSDKErrorFamily() {
         // A typed HTTP error subclasses ApiException and therefore conforms to
         // {{rootErrorClassName}} transitively.
         let err: any Error = BadRequestException(message: "bad")
@@ -637,8 +637,8 @@ import Testing
     }
 
     // bhv: errors025
-    @Test("{{errorPrefix}} serialization exception is a open API exception")
-    func test{{errorPrefix}}SerializationExceptionIsAOpenAPIException() {
+    @Test("serialization exception is a open API exception")
+    func testSerializationExceptionIsAOpenAPIException() {
         // The serialization failure value type is branded too, so a single
         // {{rootErrorClassName}} catch covers transport, HTTP, and (de)serialization.
         let err: any Error = SerializationException(message: "decode failed")
@@ -687,8 +687,8 @@ import Testing
     }
 
     // bhv: errors094
-    @Test("{{errorPrefix}} every SDK error including serialization network and OAuth errors is the root error")
-    func test{{errorPrefix}}EverySDKErrorIncludingSerializationNetworkAndOAuthErrorsIsTheRootError() {
+    @Test("every SDK error including serialization network and OAuth errors is the root error")
+    func testEverySDKErrorIncludingSerializationNetworkAndOAuthErrorsIsTheRootError() {
         // INVARIANT: every SDK-thrown error type — including the auth and
         // serialization value types that do not subclass ApiException — is branded
         // with {{rootErrorClassName}}, so a single `as? {{rootErrorClassName}}` catch covers the
@@ -715,8 +715,8 @@ import Testing
     }
 
     // bhv: misc026
-    @Test("{{errorPrefix}} configuration mistakes and wrong call order produce errors that are not API errors")
-    func test{{errorPrefix}}ConfigurationMistakesAndWrongCallOrderProduceErrorsThatAreNotAPIErrors() {
+    @Test("configuration mistakes and wrong call order produce errors that are not API errors")
+    func testConfigurationMistakesAndWrongCallOrderProduceErrorsThatAreNotAPIErrors() {
         // A configuration mistake or a wrong call order is a programming error,
         // not an API failure, so ConfigurationException and
         // OAuth2AuthorizationCodeException conform to plain Error only.
@@ -863,7 +863,7 @@ import Testing
     }
 
     // bhv: errors012
-    @Test("an error built from a response without a request keeps the plain message")
+    @Test("an error built from a response with no request keeps the plain message")
     func testAnErrorBuiltFromAResponseWithoutARequestKeepsThePlainMessage() {
         let err = ApiException.fromResponse(statusCode: 404, headers: [:], body: "")
         #expect(err.requestMethod == nil)
@@ -1017,7 +1017,7 @@ import Testing
 {{/swiftClient.firstErrorSchemas}}
 
     // bhv: errors019
-    @Test("is an exception subclass with status in its string form")
+    @Test("an API error carries its status in its string form")
     func testIsAnExceptionSubclassWithStatusInItsStringForm() {
         let err = NotFoundException(message: "missing", requestMethod: "DELETE", requestPath: "/items/7?x=1")
         #expect(err.statusCode == 404)

@@ -191,7 +191,7 @@ public class OpenIdConnectAuthenticatorTest
         Assert.All(handler.Requests, request => Assert.Null(request.Authorization));
     }
 
-    [Fact(DisplayName = "fetches discovery document")]
+    [Fact(DisplayName = "the OpenID Connect authenticator fetches the discovery document")]
     [Trait("bhv", "authoidc010")]
     public async global::System.Threading.Tasks.Task FetchesDiscoveryDocument()
     {
@@ -265,7 +265,7 @@ public class OpenIdConnectAuthenticatorTest
         Assert.Equal("Bearer oidc-tok", headers["Authorization"]);
     }
 
-    [Fact(DisplayName = "throws when no api client injected")]
+    [Fact(DisplayName = "raises when no api client injected")]
     [Trait("bhv", "authoauthtwotokenmgr030")]
     public async global::System.Threading.Tasks.Task ThrowsWhenNoApiClientInjected()
     {
@@ -276,7 +276,7 @@ public class OpenIdConnectAuthenticatorTest
         );
     }
 
-    [Fact(DisplayName = "throws when discovery missing authorization endpoint")]
+    [Fact(DisplayName = "a discovery document without an authorization endpoint is refused")]
     [Trait("bhv", "authoidc025")]
     public async global::System.Threading.Tasks.Task ThrowsWhenDiscoveryMissingAuthorizationEndpoint()
     {
@@ -296,7 +296,7 @@ public class OpenIdConnectAuthenticatorTest
         );
     }
 
-    [Fact(DisplayName = "throws when discovery missing token endpoint")]
+    [Fact(DisplayName = "a discovery document without a token endpoint is refused")]
     [Trait("bhv", "authoidc026")]
     public async global::System.Threading.Tasks.Task ThrowsWhenDiscoveryMissingTokenEndpoint()
     {
@@ -311,7 +311,7 @@ public class OpenIdConnectAuthenticatorTest
         await Assert.ThrowsAsync<SerializationException>(() => auth.BuildAuthorizationUrlAsync());
     }
 
-    [Fact(DisplayName = "throws when discovery issuer does not match the discovery url")]
+    [Fact(DisplayName = "a discovery issuer that does not match the discovery URL is refused")]
     [Trait("bhv", "authoidc024")]
     public async global::System.Threading.Tasks.Task ThrowsWhenDiscoveryIssuerDoesNotMatchTheDiscoveryUrl()
     {
@@ -1296,6 +1296,24 @@ public class OpenIdConnectAuthenticatorTest
         Assert.Equal("OIDC discovery document is not a JSON object", ex.Message);
         Assert.Null(ex.InnerException);
         Assert.DoesNotContain("leaked-body", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact(
+        DisplayName = "a discovery document that does not parse raises a serialization error with no parser detail"
+    )]
+    [Trait("bhv", "langcsharp079")]
+    public async global::System.Threading.Tasks.Task ADiscoveryDocumentThatDoesNotParseRaisesASerializationErrorWithNoParserDetail()
+    {
+        var client = new FakeApiClient();
+        client.Enqueue("<html>not json</html>");
+        var auth = CreateAuthenticator();
+        auth.SetApiClient(client);
+
+        var ex = await Assert.ThrowsAsync<SerializationException>(() =>
+            auth.BuildAuthorizationUrlAsync()
+        );
+
+        Assert.Equal("OIDC discovery document is not valid JSON", ex.Message);
     }
 
     private sealed class GatedExchangeApiClient : IApiClient

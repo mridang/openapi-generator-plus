@@ -411,7 +411,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             filePlan.add("servers.mustache", srcDir, "Servers.swift");
             filePlan.add("indirect.mustache", srcDir, "Indirect.swift");
             filePlan.add("errors/root_error.mustache", errorsDir, rootErrorName(errorSuffix()) + ".swift");
-            filePlan.add("errors/api_error.mustache", errorsDir, "ApiException.swift");
+            filePlan.add("errors/api_exception.mustache", errorsDir, "ApiException.swift");
             filePlan.add("errors/error_factory.mustache", errorsDir, "ErrorFactory.swift");
             filePlan.add("errors/client_error.mustache", errorsDir, "ClientException.swift");
             filePlan.add("errors/server_error.mustache", errorsDir, "ServerException.swift");
@@ -579,9 +579,9 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                             testDir,
                             "ClientTests.swift");
             filePlan.add(
-                            "test/ApiErrorTests.mustache",
+                            "test/ApiExceptionTests.mustache",
                             testDir,
-                            "ApiErrorTests.swift");
+                            "ApiExceptionTests.swift");
             filePlan.add(
                             "test/MetadataTests.mustache", testDir, "MetadataTests.swift");
             filePlan.add(

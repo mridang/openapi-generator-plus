@@ -2,7 +2,7 @@ defmodule PetstoreClient.TransportOptionsTest do
   use ExUnit.Case, async: true
 
   @tag bhv: "options043"
-  test "verify Ssl defaults to true" do
+  test "the verifySsl option defaults to true" do
     opts = PetstoreClient.TransportOptions.new()
     assert opts.verify_ssl == true
   end
@@ -46,7 +46,7 @@ defmodule PetstoreClient.TransportOptionsTest do
   end
 
   @tag bhv: "options020"
-  test "follow Redirects defaults to true" do
+  test "the followRedirects option defaults to true" do
     opts = PetstoreClient.TransportOptions.new()
     assert opts.follow_redirects == true
   end
@@ -71,7 +71,7 @@ defmodule PetstoreClient.TransportOptionsTest do
   end
 
   @tag bhv: "options022"
-  test "inject Request Id defaults to false" do
+  test "inject request ID defaults to false" do
     opts = PetstoreClient.TransportOptions.new()
     assert opts.inject_request_id == false
   end
@@ -103,7 +103,7 @@ defmodule PetstoreClient.TransportOptionsTest do
   end
 
   @tag bhv: "options021"
-  test "follow Redirects defaults to true with null max Redirects" do
+  test "the followRedirects option defaults to true with a null maxRedirects" do
     opts = PetstoreClient.TransportOptions.new(follow_redirects: true)
 
     assert opts.follow_redirects == true
@@ -167,7 +167,7 @@ defmodule PetstoreClient.TransportOptionsTest do
   end
 
   @tag bhv: "options007"
-  test "a negative retry limit is refused" do
+  test "a negative max Retries is rejected" do
     for bad <- [-1, 1.5, nil, "2"] do
       err =
         assert_raise ArgumentError, fn ->
@@ -552,6 +552,23 @@ defmodule PetstoreClient.TransportOptionsTest do
     assert shown =~ "adapter:"
   end
 
+  @tag bhv: "langelixir127"
+  test "a proxy user name that stands alone is masked and nothing else of the URL changes" do
+    alone =
+      inspect(PetstoreClient.TransportOptions.new(proxy: "http://tok3n@proxy.example.com:8080"))
+
+    refute alone =~ "tok3n"
+    assert alone =~ ~s(proxy: "http://***@proxy.example.com:8080")
+
+    pair =
+      inspect(
+        PetstoreClient.TransportOptions.new(proxy: "http://alice:s3cret@proxy.example.com:8080")
+      )
+
+    refute pair =~ "s3cret"
+    assert pair =~ ~s(proxy: "http://alice:***@proxy.example.com:8080")
+  end
+
   @tag bhv: "options066"
   test "the printable transport options show a proxy URL with no credentials exactly as configured" do
     shown = inspect(PetstoreClient.TransportOptions.new(proxy: "http://proxy.example.com:3128"))
@@ -610,7 +627,7 @@ defmodule PetstoreClient.TransportOptionsTest do
   end
 
   @tag bhv: "misc186"
-  test "a non connection HTTP connection value or one with a CA bundle is refused when built" do
+  test "a value that is not an HTTP connection, or a ready-made connection combined with a CA bundle, is refused when the options are built" do
     assert_raise ArgumentError, ~r/must be a keyword list/, fn ->
       PetstoreClient.TransportOptions.new(req_options: "not-a-connection")
     end

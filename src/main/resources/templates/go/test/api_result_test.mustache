@@ -36,7 +36,7 @@ func TestApiResult_ExposesStatusCodeDataRawBodyAndHeaders(t *testing.T) {
 }
 
 // bhv: results001
-func TestApiResult_AllowsNilDataForEmptyResponses(t *testing.T) {
+func TestApiResult_AnAPIResultAllowsNullDataForAnEmptyResponse(t *testing.T) {
 	t.Parallel()
 	// A 204 No Content response carries no deserialized body, so Data is nil
 	// while the status, raw body, and headers are still populated.
@@ -111,7 +111,7 @@ func TestApiResult_AResultExposesTheRawResponseBody(t *testing.T) {
 }
 
 // bhv: results002
-func TestApiResult_AResultExposesTheResponseHeaders(t *testing.T) {
+func TestApiResult_AnAPIResultExposesTheResponseHeadersItWasBuiltWith(t *testing.T) {
 	t.Parallel()
 	source := map[string][]string{"Content-Type": {"application/json"}}
 

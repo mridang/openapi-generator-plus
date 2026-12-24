@@ -677,7 +677,7 @@ void main() {
     // the declared */*, the bytes go out and come back verbatim, and a type
     // outside the range or a range itself is refused.
     test(
-      'uploadPetScan sends the chosen type inside the declared media range',
+      'upload pet scan sends the chosen type inside the declared media range',
       tags: ['operations850'],
       () async {
         final contentTypes = <String?>[];
@@ -1207,7 +1207,7 @@ void main() {
     );
 
     test(
-      'a typed media type operation sends only its own media type in Accept',
+      'a method named for a non primary media type sends only that type in Accept',
       tags: ['operations502'],
       () async {
         List<String>? accept;
@@ -1503,7 +1503,7 @@ void main() {
     );
 
     test(
-      'empty body on a body returning op throws ApiError',
+      'an empty body on an operation that returns a value raises an API error',
       tags: ['operations036'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2079,7 +2079,7 @@ void main() {
     );
 
     test(
-      'getting a pet avatar thumbnail decodes a JSON string literal as base64 bytes',
+      'get pet avatar thumbnail decodes a JSON string literal as base64 bytes',
       tags: ['operations062'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -3039,7 +3039,7 @@ void main() {
     );
 
     test(
-      'get pet by name throws when required path param is empty',
+      'an empty required path parameter is refused',
       tags: ['operations052'],
       () async {
         final config = ConfigurationBuilder()
@@ -3098,7 +3098,7 @@ void main() {
     );
 
     test(
-      'get pet by name empty required string query param throws',
+      'get pet by name empty required string query param raises',
       tags: ['operations049'],
       () async {
         final config = ConfigurationBuilder()

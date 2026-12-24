@@ -41,6 +41,11 @@ impl serde::Serialize for WorkspaceChannels {
                 other => return other.serialize(serializer),
             }
         }
+        if !self.matches_any() {
+            return Err(S::Error::custom(
+                "WorkspaceChannels has no instance to serialize",
+            ));
+        }
         serde_json::Value::Object(merged).serialize(serializer)
     }
 }

@@ -52,7 +52,7 @@ test('a bearer token containing CRLF is rejected at construction', function (): 
         ->toThrow(\InvalidArgumentException::class);
 })->group('authbearer028');
 
-test('the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230', function (): void {
+test('the bearer authenticator rejects CRLF and non ASCII characters per RFC 7230', function (): void {
     expect(fn () => new BearerAuthenticator('{{{basePathLiteral}}}', 'ñoño'))
         ->toThrow(\InvalidArgumentException::class);
 })->group('lifecycle006');
@@ -86,7 +86,7 @@ test('the API key authenticator in query mode accepts non-ASCII characters', fun
     expect($auth->getQueryParams())->toBe(['api_key' => 'kéy']);
 })->group('lifecycle003');
 
-test('api groups are accessible', function (): void {
+test('the client exposes every API group', function (): void {
     $client = new {{clientClassName}}($this->authenticator);
 
 {{#apiInfo}}
@@ -930,3 +930,9 @@ test('the generated server list and its variables cannot be changed after creati
         (new \ReflectionProperty(ServerConfiguration::class, 'variables'))->setValue($server, $variables);
     })->toThrow(\Error::class);
 })->group('servers028');
+
+test('the SDK version is one public constant that the default user agent carries', function (): void {
+    expect({{clientClassName}}::VERSION)->toMatch('/^\d+\.\d+/');
+    expect((string) TransportOptions::builder()->build()->userAgent)->toContain('/' . {{clientClassName}}::VERSION . ' ');
+    expect((string) (new TransportOptions())->userAgent)->toContain('/' . {{clientClassName}}::VERSION . ' ');
+})->group('langphp093');

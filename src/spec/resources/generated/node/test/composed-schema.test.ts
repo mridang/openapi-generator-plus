@@ -42,7 +42,7 @@ describe("Composed Schema", () => {
   // -- oneOf with discriminator: PetFood --
 
   // bhv: unions012
-  test("a PetFood oneOf deserializes a dry food payload into the DryFood variant", () => {
+  test("a oneOf value with a dry food payload decodes to its dry food variant", () => {
     const data = { foodType: "dry", weightKg: 2.5 };
     const result = ObjectSerializer.deserialize(data, PetFood);
     expect(result).toBeDefined();
@@ -52,7 +52,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions013
-  test("a PetFood oneOf deserializes a wet food payload into the WetFood variant", () => {
+  test("a oneOf value with a wet food payload decodes to its wet food variant", () => {
     const data = { foodType: "wet", volumeMl: 400 };
     const result = ObjectSerializer.deserialize(data, PetFood);
     expect(result).toBeDefined();
@@ -78,7 +78,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions016
-  test("raises SerializationError for unknown discriminator value", () => {
+  test("an unknown discriminator value raises a serialization error", () => {
     // 4.7 — A discriminator value that is not listed in the schema mapping
     // used to silently fall through to the base envelope. We now surface
     // the wire/spec mismatch so callers see the bug instead of an
@@ -131,7 +131,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions015
-  test("raises SerializationError for missing discriminator", () => {
+  test("a missing discriminator raises a serialization error", () => {
     // A payload omitting the discriminator property entirely cannot route to
     // any variant; the deserializer throws rather than structurally guessing
     // a variant. Aligns Node with Python / Swift / PHP / Ruby / Dart / Rust.
@@ -156,7 +156,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions024
-  test("throws when discriminator value is empty", () => {
+  test("an empty discriminator value is refused", () => {
     // An empty discriminator value is present but not listed in the schema
     // mapping; it must throw rather than route to a structurally-fitting
     // variant. Aligns Node with Python / PHP on empty-discriminator rejection.
@@ -167,7 +167,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions020
-  test("serializes DryFood back to JSON", () => {
+  test("a DryFood serializes back to JSON", () => {
     const data = { foodType: "dry", weightKg: 2.5 };
     const result = ObjectSerializer.deserialize(data, PetFood);
     const serialized = ObjectSerializer.serialize(result!.getActualInstance());
@@ -367,7 +367,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions014
-  test("a PetTreatment anyOf deserializes a medication payload", () => {
+  test("an anyOf value with a medication payload decodes to its medication variant", () => {
     const data = { drugName: "Amoxicillin", dosage: "500mg" };
     const result = ObjectSerializer.deserialize(data, PetTreatment);
     expect(result).toBeDefined();
@@ -376,7 +376,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions006
-  test("a PetTreatment anyOf deserializes a surgery payload into the Surgery variant", () => {
+  test("an anyOf value with a surgery payload decodes to its surgery variant", () => {
     const data = { procedureName: "Spay", durationMinutes: 45 };
     const result = ObjectSerializer.deserialize(data, PetTreatment);
     expect(result).toBeDefined();
@@ -385,7 +385,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions007
-  test("any of no matching variant throws", () => {
+  test("an anyOf payload that matches no variant is refused", () => {
     // oneof-nondiscriminator-no-match-silent: a payload matching neither
     // Medication nor Surgery used to fall through to a generic
     // plainToInstance that stored the raw bag-of-keys (type confusion).
@@ -413,7 +413,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions008
-  test("any of serialize round trip", () => {
+  test("an anyOf value survives a serialize and deserialize round trip", () => {
     const data = { drugName: "Amoxicillin", dosage: "500mg" };
     const result = ObjectSerializer.deserialize(data, PetTreatment);
     expect(result).toBeDefined();
@@ -550,7 +550,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions021
-  test("serializes PetWithOwner to JSON", () => {
+  test("a PetWithOwner serializes to JSON", () => {
     const data = {
       name: "Fido",
       photoUrls: ["http://example.com/fido.jpg"],

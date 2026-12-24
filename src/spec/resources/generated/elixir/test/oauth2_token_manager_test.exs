@@ -321,7 +321,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
     end
 
     @tag bhv: "authoauthtwotokenmgr028"
-    test "the refresh token from the token response is stored" do
+    test "the token manager stores the refresh token from a token response" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -492,7 +492,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
     end
 
     @tag bhv: "authoauthtwotokenmgr030"
-    test "throws when no api client injected" do
+    test "raises when no api client injected" do
       {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
 
       err =
@@ -620,7 +620,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
     end
 
     @tag bhv: "authoauthtwotokenmgr013"
-    test "expires in short lived token does not storm" do
+    test "a token with a very short expires_in is not refetched on every call" do
       # Gap CM: short-lived token (expires_in < buffer) must produce exactly
       # ONE network call from a single get_access_token invocation.
       fake_client =
@@ -1195,6 +1195,43 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
 
       assert [_first, refresh] = FakeApiClient.bodies(fake_client)
       assert URI.decode_query(refresh)["grant_type"] == "refresh_token"
+    end
+
+    @tag bhv: "langelixir108"
+    test "an expired access token with no refresh token is refused without a token request" do
+      fake_client =
+        FakeApiClient.new([
+          %PetstoreClient.ApiHttpResponse{
+            status_code: 200,
+            body: Jason.encode!(%{"access_token" => "tok1", "expires_in" => 0})
+          }
+        ])
+
+      {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
+      PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_api_client(manager, fake_client)
+
+      token_url = "https://auth.example.com/token"
+      password = %{"grant_type" => "password", "client_id" => "cid"}
+
+      assert PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
+               manager,
+               token_url,
+               password
+             ) == "tok1"
+
+      renewal = %{"grant_type" => "refresh_token", "refresh_token" => "", "client_id" => "cid"}
+
+      error =
+        assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
+          PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
+            manager,
+            token_url,
+            renewal
+          )
+        end
+
+      assert error.message == "The access token has expired and no refresh token is held"
+      assert FakeApiClient.call_count(fake_client) == 1
     end
 
     @tag bhv: "authoauthtwotokenmgr022"
@@ -2397,6 +2434,33 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert second.interval == 5
     end
 
+    @tag bhv: "langelixir110"
+    test "a negative or malformed interval and lifetime of a device response are read as zero" do
+      cases = [
+        {-1, 0},
+        {"-1", 0},
+        {"3600.", 0},
+        {".5", 0},
+        {"3600.5", 3600},
+        {"3600", 3600}
+      ]
+
+      for {value, expected} <- cases do
+        body = %{
+          "device_code" => "d",
+          "user_code" => "u",
+          "verification_uri" => "https://x",
+          "expires_in" => value,
+          "interval" => value
+        }
+
+        {auth, _pauses} = device_authenticator(FakeApiClient.new([json_response(200, body)]))
+        read = OAuth2DeviceAuthorizationAuthenticator.request_device_authorization(auth)
+
+        assert {read.expires_in, read.interval} == {expected, expected}
+      end
+    end
+
     @tag bhv: "authoauthtwodevice701"
     test "an unusable device authorization response fails with the exact error" do
       cases = [
@@ -2523,6 +2587,29 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
              }
 
       assert inspect(auth) =~ ~s(client_id: "device_client")
+    end
+
+    @tag bhv: "langelixir109"
+    test "cancelling the token of a poll for the device token ends it with the cancelled error and sends nothing" do
+      fake_client =
+        FakeApiClient.new([
+          json_response(200, %{"access_token" => "device_tok", "expires_in" => 3600})
+        ])
+
+      {auth, pauses} = device_authenticator(fake_client)
+      token = PetstoreClient.CancellationToken.new()
+      :ok = PetstoreClient.CancellationToken.cancel(token)
+
+      assert_raise PetstoreClient.Errors.CancelledException, fn ->
+        OAuth2DeviceAuthorizationAuthenticator.poll_for_token(
+          auth,
+          device_authorization(),
+          cancellation_token: token
+        )
+      end
+
+      assert FakeApiClient.call_count(fake_client) == 0
+      assert pauses.() == []
     end
 
     @tag bhv: "authoauthtwodevice706"

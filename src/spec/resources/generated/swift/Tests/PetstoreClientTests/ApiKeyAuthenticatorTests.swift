@@ -54,6 +54,31 @@ import Testing
     #expect(cookie.cookieParams() == ["SESSION": "key2"])
   }
 
+  /* A key is the argument, else the environment variable; one found in neither place fails at construction. */
+  // bhv: langswift111
+  @Test(
+    "an API key comes from the argument else the environment and one found in neither names the variable"
+  )
+  func testAnAPIKeyComesFromTheArgumentElseTheEnvironment() async throws {
+    let env = ["SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY": "env-key"]
+    let fromEnvironment = try ApiKeyAuthenticator.fromEnvironment(
+      host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: nil, location: .header,
+      environment: env)
+    #expect(await fromEnvironment.authHeaders() == ["X-API-Key": "env-key"])
+    let explicit = try ApiKeyAuthenticator.fromEnvironment(
+      host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: "explicit-key",
+      location: .header, environment: env)
+    #expect(await explicit.authHeaders() == ["X-API-Key": "explicit-key"])
+    #expect(
+      throws: ConfigurationException.invalidArgument(
+        "Missing the credential 'apiKey': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY environment variable")
+    ) {
+      _ = try ApiKeyAuthenticator.fromEnvironment(
+        host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: nil, location: .header,
+        environment: [:])
+    }
+  }
+
   // bhv: authapikey014
   @Test("a valid header API key is accepted")
   func testAValidHeaderAPIKeyIsAccepted() async throws {
@@ -68,7 +93,7 @@ import Testing
   }
 
   // bhv: authapikey016
-  @Test("a valid query API key is accepted")
+  @Test("a valid query API key is added to the query parameters")
   func testAValidQueryAPIKeyIsAccepted() throws {
     let auth = try ApiKeyAuthenticator(
       host: "https://api.example.com",
@@ -80,7 +105,7 @@ import Testing
   }
 
   // bhv: authapikey013
-  @Test("a valid cookie API key is accepted")
+  @Test("a valid cookie API key is added to the request cookies")
   func testAValidCookieAPIKeyIsAccepted() throws {
     let auth = try ApiKeyAuthenticator(
       host: "https://api.example.com",
@@ -95,7 +120,7 @@ import Testing
    * representation must never expose the stored API key and must show the
    * `***` redaction marker. */
   // bhv: authapikey010
-  @Test("the string form of the API key authenticator masks the key")
+  @Test("the string form of an API key authenticator masks the key")
   func testTheStringFormOfTheAPIKeyAuthenticatorMasksTheKey() async throws {
     let auth = try ApiKeyAuthenticator(
       host: "https://api.example.com",
@@ -461,7 +486,7 @@ import Testing
   }
 
   // bhv: authapikey015
-  @Test("a valid query API key is exposed in the query parameters")
+  @Test("a valid query API key is exposed in the query parameters and not in the headers")
   func testAValidQueryAPIKeyIsExposedInTheQueryParameters() throws {
     let auth = try ApiKeyAuthenticator(
       host: "https://api.example.com", keyParamName: "api_key", apiKey: "abc123", location: .query)

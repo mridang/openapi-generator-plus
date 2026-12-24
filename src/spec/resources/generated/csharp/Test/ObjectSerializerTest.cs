@@ -187,7 +187,7 @@ public static class ObjectSerializerTest
             Assert.StartsWith("2024-01-15T10:30:00", result, StringComparison.Ordinal);
         }
 
-        [Fact(DisplayName = "a boolean is written as true or false")]
+        [Fact(DisplayName = "a boolean is stringified as true or false")]
         [Trait("bhv", "serializationobject155")]
         public void StringifyBool()
         {
@@ -322,7 +322,7 @@ public static class ObjectSerializerTest
 
     public class ToQueryValueTests
     {
-        [Fact(DisplayName = "returns nil for nil")]
+        [Fact(DisplayName = "returns null for null")]
         [Trait("bhv", "serializationobject137")]
         public void ReturnsNilForNil()
         {
@@ -756,7 +756,7 @@ public static class ObjectSerializerTest
             Assert.Contains("日本", result, StringComparison.Ordinal);
         }
 
-        [Fact(DisplayName = "tab character escaped properly in json")]
+        [Fact(DisplayName = "a tab character is escaped in JSON")]
         [Trait("bhv", "serializationobject160")]
         public void TabCharacterEscapedProperlyInJson()
         {
@@ -1015,7 +1015,7 @@ public static class ObjectSerializerTest
             Assert.Equal((Pet.StatusEnum)999, pet.Status);
         }
 
-        [Fact(DisplayName = "unknown enum value on deserialize throws")]
+        [Fact(DisplayName = "deserializing an unknown enum value fails with a serialization error")]
         [Trait("bhv", "serializationobject182")]
         public void UnknownEnumValueOnDeserializeThrows()
         {
@@ -1180,7 +1180,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "a duration fraction is never trimmed below three digits so 15 seconds is 1500 s"
+            DisplayName = "a duration fraction is never trimmed below three digits so 1 5 seconds is 1 500s"
         )]
         [Trait("bhv", "misc256")]
         public void ADurationFractionIsNeverTrimmedBelowThreeDigitsSo15SecondsIs1500s()
@@ -1236,7 +1236,7 @@ public static class ObjectSerializerTest
             Assert.Contains("\"name\":\"Dogs\"", json, StringComparison.Ordinal);
         }
 
-        [Fact(DisplayName = "handles nil")]
+        [Fact(DisplayName = "serializing null writes the JSON literal null")]
         [Trait("bhv", "serializationobject087")]
         public void HandlesNil()
         {
@@ -1305,7 +1305,7 @@ public static class ObjectSerializerTest
             Assert.Null(result);
         }
 
-        [Fact(DisplayName = "deserialize strips a leading UTF 8 BOM before parsing into a model")]
+        [Fact(DisplayName = "deserialize strips a leading UTF-8 BOM before parsing into a model")]
         [Trait("bhv", "serializationobject060")]
         public void DeserializeStripsALeadingUTF8BOMBeforeParsingIntoAModel()
         {
@@ -1534,7 +1534,7 @@ public static class ObjectSerializerTest
             Assert.IsAssignableFrom<OpenAPIException>(ex);
         }
 
-        [Fact(DisplayName = "from json throws when a required field is absent")]
+        [Fact(DisplayName = "fromJson raises when a required field is absent")]
         [Trait("bhv", "serializationobject083")]
         public void FromJsonThrowsWhenARequiredFieldIsAbsent()
         {
@@ -1546,7 +1546,7 @@ public static class ObjectSerializerTest
             Assert.IsAssignableFrom<OpenAPIException>(ex);
         }
 
-        [Fact(DisplayName = "deserialize throws when a required field is missing")]
+        [Fact(DisplayName = "deserialize raises when a required field is missing")]
         [Trait("bhv", "serializationobject063")]
         public void DeserializeThrowsWhenARequiredFieldIsMissing()
         {
@@ -1555,7 +1555,7 @@ public static class ObjectSerializerTest
             Assert.Throws<SerializationException>(() => _serializer.Deserialize<Pet>(json));
         }
 
-        [Fact(DisplayName = "from json throws when a required field is explicitly null")]
+        [Fact(DisplayName = "fromJson raises when a required field is explicitly null")]
         [Trait("bhv", "serializationobject084")]
         public void FromJsonThrowsWhenARequiredFieldIsExplicitlyNull()
         {
@@ -1567,7 +1567,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "deserialize throws when a required container field is explicitly null"
+            DisplayName = "deserialize raises when a required container field is explicitly null"
         )]
         [Trait("bhv", "serializationobject062")]
         public void DeserializeThrowsWhenARequiredContainerFieldIsExplicitlyNull()
@@ -1579,7 +1579,7 @@ public static class ObjectSerializerTest
             Assert.Throws<SerializationException>(() => _serializer.Deserialize<Pet>(json));
         }
 
-        [Fact(DisplayName = "a null on a required non nullable field throws")]
+        [Fact(DisplayName = "a null on a required non nullable field raises")]
         [Trait("bhv", "serializationobject086")]
         public void ANullOnARequiredNonNullableFieldThrows()
         {
@@ -1846,7 +1846,7 @@ public static class ObjectSerializerTest
     {
         private readonly ObjectSerializer _serializer = new();
 
-        [Fact(DisplayName = "serialize map to JSON")]
+        [Fact(DisplayName = "a map is written as a JSON object")]
         [Trait("bhv", "serializationobject147")]
         public void SerializeMapToJSON()
         {
@@ -2083,7 +2083,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "a sub 00001 second or negative duration is written without scientific notation"
+            DisplayName = "a sub 0 0001 second or negative duration is written without scientific notation"
         )]
         [Trait("bhv", "serializationobject212")]
         public void ASub00001SecondOrNegativeDurationIsWrittenWithoutScientificNotation()
@@ -2146,7 +2146,7 @@ public static class ObjectSerializerTest
             Assert.Equal("-90s", ProtobufDurationConverter.Format(TimeSpan.FromSeconds(-90)));
         }
 
-        [Fact(DisplayName = "negative fractional duration")]
+        [Fact(DisplayName = "a negative fractional duration keeps its sign and fraction")]
         [Trait("bhv", "serializationobject106")]
         public void NegativeFractionalDuration()
         {
@@ -2241,7 +2241,7 @@ public static class ObjectSerializerTest
             );
         }
 
-        [Fact(DisplayName = "iso 8601 duration string rejected")]
+        [Fact(DisplayName = "an ISO 8601 duration string is refused")]
         [Trait("bhv", "serializationobject184")]
         public void Iso8601DurationStringRejected()
         {
@@ -2265,7 +2265,7 @@ public static class ObjectSerializerTest
             Assert.Equal("\"5400s\"", json);
         }
 
-        [Fact(DisplayName = "parses negative durations")]
+        [Fact(DisplayName = "a negative duration is parsed")]
         [Trait("bhv", "serializationobject113")]
         public void ParsesNegativeDurations()
         {
@@ -2539,7 +2539,7 @@ public static class ObjectSerializerTest
             public Guid Id { get; set; }
         }
 
-        [Fact(DisplayName = "deserialize uuid from string")]
+        [Fact(DisplayName = "a UUID string decodes to a UUID")]
         [Trait("bhv", "serializationobject065")]
         public void DeserializeUuidFromString()
         {
@@ -2600,7 +2600,7 @@ public static class ObjectSerializerTest
             Assert.Throws<SerializationException>(() => _serializer.Deserialize<GuidHolder>(json));
         }
 
-        [Fact(DisplayName = "AUUID string with the wrong segment lengths is rejected")]
+        [Fact(DisplayName = "a UUID string with the wrong segment lengths is rejected")]
         [Trait("bhv", "misc247")]
         public void AUUIDStringWithTheWrongSegmentLengthsIsRejected()
         {
@@ -2669,7 +2669,7 @@ public static class ObjectSerializerTest
     {
         private readonly ObjectSerializer _serializer = new();
 
-        [Fact(DisplayName = "integer backed enum serializes as AJSON number not a string")]
+        [Fact(DisplayName = "integer backed enum serializes as a JSON number not a string")]
         [Trait("bhv", "serializationobject093")]
         public void IntegerBackedEnumSerializesAsAJSONNumberNotAString()
         {
@@ -2680,7 +2680,7 @@ public static class ObjectSerializerTest
             Assert.DoesNotContain("\"priority\":\"2\"", json, StringComparison.Ordinal);
         }
 
-        [Fact(DisplayName = "integer backed enum deserializes from AJSON number to the member")]
+        [Fact(DisplayName = "integer backed enum deserializes from a JSON number to the member")]
         [Trait("bhv", "serializationobject092")]
         public void IntegerBackedEnumDeserializesFromAJSONNumberToTheMember()
         {
@@ -2711,7 +2711,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "AJSON value of the wrong kind for a scalar or enum such as a quoted number is refused"
+            DisplayName = "a JSON value of the wrong kind for a scalar or enum such as a quoted number is refused"
         )]
         [Trait("bhv", "serialization029")]
         public void AJSONValueOfTheWrongKindForAScalarOrEnumSuchAsAQuotedNumberIsRefused()
@@ -2851,7 +2851,7 @@ public static class ObjectSerializerTest
     {
         private readonly ObjectSerializer _serializer = new();
 
-        [Fact(DisplayName = "byte scalar and array fields round trip through base 64")]
+        [Fact(DisplayName = "byte scalar and array fields round trip through base64")]
         [Trait("bhv", "serializationobject079")]
         public void ByteScalarAndArrayFieldsRoundTripThroughBase64()
         {
@@ -2866,7 +2866,7 @@ public static class ObjectSerializerTest
             Assert.Equal(bytes, decoded!.Thumbnail);
         }
 
-        [Fact(DisplayName = "array of byte field round trips through base 64")]
+        [Fact(DisplayName = "array of byte field round trips through base64")]
         [Trait("bhv", "serializationobject026")]
         public void ArrayOfByteFieldRoundTripsThroughBase64()
         {
@@ -2890,7 +2890,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "deserializing an array of base 64 strings decodes each element to raw bytes"
+            DisplayName = "deserializing an array of base64 strings decodes each element to raw bytes"
         )]
         [Trait("bhv", "serializationobject221")]
         public void DeserializingAnArrayOfBase64StringsDecodesEachElementToRawBytes()
@@ -2902,7 +2902,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "an array of byte values encodes each element to base 64 in the wire array"
+            DisplayName = "an array of byte values encodes each element to base64 in the wire array"
         )]
         [Trait("bhv", "serializationobject222")]
         public void AnArrayOfByteValuesEncodesEachElementToBase64InTheWireArray()
@@ -2916,7 +2916,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "byte values are written as base 64 strings including each element of a list of bytes"
+            DisplayName = "byte values are written as base64 strings including each element of a list of bytes"
         )]
         [Trait("bhv", "serialization088")]
         public void ByteValuesAreWrittenAsBase64StringsIncludingEachElementOfAListOfBytes()
@@ -2930,7 +2930,7 @@ public static class ObjectSerializerTest
             );
         }
 
-        [Fact(DisplayName = "a base 64 string on the wire decodes into a byte value")]
+        [Fact(DisplayName = "a base64 string on the wire decodes into a byte value")]
         [Trait("bhv", "serialization089")]
         public void ABase64StringOnTheWireDecodesIntoAByteValue()
         {
@@ -2941,7 +2941,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "base 64 byte values decode only as strict RFC 4648 text including inside arrays and maps"
+            DisplayName = "base64 byte values decode only as strict RFC 4648 text including inside arrays and maps"
         )]
         [Trait("bhv", "serialization090")]
         public void Base64ByteValuesDecodeOnlyAsStrictRFC4648TextIncludingInsideArraysAndMaps()
@@ -3030,7 +3030,7 @@ public static class ObjectSerializerTest
             Assert.Equal("emea", meta!.AdditionalProperties!["region"].ToString());
         }
 
-        [Fact(DisplayName = "a time of day in a plain object is serialized as AJSON string")]
+        [Fact(DisplayName = "a time of day in a plain object is serialized as a JSON string")]
         [Trait("bhv", "misc245")]
         public void ATimeOfDayInAPlainObjectIsSerializedAsAJSONString()
         {
@@ -3038,7 +3038,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "a free form object field keeps its object and integer entries through AJSON round trip"
+            DisplayName = "a free form object field keeps its object and integer entries through a JSON round trip"
         )]
         [Trait("bhv", "misc249")]
         public void AFreeFormObjectFieldKeepsItsObjectAndIntegerEntriesThroughAJSONRoundTrip()
@@ -3619,7 +3619,7 @@ public static class ObjectSerializerTest
             );
         }
 
-        [Fact(DisplayName = "deserializes a literal null body to nil")]
+        [Fact(DisplayName = "deserializes a literal null body to null")]
         [Trait("bhv", "serializationobject067")]
         public void DeserializesALiteralNullBodyToNil()
         {
@@ -3630,7 +3630,7 @@ public static class ObjectSerializerTest
         // bad-alphabet base64 string is rejected: System.Text.Json's byte[]
         // reader throws rather than silently truncating, surfaced as the SDK's
         // SerializationException.
-        [Fact(DisplayName = "invalid base 64 in a byte field throws serialization exception")]
+        [Fact(DisplayName = "invalid base64 in a byte field raises SerializationException")]
         [Trait("bhv", "serializationobject094")]
         public void InvalidBase64InAByteFieldThrowsSerializationException()
         {
@@ -3845,7 +3845,7 @@ public static class ObjectSerializerTest
             }
         }
 
-        [Theory(DisplayName = "a non standard base 64 value is rejected on decode")]
+        [Theory(DisplayName = "a non standard base64 value is rejected on decode")]
         [Trait("bhv", "serializationobject207")]
         [InlineData("dGVzdA")]
         [InlineData("dGVz dA==")]
@@ -3859,7 +3859,7 @@ public static class ObjectSerializerTest
             );
         }
 
-        [Fact(DisplayName = "canonical padded base 64 is accepted on deserialize")]
+        [Fact(DisplayName = "canonical padded base64 is accepted on deserialize")]
         [Trait("bhv", "serializationobject185")]
         public void CanonicalPaddedBase64IsAcceptedOnDeserialize()
         {
@@ -3890,7 +3890,7 @@ public static class ObjectSerializerTest
             );
         }
 
-        [Theory(DisplayName = "AURI format model field rejects a relative reference")]
+        [Theory(DisplayName = "a URI format model field rejects a relative reference")]
         [Trait("bhv", "serializationobject008")]
         [InlineData("/relative")]
         [InlineData("not a uri")]
@@ -4205,7 +4205,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "request JSON writes u 2028 u 2029 and DEL literally and escapes only quote and backslash"
+            DisplayName = "request JSON writes U 2028 U 2029 and DEL literally and escapes only quote and backslash"
         )]
         [Trait("bhv", "serializationobject124")]
         public void RequestJSONWritesU2028U2029AndDELLiterallyAndEscapesOnlyQuoteAndBackslash()
@@ -4230,7 +4230,7 @@ public static class ObjectSerializerTest
             );
         }
 
-        [Fact(DisplayName = "a content encoding base 64 field round trips as bytes")]
+        [Fact(DisplayName = "a content encoding base64 field round trips as bytes")]
         [Trait("bhv", "serializationobject115")]
         public void AContentEncodingBase64FieldRoundTripsAsBytes()
         {
@@ -4680,7 +4680,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "a null element of a map of int 32 or of a nested int 32 array is rejected"
+            DisplayName = "a null element of a map of int32 or of a nested int32 array is rejected"
         )]
         [Trait("bhv", "serializationobject122")]
         public void ANullElementOfAMapOfInt32OrOfANestedInt32ArrayIsRejected()
@@ -5001,7 +5001,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "a base 64 string for a byte typed value decodes to the raw bytes it encodes"
+            DisplayName = "a base64 string for a byte typed value decodes to the raw bytes it encodes"
         )]
         [Trait("bhv", "serialization062")]
         public void ABase64StringForAByteTypedValueDecodesToTheRawBytesItEncodes()
@@ -5012,7 +5012,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "raw bytes are written as padded standard base 64 text as a property or a top level value"
+            DisplayName = "raw bytes are written as padded standard base64 text as a property or a top level value"
         )]
         [Trait("bhv", "serialization063")]
         public void RawBytesAreWrittenAsPaddedStandardBase64TextAsAPropertyOrATopLevelValue()
@@ -5246,6 +5246,20 @@ public static class ObjectSerializerTest
             Assert.Contains("Tier", ex.Message, StringComparison.Ordinal);
         }
 
+        [Fact(DisplayName = "an unknown enum value is refused with the one message every SDK uses")]
+        [Trait("bhv", "langcsharp080")]
+        public void AnUnknownEnumValueIsRefusedWithTheOneMessageEverySdkUses()
+        {
+            var ex = Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<Subscription>("{\"rank\":1,\"tier\":\"xl\"}")
+            );
+            Assert.Contains(
+                "Unexpected value 'xl' for enum Tier",
+                ex.Message,
+                StringComparison.Ordinal
+            );
+        }
+
         [Fact(
             DisplayName = "a member with a description carries it as a one line doc comment directly above it"
         )]
@@ -5304,7 +5318,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact(
-            DisplayName = "object keys that differ only by an escape sequence are one key and the last value wins"
+            DisplayName = "two object keys that differ only by an escape sequence are one key and the last value wins"
         )]
         [Trait("bhv", "misc119")]
         public void ObjectKeysThatDifferOnlyByAnEscapeSequenceAreOneKeyAndTheLastValueWins()
@@ -5625,7 +5639,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "a UUID not in canonical form is refused with a type error when built or passed as a parameter"
+            DisplayName = "a UUID not in canonical form is refused with a type error when built or as a parameter"
         )]
         [Trait("bhv", "misc085")]
         public void AUUIDNotInCanonicalFormIsRefusedWithATypeErrorWhenBuiltOrAsAParameter()
@@ -5681,7 +5695,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "an int 32 field accepts exactly its range and refuses overflow and fractions"
+            DisplayName = "an int32 field accepts exactly its range and refuses overflow and fractions"
         )]
         [Trait("bhv", "misc116")]
         public void AnInt32FieldAcceptsExactlyItsRangeAndRefusesOverflowAndFractions()
@@ -5875,7 +5889,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "a date time keeps a non UTC offset on the wire and AZ timestamp decodes to the same instant"
+            DisplayName = "a date time keeps a non UTC offset on the wire and a Z timestamp decodes to the same instant"
         )]
         [Trait("bhv", "serialization102")]
         public void ADateTimeKeepsANonUTCOffsetOnTheWireAndAZTimestampDecodesToTheSameInstant()
@@ -6957,7 +6971,7 @@ public static class ObjectSerializerTest
             Assert.Contains("\"measure\":7", json, StringComparison.Ordinal);
         }
 
-        [Fact(DisplayName = "a nullable property with a default that is null is written as null")]
+        [Fact(DisplayName = "a nullable property with a default that is null is written as null and reads back as null")]
         [Trait("bhv", "serialization851")]
         public void ANullablePropertyWithADefaultThatIsNullIsWrittenAsNull()
         {

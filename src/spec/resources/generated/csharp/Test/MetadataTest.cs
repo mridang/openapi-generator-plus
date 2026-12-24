@@ -39,7 +39,7 @@ public class MetadataTest
         Assert.NotNull(json);
     }
 
-    [Fact(DisplayName = "deserialize empty object")]
+    [Fact(DisplayName = "an empty JSON object decodes to an empty model")]
     [Trait("bhv", "models003")]
     public void DeserializeEmptyObject()
     {
@@ -120,7 +120,7 @@ public class MetadataTest
         Assert.Equal("hello", metadata.AdditionalProperties!["customField"]);
     }
 
-    [Fact(DisplayName = "a round trip preserves additional properties")]
+    [Fact(DisplayName = "a round trip preserves the additional properties of a model")]
     [Trait("bhv", "models011")]
     public void TestRoundTripPreservesAdditionalProperties()
     {
@@ -779,6 +779,18 @@ public class MetadataTest
 
         Assert.Equal("{\"createdAt\":\"2024-01-15T10:30:00.000+00:00\",\"extra\":\"y\"}", json);
         Assert.Equal(2, metadata.AdditionalProperties!.Count);
+    }
+
+    [Fact(DisplayName = "an additional property named like an unset declared property is not written")]
+    [Trait("bhv", "langcsharp097")]
+    public void AnAdditionalPropertyNamedLikeAnUnsetDeclaredPropertyIsNotWritten()
+    {
+        var metadata = new Metadata
+        {
+            AdditionalProperties = new Dictionary<string, string> { ["createdAt"] = "x" },
+        };
+
+        Assert.Equal("{}", _serializer.Serialize(metadata));
     }
 
     [Fact(

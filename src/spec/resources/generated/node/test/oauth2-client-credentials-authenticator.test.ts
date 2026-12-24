@@ -80,7 +80,7 @@ describe("OAuth2ClientCredentialsAuthenticator", () => {
   });
 
   // bhv: langnode090
-  test("the synchronous header getter throws rather than returning unauthenticated headers", () => {
+  test("the synchronous header getter raises rather than returning unauthenticated headers", () => {
     expect(() => authenticator.getAuthHeaders()).toThrow(
       "OAuth2 authenticators require async token exchange; use getAuthHeadersAsync() instead.",
     );
@@ -246,7 +246,7 @@ describe("OAuth2ClientCredentialsAuthenticator", () => {
   });
 
   // bhv: authoauthtwoclientcred003
-  test("caches token across calls", async () => {
+  test("a fetched token is reused across calls", async () => {
     // The token manager caches the access token until expiry, so two
     // consecutive header requests reuse the same token and issue only a
     // single token request to the endpoint.

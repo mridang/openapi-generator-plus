@@ -144,7 +144,7 @@ class TestOpenIdConnectAuthenticator:
         assert params["scope"] == ["openid profile"]
 
     @pytest.mark.bhv("authoidc010")
-    def test_the_openid_connect_authenticator_fetches_the_discovery_document(
+    def test_the_open_id_connect_authenticator_fetches_the_discovery_document(
         self,
     ) -> None:
         auth, api_client = _create_authenticator_with_discovery()
@@ -253,7 +253,7 @@ class TestOpenIdConnectAuthenticator:
         [(404, NotFoundException), (500, InternalServerErrorException)],
     )
     @pytest.mark.bhv("authoidc027")
-    def test_discovery_that_returns_a_non_2xx_status_raises_an_error(
+    def test_a_discovery_response_with_a_non_2xx_status_raises_an_error(
         self, status: int, expected: type[ApiException]
     ) -> None:
         # Discovery is an HTTP call like any other: a non-2xx answer (e.g. a
@@ -289,7 +289,9 @@ class TestOpenIdConnectAuthenticator:
         assert type(exc_info.value) is SerializationException
 
     @pytest.mark.bhv("authoidc025")
-    def test_raises_when_discovery_missing_authorization_endpoint(self) -> None:
+    def test_a_discovery_document_without_an_authorization_endpoint_is_refused(
+        self,
+    ) -> None:
         auth = _create_authenticator()
         api_client = _ScriptedApiClient(
             ApiHttpResponse(
@@ -306,7 +308,9 @@ class TestOpenIdConnectAuthenticator:
             auth.build_authorization_url()
 
     @pytest.mark.bhv("authoidc007")
-    def test_discovery404_raises_not_found_exception(self) -> None:
+    def test_a_discovery_response_with_status_404_raises_the_not_found_error(
+        self,
+    ) -> None:
         auth = _create_authenticator()
         api_client = _ScriptedApiClient(
             ApiHttpResponse(
@@ -322,7 +326,7 @@ class TestOpenIdConnectAuthenticator:
         assert exc_info.value.status_code == 404
 
     @pytest.mark.bhv("authoidc026")
-    def test_raises_when_discovery_missing_token_endpoint(self) -> None:
+    def test_a_discovery_document_without_a_token_endpoint_is_refused(self) -> None:
         auth = _create_authenticator()
         api_client = _ScriptedApiClient(
             ApiHttpResponse(
@@ -499,6 +503,27 @@ class TestDiscoveryDocumentIsChecked:
         assert exc_info.value.__cause__ is None
         assert "leaked-body" not in str(exc_info.value)
 
+    @pytest.mark.bhv("langpython231")
+    def test_a_discovery_document_that_does_not_parse_has_one_text_with_no_parser_detail(
+        self,
+    ) -> None:
+        auth = _create_authenticator()
+        auth.set_api_client(
+            _ScriptedApiClient(
+                ApiHttpResponse(
+                    status_code=200,
+                    body="<html>leaked-body</html>",
+                    headers=ResponseHeaders({"content-type": "text/html"}),
+                )
+            )
+        )
+
+        with pytest.raises(SerializationException) as exc_info:
+            auth.build_authorization_url()
+
+        assert str(exc_info.value) == "OIDC discovery document is not valid JSON"
+        assert exc_info.value.__cause__ is None
+
     @pytest.mark.bhv("authoidc004")
     def test_discovery_accepts_a_matching_issuer_with_a_trailing_slash(self) -> None:
         auth = self._authenticator_serving(issuer="https://auth.example.com/")
@@ -507,7 +532,7 @@ class TestDiscoveryDocumentIsChecked:
         )
 
     @pytest.mark.bhv("authoidc024")
-    def test_raises_when_discovery_issuer_does_not_match_the_discovery_url(
+    def test_a_discovery_issuer_that_does_not_match_the_discovery_url_is_refused(
         self,
     ) -> None:
         auth = self._authenticator_serving()

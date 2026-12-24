@@ -74,14 +74,14 @@ test('get auth headers returns bearer after set access token', function (): void
     expect($headers['Authorization'])->toBe('Bearer my-access-token');
 })->group('authoauthtwoimplicit007');
 
-test('throws when access token not set', function (): void {
+test('a request fails when the access token is not set', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
 
     expect(fn () => $authenticator->getAuthHeaders())
         ->toThrow(\LogicException::class, 'Must set the access token before making API requests');
 })->group('authoauthtwoimplicit012');
 
-test('throws when access token set to empty', function (): void {
+test('an empty access token is refused', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
     $authenticator->setAccessToken('');
 

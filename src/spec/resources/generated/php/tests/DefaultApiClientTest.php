@@ -193,7 +193,7 @@ test('percent escapes in a proxy URLs user information are decoded before the cr
 })->group('transport076');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('a cross-origin redirect keeps the proxy credential on every request through the shared transport', function (): void {
+test('a cross origin redirect never removes the proxy credential applied to every request', function (): void {
     $proxy = RawServer::serve(<<<'PHP'
         if ($hit === 1) {
             reply($socket, 302, 'Location: http://other.example.invalid:81/next', 'Content-Length: 0');
@@ -301,7 +301,7 @@ test('times out on slow endpoint', function (): void {
 
 // -- User-Agent header --
 
-test('injects custom User Agent header', function (): void {
+test('the configured User-Agent header is sent', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
 
     $transport = TransportOptions::builder()
@@ -317,7 +317,7 @@ test('injects custom User Agent header', function (): void {
     expect($json['headers']['user-agent'])->toBe('MyApp/1.0');
 })->group('transport012');
 
-test('a caller header in any letter case suppresses the injected User Agent and X Request ID', function (): void {
+test('a caller header in any letter case suppresses the injected User-Agent and X Request ID', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
 
     $transport = TransportOptions::builder()
@@ -397,7 +397,7 @@ test('includes transport default headers', function (): void {
     expect($json['headers']['x-custom'])->toBe('custom-value');
 })->group('transport010');
 
-test('repeated response headers are kept as separate values in order', function (): void {
+test('a repeated response header is returned as the platform gives it, in order', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
 
     $response = (new DefaultApiClient())->sendRequest('GET', $chasmUrl . '/test/response-headers', [], null);
@@ -410,7 +410,7 @@ test('repeated response headers are kept as separate values in order', function 
     expect(strpos($links[1], 'rel="prev"'))->toBeInt();
 })->group('transport022');
 
-test('set-cookie lines stay unjoined in order', function (): void {
+test('each Set-Cookie response line stays its own value, in order, and get returns the first', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
 
     $response = (new DefaultApiClient())->sendRequest('GET', $chasmUrl . '/test/response-headers', [], null);
@@ -482,7 +482,7 @@ test('a redirect that turns the follow-up into a GET drops the body and its leng
     expect($json['body'])->toBe('');
 })->group('misc223');
 
-test('redirect 303 switches to GET and drops body', function (): void {
+test('a 303 redirect switches the method to GET and drops the body', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
 
     $transport = TransportOptions::builder()
@@ -510,7 +510,7 @@ test('redirect 303 switches to GET and drops body', function (): void {
  * RFC 7231 §6.4.7 / RFC 7538. The client follows redirects itself and
  * rebuilds the multipart body for every hop.
  */
-test('multipart body replayed on 307 redirect', function (): void {
+test('a multipart body is replayed on a 307 redirect', function (): void {
     $chasmUrl = (string) getenv('CHASM_HTTP_URL');
     $client = new DefaultApiClient();
     $response = $client->sendRequest(

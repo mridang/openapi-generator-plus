@@ -32,7 +32,7 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
   end
 
   # bhv: authbearer007
-  it 'lowercase bearer prefix is stripped' do
+  it 'a lowercase bearer prefix on the token is stripped' do
     auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'bearer xyz')
     headers = auth.auth_headers
     _(headers['Authorization']).must_equal 'Bearer xyz'
@@ -122,7 +122,7 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
   end
 
   # bhv: authbearer011
-  it 'redacts the token in toString' do
+  it 'the string form of a bearer authenticator masks the token' do
     auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'super-secret-token')
     _(auth.inspect).wont_include 'super-secret-token'
     _(auth.to_s).wont_include 'super-secret-token'
@@ -326,18 +326,6 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
 
     # bhv: misc066
     it 'a token providers value is sent as the bearer credential on the authenticated request' do
-      calls = 0
-      provider = -> { "token-#{calls += 1}" }
-      auth = {{moduleName}}::Auth::BearerAuthenticator.new(
-        'https://api.example.com', token_provider: provider, env: { "#{prefix}_TOKEN" => '' }
-      )
-
-      _(auth.auth_headers['Authorization']).must_equal 'Bearer token-1'
-      _(auth.auth_headers['Authorization']).must_equal 'Bearer token-2'
-    end
-
-    # bhv: auth005
-    it 'a key from a provider function is obtained again for each request' do
       calls = 0
       provider = -> { "token-#{calls += 1}" }
       auth = {{moduleName}}::Auth::BearerAuthenticator.new(

@@ -47,14 +47,14 @@ defmodule {{moduleName}}.ApiResultTest do
     end
 
     @tag bhv: "results002"
-    test "a result exposes the response headers" do
+    test "an API result exposes the response headers it was built with" do
       result = %ApiResult{status_code: 200, headers: {{moduleName}}.ResponseHeaders.new(%{"content-type" => "application/json"})}
 
       assert {{moduleName}}.ResponseHeaders.get(result.headers, "content-type") == "application/json"
     end
 
     @tag bhv: "results001"
-    test "allows nil data for empty responses" do
+    test "an API result allows null data for an empty response" do
       result = %ApiResult{status_code: 204}
 
       assert result.status_code == 204

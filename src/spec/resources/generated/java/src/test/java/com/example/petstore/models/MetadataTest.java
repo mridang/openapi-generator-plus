@@ -49,7 +49,7 @@ class MetadataTest {
 
   @Test
   @Tag("models003")
-  @DisplayName("deserialize empty object")
+  @DisplayName("an empty JSON object decodes to an empty model")
   void deserializeEmptyObject() {
     String json = "{}";
 
@@ -61,7 +61,7 @@ class MetadataTest {
   @Test
   @Tag("models030")
   @DisplayName("a schema named with dots, a hyphen and an accent is one model with a plain name")
-  void aSchemaNamedWithDotsAHyphenAndAnAccentIsOneModel() {
+  void schemaNamedWithDotsAHyphenAndAnAccentIsOneModel() {
     String json = "{\"label\":\"x\"}";
 
     WarehouseStockEntryCafe model =
@@ -98,7 +98,7 @@ class MetadataTest {
 
   @Test
   @Tag("models011")
-  @DisplayName("a round trip preserves additional properties")
+  @DisplayName("a round trip preserves the additional properties of a model")
   void testRoundTripPreservesAdditionalProperties() {
     Metadata metadata =
         Metadata.builder()

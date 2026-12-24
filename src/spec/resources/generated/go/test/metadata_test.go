@@ -85,7 +85,7 @@ func TestMetadata_MetadataDeserializeFromJson(t *testing.T) {
 // A model without a password field has no String method, so its JSON form is
 // what carries the additional properties.
 // bhv: models012
-func TestMetadata_ToStringDumpsTheFieldsAndTheAdditionalPropertiesMap(t *testing.T) {
+func TestMetadata_TheStringFormShowsTheFieldsAndTheAdditionalPropertiesMap(t *testing.T) {
 	t.Parallel()
 	metadata := models.Metadata{AdditionalProperties: map[string]string{"extraKey": "extraValue"}}
 	raw, err := json.Marshal(metadata)
@@ -192,7 +192,7 @@ func TestMetadata_AnEmptyJSONObjectDecodesToAnEmptyModel(t *testing.T) {
 }
 
 // bhv: models030
-func TestMetadata_ASchemaNamedWithDotsAHyphenAndAnAccentIsOneModel(t *testing.T) {
+func TestMetadata_ASchemaNamedWithDotsAHyphenAndAnAccentIsOneModelWithAPlainName(t *testing.T) {
 	t.Parallel()
 
 	var model models.WarehouseStockEntryCafe
@@ -439,7 +439,7 @@ func TestMetadata_FileHeaderPrintsTheInfoDescriptionWithoutBackslashEscapedQuote
 }
 
 // bhv: models011
-func TestMetadata_ARoundTripPreservesAdditionalProperties(t *testing.T) {
+func TestMetadata_ARoundTripPreservesTheAdditionalPropertiesOfAModel(t *testing.T) {
 	t.Parallel()
 	original := models.Metadata{AdditionalProperties: map[string]string{"customField": "hello", "anotherField": "world"}}
 

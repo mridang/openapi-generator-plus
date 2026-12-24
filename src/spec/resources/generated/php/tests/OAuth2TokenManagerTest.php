@@ -45,7 +45,7 @@ function makeOAuth2TokenManagerResponse(
     return new ApiHttpResponse(200, (string) json_encode($body), new ResponseHeaders(['Content-Type' => 'application/json']));
 }
 
-test('stores refresh token', function (): void {
+test('the token manager stores the refresh token from a token response', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('access1', 3600, 'refresh1'));
 
@@ -84,7 +84,7 @@ test('returns cached token when not expired', function (): void {
     expect($client->capturedRequests)->toHaveCount(1);
 })->group('authoauthtwotokenmgr025');
 
-test('refetches token when expired', function (): void {
+test('an expired token is fetched again on the next call', function (): void {
     $client = new MockTokenApiClient();
     // First token expires immediately (expires_in = 0 means it will be in the past after the 30s buffer)
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('expired-token', 0));
@@ -147,7 +147,7 @@ test('invalidate access token forces refetch', function (): void {
     expect($client->capturedRequests)->toHaveCount(2);
 })->group('authoauthtwotokenmgr018');
 
-test('throws when no api client injected', function (): void {
+test('raises when no api client injected', function (): void {
     $manager = new OAuth2TokenManager();
 
     expect(fn () => $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']))
@@ -409,7 +409,7 @@ test('expires in as float is floored', function (): void {
     expect($client->capturedRequests)->toHaveCount(1);
 })->group('authoauthtwotokenmgr008');
 
-test('expires in negative skips caching', function (): void {
+test('a token response with a negative lifetime is not cached', function (): void {
     // D1: a negative expires_in (e.g. -1) must mark the token as
     // immediately stale so the very next call refetches.
     $client = new MockTokenApiClient();
@@ -431,7 +431,7 @@ test('expires in negative skips caching', function (): void {
     expect($client->capturedRequests)->toHaveCount(2);
 })->group('authoauthtwotokenmgr011');
 
-test('throws when token request fails', function (): void {
+test('a failed token request raises an error', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(
         401,
@@ -480,7 +480,7 @@ test('a token endpoint request is sent once and not retried even when the server
     expect(count($client->capturedRequests))->toBe(1);
 })->group('misc172');
 
-test('token transport failure propagates network exception', function (): void {
+test('a transport failure during the token request surfaces as a network error', function (): void {
     // A transport failure on the token POST reaches the caller unchanged.
     $failure = new \PetstoreClient\Errors\NetworkException('connection refused', new \RuntimeException('refused'));
     $client = new MockTokenApiClient();
@@ -519,7 +519,7 @@ test('failed refresh falls back to the original grant', function (): void {
     expect($client->capturedRequests[2]['body'] ?? '')->toContain('grant_type=client_credentials');
 })->group('authoauthtwotokenmgr016');
 
-test('token response missing access token throws typed error', function (): void {
+test('a token response without an access token raises the typed token error', function (): void {
     // A 2xx response whose body omits access_token must surface as the typed
     // OAuth2TokenException, not silently cache an empty token.
     $client = new MockTokenApiClient();
@@ -1488,6 +1488,42 @@ test('an unusable device authorization response fails with the exact OAuth2 toke
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     ['{"device_code":"D","user_code":"U","verification_uri":7}', 'Device authorization response missing or empty verification_uri field'],
 ]);
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a negative or malformed lifetime and interval of a device response are read as zero', function (string $expiresIn, string $interval): void {
+    $client = new MockTokenApiClient();
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $client->enqueueResponse(deviceAnswer(200, '{"device_code":"D","user_code":"U","verification_uri":"https://v","expires_in":' . $expiresIn . ',"interval":' . $interval . '}'));
+
+    $answer = deviceAuthenticator($client)->requestDeviceAuthorization();
+
+    expect($answer->expiresIn)->toBe(0);
+    expect($answer->interval)->toBe(0);
+})->group('langphp088')->with([
+    'negative integers' => ['-600', '-1'],
+    'negative floats' => ['-0.5', '-1.5'],
+    'a negative string' => ['"-600"', '"-1"'],
+    'a string with no digit on one side of the point' => ['"3600."', '".5"'],
+]);
+
+test('cancelling the poll for a device token ends it with the cancelled error', function (): void {
+    $client = new MockTokenApiClient();
+    $authenticator = deviceAuthenticator($client);
+    $token = new CancellationToken();
+    CancellationScope::cancelAfter($token, 100);
+    $started = microtime(true);
+
+    expect(fn () => $authenticator->pollForToken(deviceAuthorization(30), $token))->toThrow(CancelledException::class);
+
+    expect(microtime(true) - $started)->toBeLessThan(10.0);
+    expect($client->capturedRequests)->toBe([]);
+    expect(CancellationScope::current())->toBeNull();
+
+    $before = new CancellationToken();
+    $before->cancel();
+    expect(fn () => $authenticator->pollForToken(deviceAuthorization(0), $before))->toThrow(CancelledException::class);
+    expect($client->capturedRequests)->toBe([]);
+})->group('langphp089');
 
 test('a non-2xx device authorization answer fails with the OAuth2 server error', function (): void {
     $client = new MockTokenApiClient();

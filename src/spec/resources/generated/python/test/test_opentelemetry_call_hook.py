@@ -15,7 +15,8 @@ from opentelemetry.trace import SpanKind, StatusCode
 
 from petstore_client.api.base_api import BaseApi
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
-from petstore_client.call_hook import CallHook
+from petstore_client.call_hook import CallHook, CallInfo
+from petstore_client.clock import SystemClock
 from petstore_client.configuration import Configuration
 from petstore_client.default_api_client import DefaultApiClient
 from petstore_client.errors import (
@@ -254,6 +255,7 @@ class TestSpan:
         [
             (NetworkTimeoutException("budget"), "timeout"),
             (NetworkException("refused"), "network_error"),
+            (RuntimeError("The call was cancelled"), "cancelled"),
             (RuntimeError("boom"), "_OTHER"),
             (
                 ApiHttpResponse(
@@ -330,15 +332,38 @@ class TestSpan:
         self, recorded: _Recorded
     ) -> None:
         class _Marker(TextMapPropagator):
-            def inject(self, carrier: Any, context: Any = None, setter: Any = None) -> None:
+            def inject(
+                self, carrier: Any, context: Any = None, setter: Any = None
+            ) -> None:
                 carrier["x-marker"] = "client-span"
 
-            def extract(self, carrier: Any, context: Any = None, getter: Any = None) -> Any:
+            def extract(
+                self, carrier: Any, context: Any = None, getter: Any = None
+            ) -> Any:
                 return context
 
             @property
             def fields(self) -> Any:
                 return {"x-marker"}
+
+        given = OpenTelemetryCallHook(
+            recorded.tracer_provider, recorded.meter_provider, propagator=_Marker()
+        )
+        headers: dict[str, str] = {}
+        given.start(
+            CallInfo(
+                "getItem",
+                "GET",
+                "/items",
+                "https://example.test/items",
+                "example.test",
+                SystemClock(),
+            ),
+            headers,
+        )
+        assert headers == {"x-marker": "client-span"}, (
+            "a propagator given to the hook is used in place of the global one"
+        )
 
         previous = propagate.get_global_textmap()
         propagate.set_global_textmap(_Marker())
@@ -349,7 +374,9 @@ class TestSpan:
             propagate.set_global_textmap(previous)
 
         assert transport.sent[0]["x-marker"] == "client-span"
-        assert [name for name in transport.sent[0] if name.lower() == "traceparent"] == []
+        assert [
+            name for name in transport.sent[0] if name.lower() == "traceparent"
+        ] == []
 
     @pytest.mark.bhv("telemetry007")
     async def test_a_call_retried_by_the_transport_records_one_span_and_one_count(
@@ -370,7 +397,7 @@ class TestSpan:
         assert [point.value for point in count.data.data_points] == [1]
 
     @pytest.mark.bhv("telemetry013")
-    async def test_the_span_ends_exactly_once_also_when_the_call_raises(
+    async def test_the_span_ends_exactly_once_also_when_the_call_fails(
         self, recorded: _Recorded, caplog: pytest.LogCaptureFixture
     ) -> None:
         reply = ApiHttpResponse(

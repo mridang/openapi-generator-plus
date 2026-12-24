@@ -56,6 +56,12 @@ defmodule {{moduleName}} do
   """
 
   @doc """
+  The version of this SDK, the one the package manifest and the default `User-Agent` carry.
+  """
+  @spec version() :: String.t()
+  def version, do: "{{packageVersion}}"
+
+  @doc """
   The canonical list of every exception module this SDK can raise. Use it
   in a single `rescue` clause to catch any SDK error.
 

@@ -140,7 +140,7 @@ internal static class LinkHeader
                         string relation in value
                             .ToString()
                             .Split(
-                                [' ', '\t'],
+                                (char[]?)null,
                                 StringSplitOptions.RemoveEmptyEntries
                                     | StringSplitOptions.TrimEntries
                             )

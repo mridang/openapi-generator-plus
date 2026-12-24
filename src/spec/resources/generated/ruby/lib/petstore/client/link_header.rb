@@ -57,10 +57,11 @@ module Petstore::Client
     end
 
     # Reads the parameters that follow a target and returns where the link ends
-    # and the relation types of its first +rel+ parameter.
+    # and the relation types of its first +rel+ parameter, even an empty one:
+    # RFC 8288 section 3.3 ignores every later one.
     def self.read_parameters(header, start)
       index = start
-      relations = [] # : Array[String]
+      relations = nil # : Array[String]?
       while index < header.length
         index += 1 while index < header.length && [' ', "\t"].include?(header[index])
         break if index >= header.length || header[index] == ','
@@ -75,9 +76,9 @@ module Petstore::Client
         index += 1 while index < header.length && !'=;, \t'.include?(header[index].to_s)
         name = header[name_start...index].to_s.downcase
         value, index = read_value(header, index)
-        relations = value.strip.split(/\s+/).reject(&:empty?).map(&:downcase) if name == 'rel' && relations.empty?
+        relations = value.strip.split(/\s+/).reject(&:empty?).map(&:downcase) if name == 'rel' && relations.nil?
       end
-      [index, relations]
+      [index, relations || []]
     end
 
     # Reads the value that follows a parameter name: nothing, a token or a quoted string.

@@ -72,7 +72,13 @@ let package = Package(
             name: "PetstoreClientTests",
             dependencies: [
                 "PetstoreClient",
-                .product(name: "TestcontainersCore", package: "testcontainers-swift"),
+                /* testcontainers-swift needs Docker and Process, which iOS, tvOS and watchOS lack; the
+                   Docker-based tests are skipped there (containersSupported in TestContainersHelper). */
+                .product(
+                    name: "TestcontainersCore",
+                    package: "testcontainers-swift",
+                    condition: .when(platforms: [.macOS, .linux, .windows])
+                ),
                 .product(name: "OpenTelemetrySdk", package: "opentelemetry-swift"),
                 .product(name: "InMemoryExporter", package: "opentelemetry-swift"),
                 .product(name: "NIOCore", package: "swift-nio"),

@@ -638,6 +638,19 @@ public class BaseApiTest {
     }
 
     @Test
+    @Tag("langjava077")
+    @DisplayName(
+        "an authenticator that returns the same headers after a 401 is still replayed once and a"
+            + " second 401 stays")
+    void authenticatorThatReturnsTheSameHeadersAfterA401IsStillReplayedOnceAndASecond401Stays() {
+      var client = new ScriptedApiClient(401, 401);
+      var auth = new RotatingTokenAuthenticator(false);
+      assertThrowsExactly(
+          UnauthorizedException.class, () -> callWith(client, auth, "{}", "application/json"));
+      assertEquals(2, client.sentHeaders.size());
+    }
+
+    @Test
     @Tag("authintegration001")
     @DisplayName("a failed re authentication leaves the 401 as it is")
     void failedReAuthenticationLeavesThe401AsItIs() {
@@ -649,7 +662,7 @@ public class BaseApiTest {
     }
 
     @Test
-    @Tag("authintegration001")
+    @Tag("langjava084")
     @DisplayName("a renewal that fails after a 401 leaves the 401 as it is")
     void renewalThatFailsAfterA401LeavesThe401AsItIs() {
       var client = new ScriptedApiClient(401, 200);
@@ -733,7 +746,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("authdigest702")
-    @DisplayName("a Digest challenge is answered and the request replayed once")
+    @DisplayName("a Digest 401 is answered once and a second 401 is returned as is")
     void digest401IsAnsweredOnceAndASecond401IsReturnedAsIs() throws ApiException {
       var client = new DigestChallengeApiClient(401, 200);
       var auth =
@@ -757,7 +770,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("authdigest703")
-    @DisplayName("a later request answers the remembered challenge with nc 00000002")
+    @DisplayName("a later request answers the remembered challenge up front with the nonce count incremented")
     void laterRequestAnswersTheRememberedChallengeUpFrontWithTheNonceCountIncremented()
         throws ApiException {
       var client = new DigestChallengeApiClient(401, 200, 200);
@@ -825,7 +838,7 @@ public class BaseApiTest {
     @ParameterizedTest
     @MethodSource("statusToException")
     @Tag("errors037")
-    @DisplayName("throws correct exception")
+    @DisplayName("a response status raises the exception class declared for that status")
     void throwsCorrectException(int status, Class<? extends ApiException> expected) {
       var ex =
           assertThrowsExactly(
@@ -1229,7 +1242,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("operations006")
-    @DisplayName("the raw body is a non-null string even for an empty body")
+    @DisplayName("the raw body is a string and never null even for an empty body")
     void theRawBodyIsANonNilStringEvenForAnEmptyBody() throws ApiException {
       com.example.petstore.ApiResult<JsonNode> result =
           api()
@@ -1294,7 +1307,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("operations015")
-    @DisplayName("a call with no return type returns null")
+    @DisplayName("an operation with no return type returns nothing")
     void returnsNilWhenTheReturnTypeIsNil() throws ApiException {
       Object result =
           api()
@@ -1318,7 +1331,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serializationwire002")
-    @DisplayName("appends query params to URL")
+    @DisplayName("query parameters are appended to the request URL")
     void appendsQueryParamsToURL() throws ApiException {
       Map<String, Object> queryParams = new HashMap<>();
       queryParams.put("foo", "bar");
@@ -1360,7 +1373,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serializationwire009")
-    @DisplayName("an array query parameter is expanded into one pair per element")
+    @DisplayName("an array query parameter is expanded into one pair per element by default")
     void expandsArrayQueryParams() throws ApiException {
       var client = new CapturingApiClient();
       var testApi = new TestableApi(client, "http://localhost");
@@ -1456,7 +1469,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serializationwire015")
-    @DisplayName("handles empty query params")
+    @DisplayName("a call with no query parameters sends no query string")
     void handlesEmptyQueryParams() throws ApiException {
       var client = new CapturingApiClient();
       var testApi = new TestableApi(client, "http://localhost");
@@ -1788,7 +1801,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("options056")
-    @DisplayName("an invalid timeout or retry count is refused")
+    @DisplayName("a per call timeout of zero or less or a negative retry count is refused before sending")
     void perCallTimeoutOfZeroOrLessOrANegativeRetryCountIsRefusedBeforeSending() {
       assertThrows(IllegalArgumentException.class, () -> new FindPetsByStatusOptions().timeout(0));
       assertThrows(
@@ -1913,7 +1926,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("errors032")
-    @DisplayName("invalid enum value throws error")
+    @DisplayName("an invalid enum value raises an error")
     void invalidEnumValueThrowsError() {
       assertThrows(
           IllegalArgumentException.class,
@@ -2520,7 +2533,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("operations016")
-    @DisplayName("sends no body when null")
+    @DisplayName("a null body sends no request body")
     void sendsNoBodyWhenNull() throws ApiException {
       var client = new CapturingApiClient();
       var testApi = new TestableApi(client, "http://localhost");
@@ -2612,7 +2625,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serializationwire011")
-    @DisplayName("form optional null field is omitted")
+    @DisplayName("an optional form field that is null is left out of the form body")
     void formOptionalNullFieldIsOmitted() throws ApiException {
       var client = new CapturingApiClient();
       var testApi = new TestableApi(client, "http://localhost");
@@ -2741,7 +2754,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("operations014")
-    @DisplayName("passes binary body as is")
+    @DisplayName("a binary request body is sent as is")
     void passesBinaryBodyAsIs() throws ApiException {
       var client = new CapturingApiClient();
       var testApi = new TestableApi(client, "http://localhost");
@@ -3140,7 +3153,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serialization128")
-    @DisplayName("a response declared as bytes is returned unchanged whatever its content type")
+    @DisplayName("a response declared as bytes or string is returned unchanged whatever its content type")
     void responseDeclaredAsBytesIsReturnedUnchanged() throws ApiException {
       var client =
           new CapturingApiClient() {
@@ -3206,7 +3219,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serializationwire006")
-    @DisplayName("empty binary body yields null")
+    @DisplayName("an empty binary response body yields no value")
     void emptyBinaryBodyYieldsNull() throws ApiException {
       var client =
           new CapturingApiClient() {
@@ -4587,7 +4600,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("hooks009")
-    @DisplayName("the plain and the With Http Info variant of an operation call the hook once each")
+    @DisplayName("the plain and the WithHttpInfo variant of an operation call the hook once each")
     void thePlainAndTheWithHttpInfoVariantOfAnOperationCallTheHookOnceEach() {
       var hook = new RecordingHook();
       var client = new FixedApiClient(200, "{}", JSON);
@@ -4660,7 +4673,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("hooks013")
-    @DisplayName("finish gets status 0 null headers and the network error when no response arrived")
+    @DisplayName("the finish hook gets status 0, no headers and the network error when no response arrived")
     void finishGetsStatus0NullHeadersAndTheNetworkErrorWhenNoResponseArrived() {
       var hook = new RecordingHook();
       var failure =
@@ -4698,7 +4711,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("hooks015")
-    @DisplayName("finish gets the cancellation and the call rethrows it never as the timeout error")
+    @DisplayName("the finish hook gets the cancellation and the call raises it again, never as the timeout error")
     void finishGetsTheCancellationAndTheCallRethrowsItNeverAsTheTimeoutError() {
       var hook = new RecordingHook();
       var failure = new java.util.concurrent.CancellationException("interrupted");
@@ -5869,6 +5882,23 @@ public class BaseApiTest {
     }
 
     @Test
+    @Tag("langjava076")
+    @DisplayName(
+        "a page prints its item count and status code and never its items, cursor or raw body")
+    void pagePrintsItsItemCountAndStatusCodeAndNeverItsItemsCursorOrRawBody() {
+      Page<String, String> page =
+          new Page<>(
+              List.of("alice@example.com", "bob@example.com"),
+              "secret-cursor",
+              new ApiResult<>(
+                  200,
+                  null,
+                  "{\"email\":\"alice@example.com\"}",
+                  ApiHttpResponse.ResponseHeaders.empty()));
+      assertEquals("Page(items=2, statusCode=200)", page.toString());
+    }
+
+    @Test
     @Tag("pagination011")
     @DisplayName(
         "the cursor passed to the paged method is the starting position and the first request sends"
@@ -6104,7 +6134,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("pagination021")
-    @DisplayName("a page that does not decode on a later page fails with the serialization error")
+    @DisplayName("a page that does not decode fails with a serialization error after the earlier items")
     void pageThatDoesNotDecodeFailsWithASerializationErrorAfterTheEarlierItems() {
       try (PagedServer server =
           new PagedServer(
@@ -6671,6 +6701,80 @@ public class BaseApiTest {
           "Invalid request body: badges[0].code must match the pattern ^[A-Z]+$",
           inSet.getMessage());
       assertEquals(0, client.sentHeaders.size());
+    }
+
+    @Test
+    @Tag("langjava072")
+    @DisplayName(
+        "an integer bound above 2 to the power 53 is compared exactly so a value one past it is"
+            + " refused")
+    void anIntegerBoundAbove2ToThePower53IsComparedExactlySoAValueOnePastItIsRefused() {
+      ScriptedApiClient client = new ScriptedApiClient(204);
+      com.example.petstore.models.AllowanceTier within =
+          com.example.petstore.models.AllowanceTier.builder()
+              .level(1)
+              .serial(18014398509481983L)
+              .build();
+      storeApi(client, true).submitAllowance(valid().tier(within).build());
+      com.example.petstore.models.AllowanceTier past =
+          com.example.petstore.models.AllowanceTier.builder()
+              .level(1)
+              .serial(18014398509481984L)
+              .build();
+      IllegalArgumentException refused =
+          assertThrowsExactly(
+              IllegalArgumentException.class,
+              () -> storeApi(client, true).submitAllowance(valid().tier(past).build()));
+      assertEquals(
+          "Invalid request body: tier.serial must be less than or equal to 18014398509481983",
+          refused.getMessage());
+    }
+
+    @Test
+    @Tag("langjava073")
+    @DisplayName(
+        "a number that is not a number fails a bound and is refused before the request is sent")
+    void numberThatIsNotANumberFailsABoundAndIsRefusedBeforeTheRequestIsSent() {
+      ScriptedApiClient client = new ScriptedApiClient(204);
+      IllegalArgumentException refused =
+          assertThrowsExactly(
+              IllegalArgumentException.class,
+              () -> storeApi(client, true).submitAllowance(valid().ratio(Double.NaN).build()));
+      assertEquals("Invalid request body: ratio must be greater than 0", refused.getMessage());
+      assertEquals(0, client.sentHeaders.size());
+    }
+
+    @Test
+    @Tag("langjava079")
+    @DisplayName(
+        "an end anchor in a pattern means the end of the whole value so a trailing line feed is"
+            + " refused")
+    void anEndAnchorInAPatternMeansTheEndOfTheWholeValueSoATrailingLineFeedIsRefused() {
+      ScriptedApiClient client = new ScriptedApiClient(204);
+      storeApi(client, true).submitAllowance(valid().label("abc").build());
+      IllegalArgumentException refused =
+          assertThrowsExactly(
+              IllegalArgumentException.class,
+              () ->
+                  storeApi(client, true)
+                      .submitAllowance(
+                          valid()
+                              .badges(
+                                  java.util.Set.of(
+                                      com.example.petstore.models.AllowanceBadge.builder()
+                                          .code("ABC\n")
+                                          .build()))
+                              .build()));
+      assertEquals(
+          "Invalid request body: badges[0].code must match the pattern ^[A-Z]+$",
+          refused.getMessage());
+      storeApi(client, true)
+          .submitAllowance(
+              valid()
+                  .badges(
+                      java.util.Set.of(
+                          com.example.petstore.models.AllowanceBadge.builder().code("ABC").build()))
+                  .build());
     }
 
     @Test

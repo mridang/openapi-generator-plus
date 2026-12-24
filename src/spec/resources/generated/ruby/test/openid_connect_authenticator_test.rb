@@ -337,7 +337,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   # oauth-oidc-discovery-no-status-check: a non-2xx discovery response must
   # surface as a typed ApiException, not as a downstream "invalid JSON" error.
   # bhv: authoidc027
-  it 'discovery that returns a non-2xx status raises an error' do
+  it 'a discovery response with a non-2xx status raises an error' do
     client = FakeOidcClient.new([{ status: 500, body: '<html>error</html>' }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -352,7 +352,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   # oauth-oidc-missing-endpoint-guard: a discovery document missing the
   # required endpoints must raise a typed ApiException up front, not NPE later.
   # bhv: authoidc025
-  it 'raises when discovery missing authorization endpoint' do
+  it 'a discovery document without an authorization endpoint is refused' do
     client = FakeOidcClient.new([{ status: 200, body: { 'token_endpoint' => 'https://auth.example.com/token' } }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -366,7 +366,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   end
 
   # bhv: authoidc024
-  it 'raises when discovery issuer does not match the discovery url' do
+  it 'a discovery issuer that does not match the discovery URL is refused' do
     client = FakeOidcClient.new([{ status: 200, body: { 'issuer' => 'https://evil.example.com',
                                                         'authorization_endpoint' => 'https://auth.example.com/authorize',
                                                         'token_endpoint' => 'https://auth.example.com/token' } }])
@@ -429,7 +429,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   end
 
   # bhv: authoidc026
-  it 'raises when discovery missing token endpoint' do
+  it 'a discovery document without a token endpoint is refused' do
     client = FakeOidcClient.new([{ status: 200, body: { 'issuer' => 'https://auth.example.com',
                                                         'authorization_endpoint' => 'https://auth.example.com/authorize' } }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
@@ -444,7 +444,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
 
   # bhv: misc070
   it 'a discovery document that is not a JSON object raises a serialization error without the body' do
-    client = FakeOidcClient.new([{ status: 200, body: '<html>not json</html>' }])
+    client = FakeOidcClient.new([{ status: 200, body: '["secret-text"]' }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
       'https://auth.example.com/.well-known/openid-configuration',
@@ -454,6 +454,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     auth.api_client = client
     err = assert_raises(Petstore::Client::Errors::SerializationException) { auth.build_authorization_url }
     _(err).must_be_instance_of Petstore::Client::Errors::SerializationException
+    _(err.message).must_equal 'OIDC discovery document is not a JSON object'
   end
 
   # bhv: authoidc016
@@ -468,6 +469,29 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     auth.api_client = client
     err = assert_raises(Petstore::Client::Errors::SerializationException) { auth.build_authorization_url }
     _(err).must_be_instance_of Petstore::Client::Errors::SerializationException
+    _(err.message).must_equal 'OIDC discovery document is not valid JSON'
+    _(err.cause).must_be_nil
+  end
+
+  # bhv: langruby120
+  it 'a discovery request answered with 503 is sent again under the retry settings of the transport' do
+    answers = [[503, { 'retry-after' => '0' }, 'busy'],
+               [200, { 'content-type' => 'application/json' }, discovery_response[:body].to_json]]
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      stub.get('/.well-known/openid-configuration') { answers.shift }
+    end
+    connection = Faraday.new('https://auth.example.com') { |f| f.adapter :test, stubs }
+    transport = Petstore::Client::TransportOptions.builder.connection(connection).max_retries(1).build
+    auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
+      'https://api.example.com',
+      'https://auth.example.com/.well-known/openid-configuration',
+      'my_client_id', 'my_client_secret',
+      'https://app.example.com/callback', %w[openid]
+    )
+    auth.api_client = Petstore::Client::DefaultApiClient.new(transport)
+
+    _(auth.build_authorization_url).must_include 'https://auth.example.com/'
+    _(answers).must_be_empty
   end
 
   # Discovery is an HTTP call like any other: a non-2xx answer raises the
@@ -810,7 +834,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   end
 
   # bhv: authoidc007
-  it 'discovery404 raises not found exception' do
+  it 'a discovery response with status 404 raises the not found error' do
     client = FakeOidcClient.new([{ status: 404, body: '{}' }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',

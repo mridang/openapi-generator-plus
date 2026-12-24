@@ -12,7 +12,7 @@ import Testing
 
 @testable import PetstoreClient
 
-@Suite(.serialized)
+@Suite(.serialized, .enabled(if: containersSupported))
 final class PetApiTests {
 
   init() async throws {
@@ -177,7 +177,7 @@ final class PetApiTests {
   }
 
   // bhv: operations025
-  @Test("add pet with http info")
+  @Test("add pet with http info returns the full result with its status code")
   func testAddPetWithHttpInfo() async throws {
     let api = petApiForIntegration(schemes: ["petStoreBearer": TestAuthenticator()])
 
@@ -199,7 +199,7 @@ final class PetApiTests {
   }
 
   // bhv: operations048
-  @Test("get pet by id with http info")
+  @Test("get pet by id with http info returns the full result with its status code")
   func testGetPetByIdWithHttpInfo() async throws {
     let api = petApiForIntegration()
 
@@ -220,7 +220,7 @@ final class PetApiTests {
   }
 
   // bhv: operations088
-  @Test("update pet with http info")
+  @Test("update pet with http info returns the full result with its status code")
   func testUpdatePetWithHttpInfo() async throws {
     let api = petApiForIntegration()
 
@@ -240,7 +240,7 @@ final class PetApiTests {
   }
 
   // bhv: operations031
-  @Test("delete pet with http info")
+  @Test("delete pet with http info returns the full result with its status code")
   func testDeletePetWithHttpInfo() async throws {
     let api = petApiForIntegration(schemes: ["adminBasic": TestAuthenticator()])
 
@@ -260,7 +260,7 @@ final class PetApiTests {
   }
 
   // bhv: operations042
-  @Test("find pets by status with http info")
+  @Test("find pets by status with http info returns the full result with its status code")
   func testFindPetsByStatusWithHttpInfo() async throws {
     let api = petApiForIntegration()
 
@@ -279,7 +279,7 @@ final class PetApiTests {
   }
 
   // bhv: operations054
-  @Test("get pet passport with http info")
+  @Test("get pet passport with http info returns the full result with its status code")
   func testGetPetPassportWithHttpInfo() async throws {
     let api = petApiForIntegration()
 
@@ -413,7 +413,7 @@ final class PetApiTests {
   /* A format: byte JSON body is still base64 encoded: the raw-body rule
    * applies to format: binary only. */
   // bhv: operations077
-  @Test("set pet avatar thumbnail still sends a byte body as a base 64 json string")
+  @Test("set pet avatar thumbnail still sends a byte body as a base64 json string")
   func testSetPetAvatarThumbnailStillSendsAByteBodyAsABase64JsonString() async throws {
     let client = MockApiClient()
     client.responseStatusCode = 200
@@ -636,7 +636,7 @@ final class PetApiTests {
 
   /* A per-type method sends only its own media type in Accept. */
   // bhv: operations502
-  @Test("a per type pet photo method sends only its media type in the accept header")
+  @Test("a method named for a non primary media type sends only that type in Accept")
   func testAPerTypePetPhotoMethodSendsOnlyItsMediaTypeInTheAcceptHeader() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
@@ -656,7 +656,7 @@ final class PetApiTests {
 
   /* A plain call to an operation with several success media types offers them all in declared order. */
   // bhv: operations503
-  @Test("a pet photo call without an accept header offers every declared media type in order")
+  @Test("a call without a per call Accept sends every declared media type in order")
   func testAPetPhotoCallWithoutAnAcceptHeaderOffersEveryDeclaredMediaTypeInOrder() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
@@ -683,7 +683,7 @@ final class PetApiTests {
   }
 
   // bhv: operations059
-  @Test("get pet tag sends byte parameters as standard padded base 64")
+  @Test("get pet tag sends byte parameters as standard padded base64")
   func testGetPetTagSendsByteParametersAsStandardPaddedBase64() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"
@@ -882,7 +882,7 @@ final class PetApiTests {
   // base64-decoded into the raw bytes — not handed back as the utf8 bytes of the
   // quoted base64 text.
   // bhv: operations062
-  @Test("get pet avatar thumbnail decodes AJSON string literal as base 64 bytes")
+  @Test("get pet avatar thumbnail decodes a JSON string literal as base64 bytes")
   func testGetPetAvatarThumbnailDecodesAJSONStringLiteralAsBase64Bytes() async throws {
     let mockApi = petApiForMock(
       statusCode: 200, body: "\"dGVzdC1pbWFnZQ==\"", contentType: "application/json")
@@ -924,7 +924,7 @@ final class PetApiTests {
   }
 
   // bhv: operations063
-  @Test("get pet avatar thumbnail rejects malformed base 64 with a serialization error")
+  @Test("get pet avatar thumbnail rejects malformed base64 with a serialization error")
   func testGetPetAvatarThumbnailRejectsMalformedBase64WithASerializationError() async throws {
     let mockApi = petApiForMock(
       statusCode: 200, body: "\"!!not-base64!!\"", contentType: "application/json")
@@ -975,7 +975,7 @@ final class PetApiTests {
      WithHTTPInfo. The default header carries one token; the scheme credential
      carries a different one and must win on the wire. */
   // bhv: operations079
-  @Test("test add pet uses the credential of the scheme the spec requires")
+  @Test("add pet uses the credential of the scheme the spec requires")
   func testTestAddPetUsesTheCredentialOfTheSchemeTheSpecRequires() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
@@ -1137,7 +1137,7 @@ final class PetApiTests {
 
   /* An error status is thrown as the class for that status, through the typed routes. */
   // bhv: operations138
-  @Test("an error response is raised as the error type of its status through the typed routes")
+  @Test("an error response is thrown as the exception class for its status through the typed routes")
   func testAnErrorResponseIsRaisedAsTheErrorTypeOfItsStatusThroughTheTypedRoutes() async throws {
     let mockApi = petApiForMock(statusCode: 404, body: "{\"message\":\"Item not found\"}")
     let error = await #expect(throws: NotFoundException.self) {
@@ -1230,7 +1230,7 @@ final class PetApiTests {
   // call falls back to the credentials configured on the Configuration (the
   // default Authorization header).
   // bhv: operations078
-  @Test("test add pet uses configured credentials when no scheme credential is held")
+  @Test("add pet uses the client credentials when no scheme credential is held")
   func testTestAddPetUsesConfiguredCredentialsWhenNoSchemeCredentialIsHeld() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
@@ -1397,7 +1397,7 @@ final class PetApiTests {
 
   /* A multipart part whose encoding lists several content types is sent with the one the caller chose. */
   // bhv: serializationwire504
-  @Test("a multipart part sends the content type the caller chose from those its encoding lists")
+  @Test("a multipart part whose encoding lists several content types is sent with the one the caller picks")
   func testAMultipartPartSendsTheContentTypeTheCallerChoseFromThoseItsEncodingLists() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
@@ -1417,7 +1417,7 @@ final class PetApiTests {
 
   /* A multipart part whose encoding lists several content types is sent as before when the caller chose none. */
   // bhv: serializationwire505
-  @Test("a multipart part with no chosen content type is sent with the default content type")
+  @Test("a multipart part whose encoding lists several content types sends the SDK default when none is picked")
   func testAMultipartPartWithNoChosenContentTypeIsSentWithTheDefaultContentType() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
@@ -1437,7 +1437,7 @@ final class PetApiTests {
 
   /* A content type the multipart part's encoding does not list is refused with a serialization error and nothing is sent. */
   // bhv: serializationwire506
-  @Test("a multipart part content type outside the listed types is refused and nothing is sent")
+  @Test("a chosen content type outside the declared list is refused and nothing is sent")
   func testAMultipartPartContentTypeOutsideTheListedTypesIsRefusedAndNothingIsSent() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
@@ -1459,7 +1459,7 @@ final class PetApiTests {
 
   /* A part header whose value the caller supplies is sent on its part after the fixed header the document declares. */
   // bhv: serializationwire507
-  @Test("a supplied part header is sent after the fixed part header")
+  @Test("a supplied part header with no fixed value is sent on its part after the fixed headers")
   func testASuppliedPartHeaderIsSentAfterTheFixedPartHeader() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
@@ -1742,7 +1742,7 @@ final class PetApiTests {
   // string, the swift stand-in for nil) fails before dispatch, and the message
   // names the parameter.
   // bhv: operations125
-  @Test("a nil required query parameter raises the languages argument error naming the parameter")
+  @Test("a null required query parameter raises the languages argument error naming the parameter")
   func testANilRequiredQueryParameterRaisesTheLanguagesArgumentErrorNamingTheParameter()
     async throws
   {
@@ -2095,7 +2095,7 @@ final class PetApiTests {
 
   /* A 3xx without a Location header is returned as the response. */
   // bhv: redirects031
-  @Test("a 3 xx response without a location header is returned unchanged instead of failing")
+  @Test("a 3xx response without a location header is returned unchanged instead of failing")
   func testA3xxResponseWithoutALocationHeaderIsReturnedUnchangedInsteadOfFailing() async throws {
     let client = DefaultApiClient()
     let response = try await client.sendRequest(

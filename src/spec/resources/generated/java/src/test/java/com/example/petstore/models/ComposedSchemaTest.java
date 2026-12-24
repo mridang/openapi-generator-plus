@@ -124,6 +124,35 @@ class ComposedSchemaTest {
     }
 
     @Test
+    @Tag("langjava069")
+    @DisplayName(
+        "serializing an any Of union that holds no instance is refused with an error naming the"
+            + " union")
+    void serializingAnAnyOfUnionThatHoldsNoInstanceIsRefusedWithAnErrorNamingTheUnion() {
+      SerializationException ex =
+          assertThrows(
+              SerializationException.class,
+              () ->
+                  serializer.serialize(
+                      new com.example.petstore.models.PetTreatment((Object) null)));
+      assertThat(ex.getMessage()).contains("PetTreatment has no instance to serialize");
+    }
+
+    @Test
+    @Tag("langjava070")
+    @DisplayName("a union prints the value it holds, not a class name and an identity hash")
+    void unionPrintsTheValueItHoldsNotAClassNameAndAnIdentityHash() {
+      com.example.petstore.models.Medication aspirin =
+          Objects.requireNonNull(
+              serializer.deserialize(
+                  "{\"drugName\":\"aspirin\"}", com.example.petstore.models.Medication.class));
+      assertThat(com.example.petstore.models.PetTreatment.ofMedication(aspirin).toString())
+          .isEqualTo("PetTreatment(" + aspirin + ")");
+      assertThat(new com.example.petstore.models.PetTreatment((Object) null).toString())
+          .isEqualTo("PetTreatment()");
+    }
+
+    @Test
     @Tag("unions042")
     @DisplayName(
         "a union wrapper built with no variant holds no instance so every is accessor is false")
@@ -209,7 +238,7 @@ class ComposedSchemaTest {
 
     @Test
     @Tag("unions040")
-    @DisplayName("a decoded union answers the same typed accessors")
+    @DisplayName("a union wrappers typed accessor returns the variant it holds and nothing for the others")
     void unionWrappersTypedAccessorReturnsTheVariantItHoldsAndNothingForTheOthers() {
       PetTreatment decoded =
           Objects.requireNonNull(
@@ -321,7 +350,7 @@ class ComposedSchemaTest {
 
     @Test
     @Tag("unions016")
-    @DisplayName("raises Serialization Error for unknown discriminator value")
+    @DisplayName("an unknown discriminator value raises a serialization error")
     void raisesSerializationErrorForUnknownDiscriminatorValue() {
       // An unknown discriminator matches no listed subtype and must be
       // rejected (FAIL_ON_INVALID_SUBTYPE), matching the other 11 SDKs.
@@ -332,7 +361,7 @@ class ComposedSchemaTest {
 
     @Test
     @Tag("unions020")
-    @DisplayName("serializes Dry Food back to JSON")
+    @DisplayName("a DryFood serializes back to JSON")
     void serializesDryFoodBackToJSON() {
       String json = "{\"foodType\":\"dry\",\"weightKg\":2.5}";
       Object result = Objects.requireNonNull(serializer.deserialize(json, PET_FOOD_TYPE));
@@ -345,7 +374,7 @@ class ComposedSchemaTest {
 
     @Test
     @Tag("unions015")
-    @DisplayName("raises Serialization Error for missing discriminator")
+    @DisplayName("a missing discriminator raises a serialization error")
     void raisesSerializationErrorForMissingDiscriminator() {
       // A payload omitting the discriminator property entirely cannot
       // route to any subtype; Jackson's EXISTING_PROPERTY type resolution
@@ -357,7 +386,7 @@ class ComposedSchemaTest {
 
     @Test
     @Tag("unions024")
-    @DisplayName("throws when discriminator value is empty")
+    @DisplayName("an empty discriminator value is refused")
     void throwsWhenDiscriminatorValueIsEmpty() {
       // An empty discriminator value matches no listed subtype and must
       // be rejected rather than silently routed.
@@ -523,7 +552,7 @@ class ComposedSchemaTest {
 
     @Test
     @Tag("unions007")
-    @DisplayName("any of no matching variant throws")
+    @DisplayName("an anyOf payload that matches no variant is refused")
     void anyOfNoMatchingVariantThrows() {
       String json = "{\"unexpected\":\"shape\"}";
       assertThatThrownBy(() -> serializer.deserialize(json, PET_TREATMENT_TYPE))
@@ -828,7 +857,7 @@ class ComposedSchemaTest {
 
     @Test
     @Tag("langjava058")
-    @DisplayName("throws when no oneOf variant matches (no silent raw accept)")
+    @DisplayName("raises when no oneOf variant matches (no silent raw accept)")
     void composedSchemaWithNoMatchingBranchThrowsADeserializationError() {
       // A JSON object matches neither the single-byte[] nor the
       // array-of-byte[] variant. The deserializer must reject it rather
@@ -859,7 +888,7 @@ class ComposedSchemaTest {
 
     @Test
     @Tag("unions021")
-    @DisplayName("serializes Pet With Owner to JSON")
+    @DisplayName("a PetWithOwner serializes to JSON")
     void serializesPetWithOwnerToJSON() {
       String json =
           "{\"name\":\"Fido\",\"photoUrls\":[\"http://example.com/fido.jpg\"],\"ownerName\":\"John"
@@ -875,7 +904,7 @@ class ComposedSchemaTest {
 
     @Test
     @Tag("unions017")
-    @DisplayName("round trip preserves all fields")
+    @DisplayName("an allOf PetWithOwner round trip preserves all fields")
     void roundTripPreservesAllFields() {
       String json =
           "{\"name\":\"Buddy\",\"photoUrls\":[\"http://example.com/buddy.jpg\"],\"ownerName\":\"Jane"
@@ -990,6 +1019,20 @@ class ComposedSchemaTest {
       com.example.petstore.models.PetTreatment second =
           serializer.deserialize(json, com.example.petstore.models.PetTreatment.class);
       assertThat(second).isEqualTo(first);
+    }
+
+    @Test
+    @Tag("langjava080")
+    @DisplayName(
+        "an any Of value that matched two variants alike equals the value a factory builds from it")
+    void anAnyOfValueThatMatchedTwoVariantsAlikeEqualsTheValueAFactoryBuildsFromIt() {
+      com.example.petstore.models.DossierSeconds decoded =
+          serializer.deserialize("45", com.example.petstore.models.DossierSeconds.class);
+      com.example.petstore.models.DossierSeconds built =
+          com.example.petstore.models.DossierSeconds.ofBigDecimal(new java.math.BigDecimal("45"));
+      assertThat(decoded.getMatchedInstances()).hasSize(2);
+      assertThat(decoded).isEqualTo(built);
+      assertThat(decoded.hashCode()).isEqualTo(built.hashCode());
     }
 
     @Test

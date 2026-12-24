@@ -48,7 +48,7 @@ func TestApiKeyAuthenticator_AValidHeaderAPIKeyIsAccepted(t *testing.T) {
 }
 
 // bhv: authapikey016
-func TestApiKeyAuthenticator_AValidQueryAPIKeyIsAccepted(t *testing.T) {
+func TestApiKeyAuthenticator_AValidQueryAPIKeyIsAddedToTheQueryParameters(t *testing.T) {
 	t.Parallel()
 	a := mustApiKey(t, "https://api.example.com", "api_key", "abc123", auth.ApiKeyLocationQuery)
 	params := a.QueryParams()
@@ -58,7 +58,7 @@ func TestApiKeyAuthenticator_AValidQueryAPIKeyIsAccepted(t *testing.T) {
 }
 
 // bhv: authapikey013
-func TestApiKeyAuthenticator_AValidCookieAPIKeyIsAccepted(t *testing.T) {
+func TestApiKeyAuthenticator_AValidCookieAPIKeyIsAddedToTheRequestCookies(t *testing.T) {
 	t.Parallel()
 	a := mustApiKey(t, "https://api.example.com", "session", "abc123", auth.ApiKeyLocationCookie)
 	cookies := a.CookieParams()
@@ -166,7 +166,7 @@ func TestApiKeyAuthenticator_EachRejectedCredentialRaisesAMessageThatStatesWhyIt
 // authenticator-secret-in-default-string-repr: the API key must not leak
 // through the default string/format representation.
 // bhv: authapikey010
-func TestApiKeyAuthenticator_TheStringFormOfTheAPIKeyAuthenticatorMasksTheKey(t *testing.T) {
+func TestApiKeyAuthenticator_TheStringFormOfAnAPIKeyAuthenticatorMasksTheKey(t *testing.T) {
 	t.Parallel()
 	a := mustApiKey(t, "https://api.example.com", "X-API-Key", "abc123", auth.ApiKeyLocationHeader)
 	for _, s := range []string{a.String(), fmt.Sprintf("%v", a), fmt.Sprintf("%+v", a), fmt.Sprintf("%#v", a), fmt.Sprintf("%v", *a), fmt.Sprintf("%+v", *a), fmt.Sprintf("%#v", *a)} {
@@ -332,7 +332,7 @@ func TestApiKeyAuthenticator_RejectsAKeyMadeOnlyOfASCIIWhitespaceSuchAsAVertical
 
 // A valid query key is exposed under its parameter name in the query params.
 // bhv: authapikey015
-func TestApiKeyAuthenticator_AValidQueryAPIKeyIsExposedInTheQueryParameters(t *testing.T) {
+func TestApiKeyAuthenticator_AValidQueryAPIKeyIsExposedInTheQueryParametersAndNotInTheHeaders(t *testing.T) {
 	t.Parallel()
 	a := mustApiKey(t, "https://api.example.com", "api_key", "abc123", auth.ApiKeyLocationQuery)
 	if got, want := a.QueryParams()["api_key"], "abc123"; got != want {

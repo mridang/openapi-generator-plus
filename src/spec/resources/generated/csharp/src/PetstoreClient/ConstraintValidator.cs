@@ -193,8 +193,8 @@ internal static class ConstraintValidator
         Minimum((double?)model.Level, 0.0, prefix, "level", "must be greater than or equal to 0");
         MaxLength(model.Name, 3, prefix, "name", "must be at most 3 characters long");
         Maximum(
-            (double?)model.Serial,
-            1.8014398509481984E16,
+            (decimal?)model.Serial,
+            18014398509481983m,
             prefix,
             "serial",
             "must be less than or equal to 18014398509481983"
@@ -325,7 +325,7 @@ internal static class ConstraintValidator
     {
         try
         {
-            return new Regex(regex);
+            return new Regex(AnchorEnd(regex));
         }
         catch (ArgumentException)
         {
@@ -333,9 +333,51 @@ internal static class ConstraintValidator
         }
     }
 
+    /* A dollar sign outside a character class is the end of the whole value, not the place before a final line feed. */
+    private static string AnchorEnd(string regex)
+    {
+        System.Text.StringBuilder anchored = new(regex.Length);
+        bool inClass = false;
+        for (int i = 0; i < regex.Length; i++)
+        {
+            char c = regex[i];
+            if (c == '\\' && i + 1 < regex.Length)
+            {
+                _ = anchored.Append(c).Append(regex[i + 1]);
+                i++;
+                continue;
+            }
+            if (c == '[')
+            {
+                inClass = true;
+            }
+            else if (c == ']')
+            {
+                inClass = false;
+            }
+            _ = c == '$' && !inClass ? anchored.Append("\\z") : anchored.Append(c);
+        }
+        return anchored.ToString();
+    }
+
     internal static void Minimum(
         double? value,
         double limit,
+        string prefix,
+        string name,
+        string message
+    )
+    {
+        if (value is double number && (double.IsNaN(number) || number < limit))
+        {
+            throw Refused(prefix, name, message);
+        }
+    }
+
+    /* An integer bound beyond 2^53 is compared as a decimal, which holds every integer of a 64-bit property exactly. */
+    internal static void Minimum(
+        decimal? value,
+        decimal limit,
         string prefix,
         string name,
         string message
@@ -355,6 +397,21 @@ internal static class ConstraintValidator
         string message
     )
     {
+        if (value is double number && (double.IsNaN(number) || number > limit))
+        {
+            throw Refused(prefix, name, message);
+        }
+    }
+
+    /* An integer bound beyond 2^53 is compared as a decimal, which holds every integer of a 64-bit property exactly. */
+    internal static void Maximum(
+        decimal? value,
+        decimal limit,
+        string prefix,
+        string name,
+        string message
+    )
+    {
         if (value > limit)
         {
             throw Refused(prefix, name, message);
@@ -369,6 +426,21 @@ internal static class ConstraintValidator
         string message
     )
     {
+        if (value is double number && (double.IsNaN(number) || number <= limit))
+        {
+            throw Refused(prefix, name, message);
+        }
+    }
+
+    /* An integer bound beyond 2^53 is compared as a decimal, which holds every integer of a 64-bit property exactly. */
+    internal static void ExclusiveMinimum(
+        decimal? value,
+        decimal limit,
+        string prefix,
+        string name,
+        string message
+    )
+    {
         if (value <= limit)
         {
             throw Refused(prefix, name, message);
@@ -378,6 +450,21 @@ internal static class ConstraintValidator
     internal static void ExclusiveMaximum(
         double? value,
         double limit,
+        string prefix,
+        string name,
+        string message
+    )
+    {
+        if (value is double number && (double.IsNaN(number) || number >= limit))
+        {
+            throw Refused(prefix, name, message);
+        }
+    }
+
+    /* An integer bound beyond 2^53 is compared as a decimal, which holds every integer of a 64-bit property exactly. */
+    internal static void ExclusiveMaximum(
+        decimal? value,
+        decimal limit,
         string prefix,
         string name,
         string message
@@ -402,7 +489,7 @@ internal static class ConstraintValidator
             return;
         }
         double quotient = number / limit;
-        if (Math.Abs(quotient - Math.Round(quotient)) >= 1e-9)
+        if (!double.IsFinite(quotient) || Math.Abs(quotient - Math.Round(quotient)) >= 1e-9)
         {
             throw Refused(prefix, name, message);
         }
