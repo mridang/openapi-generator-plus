@@ -3305,7 +3305,7 @@ class PetApi :
         requireNotNull(options.callbackUri) {
             "Missing the required parameter 'callbackUri' when calling PetApi.registerPetWebhook"
         }
-        requireNotNull(options.urlParam) {
+        requireNotNull(options.url) {
             "Missing the required parameter 'Url' when calling PetApi.registerPetWebhook"
         }
         var path =
@@ -3321,7 +3321,7 @@ class PetApi :
         }
         val headerParams = mutableMapOf<String, String>()
         val formBody = mutableMapOf<String, Any?>()
-        formBody["Url"] = options.urlParam
+        formBody["Url"] = options.url
 
         return invokeApiForResult<Unit>(
             "POST",

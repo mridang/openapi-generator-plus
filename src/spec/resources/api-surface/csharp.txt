@@ -954,7 +954,7 @@ PetstoreClient.Api.Options.RegisterPetWebhookOptions: public int? MaxRetries { g
 PetstoreClient.Api.Options.RegisterPetWebhookOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.RegisterPetWebhookOptions: public object? Filter { get; init; }
 PetstoreClient.Api.Options.RegisterPetWebhookOptions: public required System.Uri CallbackUri { get; init; }
-PetstoreClient.Api.Options.RegisterPetWebhookOptions: public required System.Uri UrlParam { get; init; }
+PetstoreClient.Api.Options.RegisterPetWebhookOptions: public required System.Uri Url { get; init; }
 PetstoreClient.Api.Options.RegisterPetWebhookOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ReserveStockOptions: public .ctor()
 PetstoreClient.Api.Options.ReserveStockOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }

@@ -1337,9 +1337,9 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    public function getLedgerEntry(string $accountId, string $path, ?GetLedgerEntryOptions $options = null): \PetstoreClient\Models\ApiResponse
+    public function getLedgerEntry(string $accountId, string $pathParam, ?GetLedgerEntryOptions $options = null): \PetstoreClient\Models\ApiResponse
     {
-        $apiResult = $this->getLedgerEntryWithHttpInfo($accountId, $path, $options);
+        $apiResult = $this->getLedgerEntryWithHttpInfo($accountId, $pathParam, $options);
         if ($apiResult->data === null) {
             /* This operation declares a non-void return type, so an empty /
              * undecodable response body is a contract violation. Surface it
@@ -1367,13 +1367,13 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    public function getLedgerEntryWithHttpInfo(string $accountId, string $path, ?GetLedgerEntryOptions $options = null): ApiResult
+    public function getLedgerEntryWithHttpInfo(string $accountId, string $pathParam, ?GetLedgerEntryOptions $options = null): ApiResult
     {
         if ($accountId === '') {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             throw new \InvalidArgumentException("Missing the required parameter 'accountId' when calling StoreApi.getLedgerEntry");
         }
-        if ($path === '') {
+        if ($pathParam === '') {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             throw new \InvalidArgumentException("Missing the required parameter 'path' when calling StoreApi.getLedgerEntry");
         }
@@ -1392,7 +1392,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
             'path',
-            $path,
+            $pathParam,
             'path',
             'string',
             null,

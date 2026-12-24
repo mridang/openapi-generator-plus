@@ -656,15 +656,16 @@ public class BaseApiTest {
 
     @Test
     @Tag("authintegration001")
-    @DisplayName("a failed re authentication leaves the 401 as it is")
-    void failedReAuthenticationLeavesThe401AsItIs() {
+    @DisplayName("a renewal that fails after a 401 leaves the 401 as it is")
+    void renewalThatFailsAfterA401LeavesThe401AsItIs() {
       var client = new ScriptedApiClient(401, 200);
       var auth =
           new RotatingTokenAuthenticator(true) {
             @Override
             public Map<String, String> getAuthHeaders() {
               if (invalidations > 0) {
-                throw new com.example.petstore.errors.OAuth2TokenException("renewal failed");
+                throw new com.example.petstore.errors.OAuth2TokenException(
+                    "re-authentication failed");
               }
               return super.getAuthHeaders();
             }

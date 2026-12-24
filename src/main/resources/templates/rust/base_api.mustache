@@ -75,6 +75,20 @@ impl Authenticator for CombinedAuthenticator {
         self.parts.iter().flat_map(|p| p.cookie_params()).collect()
     }
 
+    fn cookie_order(&self) -> Vec<String> {
+        self.parts
+            .iter()
+            .flat_map(|p| {
+                let mut names = p.cookie_order();
+                if names.is_empty() {
+                    names = p.cookie_params().into_keys().collect();
+                    names.sort();
+                }
+                names
+            })
+            .collect()
+    }
+
     fn invalidate_access_token<'a>(&'a self) -> std::pin::Pin<Box<dyn std::future::Future<Output = bool> + Send + 'a>> {
         Box::pin(async move {
             let mut any = false;
@@ -193,9 +207,8 @@ impl Delivered {
                 response.body().to_string(),
             ),
             Delivered::Streamed(response) => {
-                let (status, mut headers, raw) = response.read_bounded(STREAM_ERROR_BODY_LIMIT).await;
-                let body = crate::default_api_client::error_body_text(&raw, &mut headers);
-                (status, headers, body)
+                let bounded = response.read_bounded(STREAM_ERROR_BODY_LIMIT).await;
+                (bounded.status_code(), bounded.headers().clone(), bounded.body().to_string())
             }
         }
     }
@@ -723,10 +736,14 @@ impl BaseApi {
              * mistake, reported as ConfigurationException::InvalidArgument. */
             let cookies = auth.cookie_params();
             if !cookies.is_empty() {
-                /* A map has no order, so the cookies are written sorted by
-                 * name and the header bytes are the same on every run. */
+                /* A map has no order, so the cookies are written in the order the
+                 * authenticator names (the schemes of a security requirement in
+                 * turn) and any other by name: the header bytes are the same on
+                 * every run. */
+                let order = auth.cookie_order();
                 let mut ordered: Vec<(&String, &String)> = cookies.iter().collect();
-                ordered.sort();
+                let rank = |name: &String| order.iter().position(|held| held == name).unwrap_or(order.len());
+                ordered.sort_by(|(left, _), (right, _)| rank(left).cmp(&rank(right)).then(left.cmp(right)));
                 let mut cookie_parts: Vec<String> = Vec::with_capacity(cookies.len());
                 for (k, v) in ordered {
                     if !is_valid_cookie_name(k) {

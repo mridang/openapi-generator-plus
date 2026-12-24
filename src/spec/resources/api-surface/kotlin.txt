@@ -1673,7 +1673,7 @@ com/example/petstore/api/options/RegisterPetWebhookOptions: public final fun get
 com/example/petstore/api/options/RegisterPetWebhookOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/RegisterPetWebhookOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/RegisterPetWebhookOptions: public final fun getTimeout ()Ljava/lang/Long;
-com/example/petstore/api/options/RegisterPetWebhookOptions: public final fun getUrlParam ()Ljava/net/URI;
+com/example/petstore/api/options/RegisterPetWebhookOptions: public final fun getUrl ()Ljava/net/URI;
 com/example/petstore/api/options/RegisterPetWebhookOptions: public fun <init> (Ljava/net/URI;Ljava/net/URI;Ljava/lang/Object;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ReserveStockOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ReserveStockOptions: public final fun getMaxRetries ()Ljava/lang/Integer;

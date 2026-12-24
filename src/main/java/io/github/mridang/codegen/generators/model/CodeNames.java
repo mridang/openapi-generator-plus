@@ -101,6 +101,17 @@ public final class CodeNames {
      * @param variableName how the run names a variable, for a language whose parameters are named so
      */
     public String parameterName(String name, UnaryOperator<String> variableName) {
+        return parameterName(name, variableName, true);
+    }
+
+    /**
+     * The name of an operation parameter. A parameter that is an argument of the generated method
+     * ({@code argument}) takes the descriptor's suffix when its name equals an argument or local the
+     * generated operation adds itself, or a name two or more SDKs reserve for one (D412), so a
+     * parameter has one public name in every language. A parameter that is only a member of an
+     * options type never takes it: it cannot clash with a local.
+     */
+    public String parameterName(String name, UnaryOperator<String> variableName, boolean argument) {
         NamingConvention casing = descriptor.parameterCasing();
         String result;
         if (casing != null) {
@@ -109,11 +120,42 @@ public final class CodeNames {
         } else {
             result = variableName.apply(name);
         }
-        if (descriptor.injectedArguments().contains(result)) {
+        if (argument
+                && (descriptor.injectedArguments().contains(result) || SHARED_LOCALS.contains(camelCaseOf(result)))) {
             result = result + descriptor.injectedArgumentSuffix();
         }
         return descriptor.escapesReservedParameters() && reserved(result)
                 ? NamePipeline.escapeReserved(result, descriptor) : result;
+    }
+
+    /**
+     * The names of locals and arguments that two or more SDKs declare in a generated operation,
+     * written in camel case (D412). Every SDK reserves all of them, so the public name of a
+     * parameter is the same in all twelve; a name only one language needs stays in that language's
+     * own list. {@code auth}, {@code requestBody} and {@code formBody} are left out: they are
+     * names the generator itself gives a parameter, and Java keeps {@code auth} (F857).
+     */
+    private static final Set<String> SHARED_LOCALS = Set.of(
+            "callOptions", "cancellationToken", "chosenConcrete", "cookieParts", "cookieValue",
+            "declaredConsumes", "declaredContentTypes", "deepObj", "effectiveRequestContentType",
+            "headerParams", "headers", "inDeclaredRange", "maxRetries", "options", "opts", "path",
+            "queryParams", "rawQuery", "requestContentType", "result", "server", "serverUrl",
+            "timeout", "url");
+
+    /** A name written in snake case, in camel case: {@code query_params} is {@code queryParams}. */
+    private static String camelCaseOf(String name) {
+        final StringBuilder camel = new StringBuilder(name.length());
+        boolean upper = false;
+        for (int i = 0; i < name.length(); i++) {
+            final char c = name.charAt(i);
+            if (c == '_') {
+                upper = camel.length() > 0;
+            } else {
+                camel.append(upper ? Character.toUpperCase(c) : c);
+                upper = false;
+            }
+        }
+        return camel.toString();
     }
 
     /**

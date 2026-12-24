@@ -649,7 +649,7 @@ langcsharp096 | An anyOf value that matches two object variants is written in th
 langcsharp097 | An additional property named like an unset declared property is not written
 langcsharp098 | A page prints its item count, whether a next page follows and its status and never its items
 langcsharp099 | A text/plain body that is not a string is written as its canonical text.
-langcsharp100 | A token from a provider function of the client is obtained again for each request.
+langcsharp100 | A key from a provider function is obtained again for each request a client makes.
 langdart001 | a path or query value holding reserved punctuation is refused before any request is sent
 langdart002 | operation prose from the spec appears verbatim in the generated documentation
 langdart003 | a server variant substitutes each of its variables into the URL when selected
@@ -1914,6 +1914,8 @@ langrust107 | An anyOf wrapper that holds no variant is refused when it is writt
 langrust108 | The OpenTelemetry adapter writes the trace headers through the propagator the application installed, and writes W3C headers only when none is installed
 langrust109 | A key provider that fails or returns a key its header cannot carry fails the request with an error and never sends the key
 langrust110 | A token supplied through a provider function is obtained again for each request.
+langrust111 | Several credential cookies are written in the order the authenticator names, never sorted by name.
+langrust113 | ApiStreamResponse.readBounded is public and returns an ApiHttpResponse with the status, the headers and the text it read, like every other SDK.
 langswift001 | An API error conforms to the platform error protocol and reports a non-empty description
 langswift002 | An OAuth2 token error's localized description is exactly its message
 langswift003 | A refused loopback connection with no response raises a network error with status zero that keeps the transport error
@@ -2022,6 +2024,7 @@ langswift114 | An additional property named like an unset declared property is n
 langswift115 | The API key query wrapper joins its key with an ampersand when the path already has a query.
 langswift116 | A byte field of a form urlencoded body is written as its base64 text.
 langswift117 | An allow reserved object parameter writes each field with its reserved characters literal.
+langswift118 | Several credential cookies are written in the order of the security requirement, never sorted by name.
 lifecycle001 | The client exposes every API group
 lifecycle002 | An API key in header mode rejects CRLF and non-ASCII characters
 lifecycle003 | The API key authenticator in query mode accepts non-ASCII characters
