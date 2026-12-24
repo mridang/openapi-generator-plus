@@ -2093,6 +2093,27 @@ internal sealed class LiteralStringConverter : JsonConverter<string>
         return reader.GetString();
     }
 
+    /* A map key is read and written as the library does it. Without reflection the library has no
+     * converter of its own to fall back to for the keys of a type that has a custom one. */
+    public override string ReadAsPropertyName(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
+    {
+        return reader.GetString()!;
+    }
+
+    public override void WriteAsPropertyName(
+        Utf8JsonWriter writer,
+        string value,
+        JsonSerializerOptions options
+    )
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WritePropertyName(value);
+    }
+
     public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options)
     {
         ArgumentNullException.ThrowIfNull(writer);
