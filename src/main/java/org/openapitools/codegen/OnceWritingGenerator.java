@@ -124,7 +124,7 @@ public class OnceWritingGenerator extends DefaultGenerator {
      * @param written told the path of each file rendered from a template, right after it was written
      */
     public OnceWritingGenerator(FileSystem files, Consumer<String> written) {
-        super(false);
+        this(false, null);
         this.elsewhere = files;
         this.written = written;
     }
