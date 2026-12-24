@@ -106,7 +106,7 @@ export class ServerConfiguration {
     const resolved = new Map<string, string>();
     for (const [varName, variable] of Object.entries(this.variables)) {
       const supplied = overrides[varName];
-      const value = supplied ?? variable.defaultValue;
+      const value = supplied === undefined ? variable.defaultValue : supplied;
 
       if (
         variable.enumValues.length > 0 &&
