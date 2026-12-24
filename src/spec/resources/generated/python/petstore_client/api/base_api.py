@@ -48,11 +48,11 @@ from ..default_api_client import (
     DefaultApiClient,
     RequestHandle,
     _decode_with_charset,
-    _is_retryable_status,
     _is_text_content_type,
     _merge_headers,
     _remove_header,
     _retry_delay,
+    _should_retry,
 )
 from ..call_hook import CallInfo, CallObserver, CallOutcome
 from ..configuration import Configuration
@@ -1205,13 +1205,19 @@ class BaseApi:
             if response is not None:
                 if (
                     attempt >= max_retries
-                    or not _is_retryable_status(response.status_code)
+                    or not _should_retry(
+                        response.status_code, response.headers.get("x-should-retry")
+                    )
                     or not _is_replayable(body)
                 ):
                     return response
                 retry_after = response.headers.get("retry-after")
                 delay = _retry_delay(
-                    attempt, retry_after, now=clock.now().timestamp(), jitter=jitter
+                    attempt,
+                    retry_after,
+                    now=clock.now().timestamp(),
+                    jitter=jitter,
+                    retry_after_ms=response.headers.get("retry-after-ms"),
                 )
             else:
                 delay = _retry_delay(

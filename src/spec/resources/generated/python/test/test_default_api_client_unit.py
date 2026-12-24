@@ -23,6 +23,7 @@ from petstore_client.default_api_client import (
     _is_retryable_status,
     _retry_after_seconds,
     _retry_delay,
+    _should_retry,
     _sanitize_multipart_field_name,
     _sanitize_multipart_filename,
 )
@@ -3967,6 +3968,35 @@ class TestRetryPolicy:
         assert _retry_delay(0, header, now=now, jitter=0.0) == (
             0.5 if expected is None else expected
         )
+
+    @pytest.mark.bhv("retries064")
+    def test_an_x_should_retry_header_decides_whether_an_error_response_is_retried(
+        self,
+    ) -> None:
+        assert _should_retry(400, "true")
+        assert _should_retry(503, " TRUE ")
+        assert not _should_retry(503, "false")
+        assert not _should_retry(429, "False")
+        assert _should_retry(503, "maybe")
+        assert not _should_retry(400, "maybe")
+        assert not _should_retry(200, "true")
+
+    @pytest.mark.bhv("retries065")
+    def test_a_retry_after_ms_header_in_milliseconds_wins_over_retry_after(
+        self,
+    ) -> None:
+        now = 0.0
+        assert _retry_delay(0, "7", now=now, jitter=0.0, retry_after_ms="250") == 0.25
+        assert (
+            _retry_delay(0, None, now=now, jitter=0.0, retry_after_ms="12.5") == 0.012
+        )
+        assert (
+            _retry_delay(0, None, now=now, jitter=0.0, retry_after_ms="900000") == 60.0
+        )
+        assert _retry_delay(0, "7", now=now, jitter=0.0) == 7.0
+        assert _retry_delay(0, "7", now=now, jitter=0.0, retry_after_ms="soon") == 7.0
+        assert _retry_delay(0, None, now=now, jitter=0.0, retry_after_ms="-5") == 0.5
+        assert _retry_delay(0, None, now=now, jitter=0.0) == 0.5
 
     @pytest.mark.bhv("langpython083")
     def test_an_exhausted_deadline_times_out_without_sending(self) -> None:

@@ -257,6 +257,22 @@ def _is_retryable_status(status: int) -> bool:
     return status in (408, 409, 429) or (500 <= status <= 599 and status != 501)
 
 
+def _should_retry(status: int, hint: Optional[str] = None) -> bool:
+    """Whether a response is worth another attempt.
+
+    An ``X-Should-Retry`` header (``hint``) of ``true`` or ``false`` decides for a status of 400 or
+    more; without it, or with another value, the status decides. A status below 400 is never retried.
+    """
+    if status < 400:
+        return False
+    text = (hint or '').strip().lower()
+    if text == 'true':
+        return True
+    if text == 'false':
+        return False
+    return _is_retryable_status(status)
+
+
 def _http_date(text: str, now: float) -> Optional[float]:
     """The epoch seconds of an HTTP date (RFC 9110 section 5.6.7), or ``None`` when it is not one.
 
@@ -298,27 +314,43 @@ def _retry_after_seconds(retry_after: Optional[str], *, now: float) -> Optional[
     return min(max(when - now, 0.0), _RETRY_AFTER_CAP_S)
 
 
+def _retry_after_ms_seconds(retry_after_ms: Optional[str]) -> Optional[float]:
+    """Seconds a ``Retry-After-Ms`` header asks to wait, capped at 60 s.
+
+    The value is milliseconds, digits with an optional fraction. ``None`` when the header is
+    absent or anything else.
+    """
+    header = (retry_after_ms or '').strip()
+    if not _RETRY_AFTER_SECONDS.fullmatch(header):
+        return None
+    return min(float(int(float(header))) / 1000.0, _RETRY_AFTER_CAP_S)
+
+
 def _retry_delay(
     attempt: int,
     retry_after: Optional[str] = None,
     *,
     now: float,
     jitter: Optional[float] = None,
+    retry_after_ms: Optional[str] = None,
 ) -> float:
     """Seconds to wait before retry number ``attempt + 1``.
 
-    The ``Retry-After`` value (delta seconds or an HTTP date, capped at 60 s)
-    when the server sent a usable one, otherwise 0.5 s doubling up to 8 s with
-    up to 25% jitter taken off.
+    The ``Retry-After-Ms`` value (milliseconds, capped at 60 s), else the ``Retry-After``
+    value (delta seconds or an HTTP date, capped at 60 s) when the server sent a usable
+    one, otherwise 0.5 s doubling up to 8 s with up to 25% jitter taken off.
 
     Args:
         attempt: Zero-based number of the attempt that just failed.
         retry_after: The ``Retry-After`` response header, if any.
+        retry_after_ms: The ``Retry-After-Ms`` response header, if any.
         now: The current wall-clock time in epoch seconds, from the client's clock.
         jitter: A value in ``[0, 1)`` scaling the jitter. ``0.0`` gives the exact
             computed delay (the ``jitter=False`` option); ``None`` draws one at random.
     """
-    hinted = _retry_after_seconds(retry_after, now=now)
+    hinted = _retry_after_ms_seconds(retry_after_ms)
+    if hinted is None:
+        hinted = _retry_after_seconds(retry_after, now=now)
     if hinted is not None:
         return hinted
     base = min(_RETRY_BASE_DELAY_S * 2 ** min(attempt, 10), _RETRY_MAX_DELAY_S)
