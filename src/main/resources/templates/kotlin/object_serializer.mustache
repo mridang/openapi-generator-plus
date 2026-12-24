@@ -6,14 +6,17 @@ package {{invokerPackage}}
 
 import {{invokerPackage}}.errors.SerializationException
 import {{invokerPackage}}.errors.{{rootErrorClassName}}
+import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SealedSerializationApi
 import kotlinx.serialization.SerialInfo
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.SerialKind
 import kotlinx.serialization.descriptors.StructureKind
+import kotlinx.serialization.encoding.CompositeDecoder
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
@@ -357,7 +360,7 @@ private val INTEGER_TOKEN = Regex("-?(0|[1-9][0-9]*)")
 private fun requireStrictScalar(
     primitive: JsonPrimitive,
     kind: SerialKind,
-    path: String,
+    path: DecodePath,
 ) {
     val bounds = integerBounds(kind)
     val ok =
@@ -374,10 +377,184 @@ private fun requireStrictScalar(
             else -> true
         }
     if (!ok) {
+        // The path of a value inside the body is put at the end of the text; only the root is named here.
+        val root = if (path.isRoot()) " at $" else ""
         throw SerializationException(
-            "Failed to deserialize JSON: invalid ${kind.toString().lowercase()} at $path: $primitive",
+            "Failed to deserialize JSON: invalid ${kind.toString().lowercase()}$root: $primitive",
         )
     }
+}
+
+/* A name written as it is in the path of a decode error; any other name is a quoted key in brackets. */
+private val PLAIN_PATH_NAME = Regex("[{{{decodePath.plainNameClass}}}]+")
+
+/**
+ * Where in a body a decode is (D407): the wire names, map keys and list indexes from the root to the
+ * value being read.
+ *
+ * [inside] leaves its segment in place when its block fails, so after a failure the path names the
+ * value that failed. One path therefore serves one decode, and nothing that catches a failure and
+ * goes on may run inside it.
+ */
+internal class DecodePath {
+    private val segments = ArrayList<Any>()
+
+    /** Runs [block] on the value under [segment], a name, a map key or a list index ([Int]). */
+    inline fun <T> inside(segment: Any, block: () -> T): T {
+        enter(segment)
+        val result = block()
+        leave()
+        return result
+    }
+
+    fun enter(segment: Any) {
+        segments.add(segment)
+    }
+
+    fun leave() {
+        segments.removeAt(segments.lastIndex)
+    }
+
+    /** True when no name, key or index is above the value: it is the whole body. */
+    fun isRoot(): Boolean = segments.isEmpty()
+
+    /** [message] followed by the path; the message itself when the failure is of the whole body. */
+    fun describe(message: String): String =
+        if (isRoot()) message else "$message{{{decodePath.open}}}${render()}{{{decodePath.close}}}"
+
+    /** The same failure with the path in its text. */
+    fun locate(failure: SerializationException): SerializationException {
+        if (isRoot()) {
+            return failure
+        }
+        val message = describe(failure.message.orEmpty())
+        return failure.cause?.let { SerializationException(message, it) } ?: SerializationException(message)
+    }
+
+    private fun render(): String {
+        val text = StringBuilder()
+        for (segment in segments) {
+            val name = segment.toString()
+            when {
+                segment is Int -> text.append('[').append(name).append(']')
+                PLAIN_PATH_NAME.matches(name) -> {
+                    if (text.isNotEmpty()) {
+                        text.append("{{{decodePath.separator}}}")
+                    }
+                    text.append(name)
+                }
+                else ->
+                    text.append("[\"").append(name.replace("\\", "\\\\").replace("\"", "\\\"")).append("\"]")
+            }
+        }
+        return text.toString()
+    }
+}
+
+/*
+ * The JSON reader of kotlinx.serialization names a failing value only in some of its messages, and
+ * in its own grammar, and an error a serializer of the SDK raises has no place at all. A decode that
+ * failed is therefore run once more through the wrappers below, which keep a [DecodePath] while the
+ * library's own decoder does the reading. The second run reads the same text with the same decoder,
+ * so it fails at the same value; a decode that succeeds never pays for it.
+ */
+private class TracedStrategy<T>(
+    private val target: DeserializationStrategy<T>,
+    private val path: DecodePath,
+) : DeserializationStrategy<T> {
+    override val descriptor: SerialDescriptor
+        get() = target.descriptor
+
+    override fun deserialize(decoder: Decoder): T = target.deserialize(TracedDecoder(decoder as JsonDecoder, path))
+}
+
+@OptIn(ExperimentalSerializationApi::class, SealedSerializationApi::class)
+private class TracedDecoder(
+    private val inner: JsonDecoder,
+    private val path: DecodePath,
+) : JsonDecoder by inner {
+    override fun beginStructure(descriptor: SerialDescriptor): CompositeDecoder =
+        TracedStructure(inner.beginStructure(descriptor), path)
+
+    override fun <T> decodeSerializableValue(deserializer: DeserializationStrategy<T>): T =
+        inner.decodeSerializableValue(TracedStrategy(deserializer, path))
+
+    override fun <T : Any> decodeNullableSerializableValue(deserializer: DeserializationStrategy<T?>): T? =
+        inner.decodeNullableSerializableValue(TracedStrategy(deserializer, path))
+
+    /** Decodes [element], the value this decoder has just read, without losing the place in the body. */
+    fun <T> decodeElement(deserializer: DeserializationStrategy<T>, element: JsonElement): T =
+        json.decodeFromJsonElement(TracedStrategy(deserializer, path), element)
+
+    /** Decodes [element], which is at [index] of the list this decoder has just read. */
+    fun <T> decodeItem(deserializer: DeserializationStrategy<T>, element: JsonElement, index: Int): T =
+        path.inside(index) { decodeElement(deserializer, element) }
+}
+
+/** An object, list or map that is being read: each element is decoded inside its own path segment. */
+@OptIn(ExperimentalSerializationApi::class)
+private class TracedStructure(
+    private val inner: CompositeDecoder,
+    private val path: DecodePath,
+) : CompositeDecoder by inner {
+    /* The key read last. A map decodes its entries as key, value, key, value. */
+    private var mapKey: Any? = null
+
+    private inline fun <T> at(descriptor: SerialDescriptor, index: Int, decode: () -> T): T =
+        when {
+            descriptor.kind == StructureKind.LIST -> path.inside(index, decode)
+            descriptor.kind != StructureKind.MAP -> path.inside(descriptor.getElementName(index), decode)
+            // A key that does not decode is a failure of the map itself.
+            index % 2 == 0 -> decode().also { mapKey = it }
+            else -> path.inside(mapKey.toString(), decode)
+        }
+
+    override fun decodeBooleanElement(descriptor: SerialDescriptor, index: Int): Boolean =
+        at(descriptor, index) { inner.decodeBooleanElement(descriptor, index) }
+
+    override fun decodeByteElement(descriptor: SerialDescriptor, index: Int): Byte =
+        at(descriptor, index) { inner.decodeByteElement(descriptor, index) }
+
+    override fun decodeShortElement(descriptor: SerialDescriptor, index: Int): Short =
+        at(descriptor, index) { inner.decodeShortElement(descriptor, index) }
+
+    override fun decodeCharElement(descriptor: SerialDescriptor, index: Int): Char =
+        at(descriptor, index) { inner.decodeCharElement(descriptor, index) }
+
+    override fun decodeIntElement(descriptor: SerialDescriptor, index: Int): Int =
+        at(descriptor, index) { inner.decodeIntElement(descriptor, index) }
+
+    override fun decodeLongElement(descriptor: SerialDescriptor, index: Int): Long =
+        at(descriptor, index) { inner.decodeLongElement(descriptor, index) }
+
+    override fun decodeFloatElement(descriptor: SerialDescriptor, index: Int): Float =
+        at(descriptor, index) { inner.decodeFloatElement(descriptor, index) }
+
+    override fun decodeDoubleElement(descriptor: SerialDescriptor, index: Int): Double =
+        at(descriptor, index) { inner.decodeDoubleElement(descriptor, index) }
+
+    override fun decodeStringElement(descriptor: SerialDescriptor, index: Int): String =
+        at(descriptor, index) { inner.decodeStringElement(descriptor, index) }
+
+    override fun <T> decodeSerializableElement(
+        descriptor: SerialDescriptor,
+        index: Int,
+        deserializer: DeserializationStrategy<T>,
+        previousValue: T?,
+    ): T =
+        at(descriptor, index) {
+            inner.decodeSerializableElement(descriptor, index, TracedStrategy(deserializer, path), previousValue)
+        }
+
+    override fun <T : Any> decodeNullableSerializableElement(
+        descriptor: SerialDescriptor,
+        index: Int,
+        deserializer: DeserializationStrategy<T?>,
+        previousValue: T?,
+    ): T? =
+        at(descriptor, index) {
+            inner.decodeNullableSerializableElement(descriptor, index, TracedStrategy(deserializer, path), previousValue)
+        }
 }
 
 /**
@@ -385,12 +562,14 @@ private fun requireStrictScalar(
  * word (`abc`) or a malformed number (`007`) as a literal without an error, and a free-form value would
  * hand it on as a string; only a number, `true`, `false` and `null` may stand without quotes.
  */
-@PublishedApi
-internal fun rejectMalformedLiterals(element: JsonElement) {
+internal fun rejectMalformedLiterals(
+    element: JsonElement,
+    path: DecodePath,
+) {
     when (element) {
         is JsonNull -> return
-        is JsonObject -> element.values.forEach { rejectMalformedLiterals(it) }
-        is JsonArray -> element.forEach { rejectMalformedLiterals(it) }
+        is JsonObject -> element.forEach { (key, value) -> path.inside(key) { rejectMalformedLiterals(value, path) } }
+        is JsonArray -> element.forEachIndexed { i, value -> path.inside(i) { rejectMalformedLiterals(value, path) } }
         is JsonPrimitive ->
             if (!element.isString && element.content != "true" && element.content != "false" &&
                 !JSON_NUMBER_TOKEN.matches(element.content)
@@ -419,13 +598,12 @@ private val KEY_ORDER: Comparator<String> = Comparator { a, b -> compareCodePoin
  * lists of int32) are as strict as model fields: a quoted, fractional,
  * boolean or out-of-range value for an integer raises the SDK's
  * [SerializationException]. JSON nulls, contextual, polymorphic and free-form
- * values are left to their own serializers.
+ * values are left to their own serializers. [path] is the place of [element] in the body.
  */
-@PublishedApi
 internal fun validateScalarLeaves(
     element: JsonElement,
     descriptor: SerialDescriptor,
-    path: String = "$",
+    path: DecodePath,
 ) {
     when {
         element is JsonNull -> return
@@ -434,15 +612,17 @@ internal fun validateScalarLeaves(
         element is JsonObject && descriptor.kind == StructureKind.CLASS ->
             for ((key, value) in element) {
                 val index = descriptor.getElementIndex(key)
-                if (index >= 0) validateScalarLeaves(value, descriptor.getElementDescriptor(index), "$path.$key")
+                if (index >= 0) {
+                    path.inside(key) { validateScalarLeaves(value, descriptor.getElementDescriptor(index), path) }
+                }
             }
         element is JsonObject && descriptor.kind == StructureKind.MAP ->
             for ((key, value) in element) {
-                validateScalarLeaves(value, descriptor.getElementDescriptor(1), "$path.$key")
+                path.inside(key) { validateScalarLeaves(value, descriptor.getElementDescriptor(1), path) }
             }
         element is JsonArray && descriptor.kind == StructureKind.LIST ->
             element.forEachIndexed { i, value ->
-                validateScalarLeaves(value, descriptor.getElementDescriptor(0), "$path[$i]")
+                path.inside(i) { validateScalarLeaves(value, descriptor.getElementDescriptor(0), path) }
             }
         else -> return
     }
@@ -455,10 +635,10 @@ internal fun validateScalarLeaves(
  * property (descriptor element names, which honour @SerialName). Models nested
  * in other models, lists and maps are checked the same as a top-level one.
  */
-@PublishedApi
 internal fun rejectUnevaluatedKeys(
     element: JsonElement,
     descriptor: SerialDescriptor,
+    path: DecodePath,
 ) {
     when {
         element is JsonObject && descriptor.kind == StructureKind.CLASS -> {
@@ -466,7 +646,7 @@ internal fun rejectUnevaluatedKeys(
             for ((key, value) in element) {
                 val index = descriptor.getElementIndex(key)
                 if (index >= 0) {
-                    rejectUnevaluatedKeys(value, descriptor.getElementDescriptor(index))
+                    path.inside(key) { rejectUnevaluatedKeys(value, descriptor.getElementDescriptor(index), path) }
                 } else if (strict) {
                     throw SerializationException(
                         "Unknown property '$key' on ${descriptor.serialName.removeSuffix("?").substringAfterLast('.')} " +
@@ -475,9 +655,13 @@ internal fun rejectUnevaluatedKeys(
             }
         }
         element is JsonObject && descriptor.kind == StructureKind.MAP ->
-            for (value in element.values) rejectUnevaluatedKeys(value, descriptor.getElementDescriptor(1))
+            for ((key, value) in element) {
+                path.inside(key) { rejectUnevaluatedKeys(value, descriptor.getElementDescriptor(1), path) }
+            }
         element is JsonArray && descriptor.kind == StructureKind.LIST ->
-            for (value in element) rejectUnevaluatedKeys(value, descriptor.getElementDescriptor(0))
+            element.forEachIndexed { i, value ->
+                path.inside(i) { rejectUnevaluatedKeys(value, descriptor.getElementDescriptor(0), path) }
+            }
         else -> return
     }
 }
@@ -785,8 +969,11 @@ internal class ObjectSerializer(
             throw SerializationException(
                 "JSON nesting depth $depth exceeds limit $MAX_JSON_DEPTH")
         }
+        val path = DecodePath()
         return try {
-            json.parseToJsonElement(text).also { rejectMalformedLiterals(it) }
+            json.parseToJsonElement(text).also { rejectMalformedLiterals(it, path) }
+        } catch (e: SerializationException) {
+            throw path.locate(e)
         } catch (e: kotlinx.serialization.SerializationException) {
             throw SerializationException("Failed to deserialize JSON: ${e.message}", e)
         }
@@ -808,7 +995,8 @@ internal class ObjectSerializer(
      * @param T the type to deserialize to
      * @param jsonString the JSON string to deserialize (may be null or empty)
      * @return the deserialized object, or null if jsonString is null or empty
-     * @throws SerializationException if deserialization fails
+     * @throws SerializationException if deserialization fails; the text ends with the path of the
+     *   failing value when it is inside the body
      */
     @PublishedApi
     internal inline fun <reified T> deserialize(jsonString: String?): T? {
@@ -825,13 +1013,13 @@ internal class ObjectSerializer(
         if (stripped.trim() == "null") return null
         val depth = jsonMaxDepth(stripped)
         if (depth > MAX_JSON_DEPTH) throw SerializationException("JSON nesting depth $depth exceeds limit $MAX_JSON_DEPTH")
-        val decoded = try {
+        val target = try {
             // A format: byte scalar arrives as a base64 string; the built-in ByteArray
             // serializer would expect a JSON int-array instead.
             // A registered contextual serializer wins over the type's own companion serializer:
             // io.ktor.http.Url has one that accepts relative references, which format: uri refuses.
             @Suppress("UNCHECKED_CAST")
-            val target = (
+            (
                 if (T::class == ByteArray::class) {
                     Base64ByteArraySerializer
                 } else {
@@ -839,21 +1027,10 @@ internal class ObjectSerializer(
                         ?: json.serializersModule.serializer<T>()
                 }
             ) as KSerializer<T>
-            val tree = json.parseToJsonElement(stripped)
-            rejectMalformedLiterals(tree)
-            validateScalarLeaves(tree, target.descriptor)
-            rejectUnevaluatedKeys(tree, target.descriptor)
-            json.decodeFromString(target, stripped)
-        } catch (e: {{rootErrorClassName}}) {
-            throw e
         } catch (e: Exception) {
-            // kotlinx.serialization.SerializationException (malformed JSON,
-            // missing field, unknown enum, wrong primitive) and the errors a
-            // contextual serializer raises (bad date, URI, UUID, duration) all
-            // become the SDK's own SerializationException, so a catch on the
-            // SDK root sees every decode failure.
             throw SerializationException("Failed to deserialize JSON: ${e.message}", e)
         }
+        val decoded = decodeText(target, stripped)
         // Capture any JSON keys that are not declared properties of the model
         // into its free-form `additionalProperties` map. The configured Json has
         // ignoreUnknownKeys = true, so undeclared keys are dropped during
@@ -864,6 +1041,54 @@ internal class ObjectSerializer(
         }
         return decoded
     }
+
+    /**
+     * Decodes [text] with [target], after the checks the library does not make itself. Every failure
+     * is the SDK's own [SerializationException] and its text ends with the path of the failing value.
+     */
+    @PublishedApi
+    internal fun <T> decodeText(target: KSerializer<T>, text: String): T {
+        val path = DecodePath()
+        try {
+            val tree = json.parseToJsonElement(text)
+            rejectMalformedLiterals(tree, path)
+            validateScalarLeaves(tree, target.descriptor, path)
+            rejectUnevaluatedKeys(tree, target.descriptor, path)
+        } catch (e: Exception) {
+            throw decodeFailure(e, path)
+        }
+        return try {
+            json.decodeFromString(target, text)
+        } catch (e: Exception) {
+            throw decodeFailure(e, trace { json.decodeFromString(TracedStrategy(target, it), text) })
+        }
+    }
+
+    /**
+     * Runs a decode that has just failed once more, through [decode], to learn where it fails. The
+     * failure of the second run is the one already in hand, so it is dropped.
+     */
+    private inline fun trace(path: DecodePath = DecodePath(), decode: (DecodePath) -> Unit): DecodePath {
+        try {
+            decode(path)
+        } catch (_: Exception) {
+            // The path now names the value that failed.
+        }
+        return path
+    }
+
+    /**
+     * What the caller receives for a failed decode. kotlinx.serialization.SerializationException
+     * (malformed JSON, missing field, unknown enum, wrong primitive) and the errors a contextual
+     * serializer raises (bad date, URI, UUID, duration) all become the SDK's own
+     * [SerializationException], so a catch on the SDK root sees every decode failure.
+     */
+    private fun decodeFailure(failure: Exception, path: DecodePath): Exception =
+        when (failure) {
+            is SerializationException -> path.locate(failure)
+            is {{rootErrorClassName}} -> failure
+            else -> SerializationException(path.describe("Failed to deserialize JSON: ${failure.message}"), failure)
+        }
 
     /**
      * After decoding, drain JSON keys that do not correspond to a declared model
@@ -883,7 +1108,12 @@ internal class ObjectSerializer(
         } catch (_: Exception) {
             return
         }
-        captureAdditionalProperties(model, root)
+        val path = DecodePath()
+        try {
+            captureAdditionalProperties(model, root, path)
+        } catch (e: SerializationException) {
+            throw path.locate(e)
+        }
     }
 
     /**
@@ -893,18 +1123,21 @@ internal class ObjectSerializer(
      * its extras too. Sets are skipped: filling a member's map would change its
      * hash after it was inserted.
      */
-    private fun captureAdditionalProperties(value: Any?, element: JsonElement) {
+    private fun captureAdditionalProperties(value: Any?, element: JsonElement, path: DecodePath) {
         when {
             value == null || isLeafValue(value) -> return
             value is Map<*, *> ->
                 if (element is JsonObject) {
                     for ((key, child) in value) {
-                        element[key.toString()]?.let { captureAdditionalProperties(child, it) }
+                        val name = key.toString()
+                        element[name]?.let { path.inside(name) { captureAdditionalProperties(child, it, path) } }
                     }
                 }
             value is List<*> ->
                 if (element is JsonArray && element.size == value.size) {
-                    value.forEachIndexed { i, child -> captureAdditionalProperties(child, element[i]) }
+                    value.forEachIndexed { i, child ->
+                        path.inside(i) { captureAdditionalProperties(child, element[i], path) }
+                    }
                 }
             element is JsonObject -> {
                 val model = unwrapInstance(value)
@@ -914,12 +1147,14 @@ internal class ObjectSerializer(
                         descriptor?.let { d -> (0 until d.elementsCount).map { d.getElementName(it) }.toSet() }
                             ?: emptySet()
                     for ((key, raw) in element) {
-                        if (key !in declared) target[key] = decodeAdditionalValue(model, key, raw)
+                        if (key !in declared) {
+                            target[key] = path.inside(key) { decodeAdditionalValue(model, key, raw, path) }
+                        }
                     }
                 }
                 if (descriptor != null) {
                     forEachModelElement(model, descriptor) { name, child ->
-                        element[name]?.let { captureAdditionalProperties(child, it) }
+                        element[name]?.let { path.inside(name) { captureAdditionalProperties(child, it, path) } }
                     }
                 }
             }
@@ -1005,17 +1240,20 @@ internal class ObjectSerializer(
      * same type: a value of the wrong JSON type fails the decode, and a null fails
      * unless the value schema is nullable. A free-form bucket keeps the plain value.
      */
-    private fun decodeAdditionalValue(model: Any, key: String, raw: JsonElement): Any? {
+    private fun decodeAdditionalValue(model: Any, key: String, raw: JsonElement, path: DecodePath): Any? {
         val type = additionalValueType(model) ?: return fromJsonElement(raw)
-        return try {
-            val decoded = json.decodeFromJsonElement(additionalValueCodec(model, type), raw)
-            if (decoded != null) captureAdditionalProperties(decoded, raw)
-            decoded
+        val codec = additionalValueCodec(model, type)
+        val decoded = try {
+            json.decodeFromJsonElement(codec, raw)
         } catch (e: {{rootErrorClassName}}) {
+            trace(path) { json.decodeFromJsonElement(TracedStrategy(codec, it), raw) }
             throw e
         } catch (e: Exception) {
+            trace(path) { json.decodeFromJsonElement(TracedStrategy(codec, it), raw) }
             throw SerializationException("Failed to deserialize additional property '$key': ${e.message}", e)
         }
+        if (decoded != null) captureAdditionalProperties(decoded, raw, path)
+        return decoded
     }
 
     /** Encodes one additional property value in its wire form. */
@@ -1192,6 +1430,34 @@ internal class ObjectSerializer(
     }
 
     companion object {
+        /**
+         * Decodes [element], the value [decoder] has just read, as the variant a discriminator named.
+         * A failure inside it keeps its place in the whole body (D407).
+         */
+        internal fun <T> decodeVariant(
+            decoder: JsonDecoder,
+            variant: DeserializationStrategy<T>,
+            element: JsonElement,
+        ): T =
+            if (decoder is TracedDecoder) {
+                decoder.decodeElement(variant, element)
+            } else {
+                decoder.json.decodeFromJsonElement(variant, element)
+            }
+
+        /** Decodes the item at [index] of the array [decoder] has just read, as [decodeVariant] does. */
+        internal fun <T> decodeItem(
+            decoder: JsonDecoder,
+            item: DeserializationStrategy<T>,
+            element: JsonElement,
+            index: Int,
+        ): T =
+            if (decoder is TracedDecoder) {
+                decoder.decodeItem(item, element, index)
+            } else {
+                decoder.json.decodeFromJsonElement(item, element)
+            }
+
         /**
          * The wire form of one variant of a oneOf or anyOf, with the unset properties of a model
          * variant left out as they are when the model is written on its own. A map or a scalar

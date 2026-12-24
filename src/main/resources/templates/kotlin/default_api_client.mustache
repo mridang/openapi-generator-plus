@@ -31,7 +31,7 @@ import io.ktor.utils.io.writeFully
  *
  * Applies transport-level settings from [TransportOptions]: TLS
  * verification, custom CA certificates, proxy routing, timeouts, redirect
- * handling, `User-Agent` injection, `X-Request-ID` injection,
+ * handling, `User-Agent` injection, `X-Request-ID` injection, the idempotency header name,
  * and transport-level default headers.
  *
  * Header merge order (lowest to highest priority):
@@ -172,6 +172,10 @@ class DefaultApiClient internal constructor(
     /** Whether retry and reconnect waits are reduced by up to 25% of jitter: [TransportOptions.jitter]. */
     override val jitter: Boolean
         get() = transportOptions.jitter
+
+    /** [TransportOptions.idempotencyHeader], or null when a default header of that name is the key. */
+    override val idempotencyHeader: String?
+        get() = transportOptions.idempotencyHeader?.takeUnless { hasHeader(transportOptions.defaultHeaders, it) }
 
     /**
      * Send an HTTP request and return the response, sending it again after a retryable failure.
@@ -344,6 +348,7 @@ class DefaultApiClient internal constructor(
                     // failure is never retried.
                     if (!RetryPolicy.isIdempotentMethod(method) || isTlsFailure(e)) throw e
                     val pause = retryPause(attempt, maxRetries, null, budget) ?: throw e
+                    callSettings?.retryListener?.invoke(retryInfo(attempt, pause, 0, e))
                     clock.sleep(pause.milliseconds)
                     attempt++
                     continue
@@ -358,10 +363,15 @@ class DefaultApiClient internal constructor(
                 return response
             }
             response.discard()
+            callSettings?.retryListener?.invoke(retryInfo(attempt, pause, response.statusCode, null))
             clock.sleep(pause.milliseconds)
             attempt++
         }
     }
+
+    /** What an observer is told of the retry after attempt number [attempt], counted from 0 here and from 1 there. */
+    private fun retryInfo(attempt: Int, pause: Long, statusCode: Int, error: Throwable?): RetryInfo =
+        RetryInfo(attempt + 1, java.time.Duration.ofMillis(pause), statusCode, error)
 
     /**
      * The Accept-Encoding value of a buffered call: the built-in codecs, then each registered
@@ -376,6 +386,15 @@ class DefaultApiClient internal constructor(
         }
         return names.joinToString(", ")
     }
+
+    /**
+     * Whether a redirect to another origin drops the header. The idempotency key belongs to the call
+     * and is no credential, so every hop sends it although its name may contain `key` (D405); a name
+     * in [SENSITIVE_HEADER_NAMES] is always dropped.
+     */
+    private fun isStrippedAcrossOrigins(name: String): Boolean =
+        isSensitiveHeader(name) &&
+            (!name.equals(transportOptions.idempotencyHeader, ignoreCase = true) || name.lowercase() in SENSITIVE_HEADER_NAMES)
 
     /** True when a transport failure was a TLS handshake or certificate error anywhere in its causes. */
     private fun isTlsFailure(e: Throwable): Boolean {
@@ -524,7 +543,7 @@ class DefaultApiClient internal constructor(
 
                     val redirectHeaders = currentHeaders.toMutableMap()
                     if (!sameOrigin) {
-                        val keysToRemove = redirectHeaders.keys.filter { name -> isSensitiveHeader(name) }
+                        val keysToRemove = redirectHeaders.keys.filter { name -> isStrippedAcrossOrigins(name) }
                         keysToRemove.forEach { redirectHeaders.remove(it) }
                         // The SDK's own proxy credentials authenticate to the proxy,
                         // which is the same for every hop, so they are re-applied
@@ -1554,6 +1573,7 @@ internal class CallSettings(
     val maxRetries: Int?,
     val idleTimeout: Long? = null,
     val retryHeaders: (suspend () -> Map<String, String>)? = null,
+    val retryListener: ((RetryInfo) -> Unit)? = null,
 ) : kotlin.coroutines.AbstractCoroutineContextElement(Key) {
     internal companion object Key : kotlin.coroutines.CoroutineContext.Key<CallSettings>
 }
@@ -2248,7 +2268,7 @@ private fun hasHeader(
 
 /**
  * Generates a random UUID v4 string. The bits come from the platform's secure random source,
- * so a request id cannot be predicted from an earlier one.
+ * so a request id cannot be predicted from an earlier one. An idempotency key is made the same way.
  */
 internal fun generateRequestId(): String = java.util.UUID.randomUUID().toString()
 
