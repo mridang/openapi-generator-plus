@@ -715,6 +715,28 @@ langdart089 | The instant of a wall clock time at a positive offset is kept and 
 langdart090 | The instant of a wall clock time at a negative offset is kept and written in UTC
 langdart091 | The public cancellation token has cancel and isCancelled only, and its cancellation future is private.
 langdart092 | A leading byte order mark stays in a UTF-8 text body.
+langdart093 | An enum value outside its enum is refused with one message that names the value and the enum
+langdart094 | A missing discriminator and an unknown discriminator value are each refused with one message that names the model
+langdart095 | A union that holds nothing is refused with an error that names it when it is written
+langdart096 | A scalar anyOf keeps every variant its JSON value decodes as and equals the union a constructor builds from it
+langdart097 | Only the first rel parameter of a Link header link counts, even when it is empty
+langdart098 | The printed transport options mask a proxy user name that stands alone and keep the rest of the URL
+langdart099 | A Cookie header of the call replaces the cookies of the authenticator
+langdart100 | An empty Cookie header counts as absent, so the credential cookies carry no leading separator
+langdart101 | A discovery document that is not JSON is refused with one text and no parser detail
+langdart102 | The discovery request is retried under the retry settings of the transport
+langdart103 | Cancelling the poll of the device flow ends the wait at once with the cancelled error
+langdart104 | An expired access token with no refresh token fails locally with one text and sends no token request
+langdart105 | The response headers tell whether they are empty and give a copy without the headers named
+langdart106 | The streams expose what they delivered and whether they are closed
+langdart107 | The public version constant is the version the default User-Agent names
+langdart108 | A number that is not finite is refused in a parameter with a serialization error
+langdart109 | A NaN in a bounded property breaks each of its numeric constraints
+langdart110 | An integer bound above two to the power 53 is compared exactly
+langdart111 | A bounded read of a refused stream returns the response a buffered call would have
+langdart112 | The Makefile has the targets the other SDKs have for install, build and static analysis
+langdart113 | A pattern with start and end anchors refuses a second line and a trailing line feed
+langdart114 | A negative interval or lifetime in a device authorization response counts as zero
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
 langelixir002 | A server variable must declare a default value, and omitting it is an error.
 langelixir003 | An array body where an object is expected raises a serialization error rather than an access error.

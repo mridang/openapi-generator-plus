@@ -1538,6 +1538,46 @@ void main() {
       expect(client.requestCount, equals(2));
     });
 
+    test('cancelling the poll ends the wait at once with the cancelled error', tags: ['langdart103'], () async {
+      final client = _FakeApiClient();
+      final cancellation = CancellationToken();
+      final auth = OAuth2DeviceAuthorizationAuthenticator(
+        host: 'https://api.example.com',
+        clientId: 'device_client',
+        deviceAuthorizationUrl: 'https://auth.example.com/device',
+        tokenUrl: 'https://auth.example.com/token',
+      )..setApiClient(client);
+
+      final polling = auth.pollForToken(_deviceAuthorization(), cancellationToken: cancellation);
+      cancellation.cancel();
+
+      await expectLater(polling, throwsA(isA<CancelledException>()));
+      expect(client.requestCount, equals(0));
+    });
+
+    test('an expired token with no refresh token fails locally and sends no request', tags: ['langdart104'], () async {
+      final client = _FakeApiClient()..enqueue('{"access_token":"device_tok","expires_in":1}');
+      final auth = _InstantDeviceAuthenticator()..setApiClient(client);
+      await auth.pollForToken(_deviceAuthorization());
+
+      await expectLater(
+        auth.authHeadersAsync(),
+        throwsA(isA<StateError>().having((e) => e.message, 'message',
+            'The access token has expired and no refresh token is held; authorize again.')),
+      );
+      expect(client.requestCount, equals(1));
+    });
+
+    test('a negative interval or lifetime of a device response counts as zero', tags: ['langdart114'], () async {
+      final auth = _InstantDeviceAuthenticator()
+        ..setApiClient(_FakeApiClient()
+          ..enqueue('{"device_code":"d","user_code":"u","verification_uri":"https://v","expires_in":-1,"interval":-1}'));
+
+      final authorization = await auth.requestDeviceAuthorization();
+      expect(authorization.interval, equals(0));
+      expect(authorization.expiresIn, equals(0));
+    });
+
     test('before polling completes the authenticator refuses and afterwards sends the token', tags: ['authoauthtwodevice705'], () async {
       final auth = _InstantDeviceAuthenticator()
         ..setApiClient(_FakeApiClient()..enqueue('{"access_token":"device_tok","expires_in":3600}'));

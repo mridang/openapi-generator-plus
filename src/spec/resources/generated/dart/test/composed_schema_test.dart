@@ -443,6 +443,12 @@ void main() {
         expect(restored['dosage'], equals('250mg'));
         expect(restored['procedureName'], equals('Spay'));
         expect(restored['durationMinutes'], equals(45));
+        expect(
+          jsonEncode(treatment.toJson()),
+          equals(
+            '{"drugName":"Amoxicillin","dosage":"250mg","procedureName":"Spay","durationMinutes":45}',
+          ),
+        );
       },
     );
 
@@ -958,6 +964,83 @@ void main() {
         expect(food.isWetFood, isFalse);
         expect(food.asDryFood, isNull);
         expect(food.asWetFood, isNull);
+      },
+    );
+
+    test(
+      'an enum value outside its enum is refused naming the value and the enum',
+      tags: ['langdart093'],
+      () {
+        expect(
+          () => Color.fromJson('mauve'),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              "Unexpected value 'mauve' for enum Color",
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'a missing discriminator and an unknown one each have one message naming the model',
+      tags: ['langdart094'],
+      () {
+        Matcher refused(String message) => throwsA(
+          isA<SerializationException>().having(
+            (e) => e.message,
+            'message',
+            message,
+          ),
+        );
+        expect(
+          () => PetFood.fromJson(<String, dynamic>{'weightKg': 2.5}),
+          refused("Missing discriminator property 'foodType' for PetFood"),
+        );
+        expect(
+          () => PetFood.fromJson(<String, dynamic>{'foodType': 'raw'}),
+          refused("Unknown discriminator value for PetFood: 'raw'"),
+        );
+      },
+    );
+
+    test(
+      'a union that holds nothing is refused by name when it is written',
+      tags: ['langdart095'],
+      () {
+        for (final (name, write) in <(String, Object? Function())>[
+          ('PetTreatment', const PetTreatment.ofValues([]).toJson),
+          ('ReadingLevel', const ReadingLevel(null).toJson),
+          ('PetFood', const PetFood(null).toJson),
+        ]) {
+          expect(
+            write,
+            throwsA(
+              isA<SerializationException>().having(
+                (e) => e.message,
+                'message',
+                'Cannot serialize $name: it holds no variant',
+              ),
+            ),
+          );
+        }
+      },
+    );
+
+    test(
+      'a scalar anyOf keeps every match and equals the union built from the value',
+      tags: ['langdart096'],
+      () {
+        final decoded = DossierSeconds.fromJson(45);
+        const built = DossierSeconds.double_(45);
+
+        expect(decoded.matchedInstances, equals([45.0, 45.0]));
+        expect(built.matchedInstances, equals([45.0]));
+        expect(decoded, equals(built));
+        expect(decoded.hashCode, equals(built.hashCode));
+        expect(decoded.toJson(), equals(45.0));
       },
     );
 

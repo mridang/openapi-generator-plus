@@ -883,7 +883,9 @@ abstract class AbstractApiClient
         throw ArgumentError('Invalid header name');
       }
       if (RegExp(r'[\r\n\x00]').hasMatch(value)) {
-        throw ArgumentError('Header "$name" contains CR, LF, or NUL');
+        throw ArgumentError(
+          "Header '$name' must not contain CR, LF, or NUL characters",
+        );
       }
     });
     http.BaseRequest request;
@@ -1525,7 +1527,8 @@ abstract class AbstractApiClient
         /* A leading byte order mark stays in the text, as in every other SDK;
          * utf8.decode would drop it. */
         final text = utf8.decode(bytes, allowMalformed: true);
-        final hasMark = bytes.length >= 3 &&
+        final hasMark =
+            bytes.length >= 3 &&
             bytes[0] == 0xEF &&
             bytes[1] == 0xBB &&
             bytes[2] == 0xBF;

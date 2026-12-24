@@ -26,7 +26,7 @@ abstract class Shape {
     final disc = json['shapeType'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'shapeType' in payload for Shape",
+        "Missing discriminator property 'shapeType' for Shape",
       );
     }
     switch (disc) {
@@ -36,7 +36,7 @@ abstract class Shape {
         return Square.fromJson(json);
       default:
         throw SerializationException(
-          "Discriminator value '$disc' on 'shapeType' is not listed in the schema mapping for Shape",
+          "Unknown discriminator value for Shape: '$disc'",
         );
     }
   }

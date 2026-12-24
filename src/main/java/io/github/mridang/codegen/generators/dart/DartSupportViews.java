@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -22,6 +23,12 @@ import org.openapitools.codegen.CodegenProperty;
  * choice becomes a value or a list of no items or one item, under a key that starts with {@code dart}.
  */
 public final class DartSupportViews {
+
+    /** The integers a double holds exactly have at most this many bits. */
+    private static final int EXACT_DOUBLE_BITS = 53;
+
+    /** The comparison that holds when the one that names the violation does not. */
+    private static final Map<String, String> HOLDS = Map.of("<", ">=", ">", "<=", "<=", ">", ">=", "<");
 
     private DartSupportViews() {
     }
@@ -340,7 +347,24 @@ public final class DartSupportViews {
         }
         final List<Map<String, String>> bound = operator.isEmpty() ? List.of() : List.of(Map.of("operator", operator));
         check.put("dartDecimalBounds", decimal ? bound : List.of());
-        check.put("dartNumberBounds", decimal ? List.of() : bound);
+        check.put("dartNumberBounds", decimal || operator.isEmpty()
+                ? List.of()
+                : List.of(Map.of("condition", violation(operator, check))));
+    }
+
+    /**
+     * The condition under which a number breaks its bound. A bound of an integer that a double cannot hold is
+     * compared exactly, through a text because dart2js refuses such a literal. A bound of any other number is
+     * stated as what must hold, because every comparison with NaN is false.
+     */
+    private static String violation(String operator, Map<String, Object> check) {
+        final String integerLimit = text(check.get("integerLimit"));
+        if (integerLimit.isEmpty()) {
+            return "!(field " + HOLDS.get(operator) + " " + text(check.get("comparableLimit")) + ")";
+        }
+        return new BigInteger(integerLimit).abs().bitLength() > EXACT_DOUBLE_BITS
+                ? "BigInt.from(field) " + operator + " BigInt.parse('" + integerLimit + "')"
+                : "field " + operator + " " + text(check.get("comparableLimit"));
     }
 
     private static String comparison(Map<String, Object> check) {

@@ -64,6 +64,16 @@ void main() {
       expect(response.headers.value('x'), isNull);
     });
 
+    test('the headers tell whether they are empty and give a copy without the named ones', tags: ['langdart105'], () {
+      final headers = ResponseHeaders({'X-A': ['1', '2'], 'X-B': ['3']});
+
+      final copy = headers.without(['x-a', 'X-Missing']);
+      expect(copy.names, equals(['x-b']));
+      expect(headers.values('X-A'), equals(['1', '2']));
+      expect(copy.isEmpty, isFalse);
+      expect(copy.without(['X-B']).isEmpty, isTrue);
+    });
+
     test('an API result exposes the response headers', tags: ['results002'], () {
       final source = {'content-type': ['application/json']};
       final result = ApiResult<String>(

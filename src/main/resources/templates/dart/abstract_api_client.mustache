@@ -801,7 +801,7 @@ abstract class AbstractApiClient
         throw ArgumentError('Invalid header name');
       }
       if (RegExp(r'[\r\n\x00]').hasMatch(value)) {
-        throw ArgumentError('Header "$name" contains CR, LF, or NUL');
+        throw ArgumentError("Header '$name' must not contain CR, LF, or NUL characters");
       }
     });
     http.BaseRequest request;

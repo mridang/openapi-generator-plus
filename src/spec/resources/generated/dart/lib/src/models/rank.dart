@@ -25,7 +25,8 @@ enum Rank {
   static Rank fromJson(int value) {
     return Rank.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown Rank value: $value'),
+      orElse: () =>
+          throw ArgumentError("Unexpected value '$value' for enum Rank"),
     );
   }
 

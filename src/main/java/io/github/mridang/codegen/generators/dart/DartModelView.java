@@ -7,6 +7,7 @@ import io.github.mridang.codegen.generators.model.ModelSentence;
 import io.github.mridang.codegen.generators.model.Shape;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -438,7 +439,11 @@ public final class DartModelView {
         final List<Map<String, Object>> variants = new ArrayList<>();
         view.variants().forEach(v -> variants.add(variant(v)));
         out.put("variants", variants);
-        out.put("typeChecks", view.holdsAnyValue() ? List.of() : List.of(Map.of("variants", variants)));
+        final Map<Object, Map<String, Object>> byType = new LinkedHashMap<>();
+        variants.forEach(v -> byType.putIfAbsent(v.get("typeText"), v));
+        out.put("typeChecks", view.holdsAnyValue()
+                ? List.of()
+                : List.of(Map.of("variants", List.copyOf(byType.values()))));
         final boolean mapped = view.mapsDiscriminator();
         out.put("mappedDecoders", mapped ? List.of(dispatcher()) : List.of());
         out.put("triedDecoders", OptionalBlock.when(!mapped));

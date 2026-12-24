@@ -55,7 +55,11 @@ class AdoptionResult {
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
     final v = _value;
-    if (v == null) return null;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize AdoptionResult: it holds no variant',
+      );
+    }
     if (v is Map) return wireValue(v);
     if (!(v is ApprovedAdoption || v is RejectedAdoption || false)) {
       throw SerializationException(
@@ -79,7 +83,7 @@ class AdoptionResult {
     final disc = json['outcome'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'outcome' in payload for AdoptionResult",
+        "Missing discriminator property 'outcome' for AdoptionResult",
       );
     }
     switch (disc) {
@@ -93,7 +97,7 @@ class AdoptionResult {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-          'Unknown discriminator value for AdoptionResult: $disc',
+          "Unknown discriminator value for AdoptionResult: '$disc'",
         );
     }
   }

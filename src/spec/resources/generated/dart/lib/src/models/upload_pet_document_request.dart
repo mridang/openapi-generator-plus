@@ -35,7 +35,7 @@ enum UploadPetDocumentRequestDocumentTypeEnum {
     return UploadPetDocumentRequestDocumentTypeEnum.values.firstWhere(
       (e) => e.value == value,
       orElse: () => throw ArgumentError(
-        'Unknown UploadPetDocumentRequestDocumentTypeEnum value: $value',
+        "Unexpected value '$value' for enum UploadPetDocumentRequestDocumentTypeEnum",
       ),
     );
   }

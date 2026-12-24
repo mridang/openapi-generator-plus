@@ -263,6 +263,18 @@ void main() {
     );
 
     test(
+      'the version constant is the version the default user agent names',
+      tags: ['langdart107'],
+      () {
+        expect(sdkVersion, equals('2.4.1'));
+        expect(
+          TransportOptionsBuilder().build().userAgent,
+          contains('/$sdkVersion '),
+        );
+      },
+    );
+
+    test(
       'a user agent set on transport options is kept as given and none sends no User-Agent header',
       tags: ['options061'],
       () {
@@ -436,6 +448,24 @@ void main() {
 
         expect(text, isNot(contains('secret-pw')));
         expect(text, isNot(contains('secret-token')));
+      },
+    );
+
+    test(
+      'the printed options mask a proxy user name that stands alone',
+      tags: ['langdart098'],
+      () {
+        String shown(String proxy) =>
+            TransportOptionsBuilder().proxy(proxy).build().toString();
+
+        expect(
+          shown('http://tok3n@proxy.test:8080'),
+          contains('proxy: http://***@proxy.test:8080,'),
+        );
+        expect(
+          shown('http://alice:s3cret@proxy.test:8080'),
+          contains('proxy: http://alice:***@proxy.test:8080,'),
+        );
       },
     );
 

@@ -35,8 +35,9 @@ enum EdgeCasesPhaseEnum {
   static EdgeCasesPhaseEnum fromJson(String value) {
     return EdgeCasesPhaseEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown EdgeCasesPhaseEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum EdgeCasesPhaseEnum",
+      ),
     );
   }
 

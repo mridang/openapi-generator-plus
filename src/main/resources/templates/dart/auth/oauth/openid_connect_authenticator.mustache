@@ -11,6 +11,7 @@ import '../../environment.dart';
 import '../../errors/api_exception.dart';
 import '../../errors/oauth2_token_exception.dart';
 import '../../object_serializer.dart';
+import '../../retry_after.dart';
 import '../base_authenticator.dart';
 import '../http_aware_authenticator.dart';
 import 'oauth2_authorization_code_authenticator.dart';
@@ -259,12 +260,11 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
       throw ArgumentError('OIDC discovery URL must use https');
     }
 
-    final response = await client.sendRequest(
+    final response = await sendIdempotent(
+      client,
       'GET',
       _openIdConnectUrl,
       {'Accept': 'application/json'},
-      null,
-      noDefaultHeaders: true,
     );
 
     /* Discovery is an HTTP call like any other: a non-2xx answer throws the
@@ -282,11 +282,8 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     final Object? decoded;
     try {
       decoded = jsonDecode(response.body);
-    } on FormatException catch (e) {
-      throw SerializationException(
-        'OIDC discovery document is not valid JSON: ${e.message}',
-        e,
-      );
+    } on FormatException {
+      throw SerializationException('OIDC discovery document is not valid JSON');
     }
     if (decoded is! Map<String, dynamic>) {
       throw SerializationException('OIDC discovery document is not a JSON object');

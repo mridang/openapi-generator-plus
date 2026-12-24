@@ -52,7 +52,6 @@ class TicketProof {
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
     final v = _value;
-    if (v == null) return null;
     if (v is Map) return wireValue(v);
     try {
       return (v as dynamic).toJson();
@@ -71,7 +70,7 @@ class TicketProof {
     final disc = json['method'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'method' in payload for TicketProof",
+        "Missing discriminator property 'method' for TicketProof",
       );
     }
     switch (disc) {
@@ -85,7 +84,7 @@ class TicketProof {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-          'Unknown discriminator value for TicketProof: $disc',
+          "Unknown discriminator value for TicketProof: '$disc'",
         );
     }
   }

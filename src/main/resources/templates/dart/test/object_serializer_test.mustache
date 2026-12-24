@@ -63,6 +63,16 @@ void main() {
         throwsA(isA<SerializationException>()
             .having((e) => e.message, 'message', contains('PetFood'))),
       );
+      for (final (name, write) in <(String, Object? Function())>[
+        ('PetTreatment', const PetTreatment.ofValues(['kibble']).toJson),
+        ('ReadingLevel', const ReadingLevel(true).toJson),
+      ]) {
+        expect(
+          write,
+          throwsA(isA<SerializationException>()
+              .having((e) => e.message, 'message', contains(name))),
+        );
+      }
     });
 
     test('an unserializable query content value raises a serialization error before any request', tags: ['misc214'], () {
@@ -2781,10 +2791,11 @@ void main() {
     });
 
     test('models whose decimal fields are numerically equal compare equal whatever their trailing zeros', tags: ['models018'], () {
-      const first = Defaults(ratio: 1.0);
-      const second = Defaults(ratio: 1.00);
+      final first = DryFood(weightKg: 1, pricePerKg: Decimal.parse('1.5'));
+      final second = DryFood(weightKg: 1, pricePerKg: Decimal.parse('1.50'));
 
       expect(first, equals(second));
+      expect(first.hashCode, equals(second.hashCode));
     });
 
     test('a generated model whose schema allows undeclared properties reports that it does', tags: ['models022'], () {

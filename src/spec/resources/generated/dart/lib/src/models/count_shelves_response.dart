@@ -41,7 +41,11 @@ class CountShelvesResponse {
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
     final v = _value;
-    if (v == null) return null;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize CountShelvesResponse: it holds no variant',
+      );
+    }
     if (v is Map) return wireValue(v);
     if (!(v is ShelfCounts || v is Map<String, ShelfSlot> || false)) {
       throw SerializationException(

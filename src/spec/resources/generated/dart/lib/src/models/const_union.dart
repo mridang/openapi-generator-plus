@@ -53,7 +53,11 @@ class ConstUnion {
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
     final v = _value;
-    if (v == null) return null;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize ConstUnion: it holds no variant',
+      );
+    }
     if (v is Map) return wireValue(v);
     if (!(v is ConstChildA || v is ConstChildB || false)) {
       throw SerializationException(
@@ -77,7 +81,7 @@ class ConstUnion {
     final disc = json['object'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'object' in payload for ConstUnion",
+        "Missing discriminator property 'object' for ConstUnion",
       );
     }
     switch (disc) {
@@ -91,7 +95,7 @@ class ConstUnion {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-          'Unknown discriminator value for ConstUnion: $disc',
+          "Unknown discriminator value for ConstUnion: '$disc'",
         );
     }
   }

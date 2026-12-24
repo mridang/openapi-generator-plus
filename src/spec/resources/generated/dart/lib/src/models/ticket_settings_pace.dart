@@ -53,7 +53,11 @@ class TicketSettingsPace {
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
     final v = _value;
-    if (v == null) return null;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize TicketSettingsPace: it holds no variant',
+      );
+    }
     if (v is Map) return wireValue(v);
     if (!(v is TicketMood || v is TicketTempo || false)) {
       throw SerializationException(

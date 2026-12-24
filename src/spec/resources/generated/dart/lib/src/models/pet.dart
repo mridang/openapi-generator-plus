@@ -35,7 +35,9 @@ enum PetStatusEnum {
   static PetStatusEnum fromJson(String value) {
     return PetStatusEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown PetStatusEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum PetStatusEnum",
+      ),
     );
   }
 

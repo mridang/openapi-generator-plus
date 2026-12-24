@@ -30,8 +30,9 @@ enum AdoptionStatusEnum {
   static AdoptionStatusEnum fromJson(String value) {
     return AdoptionStatusEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown AdoptionStatusEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum AdoptionStatusEnum",
+      ),
     );
   }
 
@@ -56,8 +57,9 @@ enum AdoptionClassEnum {
   static AdoptionClassEnum fromJson(String value) {
     return AdoptionClassEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown AdoptionClassEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum AdoptionClassEnum",
+      ),
     );
   }
 

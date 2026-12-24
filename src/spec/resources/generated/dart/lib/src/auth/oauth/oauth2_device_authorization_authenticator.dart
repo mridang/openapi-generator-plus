@@ -177,7 +177,13 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
   /// `authorization_pending` keeps polling and `slow_down` adds five seconds
   /// to the interval. Any other error is thrown as [OAuth2ServerException],
   /// and a device code that expires first throws [OAuth2TokenException].
-  Future<void> pollForToken(DeviceAuthorization authorization) async {
+  ///
+  /// Cancelling [cancellationToken] ends the wait, or the token request in
+  /// flight, at once with a `CancelledException`.
+  Future<void> pollForToken(
+    DeviceAuthorization authorization, {
+    CancellationToken? cancellationToken,
+  }) async {
     var interval = authorization.interval;
     final started = monotonicMilliseconds();
     final params = <String, String>{
@@ -192,9 +198,17 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
           'Device authorization expired before the user approved it',
         );
       }
-      await sleepBeforePoll(Duration(seconds: interval));
+      await raceCancellation(sleepBeforePoll(Duration(seconds: interval)), [
+        cancellationToken,
+      ]);
       try {
-        await _tokenManager.exchange(_tokenUrl, params);
+        await _tokenManager.exchange(
+          _tokenUrl,
+          params,
+          const {},
+          null,
+          cancellationToken,
+        );
         _tokenObtained = true;
         return;
       } on OAuth2ServerException catch (e) {

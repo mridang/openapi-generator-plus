@@ -1020,6 +1020,17 @@ void main() {
       expect(() => cookiePairs('region', ['a,b'], true), throwsA(namesRegion));
     });
 
+    test('a number that is not finite is refused in every parameter location', tags: ['langdart108'], () {
+      for (final value in [double.nan, double.infinity, double.negativeInfinity]) {
+        for (final location in ['path', 'query', 'header']) {
+          expect(() => serializeValue(value, location, 'number', ''),
+              throwsA(isA<SerializationException>()));
+        }
+        expect(() => stringify(value), throwsA(isA<SerializationException>()));
+      }
+      expect(serializeValue(1.5, 'query', 'number', ''), equals('1.5'));
+    });
+
     test('a path value with allowReserved keeps path legal reserved characters literal', tags: ['serializationparam503'], () {
       expect(allowReservedInPath(encodePathSegment('v1.0/beta:rc1@x')),
           equals('v1.0/beta:rc1@x'));

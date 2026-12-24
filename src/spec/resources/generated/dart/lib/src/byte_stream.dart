@@ -71,7 +71,7 @@ final class ByteStream extends Stream<List<int>> {
     bool? cancelOnError,
   }) {
     if (_closed) {
-      throw StateError('ByteStream is closed');
+      throw StateError('The stream is closed');
     }
     return _controller.stream.listen(
       onData,

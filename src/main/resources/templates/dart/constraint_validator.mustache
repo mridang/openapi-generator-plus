@@ -61,7 +61,7 @@ void _check{{classname}}({{classname}} value, String prefix) {
 {{/dartLoose}}
     final path = _at(prefix, '{{{vendorExtensions.wireLiteral}}}');
 {{#checks}}
-    if ({{#dartPatterns}}_mismatch(_{{patternName}}Pattern, field){{/dartPatterns}}{{#dartMultiples}}!_multipleOf(field, {{limitDouble}}){{/dartMultiples}}{{#dartShorterText}}_shorter(field.runes.length, {{limit}}){{/dartShorterText}}{{#dartLongerText}}_longer(field.runes.length, {{limit}}){{/dartLongerText}}{{#dartShorterSize}}_shorter(field.length, {{limit}}){{/dartShorterSize}}{{#dartLongerSize}}_longer(field.length, {{limit}}){{/dartLongerSize}}{{#dartDecimalBounds}}field {{{operator}}} Decimal.parse('{{{limit}}}'){{/dartDecimalBounds}}{{#dartNumberBounds}}field {{{operator}}} {{{comparableLimit}}}{{/dartNumberBounds}}) {
+    if ({{#dartPatterns}}_mismatch(_{{patternName}}Pattern, field){{/dartPatterns}}{{#dartMultiples}}!_multipleOf(field, {{limitDouble}}){{/dartMultiples}}{{#dartShorterText}}_shorter(field.runes.length, {{limit}}){{/dartShorterText}}{{#dartLongerText}}_longer(field.runes.length, {{limit}}){{/dartLongerText}}{{#dartShorterSize}}_shorter(field.length, {{limit}}){{/dartShorterSize}}{{#dartLongerSize}}_longer(field.length, {{limit}}){{/dartLongerSize}}{{#dartDecimalBounds}}field {{{operator}}} Decimal.parse('{{{limit}}}'){{/dartDecimalBounds}}{{#dartNumberBounds}}{{{condition}}}{{/dartNumberBounds}}) {
       _fail(path, '{{{messageLiteral}}}');
     }
 {{/checks}}

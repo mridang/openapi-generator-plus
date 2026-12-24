@@ -20,7 +20,9 @@ import 'package:petstore_client/petstore_client.dart';
 import 'package:petstore_client/src/api/base_api.dart';
 
 import 'fake_clock.dart';
+import 'package:petstore_client/src/body_source.dart' show multipartBody;
 import 'package:petstore_client/src/object_serializer.dart' show deserialize;
+import 'package:petstore_client/src/link_header.dart';
 import 'package:petstore_client/src/retry_after.dart';
 import 'package:petstore_client/src/value_serializer.dart'
     show AllowReservedValue, EncodedPart, maybeAllowReserved;
@@ -1719,6 +1721,47 @@ void main() {
         } finally {
           await server.close();
         }
+      },
+    );
+
+    test(
+      'a Cookie header of the call replaces the cookies of the authenticator',
+      tags: ['langdart099'],
+      () async {
+        final client = _ScriptedApiClient([_reply(200)]);
+        final api = _RecordingApi(
+          client,
+          authenticator: _BaseApiAuth(cookies: {'sid': 'abc'}),
+        );
+
+        await api.invokeApi(
+          method: 'GET',
+          path: '/x',
+          callHeaders: const {'cookie': 'x=1'},
+        );
+
+        expect(client.sentHeaders.single['cookie'], equals('x=1'));
+        expect(client.sentHeaders.single, isNot(contains('Cookie')));
+      },
+    );
+
+    test(
+      'an empty Cookie header counts as absent before the credential cookies',
+      tags: ['langdart100'],
+      () async {
+        final client = _ScriptedApiClient([_reply(200)]);
+        final api = _RecordingApi(
+          client,
+          authenticator: _BaseApiAuth(cookies: {'sid': 'abc', 'aid': 'z'}),
+        );
+
+        await api.invokeApi(
+          method: 'GET',
+          path: '/x',
+          headerParams: const {'Cookie': ''},
+        );
+
+        expect(client.sentHeaders.single['Cookie'], equals('sid=abc; aid=z'));
       },
     );
 
@@ -6808,7 +6851,7 @@ void main() {
       'a body or multipart file that can no longer be read fails the call not sending empty',
       tags: ['misc101'],
       () async {
-        final body = BodySource.multipart(<Object>[
+        final body = multipartBody(<Object>[
           '--b\r\n'.codeUnits,
           BodySource.ofFile('/nonexistent-dir/source.bin'),
           '\r\n--b--\r\n'.codeUnits,
@@ -10395,6 +10438,22 @@ void main() {
         );
         expect(await pages.items().toList(), equals(['i1', 'i2']));
         expect(asked, equals([null, 'http://localhost/items?page=2']));
+      },
+    );
+
+    test(
+      'only the first rel of a link counts even when it is empty',
+      tags: ['langdart097'],
+      () {
+        expect(LinkHeader.next('</items?page=2>; rel=""; rel="next"'), isNull);
+        expect(
+          LinkHeader.next('</items?page=2>; rel="next"; rel="prev"'),
+          equals('/items?page=2'),
+        );
+        expect(
+          LinkHeader.next('</items?page=2>; rel="last\tnext"'),
+          equals('/items?page=2'),
+        );
       },
     );
 

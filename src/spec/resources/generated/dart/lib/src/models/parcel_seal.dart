@@ -52,7 +52,6 @@ class ParcelSeal {
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
     final v = _value;
-    if (v == null) return null;
     if (v is Map) return wireValue(v);
     try {
       return (v as dynamic).toJson();
@@ -71,7 +70,7 @@ class ParcelSeal {
     final disc = json['kind'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'kind' in payload for ParcelSeal",
+        "Missing discriminator property 'kind' for ParcelSeal",
       );
     }
     switch (disc) {
@@ -85,7 +84,7 @@ class ParcelSeal {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-          'Unknown discriminator value for ParcelSeal: $disc',
+          "Unknown discriminator value for ParcelSeal: '$disc'",
         );
     }
   }

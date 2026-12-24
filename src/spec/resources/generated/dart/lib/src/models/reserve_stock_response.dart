@@ -54,7 +54,11 @@ class ReserveStockResponse {
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
     final v = _value;
-    if (v == null) return null;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize ReserveStockResponse: it holds no variant',
+      );
+    }
     if (v is Map) return wireValue(v);
     if (!(v is Reservation || v is ReservationReceipt || false)) {
       throw SerializationException(
