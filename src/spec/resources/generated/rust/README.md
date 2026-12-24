@@ -77,7 +77,7 @@ A failed call is sent again up to `max_retries` times, two by default;
 retried after a network error that happened before a response, and after a
 response with status 408, 409, 429 or 500-599 (not 501). The wait starts at
 0.5 s, doubles up to 8 s, and carries up to 25% jitter. A `Retry-After` header
-(seconds or an HTTP date) replaces the wait, up to 60 s. Every retry is a fresh
+(seconds or an HTTP date) replaces the wait, up to 60 s. A `Retry-After-Ms` header (milliseconds, at most 60 seconds) is read before it, and an `X-Should-Retry` header of `true` or `false` overrides the status list for a status of 400 or more. Every retry is a fresh
 request with its authentication headers applied again, and all of them share
 the one end-to-end `timeout`: a retry that would not fit in what is left is not
 made, and the last failure is returned. A call with a single-use `BodySource`, or a multipart body with a

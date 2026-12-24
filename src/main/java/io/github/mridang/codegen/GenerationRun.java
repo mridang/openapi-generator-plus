@@ -461,6 +461,8 @@ public final class GenerationRun {
         } catch (VirtualMachineError e) {
             throw e;
         } catch (Throwable e) {
+            // The result table has room for one line of the error only.
+            LOGGER.error("{} was not generated", job.name, e);
             return LanguageOutcome.failure(job.name, seconds(start), e);
         }
     }

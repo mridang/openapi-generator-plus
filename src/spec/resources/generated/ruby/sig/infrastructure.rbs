@@ -793,6 +793,8 @@ module Petstore::Client
     def close: () -> void
     def self.supported_encodings: () -> String
     def self.retry_after_seconds: (String?, Time) -> Float?
+    def self.should_retry?: (Integer, String?) -> bool
+    def self.retry_after_ms_seconds: (String?) -> Float?
     def self.http_date: (String, Time) -> Time?
     private
     def perform_stream: (Symbol | String, String, Hash[String, String], untyped, bool, (^() -> Hash[String, String])?, bool, (Numeric | false)?, Integer?, (Integer | Float)?) -> ApiStreamResponse
@@ -811,6 +813,8 @@ module Petstore::Client
     def renewed_headers: (^() -> Hash[String, String]) -> Hash[String, String]?
     def replayable_body?: (untyped) -> bool
     def retry_delay: (Integer, untyped) -> Float
+    def retry_response?: (untyped) -> bool
+    def server_delay: (untyped) -> Float?
     def pause: (Float) -> void
     def jitter_sample: () -> Float
     def run_hop: (Symbol, String, untyped, Hash[String, String], Float?, Numeric?, ?StreamSpec?) -> untyped

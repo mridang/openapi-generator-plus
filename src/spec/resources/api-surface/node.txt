@@ -675,6 +675,8 @@ DefaultApiClient.static isReplayableRequestBody(body: unknown): boolean
 DefaultApiClient.static mimeTypeForFilename(filename: string): string
 DefaultApiClient.static redactUrl(url: string): string
 DefaultApiClient.static retryAfterMillis(value: string | undefined, now: number): number | null
+DefaultApiClient.static retryAfterMsMillis(value: string | undefined): number | null
+DefaultApiClient.static shouldRetry(status: number, hint: string | undefined): boolean
 DefaultApiClient.static textOrBase64(bytes: Uint8Array, contentType: string): string
 DefaultApiClient.static zstdDecoder: ((buf: Uint8Array, maxOutputLength?: number) => Promise<Uint8Array>) | null
 DefaultedUnionHolder.__validate(): void
