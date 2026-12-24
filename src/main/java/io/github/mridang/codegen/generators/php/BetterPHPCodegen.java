@@ -479,6 +479,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             filePlan.add("server_sent_event.mustache", invokerFolder, "ServerSentEvent.php");
             filePlan.add("sse_stream.mustache", invokerFolder, "SseStream.php");
             filePlan.add("stream_options.mustache", invokerFolder, "StreamOptions.php");
+            filePlan.add("request_options.mustache", invokerFolder, "RequestOptions.php");
             filePlan.add("streaming_api_client.mustache", invokerFolder, "StreamingApiClient.php");
             filePlan.add("abstract_api_client.mustache", invokerFolder, "AbstractApiClient.php");
             filePlan.add("default_api_client.mustache", invokerFolder, "DefaultApiClient.php");
@@ -489,6 +490,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             filePlan.add("server_configuration.mustache", invokerFolder, "ServerConfiguration.php");
             filePlan.add("servers.mustache", invokerFolder, "Servers.php");
             filePlan.add("base_api.mustache", apiFolder, "BaseApi.php");
+            filePlan.add("request_api.mustache", apiFolder, "RequestApi.php");
             filePlan.add("authenticator.mustache", Path.of(SRC_BASE_PATH, "Auth").toString(), "Authenticator.php");
             filePlan.add("auth/no_auth.mustache", Path.of(SRC_BASE_PATH, "Auth").toString(), "NoAuth.php");
             filePlan.add("auth/composite_authenticator.mustache", Path.of(SRC_BASE_PATH, "Auth").toString(), "CompositeAuthenticator.php");

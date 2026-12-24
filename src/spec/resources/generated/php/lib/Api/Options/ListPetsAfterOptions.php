@@ -28,6 +28,10 @@ class ListPetsAfterOptions
      * @param string|null $rawQuery Query text appended after the encoded query parameters exactly as written, for a
      *                              parameter the specification does not declare. It may hold only URL query characters
      *                              and complete percent-encodings.
+     * @param array<string, mixed>|null $rawBody Fields the specification does not declare, merged into the top level
+     *                                           of a JSON object body after the documented properties; a key named
+     *                                           like a documented property replaces its value. A body of any other
+     *                                           kind is refused.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param \PetstoreClient\CancellationToken|null $cancellationToken Cancels this call; the transport's token cancels it too
      */
@@ -38,6 +42,7 @@ class ListPetsAfterOptions
         public readonly ?array $headers = null,
         public readonly ?int $maxRetries = null,
         public readonly ?string $rawQuery = null,
+        public readonly ?array $rawBody = null,
         public readonly ?\PetstoreClient\CancellationToken $cancellationToken = null,
     ) {
         if ($timeout !== null && $timeout <= 0) {
@@ -61,7 +66,7 @@ class ListPetsAfterOptions
     /**
      * Returns a copy of these options with another value for the cursor parameter: the same value for
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * every other parameter, the same timeout, retry count, headers, raw query and cancellation. A paged list uses it to
+     * every other parameter, the same timeout, retry count, headers, raw query, raw body and cancellation. A paged list uses it to
      * send each page with its own cursor.
      *
      * @param string|null $cursor the cursor of the page to request, or null for the first
@@ -75,6 +80,7 @@ class ListPetsAfterOptions
             headers: $this->headers,
             maxRetries: $this->maxRetries,
             rawQuery: $this->rawQuery,
+            rawBody: $this->rawBody,
             cancellationToken: $this->cancellationToken,
         );
     }
