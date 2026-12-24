@@ -2773,10 +2773,10 @@ test('an X-Should-Retry header decides whether an error response is retried', fu
 })->group('retries064');
 
 test('a Retry-After-Ms header in milliseconds wins over Retry-After', function (): void {
-    $pausesFor = static function (array $headers): array {
+    $pausesFor = static function (array $headers, ?TransportOptions $options = null): array {
         /** @var \ArrayObject<int, string> $log */
         $log = new \ArrayObject();
-        $client = retryTestClient([[503, $headers], 200], null, $log);
+        $client = retryTestClient([[503, $headers], 200], $options, $log);
         $client->sendWithRetries('GET', 'http://example.com/limited', static fn (): array => [], null);
 
         return $client->pauses;
@@ -2784,7 +2784,8 @@ test('a Retry-After-Ms header in milliseconds wins over Retry-After', function (
 
     expect($pausesFor(['Retry-After-Ms' => '250', 'Retry-After' => '7']))->toBe([0.25]);
     expect($pausesFor(['Retry-After-Ms' => '12.5']))->toBe([0.012]);
-    expect($pausesFor(['Retry-After-Ms' => '900000']))->toBe([60.0]);
+    $roomy = TransportOptions::builder()->timeout(120000)->build();
+    expect($pausesFor(['Retry-After-Ms' => '900000'], $roomy))->toBe([60.0]);
     expect($pausesFor(['Retry-After' => '7']))->toBe([7.0]);
     expect($pausesFor(['Retry-After-Ms' => 'soon', 'Retry-After' => '7']))->toBe([7.0]);
     expect($pausesFor(['Retry-After-Ms' => '-5']))->toBe([0.5]);
