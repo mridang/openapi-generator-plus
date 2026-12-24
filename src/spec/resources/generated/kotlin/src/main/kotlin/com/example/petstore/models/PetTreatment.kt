@@ -60,6 +60,8 @@ class PetTreatment(
 
     override fun hashCode(): Int = deepHash(matchedInstances)
 
+    override fun toString(): String = "PetTreatment(matchedInstances=${renderForToString(matchedInstances)})"
+
     private fun deepEquals(
         a: Any?,
         b: Any?,
@@ -77,6 +79,13 @@ class PetTreatment(
             is ByteArray -> a.contentHashCode()
             is List<*> -> a.fold(1) { acc, e -> 31 * acc + deepHash(e) }
             else -> a.hashCode()
+        }
+
+    private fun renderForToString(a: Any?): String =
+        when (a) {
+            is ByteArray -> a.contentToString()
+            is List<*> -> a.joinToString(", ", "[", "]") { renderForToString(it) }
+            else -> a.toString()
         }
 
     /** Tells whether this union retained a [Medication]. */

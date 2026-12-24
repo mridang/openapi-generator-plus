@@ -59,6 +59,8 @@ class ReadingShape(
 
     override fun hashCode(): Int = deepHash(matchedInstances)
 
+    override fun toString(): String = "ReadingShape(matchedInstances=${renderForToString(matchedInstances)})"
+
     private fun deepEquals(
         a: Any?,
         b: Any?,
@@ -76,6 +78,13 @@ class ReadingShape(
             is ByteArray -> a.contentHashCode()
             is List<*> -> a.fold(1) { acc, e -> 31 * acc + deepHash(e) }
             else -> a.hashCode()
+        }
+
+    private fun renderForToString(a: Any?): String =
+        when (a) {
+            is ByteArray -> a.contentToString()
+            is List<*> -> a.joinToString(", ", "[", "]") { renderForToString(it) }
+            else -> a.toString()
         }
 
     companion object {

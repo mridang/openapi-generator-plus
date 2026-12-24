@@ -142,6 +142,8 @@ class {{classname}}(
 
   override fun hashCode(): Int = deepHash(actualInstance)
 
+  override fun toString(): String = "{{classname}}(actualInstance=${renderForToString(actualInstance)})"
+
 {{>models/union_deep_helpers}}
 
 {{#ktVariants}}
@@ -366,6 +368,8 @@ class {{classname}}(
 
   override fun hashCode(): Int = deepHash(actualInstance)
 
+  override fun toString(): String = "{{classname}}(actualInstance=${renderForToString(actualInstance)})"
+
 {{>models/union_deep_helpers}}
 
 {{#ktVariants}}
@@ -553,6 +557,8 @@ class {{classname}}(
       (other is {{classname}} && deepEquals(matchedInstances, other.matchedInstances))
 
   override fun hashCode(): Int = deepHash(matchedInstances)
+
+  override fun toString(): String = "{{classname}}(matchedInstances=${renderForToString(matchedInstances)})"
 
 {{>models/union_deep_helpers}}
 {{#ktVariants}}
