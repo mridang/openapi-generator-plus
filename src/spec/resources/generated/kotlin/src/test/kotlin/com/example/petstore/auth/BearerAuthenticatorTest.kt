@@ -89,7 +89,7 @@ class BearerAuthenticatorTest {
 
     @Test
     @Tag("authbearer007")
-    @DisplayName("lowercase bearer prefix is stripped")
+    @DisplayName("a lowercase bearer prefix on the token is stripped")
     fun lowercaseBearerPrefixIsStripped() =
         runBlocking {
             val auth = BearerAuthenticator("https://api.example.com", "bearer xyz")

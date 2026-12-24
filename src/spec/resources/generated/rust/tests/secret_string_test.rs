@@ -13,7 +13,7 @@ use petstore::SecretString;
 
 #[test]
 /* bhv: secretstring001 */
-fn every_print_form_shows_the_placeholder() {
+fn every_default_text_form_prints_the_placeholder_and_never_the_value() {
     let value = SecretString::new("hunter2");
     assert_eq!(format!("{}", value), "***");
     assert!(!format!("{:?}", value).contains("hunter2"));

@@ -56,7 +56,7 @@ void main() {
       expect(result.rawBody, equals('{"value":"payload"}'));
     });
 
-    test('the headers of a response are a copy taken when the response is built', tags: ['results006'], () {
+    test('the headers of an API result are a read only copy taken when the result is built', tags: ['results006'], () {
       final source = {'content-type': ['text/plain']};
       final response = ApiHttpResponse(
           statusCode: 200, body: '', headers: ResponseHeaders(source));
@@ -64,7 +64,7 @@ void main() {
       expect(response.headers.value('x'), isNull);
     });
 
-    test('an API result exposes the response headers', tags: ['results002'], () {
+    test('an API result exposes the response headers it was built with', tags: ['results002'], () {
       final source = {'content-type': ['application/json']};
       final result = ApiResult<String>(
         statusCode: 200,

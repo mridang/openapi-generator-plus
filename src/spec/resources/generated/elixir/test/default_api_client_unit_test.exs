@@ -486,7 +486,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport055"
-  test "the transport sends a PUT request" do
+  test "the transport sends a PUT request with its body" do
     base_url = start_server(200, "application/json", ~s({"method":"PUT"}))
     client = PetstoreClient.DefaultApiClient.new()
 
@@ -534,7 +534,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport044"
-  test "joins multi value response headers" do
+  test "keeps multi value response headers as separate values" do
     # Manually build a TCP server that sends two X-Custom-Value headers
     {:ok, listen_socket} =
       :gen_tcp.listen(0, [:binary, packet: :raw, active: false, reuseaddr: true])
@@ -733,7 +733,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport043"
-  test "a request id header is injected" do
+  test "a request id header is added when request id injection is turned on" do
     {base_url, _port} = start_header_capture_server()
     transport = PetstoreClient.TransportOptions.new(inject_request_id: true)
     client = PetstoreClient.DefaultApiClient.new(transport)
@@ -835,7 +835,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "redirects016"
-  test "no Default Headers leaves the transport default headers off a request" do
+  test "a request that opts out of default headers sends none of the transport default headers" do
     {base_url, _port} = start_header_capture_server()
 
     transport =
@@ -968,7 +968,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport022"
-  test "repeated response headers are kept as separate values in order" do
+  test "a repeated response header is returned as the platform gives it, in order" do
     base_url =
       start_server(200, "text/plain", "ok", [
         {"X-Custom-Value", "val1"},
@@ -987,7 +987,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport027"
-  test "a decoded body drops the Content Encoding and Content Length headers" do
+  test "a decoded body drops the Content-Encoding and Content-Length headers" do
     base_url =
       start_server(200, "text/plain", :zlib.gzip("decoded"), [{"Content-Encoding", "gzip"}])
 
@@ -1130,7 +1130,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "options061"
-  test "a user agent set on transport options is kept as given and none sends no User Agent header" do
+  test "a user agent set on transport options is kept as given and none sends no User-Agent header" do
     {base_url, _port} = start_header_capture_server()
 
     client =
@@ -1157,7 +1157,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport052"
-  test "sends an empty User Agent header when the option is the empty string" do
+  test "sends an empty User-Agent header when the option is the empty string" do
     {base_url, _port} = start_header_capture_server()
     transport = PetstoreClient.TransportOptions.new(user_agent: "")
     client = PetstoreClient.DefaultApiClient.new(transport)
@@ -1173,7 +1173,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport057"
-  test "sensitive header names includes static triple" do
+  test "the sensitive header names include Authorization, Cookie and Proxy-Authorization" do
     headers = %{
       "Authorization" => "a",
       "Proxy-Authorization" => "b",
@@ -1353,7 +1353,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "redirects052"
-  test "a redirect to a different origin removes Authorization Cookie and secret headers" do
+  test "a redirect to a different origin removes authorization cookie and secret headers" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(302, "#{target_url}/echo")
 
@@ -1641,7 +1641,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "retries016"
-  test "a request body is replayed across an https to https redirect" do
+  test "a body is replayed across an https to https redirect because no security is downgraded" do
     https = "https://api.example.com/x"
 
     refute PetstoreClient.DefaultApiClient.refuse_body_replay?(
@@ -1653,7 +1653,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "serializationwire054"
-  test "decodes a little endian BOM utf 16 body as little endian" do
+  test "a UTF-16 body with a little-endian BOM is decoded as little endian" do
     body = <<0xFF, 0xFE, 0x41, 0x00, 0x42, 0x00>>
 
     assert PetstoreClient.DefaultApiClient.decode_text_body(body, "text/plain; charset=utf-16") ==
@@ -1661,7 +1661,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "serializationwire031"
-  test "decodes bom less utf 16 body as big endian" do
+  test "a UTF-16 body without a BOM is decoded as big endian" do
     body = <<0xFE, 0xFF, 0x00, 0x41, 0x00, 0x42>>
 
     assert PetstoreClient.DefaultApiClient.decode_text_body(body, "text/plain; charset=utf-16") ==
@@ -1669,7 +1669,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "serializationwire030"
-  test "decodes a big endian BOM utf 16 body as big endian" do
+  test "a UTF-16 body with a big-endian BOM is decoded as big endian" do
     body = <<0x00, 0x41, 0x00, 0x42>>
 
     assert PetstoreClient.DefaultApiClient.decode_text_body(body, "text/plain; charset=utf-16") ==
@@ -1690,7 +1690,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "redirects038"
-  test "a 307 or 308 redirect keeps the method and resends the original body with its Content Type" do
+  test "a 307 or 308 redirect keeps the method and resends the original body with its Content-Type" do
     # Sanity check: the guard is strictly HTTPS->HTTP. Pure-HTTP 307 chains
     # must continue to round-trip the body untouched.
     {target_url, _} = start_header_capture_server()
@@ -1757,7 +1757,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "redirects017"
-  test "a redirect is followed when redirect following is not suppressed" do
+  test "a redirect is followed when the call does not suppress redirects" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(302, "#{target_url}/echo")
 
@@ -1786,7 +1786,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "redirects023"
-  test "returns the last 3xx without a Location when the redirect budget is used up" do
+  test "the client returns the last 3xx without a Location when the redirect budget is used up" do
     last_hop = start_server(302, "text/plain", "")
     {source_url, _} = start_redirect_server(302, last_hop)
 
@@ -2095,7 +2095,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "redirects041"
-  test "a 301 302 or 303 that turns a POST into a GET sends no Content Length or Content Type" do
+  test "a 301 302 or 303 that turns a POST into a GET sends no Content-Length or Content-Type" do
     client =
       routed_client(%{
         "https://api.invalid/start" => {302, [{"location", "https://api.invalid/landing"}], ""},
@@ -2370,7 +2370,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   # falling back to the system trust store (security theater). It is a
   # configuration mistake, so it raises ArgumentError, not ApiException.
   @tag bhv: "errors041"
-  test "non existent ca Cert Path throws Argument Error at construction" do
+  test "a CA certificate path that does not exist raises an argument error at construction" do
     transport = PetstoreClient.TransportOptions.new(ca_cert_path: "/nonexistent/ca.pem")
 
     err =
@@ -2461,7 +2461,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   # A connection that dies after the headers arrived is a NetworkException with no
   # status: the response never completed.
   @tag bhv: "errors038"
-  test "a body truncated after the headers throws Network Error with status 0" do
+  test "a body truncated after the headers raises NetworkError with status 0" do
     base_url = start_partial_body_server(:close)
     client = PetstoreClient.DefaultApiClient.new()
 
@@ -2474,7 +2474,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "errors043"
-  test "wraps a body read failure in Network Exception" do
+  test "wraps a body read failure in network error" do
     base_url = start_partial_body_server(:close)
     client = PetstoreClient.DefaultApiClient.new()
 
@@ -2504,7 +2504,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   # raises NetworkException with status 0, keeping the Req exception as `cause`.
   # Req's default transient retry is off, so it fails once and fast.
   @tag bhv: "transport032"
-  test "connection refused raises Network Error" do
+  test "connection refused raises network error" do
     {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false])
     {:ok, port} = :inet.port(socket)
     :ok = :gen_tcp.close(socket)
@@ -2558,7 +2558,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport058"
-  test "timeout raises Network Timeout Error" do
+  test "timeout raises network timeout error" do
     {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
     {:ok, port} = :inet.port(socket)
 
@@ -2844,7 +2844,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "clock002"
-  test "the call timeout is counted on the clock of the client and ends a call the clock has passed" do
+  test "a call whose credential fetch moves the injected clock past its timeout fails before it is sent" do
     start_supervised!(%{id: FakeClock, start: {FakeClock, :start, []}})
     {socket, port} = start_watching_server()
 
@@ -3091,7 +3091,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "redirects015"
-  test "no redirect returns307 response" do
+  test "a redirect response is returned as is when redirects are turned off for the call" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(302, "#{target_url}/echo")
 
@@ -3134,7 +3134,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "redirects014"
-  test "no redirect false follows redirects as before" do
+  test "a call that does not turn redirects off follows redirects as before" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(307, "#{target_url}/echo")
 
@@ -3199,7 +3199,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "redirects018"
-  test "raises Api Error when the redirect budget is exhausted" do
+  test "raises API error when the redirect budget is exhausted" do
     base_url = start_infinite_redirect_server(10)
 
     transport =
@@ -3293,7 +3293,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "errors042"
-  test "surfaces Api Error for an unsupported Content Encoding" do
+  test "surfaces API error for an unsupported Content-Encoding" do
     base_url =
       start_server(
         200,
@@ -3379,7 +3379,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport049"
-  test "raw headerless deflate surfaces Api Exception with the real status" do
+  test "raw headerless deflate surfaces API exception with the real status" do
     base_url =
       start_server(
         200,
@@ -3404,7 +3404,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   # codecs it can decode: gzip and deflate always, br only with the optional
   # :brotli NIF loaded, zstd only on an OTP that ships :zstd.
   @tag bhv: "serializationwire029"
-  test "advertises the codecs it can decode in Accept Encoding by default" do
+  test "advertises the codecs it can decode in Accept-Encoding by default" do
     {base_url, _port} = start_header_capture_server()
     client = PetstoreClient.DefaultApiClient.new()
     PetstoreClient.DefaultApiClient.send_request(client, :get, "#{base_url}/test", %{}, nil)
@@ -3419,7 +3419,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport045"
-  test "keeps a caller supplied Accept Encoding" do
+  test "keeps a caller supplied Accept-Encoding" do
     {base_url, _port} = start_header_capture_server()
     client = PetstoreClient.DefaultApiClient.new()
 
@@ -3500,7 +3500,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "serializationwire513"
-  test "a control character in a non ascii multipart filename becomes an underscore in the fallback" do
+  test "a control character in a non ASCII multipart filename becomes an underscore in the fallback" do
     cd = PetstoreClient.DefaultApiClient.build_content_disposition("file", "é\tb.txt")
 
     assert cd ==
@@ -3539,7 +3539,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "serializationwire512"
-  test "a multipart filename of ascii characters with a tab has no filename star" do
+  test "a multipart filename of ASCII characters with a tab has no filename star" do
     cd = PetstoreClient.DefaultApiClient.build_content_disposition("file", "a\tb.txt")
     assert cd == ~s(Content-Disposition: form-data; name="file"; filename="a\tb.txt")
   end
@@ -3734,7 +3734,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     end
 
     @tag bhv: "redirects048"
-    test "a 301 or 302 turns a POST follow up into a GET with no body other methods keep theirs" do
+    test "a 301 or 302 turns a POST follow-up into a GET with no body, and other methods keep theirs" do
       for status <- [301, 302] do
         assert DefaultApiClient.redirect_method(status, :post) == :get
         assert DefaultApiClient.redirect_method(status, :put) == :put
@@ -3799,7 +3799,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     end
 
     @tag bhv: "misc096"
-    test "a multipart part has no Content Transfer Encoding and a text part only its disposition" do
+    test "a multipart part has no Content-Transfer-Encoding and a text part only its disposition" do
       body = PetstoreClient.DefaultApiClient.build_multipart_body([{"note", "hi"}], "B")
       assert body =~ "Content-Disposition: form-data; name=\"note\""
       refute body =~ "Content-Transfer-Encoding"
@@ -4064,7 +4064,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "misc037"
-  test "a response body that is not decoded keeps its Content Length header" do
+  test "a response body that is not decoded keeps its Content-Length header" do
     base_url = start_server(200, "text/plain", "", [{"Content-Encoding", "gzip"}])
     client = PetstoreClient.DefaultApiClient.new()
 
@@ -4388,7 +4388,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport801"
-  test "a registered decoder is advertised in Accept Encoding after the built in codecs and decodes it" do
+  test "a registered decoder is advertised in Accept-Encoding after the built in codecs and decodes it" do
     base_url = start_content_encoding_reverse_server()
 
     reverse = fn encoded ->
@@ -4700,7 +4700,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "clock006"
-  test "the response header deadline of a streamed call is counted on the injected clock" do
+  test "the response header deadline of a streamed call is read on the injected clock" do
     start_supervised!(%{id: FakeClock, start: {FakeClock, :start, []}})
 
     server =
@@ -4739,7 +4739,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "streaming013"
-  test "a body shorter than its Content Length raises a network error never a silent short success" do
+  test "a body shorter than its Content-Length raises a network error never a silent short success" do
     server =
       RawServer.start(fn _server, socket, _hit, _head ->
         RawServer.head(socket, 200, ["Content-Length: 10"])

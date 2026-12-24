@@ -18,7 +18,7 @@ import Testing
 @Suite final class BasicAuthenticatorTests {
 
   // bhv: authbasic011
-  @Test("valid credentials produce a Basic Authorization header")
+  @Test("valid credentials produce basic header")
   func testValidCredentialsProduceABasicAuthorizationHeader() async throws {
     let auth = try BasicAuthenticator(
       host: "https://api.example.com",
@@ -110,7 +110,7 @@ import Testing
   /* authenticator-secret-in-default-string-repr: the default string
    * representation must never expose the stored password. */
   // bhv: authbasic005
-  @Test("password is not leaked in default to string")
+  @Test("the string form of a basic authenticator never contains the password")
   func testPasswordIsNotLeakedInDefaultToString() async throws {
     let auth = try BasicAuthenticator(
       host: "https://api.example.com",

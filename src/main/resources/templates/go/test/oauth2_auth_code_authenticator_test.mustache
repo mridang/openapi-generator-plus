@@ -253,7 +253,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_IncludesRefreshTokenOnRefresh(t *t
 }
 
 // bhv: authoauthtwoauthcode027
-func TestOAuth2AuthorizationCodeAuthenticator_ThrowsBeforeExchangeCodeCalled(t *testing.T) {
+func TestOAuth2AuthorizationCodeAuthenticator_ARequestMadeBeforeTheAuthorizationCodeIsExchangedFails(t *testing.T) {
 	t.Parallel()
 	authObj := createAuthCodeAuthenticator()
 
@@ -702,7 +702,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_ACodeExchangeWithoutABuiltAuthoriz
 
 // A rejected refresh is one POST and surfaces as *OAuth2ServerException.
 // bhv: authoauthtwoauthcode002
-func TestOAuth2AuthorizationCodeAuthenticator_ARejectedRefreshSurfacesTheOAuth2ServerErrorAfterOnePOST(t *testing.T) {
+func TestOAuth2AuthorizationCodeAuthenticator_ARejectedRefreshSurfacesOAuth2ServerExceptionAfterOnePOST(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":0}`, statusCode: 200},

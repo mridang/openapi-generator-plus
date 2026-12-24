@@ -61,7 +61,7 @@ public class ConfigurationTest
         Assert.Empty(config.DefaultHeaders);
     }
 
-    [Fact(DisplayName = "builder produces correct defaults")]
+    [Fact(DisplayName = "a configuration built with no settings has the documented defaults")]
     [Trait("bhv", "config005")]
     public void BuilderProducesCorrectDefaults()
     {
@@ -125,7 +125,7 @@ public class ConfigurationTest
         Assert.IsType<ConfigurationBuilder>(builder);
     }
 
-    [Fact(DisplayName = "builder sets base url")]
+    [Fact(DisplayName = "the base URL that is set is read back")]
     [Trait("bhv", "config011")]
     public void BuilderSetsBaseUrl()
     {
@@ -327,7 +327,7 @@ public class ConfigurationTest
         Assert.Equal("https://api.example.com/api/v3", config.BaseUrl);
     }
 
-    [Fact(DisplayName = "invalid server variable enum value throws")]
+    [Fact(DisplayName = "a server variable value outside its enum is refused")]
     [Trait("bhv", "config016")]
     public void InvalidServerVariableEnumValueThrows()
     {

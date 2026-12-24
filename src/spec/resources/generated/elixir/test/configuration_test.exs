@@ -46,7 +46,7 @@ defmodule PetstoreClient.ConfigurationTest do
   end
 
   @tag bhv: "config017"
-  test "configuration is immutable" do
+  test "a built configuration cannot be modified" do
     config = PetstoreClient.Configuration.new(default_headers: %{"X-Key" => "value"})
 
     updated = %{config | default_headers: Map.put(config.default_headers, "X-New", "other")}
@@ -227,7 +227,7 @@ defmodule PetstoreClient.ConfigurationTest do
   end
 
   @tag bhv: "config001"
-  test "the base URL overrides the server" do
+  test "a base URL set on the builder takes precedence over a chosen server" do
     server = %PetstoreClient.ServerConfiguration{
       url_template: "https://api.example.com"
     }

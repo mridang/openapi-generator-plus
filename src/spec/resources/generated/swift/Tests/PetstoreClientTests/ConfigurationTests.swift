@@ -177,7 +177,7 @@ import Testing
   }
 
   // bhv: config001
-  @Test("base url overrides server")
+  @Test("a base URL set on the builder takes precedence over a chosen server")
   func testBaseUrlOverridesServer() {
     let config = ConfigurationBuilder()
       .baseURL("https://original.example.com")
@@ -232,7 +232,7 @@ import Testing
 
   /* A built Configuration is immutable: a change made through the builder afterwards does not reach it. */
   // bhv: config017
-  @Test("configuration is immutable")
+  @Test("a built configuration cannot be modified")
   func testConfigurationIsImmutable() {
     let builder = ConfigurationBuilder().defaultHeader(name: "X-Test", value: "before")
     let config = builder.build()
@@ -259,7 +259,7 @@ import Testing
   }
 
   // bhv: config003
-  @Test("builder is fluent")
+  @Test("every builder setter returns the same builder so calls chain")
   func testBuilderIsFluent() throws {
     let builder = ConfigurationBuilder()
     let server = ServerConfiguration(urlTemplate: "https://example.com")
@@ -328,7 +328,7 @@ import Testing
   }
 
   // bhv: langswift017
-  @Test("the configuration builder sets the call hook and passing nil clears it")
+  @Test("the configuration builder sets the call hook and passing null clears it")
   func testTheConfigurationBuilderSetsTheCallHookAndPassingNilClearsIt() {
     let builder = ConfigurationBuilder().callHook(NoopHook())
     #expect(builder.build().callHook != nil)

@@ -23,7 +23,7 @@ class SecretStringTest {
 
   @Test
   @Tag("secretstring001")
-  @DisplayName("the text, debug and collection forms print the placeholder and never the value")
+  @DisplayName("every default text form prints the placeholder and never the value")
   void everyDefaultFormPrintsThePlaceholder() {
     SecretString secret = new SecretString("hunter2");
     assertEquals("***", secret.toString());

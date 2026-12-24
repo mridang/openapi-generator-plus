@@ -66,14 +66,14 @@ describe Petstore::Client::TraceContextUtil do
     end
 
     # bhv: tracing010
-    it 'preserves Authorization header' do
+    it 'adding trace context preserves the Authorization header' do
       headers = { 'Authorization' => 'Bearer token123' }
       Petstore::Client::TraceContextUtil.inject_trace_context(headers)
       _(headers['Authorization']).must_equal('Bearer token123')
     end
 
     # bhv: tracing011
-    it 'preserves Content-Type header' do
+    it 'adding trace context preserves the Content-Type header' do
       headers = { 'Content-Type' => 'application/json' }
       Petstore::Client::TraceContextUtil.inject_trace_context(headers)
       _(headers['Content-Type']).must_equal('application/json')
@@ -87,7 +87,7 @@ describe Petstore::Client::TraceContextUtil do
     end
 
     # bhv: tracing009
-    it 'preserves all existing headers' do
+    it 'adding trace context preserves all existing headers' do
       headers = {
         'Authorization' => 'Bearer token',
         'Content-Type' => 'application/json',

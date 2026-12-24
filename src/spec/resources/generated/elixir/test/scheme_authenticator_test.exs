@@ -341,27 +341,27 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
   end
 
   @tag bhv: "authscheme004"
-  test "an empty environment variable for the Admin Basic scheme counts as unset" do
+  test "an empty environment variable for the admin basic scheme counts as unset" do
     assert_empty_variables_are_named(PetstoreClient.Auth.AdminBasicAuthenticator)
   end
 
   @tag bhv: "authscheme005"
-  test "an empty environment variable for the Api Key Header scheme counts as unset" do
+  test "an empty environment variable for the API key header scheme counts as unset" do
     assert_empty_variables_are_named(PetstoreClient.Auth.ApiKeyHeaderAuthenticator)
   end
 
   @tag bhv: "authscheme006"
-  test "an empty environment variable for the Api Key Query scheme counts as unset" do
+  test "an empty environment variable for the API key query scheme counts as unset" do
     assert_empty_variables_are_named(PetstoreClient.Auth.ApiKeyQueryAuthenticator)
   end
 
   @tag bhv: "authscheme007"
-  test "an empty environment variable for the Session Cookie scheme counts as unset" do
+  test "an empty environment variable for the session cookie scheme counts as unset" do
     assert_empty_variables_are_named(PetstoreClient.Auth.SessionCookieAuthenticator)
   end
 
   @tag bhv: "authscheme008"
-  test "an empty environment variable for the Sso Auth scheme counts as unset" do
+  test "an empty environment variable for the sso auth scheme counts as unset" do
     assert_empty_variables_are_named(PetstoreClient.Auth.OAuth.SsoAuthAuthenticator)
   end
 

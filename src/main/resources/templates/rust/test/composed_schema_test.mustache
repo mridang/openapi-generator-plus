@@ -113,7 +113,7 @@ fn a_scalar_byte_variant_serializes_to_a_base64_string_not_raw_bytes_or_an_integ
 
 #[test]
 /* bhv: unions012 */
-fn a_pet_food_payload_with_the_dry_discriminator_decodes_to_dry_food() {
+fn a_one_of_value_with_a_dry_food_payload_decodes_to_its_dry_food_variant() {
     let json_data = r#"{"foodType":"dry","weightKg":2.5}"#;
 
     let food: PetFood =
@@ -127,7 +127,7 @@ fn a_pet_food_payload_with_the_dry_discriminator_decodes_to_dry_food() {
 
 #[test]
 /* bhv: unions013 */
-fn a_pet_food_payload_with_the_wet_discriminator_decodes_to_wet_food() {
+fn a_one_of_value_with_a_wet_food_payload_decodes_to_its_wet_food_variant() {
     let json_data = r#"{"foodType":"wet","volumeMl":400}"#;
 
     let food: PetFood =
@@ -377,7 +377,7 @@ fn a_one_of_wrappers_typed_accessor_returns_the_held_variant_and_nothing_for_the
 
 #[test]
 /* bhv: unions014 */
-fn a_pet_treatment_payload_decodes_to_a_medication() {
+fn an_any_of_value_with_a_medication_payload_decodes_to_its_medication_variant() {
     let json_data = r#"{"drugName":"Amoxicillin","dosage":"500mg"}"#;
 
     let treatment: PetTreatment =
@@ -592,7 +592,7 @@ fn an_any_of_payload_that_matches_no_variant_is_refused() {
 
 #[test]
 /* bhv: unions008 */
-fn any_of_serialize_round_trip() {
+fn an_any_of_value_survives_a_serialize_and_deserialize_round_trip() {
     let json_data = r#"{"drugName":"Amoxicillin","dosage":"500mg"}"#;
 
     let treatment: PetTreatment =
@@ -667,7 +667,7 @@ fn round_trip_preserves_all_fields() {
 
 #[test]
 /* bhv: unions016 */
-fn raises_serialization_error_for_unknown_discriminator_value() {
+fn an_unknown_discriminator_value_raises_a_serialization_error() {
     // `Pet.status` is a `PetStatusEnum` whose only values are
     // available/pending/sold. A `status` of "teleported" is not in the schema.
     let payload = r#"{
@@ -1011,7 +1011,7 @@ fn an_explicit_value_on_the_wire_replaces_the_declared_default() {
 // base64 strings on the wire and decode back to the original raw bytes.
 #[test]
 /* bhv: unions022 */
-fn set_pet_avatar_thumbnail_array_byte_one_of_round_trips_through_base64() {
+fn an_array_of_byte_variant_of_a_one_of_round_trips_through_base64() {
     let mut passport = PetPassport::new();
     passport.thumbnail = Some(vec![0xDE, 0xAD, 0xBE, 0xEF]);
     passport.scans = Some(vec![vec![0x01, 0x02, 0x03], vec![0xFF, 0xFE]]);
@@ -1062,7 +1062,7 @@ fn set_pet_avatar_thumbnail_array_byte_one_of_round_trips_through_base64() {
 // into the array variant.
 #[test]
 /* bhv: unions023 */
-fn set_pet_avatar_thumbnail_byte_one_of_round_trips_through_base64() {
+fn a_byte_variant_of_a_one_of_round_trips_through_base64() {
     // (1) Scalar variant: raw bytes serialize to the base64 string "AQIDBA==".
     let scalar = SetPetAvatarThumbnailRequest::VecU8(vec![0x01, 0x02, 0x03, 0x04]);
     let scalar_json = serde_json::to_string(&scalar).expect("failed to serialize scalar variant");
@@ -1544,7 +1544,7 @@ fn building_a_model_never_validates_the_values_it_is_given() {
 
 #[test]
 /* bhv: serializationobject047 */
-fn declared_keys_decode_into_their_fields() {
+fn the_declared_keys_of_a_strict_model_decode_into_their_fields() {
     let order: Order =
         serde_json::from_str(r#"{"id":10,"petId":198772,"quantity":2}"#).expect("failed to decode Order");
     assert_eq!(Some(10), order.id);

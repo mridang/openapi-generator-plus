@@ -321,7 +321,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
     end
 
     @tag bhv: "authoauthtwotokenmgr028"
-    test "the refresh token from the token response is stored" do
+    test "the token manager stores the refresh token from a token response" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -492,7 +492,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
     end
 
     @tag bhv: "authoauthtwotokenmgr030"
-    test "throws when no api client injected" do
+    test "raises when no api client injected" do
       {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
 
       err =
@@ -620,7 +620,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
     end
 
     @tag bhv: "authoauthtwotokenmgr013"
-    test "expires in short lived token does not storm" do
+    test "a token with a very short expires_in is not refetched on every call" do
       # Gap CM: short-lived token (expires_in < buffer) must produce exactly
       # ONE network call from a single get_access_token invocation.
       fake_client =

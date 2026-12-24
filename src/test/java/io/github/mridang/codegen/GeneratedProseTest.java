@@ -115,11 +115,15 @@ class GeneratedProseTest {
   }
 
   @Test
-  void theExternalDocumentationOfAnOperationIsWrittenOnceAndNotInsideTheDeprecatedText() throws IOException {
-    final String java = read("java", "src/main/java/com/example/petstore/api/PetApiInterface.java");
-    assertThat(java).doesNotContain("@deprecated This operation is deprecated. Find out more");
-    assertThat(java).contains("@deprecated This operation is deprecated.\n   * @see <a href=\"https://example.com/docs/filtering\">");
-    final String kotlin = read("kotlin", "src/main/kotlin/com/example/petstore/api/PetApi.kt");
-    assertThat(kotlin).contains("@deprecated This operation is deprecated.\n     * @see <a href=\"https://example.com/docs/filtering\">");
+  void theOpenTelemetryRecipesMapTheCancelledExceptionOfTheSdkToCancelled() throws IOException {
+    assertThat(read("ruby", "README.md")).contains("when ::Petstore::Client::Errors::CancelledException then 'cancelled'")
+        .doesNotContain("SignalException");
+    assertThat(read("elixir", "README.md"))
+        .contains("defp error_type(%{error: %PetstoreClient.Errors.CancelledException{}}), do: \"cancelled\"");
+    assertThat(read("dart", "README.md"))
+        .contains("if (error is CancelledException) {\n      return 'cancelled';\n    }")
+        .contains("`serialization_error`, `cancelled` or `_OTHER`)");
+    assertThat(read("python", "petstore_client/opentelemetry_call_hook.py"))
+        .contains("str(error) == \"The call was cancelled\"");
   }
 }

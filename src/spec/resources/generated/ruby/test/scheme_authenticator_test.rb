@@ -317,27 +317,27 @@ describe 'scheme authenticators' do
   end
 
   # bhv: authscheme004
-  it 'an empty environment variable for the Admin Basic scheme counts as unset' do
+  it 'an empty environment variable for the admin basic scheme counts as unset' do
     assert_empty_variable_is_unset_and_named
   end
 
   # bhv: authscheme005
-  it 'an empty environment variable for the Api Key Header scheme counts as unset' do
+  it 'an empty environment variable for the API key header scheme counts as unset' do
     assert_empty_variable_is_unset_and_named
   end
 
   # bhv: authscheme006
-  it 'an empty environment variable for the Api Key Query scheme counts as unset' do
+  it 'an empty environment variable for the API key query scheme counts as unset' do
     assert_empty_variable_is_unset_and_named
   end
 
   # bhv: authscheme007
-  it 'an empty environment variable for the Session Cookie scheme counts as unset' do
+  it 'an empty environment variable for the session cookie scheme counts as unset' do
     assert_empty_variable_is_unset_and_named
   end
 
   # bhv: authscheme008
-  it 'an empty environment variable for the Sso Auth scheme counts as unset' do
+  it 'an empty environment variable for the sso auth scheme counts as unset' do
     assert_empty_variable_is_unset_and_named
   end
 

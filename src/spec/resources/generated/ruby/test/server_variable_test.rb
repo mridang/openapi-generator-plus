@@ -29,7 +29,7 @@ describe Petstore::Client::ServerVariable do
   end
 
   # bhv: servers015
-  it 'allows a null description' do
+  it 'a null description is allowed' do
     var = Petstore::Client::ServerVariable.new(default_value: 'prod', description: 'deployment environment')
     _(var.description).must_equal 'deployment environment'
   end

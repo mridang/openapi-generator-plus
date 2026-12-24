@@ -106,7 +106,7 @@ void main() {
     );
 
     test(
-      'sends password grant type',
+      'the token request uses the password grant type',
       tags: ['authoauthtwopassword014'],
       () async {
         final client = _FakeApiClient();
@@ -123,7 +123,7 @@ void main() {
     );
 
     test(
-      'sends username and password',
+      'the token request carries the username and password',
       tags: ['authoauthtwopassword016'],
       () async {
         final client = _FakeApiClient();

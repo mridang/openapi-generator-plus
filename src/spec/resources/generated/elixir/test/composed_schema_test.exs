@@ -7,7 +7,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
 
   describe "oneOf with discriminator PetFood" do
     @tag bhv: "unions012"
-    test "a PetFood payload with the dry discriminator decodes to DryFood" do
+    test "a oneOf value with a dry food payload decodes to its dry food variant" do
       json = ~s({"foodType":"dry","weightKg":2.5})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
 
@@ -15,7 +15,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
     end
 
     @tag bhv: "unions013"
-    test "a PetFood payload with the wet discriminator decodes to WetFood" do
+    test "a oneOf value with a wet food payload decodes to its wet food variant" do
       json = ~s({"foodType":"wet","volumeMl":400})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
 
@@ -304,7 +304,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
 
   describe "anyOf PetTreatment" do
     @tag bhv: "unions014"
-    test "a PetTreatment payload decodes to a Medication" do
+    test "an anyOf value with a medication payload decodes to its medication variant" do
       json = ~s({"drugName":"Amoxicillin","dosage":"500mg"})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetTreatment")
 
@@ -313,7 +313,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
     end
 
     @tag bhv: "unions006"
-    test "an anyOf payload decodes into the matching variant" do
+    test "an anyOf value with a surgery payload decodes to its surgery variant" do
       json = ~s({"procedureName":"Spay","durationMinutes":45})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetTreatment")
 
@@ -361,7 +361,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
     end
 
     @tag bhv: "unions008"
-    test "any of serialize round trip" do
+    test "an anyOf value survives a serialize and deserialize round trip" do
       json = ~s({"drugName":"Amoxicillin","dosage":"500mg"})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetTreatment")
       serialized = PetstoreClient.ObjectSerializer.serialize(result)
@@ -646,7 +646,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
     end
 
     @tag bhv: "unions023"
-    test "set Pet Avatar Thumbnail byte one Of round trips through base64" do
+    test "a byte variant of a oneOf round trips through base64" do
       # A scalar base64 string must resolve to the SCALAR variant (one
       # `binary()`), NOT be mis-parsed element-by-element into a list. The
       # array variant "[binary()]" is listed first, so this also pins the
@@ -672,7 +672,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
     end
 
     @tag bhv: "unions022"
-    test "set Pet Avatar Thumbnail array byte one Of round trips through base64" do
+    test "an array-of-byte variant of a oneOf round trips through base64" do
       first = <<0x01, 0x02, 0x03, 0x04>>
       second = <<0x05, 0x06>>
 
@@ -729,7 +729,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
     end
 
     @tag bhv: "unions017"
-    test "round trip preserves all fields" do
+    test "an allOf PetWithOwner round trip preserves all fields" do
       json =
         ~s({"name":"Buddy","photoUrls":["http://example.com/buddy.jpg"],"ownerName":"Jane Smith"})
 

@@ -312,7 +312,7 @@ func TestConfiguration_AServerURLTemplateResolvesItsVariablesToTheirDefaults(t *
 }
 
 // bhv: config001
-func TestConfiguration_TheBaseURLOverridesTheServer(t *testing.T) {
+func TestConfiguration_ABaseURLSetOnTheBuilderTakesPrecedenceOverAChosenServer(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().
 		BaseURL("https://original.example.com").
@@ -325,7 +325,7 @@ func TestConfiguration_TheBaseURLOverridesTheServer(t *testing.T) {
 }
 
 // bhv: config017
-func TestConfiguration_ConfigurationIsImmutable(t *testing.T) {
+func TestConfiguration_ABuiltConfigurationCannotBeModified(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().
 		DefaultHeader("X-Test", "value").
@@ -374,7 +374,7 @@ func TestConfiguration_AServerVariableValueOutsideItsEnumIsRefused(t *testing.T)
 }
 
 // bhv: config003
-func TestConfiguration_BuilderIsFluent(t *testing.T) {
+func TestConfiguration_EveryBuilderSetterReturnsTheSameBuilderSoCallsChain(t *testing.T) {
 	t.Parallel()
 	builder := petstore.NewConfigurationBuilder()
 	server := petstore.NewServerConfiguration(

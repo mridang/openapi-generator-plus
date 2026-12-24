@@ -243,7 +243,7 @@ func TestOAuth2TokenManager_ExtractsAccessTokenFromResponse(t *testing.T) {
 }
 
 // bhv: authoauthtwotokenmgr028
-func TestOAuth2TokenManager_TheRefreshTokenFromTheTokenResponseIsStored(t *testing.T) {
+func TestOAuth2TokenManager_TheTokenManagerStoresTheRefreshTokenFromATokenResponse(t *testing.T) {
 	t.Parallel()
 	client := newFakeTokenClient(fakeResponse{
 		body:       `{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}`,
@@ -655,7 +655,7 @@ func TestOAuth2TokenManager_ABearerOrAbsentTokenTypeIsAccepted(t *testing.T) {
 }
 
 // bhv: authoauthtwotokenmgr013
-func TestOAuth2TokenManager_ExpiresInShortLivedTokenDoesNotStorm(t *testing.T) {
+func TestOAuth2TokenManager_ATokenWithAVeryShortExpiresInIsNotRefetchedOnEveryCall(t *testing.T) {
 	t.Parallel()
 	// Gap CM: a short-lived token (expires_in < buffer) must produce exactly
 	// ONE network call from a single GetAccessToken invocation.

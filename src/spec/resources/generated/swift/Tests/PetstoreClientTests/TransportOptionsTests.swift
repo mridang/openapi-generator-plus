@@ -28,7 +28,7 @@ import Testing
   }
 
   // bhv: options043
-  @Test("verify ssl defaults to true")
+  @Test("the verifySsl option defaults to true")
   func testVerifySslDefaultsToTrue() throws {
     let opts = try TransportOptionsBuilder().build()
     #expect(opts.verifySsl)
@@ -56,7 +56,7 @@ import Testing
   }
 
   // bhv: options020
-  @Test("follow redirects defaults to true")
+  @Test("the followRedirects option defaults to true")
   func testFollowRedirectsDefaultsToTrue() throws {
     let opts = try TransportOptionsBuilder().build()
     #expect(opts.followRedirects)
@@ -112,7 +112,7 @@ import Testing
   }
 
   // bhv: options007
-  @Test("a negative retry limit is refused")
+  @Test("a negative max Retries is rejected")
   func testANegativeRetryLimitIsRefused() throws {
     #expect(
       ConfigurationException.invalidMaxRetries(-1).errorDescription
@@ -161,7 +161,7 @@ import Testing
 
   /* A ready-made session combined with a CA bundle setting is rejected when the options are built. */
   // bhv: misc186
-  @Test("a non connection HTTP connection value or one with ACA bundle is refused when built")
+  @Test("a value that is not an HTTP connection, or a ready-made connection combined with a CA bundle, is refused when the options are built")
   func testANonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt() {
     let session = URLSession(configuration: .ephemeral)
     defer { session.invalidateAndCancel() }
@@ -262,7 +262,7 @@ import Testing
   }
 
   // bhv: options021
-  @Test("follow redirects defaults to true with null max redirects")
+  @Test("the followRedirects option defaults to true with a null maxRedirects")
   func testFollowRedirectsDefaultsToTrueWithNullMaxRedirects() throws {
     let opts = try TransportOptionsBuilder()
       .followRedirects(true)
@@ -424,7 +424,7 @@ import Testing
   /* An IPv6 literal host is accepted bracketed, and an unterminated one is
    * refused. */
   // bhv: options009
-  @Test("a proxy URL with an i pv 6 literal host is accepted and kept verbatim")
+  @Test("a proxy URL with an IPv6 literal host is accepted and kept verbatim")
   func testAProxyURLWithAnIPv6LiteralHostIsAcceptedAndKeptVerbatim() throws {
     let opts = try TransportOptionsBuilder().proxy("http://[::1]:3128").build()
     #expect(opts.proxy?.host == "::1")
@@ -440,7 +440,7 @@ import Testing
   }
 
   // bhv: langswift072
-  @Test("a nil proxy clears a proxy set earlier and an empty proxy string is rejected")
+  @Test("a null proxy clears a proxy set earlier and an empty proxy string is rejected")
   func testANilProxyClearsAProxySetEarlierAndAnEmptyProxyStringIsRejected() throws {
     let opts = try TransportOptionsBuilder()
       .proxy("http://proxy.example.com:8080")
@@ -453,7 +453,7 @@ import Testing
   }
 
   // bhv: options068
-  @Test("ASOCKS proxy scheme fails at construction with the documented error message")
+  @Test("a SOCKS proxy scheme fails at construction with the documented error message")
   func testASOCKSProxySchemeFailsAtConstructionWithTheDocumentedErrorMessage() throws {
     let urls = [
       "socks://proxy.example.com:1080",

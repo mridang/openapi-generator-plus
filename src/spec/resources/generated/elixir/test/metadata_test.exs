@@ -133,7 +133,7 @@ defmodule PetstoreClient.Models.MetadataTest do
     end
 
     @tag bhv: "models011"
-    test "a round trip preserves additional properties" do
+    test "a round trip preserves the additional properties of a model" do
       metadata = %PetstoreClient.Models.Metadata{
         additional_properties: %{"customField" => "hello", "anotherField" => "world"}
       }
@@ -243,7 +243,7 @@ defmodule PetstoreClient.Models.MetadataTest do
     end
 
     @tag bhv: "models012"
-    test "to String dumps the fields and the additional Properties map" do
+    test "the string form shows the fields and the additional properties map" do
       metadata = %PetstoreClient.Models.Metadata{
         created_at: ~U[2024-01-15 10:30:00Z],
         additional_properties: %{"customField" => "hello"}

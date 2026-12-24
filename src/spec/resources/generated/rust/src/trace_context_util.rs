@@ -128,7 +128,7 @@ mod tests {
 
     #[test]
     /* bhv: tracing003 */
-    fn empty_headers_are_accepted() {
+    fn empty_headers_do_not_cause_exception() {
         let mut headers = HashMap::new();
 
         /* Should not panic with empty headers map */
@@ -163,7 +163,7 @@ mod tests {
 
     #[test]
     /* bhv: tracing010 */
-    fn preserves_authorization_header() {
+    fn adding_trace_context_preserves_the_authorization_header() {
         let mut headers = HashMap::new();
         headers.insert("Authorization".to_string(), "Bearer token123".to_string());
 
@@ -174,7 +174,7 @@ mod tests {
 
     #[test]
     /* bhv: tracing011 */
-    fn preserves_content_type_header() {
+    fn adding_trace_context_preserves_the_content_type_header() {
         let mut headers = HashMap::new();
         headers.insert("Content-Type".to_string(), "application/json".to_string());
 
@@ -196,7 +196,7 @@ mod tests {
 
     #[test]
     /* bhv: tracing009 */
-    fn preserves_all_existing_headers() {
+    fn adding_trace_context_preserves_all_existing_headers() {
         let mut headers = HashMap::new();
         headers.insert("Authorization".to_string(), "Bearer token".to_string());
         headers.insert("Content-Type".to_string(), "application/json".to_string());

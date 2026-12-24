@@ -493,7 +493,7 @@ import Testing
     /* The S256 challenge is the unpadded base64url form of a SHA-256 digest:
      * 43 characters drawn from the URL-safe alphabet. */
     // bhv: authoauthtwoauthcode023
-    @Test("the authorization url carries APKCES 256 challenge that the code exchange proves")
+    @Test("the authorization url carries a PKCE S256 challenge that the code exchange proves")
     func testTheAuthorizationUrlCarriesAPKCES256ChallengeThatTheCodeExchangeProves() throws {
         let url = try createAuthenticator().buildAuthorizationURL()
         let items = URLComponents(string: url)?.queryItems ?? []
@@ -568,7 +568,7 @@ import Testing
 
     /* RFC 7636 appendix B: the S256 challenge of the specification's verifier. */
     // bhv: auth008
-    @Test("the S256 PKCE challenge matches the RFC 7636 appendix B value")
+    @Test("the PKCES 256 challenge matches the RFC 7636 appendix b value")
     func testTheS256PKCEChallengeMatchesTheRFC7636AppendixBValue() {
         #expect(
             PKCE.challenge(for: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")
@@ -637,7 +637,7 @@ import Testing
     /* A rejected refresh surfaces once as OAuth2ServerException: exactly one
      * refresh POST, no duplicate fallback. */
     // bhv: authoauthtwoauthcode002
-    @Test("a rejected refresh surfaces the OAuth2 server error after one POST")
+    @Test("a rejected refresh surfaces OAuth2 server exception after one POST")
     func testARejectedRefreshSurfacesTheOAuth2ServerErrorAfterOnePOST() async throws {
         let client = MockApiClient()
         client.responses.append(makeResponse(body: "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}"))
@@ -721,7 +721,7 @@ import Testing
 
     /* The PKCE verifier goes with the first successful exchange and never with a later one; a failed attempt keeps it for the retry. */
     // bhv: auth020
-    @Test("APKCE code verifier is sent only with the first code exchange never with a refresh")
+    @Test("a PKCE code verifier is sent only with the first code exchange and never with a refresh")
     func testAPKCECodeVerifierIsSentOnlyWithTheFirstCodeExchangeNeverWithARefresh() async throws {
         let client = MockApiClient()
         client.responses.append(makeResponse(body: "{\"error\":\"invalid_grant\"}", statusCode: 400))

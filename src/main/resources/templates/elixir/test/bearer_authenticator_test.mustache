@@ -345,7 +345,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
     end
 
     @tag bhv: "authbearer011"
-    test "the string form of the bearer authenticator masks the token" do
+    test "the string form of a bearer authenticator masks the token" do
       auth = BearerAuthenticator.new("https://api.example.com", "super-secret-token")
 
       refute inspect(auth) =~ "super-secret-token"

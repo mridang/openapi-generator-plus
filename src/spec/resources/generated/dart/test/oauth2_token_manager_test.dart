@@ -330,7 +330,7 @@ void main() {
     );
 
     test(
-      'refetches token when expired',
+      'an expired token is fetched again on the next call',
       tags: ['authoauthtwotokenmgr021'],
       () async {
         final client = _FakeApiClient();
@@ -392,7 +392,7 @@ void main() {
     );
 
     test(
-      'throws when no api client injected',
+      'raises when no api client injected',
       tags: ['authoauthtwotokenmgr030'],
       () {
         final manager = OAuth2TokenManager();
@@ -557,7 +557,7 @@ void main() {
     );
 
     test(
-      'expires in short lived token does not storm',
+      'a token with a very short expires_in is not refetched on every call',
       tags: ['authoauthtwotokenmgr013'],
       () async {
         // Gap CM: short-lived token (expires_in < buffer) must produce exactly
@@ -757,7 +757,7 @@ void main() {
     );
 
     test(
-      'expires in negative skips caching',
+      'a token response with a negative lifetime is not cached',
       tags: ['authoauthtwotokenmgr011'],
       () async {
         // D1: a negative expires_in (e.g. -1) must mark the token as
@@ -891,7 +891,7 @@ void main() {
     );
 
     test(
-      'throws when token request fails',
+      'a failed token request raises an error',
       tags: ['authoauthtwotokenmgr031'],
       () async {
         final client = _FakeApiClient();
@@ -915,7 +915,7 @@ void main() {
     );
 
     test(
-      'token response missing access token throws typed error',
+      'a token response without an access token raises the typed token error',
       tags: ['authoauthtwotokenmgr036'],
       () async {
         // A 2xx response whose body omits access_token must surface as the typed
@@ -1669,7 +1669,7 @@ void main() {
     );
 
     test(
-      'token transport failure propagates network exception',
+      'a transport failure during the token request surfaces as a network error',
       tags: ['authoauthtwotokenmgr037'],
       () async {
         const failure = NetworkException(message: 'connection refused');
@@ -1743,7 +1743,7 @@ void main() {
 
   group('OAuth2ServerException message', () {
     test(
-      'oauth2 server exception message has three forms',
+      'an OAuth2 server exception message takes one of three forms by which fields the response carries',
       tags: ['errors046'],
       () {
         expect(

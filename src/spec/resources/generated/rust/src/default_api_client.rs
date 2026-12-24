@@ -2418,7 +2418,7 @@ mod tests {
     /* A 307 or 308 that keeps the body across an HTTPS to HTTPS hop is replayed. */
     #[test]
     /* bhv: retries016 */
-    fn a_request_body_is_replayed_across_an_https_to_https_redirect() {
+    fn a_body_is_replayed_across_an_https_to_https_redirect_because_no_security_is_downgraded() {
         let https = reqwest::Url::parse("https://example.com/x").unwrap();
         let https2 = reqwest::Url::parse("https://example.com/y").unwrap();
         assert!(!is_https_to_http_body_replay(
@@ -3033,7 +3033,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationwire046 */
-    fn multipart_non_ascii_field_name_preserved_as_utf8() {
+    fn a_multipart_field_name_with_non_ascii_characters_stays_utf_8_in_the_part_header() {
         let field_name = "café"; // 'é' is U+00E9 -> UTF-8 0xC3 0xA9
         let fields = [(
             field_name.to_string(),
@@ -3135,7 +3135,7 @@ mod tests {
     /// A tab is ASCII, so a filename holding one is sent raw, with no filename*= parameter.
     #[test]
     /* bhv: serializationwire512 */
-    fn multipart_filename_ascii_with_a_tab_has_no_filename_star() {
+    fn a_multipart_filename_of_ascii_characters_with_a_tab_has_no_filename_star() {
         let directive = build_filename_directive("a\tb.txt");
         assert_eq!(directive, "filename=\"a\tb.txt\"");
         assert!(!directive.contains("filename*="), "got: {}", directive);
@@ -3145,7 +3145,7 @@ mod tests {
     /// fallback filename only; the RFC 5987 value keeps it percent-encoded.
     #[test]
     /* bhv: serializationwire513 */
-    fn multipart_filename_non_ascii_with_a_control_character_falls_back_to_an_underscore() {
+    fn a_control_character_in_a_non_ascii_multipart_filename_becomes_an_underscore_in_the_fallback() {
         let directive = build_filename_directive("é\tb.txt");
         assert_eq!(
             directive,
@@ -3242,14 +3242,14 @@ mod tests {
 
     #[test]
     /* bhv: serializationwire034 */
-    fn defaults_to_utf_8_when_no_charset_is_declared() {
+    fn a_response_body_with_no_declared_charset_is_decoded_as_utf_8() {
         let decoded = decode_text_body("héllo".as_bytes(), "text/plain");
         assert_eq!(decoded, "héllo");
     }
 
     #[test]
     /* bhv: serializationwire035 */
-    fn falls_back_to_utf8_when_charset_is_unknown() {
+    fn a_response_body_with_an_unknown_charset_is_decoded_as_utf_8() {
         /* Unknown charset must not panic and must fall back to UTF-8. */
         let decoded =
             decode_text_body("héllo".as_bytes(), "text/plain; charset=not-a-real-charset");
@@ -3280,7 +3280,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationwire031 */
-    fn decodes_bom_less_utf_16_body_as_big_endian() {
+    fn a_utf_16_body_without_a_bom_is_decoded_as_big_endian() {
         /* RFC 2781: a UTF-16 body with no BOM defaults to BIG-ENDIAN.
          * "Tag" as UTF-16BE without a BOM is 00 54 00 61 00 67. */
         let big_endian_bytes = [0x00, 0x54, 0x00, 0x61, 0x00, 0x67];
@@ -3295,7 +3295,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationwire054 */
-    fn decodes_a_little_endian_bom_utf_16_body_as_little_endian() {
+    fn a_utf_16_body_with_a_little_endian_bom_is_decoded_as_little_endian() {
         /* A UTF-16LE BOM (FF FE) must override the big-endian default and
          * select little-endian. "Tag" as UTF-16LE: 54 00 61 00 67 00. */
         let le_with_bom = [0xFF, 0xFE, 0x54, 0x00, 0x61, 0x00, 0x67, 0x00];
@@ -3305,7 +3305,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationwire030 */
-    fn decodes_a_big_endian_bom_utf_16_body_as_big_endian() {
+    fn a_utf_16_body_with_a_big_endian_bom_is_decoded_as_big_endian() {
         /* A UTF-16BE BOM (FE FF) selects big-endian explicitly.
          * "Tag" as UTF-16BE: FE FF 00 54 00 61 00 67. */
         let be_with_bom = [0xFE, 0xFF, 0x00, 0x54, 0x00, 0x61, 0x00, 0x67];
@@ -3320,7 +3320,7 @@ mod tests {
     /// (authorization / cookie / proxy-authorization) must always be present.
     #[test]
     /* bhv: transport057 */
-    fn sensitive_header_names_includes_static_triple() {
+    fn the_sensitive_header_names_include_authorization_cookie_and_proxy_authorization() {
         let names: Vec<&str> = SENSITIVE_HEADER_NAMES.to_vec();
         assert!(
             names.contains(&"authorization"),

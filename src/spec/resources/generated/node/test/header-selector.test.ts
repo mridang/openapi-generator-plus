@@ -153,7 +153,7 @@ describe("HeaderSelector", () => {
     });
 
     // bhv: headers002
-    test("defaults Content-Type to application json when null", () => {
+    test("the Content-Type defaults to application/json when none is given", () => {
       const headers = headerSelector.selectHeaders(
         ["application/json"],
         null,
@@ -204,7 +204,7 @@ describe("HeaderSelector", () => {
     });
 
     // bhv: headers023
-    test("a single accept type is sent as the Accept header", () => {
+    test("a single accept value is used as the Accept header", () => {
       const headers = headerSelector.selectHeaders(
         ["application/json"],
         "application/json",

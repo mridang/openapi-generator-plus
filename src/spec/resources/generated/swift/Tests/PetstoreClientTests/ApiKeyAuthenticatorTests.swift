@@ -93,7 +93,7 @@ import Testing
   }
 
   // bhv: authapikey016
-  @Test("a valid query API key is accepted")
+  @Test("a valid query API key is added to the query parameters")
   func testAValidQueryAPIKeyIsAccepted() throws {
     let auth = try ApiKeyAuthenticator(
       host: "https://api.example.com",
@@ -105,7 +105,7 @@ import Testing
   }
 
   // bhv: authapikey013
-  @Test("a valid cookie API key is accepted")
+  @Test("a valid cookie API key is added to the request cookies")
   func testAValidCookieAPIKeyIsAccepted() throws {
     let auth = try ApiKeyAuthenticator(
       host: "https://api.example.com",
@@ -120,7 +120,7 @@ import Testing
    * representation must never expose the stored API key and must show the
    * `***` redaction marker. */
   // bhv: authapikey010
-  @Test("the string form of the API key authenticator masks the key")
+  @Test("the string form of an API key authenticator masks the key")
   func testTheStringFormOfTheAPIKeyAuthenticatorMasksTheKey() async throws {
     let auth = try ApiKeyAuthenticator(
       host: "https://api.example.com",
@@ -486,7 +486,7 @@ import Testing
   }
 
   // bhv: authapikey015
-  @Test("a valid query API key is exposed in the query parameters")
+  @Test("a valid query API key is exposed in the query parameters and not in the headers")
   func testAValidQueryAPIKeyIsExposedInTheQueryParameters() throws {
     let auth = try ApiKeyAuthenticator(
       host: "https://api.example.com", keyParamName: "api_key", apiKey: "abc123", location: .query)

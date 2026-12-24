@@ -523,6 +523,8 @@ dropped from the supported set in a major release.
 
 On Linux `URLSession` has no proxy support and no CA pinning: a client built with a proxy, a CA certificate path or `verifySsl(false)` throws a `ConfigurationException`. An `ApiClient` built on AsyncHTTPClient is the way to get them there.
 
+The library builds and runs on macOS, iOS and iPadOS, and on Linux. On Apple platforms it uses the system `URLSession`, so proxies, certificate pinning and redirect bodies work as the system provides them; the Linux-only limits above do not apply there. `make build-ios` builds the package for the iOS Simulator. tvOS, watchOS and visionOS are declared in `Package.swift` and share the Apple code path, but only macOS, iOS and Linux are built and tested.
+
 ## Caveats
 
 ### Decimal precision

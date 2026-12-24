@@ -1004,7 +1004,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationparam067 */
-    fn null_returns_nil() {
+    fn null_returns_null() {
         let result = super::serialize_value(None::<&str>, "query", "string", "");
         assert!(result.is_none());
     }
@@ -1500,7 +1500,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationparam040 */
-    fn form_null_returns_nil_for_query_location() {
+    fn form_null_returns_null_for_query_location() {
         let result = super::serialize_styled(
             "color",
             None::<&str>,
@@ -1787,7 +1787,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationparam070 */
-    fn path_encoding_parity_null_returns_empty() {
+    fn a_null_path_value_is_written_as_an_empty_string() {
         let result = super::serialize_value(None::<&str>, "path", "string", "");
         assert_eq!(result.unwrap(), "");
     }
@@ -2124,7 +2124,7 @@ mod tests {
      * without panicking. */
     #[test]
     /* bhv: serializationparam033 */
-    fn empty_string_path_param_throws() {
+    fn an_empty_string_path_parameter_is_refused() {
         let result =
             super::serialize_styled("id", Some(""), None, "path", "string", "", "simple", false);
         match result {
@@ -2148,7 +2148,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationparam003 */
-    fn allow_reserved_still_percent_encodes_non_ascii() {
+    fn an_allow_reserved_value_still_percent_encodes_non_ascii_characters() {
         /* Space is not reserved, so it is still percent-encoded, while the
          * reserved `:` between the words stays literal. */
         assert_eq!(super::encode_query_allowing_reserved("a b:c"), "a%20b:c");
@@ -2339,7 +2339,7 @@ mod tests {
 
     #[test]
     /* bhv: serialization110 */
-    fn an_absent_or_nil_value_is_sent_as_null_in_the_query_and_as_an_empty_value_elsewhere() {
+    fn an_absent_or_null_value_is_sent_as_null_in_the_query_and_as_an_empty_value_elsewhere() {
         assert_eq!(
             super::serialize_value(None::<&str>, "path", "string", "").unwrap(),
             ""

@@ -17,7 +17,7 @@ import (
 )
 
 // bhv: servers015
-func TestServerVariable_AllowsANullDescription(t *testing.T) {
+func TestServerVariable_ANullDescriptionIsAllowed(t *testing.T) {
 	t.Parallel()
 	v := petstore.NewServerVariable("api", "", nil)
 

@@ -215,7 +215,7 @@ describe {{moduleName}}::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   end
 
   # bhv: authoauthtwoauthcode002
-  it 'a rejected refresh surfaces OAuth2 Server Exception after one POST' do
+  it 'a rejected refresh surfaces OAuth2 server exception after one POST' do
     client = FakeAuthCodeClient.new([
       { status: 200, body: { 'access_token' => 'tok_abc', 'refresh_token' => 'ref_xyz', 'expires_in' => -1 } },
       { status: 400, body: { 'error' => 'invalid_grant' } }
@@ -288,7 +288,7 @@ describe {{moduleName}}::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   end
 
   # bhv: authoauthtwoauthcode027
-  it 'raises before exchange code called' do
+  it 'a request made before the authorization code is exchanged fails' do
     # Requesting a token before the code exchange is a wrong call order:
     # the invalid-state RuntimeError, not an SDK error.
     error = assert_raises(RuntimeError) do
@@ -366,7 +366,7 @@ describe {{moduleName}}::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   # oauth-exchangecode-no-empty-code-guard: an empty/blank authorization
   # code must be rejected before issuing the token POST.
   # bhv: authoauthtwoauthcode010
-  it 'exchange code rejects empty code' do
+  it 'exchanging an empty authorization code is refused' do
     auth.api_client = FakeAuthCodeClient.new([{ status: 200, body: {} }])
     err = assert_raises(ArgumentError) { auth.exchange_code('') }
     _(err.message).must_equal 'Authorization code must not be empty'
@@ -484,7 +484,7 @@ describe {{moduleName}}::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   end
 
   # bhv: auth008
-  it 'the PKCE S256 challenge matches the RFC 7636 appendix B value' do
+  it 'the PKCES 256 challenge matches the RFC 7636 appendix b value' do
     client = FakeAuthCodeClient.new([{ status: 200, body: { 'access_token' => 'tok', 'expires_in' => 3600 } }])
     appendix_b = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'
     pinned = {{moduleName}}::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator.new(
@@ -501,7 +501,7 @@ describe {{moduleName}}::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   end
 
   # bhv: auth014
-  it 'the authorization URL encodes spaces between scopes as %20 never as a plus sign' do
+  it 'the authorization URL encodes spaces between scopes as %20 and never as a plus sign' do
     url = auth.build_authorization_url
 
     _(url).must_include 'scope=read%20write'

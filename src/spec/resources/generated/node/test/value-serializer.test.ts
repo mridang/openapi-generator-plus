@@ -963,7 +963,7 @@ describe("ValueSerializer", () => {
     });
 
     // bhv: serializationparam070
-    test("path encoding parity null returns empty", () => {
+    test("a null path value is written as an empty string", () => {
       expect(
         ValueSerializer.serialize(null, "cookie", "string", undefined),
       ).toBe("");
@@ -985,7 +985,7 @@ describe("ValueSerializer", () => {
     });
 
     // bhv: serializationparam061
-    test("a null deep object value serializes to no parameters", () => {
+    test("a null deep object parameter serializes to no pairs", () => {
       const result = ValueSerializer.serializeDeepObject("filter", null);
       expect(result).toEqual({});
     });
@@ -1359,7 +1359,7 @@ describe("ValueSerializer", () => {
   });
 
   // bhv: serializationparam103
-  test("unicode encoded as UTF 8 percent", () => {
+  test("unicode encoded as UTF-8 percent", () => {
     expect(ValueSerializer.serialize("日本", "path", "string")).toBe(
       "%E6%97%A5%E6%9C%AC",
     );
@@ -1551,7 +1551,7 @@ describe("ValueSerializer", () => {
   });
 
   // bhv: serializationparam033
-  test("empty string path param throws", () => {
+  test("an empty string path parameter is refused", () => {
     // Gap W — empty-string path values silently produce malformed
     // URLs like `/resource//details`; reject at serialization time so
     // callers see the real error rather than a downstream 404.
@@ -1624,7 +1624,7 @@ describe("ValueSerializer", () => {
     });
 
     // bhv: serializationparam083
-    test("serializeValue expands a Set like a List", () => {
+    test("a set parameter is expanded like a list", () => {
       expect(
         ValueSerializer.stringifyDates(new Set(["2024-01-15", "2024-02-01"])),
       ).toEqual(["2024-01-15", "2024-02-01"]);
@@ -1733,7 +1733,7 @@ describe("ValueSerializer", () => {
     });
 
     // bhv: serializationparam003
-    test("allow reserved still percent encodes non ascii", () => {
+    test("an allowReserved value still percent-encodes non-ASCII characters", () => {
       expect(ValueSerializer.encodeQueryComponent("a b&c=d")).toBe(
         "a%20b%26c%3Dd",
       );
@@ -1777,7 +1777,7 @@ describe("ValueSerializer", () => {
     });
 
     // bhv: serializationparam060
-    test("maybeAllowReserved wraps only when allowReserved is true", () => {
+    test("a value is marked allow-reserved only when the parameter allows reserved characters", () => {
       expect(ValueSerializer.maybeAllowReserved("plain", false)).toBe("plain");
       const wrapped = ValueSerializer.maybeAllowReserved("v1/beta", true);
       expect(wrapped).toBeInstanceOf(AllowReservedValue);

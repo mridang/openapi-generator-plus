@@ -35,7 +35,9 @@ def _error_type(outcome: CallOutcome) -> Optional[str]:
         return 'network_error'
     if isinstance(error, SerializationException):
         return 'serialization_error'
-    if isinstance(error, asyncio.CancelledError):
+    if isinstance(error, asyncio.CancelledError) or (
+        type(error) is RuntimeError and str(error) == 'The call was cancelled'
+    ):
         return 'cancelled'
     return '_OTHER'
 

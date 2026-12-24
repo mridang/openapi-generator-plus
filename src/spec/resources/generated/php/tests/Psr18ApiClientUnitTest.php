@@ -97,7 +97,7 @@ test('response headers repeated on the wire are returned with every value presen
     expect($result->headers->getHeader('x-custom-value'))->toBe(['val1', 'val2']);
 })->group('transport090');
 
-test('sends an empty User Agent header when the option is the empty string', function (): void {
+test('sends an empty User-Agent header when the option is the empty string', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{}'));
     $transport = (new TransportOptionsBuilder())->userAgent('MyApp/1.0')->build();
     $client = newPsr18Client($stub, $transport);
@@ -246,7 +246,7 @@ test('a relative redirect Location is resolved against the request URL per RFC 3
     'absolute path' => ['/z', 'https://h/z'],
 ]);
 
-test('a 307 redirect from https to http with a body throws and is not replayed', function (): void {
+test('a 307 redirect from https to http with a body raises and is not replayed', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(307, '', ['Location' => 'http://insecure.example.com/sink'])
     );
@@ -327,7 +327,7 @@ test('a PUT with a body that a 301 downgrades from https to http is refused rath
         ->toThrow(ApiException::class);
 })->group('langphp020');
 
-test('throws Api Exception when max Redirects is exceeded', function (): void {
+test('exceeding the redirect limit raises an API error', function (): void {
     $loop = [];
     for ($i = 0; $i < 10; $i++) {
         $loop[] = psr18Response(302, '', ['Location' => 'https://api.example.com/next/' . $i]);
@@ -414,7 +414,7 @@ test('a transport failure raises the SDK network error type', function (): void 
     }
 })->group('langphp021');
 
-test('connect deadline raises network timeout exception', function (): void {
+test('a connect deadline raises a network timeout error', function (): void {
     // Symfony's Psr18Client wraps its TimeoutException in a PSR-18
     // NetworkExceptionInterface; the SDK finds it in the chain.
     $stub = new class () implements ClientInterface {
@@ -450,7 +450,7 @@ test('a response body that is validly gzip encoded is decoded before it is retur
     expect($response->body)->toBe($payload);
 })->group('transport088');
 
-test('a response whose Content Encoding does not match its body raises the API error not a crash', function (): void {
+test('a response whose Content-Encoding does not match its body raises the API error not a crash', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(200, 'plain, not gzip', [
             'Content-Type' => 'application/json',
@@ -789,7 +789,7 @@ test('a 303 turns a follow-up request into a GET except that a HEAD request stay
     'head stays head' => ['HEAD', 'HEAD'],
 ]);
 
-test('a redirect to a different origin removes Authorization Cookie and secret headers', function (): void {
+test('a redirect to a different origin removes authorization cookie and secret headers', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://other.example.com/final']),
         psr18Response(200, 'ok')

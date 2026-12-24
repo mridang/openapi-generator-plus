@@ -35,14 +35,14 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
     end
 
     @tag bhv: "authapikey015"
-    test "a valid query API key is exposed in the query parameters" do
+    test "a valid query API key is exposed in the query parameters and not in the headers" do
       auth = ApiKeyAuthenticator.new("https://api.example.com", "api_key", "abc123", :query)
       params = ApiKeyAuthenticator.query_params(auth)
       assert params["api_key"] == "abc123"
     end
 
     @tag bhv: "authapikey013"
-    test "a valid cookie API key is accepted" do
+    test "a valid cookie API key is added to the request cookies" do
       auth = ApiKeyAuthenticator.new("https://api.example.com", "session", "abc123", :cookie)
       cookies = ApiKeyAuthenticator.cookie_params(auth)
       assert cookies["session"] == "abc123"
@@ -425,7 +425,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
     end
 
     @tag bhv: "authapikey016"
-    test "a valid query API key is accepted" do
+    test "a valid query API key is added to the query parameters" do
       assert %ApiKeyAuthenticator{} =
                ApiKeyAuthenticator.new("https://api.example.com", "api_key", "abc123", :query)
     end
@@ -449,7 +449,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
     # authenticator-secret-in-default-string-repr: the key must never appear
     # in the authenticator's default Inspect representation.
     @tag bhv: "authapikey010"
-    test "the string form of the API key authenticator masks the key" do
+    test "the string form of an API key authenticator masks the key" do
       auth =
         ApiKeyAuthenticator.new(
           "https://api.example.com",

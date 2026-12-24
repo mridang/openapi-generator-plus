@@ -51,7 +51,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
   end
 
   # bhv: authapikey015
-  it 'valid query key is exposed in query params' do
+  it 'a valid query API key is exposed in the query parameters and not in the headers' do
     auth = Petstore::Client::Auth::ApiKeyAuthenticator.new(
       'https://api.example.com', 'api_key', 'abc123', Petstore::Client::Auth::ApiKeyLocation::QUERY
     )
@@ -59,7 +59,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
   end
 
   # bhv: authapikey013
-  it 'a valid cookie API key is accepted at construction' do
+  it 'a valid cookie API key is added to the request cookies' do
     auth = Petstore::Client::Auth::ApiKeyAuthenticator.new(
       'https://api.example.com', 'session', 'abc123', Petstore::Client::Auth::ApiKeyLocation::COOKIE
     )
@@ -67,7 +67,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
   end
 
   # bhv: authapikey005
-  it 'empty key header raises at construction' do
+  it 'an empty header API key is refused at construction' do
     err = _(lambda {
       Petstore::Client::Auth::ApiKeyAuthenticator.new(
         'https://api.example.com', 'X-API-Key', '', Petstore::Client::Auth::ApiKeyLocation::HEADER
@@ -77,7 +77,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
   end
 
   # bhv: authapikey006
-  it 'empty key query raises at construction' do
+  it 'an empty query API key is refused at construction' do
     _(lambda {
       Petstore::Client::Auth::ApiKeyAuthenticator.new(
         'https://api.example.com', 'api_key', '', Petstore::Client::Auth::ApiKeyLocation::QUERY
@@ -86,7 +86,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
   end
 
   # bhv: authapikey004
-  it 'empty key cookie raises at construction' do
+  it 'an empty cookie API key is refused at construction' do
     _(lambda {
       Petstore::Client::Auth::ApiKeyAuthenticator.new(
         'https://api.example.com', 'session', '', Petstore::Client::Auth::ApiKeyLocation::COOKIE
@@ -95,7 +95,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
   end
 
   # bhv: authapikey017
-  it 'whitespace only key raises at construction' do
+  it 'an API key made only of whitespace is refused at construction' do
     _(lambda {
       Petstore::Client::Auth::ApiKeyAuthenticator.new(
         'https://api.example.com', 'X-API-Key', '   ', Petstore::Client::Auth::ApiKeyLocation::HEADER
@@ -122,7 +122,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
 
   # CR/LF/NUL are forbidden control characters in ALL locations.
   # bhv: authapikey003
-  it 'crlf in query key raises at construction' do
+  it 'a CR or LF in a query API key is refused at construction' do
     err = _(lambda {
       Petstore::Client::Auth::ApiKeyAuthenticator.new(
         'https://api.example.com', 'api_key', "abc\r\n", Petstore::Client::Auth::ApiKeyLocation::QUERY
@@ -132,7 +132,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
   end
 
   # bhv: authapikey002
-  it 'crlf in cookie key raises at construction' do
+  it 'a CR or LF in a cookie API key is refused at construction' do
     _(lambda {
       Petstore::Client::Auth::ApiKeyAuthenticator.new(
         'https://api.example.com', 'session', "abc\n", Petstore::Client::Auth::ApiKeyLocation::COOKIE
@@ -162,7 +162,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
   end
 
   # bhv: authapikey009
-  it 'QUERY location accepts a non ASCII key' do
+  it 'the query location accepts a non-ASCII API key' do
     auth = Petstore::Client::Auth::ApiKeyAuthenticator.new(
       'https://api.example.com', 'api_key', 'kéy', Petstore::Client::Auth::ApiKeyLocation::QUERY
     )
@@ -173,7 +173,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
   # representation must mask the stored API key — the secret value must be
   # absent and a *** redaction marker present.
   # bhv: authapikey010
-  it 'redacts the API key in toString' do
+  it 'the string form of an API key authenticator masks the key' do
     auth = Petstore::Client::Auth::ApiKeyAuthenticator.new(
       'https://api.example.com', 'X-Api-Key', 'super-secret-key', Petstore::Client::Auth::ApiKeyLocation::HEADER
     )
@@ -335,7 +335,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
   end
 
   # bhv: authapikey016
-  it 'a valid query API key is accepted at construction' do
+  it 'a valid query API key is added to the query parameters' do
     auth = Petstore::Client::Auth::ApiKeyAuthenticator.new(
       'https://api.example.com', 'api_key', 'abc123', Petstore::Client::Auth::ApiKeyLocation::QUERY
     )

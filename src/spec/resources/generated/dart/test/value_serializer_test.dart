@@ -757,7 +757,7 @@ void main() {
     );
 
     test(
-      'serializeValue expands a Set like a List',
+      'a set parameter is expanded like a list',
       tags: ['serializationparam083'],
       () {
         expect(
@@ -943,7 +943,7 @@ void main() {
     );
 
     test(
-      'a null deep object value serializes to no parameters',
+      'a null deep object parameter serializes to no pairs',
       tags: ['serializationparam061'],
       () {
         final result = serializeDeepObject('filter', null);
@@ -1344,7 +1344,7 @@ void main() {
       );
 
       test(
-        'unicode encoded as UTF 8 percent',
+        'unicode encoded as UTF-8 percent',
         tags: ['serializationparam103'],
         () {
           final result = serializeValue('日本', 'path', 'string', '');
@@ -1497,7 +1497,7 @@ void main() {
       );
     });
 
-    test('empty string path param throws', tags: ['serializationparam033'], () {
+    test('empty string path param raises', tags: ['serializationparam033'], () {
       // Gap W — empty-string path values silently produce malformed
       // URLs like `/resource//details`; reject at serialization time so
       // callers see the real error rather than a downstream 404.
@@ -1661,7 +1661,7 @@ void main() {
       );
 
       test(
-        'allow reserved still percent encodes non ascii',
+        'an allowReserved value still percent-encodes non-ASCII characters',
         tags: ['serializationparam003'],
         () {
           expect(
@@ -1672,7 +1672,7 @@ void main() {
       );
 
       test(
-        'maybeAllowReserved wraps only when allowReserved is true',
+        'a value is marked allow-reserved only when the parameter allows reserved characters',
         tags: ['serializationparam060'],
         () {
           expect(maybeAllowReserved('plain', false), equals('plain'));
@@ -1819,7 +1819,7 @@ void main() {
     );
 
     test(
-      'path encoding parity null returns empty',
+      'a null path value is written as an empty string',
       tags: ['serializationparam070'],
       () {
         expect(serializeValue(null, 'path', 'string', ''), equals(''));
@@ -1846,7 +1846,7 @@ void main() {
     );
 
     test(
-      'a literal plus sign is sent as %2B and non ASCII text as percent encoded UTF-8 bytes',
+      'a literal plus sign is sent as %2B and non-ASCII text as percent-encoded UTF-8 bytes',
       tags: ['serialization007'],
       () {
         expect(encodeRfc3986QueryComponent('a+é'), equals('a%2B%C3%A9'));

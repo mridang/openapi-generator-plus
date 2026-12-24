@@ -497,7 +497,7 @@ import Testing
   // MARK: - Error body parsing
 
   // bhv: errors034
-  @Test("parses JSON error body")
+  @Test("a JSON error body is parsed and kept as structured data on the error")
   func testParsesJSONErrorBody() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 400
@@ -557,7 +557,7 @@ import Testing
   // MARK: - JSON response deserialization
 
   // bhv: serializationwire004
-  @Test("deserializes JSON response")
+  @Test("a JSON response body is deserialized into the declared return type")
   func testDeserializesJSONResponse() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody =
@@ -735,7 +735,7 @@ import Testing
   // MARK: - Auth header injection
 
   // bhv: authintegration010
-  @Test("forwards auth headers")
+  @Test("the headers an authenticator supplies are sent with the call")
   func testForwardsAuthHeaders() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"
@@ -924,7 +924,7 @@ import Testing
   /* A request goes without credentials, the 401 with a Digest challenge is
    * answered and the request replayed once, and a second 401 is returned as is. */
   // bhv: authdigest702
-  @Test("a digest 401 is answered once and a second 401 is returned as is")
+  @Test("a Digest 401 is answered once and a second 401 is returned as is")
   func testADigest401IsAnsweredOnceAndASecond401IsReturnedAsIs() async throws {
     let client = DigestChallengeApiClient(statuses: [401, 200])
     _ = try await digestApi(client).getPetById(petId: 7)
@@ -1073,7 +1073,7 @@ import Testing
 
   /* A bearer token is not one this SDK fetched, so a 401 is never replayed. */
   // bhv: retries002
-  @Test("a 401 with a static bearer authenticator is not replayed")
+  @Test("a 401 is not replayed when the authenticator cannot refresh its token")
   func testA401WithAStaticBearerAuthenticatorIsNotReplayed() async throws {
     let client = ScriptedApiClient(statuses: [401, 200])
     let auth = try BearerAuthenticator(host: "https://example.com", token: "static-token")
@@ -1286,7 +1286,7 @@ import Testing
   }
 
   // bhv: hooks011
-  @Test("finish gets the status and lower cased response headers with no error on a 2 xx")
+  @Test("finish gets the status and lower cased response headers with no error on a 2xx")
   func testFinishGetsTheStatusAndLowerCasedResponseHeadersWithNoErrorOnA2xx() async throws {
     let hook = RecordingHook()
     let transport = ScriptedTransport([
@@ -1468,7 +1468,7 @@ import Testing
   // MARK: - Nil body
 
   // bhv: serializationobject183
-  @Test("handles null")
+  @Test("a request with no body is answered with status 200")
   func testHandlesNull() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"
@@ -1594,7 +1594,7 @@ import Testing
   // '%20', matching the 9-SDK majority. A literal '+' in the value must be
   // percent-encoded to %2B so the two are unambiguous on the wire.
   // bhv: serializationwire012
-  @Test("a form-urlencoded body encodes a space as a plus and not as %20")
+  @Test("a form-urlencoded body encodes a space as a plus sign and never as %20")
   func testAFormUrlencodedBodyEncodesASpaceAsAPlusAndNotAsPercent20() {
     let params: [String: Any] = ["q": "a b c"]
     let result = try? BaseApi.serializeBody(
@@ -1632,7 +1632,7 @@ import Testing
     }
 
     // bhv: serialization007
-  @Test("a literal plus sign is sent as 2 b and non ASCII text as percent encoded UTF 8 bytes")
+  @Test("a literal plus sign is sent as %2B and non-ASCII text as percent-encoded UTF-8 bytes")
   func testALiteralPlusSignIsSentAs2BAndNonASCIITextAsPercentEncodedUTF8Bytes() {
     let params: [String: Any] = ["q": "a+b"]
     let result = try? BaseApi.serializeBody(
@@ -1679,7 +1679,7 @@ import Testing
   // MARK: - Cookie injection via authenticator
 
   // bhv: authintegration017
-  @Test("sets cookie header from auth cookies")
+  @Test("authentication cookies are sent in the Cookie header")
   func testSetsCookieHeaderFromAuthCookies() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"
@@ -1877,7 +1877,7 @@ import Testing
   }
 
   // bhv: serializationwire015
-  @Test("handles empty query params")
+  @Test("a call with no query parameters sends no query string")
   func testHandlesEmptyQueryParams() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"
@@ -1892,7 +1892,7 @@ import Testing
   }
 
   // bhv: serializationwire001
-  @Test("allow empty value param omitted when value is null in options")
+  @Test("an allowEmptyValue query parameter is omitted when its value is null")
   func testAllowEmptyValueParamOmittedWhenValueIsNullInOptions() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "[]"
@@ -2055,7 +2055,7 @@ import Testing
   // MARK: - Query serialization
 
   // bhv: serializationwire009
-  @Test("expands array query params")
+  @Test("an array query parameter is expanded into one pair per element by default")
   func testExpandsArrayQueryParams() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"
@@ -2157,7 +2157,7 @@ import Testing
   // Non-ASCII characters are percent-encoded even when the parameter allows
   // reserved characters; only the reserved set stays literal.
   // bhv: serializationparam003
-  @Test("allow reserved still percent encodes non ascii")
+  @Test("an allowReserved value still percent-encodes non-ASCII characters")
   func testAllowReservedStillPercentEncodesNonAscii() {
     let encoded = BaseApi.buildQueryString(
       ["q": ValueSerializer.AllowReservedValue(value: "café/ü")])
@@ -2243,7 +2243,7 @@ import Testing
 
   /* A binary return type gets the raw bytes of a JSON body, never a parsed value. */
   // bhv: serializationwire060
-  @Test("a binary return type gets the raw bytes of AJSON body")
+  @Test("a binary return type gets the raw bytes of a JSON body")
   func testABinaryReturnTypeGetsTheRawBytesOfAJSONBody() async throws {
     let json = "{\"method\":\"GET\"}"
     let mockClient = MockApiClient()
@@ -2280,7 +2280,7 @@ import Testing
 
   /* A string result whose response arrives under a binary content type is the decoded body, never the transport's base64 text. */
   // bhv: misc081
-  @Test("a string result under a binary content type is the decoded body never base 64 text")
+  @Test("a string result under a binary content type is the decoded body never base64 text")
   func testAStringResultUnderABinaryContentTypeIsTheDecodedBodyNeverBase64Text() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = Data("hello".utf8).base64EncodedString()
@@ -2298,7 +2298,7 @@ import Testing
 
   /* A duration fraction is never trimmed below three digits, so 1.5 seconds is written 1.500s and never 1.5s. */
   // bhv: misc256
-  @Test("a duration fraction is never trimmed below three digits so 1.5 seconds is written 1.500s")
+  @Test("a duration fraction is never trimmed below three digits so 1 5 seconds is 1 500s")
   func testADurationFractionIsNeverTrimmedBelowThreeDigitsSo1Point5SecondsIsWritten1Point500s()
     throws
   {
@@ -2342,7 +2342,7 @@ import Testing
   // MARK: - BinaryResponseTests
 
   // bhv: serializationwire018
-  @Test("octet stream response decoded as base 64 bytes")
+  @Test("octet stream response decoded as base64 bytes")
   func testOctetStreamResponseDecodedAsBase64Bytes() async throws {
     /* Include 0x00 (would terminate C-strings) and 0xFF (invalid UTF-8 start byte)
      * to catch any silent UTF-8 round-trip corruption in the transport. */
@@ -2362,7 +2362,7 @@ import Testing
 
   /* Every byte value survives the base64 round trip unchanged. */
   // bhv: serializationwire017
-  @Test("octet stream binary response roundtrips exactly via base 64 decode")
+  @Test("octet stream binary response roundtrips exactly via base64 decode")
   func testOctetStreamBinaryResponseRoundtripsExactlyViaBase64Decode() async throws {
     let original: [UInt8] = (0...255).map { UInt8($0) }
     let mockClient = MockApiClient()
@@ -2441,7 +2441,7 @@ import Testing
   }
 
   // bhv: operations010
-  @Test("empty body yields null")
+  @Test("an empty response body yields a null result")
   func testEmptyBodyYieldsNull() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = ""
@@ -2454,7 +2454,7 @@ import Testing
   }
 
   // bhv: operations006
-  @Test("the raw body is a non nil string even for an empty body")
+  @Test("the raw body is a string and never null even for an empty body")
   func testTheRawBodyIsANonNilStringEvenForAnEmptyBody() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = ""
@@ -2470,7 +2470,7 @@ import Testing
   // MARK: - NullBodyContentTypeTests
 
   // bhv: operations013
-  @Test("null body POST does not send content type")
+  @Test("a POST with a null body sends no Content-Type header")
   func testNullBodyPOSTDoesNotSendContentType() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"
@@ -2533,7 +2533,7 @@ import Testing
   }
 
   // bhv: errors037
-  @Test("throws correct exception")
+  @Test("a response status raises the exception class declared for that status")
   func testThrowsCorrectException() async throws {
     // An authorization-code authenticator whose code was never exchanged
     // must fail the call with codeNotExchanged; the request must NOT go
@@ -2835,7 +2835,7 @@ import Testing
   }
 
   // bhv: operations081
-  @Test("adding a pet uses the configured credentials")
+  @Test("adding a pet with a client level authenticator sends its credential")
   func testAddingAPetUsesTheConfiguredCredentials() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"
@@ -2952,7 +2952,7 @@ import Testing
   // MARK: - getTypedErrorBody
 
   // bhv: errors029
-  @Test("the typed error body decodes the raw body into the requested type")
+  @Test("the typed error body is the raw body deserialized into the requested type")
   func testTheTypedErrorBodyDecodesTheRawBodyIntoTheRequestedType() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 404
@@ -2972,7 +2972,7 @@ import Testing
   }
 
   // bhv: errors028
-  @Test("the typed error body of an empty body is nothing")
+  @Test("the typed error body is null for an empty body")
   func testTheTypedErrorBodyOfAnEmptyBodyIsNothing() {
     let err = ApiException(statusCode: 500, message: "boom", responseBody: nil)
     struct Empty: Codable, Sendable {}
@@ -2982,7 +2982,7 @@ import Testing
   // MARK: - Codable null/extras behaviour (#13, #14)
 
   // bhv: serializationwire011
-  @Test("form optional null field is omitted")
+  @Test("an optional form field that is null is left out of the form body")
   func testFormOptionalNullFieldIsOmitted() throws {
     /* Swift Codable's encodeIfPresent omits nil Optional fields on encode,
      * matching the cross-language "discard nulls on serialise" expectation. */
@@ -3297,7 +3297,7 @@ import Testing
   }
 
   // bhv: retries009
-  @Test("timeout and max retries reach the transport")
+  @Test("a per-call timeout and max retries reach the transport")
   func testTimeoutAndMaxRetriesReachTheTransport() async throws {
     let mockClient = MockApiClient()
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -3779,7 +3779,7 @@ import Testing
 
   /* A non-ASCII multipart field name is preserved as UTF-8 in the part header. */
   // bhv: serialization126
-  @Test("a non ASCII multipart field name is preserved as UTF 8 in the part header")
+  @Test("a non ASCII multipart field name is preserved as UTF-8 in the part header")
   func testANonASCIIMultipartFieldNameIsPreservedAsUTF8InThePartHeader() throws {
     let data = try BaseApi.buildMultipartBody(["名前": "x"], boundary: "b")
     let text = String(decoding: data, as: UTF8.self)
@@ -3870,7 +3870,7 @@ import Testing
 
   /* A status that is not 2xx on a stream call raises the typed error with the error body, bounded, and returns no stream. */
   // bhv: streaming008
-  @Test("a non 2 xx streaming call raises the typed error with the status and body never a stream")
+  @Test("a non 2xx streaming call raises the typed error with the status and body never a stream")
   func testANon2xxStreamingCallRaisesTheTypedErrorWithTheStatusAndBodyNeverAStream() async throws {
     let client = ScriptedStreamingClient(
       contentType: "application/json", body: Data("{\"message\":\"gone\"}".utf8), statuses: [404])
@@ -3892,7 +3892,7 @@ import Testing
 
   /* A stream call sends the user agent, request id, trace context and authentication a buffered call sends. */
   // bhv: streaming017
-  @Test("a streaming call sends the same user agent request id trace and auth headers as buffered")
+  @Test("a stream call sends the same user agent, request id, trace context and authentication as a buffered call")
   func testAStreamingCallSendsTheSameUserAgentRequestIdTraceAndAuthHeadersAsBuffered() async throws
   {
     let server = try LoopbackServer { _, _ in .ok("{}") }
@@ -4054,7 +4054,7 @@ import Testing
 
   /* An SSE request sends Accept text/event-stream, Cache-Control no-cache and identity encoding unless the caller set them. */
   // bhv: sse006
-  @Test("an SSE request sends the event stream accept header no cache and identity encoding")
+  @Test("an SSE request sends the event stream Accept header no cache and identity encoding")
   func testAnSSERequestSendsTheEventStreamAcceptHeaderNoCacheAndIdentityEncoding() async throws {
     let client = ScriptedEventClient(["data: a\n\n", ""])
     try await drainEvents(client)
