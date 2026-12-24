@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from petstore_client.models.pet_criteria import PetCriteria
 from pydantic import StrictStr
-from typing import List, Mapping, Optional
+from typing import Any, List, Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
 
@@ -20,17 +20,25 @@ from petstore_client.transport_options import _validated_call_headers
 class GetPetTagOptions:
     r"""Options for the get_pet_tag operation.
 
-    Besides the operation's own parameters, every Options object carries four
+    Besides the operation's own parameters, every Options object carries five
     per-call settings that override the client's for this call only: a
     ``timeout`` in milliseconds (one end-to-end budget, at least 1), extra
     request ``headers`` (they replace a default header of the same name),
-    ``max_retries`` (at least 0; ``0`` turns retrying off) and ``raw_query``.
-    ``None`` keeps the client's setting. A custom ``ApiClient`` owns its own
-    timeout, so only the headers, the retry budget and the raw query reach it.
+    ``max_retries`` (at least 0; ``0`` turns retrying off), ``raw_query`` and
+    ``raw_body``. ``None`` keeps the client's setting. A custom ``ApiClient``
+    owns its own timeout, so only the headers, the retry budget, the raw query
+    and the raw body reach it.
 
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    ``raw_body``: Fields merged into the top level of a JSON object body after
+    the documented properties, in the order of the mapping, for a field the
+    specification does not declare. A key named like a documented property
+    replaces its value where it stands. An operation with no request body sends
+    the mapping as its whole JSON body. Any other body is refused with a
+    ``ValueError``.
 
     Attributes:
         revision: Query value whose RFC 3986 reserved characters must be sent literally (OAS allowReserved), for example a version expression such as v1.0/beta:rc1 keeping the slash and colon.
@@ -52,12 +60,17 @@ class GetPetTagOptions:
     headers: Optional[Mapping[str, str]] = None
     max_retries: Optional[int] = None
     raw_query: Optional[str] = None
+    raw_body: Optional[Mapping[str, Any]] = None
 
     def __post_init__(self) -> None:
         object.__setattr__(
             self,
             "headers",
             _validated_call_headers(
-                self.timeout, self.headers, self.max_retries, self.raw_query
+                self.timeout,
+                self.headers,
+                self.max_retries,
+                self.raw_query,
+                self.raw_body,
             ),
         )

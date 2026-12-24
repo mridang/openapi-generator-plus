@@ -197,7 +197,7 @@ A new operation in the API adds a method to the interface, so a fake that implem
 
 ### Per-call options
 
-Every operation takes an optional `options` argument, an Options object that also carries four settings for that one call: `timeout` (milliseconds, one end-to-end budget of at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off) and `raw_query`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+Every operation takes an optional `options` argument, an Options object that also carries five settings for that one call: `timeout` (milliseconds, one end-to-end budget of at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off), `raw_query` and `raw_body`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ```python file
 from petstore_client.api.options import SearchDocumentsOptions
@@ -207,7 +207,29 @@ async def call(client: Client) -> object:
     return await client.documents.search_documents(options=SearchDocumentsOptions(timeout=2000, max_retries=0))
 ```
 
-A custom `ApiClient` owns its own timeout, so only the headers, the retry budget and the raw query reach it.
+A custom `ApiClient` owns its own timeout, so only the headers, the retry budget, the raw query and the raw body reach it.
+
+### Undocumented fields and endpoints
+
+The per-call options of every operation take `raw_body`, a map of field names to any JSON value that is merged into the top level of the JSON object body after the documented properties, replacing a documented property of the same name. An operation with no request body sends the map as its whole body, and a body that is not a JSON object is refused before the request is sent.
+
+```python file
+from petstore_client.api.options import SearchDocumentsOptions
+from petstore_client.client import Client
+
+async def call(client: Client) -> object:
+    return await client.documents.search_documents(options=SearchDocumentsOptions(raw_body={'nickname': 'Rex'}))
+```
+
+`request` on the client sends a call the specification does not describe through the same pipeline as a documented call (the authenticator, the default headers, the call hook, retries, redirects, the timeout and cancellation) and returns the same result as a `with_http_info` call. `method` is one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, `path` starts with `/` or is an absolute URL, and `body` is any JSON value sent as JSON.
+
+```python file
+from petstore_client import Client, RequestOptions
+
+async def call(client: Client) -> object:
+    result = await client.request('POST', '/pets/7/nickname', query={'dryRun': True}, body={'nickname': 'Rex'}, options=RequestOptions(timeout=2000))
+    return result.data
+```
 
 ### Hooks and telemetry
 
