@@ -160,12 +160,12 @@ func (o *DossierLifetime) UnmarshalJSON(data []byte) error {
 	}
 	var out DossierLifetime
 	if value, ok := members["seconds"]; ok {
-		if err := unmarshalValue(value, &out.Seconds); err != nil {
+		if err := decodeProperty(value, &out.Seconds, "seconds"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["channels"]; ok {
-		if err := unmarshalValue(value, &out.Channels); err != nil {
+		if err := decodeProperty(value, &out.Channels, "channels"); err != nil {
 			return err
 		}
 	}

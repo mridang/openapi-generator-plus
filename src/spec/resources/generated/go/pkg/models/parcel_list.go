@@ -85,12 +85,12 @@ func (o *ParcelList) UnmarshalJSON(data []byte) error {
 	}
 	var out ParcelList
 	if value, ok := members["page_size"]; ok {
-		if err := unmarshalValue(value, &out.PageSize); err != nil {
+		if err := decodeProperty(value, &out.PageSize, "page_size"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["parcels"]; ok {
-		if err := unmarshalValue(value, &out.Parcels); err != nil {
+		if err := decodeProperty(value, &out.Parcels, "parcels"); err != nil {
 			return err
 		}
 	}

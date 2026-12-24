@@ -85,7 +85,7 @@ func (o *PriceBounds) UnmarshalJSON(data []byte) error {
 	var out PriceBounds
 	if value, ok := members["amount"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'amount' must not be null in PriceBounds")
+			return atProperty(fmt.Errorf("required field 'amount' must not be null in PriceBounds"), "amount")
 		}
 		if err := decodeChecked(value, &out.Amount, "amount", checkDecimalNumber); err != nil {
 			return err

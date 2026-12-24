@@ -144,17 +144,17 @@ func (o *EpisodeEntry) UnmarshalJSON(data []byte) error {
 	var out EpisodeEntry
 	if value, ok := members["legacyCode"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'legacyCode' must not be null in EpisodeEntry")
+			return atProperty(fmt.Errorf("required field 'legacyCode' must not be null in EpisodeEntry"), "legacyCode")
 		}
-		if err := unmarshalValue(value, &out.LegacyCode); err != nil {
+		if err := decodeProperty(value, &out.LegacyCode, "legacyCode"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["type"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'type' must not be null in EpisodeEntry")
+			return atProperty(fmt.Errorf("required field 'type' must not be null in EpisodeEntry"), "type")
 		}
-		if err := unmarshalValue(value, &out.Type); err != nil {
+		if err := decodeProperty(value, &out.Type, "type"); err != nil {
 			return err
 		}
 	}

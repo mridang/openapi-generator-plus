@@ -85,12 +85,12 @@ func (o *MemberNotFound) UnmarshalJSON(data []byte) error {
 	}
 	var out MemberNotFound
 	if value, ok := members["code"]; ok {
-		if err := unmarshalValue(value, &out.Code); err != nil {
+		if err := decodeProperty(value, &out.Code, "code"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["detail"]; ok {
-		if err := unmarshalValue(value, &out.Detail); err != nil {
+		if err := decodeProperty(value, &out.Detail, "detail"); err != nil {
 			return err
 		}
 	}

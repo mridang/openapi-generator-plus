@@ -72,7 +72,7 @@ func (o *Task) UnmarshalJSON(data []byte) error {
 	}
 	var out Task
 	if value, ok := members["title"]; ok {
-		if err := unmarshalValue(value, &out.Title); err != nil {
+		if err := decodeProperty(value, &out.Title, "title"); err != nil {
 			return err
 		}
 	}

@@ -317,12 +317,12 @@ func (o *FormatDefaults) UnmarshalJSON(data []byte) error {
 		}
 	}
 	if value, ok := members["alarm"]; ok {
-		if err := unmarshalValue(value, &out.Alarm); err != nil {
+		if err := decodeProperty(value, &out.Alarm, "alarm"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["interval"]; ok {
-		if err := unmarshalValue(value, &out.Interval); err != nil {
+		if err := decodeProperty(value, &out.Interval, "interval"); err != nil {
 			return err
 		}
 	}
@@ -352,12 +352,12 @@ func (o *FormatDefaults) UnmarshalJSON(data []byte) error {
 		}
 	}
 	if value, ok := members["createdOn"]; ok {
-		if err := unmarshalValue(value, &out.CreatedOn); err != nil {
+		if err := decodeProperty(value, &out.CreatedOn, "createdOn"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["createdAt"]; ok {
-		if err := unmarshalValue(value, &out.CreatedAt); err != nil {
+		if err := decodeProperty(value, &out.CreatedAt, "createdAt"); err != nil {
 			return err
 		}
 	}

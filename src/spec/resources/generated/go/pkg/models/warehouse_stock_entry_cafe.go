@@ -72,7 +72,7 @@ func (o *WarehouseStockEntryCafe) UnmarshalJSON(data []byte) error {
 	}
 	var out WarehouseStockEntryCafe
 	if value, ok := members["label"]; ok {
-		if err := unmarshalValue(value, &out.Label); err != nil {
+		if err := decodeProperty(value, &out.Label, "label"); err != nil {
 			return err
 		}
 	}

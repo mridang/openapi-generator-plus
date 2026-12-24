@@ -73,9 +73,9 @@ func (o *LabelNot) UnmarshalJSON(data []byte) error {
 	var out LabelNot
 	if value, ok := members["not"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'not' must not be null in LabelNot")
+			return atProperty(fmt.Errorf("required field 'not' must not be null in LabelNot"), "not")
 		}
-		if err := unmarshalValue(value, &out.Not); err != nil {
+		if err := decodeProperty(value, &out.Not, "not"); err != nil {
 			return err
 		}
 	}

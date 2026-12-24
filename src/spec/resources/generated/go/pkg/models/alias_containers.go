@@ -196,52 +196,52 @@ func (o *AliasContainers) UnmarshalJSON(data []byte) error {
 	}
 	var out AliasContainers
 	if value, ok := members["ids"]; ok {
-		if err := unmarshalValue(value, &out.Ids); err != nil {
+		if err := decodeProperty(value, &out.Ids, "ids"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["uniqueIds"]; ok {
-		if err := unmarshalValue(value, &out.UniqueIds); err != nil {
+		if err := decodeProperty(value, &out.UniqueIds, "uniqueIds"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["idsByName"]; ok {
-		if err := unmarshalValue(value, &out.IdsByName); err != nil {
+		if err := decodeProperty(value, &out.IdsByName, "idsByName"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["sessions"]; ok {
-		if err := unmarshalValue(value, &out.Sessions); err != nil {
+		if err := decodeProperty(value, &out.Sessions, "sessions"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["bags"]; ok {
-		if err := unmarshalValue(value, &out.Bags); err != nil {
+		if err := decodeProperty(value, &out.Bags, "bags"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["bagsByName"]; ok {
-		if err := unmarshalValue(value, &out.BagsByName); err != nil {
+		if err := decodeProperty(value, &out.BagsByName, "bagsByName"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["describedBag"]; ok {
-		if err := unmarshalValue(value, &out.DescribedBag); err != nil {
+		if err := decodeProperty(value, &out.DescribedBag, "describedBag"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["describedBags"]; ok {
-		if err := unmarshalValue(value, &out.DescribedBags); err != nil {
+		if err := decodeProperty(value, &out.DescribedBags, "describedBags"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["wrappedNotes"]; ok {
-		if err := unmarshalValue(value, &out.WrappedNotes); err != nil {
+		if err := decodeProperty(value, &out.WrappedNotes, "wrappedNotes"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["bagsOrNone"]; ok {
-		if err := unmarshalValue(value, &out.BagsOrNone); err != nil {
+		if err := decodeProperty(value, &out.BagsOrNone, "bagsOrNone"); err != nil {
 			return err
 		}
 	}

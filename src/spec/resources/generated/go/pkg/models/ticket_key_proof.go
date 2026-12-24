@@ -82,17 +82,17 @@ func (o *TicketKeyProof) UnmarshalJSON(data []byte) error {
 	var out TicketKeyProof
 	if value, ok := members["method"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'method' must not be null in TicketKeyProof")
+			return atProperty(fmt.Errorf("required field 'method' must not be null in TicketKeyProof"), "method")
 		}
-		if err := unmarshalValue(value, &out.Method); err != nil {
+		if err := decodeProperty(value, &out.Method, "method"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["signature"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'signature' must not be null in TicketKeyProof")
+			return atProperty(fmt.Errorf("required field 'signature' must not be null in TicketKeyProof"), "signature")
 		}
-		if err := unmarshalValue(value, &out.Signature); err != nil {
+		if err := decodeProperty(value, &out.Signature, "signature"); err != nil {
 			return err
 		}
 	}

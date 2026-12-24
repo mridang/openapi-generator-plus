@@ -72,7 +72,7 @@ func (o *DossierSigner) UnmarshalJSON(data []byte) error {
 	}
 	var out DossierSigner
 	if value, ok := members["initials"]; ok {
-		if err := unmarshalValue(value, &out.Initials); err != nil {
+		if err := decodeProperty(value, &out.Initials, "initials"); err != nil {
 			return err
 		}
 	}

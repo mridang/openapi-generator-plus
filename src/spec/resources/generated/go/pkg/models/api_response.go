@@ -98,17 +98,17 @@ func (o *ApiResponse) UnmarshalJSON(data []byte) error {
 	}
 	var out ApiResponse
 	if value, ok := members["code"]; ok {
-		if err := unmarshalValue(value, &out.Code); err != nil {
+		if err := decodeProperty(value, &out.Code, "code"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["type"]; ok {
-		if err := unmarshalValue(value, &out.Type); err != nil {
+		if err := decodeProperty(value, &out.Type, "type"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["message"]; ok {
-		if err := unmarshalValue(value, &out.Message); err != nil {
+		if err := decodeProperty(value, &out.Message, "message"); err != nil {
 			return err
 		}
 	}

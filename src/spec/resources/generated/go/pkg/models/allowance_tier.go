@@ -150,37 +150,37 @@ func (o *AllowanceTier) UnmarshalJSON(data []byte) error {
 	}
 	var out AllowanceTier
 	if value, ok := members["level"]; ok {
-		if err := unmarshalValue(value, &out.Level); err != nil {
+		if err := decodeProperty(value, &out.Level, "level"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["name"]; ok {
-		if err := unmarshalValue(value, &out.Name); err != nil {
+		if err := decodeProperty(value, &out.Name, "name"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["meta"]; ok {
-		if err := unmarshalValue(value, &out.Meta); err != nil {
+		if err := decodeProperty(value, &out.Meta, "meta"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["serial"]; ok {
-		if err := unmarshalValue(value, &out.Serial); err != nil {
+		if err := decodeProperty(value, &out.Serial, "serial"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["note"]; ok {
-		if err := unmarshalValue(value, &out.Note); err != nil {
+		if err := decodeProperty(value, &out.Note, "note"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["tags"]; ok {
-		if err := unmarshalValue(value, &out.Tags); err != nil {
+		if err := decodeProperty(value, &out.Tags, "tags"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["extras"]; ok {
-		if err := unmarshalValue(value, &out.Extras); err != nil {
+		if err := decodeProperty(value, &out.Extras, "extras"); err != nil {
 			return err
 		}
 	}

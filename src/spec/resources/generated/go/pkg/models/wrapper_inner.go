@@ -150,12 +150,12 @@ func (o *WrapperInner) UnmarshalJSON(data []byte) error {
 	}
 	var out WrapperInner
 	if value, ok := members["modes"]; ok {
-		if err := unmarshalValue(value, &out.Modes); err != nil {
+		if err := decodeProperty(value, &out.Modes, "modes"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["extra"]; ok {
-		if err := unmarshalValue(value, &out.Extra); err != nil {
+		if err := decodeProperty(value, &out.Extra, "extra"); err != nil {
 			return err
 		}
 	}

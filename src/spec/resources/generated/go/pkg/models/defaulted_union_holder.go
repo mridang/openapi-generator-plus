@@ -72,7 +72,7 @@ func (o *DefaultedUnionHolder) UnmarshalJSON(data []byte) error {
 	}
 	var out DefaultedUnionHolder
 	if value, ok := members["mode"]; ok {
-		if err := unmarshalValue(value, &out.Mode); err != nil {
+		if err := decodeProperty(value, &out.Mode, "mode"); err != nil {
 			return err
 		}
 	}

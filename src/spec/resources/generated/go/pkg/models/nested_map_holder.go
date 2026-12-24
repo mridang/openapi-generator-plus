@@ -72,7 +72,7 @@ func (o *NestedMapHolder) UnmarshalJSON(data []byte) error {
 	}
 	var out NestedMapHolder
 	if value, ok := members["scopes"]; ok {
-		if err := unmarshalValue(value, &out.Scopes); err != nil {
+		if err := decodeProperty(value, &out.Scopes, "scopes"); err != nil {
 			return err
 		}
 	}

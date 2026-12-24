@@ -218,19 +218,19 @@ func (o *EnumFlags) UnmarshalJSON(data []byte) error {
 	var out EnumFlags
 	if value, ok := members["flag"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'flag' must not be null in EnumFlags")
+			return atProperty(fmt.Errorf("required field 'flag' must not be null in EnumFlags"), "flag")
 		}
-		if err := unmarshalValue(value, &out.Flag); err != nil {
+		if err := decodeProperty(value, &out.Flag, "flag"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["ratio"]; ok {
-		if err := unmarshalValue(value, &out.Ratio); err != nil {
+		if err := decodeProperty(value, &out.Ratio, "ratio"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["name"]; ok {
-		if err := unmarshalValue(value, &out.Name); err != nil {
+		if err := decodeProperty(value, &out.Name, "name"); err != nil {
 			return err
 		}
 	}

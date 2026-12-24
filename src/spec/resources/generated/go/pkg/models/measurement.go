@@ -72,7 +72,7 @@ func (o *Measurement) UnmarshalJSON(data []byte) error {
 	}
 	var out Measurement
 	if value, ok := members["value"]; ok {
-		if err := unmarshalValue(value, &out.Value); err != nil {
+		if err := decodeProperty(value, &out.Value, "value"); err != nil {
 			return err
 		}
 	}

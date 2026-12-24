@@ -72,7 +72,7 @@ func (o *Platform) UnmarshalJSON(data []byte) error {
 	}
 	var out Platform
 	if value, ok := members["name"]; ok {
-		if err := unmarshalValue(value, &out.Name); err != nil {
+		if err := decodeProperty(value, &out.Name, "name"); err != nil {
 			return err
 		}
 	}

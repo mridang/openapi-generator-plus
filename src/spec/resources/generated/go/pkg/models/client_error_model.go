@@ -72,7 +72,7 @@ func (o *ClientErrorModel) UnmarshalJSON(data []byte) error {
 	}
 	var out ClientErrorModel
 	if value, ok := members["reason"]; ok {
-		if err := unmarshalValue(value, &out.Reason); err != nil {
+		if err := decodeProperty(value, &out.Reason, "reason"); err != nil {
 			return err
 		}
 	}

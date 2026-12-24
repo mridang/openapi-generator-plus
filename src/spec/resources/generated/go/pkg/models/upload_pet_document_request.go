@@ -222,39 +222,39 @@ func (o *UploadPetDocumentRequest) UnmarshalJSON(data []byte) error {
 	var out UploadPetDocumentRequest
 	if value, ok := members["file"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'file' must not be null in UploadPetDocumentRequest")
+			return atProperty(fmt.Errorf("required field 'file' must not be null in UploadPetDocumentRequest"), "file")
 		}
-		if err := unmarshalValue(value, &out.File); err != nil {
+		if err := decodeProperty(value, &out.File, "file"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["documentType"]; ok {
-		if err := unmarshalValue(value, &out.DocumentType); err != nil {
+		if err := decodeProperty(value, &out.DocumentType, "documentType"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["notes"]; ok {
-		if err := unmarshalValue(value, &out.Notes); err != nil {
+		if err := decodeProperty(value, &out.Notes, "notes"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["isPrimary"]; ok {
-		if err := unmarshalValue(value, &out.IsPrimary); err != nil {
+		if err := decodeProperty(value, &out.IsPrimary, "isPrimary"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["pageCount"]; ok {
-		if err := unmarshalValue(value, &out.PageCount); err != nil {
+		if err := decodeProperty(value, &out.PageCount, "pageCount"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["takenAt"]; ok {
-		if err := unmarshalValue(value, &out.TakenAt); err != nil {
+		if err := decodeProperty(value, &out.TakenAt, "takenAt"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["swatch"]; ok {
-		if err := unmarshalValue(value, &out.Swatch); err != nil {
+		if err := decodeProperty(value, &out.Swatch, "swatch"); err != nil {
 			return err
 		}
 	}

@@ -134,9 +134,9 @@ func (o *DossierOrigin) UnmarshalJSON(data []byte) error {
 	var out DossierOrigin
 	if value, ok := members["system"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'system' must not be null in DossierOrigin")
+			return atProperty(fmt.Errorf("required field 'system' must not be null in DossierOrigin"), "system")
 		}
-		if err := unmarshalValue(value, &out.System); err != nil {
+		if err := decodeProperty(value, &out.System, "system"); err != nil {
 			return err
 		}
 	}

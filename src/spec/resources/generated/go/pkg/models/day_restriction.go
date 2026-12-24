@@ -72,7 +72,7 @@ func (o *DayRestriction) UnmarshalJSON(data []byte) error {
 	}
 	var out DayRestriction
 	if value, ok := members["start_day_of_week"]; ok {
-		if err := unmarshalValue(value, &out.StartDayOfWeek); err != nil {
+		if err := decodeProperty(value, &out.StartDayOfWeek, "start_day_of_week"); err != nil {
 			return err
 		}
 	}

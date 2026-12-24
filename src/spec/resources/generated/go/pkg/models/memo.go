@@ -112,24 +112,24 @@ func (o *Memo) UnmarshalJSON(data []byte) error {
 	var out Memo
 	if value, ok := members["memoId"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'memoId' must not be null in Memo")
+			return atProperty(fmt.Errorf("required field 'memoId' must not be null in Memo"), "memoId")
 		}
-		if err := unmarshalValue(value, &out.MemoId); err != nil {
+		if err := decodeProperty(value, &out.MemoId, "memoId"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["text"]; ok {
-		if err := unmarshalValue(value, &out.Text); err != nil {
+		if err := decodeProperty(value, &out.Text, "text"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["roots"]; ok {
-		if err := unmarshalValue(value, &out.Roots); err != nil {
+		if err := decodeProperty(value, &out.Roots, "roots"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["quota"]; ok {
-		if err := unmarshalValue(value, &out.Quota); err != nil {
+		if err := decodeProperty(value, &out.Quota, "quota"); err != nil {
 			return err
 		}
 	}

@@ -137,7 +137,7 @@ func (o *Tagged) UnmarshalJSON(data []byte) error {
 	}
 	var out Tagged
 	if value, ok := members["modes"]; ok {
-		if err := unmarshalValue(value, &out.Modes); err != nil {
+		if err := decodeProperty(value, &out.Modes, "modes"); err != nil {
 			return err
 		}
 	}

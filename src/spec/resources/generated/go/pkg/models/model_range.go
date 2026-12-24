@@ -85,12 +85,12 @@ func (o *ModelRange) UnmarshalJSON(data []byte) error {
 	}
 	var out ModelRange
 	if value, ok := members["min"]; ok {
-		if err := unmarshalValue(value, &out.Min); err != nil {
+		if err := decodeProperty(value, &out.Min, "min"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["max"]; ok {
-		if err := unmarshalValue(value, &out.Max); err != nil {
+		if err := decodeProperty(value, &out.Max, "max"); err != nil {
 			return err
 		}
 	}

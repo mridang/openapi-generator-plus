@@ -112,24 +112,24 @@ func (o *Reading) UnmarshalJSON(data []byte) error {
 	var out Reading
 	if value, ok := members["level"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'level' must not be null in Reading")
+			return atProperty(fmt.Errorf("required field 'level' must not be null in Reading"), "level")
 		}
-		if err := unmarshalValue(value, &out.Level); err != nil {
+		if err := decodeProperty(value, &out.Level, "level"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["shape"]; ok {
-		if err := unmarshalValue(value, &out.Shape); err != nil {
+		if err := decodeProperty(value, &out.Shape, "shape"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["inlineLevel"]; ok {
-		if err := unmarshalValue(value, &out.InlineLevel); err != nil {
+		if err := decodeProperty(value, &out.InlineLevel, "inlineLevel"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["nothing"]; ok {
-		if err := unmarshalValue(value, &out.Nothing); err != nil {
+		if err := decodeProperty(value, &out.Nothing, "nothing"); err != nil {
 			return err
 		}
 	}

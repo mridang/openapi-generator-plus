@@ -87,14 +87,14 @@ func (o *Packet) UnmarshalJSON(data []byte) error {
 	var out Packet
 	if value, ok := members["kind"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'kind' must not be null in Packet")
+			return atProperty(fmt.Errorf("required field 'kind' must not be null in Packet"), "kind")
 		}
-		if err := unmarshalValue(value, &out.Kind); err != nil {
+		if err := decodeProperty(value, &out.Kind, "kind"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["weightKg"]; ok {
-		if err := unmarshalValue(value, &out.WeightKg); err != nil {
+		if err := decodeProperty(value, &out.WeightKg, "weightKg"); err != nil {
 			return err
 		}
 	}

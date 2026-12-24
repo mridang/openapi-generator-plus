@@ -72,7 +72,7 @@ func (o *LooseListing) UnmarshalJSON(data []byte) error {
 	}
 	var out LooseListing
 	if value, ok := members["members"]; ok {
-		if err := unmarshalValue(value, &out.Members); err != nil {
+		if err := decodeProperty(value, &out.Members, "members"); err != nil {
 			return err
 		}
 	}

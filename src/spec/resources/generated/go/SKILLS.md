@@ -595,6 +595,8 @@ Every operation, also one with no parameters and no security, takes `RequestOpti
 
 Every operation has a `...WithHTTPInfo` variant that returns an `ApiResult` with the status code, the headers, the raw body and the decoded data; it is the way to read a response header. `timeout` on the transport options is one end-to-end budget in milliseconds for the whole call (default 60000), and a call that exceeds it fails with `NetworkTimeoutException`. `NewTransportOptionsBuilder().InjectRequestID(true)` adds a unique `X-Request-ID` header to every request unless you set your own.
 
+`NewTransportOptionsBuilder().IdempotencyHeader("Idempotency-Key")` (off by default) adds one generated key to every call whose method is not GET, HEAD, OPTIONS or TRACE; every retry of the call sends the same value, and a key you send yourself is kept.
+
 ### Cookie parameters
 
 A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ErrInvalidCookie` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
@@ -609,7 +611,7 @@ A compressed response is decoded for you, and [README.md](README.md) lists the e
 
 ### Hooks and telemetry
 
-One optional hook runs around every call: `petstore.NewClientWithToken(host, token, nil, petstore.WithCallHook(hook))` (or `NewConfigurationBuilder().CallHook(hook)`). `CallHook.Start(ctx, info, headers)` runs once per call after the headers are final and may edit them; it returns a `CallObserver` (or `nil`) whose `Finish(outcome)` runs exactly once with the status (`0` when no response arrived), the response headers (the zero value when none arrived; `Get` and `Values` read them), the error and the `Duration` of the call on the client's clock. An error from `Start` reaches the caller; a panic in `Finish` is recovered. `ChainCallHooks(a, b)` starts in order and finishes in reverse. `otelhook.New()` (package `pkg/otelhook`) records one span, `http.client.request.count` and `http.client.request.duration` per call; it needs `go.opentelemetry.io/otel` in your module.
+One optional hook runs around every call: `petstore.NewClientWithToken(host, token, nil, petstore.WithCallHook(hook))` (or `NewConfigurationBuilder().CallHook(hook)`). `CallHook.Start(ctx, info, headers)` runs once per call after the headers are final and may edit them; it returns a `CallObserver` (or `nil`) whose `Finish(outcome)` runs exactly once with the status (`0` when no response arrived), the response headers (the zero value when none arrived; `Get` and `Values` read them), the error and the `Duration` of the call on the client's clock. An error from `Start` reaches the caller; a panic in `Finish` is recovered. An observer that also has a `Retry(info)` method (`RetryObserver`) is told of each retry before its wait with a `RetryInfo` (`Attempt`, `Delay`, `StatusCode`, `Error`). `ChainCallHooks(a, b)` starts in order and finishes in reverse. `otelhook.New()` (package `pkg/otelhook`) records one span, `http.client.request.count` and `http.client.request.duration` per call; it needs `go.opentelemetry.io/otel` in your module.
 
 ## API Methods
 

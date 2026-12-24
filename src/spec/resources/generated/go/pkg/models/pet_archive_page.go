@@ -85,12 +85,12 @@ func (o *PetArchivePage) UnmarshalJSON(data []byte) error {
 	}
 	var out PetArchivePage
 	if value, ok := members["items"]; ok {
-		if err := unmarshalValue(value, &out.Items); err != nil {
+		if err := decodeProperty(value, &out.Items, "items"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["next_cursor"]; ok {
-		if err := unmarshalValue(value, &out.NextCursor); err != nil {
+		if err := decodeProperty(value, &out.NextCursor, "next_cursor"); err != nil {
 			return err
 		}
 	}

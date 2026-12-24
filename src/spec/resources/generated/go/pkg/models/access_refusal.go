@@ -73,9 +73,9 @@ func (o *AccessRefusal) UnmarshalJSON(data []byte) error {
 	var out AccessRefusal
 	if value, ok := members["error"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'error' must not be null in AccessRefusal")
+			return atProperty(fmt.Errorf("required field 'error' must not be null in AccessRefusal"), "error")
 		}
-		if err := unmarshalValue(value, &out.Error); err != nil {
+		if err := decodeProperty(value, &out.Error, "error"); err != nil {
 			return err
 		}
 	}

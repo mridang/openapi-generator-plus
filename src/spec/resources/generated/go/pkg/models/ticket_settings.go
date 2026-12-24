@@ -111,22 +111,22 @@ func (o *TicketSettings) UnmarshalJSON(data []byte) error {
 	}
 	var out TicketSettings
 	if value, ok := members["options"]; ok {
-		if err := unmarshalValue(value, &out.Options); err != nil {
+		if err := decodeProperty(value, &out.Options, "options"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["server"]; ok {
-		if err := unmarshalValue(value, &out.Server); err != nil {
+		if err := decodeProperty(value, &out.Server, "server"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["pace"]; ok {
-		if err := unmarshalValue(value, &out.Pace); err != nil {
+		if err := decodeProperty(value, &out.Pace, "pace"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["proof"]; ok {
-		if err := unmarshalValue(value, &out.Proof); err != nil {
+		if err := decodeProperty(value, &out.Proof, "proof"); err != nil {
 			return err
 		}
 	}

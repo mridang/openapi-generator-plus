@@ -251,47 +251,47 @@ func (o *DossierStep) UnmarshalJSON(data []byte) error {
 	}
 	var out DossierStep
 	if value, ok := members["outputs"]; ok {
-		if err := unmarshalValue(value, &out.Outputs); err != nil {
+		if err := decodeProperty(value, &out.Outputs, "outputs"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["gate"]; ok {
-		if err := unmarshalValue(value, &out.Gate); err != nil {
+		if err := decodeProperty(value, &out.Gate, "gate"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["effect"]; ok {
-		if err := unmarshalValue(value, &out.Effect); err != nil {
+		if err := decodeProperty(value, &out.Effect, "effect"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["kind"]; ok {
-		if err := unmarshalValue(value, &out.Kind); err != nil {
+		if err := decodeProperty(value, &out.Kind, "kind"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["verdict"]; ok {
-		if err := unmarshalValue(value, &out.Verdict); err != nil {
+		if err := decodeProperty(value, &out.Verdict, "verdict"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["phase"]; ok {
-		if err := unmarshalValue(value, &out.Phase); err != nil {
+		if err := decodeProperty(value, &out.Phase, "phase"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["labels"]; ok {
-		if err := unmarshalValue(value, &out.Labels); err != nil {
+		if err := decodeProperty(value, &out.Labels, "labels"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["mode"]; ok {
-		if err := unmarshalValue(value, &out.Mode); err != nil {
+		if err := decodeProperty(value, &out.Mode, "mode"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["tag"]; ok {
-		if err := unmarshalValue(value, &out.Tag); err != nil {
+		if err := decodeProperty(value, &out.Tag, "tag"); err != nil {
 			return err
 		}
 	}

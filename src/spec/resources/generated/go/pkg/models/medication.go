@@ -99,19 +99,19 @@ func (o *Medication) UnmarshalJSON(data []byte) error {
 	var out Medication
 	if value, ok := members["drugName"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'drugName' must not be null in Medication")
+			return atProperty(fmt.Errorf("required field 'drugName' must not be null in Medication"), "drugName")
 		}
-		if err := unmarshalValue(value, &out.DrugName); err != nil {
+		if err := decodeProperty(value, &out.DrugName, "drugName"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["dosage"]; ok {
-		if err := unmarshalValue(value, &out.Dosage); err != nil {
+		if err := decodeProperty(value, &out.Dosage, "dosage"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["notes"]; ok {
-		if err := unmarshalValue(value, &out.Notes); err != nil {
+		if err := decodeProperty(value, &out.Notes, "notes"); err != nil {
 			return err
 		}
 	}

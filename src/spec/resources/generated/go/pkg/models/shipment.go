@@ -99,19 +99,19 @@ func (o *Shipment) UnmarshalJSON(data []byte) error {
 	var out Shipment
 	if value, ok := members["kind"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'kind' must not be null in Shipment")
+			return atProperty(fmt.Errorf("required field 'kind' must not be null in Shipment"), "kind")
 		}
-		if err := unmarshalValue(value, &out.Kind); err != nil {
+		if err := decodeProperty(value, &out.Kind, "kind"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["customsCode"]; ok {
-		if err := unmarshalValue(value, &out.CustomsCode); err != nil {
+		if err := decodeProperty(value, &out.CustomsCode, "customsCode"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["postcode"]; ok {
-		if err := unmarshalValue(value, &out.Postcode); err != nil {
+		if err := decodeProperty(value, &out.Postcode, "postcode"); err != nil {
 			return err
 		}
 	}

@@ -78,7 +78,7 @@ func (o *RequiredNullable) UnmarshalJSON(data []byte) error {
 	}
 	var out RequiredNullable
 	if value, ok := members["note"]; ok {
-		if err := unmarshalValue(value, &out.Note); err != nil {
+		if err := decodeProperty(value, &out.Note, "note"); err != nil {
 			return err
 		}
 	}

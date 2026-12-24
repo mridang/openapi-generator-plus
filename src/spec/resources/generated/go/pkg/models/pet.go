@@ -319,48 +319,48 @@ func (o *Pet) UnmarshalJSON(data []byte) error {
 	}
 	var out Pet
 	if value, ok := members["id"]; ok {
-		if err := unmarshalValue(value, &out.Id); err != nil {
+		if err := decodeProperty(value, &out.Id, "id"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["microchipId"]; ok {
-		if err := unmarshalValue(value, &out.MicrochipId); err != nil {
+		if err := decodeProperty(value, &out.MicrochipId, "microchipId"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["name"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'name' must not be null in Pet")
+			return atProperty(fmt.Errorf("required field 'name' must not be null in Pet"), "name")
 		}
-		if err := unmarshalValue(value, &out.Name); err != nil {
+		if err := decodeProperty(value, &out.Name, "name"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["category"]; ok {
-		if err := unmarshalValue(value, &out.Category); err != nil {
+		if err := decodeProperty(value, &out.Category, "category"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["photoUrls"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'photoUrls' must not be null in Pet")
+			return atProperty(fmt.Errorf("required field 'photoUrls' must not be null in Pet"), "photoUrls")
 		}
-		if err := unmarshalValue(value, &out.PhotoUrls); err != nil {
+		if err := decodeProperty(value, &out.PhotoUrls, "photoUrls"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["tags"]; ok {
-		if err := unmarshalValue(value, &out.Tags); err != nil {
+		if err := decodeProperty(value, &out.Tags, "tags"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["status"]; ok {
-		if err := unmarshalValue(value, &out.Status); err != nil {
+		if err := decodeProperty(value, &out.Status, "status"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["location"]; ok {
-		if err := unmarshalValue(value, &out.Location); err != nil {
+		if err := decodeProperty(value, &out.Location, "location"); err != nil {
 			return err
 		}
 	}
@@ -370,27 +370,27 @@ func (o *Pet) UnmarshalJSON(data []byte) error {
 		}
 	}
 	if value, ok := members["thumbnailRef"]; ok {
-		if err := unmarshalValue(value, &out.ThumbnailRef); err != nil {
+		if err := decodeProperty(value, &out.ThumbnailRef, "thumbnailRef"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["linkTemplate"]; ok {
-		if err := unmarshalValue(value, &out.LinkTemplate); err != nil {
+		if err := decodeProperty(value, &out.LinkTemplate, "linkTemplate"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["ownerEmail"]; ok {
-		if err := unmarshalValue(value, &out.OwnerEmail); err != nil {
+		if err := decodeProperty(value, &out.OwnerEmail, "ownerEmail"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["weightKg"]; ok {
-		if err := unmarshalValue(value, &out.WeightKg); err != nil {
+		if err := decodeProperty(value, &out.WeightKg, "weightKg"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["nickname"]; ok {
-		if err := unmarshalValue(value, &out.Nickname); err != nil {
+		if err := decodeProperty(value, &out.Nickname, "nickname"); err != nil {
 			return err
 		}
 	}

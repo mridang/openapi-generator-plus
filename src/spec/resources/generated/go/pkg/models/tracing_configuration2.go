@@ -85,12 +85,12 @@ func (o *TracingConfiguration2) UnmarshalJSON(data []byte) error {
 	}
 	var out TracingConfiguration2
 	if value, ok := members["workflowName"]; ok {
-		if err := unmarshalValue(value, &out.WorkflowName); err != nil {
+		if err := decodeProperty(value, &out.WorkflowName, "workflowName"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["teamKey"]; ok {
-		if err := unmarshalValue(value, &out.TeamKey); err != nil {
+		if err := decodeProperty(value, &out.TeamKey, "teamKey"); err != nil {
 			return err
 		}
 	}

@@ -235,27 +235,27 @@ func (o *PackageRoots) UnmarshalJSON(data []byte) error {
 	var out PackageRoots
 	if value, ok := members["java"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'java' must not be null in PackageRoots")
+			return atProperty(fmt.Errorf("required field 'java' must not be null in PackageRoots"), "java")
 		}
-		if err := unmarshalValue(value, &out.Java); err != nil {
+		if err := decodeProperty(value, &out.Java, "java"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["system"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'system' must not be null in PackageRoots")
+			return atProperty(fmt.Errorf("required field 'system' must not be null in PackageRoots"), "system")
 		}
-		if err := unmarshalValue(value, &out.System); err != nil {
+		if err := decodeProperty(value, &out.System, "system"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["kind"]; ok {
-		if err := unmarshalValue(value, &out.Kind); err != nil {
+		if err := decodeProperty(value, &out.Kind, "kind"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["ui:control"]; ok {
-		if err := unmarshalValue(value, &out.UiControl); err != nil {
+		if err := decodeProperty(value, &out.UiControl, "ui:control"); err != nil {
 			return err
 		}
 	}
