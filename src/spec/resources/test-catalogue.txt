@@ -839,6 +839,7 @@ langelixir124 | A renewal that fails with any error of the SDK leaves the 401 as
 langelixir125 | A custom authenticator that can drop its credential is replayed after a 401.
 langelixir126 | A 503 on the OpenID Connect discovery request is retried under the retry settings of the transport.
 langelixir127 | A proxy user name that stands alone is masked in the printable transport options.
+langelixir128 | An additional property named like an unset declared property is not written.
 langgo001 | Multipart model part uses wire keys.
 langgo002 | A multipart file part takes the field name as its filename and its content type from that name's extension, application/octet-stream when it has none.
 langgo003 | Upload field accepts an io reader.
@@ -1841,6 +1842,9 @@ langswift111 | An API key comes from the argument, else the environment variable
 langswift112 | A binary return type gets the raw bytes of a JSON body that is an array or a scalar.
 langswift113 | The printable transport options mask a proxy user name that stands alone.
 langswift114 | An additional property named like an unset declared property is not written.
+langswift115 | A byte field of a form urlencoded body is written as its base64 text.
+langswift116 | An allow reserved object parameter writes each field with its reserved characters literal.
+langswift117 | The API-key query wrapper joins its key with an ampersand when the path already has a query.
 lifecycle001 | The client exposes every API group
 lifecycle002 | An API key in header mode rejects CRLF and non-ASCII characters
 lifecycle003 | The API key authenticator in query mode accepts non-ASCII characters

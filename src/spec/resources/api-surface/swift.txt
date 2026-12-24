@@ -478,6 +478,7 @@ PetstoreClient.ApiKeyAuthenticator: override func authHeaders() async -> [String
 PetstoreClient.ApiKeyAuthenticator: override func cookieParams() -> [String: String]
 PetstoreClient.ApiKeyAuthenticator: override func host() -> String
 PetstoreClient.ApiKeyAuthenticator: override func queryParams() -> [String: String]
+PetstoreClient.ApiKeyAuthenticator: static func fromEnvironment(host: String, keyParamName: String, apiKey: String? = nil, location: ApiKeyLocation) throws -> ApiKeyAuthenticator
 PetstoreClient.ApiKeyAuthenticator: var debugDescription: String { get }
 PetstoreClient.ApiKeyAuthenticator: var description: String { get }
 PetstoreClient.ApiKeyHeaderAuthenticator: conforms to PetstoreClient.Authenticator
@@ -741,6 +742,7 @@ PetstoreClient.BasicAuthenticator: inherits from PetstoreClient.BaseAuthenticato
 PetstoreClient.BasicAuthenticator: init(host: String, username: String, password: String) throws
 PetstoreClient.BasicAuthenticator: override func authHeaders() async -> [String: String]
 PetstoreClient.BasicAuthenticator: override func host() -> String
+PetstoreClient.BasicAuthenticator: static func fromEnvironment(host: String, username: String? = nil, password: String? = nil) throws -> BasicAuthenticator
 PetstoreClient.BasicAuthenticator: var debugDescription: String { get }
 PetstoreClient.BasicAuthenticator: var description: String { get }
 PetstoreClient.BearerAuthenticator: conforms to PetstoreClient.Authenticator
@@ -756,6 +758,7 @@ PetstoreClient.BearerAuthenticator: init(host: String, token: String) throws
 PetstoreClient.BearerAuthenticator: init(host: String, tokenProvider: @escaping () async throws -> String)
 PetstoreClient.BearerAuthenticator: override func authHeaders() async throws -> [String: String]
 PetstoreClient.BearerAuthenticator: override func host() -> String
+PetstoreClient.BearerAuthenticator: static func fromEnvironment(host: String, token: String? = nil) throws -> BearerAuthenticator
 PetstoreClient.BearerAuthenticator: var debugDescription: String { get }
 PetstoreClient.BearerAuthenticator: var description: String { get }
 PetstoreClient.BinaryVault: conforms to Swift.Decodable

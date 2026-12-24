@@ -2112,13 +2112,13 @@ defmodule PetstoreClient.ObjectSerializerTest do
     test "models whose decimal fields are numerically equal compare equal whatever their trailing zeros" do
       first =
         PetstoreClient.ObjectSerializer.deserialize(
-          ~s({"weightKg":2.5,"pricePerKg":"1.5"}),
+          ~s({"weightKg":2.5,"pricePerKg":1.5}),
           "DryFood"
         )
 
       second =
         PetstoreClient.ObjectSerializer.deserialize(
-          ~s({"weightKg":2.50,"pricePerKg":"1.50"}),
+          ~s({"weightKg":2.50,"pricePerKg":1.50}),
           "DryFood"
         )
 

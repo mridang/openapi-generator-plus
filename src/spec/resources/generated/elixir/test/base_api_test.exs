@@ -4979,13 +4979,12 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert {:error, %PetstoreClient.Errors.UnauthorizedException{status_code: 401}} =
              put_thing(oauth_state(renewal.(timed_out)), nil, "application/json")
 
-    assert_raise PetstoreClient.Errors.CancelledException, fn ->
-      put_thing(
-        oauth_state(renewal.(%PetstoreClient.Errors.CancelledException{})),
-        nil,
-        "application/json"
-      )
-    end
+    assert {:error, %PetstoreClient.Errors.CancelledException{}} =
+             put_thing(
+               oauth_state(renewal.(%PetstoreClient.Errors.CancelledException{})),
+               nil,
+               "application/json"
+             )
   end
 
   # An authenticator that is not an OAuth 2 one: it holds a counter that a 401 moves on, so the
@@ -5014,8 +5013,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     state = %{oauth_state(client) | authenticator: %DroppingAuthenticator{agent: agent}}
 
-    assert {:ok, %PetstoreClient.ApiResult{status_code: 200}} =
-             put_thing(state, nil, "application/json")
+    assert {:ok, nil} = put_thing(state, nil, "application/json")
 
     assert Enum.map(api_requests(client), fn {_url, headers} -> headers["Authorization"] end) == [
              "Bearer 0",
