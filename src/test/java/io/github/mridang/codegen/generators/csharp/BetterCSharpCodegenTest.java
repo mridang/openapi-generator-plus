@@ -1930,7 +1930,9 @@ class BetterCSharpCodegenTest {
     final IllegalArgumentException refused =
         org.junit.jupiter.api.Assertions.assertThrows(
             IllegalArgumentException.class, () -> BetterCSharpCodegen.resolveTargetFramework("net6.0"));
-    assertTrue(refused.getMessage().contains("net6.0"), refused.getMessage());
+    assertEquals(
+        "targetFramework 'net6.0' is not supported; the supported value is net10.0",
+        String.valueOf(refused.getMessage()));
   }
 
   @Test
