@@ -115,6 +115,11 @@ public sealed class ResponseHeaders
             : [];
     }
 
+    /// <summary>The first value of a header, or null when the response does not carry it.</summary>
+    /// <param name="name">The header name, in any case.</param>
+    /// <returns>The first value in the order received, or null.</returns>
+    public string? FirstValue(string name) => FirstOf(GetValues(name));
+
     /// <summary>The first of a list of values, or null when the list is empty.</summary>
     internal static string? FirstOf(IReadOnlyList<string> values) =>
         values is [var first, ..] ? first : null;

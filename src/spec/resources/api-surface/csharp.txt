@@ -4864,6 +4864,7 @@ PetstoreClient.ResponseHeaders: public bool TryGetValues(string name, out System
 PetstoreClient.ResponseHeaders: public static PetstoreClient.ResponseHeaders Empty { get; }
 PetstoreClient.ResponseHeaders: public static PetstoreClient.ResponseHeaders From(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string, System.Collections.Generic.IEnumerable<string>>> headers)
 PetstoreClient.ResponseHeaders: public static PetstoreClient.ResponseHeaders From(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string, string>> headers)
+PetstoreClient.ResponseHeaders: public string? FirstValue(string name)
 PetstoreClient.SecretString: public .ctor(string value)
 PetstoreClient.SecretString: public override bool Equals(object? obj)
 PetstoreClient.SecretString: public override int GetHashCode()
