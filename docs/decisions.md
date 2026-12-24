@@ -1652,6 +1652,56 @@ No text carries parser detail or the name of a class of the platform.
 
 **Consequences.** The Rust adapter and the Ruby, Elixir and Swift recipes change, and their recipe tests assert the empty description. Nothing else changes.
 
+## D406: The JSON form of a secret in Rust and Swift is the codec, and the other forms print the placeholder
+
+**Context.** [#785](https://github.com/mridang/openapi-generator-plus/issues/785): D288 says that every default text, structure or JSON form of a secret prints the placeholder and that the codec reads and writes the plain string. In Rust and Swift the `Serialize` and `Encodable` conformance of the type is the codec of the SDK, so the two sentences cannot both hold for it. PHP and Ruby refuse or mask the native serialisation of a secret, Python refuses to pickle it, and Java, Kotlin, C#, Go, Node and Dart write the placeholder from their stand-alone JSON form.
+
+**Options considered.** (1) Keep the conformance as the codec and record it. (2) Give every secret field of every model a field-level `serialize_with` or `encode` and make the conformance write the placeholder.
+
+**Decision.** Option 1. In Rust and Swift the conformance of `SecretString` writes the plain string, because it is the codec the models use, and it is the one documented place where a secret is written in clear. Its `Debug`, `Display`, `description` and `debugDescription` forms print the placeholder. A caller who encodes a secret with `serde_json` or `JSONEncoder` outside the SDK serializer therefore writes the value, and the Rust and Swift pages say so.
+
+**Consequences.** No code changes; the exception is now a decision and not a gap. Option 2 needs a field-level hook on every model and can be taken later with its own decision.
+
+## D407: The factories of Paginator are hidden in every SDK and the set is one
+
+**Context.** [#784](https://github.com/mridang/openapi-generator-plus/issues/784): the factories of `Paginator` are public in seven SDKs and hidden in five, and D123 names only `items()` and `pages()` as the public surface.
+
+**Decision.** Following D123, the public surface of a paginator is `items()` and `pages()`. Every factory is hidden in the idiom of the language (`internal`, unexported, `@doc false`, `@internal`, package-private). The factory set is `ofCursor` with a `hasMore` argument, and nothing else: the separate `ofId` of Node, C# and Elixir and the `from_pages` of Rust fold into it, and PHP builds the same closure in the base API class.
+
+**Consequences.** Java, Node, Python, Ruby, PHP, Dart and Rust hide their factories and the API surface snapshots change with them; this is a breaking change for a caller that paged a hand-written endpoint, and it is recorded on the issue for the language sessions that take it.
+
+## D408: A stream exposes no counter and no closed flag
+
+**Context.** [#788](https://github.com/mridang/openapi-generator-plus/issues/788): the bytes delivered, the lines read and the closed flag of a stream are public in Ruby, Rust and Elixir only.
+
+**Decision.** The nine SDKs without the accessors are the majority and D118 gives a stream no surface beyond reading and closing it, so no SDK exposes the counters or the flag. They stay in the text form of the stream, whose field names are #712.
+
+**Consequences.** Ruby (`bytes_delivered`, `closed?`), Rust (`bytes_delivered`, `is_closed`, `lines_read`) and Elixir (`bytes_delivered/1`) make them private, with their tests moved to the text form.
+
+## D409: One public version constant in every SDK
+
+**Context.** [#789](https://github.com/mridang/openapi-generator-plus/issues/789): `__version__` in Python and `VERSION` in Ruby are the only public constants, and the version is written in two or three places in the other SDKs.
+
+**Decision.** Every SDK has one public constant, spelled in the idiom of the language: `VERSION` in Java, Kotlin, C#, PHP, Ruby, Dart, Swift, Elixir (`@version` with `version/0`) and Rust (`VERSION` from `CARGO_PKG_VERSION`), `__version__` in Python, `VERSION` in Node, and `Version` in Go. The default `User-Agent` and the telemetry scope read it.
+
+**Consequences.** Language sessions add the constant and replace the private copies; Python and Ruby already comply.
+
+## D410: The generated Makefiles share one set of target names
+
+**Context.** [#791](https://github.com/mridang/openapi-generator-plus/issues/791).
+
+**Decision.** Every Makefile has `build`, `install`, `test`, `lint`, `format`, `analyze`, `docs`, `clean`, `examples` and `examples-run`, and `audit` where D181 gives one. `analyze` runs the static analysis of the language (`typecheck`, `vet`, `dialyzer` and the like map to it), and is a no-op that prints that there is none in a language without one. `install` fetches the dependencies, or does nothing where the build tool does. The old names stay as aliases until the next major version. `all` and `format-check` are not part of the set.
+
+**Consequences.** Each `makefile.mustache` and its golden gain the missing targets.
+
+## D411: The pagination tests live in the test file of the paginator
+
+**Context.** [#795](https://github.com/mridang/openapi-generator-plus/issues/795).
+
+**Decision.** A unit test mirrors its source file, so the `pagination` catalogue rows are in `PaginatorTest`, `paginator_test` or its spelling in every SDK, as they already are in PHP and Go, and no row stays in the base API test or in the pet API test.
+
+**Consequences.** Language sessions move the rows and add the paginator test template to the thin-template list of the language.
+
 ## Decision numbers in use
 
 D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
