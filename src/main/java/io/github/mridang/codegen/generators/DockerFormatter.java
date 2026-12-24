@@ -40,7 +40,13 @@ import org.slf4j.LoggerFactory;
  */
 final class DockerFormatter {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(DockerFormatter.class);
+    /**
+     * The log configuration of the command line prints the warnings of the upstream packages and only the errors of
+     * any other, so a formatter that was skipped would not be reported under the name of this class.
+     */
+    static final String LOGGER_NAME = "org.openapitools.codegen.DockerFormatter";
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(LOGGER_NAME);
 
     /**
      * How many formatter containers may run at once in this JVM. Formatters share a
