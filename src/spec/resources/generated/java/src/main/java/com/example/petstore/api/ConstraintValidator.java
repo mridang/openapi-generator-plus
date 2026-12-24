@@ -318,27 +318,6 @@ final class ConstraintValidator {
     }
   }
 
-  static void maximum(
-      @Nullable Number value, double limit, String prefix, String name, String message) {
-    if (value != null && !(value.doubleValue() <= limit)) {
-      throw refused(prefix, name, message);
-    }
-  }
-
-  static void exclusiveMinimum(
-      @Nullable Number value, double limit, String prefix, String name, String message) {
-    if (value != null && !(value.doubleValue() > limit)) {
-      throw refused(prefix, name, message);
-    }
-  }
-
-  static void exclusiveMaximum(
-      @Nullable Number value, double limit, String prefix, String name, String message) {
-    if (value != null && !(value.doubleValue() < limit)) {
-      throw refused(prefix, name, message);
-    }
-  }
-
   /* An integer bound is compared exactly: a double holds no integer above 2^53, so a value one
    * past the bound would round onto it and pass. */
   static void minimum(
@@ -348,6 +327,13 @@ final class ConstraintValidator {
       String name,
       String message) {
     if (value != null && compareExact(value, limit) < 0) {
+      throw refused(prefix, name, message);
+    }
+  }
+
+  static void maximum(
+      @Nullable Number value, double limit, String prefix, String name, String message) {
+    if (value != null && !(value.doubleValue() <= limit)) {
       throw refused(prefix, name, message);
     }
   }
@@ -364,12 +350,26 @@ final class ConstraintValidator {
   }
 
   static void exclusiveMinimum(
+      @Nullable Number value, double limit, String prefix, String name, String message) {
+    if (value != null && !(value.doubleValue() > limit)) {
+      throw refused(prefix, name, message);
+    }
+  }
+
+  static void exclusiveMinimum(
       @Nullable Number value,
       java.math.BigDecimal limit,
       String prefix,
       String name,
       String message) {
     if (value != null && compareExact(value, limit) <= 0) {
+      throw refused(prefix, name, message);
+    }
+  }
+
+  static void exclusiveMaximum(
+      @Nullable Number value, double limit, String prefix, String name, String message) {
+    if (value != null && !(value.doubleValue() < limit)) {
       throw refused(prefix, name, message);
     }
   }
