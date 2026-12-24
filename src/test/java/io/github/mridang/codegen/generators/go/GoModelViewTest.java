@@ -298,7 +298,7 @@ class GoModelViewTest {
     assertThat(render(work, "mapped.go"))
         .contains("// Mapped is a union type (oneOf).")
         .contains("readDiscriminator(data, \"Mapped\", \"kind\")")
-        .contains("missing discriminator property");
+        .contains("Missing discriminator property");
     assertThat(render(work, "some.go"))
         .contains("// Some is a union type (anyOf).")
         .contains("data does not match any anyOf schemas for Some");

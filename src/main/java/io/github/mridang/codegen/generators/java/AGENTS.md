@@ -448,7 +448,7 @@ Where: `api_exception.mustache`. Test: `ApiExceptionTest`.
 ## Decisions taken in batch 10
 
 ### Fixed (code and test)
-- F1103 (D79): a CA certificate that cannot be read says `failed to read CA certificate from "<path>": <cause>`, one that holds no certificate or does not parse says `failed to parse CA certificate from "<path>": <cause>` (an empty or non-PEM file gives `no PEM blocks found or unparseable`). Where: `default_api_client.mustache`. Test: `DefaultApiClientUnitTest` (`nonexistentCaCertPathFailsFast`, `garbagePemCaCertPathThrowsIllegalArgumentException`, `emptyCaCertFileIsReportedAsNoPemBlocks`).
+- F1103 (D79): a CA certificate that cannot be read says `failed to read CA certificate from "<path>": <cause>`, one that holds no certificate or does not parse says `failed to parse CA certificate from "<path>": <cause>` (an empty or non-PEM file gives `no PEM blocks found`). Where: `default_api_client.mustache`. Test: `DefaultApiClientUnitTest` (`nonexistentCaCertPathFailsFast`, `garbagePemCaCertPathThrowsIllegalArgumentException`, `emptyCaCertFileIsReportedAsNoPemBlocks`).
 - F1118: `ServerConfiguration.getUrl` validates every variable, then substitutes in one pass over the template, so a value that contains `{other}` is never expanded again and an unknown placeholder stays literal. Where: `server_configuration.mustache`. Test: `ServerConfigurationTest`.
 - F1088: `make lint` runs `mvn spotless:check checkstyle:check spotbugs:check`. Where: `makefile.mustache`.
 - F1094: the jar manifest carries `Automatic-Module-Name` set to the invoker package (maven-jar-plugin 3.4.2). No `module-info.java`. Where: `pom.mustache`.
