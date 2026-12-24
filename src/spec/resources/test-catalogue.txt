@@ -2645,6 +2645,18 @@ options070 | A per-call timeout is refused with the same canonical message as th
 options071 | A negative idleTimeout is refused with the one decided text, on the transport options and for one stream call
 options800 | A raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message. | multi
 options801 | A raw query on a call with no query parameters starts the query, and an empty raw query adds nothing.
+options802 | A rawBody on a call with a JSON object body is merged after the documented properties in the order of the map, and a key named like a documented property replaces its value in place.
+options803 | A rawBody on a call with no request body is the whole JSON body with the content type application/json, and an empty rawBody adds nothing and creates no body.
+options804 | A rawBody on a call whose request body is not a JSON object is refused before any request with the canonical message.
+options805 | A rawBody value of null is sent as JSON null, nested maps and lists keep their shape, and a rawBody given to one call does not change the next call of the client.
+options806 | The request method sends the method, the path under the base URL and the headers it was given, and returns the status, the headers, the raw body and the decoded JSON of the response.
+options807 | The request method sends a body as JSON with the content type application/json, repeats the key of a list query value, leaves out a null query value and sends no body for a null body.
+options808 | The request method applies the authenticator, the default headers and the retries of the client as a documented call does, and a header it is given wins over a default header.
+options809 | The request method raises the typed error of the status for a non-2xx answer, the same type a documented call raises.
+options810 | The request method refuses an unknown HTTP method and a path that neither starts with a slash nor is an absolute URL before any request with the canonical message.
+options811 | The request method reports the call to the call hook with the operation id request and the path as the URL template.
+options812 | The request method ends a call that was cancelled before or during the request with the cancellation error of the language, and a per-call timeout shorter than the answer raises the network timeout error.
+options813 | The request method sends an absolute URL as it is, and a path with a query keeps it and appends the query it was given with an ampersand.
 pagination001 | A paged operation reads no page until the first item or page is requested
 pagination002 | A token-cursor operation yields every item of every page in order and sends the next page's cursor
 pagination003 | The next request is sent only when the consumer asks for more items

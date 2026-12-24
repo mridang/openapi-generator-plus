@@ -233,7 +233,17 @@ defmodule {{moduleName}}.EventStream do
     :ok
   end
 
-  @request_keys [:timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, :server, :content_type]
+  @request_keys [
+    :timeout,
+    :headers,
+    :max_retries,
+    :raw_query,
+    :raw_body,
+    :cancellation_token,
+    :idle_timeout,
+    :server,
+    :content_type
+  ]
 
   @doc """
   The per-call settings of one request of a stream: the keys of `opts` an operation reads, with

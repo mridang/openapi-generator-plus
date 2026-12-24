@@ -246,12 +246,46 @@ A new operation in the API adds a method to the trait, so a fake that implements
 
 Every operation takes an `options` argument (`Option<&...Options>`), including an
 operation with no parameters and no security. Besides the operation's own
-optional parameters it carries four settings for that one call: `timeout(Duration)` replaces the client's end-to-end timeout (zero is
+optional parameters it carries five settings for that one call: `timeout(Duration)` replaces the client's end-to-end timeout (zero is
 refused with `ConfigurationException::InvalidTimeout`), `max_retries(u32)` replaces
 its retry budget (`0` turns retries off), `header(name, value)` adds a header
 that wins over the client's default headers and the operation's header
-parameters, and `raw_query(&str)` sets query text for the call. Authentication headers are applied after the headers.
+parameters, `raw_query(&str)` sets query text for the call, and `raw_body(Vec<(String, JsonValue)>)` adds fields to the JSON body. Authentication headers are applied after the headers.
 `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+```rust statements
+use petstore::api::options::*;
+use petstore::{JsonValue, Client};
+
+let host = std::env::var("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")?;
+let token = std::env::var("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")?;
+let client = Client::with_token(Some(&host), Some(&token), None)?;
+let options = SearchDocumentsOptions::new()
+    .raw_body(vec![("source".to_string(), JsonValue::from_json_str(r#""import""#)?)]);
+let result = client.documents.search_documents(Some(&options)).await;
+let value = result?;
+println!("{value:?}");
+client.close();
+```
+
+```rust statements
+use petstore::{JsonValue, Client, RequestOptions};
+
+let host = std::env::var("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")?;
+let token = std::env::var("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")?;
+let client = Client::with_token(Some(&host), Some(&token), None)?;
+let query = vec![("limit".to_string(), JsonValue::from_json_str("10")?)];
+let body = JsonValue::from_json_str(r#"{"name":"Rex"}"#)?;
+let result = client
+    .request("POST", "/v1/undocumented", Some(&query), None, Some(&body), Some(RequestOptions::new().max_retries(1)))
+    .await?;
+println!("{} {:?}", result.status_code(), result.data());
+client.close();
+```
 
 ### Hooks and telemetry
 

@@ -1,0 +1,29 @@
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+{{#kotlinClient.examples}}
+```kotlin file
+import {{invokerPackage}}.{{clientClassName}}
+{{#arguments}}
+{{#argument.decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/argument.decidedSlot.slotLines.optionsImport}}
+{{/arguments}}
+
+suspend fun {{operation.operationId}}WithRawBody(client: {{clientClassName}}) {
+{{#options}}
+    client.{{property}}.{{operation.operationId}}(options = {{{dataType}}}(rawBody = mapOf("extraField" to "value")))
+{{/options}}
+}
+```
+
+{{/kotlinClient.examples}}
+```kotlin statements
+import {{invokerPackage}}.{{clientClassName}}
+import kotlinx.coroutines.runBlocking
+
+val client = {{clientClassName}}.withToken("https://api.example.com", "token")
+val result = runBlocking { client.request("GET", "/v1/ping", query = mapOf("verbose" to true)) }
+println("${result.statusCode} ${result.data}")
+```

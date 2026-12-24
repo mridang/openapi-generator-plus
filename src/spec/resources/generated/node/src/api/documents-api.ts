@@ -51,7 +51,7 @@ export class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   /**
    * @param options options for query, header, form, and cookie parameters
    * @param options.contentTypes The content types to match. (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @return DocumentShapes
    * @throws {ApiException} if fails to make API call
    */
@@ -80,7 +80,7 @@ export class DocumentsApi extends BaseApi implements DocumentsApiInterface {
 
   /**
    *  (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @throws {ApiException} if fails to make API call
    */
   async searchDocumentsWithHttpInfo(

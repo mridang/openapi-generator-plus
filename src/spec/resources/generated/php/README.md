@@ -294,7 +294,7 @@ A new operation in the API adds a method to the interface, so a fake that implem
 
 ### Per-call options
 
-Every operation takes an options object as its last argument, even one with no query, header, form or cookie parameter and no security scheme (`$api->operation()` with no argument still works). It accepts four fields for that one call: `timeout` (milliseconds, positive), `headers` (a name to value map that wins over a configured header of the same name), `maxRetries` (0 or more) and `rawQuery`. They replace the transport settings for that call only. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+Every operation takes an options object as its last argument, even one with no query, header, form or cookie parameter and no security scheme (`$api->operation()` with no argument still works). It accepts five fields for that one call: `timeout` (milliseconds, positive), `headers` (a name to value map that wins over a configured header of the same name), `maxRetries` (0 or more), `rawQuery` and `rawBody`. They replace the transport settings for that call only. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ```php file
 use PetstoreClient\Client;
@@ -307,6 +307,32 @@ function searchDocumentsWithinTwoSeconds(Client $client): void
 ```
 
 `timeout` and `maxRetries` need the bundled transport or a subclass of `AbstractApiClient`; a transport you wrote yourself against `ApiClient` sends the headers and ignores the other two.
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+```php file
+use PetstoreClient\Client;
+use PetstoreClient\Api\Options\SearchDocumentsOptions;
+
+function searchDocumentsWithAnExtraField(Client $client): void
+{
+    $client->documents->searchDocuments(new SearchDocumentsOptions(rawBody: ['experimental' => true]));
+}
+```
+
+```php file
+use PetstoreClient\Client;
+use PetstoreClient\RequestOptions;
+
+function sendUndocumentedRequest(Client $client): mixed
+{
+    $result = $client->request('POST', '/preview/items', ['dryRun' => true], null, ['name' => 'sample'], new RequestOptions(timeout: 2000));
+
+    return $result->data;
+}
+```
 
 ### Hooks and telemetry
 

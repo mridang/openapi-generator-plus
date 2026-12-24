@@ -109,6 +109,7 @@ template dart/paginator.mustache
 template dart/per_call_options_fence.mustache
 template dart/pubspec.mustache
 template dart/readme.mustache
+template dart/request_options.mustache
 template dart/retry_after.mustache
 template dart/retry_info.mustache
 template dart/server_configuration.mustache
@@ -155,6 +156,7 @@ template dart/test/value_serializer_test.mustache
 template dart/trace_context_util.mustache
 template dart/transport_options.mustache
 template dart/tuple_model.mustache
+template dart/undocumented_fence.mustache
 template dart/union_variant.mustache
 template dart/union_variant_values.mustache
 template dart/usage_statements.mustache

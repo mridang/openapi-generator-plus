@@ -2405,6 +2405,93 @@ class PetApiTest {
     assertThat(querySent(recording.sentUrl)).isEqualTo("status=sold");
   }
 
+  private static Pet rawBodyPet() {
+    return Pet.builder().id(1L).name("rex").photoUrls(Set.of("u")).build();
+  }
+
+  private static final String RAW_BODY_PET_JSON =
+      "{\"id\":1,\"name\":\"rex\",\"photoUrls\":[\"u\"]}";
+
+  @Test
+  @Tag("options802")
+  @DisplayName("a rawBody on a call with a JSON object body is merged after the documented properties in the order of the map, and a key named like a documented property replaces its value in place")
+  void rawBodyOnACallWithAJsonObjectBodyIsMergedAfterTheDocumentedPropertiesAndReplacesInPlace()
+      throws Exception {
+    UrlRecording recording = new UrlRecording(RAW_BODY_PET_JSON);
+    PetApi petApi =
+        new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
+    java.util.Map<String, Object> extra = new java.util.LinkedHashMap<>();
+    extra.put("zeta", 1);
+    extra.put("name", "max");
+    extra.put("alpha", "a");
+
+    petApi.addPet(rawBodyPet(), new AddPetOptions().rawBody(extra));
+
+    assertThat(recording.capturedBody)
+        .isEqualTo("{\"id\":1,\"name\":\"max\",\"photoUrls\":[\"u\"],\"zeta\":1,\"alpha\":\"a\"}");
+  }
+
+  @Test
+  @Tag("options803")
+  @DisplayName("a rawBody on a call with no request body is the whole JSON body with the content type application/json, and an empty rawBody adds nothing and creates no body")
+  void rawBodyOnACallWithNoRequestBodyIsTheWholeJsonBodyAndAnEmptyOneCreatesNoBody()
+      throws Exception {
+    UrlRecording recording = new UrlRecording("");
+    PetApi petApi =
+        new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
+
+    petApi.deletePet(5L, new DeletePetOptions().rawBody(Map.of("reason", "adopted")));
+    assertThat(recording.capturedBody).isEqualTo("{\"reason\":\"adopted\"}");
+    assertThat(recording.capturedHeaders).containsEntry("Content-Type", "application/json");
+
+    UrlRecording empty = new UrlRecording("");
+    PetApi emptyApi =
+        new PetApi(empty, Configuration.builder().baseUrl("http://localhost").build());
+    emptyApi.deletePet(5L, new DeletePetOptions().rawBody(Map.of()));
+    assertThat(empty.capturedBody).isNull();
+    assertThat(empty.capturedHeaders).doesNotContainKey("Content-Type");
+  }
+
+  @Test
+  @Tag("options804")
+  @DisplayName("a rawBody on a call whose request body is not a JSON object is refused before any request with the canonical message")
+  void rawBodyOnACallWhoseRequestBodyIsNotAJsonObjectIsRefusedBeforeAnyRequest() {
+    UrlRecording recording = new UrlRecording("");
+    PetApi petApi =
+        new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
+
+    assertThatThrownBy(
+            () ->
+                petApi.addPetLabelForm(
+                    5L,
+                    new com.example.petstore.api.options.AddPetLabelFormOptions("tag")
+                        .rawBody(Map.of("extra", 1))))
+        .isExactlyInstanceOf(IllegalArgumentException.class)
+        .hasMessage("rawBody can only be added to a JSON object body");
+    assertThat(recording.sentUrl).isNull();
+  }
+
+  @Test
+  @Tag("options805")
+  @DisplayName("a rawBody value of null is sent as JSON null, nested maps and lists keep their shape, and a rawBody given to one call does not change the next call of the client")
+  void rawBodyKeepsNullAndNestedShapesAndDoesNotChangeTheNextCall() throws Exception {
+    UrlRecording recording = new UrlRecording(RAW_BODY_PET_JSON);
+    PetApi petApi =
+        new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
+    java.util.Map<String, Object> extra = new java.util.LinkedHashMap<>();
+    extra.put("gone", null);
+    extra.put("nested", Map.of("list", List.of(1, "two", false)));
+
+    petApi.addPet(rawBodyPet(), new AddPetOptions().rawBody(extra));
+    assertThat(recording.capturedBody)
+        .isEqualTo(
+            RAW_BODY_PET_JSON.substring(0, RAW_BODY_PET_JSON.length() - 1)
+                + ",\"gone\":null,\"nested\":{\"list\":[1,\"two\",false]}}");
+
+    petApi.addPet(rawBodyPet());
+    assertThat(recording.capturedBody).isEqualTo(RAW_BODY_PET_JSON);
+  }
+
   @Test
   @Tag("operations067")
   @DisplayName("get pet tag sends object valued query and header parameters in their styles")

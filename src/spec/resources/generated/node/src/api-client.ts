@@ -90,6 +90,8 @@ export interface SendStreamingOptions extends SendRequestOptions {
  *   authentication headers.
  * - `rawQuery` -- query text appended after the encoded query parameters
  *   exactly as written.
+ * - `rawBody` -- fields the specification does not declare, merged into the
+ *   top level of a JSON object body after the documented properties.
  */
 export interface RequestOptions {
   readonly signal?: AbortSignal;
@@ -102,6 +104,13 @@ export interface RequestOptions {
    * percent-encodings.
    */
   readonly rawQuery?: string;
+  /**
+   * Fields the specification does not declare, merged into the top level of a JSON object body
+   * after the documented properties, in the order of the map. A key named like a documented
+   * property replaces its value where it stands. On an operation with no request body the map is
+   * the whole body. Any other kind of body is refused before anything is sent.
+   */
+  readonly rawBody?: Record<string, unknown>;
 }
 
 /**

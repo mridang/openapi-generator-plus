@@ -255,13 +255,38 @@ A new operation in the API adds a requirement to the interface, so a fake that c
 
 Every operation takes an options struct (`<Operation>Options`) as its last
 argument, and the argument can be left out. Next to the operation's own query,
-header, form and cookie parameters it carries four per-call settings: `timeout`
+header, form and cookie parameters it carries five per-call settings: `timeout`
 (milliseconds, greater than zero) replaces the transport timeout for that call,
 `maxRetries` replaces the retry limit (`0` turns retries off) and `headers` adds
 request headers, sent after the default and authentication headers and replacing
-a header of the same name. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. Anything left `nil` keeps the transport's setting. An
+a header of the same name. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `rawBody` adds fields to a JSON body, as described in the next section. Anything left `nil` keeps the transport's setting. An
 operation with no parameters and no security requirement still has the struct,
-with only these four settings: `try await api.operation(options: OperationOptions(timeout: 2000))`.
+with only these five settings: `try await api.operation(options: OperationOptions(timeout: 2000))`.
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+{{#swiftClient.exampleCalls}}
+```swift file
+import {{packageName}}
+
+func {{operationId}}WithExtraField(client: {{clientClassName}}) async throws {
+    let options = {{optionsClass}}(rawBody: ["note": AnyCodable("sent although undocumented")])
+    {{#calls}}{{{discard}}}{{/calls}}try await client.{{property}}.{{operationId}}(options: options)
+}
+```
+
+{{/swiftClient.exampleCalls}}
+```swift file
+import {{packageName}}
+
+func undocumentedCall(client: {{clientClassName}}) async throws {
+    let query = ["verbose": AnyCodable(true)]
+    let result = try await client.request(method: "GET", path: "/status", query: query)
+    print(result.statusCode, result.data?.description ?? "no JSON body")
+}
+```
 
 ### Hooks and telemetry
 

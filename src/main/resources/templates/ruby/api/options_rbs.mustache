@@ -13,6 +13,7 @@ module {{moduleName}}
         attr_reader headers: Hash[String, String]?
         attr_reader max_retries: Integer?
         attr_reader raw_query: String?
+        attr_reader raw_body: Hash[String, untyped]?
         def initialize: ({{initializeSignature}}) -> void
 {{#copyMethods}}
         def copy_with: (**untyped) -> {{className}}

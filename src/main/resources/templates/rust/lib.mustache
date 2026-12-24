@@ -26,6 +26,8 @@ pub mod json_lines_stream;
 /* The lazy items and pages of a paged list, and the parser of the Link header it follows. */
 pub(crate) mod link_header;
 pub mod paginator;
+/* The settings of one `request` call on the client. */
+pub mod request_options;
 pub mod server_sent_event;
 pub mod sse_stream;
 pub mod stream_options;
@@ -107,6 +109,7 @@ pub use byte_stream::ByteStream;
 pub use secret_string::SecretString;
 pub use json_lines_stream::JsonLinesStream;
 pub use paginator::{Page, Paginator};
+pub use request_options::RequestOptions;
 pub use server_sent_event::ServerSentEvent;
 pub use sse_stream::SseStream;
 pub use stream_options::StreamOptions;

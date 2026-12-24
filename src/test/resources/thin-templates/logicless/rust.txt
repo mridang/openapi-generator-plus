@@ -108,6 +108,7 @@ template rust/platform_wasm.mustache
 template rust/proto_duration.mustache
 template rust/raw_enum.mustache
 template rust/readme.mustache
+template rust/request_options.mustache
 template rust/rustfmt_toml.mustache
 template rust/server_configuration.mustache
 template rust/server_sent_event.mustache

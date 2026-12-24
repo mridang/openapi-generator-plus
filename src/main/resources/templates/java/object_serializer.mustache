@@ -138,6 +138,63 @@ public final class ObjectSerializer {
     }
 
     /**
+     * Merge extra fields into the top level of a serialized JSON object (D405).
+     *
+     * <p>The text of the documented properties is kept byte for byte: a key of {@code fields} with
+     * the name of a property replaces that property's value where it stands, and any other key is
+     * added at the end, in the order of the map.
+     *
+     * @param json the serialized body, which must be a JSON object
+     * @param fields the extra fields by name; a value of {@code null} is written as JSON {@code null}
+     * @return the JSON text with the fields merged
+     * @throws IllegalArgumentException if {@code json} is not a JSON object
+     * @throws SerializationException if a field cannot be written as JSON
+     */
+    public String mergeRawBody(String json, Map<String, Object> fields) {
+        Map<String, int[]> spans = new LinkedHashMap<>();
+        int close;
+        try (JsonParser parser = objectMapper.getFactory().createParser(json)) {
+            if (parser.nextToken() != JsonToken.START_OBJECT) {
+                throw new IllegalArgumentException("{{{undocumented.rawBodyMessage}}}");
+            }
+            while (parser.nextToken() == JsonToken.FIELD_NAME) {
+                String name = parser.currentName();
+                JsonToken value = parser.nextToken();
+                int start = (int) parser.currentTokenLocation().getCharOffset();
+                if (value.isScalarValue()) {
+                    /* A string or a number is read to its end only when its text is asked for. */
+                    parser.getText();
+                } else {
+                    parser.skipChildren();
+                }
+                spans.put(name, new int[] {start, (int) parser.currentLocation().getCharOffset()});
+            }
+            close = (int) parser.currentTokenLocation().getCharOffset();
+        } catch (IOException e) {
+            throw new SerializationException("Failed to serialize object to JSON: " + e.getMessage(), e);
+        }
+        StringBuilder merged = new StringBuilder();
+        StringBuilder added = new StringBuilder();
+        for (Map.Entry<String, Object> field : fields.entrySet()) {
+            if (!spans.containsKey(field.getKey())) {
+                added.append(spans.isEmpty() && added.length() == 0 ? "" : ",")
+                        .append(serialize(field.getKey()))
+                        .append(':')
+                        .append(serialize(field.getValue()));
+            }
+        }
+        int copied = 0;
+        for (Map.Entry<String, int[]> span : spans.entrySet()) {
+            if (fields.containsKey(span.getKey())) {
+                int[] range = span.getValue();
+                merged.append(json, copied, range[0]).append(serialize(fields.get(span.getKey())));
+                copied = range[1];
+            }
+        }
+        return merged.append(json, copied, close).append(added).append(json, close, json.length()).toString();
+    }
+
+    /**
      * Deserialize a JSON string to an object of the specified type.
      *
      * <p>The target type is given as a {@link java.lang.reflect.Type} (a JDK

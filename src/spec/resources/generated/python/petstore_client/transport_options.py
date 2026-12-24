@@ -11,7 +11,7 @@ import math
 import re
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import Callable, Dict, Mapping, Optional
+from typing import Any, Callable, Dict, Mapping, Optional
 
 from petstore_client.cancellation_token import CancellationToken
 from urllib.parse import urlparse, urlsplit
@@ -217,26 +217,47 @@ def _assert_valid_raw_query(raw_query: Optional[str]) -> None:
         )
 
 
+def _assert_valid_raw_body(raw_body: Optional[Mapping[str, Any]]) -> None:
+    """Reject a per-call raw body that is not a mapping with string keys.
+
+    The values are any JSON value and are never looked at, so a secret in one is
+    never echoed.
+
+    Raises:
+        ValueError: If the raw body is not a mapping, or one of its keys is not a string.
+    """
+    if raw_body is None:
+        return
+    if not isinstance(raw_body, Mapping) or not all(
+        isinstance(key, str) for key in raw_body
+    ):
+        raise ValueError("Invalid raw body: must be a mapping with string keys")
+
+
 def _validated_call_headers(
     timeout: Optional[int],
     headers: Optional[Mapping[str, str]],
     max_retries: Optional[int],
     raw_query: Optional[str] = None,
+    raw_body: Optional[Mapping[str, Any]] = None,
 ) -> Optional[Mapping[str, str]]:
     """Validate the per-call settings of an Options object and freeze its headers.
 
     The rules are the transport's own: the timeout is ``None`` or at least one
     millisecond, the retry budget a whole number of at least zero. The raw query
-    holds only URL query characters and complete percent-encodings.
+    holds only URL query characters and complete percent-encodings. The raw body
+    is a mapping with string keys.
 
     Raises:
-        ValueError: If the timeout or the retry budget is out of range, or the
-            raw query holds a character that is not allowed in a URL query.
+        ValueError: If the timeout or the retry budget is out of range, the
+            raw query holds a character that is not allowed in a URL query, or
+            the raw body is not a mapping with string keys.
     """
     _assert_valid_timeout(timeout)
     if max_retries is not None:
         _assert_valid_max_retries(max_retries)
     _assert_valid_raw_query(raw_query)
+    _assert_valid_raw_body(raw_body)
     return None if headers is None else MappingProxyType(dict(headers))
 
 

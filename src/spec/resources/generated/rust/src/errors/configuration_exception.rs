@@ -16,6 +16,8 @@ use std::fmt;
 /// http(s), a CA certificate file that cannot be read or parsed, a zero or
 /// negative timeout or response size limit, a stream setting out of range, a content decoder name or an idempotency
 /// header name that is not an HTTP token, a server variable outside its enum, a raw query that is not URL query text, a malformed argument (bad
+/// negative timeout or response size limit, a stream setting out of range, a content decoder name that is not
+/// an HTTP token, a server variable outside its enum, a raw query that is not URL query text, a raw body on a body that is not a JSON object, an unknown method or a path of `request`, a malformed argument (bad
 /// credentials, a missing required parameter, a header or cookie value that
 /// would corrupt the HTTP message, a malformed request URL), or a call made in
 /// the wrong state (a closed client, an authenticator used before its API
@@ -60,6 +62,15 @@ pub enum ConfigurationException {
     /// query or an incomplete percent-encoding. The value is not kept, since it
     /// can hold a secret.
     InvalidRawQuery,
+    /// A per-call raw body was given to an operation whose request body is not a
+    /// JSON object (a form, multipart, binary, array or scalar body).
+    InvalidRawBody,
+    /// The method given to `request` is not one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE. Holds the
+    /// method as it was written.
+    InvalidRequestMethod(String),
+    /// The path given to `request` neither starts with `/` nor is an absolute http
+    /// or https URL.
+    InvalidRequestPath,
     /// The call was made in the wrong state: the client was closed, or an
     /// authenticator was used before its API client or access token was set.
     InvalidState(String),
@@ -100,6 +111,9 @@ impl fmt::Display for ConfigurationException {
             Self::InvalidArgument(reason) => write!(f, "invalid argument: {}", reason),
             Self::InvalidRequestBody(reason) => f.write_str(reason),
             Self::InvalidState(reason) => write!(f, "invalid state: {}", reason),
+            Self::InvalidRawBody => f.write_str("rawBody can only be added to a JSON object body"),
+            Self::InvalidRequestMethod(method) => write!(f, "Unsupported HTTP method '{}'", method),
+            Self::InvalidRequestPath => f.write_str("The path must start with '/' or be an absolute URL"),
             Self::InvalidRawQuery => {
                 f.write_str("Invalid raw query: must hold only URL query characters and complete percent-encodings")
             }

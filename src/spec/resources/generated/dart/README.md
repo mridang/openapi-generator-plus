@@ -268,10 +268,11 @@ A new operation in the API adds a method to the interface, so a fake that implem
 
 Every operation takes an options object as its trailing argument (`null` when
 you set nothing), also an operation with no parameters of its own. It carries
-five fields for that call only: `timeout` (end-to-end, in milliseconds,
+six fields for that call only: `timeout` (end-to-end, in milliseconds,
 replacing the transport's), `headers` (a header already set, in any case, is
 replaced), `maxRetries` (replacing the transport's; `0` turns retries off),
-`rawQuery` and `cancellationToken` (see Cancellation). A negative `timeout` or
+`rawQuery`, `rawBody` (see Undocumented fields and endpoints) and
+`cancellationToken` (see Cancellation). A negative `timeout` or
 `maxRetries` is refused with an `ArgumentError`. `rawQuery` appends query text after the encoded query
 parameters exactly as written, for a parameter the specification does not
 declare; it may hold only URL query characters and complete percent-encodings,
@@ -288,6 +289,36 @@ Future<void> searchDocumentsWithinTwoSeconds(Client client) async {
       maxRetries: 0,
     ),
   );
+}
+```
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+```dart file
+import 'package:petstore_client/petstore_client.dart';
+
+Future<void> searchDocumentsWithAnExtraField(Client client) async {
+  await client.documents.searchDocuments(
+    const SearchDocumentsOptions(
+      rawBody: {'x_source': 'import-job'},
+    ),
+  );
+}
+```
+
+```dart file
+import 'package:petstore_client/petstore_client.dart';
+
+Future<Object?> fetchStatus(Client client) async {
+  final result = await client.request(
+    'GET',
+    '/status',
+    query: {'verbose': true},
+    options: const RequestOptions(timeout: 2000),
+  );
+  return result.data;
 }
 ```
 

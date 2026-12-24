@@ -81,6 +81,7 @@ template python/opentelemetry_call_hook.mustache
 template python/page.mustache
 template python/paginator.mustache
 template python/py_typed.mustache
+template python/request_options.mustache
 template python/server_configuration.mustache
 template python/server_sent_event.mustache
 template python/sse_stream.mustache

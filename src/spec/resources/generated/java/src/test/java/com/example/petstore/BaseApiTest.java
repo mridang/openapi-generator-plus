@@ -179,6 +179,7 @@ public class BaseApiTest {
           null,
           "echo_operation",
           urlTemplate,
+          null,
           null);
     }
 
@@ -201,6 +202,7 @@ public class BaseApiTest {
           null,
           "echo_operation",
           "/echo",
+          null,
           null);
     }
 
@@ -224,6 +226,7 @@ public class BaseApiTest {
           null,
           null,
           null,
+          null,
           streamOptions);
     }
 
@@ -243,6 +246,7 @@ public class BaseApiTest {
           null,
           "download_operation",
           path,
+          null,
           null);
     }
 

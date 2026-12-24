@@ -537,7 +537,7 @@ end
 
 ### Per-call options
 
-Every operation takes an optional options struct, even one with no query, header, form or cookie parameter. It carries `timeout` (milliseconds), `headers` (a map), `max_retries` and `raw_query`; there is no per-call credential. The same four settings can be passed as `:timeout`, `:headers`, `:max_retries` and `:raw_query` in the trailing `opts` keyword list, which wins over the struct. Each replaces the client's own setting for that one call. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+Every operation takes an optional options struct, even one with no query, header, form or cookie parameter. It carries `timeout` (milliseconds), `headers` (a map), `max_retries`, `raw_query` and `raw_body`; there is no per-call credential. The same settings can be passed as `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:raw_body` in the trailing `opts` keyword list, which wins over the struct. Each replaces the client's own setting for that one call. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `raw_body` is a map from a field name to any JSON value; see Undocumented fields and endpoints.
 
 ```elixir file
 defmodule PerCall do
@@ -545,6 +545,28 @@ defmodule PerCall do
     options = %PetstoreClient.Api.Options.SearchDocumentsOptions{timeout: 5_000, headers: %{"X-Trace" => "1"}, max_retries: 0}
     PetstoreClient.Api.DocumentsApi.search_documents(client.documents, options)
     PetstoreClient.Api.DocumentsApi.search_documents(client.documents, nil, timeout: 5_000)
+  end
+end
+```
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+```elixir file
+defmodule RawBody do
+  def call(client) do
+    options = %PetstoreClient.Api.Options.SearchDocumentsOptions{raw_body: %{"note" => "extra"}}
+    PetstoreClient.Api.DocumentsApi.search_documents(client.documents, options)
+  end
+end
+```
+
+```elixir file
+defmodule Undocumented do
+  def call(client) do
+    {:ok, result} = PetstoreClient.Client.request(client, :get, "/status", %{"verbose" => true})
+    result.data
   end
 end
 ```

@@ -49,6 +49,9 @@ import com.example.petstore.auth.HttpAwareAuthenticator
 class Client : ClientInterface {
     private val apiClient: ApiClient
 
+    /** The request pipeline of [request]: the base class of the API groups with this client's credentials. */
+    private val requestPipeline: com.example.petstore.api.BaseApi
+
     /** API operations for the AdoptionsApi group. */
     override val adoptions: AdoptionsApi
 
@@ -215,7 +218,46 @@ class Client : ClientInterface {
         this.problems = ProblemsApi(apiClient, config, authenticator, schemeAuthenticators)
         this.store = StoreApi(apiClient, config, authenticator, schemeAuthenticators)
         this.tasks = TasksApi(apiClient, config, authenticator, schemeAuthenticators)
+        this.requestPipeline = RequestPipeline(apiClient, config, authenticator, schemeAuthenticators)
     }
+
+    /**
+     * Sends a request to an endpoint the document does not describe. It goes through the same
+     * authentication, retries, call hook, timeout and errors as a documented call, and returns the
+     * same result as a `...WithHttpInfo` call, with the decoded JSON of the response as `data`. A
+     * failure raises the typed error of its status, as for a documented operation that declares
+     * no error schema.
+     *
+     * Usage:
+     * ```kotlin
+     * val result = client.request("GET", "/v1/ping", query = mapOf("verbose" to true))
+     * ```
+     *
+     * @param method one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case
+     * @param path a path that starts with `/` or an absolute http or https URL
+     * @param query query values: a string, number or boolean, or a list of those; null is left out
+     * @param headers headers of this call; they win over the default headers
+     * @param body any JSON value, sent as JSON; null sends no body
+     * @param options the timeout and retries of this call, or null for the client's own
+     * @return the status code, headers, raw body and, for a JSON response, the decoded `data`
+     * @throws IllegalArgumentException if the method or the path is not accepted
+     * @throws com.example.petstore.errors.ApiException if the call fails
+     */
+    suspend fun request(
+        method: String,
+        path: String,
+        query: Map<String, Any?>? = null,
+        headers: Map<String, String>? = null,
+        body: Any? = null,
+        options: RequestOptions? = null,
+    ): ApiResult<Any?> = requestPipeline.sendUndocumented(method, path, query, headers, body, options)
+
+    private class RequestPipeline(
+        apiClient: ApiClient,
+        config: Configuration,
+        authenticator: Authenticator?,
+        schemeAuthenticators: Map<String, Authenticator>,
+    ) : com.example.petstore.api.BaseApi(apiClient, config, authenticator, schemeAuthenticators)
 
     /**
      * Releases the HTTP stack this client built (connection pool and engine threads).

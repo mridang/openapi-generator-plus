@@ -21,10 +21,10 @@ PetstoreClient.Api.BaseApi: protected PetstoreClient.Auth.IAuthenticator? Resolv
 PetstoreClient.Api.BaseApi: protected PetstoreClient.Auth.IAuthenticator? ResolveSchemeAuth(params string[] schemes)
 PetstoreClient.Api.BaseApi: protected PetstoreClient.Configuration Config { get; }
 PetstoreClient.Api.BaseApi: protected PetstoreClient.IApiClient ApiClient { get; }
-PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.ByteStream>> InvokeApiForStreamAsync(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, System.Threading.CancellationToken cancellationToken = default)
-PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.ApiResult<T>> InvokeApiForResultAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, System.Type? returnType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, System.Func<int, string, T?>? decodeByStatus = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, System.Threading.CancellationToken cancellationToken = default)
-PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<T>> InvokeApiForJsonLinesAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, bool text = false, PetstoreClient.StreamOptions? streamOptions = null, bool recordSeparated = false, System.Threading.CancellationToken cancellationToken = default)
-PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.SseStream<T>> InvokeApiForSseAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, string? terminator = null, bool text = false, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.ByteStream>> InvokeApiForStreamAsync(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? extraBody = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.ApiResult<T>> InvokeApiForResultAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, System.Type? returnType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, System.Func<int, string, T?>? decodeByStatus = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? extraBody = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<T>> InvokeApiForJsonLinesAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? extraBody = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, bool text = false, PetstoreClient.StreamOptions? streamOptions = null, bool recordSeparated = false, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.SseStream<T>> InvokeApiForSseAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? extraBody = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, string? terminator = null, bool text = false, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<T?> InvokeApiAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, System.Type? returnType, PetstoreClient.Auth.IAuthenticator? auth = null)
 PetstoreClient.Api.BaseApi: protected static bool IsValidCookieName(string name)
 PetstoreClient.Api.BaseApi: protected static bool IsValidCookieValue(string value)
@@ -330,33 +330,39 @@ PetstoreClient.Api.NoticesApi: public System.Threading.Tasks.Task<PetstoreClient
 PetstoreClient.Api.NoticesApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<object?>> AttachNoticeImageWithHttpInfoAsync(PetstoreClient.BodySource body, PetstoreClient.Api.Options.AttachNoticeImageOptions? options = null, string? requestContentType = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.NoticesApi: public System.Threading.Tasks.Task<PetstoreClient.Models.NoticeAcknowledgement> AcknowledgeNoticeAsync(PetstoreClient.Api.Options.AcknowledgeNoticeOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.Options.AUDITR153Options: public .ctor()
+PetstoreClient.Api.Options.AUDITR153Options: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AUDITR153Options: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.AUDITR153Options: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AUDITR153Options: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AUDITR153Options: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AcknowledgeNoticeOptions: public .ctor()
+PetstoreClient.Api.Options.AcknowledgeNoticeOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AcknowledgeNoticeOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.AcknowledgeNoticeOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AcknowledgeNoticeOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AcknowledgeNoticeOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AcknowledgeNoticeOptions: public string? Reference { get; init; }
 PetstoreClient.Api.Options.AddPetLabelFormOptions: public .ctor()
+PetstoreClient.Api.Options.AddPetLabelFormOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AddPetLabelFormOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.AddPetLabelFormOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AddPetLabelFormOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AddPetLabelFormOptions: public required string Label { get; init; }
 PetstoreClient.Api.Options.AddPetLabelFormOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AddPetLabelOptions: public .ctor()
+PetstoreClient.Api.Options.AddPetLabelOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AddPetLabelOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.AddPetLabelOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AddPetLabelOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AddPetLabelOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AddPetOptions: public .ctor()
+PetstoreClient.Api.Options.AddPetOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AddPetOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.AddPetOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AddPetOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AddPetOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AddPetPhotosOptions: public .ctor()
+PetstoreClient.Api.Options.AddPetPhotosOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AddPetPhotosOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.AddPetPhotosOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AddPetPhotosOptions: public int? Timeout { get; init; }
@@ -364,11 +370,13 @@ PetstoreClient.Api.Options.AddPetPhotosOptions: public required PetstoreClient.M
 PetstoreClient.Api.Options.AddPetPhotosOptions: public required System.Collections.Generic.List<PetstoreClient.BodySource> Files { get; init; }
 PetstoreClient.Api.Options.AddPetPhotosOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AddPetTreatmentOptions: public .ctor()
+PetstoreClient.Api.Options.AddPetTreatmentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AddPetTreatmentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.AddPetTreatmentOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AddPetTreatmentOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AddPetTreatmentOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AppendPetNoteOptions: public .ctor()
+PetstoreClient.Api.Options.AppendPetNoteOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AppendPetNoteOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.AppendPetNoteOptions: public bool? Pinned { get; init; }
 PetstoreClient.Api.Options.AppendPetNoteOptions: public int? MaxRetries { get; init; }
@@ -376,11 +384,13 @@ PetstoreClient.Api.Options.AppendPetNoteOptions: public int? Timeout { get; init
 PetstoreClient.Api.Options.AppendPetNoteOptions: public string? Note { get; init; }
 PetstoreClient.Api.Options.AppendPetNoteOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AttachNoticeImageOptions: public .ctor()
+PetstoreClient.Api.Options.AttachNoticeImageOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AttachNoticeImageOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.AttachNoticeImageOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AttachNoticeImageOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AttachNoticeImageOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AttachPetFilesOptions: public .ctor()
+PetstoreClient.Api.Options.AttachPetFilesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AttachPetFilesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.AttachPetFilesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AttachPetFilesOptions: public int? Timeout { get; init; }
@@ -388,6 +398,7 @@ PetstoreClient.Api.Options.AttachPetFilesOptions: public required PetstoreClient
 PetstoreClient.Api.Options.AttachPetFilesOptions: public string? Caption { get; init; }
 PetstoreClient.Api.Options.AttachPetFilesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AttachPetImageOptions: public .ctor()
+PetstoreClient.Api.Options.AttachPetImageOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AttachPetImageOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.AttachPetImageOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AttachPetImageOptions: public int? Timeout { get; init; }
@@ -397,68 +408,81 @@ PetstoreClient.Api.Options.AttachPetImageOptions: public string? Note { get; ini
 PetstoreClient.Api.Options.AttachPetImageOptions: public string? NoteXNoteId { get; init; }
 PetstoreClient.Api.Options.AttachPetImageOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AuditShelvesOptions: public .ctor()
+PetstoreClient.Api.Options.AuditShelvesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AuditShelvesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.AuditShelvesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AuditShelvesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AuditShelvesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.CountShelvesOptions: public .ctor()
+PetstoreClient.Api.Options.CountShelvesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.CountShelvesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.CountShelvesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.CountShelvesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.CountShelvesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.CreateAccountOptions: public .ctor()
+PetstoreClient.Api.Options.CreateAccountOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.CreateAccountOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.CreateAccountOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.CreateAccountOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.CreateAccountOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.CreateAdoptionOptions: public .ctor()
+PetstoreClient.Api.Options.CreateAdoptionOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.CreateAdoptionOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.CreateAdoptionOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.CreateAdoptionOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.CreateAdoptionOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.DeleteOrderOptions: public .ctor()
+PetstoreClient.Api.Options.DeleteOrderOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.DeleteOrderOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.DeleteOrderOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.DeleteOrderOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.DeleteOrderOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.DeletePetOptions: public .ctor()
+PetstoreClient.Api.Options.DeletePetOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.DeletePetOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.DeletePetOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.DeletePetOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.DeletePetOptions: public string? ApiKey { get; init; }
 PetstoreClient.Api.Options.DeletePetOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.DownloadPetDocumentOptions: public .ctor()
+PetstoreClient.Api.Options.DownloadPetDocumentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.DownloadPetDocumentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.DownloadPetDocumentOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.DownloadPetDocumentOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.DownloadPetDocumentOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ExportOrderLinesOptions: public .ctor()
+PetstoreClient.Api.Options.ExportOrderLinesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ExportOrderLinesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ExportOrderLinesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ExportOrderLinesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ExportOrderLinesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ExportOrderPartsOptions: public .ctor()
+PetstoreClient.Api.Options.ExportOrderPartsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ExportOrderPartsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ExportOrderPartsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ExportOrderPartsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ExportOrderPartsOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ExportOrdersOptions: public .ctor()
+PetstoreClient.Api.Options.ExportOrdersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ExportOrdersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ExportOrdersOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ExportOrdersOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ExportOrdersOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public .ctor()
+PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.FindPetsBornOnOptions: public .ctor()
+PetstoreClient.Api.Options.FindPetsBornOnOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.FindPetsBornOnOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.FindPetsBornOnOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.FindPetsBornOnOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.FindPetsBornOnOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.FindPetsByStatusOptions: public .ctor()
 PetstoreClient.Api.Options.FindPetsByStatusOptions: public System.Collections.Generic.Dictionary<string, string>? Filter { get; init; }
+PetstoreClient.Api.Options.FindPetsByStatusOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.FindPetsByStatusOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.FindPetsByStatusOptions: public System.DateOnly? BornAfter { get; init; }
 PetstoreClient.Api.Options.FindPetsByStatusOptions: public System.DateOnly? ReportDate { get; init; }
@@ -468,11 +492,13 @@ PetstoreClient.Api.Options.FindPetsByStatusOptions: public int? Timeout { get; i
 PetstoreClient.Api.Options.FindPetsByStatusOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.FindPetsByStatusOptions: public string? Status { get; init; }
 PetstoreClient.Api.Options.FollowOrdersOptions: public .ctor()
+PetstoreClient.Api.Options.FollowOrdersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.FollowOrdersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.FollowOrdersOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.FollowOrdersOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.FollowOrdersOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetAdoptionOptions: public .ctor()
+PetstoreClient.Api.Options.GetAdoptionOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetAdoptionOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetAdoptionOptions: public decimal? MaxFee { get; init; }
 PetstoreClient.Api.Options.GetAdoptionOptions: public decimal? MinFee { get; init; }
@@ -480,6 +506,7 @@ PetstoreClient.Api.Options.GetAdoptionOptions: public int? MaxRetries { get; ini
 PetstoreClient.Api.Options.GetAdoptionOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetAdoptionOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetAuditTrailOptions: public .ctor()
+PetstoreClient.Api.Options.GetAuditTrailOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetAuditTrailOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetAuditTrailOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetAuditTrailOptions: public int? Timeout { get; init; }
@@ -487,57 +514,68 @@ PetstoreClient.Api.Options.GetAuditTrailOptions: public string? RawQuery { get; 
 PetstoreClient.Api.Options.GetBySwatchOptions: public .ctor()
 PetstoreClient.Api.Options.GetBySwatchOptions: public PetstoreClient.Models.Swatch? PreferredSwatch { get; init; }
 PetstoreClient.Api.Options.GetBySwatchOptions: public PetstoreClient.Models.Swatch? QuerySwatch { get; init; }
+PetstoreClient.Api.Options.GetBySwatchOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetBySwatchOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetBySwatchOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetBySwatchOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetBySwatchOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetCurrentTaskOptions: public .ctor()
+PetstoreClient.Api.Options.GetCurrentTaskOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetCurrentTaskOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetCurrentTaskOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetCurrentTaskOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetCurrentTaskOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetDefaultsOptions: public .ctor()
+PetstoreClient.Api.Options.GetDefaultsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetDefaultsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetDefaultsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetDefaultsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetDefaultsOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetDepartmentOptions: public .ctor()
+PetstoreClient.Api.Options.GetDepartmentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetDepartmentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetDepartmentOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetDepartmentOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetDepartmentOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetExternalPetInfoOptions: public .ctor()
+PetstoreClient.Api.Options.GetExternalPetInfoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetExternalPetInfoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetExternalPetInfoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetExternalPetInfoOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetExternalPetInfoOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetFallbackOptions: public .ctor()
+PetstoreClient.Api.Options.GetFallbackOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetFallbackOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetFallbackOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetFallbackOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetFallbackOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetGroupedCategoriesOptions: public .ctor()
+PetstoreClient.Api.Options.GetGroupedCategoriesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetGroupedCategoriesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetGroupedCategoriesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetGroupedCategoriesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetGroupedCategoriesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetInventoryOptions: public .ctor()
+PetstoreClient.Api.Options.GetInventoryOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetInventoryOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetInventoryOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetInventoryOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetInventoryOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetLedgerEntryOptions: public .ctor()
+PetstoreClient.Api.Options.GetLedgerEntryOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetLedgerEntryOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetLedgerEntryOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetLedgerEntryOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetLedgerEntryOptions: public string? AccountId2 { get; init; }
 PetstoreClient.Api.Options.GetLedgerEntryOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetMatrixOptions: public .ctor()
+PetstoreClient.Api.Options.GetMatrixOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetMatrixOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetMatrixOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetMatrixOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetMatrixOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetMemberOptions: public .ctor()
+PetstoreClient.Api.Options.GetMemberOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetMemberOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetMemberOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetMemberOptions: public int? Timeout { get; init; }
@@ -546,6 +584,7 @@ PetstoreClient.Api.Options.GetMemo404ResponseHeaders: public int? RetryAfter { g
 PetstoreClient.Api.Options.GetMemo404ResponseHeaders: public static PetstoreClient.Api.Options.GetMemo404ResponseHeaders From(PetstoreClient.ResponseHeaders headers)
 PetstoreClient.Api.Options.GetMemo404ResponseHeaders: public string? XRequestId { get; }
 PetstoreClient.Api.Options.GetMemoOptions: public .ctor()
+PetstoreClient.Api.Options.GetMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetMemoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetMemoOptions: public int? Timeout { get; init; }
@@ -558,16 +597,19 @@ PetstoreClient.Api.Options.GetMemoResponseHeaders: public static PetstoreClient.
 PetstoreClient.Api.Options.GetMemoServerResponseHeaders: public static PetstoreClient.Api.Options.GetMemoServerResponseHeaders From(PetstoreClient.ResponseHeaders headers)
 PetstoreClient.Api.Options.GetMemoServerResponseHeaders: public string? XTraceId { get; }
 PetstoreClient.Api.Options.GetMultiServerPetInfoOptions: public .ctor()
+PetstoreClient.Api.Options.GetMultiServerPetInfoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetMultiServerPetInfoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetMultiServerPetInfoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetMultiServerPetInfoOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetMultiServerPetInfoOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetNativeAmountOptions: public .ctor()
+PetstoreClient.Api.Options.GetNativeAmountOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetNativeAmountOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetNativeAmountOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetNativeAmountOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetNativeAmountOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetNativeValuesOptions: public .ctor()
+PetstoreClient.Api.Options.GetNativeValuesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetNativeValuesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetNativeValuesOptions: public System.Net.IPAddress? Address4 { get; init; }
 PetstoreClient.Api.Options.GetNativeValuesOptions: public System.Net.IPAddress? XAddress6 { get; init; }
@@ -579,11 +621,13 @@ PetstoreClient.Api.Options.GetNativeValuesOptions: public int? MaxRetries { get;
 PetstoreClient.Api.Options.GetNativeValuesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetNativeValuesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetOrderByIdOptions: public .ctor()
+PetstoreClient.Api.Options.GetOrderByIdOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetOrderByIdOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetOrderByIdOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetOrderByIdOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetOrderByIdOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetOrderByTrackingIdOptions: public .ctor()
+PetstoreClient.Api.Options.GetOrderByTrackingIdOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetOrderByTrackingIdOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetOrderByTrackingIdOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetOrderByTrackingIdOptions: public int? Timeout { get; init; }
@@ -591,21 +635,25 @@ PetstoreClient.Api.Options.GetOrderByTrackingIdOptions: public required System.D
 PetstoreClient.Api.Options.GetOrderByTrackingIdOptions: public required System.Guid SessionId { get; init; }
 PetstoreClient.Api.Options.GetOrderByTrackingIdOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarOptions: public .ctor()
+PetstoreClient.Api.Options.GetPetAvatarOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarThumbnailOptions: public .ctor()
+PetstoreClient.Api.Options.GetPetAvatarThumbnailOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarThumbnailOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarThumbnailOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarThumbnailOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarThumbnailOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetByIdOptions: public .ctor()
+PetstoreClient.Api.Options.GetPetByIdOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetByIdOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetPetByIdOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetByIdOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetByIdOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetByNameOptions: public .ctor()
+PetstoreClient.Api.Options.GetPetByNameOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetByNameOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetPetByNameOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetByNameOptions: public int? Timeout { get; init; }
@@ -613,6 +661,7 @@ PetstoreClient.Api.Options.GetPetByNameOptions: public required string Category 
 PetstoreClient.Api.Options.GetPetByNameOptions: public required string XCorrelationId { get; init; }
 PetstoreClient.Api.Options.GetPetByNameOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetByNoteOptions: public .ctor()
+PetstoreClient.Api.Options.GetPetByNoteOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetByNoteOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetPetByNoteOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetByNoteOptions: public int? Timeout { get; init; }
@@ -620,26 +669,31 @@ PetstoreClient.Api.Options.GetPetByNoteOptions: public required long? Rank { get
 PetstoreClient.Api.Options.GetPetByNoteOptions: public required string? Note { get; init; }
 PetstoreClient.Api.Options.GetPetByNoteOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetPassportOptions: public .ctor()
+PetstoreClient.Api.Options.GetPetPassportOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetPassportOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetPetPassportOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetPassportOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetPassportOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoJpegOptions: public .ctor()
+PetstoreClient.Api.Options.GetPetPhotoJpegOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoJpegOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoJpegOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoJpegOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoJpegOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoOptions: public .ctor()
+PetstoreClient.Api.Options.GetPetPhotoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoPngOptions: public .ctor()
+PetstoreClient.Api.Options.GetPetPhotoPngOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoPngOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoPngOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoPngOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoPngOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetSummaryOptions: public .ctor()
+PetstoreClient.Api.Options.GetPetSummaryOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetSummaryOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetPetSummaryOptions: public System.Collections.Generic.List<System.DateOnly>? Days { get; init; }
 PetstoreClient.Api.Options.GetPetSummaryOptions: public int? MaxRetries { get; init; }
@@ -651,6 +705,7 @@ PetstoreClient.Api.Options.GetPetTagOptions: public PetstoreClient.Models.PetCri
 PetstoreClient.Api.Options.GetPetTagOptions: public PetstoreClient.Models.PetCriteria? CriteriaCsv { get; init; }
 PetstoreClient.Api.Options.GetPetTagOptions: public PetstoreClient.Models.PetCriteria? CriteriaDeep { get; init; }
 PetstoreClient.Api.Options.GetPetTagOptions: public PetstoreClient.Models.PetCriteria? XCriteria { get; init; }
+PetstoreClient.Api.Options.GetPetTagOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetTagOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetPetTagOptions: public System.Collections.Generic.List<string>? Colors { get; init; }
 PetstoreClient.Api.Options.GetPetTagOptions: public System.Collections.Generic.List<string>? Sizes { get; init; }
@@ -662,52 +717,62 @@ PetstoreClient.Api.Options.GetPetTagOptions: public string? Filter { get; init; 
 PetstoreClient.Api.Options.GetPetTagOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetTagOptions: public string? Revision { get; init; }
 PetstoreClient.Api.Options.GetProjectOptions: public .ctor()
+PetstoreClient.Api.Options.GetProjectOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetProjectOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetProjectOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetProjectOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetProjectOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetRangeOptions: public .ctor()
+PetstoreClient.Api.Options.GetRangeOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetRangeOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetRangeOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetRangeOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetRangeOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetStagingPetInfoOptions: public .ctor()
+PetstoreClient.Api.Options.GetStagingPetInfoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetStagingPetInfoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetStagingPetInfoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetStagingPetInfoOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetStagingPetInfoOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetStockItemOptions: public .ctor()
+PetstoreClient.Api.Options.GetStockItemOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetStockItemOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetStockItemOptions: public System.DateTimeOffset? AsOf { get; init; }
 PetstoreClient.Api.Options.GetStockItemOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetStockItemOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetStockItemOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetSwatchGroupsOptions: public .ctor()
+PetstoreClient.Api.Options.GetSwatchGroupsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetSwatchGroupsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetSwatchGroupsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetSwatchGroupsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetSwatchGroupsOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetSwatchOptions: public .ctor()
+PetstoreClient.Api.Options.GetSwatchOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetSwatchOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetSwatchOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetSwatchOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetSwatchOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetTimestampGroupsOptions: public .ctor()
+PetstoreClient.Api.Options.GetTimestampGroupsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetTimestampGroupsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetTimestampGroupsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetTimestampGroupsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetTimestampGroupsOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetTreeOptions: public .ctor()
+PetstoreClient.Api.Options.GetTreeOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetTreeOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetTreeOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetTreeOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetTreeOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetUpstreamOptions: public .ctor()
+PetstoreClient.Api.Options.GetUpstreamOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetUpstreamOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetUpstreamOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetUpstreamOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetUpstreamOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetWorkspaceOptions: public .ctor()
+PetstoreClient.Api.Options.GetWorkspaceOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetWorkspaceOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetWorkspaceOptions: public System.Collections.Generic.List<string>? Expand { get; init; }
 PetstoreClient.Api.Options.GetWorkspaceOptions: public int? MaxRetries { get; init; }
@@ -715,6 +780,7 @@ PetstoreClient.Api.Options.GetWorkspaceOptions: public int? Timeout { get; init;
 PetstoreClient.Api.Options.GetWorkspaceOptions: public required PetstoreClient.Models.GetWorkspaceWindowParameter Window { get; init; }
 PetstoreClient.Api.Options.GetWorkspaceOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.HeadMemoOptions: public .ctor()
+PetstoreClient.Api.Options.HeadMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.HeadMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.HeadMemoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.HeadMemoOptions: public int? Timeout { get; init; }
@@ -722,11 +788,13 @@ PetstoreClient.Api.Options.HeadMemoOptions: public string? RawQuery { get; init;
 PetstoreClient.Api.Options.HeadMemoResponseHeaders: public int? XRevision { get; }
 PetstoreClient.Api.Options.HeadMemoResponseHeaders: public static PetstoreClient.Api.Options.HeadMemoResponseHeaders From(PetstoreClient.ResponseHeaders headers)
 PetstoreClient.Api.Options.ListNativeAmountsOptions: public .ctor()
+PetstoreClient.Api.Options.ListNativeAmountsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListNativeAmountsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ListNativeAmountsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListNativeAmountsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ListNativeAmountsOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ListPetArchiveOptions: public .ctor()
+PetstoreClient.Api.Options.ListPetArchiveOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetArchiveOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ListPetArchiveOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListPetArchiveOptions: public int? Timeout { get; init; }
@@ -734,6 +802,7 @@ PetstoreClient.Api.Options.ListPetArchiveOptions: public string? Cursor { get; i
 PetstoreClient.Api.Options.ListPetArchiveOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ListPetCatalogOptions: public .ctor()
 PetstoreClient.Api.Options.ListPetCatalogOptions: public PetstoreClient.Models.Bucket? Bucket { get; init; }
+PetstoreClient.Api.Options.ListPetCatalogOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetCatalogOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ListPetCatalogOptions: public int? Limit { get; init; }
 PetstoreClient.Api.Options.ListPetCatalogOptions: public int? MaxRetries { get; init; }
@@ -741,12 +810,14 @@ PetstoreClient.Api.Options.ListPetCatalogOptions: public int? Timeout { get; ini
 PetstoreClient.Api.Options.ListPetCatalogOptions: public string? Cursor { get; init; }
 PetstoreClient.Api.Options.ListPetCatalogOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ListPetEventsOptions: public .ctor()
+PetstoreClient.Api.Options.ListPetEventsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetEventsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ListPetEventsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListPetEventsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ListPetEventsOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ListPetEventsOptions: public string? Since { get; init; }
 PetstoreClient.Api.Options.ListPetFeedOptions: public .ctor()
+PetstoreClient.Api.Options.ListPetFeedOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetFeedOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ListPetFeedOptions: public int? Limit { get; init; }
 PetstoreClient.Api.Options.ListPetFeedOptions: public int? MaxRetries { get; init; }
@@ -755,24 +826,28 @@ PetstoreClient.Api.Options.ListPetFeedOptions: public string? RawQuery { get; in
 PetstoreClient.Api.Options.ListPetFeedResponseHeaders: public static PetstoreClient.Api.Options.ListPetFeedResponseHeaders From(PetstoreClient.ResponseHeaders headers)
 PetstoreClient.Api.Options.ListPetFeedResponseHeaders: public string? Link { get; }
 PetstoreClient.Api.Options.ListPetMatchesOptions: public .ctor()
+PetstoreClient.Api.Options.ListPetMatchesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetMatchesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ListPetMatchesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListPetMatchesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ListPetMatchesOptions: public string? Cursor { get; init; }
 PetstoreClient.Api.Options.ListPetMatchesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ListPetNextUrlOptions: public .ctor()
+PetstoreClient.Api.Options.ListPetNextUrlOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetNextUrlOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ListPetNextUrlOptions: public int? Limit { get; init; }
 PetstoreClient.Api.Options.ListPetNextUrlOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListPetNextUrlOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ListPetNextUrlOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ListPetNotesOptions: public .ctor()
+PetstoreClient.Api.Options.ListPetNotesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetNotesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ListPetNotesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListPetNotesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ListPetNotesOptions: public string? Pos { get; init; }
 PetstoreClient.Api.Options.ListPetNotesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ListPetOffsetsOptions: public .ctor()
+PetstoreClient.Api.Options.ListPetOffsetsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetOffsetsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ListPetOffsetsOptions: public int? Limit { get; init; }
 PetstoreClient.Api.Options.ListPetOffsetsOptions: public int? MaxRetries { get; init; }
@@ -780,6 +855,7 @@ PetstoreClient.Api.Options.ListPetOffsetsOptions: public int? Offset { get; init
 PetstoreClient.Api.Options.ListPetOffsetsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ListPetOffsetsOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ListPetPageNumbersOptions: public .ctor()
+PetstoreClient.Api.Options.ListPetPageNumbersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetPageNumbersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ListPetPageNumbersOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListPetPageNumbersOptions: public int? Page { get; init; }
@@ -787,6 +863,7 @@ PetstoreClient.Api.Options.ListPetPageNumbersOptions: public int? PerPage { get;
 PetstoreClient.Api.Options.ListPetPageNumbersOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ListPetPageNumbersOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ListPetsAfterOptions: public .ctor()
+PetstoreClient.Api.Options.ListPetsAfterOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetsAfterOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ListPetsAfterOptions: public int? Limit { get; init; }
 PetstoreClient.Api.Options.ListPetsAfterOptions: public int? MaxRetries { get; init; }
@@ -795,12 +872,14 @@ PetstoreClient.Api.Options.ListPetsAfterOptions: public string? RawQuery { get; 
 PetstoreClient.Api.Options.ListPetsAfterOptions: public string? StartingAfter { get; init; }
 PetstoreClient.Api.Options.LookupAccountOptions: public .ctor()
 PetstoreClient.Api.Options.LookupAccountOptions: public PetstoreClient.SecretString? XAccountPin { get; init; }
+PetstoreClient.Api.Options.LookupAccountOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.LookupAccountOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.LookupAccountOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.LookupAccountOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.LookupAccountOptions: public required PetstoreClient.SecretString Passphrase { get; init; }
 PetstoreClient.Api.Options.LookupAccountOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.OptionsMemoOptions: public .ctor()
+PetstoreClient.Api.Options.OptionsMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.OptionsMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.OptionsMemoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.OptionsMemoOptions: public int? Timeout { get; init; }
@@ -808,6 +887,7 @@ PetstoreClient.Api.Options.OptionsMemoOptions: public string? RawQuery { get; in
 PetstoreClient.Api.Options.OptionsMemoResponseHeaders: public static PetstoreClient.Api.Options.OptionsMemoResponseHeaders From(PetstoreClient.ResponseHeaders headers)
 PetstoreClient.Api.Options.OptionsMemoResponseHeaders: public string? Allow { get; }
 PetstoreClient.Api.Options.PatchMemoOptions: public .ctor()
+PetstoreClient.Api.Options.PatchMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.PatchMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.PatchMemoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.PatchMemoOptions: public int? Timeout { get; init; }
@@ -818,48 +898,57 @@ PetstoreClient.Api.Options.PatchMemoResponseHeaders: public bool? XArchived { ge
 PetstoreClient.Api.Options.PatchMemoResponseHeaders: public int? XRevision { get; }
 PetstoreClient.Api.Options.PatchMemoResponseHeaders: public static PetstoreClient.Api.Options.PatchMemoResponseHeaders From(PetstoreClient.ResponseHeaders headers)
 PetstoreClient.Api.Options.PingHealthOptions: public .ctor()
+PetstoreClient.Api.Options.PingHealthOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.PingHealthOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.PingHealthOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.PingHealthOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.PingHealthOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.PlaceOrderOptions: public .ctor()
+PetstoreClient.Api.Options.PlaceOrderOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.PlaceOrderOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.PlaceOrderOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.PlaceOrderOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.PlaceOrderOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.PlanShelvesOptions: public .ctor()
 PetstoreClient.Api.Options.PlanShelvesOptions: public System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<PetstoreClient.Models.ShelfLabel>>? Labels { get; init; }
+PetstoreClient.Api.Options.PlanShelvesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.PlanShelvesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.PlanShelvesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.PlanShelvesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.PlanShelvesOptions: public required System.Collections.Generic.Dictionary<string, PetstoreClient.Models.ShelfSlot> Slots { get; init; }
 PetstoreClient.Api.Options.PlanShelvesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.PostNoteOptions: public .ctor()
+PetstoreClient.Api.Options.PostNoteOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.PostNoteOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.PostNoteOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.PostNoteOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.PostNoteOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.PostNoteXmlOptions: public .ctor()
+PetstoreClient.Api.Options.PostNoteXmlOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.PostNoteXmlOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.PostNoteXmlOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.PostNoteXmlOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.PostNoteXmlOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ProbeHealthOptions: public .ctor()
+PetstoreClient.Api.Options.ProbeHealthOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ProbeHealthOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ProbeHealthOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ProbeHealthOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ProbeHealthOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ReadPetAsMachineOptions: public .ctor()
+PetstoreClient.Api.Options.ReadPetAsMachineOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ReadPetAsMachineOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ReadPetAsMachineOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ReadPetAsMachineOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ReadPetAsMachineOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.RecordPetCatalogEntryOptions: public .ctor()
+PetstoreClient.Api.Options.RecordPetCatalogEntryOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.RecordPetCatalogEntryOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.RecordPetCatalogEntryOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.RecordPetCatalogEntryOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.RecordPetCatalogEntryOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.RegisterPetWebhookOptions: public .ctor()
+PetstoreClient.Api.Options.RegisterPetWebhookOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.RegisterPetWebhookOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.RegisterPetWebhookOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.RegisterPetWebhookOptions: public int? Timeout { get; init; }
@@ -868,11 +957,13 @@ PetstoreClient.Api.Options.RegisterPetWebhookOptions: public required System.Uri
 PetstoreClient.Api.Options.RegisterPetWebhookOptions: public required System.Uri Url { get; init; }
 PetstoreClient.Api.Options.RegisterPetWebhookOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ReserveStockOptions: public .ctor()
+PetstoreClient.Api.Options.ReserveStockOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ReserveStockOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ReserveStockOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ReserveStockOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ReserveStockOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SchedulePetReminderOptions: public .ctor()
+PetstoreClient.Api.Options.SchedulePetReminderOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SchedulePetReminderOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.SchedulePetReminderOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SchedulePetReminderOptions: public int? Timeout { get; init; }
@@ -880,12 +971,14 @@ PetstoreClient.Api.Options.SchedulePetReminderOptions: public long? SnoozeMinute
 PetstoreClient.Api.Options.SchedulePetReminderOptions: public required string Channel { get; init; }
 PetstoreClient.Api.Options.SchedulePetReminderOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SearchDocumentsOptions: public .ctor()
+PetstoreClient.Api.Options.SearchDocumentsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SearchDocumentsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.SearchDocumentsOptions: public System.Collections.Generic.List<string>? ContentTypes { get; init; }
 PetstoreClient.Api.Options.SearchDocumentsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SearchDocumentsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SearchDocumentsOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SearchPetsByOwnerOptions: public .ctor()
+PetstoreClient.Api.Options.SearchPetsByOwnerOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SearchPetsByOwnerOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.SearchPetsByOwnerOptions: public System.Collections.Generic.List<PetstoreClient.Models.Tag>? Owners { get; init; }
 PetstoreClient.Api.Options.SearchPetsByOwnerOptions: public System.Collections.Generic.List<long>? Ids { get; init; }
@@ -899,33 +992,39 @@ PetstoreClient.Api.Options.SearchStoreOptions: public .ctor()
 PetstoreClient.Api.Options.SearchStoreOptions: public PetstoreClient.Models.PhotoMetadata? Q { get; init; }
 PetstoreClient.Api.Options.SearchStoreOptions: public System.Collections.Generic.Dictionary<string, string>? XFilter { get; init; }
 PetstoreClient.Api.Options.SearchStoreOptions: public System.Collections.Generic.HashSet<string>? Labels { get; init; }
+PetstoreClient.Api.Options.SearchStoreOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SearchStoreOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.SearchStoreOptions: public System.TimeOnly? At { get; init; }
 PetstoreClient.Api.Options.SearchStoreOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SearchStoreOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SearchStoreOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarJpegOptions: public .ctor()
+PetstoreClient.Api.Options.SetPetAvatarJpegOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarJpegOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarJpegOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarJpegOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarJpegOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarOptions: public .ctor()
+PetstoreClient.Api.Options.SetPetAvatarOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarPngOptions: public .ctor()
+PetstoreClient.Api.Options.SetPetAvatarPngOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarPngOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarPngOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarPngOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarPngOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarThumbnailOptions: public .ctor()
+PetstoreClient.Api.Options.SetPetAvatarThumbnailOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarThumbnailOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarThumbnailOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarThumbnailOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarThumbnailOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public .ctor()
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.Collections.Generic.Dictionary<string, int>? Limits { get; init; }
+PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.Collections.Generic.List<string>? Aliases { get; init; }
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.Collections.Generic.List<string>? Labels { get; init; }
@@ -943,16 +1042,19 @@ PetstoreClient.Api.Options.SetPetPreferencesOptions: public string? Note { get; 
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public string? Route { get; init; }
 PetstoreClient.Api.Options.SubmitAllowanceOptions: public .ctor()
+PetstoreClient.Api.Options.SubmitAllowanceOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SubmitAllowanceOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.SubmitAllowanceOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SubmitAllowanceOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SubmitAllowanceOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SubmitTicket0Options: public .ctor()
+PetstoreClient.Api.Options.SubmitTicket0Options: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SubmitTicket0Options: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.SubmitTicket0Options: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SubmitTicket0Options: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SubmitTicket0Options: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SubmitTicketOptions: public .ctor()
+PetstoreClient.Api.Options.SubmitTicketOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SubmitTicketOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.SubmitTicketOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SubmitTicketOptions: public int? Timeout { get; init; }
@@ -961,43 +1063,51 @@ PetstoreClient.Api.Options.SubmitTicketOptions: public string? XTicketChannel { 
 PetstoreClient.Api.Options.SubmitTicketResponseHeaders: public System.Collections.Generic.List<string>? SetCookie { get; }
 PetstoreClient.Api.Options.SubmitTicketResponseHeaders: public static PetstoreClient.Api.Options.SubmitTicketResponseHeaders From(PetstoreClient.ResponseHeaders headers)
 PetstoreClient.Api.Options.TakeLockOptions: public .ctor()
+PetstoreClient.Api.Options.TakeLockOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.TakeLockOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.TakeLockOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.TakeLockOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.TakeLockOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.TicketsSettingsOptions: public .ctor()
+PetstoreClient.Api.Options.TicketsSettingsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.TicketsSettingsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.TicketsSettingsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.TicketsSettingsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.TicketsSettingsOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.TraceMemoOptions: public .ctor()
+PetstoreClient.Api.Options.TraceMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.TraceMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.TraceMemoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.TraceMemoOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.TraceMemoOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.UpdatePetOptions: public .ctor()
+PetstoreClient.Api.Options.UpdatePetOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.UpdatePetOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.UpdatePetOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.UpdatePetOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.UpdatePetOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.UploadAdoptionContractOptions: public .ctor()
+PetstoreClient.Api.Options.UploadAdoptionContractOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.UploadAdoptionContractOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.UploadAdoptionContractOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.UploadAdoptionContractOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.UploadAdoptionContractOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.UploadPetCertificateOptions: public .ctor()
+PetstoreClient.Api.Options.UploadPetCertificateOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.UploadPetCertificateOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.UploadPetCertificateOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.UploadPetCertificateOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.UploadPetCertificateOptions: public required PetstoreClient.BodySource File { get; init; }
 PetstoreClient.Api.Options.UploadPetCertificateOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOctetOptions: public .ctor()
+PetstoreClient.Api.Options.UploadPetDocumentOctetOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOctetOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOctetOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOctetOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOctetOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public .ctor()
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public PetstoreClient.Models.Swatch? Swatch { get; init; }
+PetstoreClient.Api.Options.UploadPetDocumentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public System.DateTimeOffset? TakenAt { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public bool? IsPrimary { get; init; }
@@ -1009,21 +1119,25 @@ PetstoreClient.Api.Options.UploadPetDocumentOptions: public string? DocumentType
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public string? Notes { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.UploadPetScanOptions: public .ctor()
+PetstoreClient.Api.Options.UploadPetScanOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.UploadPetScanOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.UploadPetScanOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.UploadPetScanOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.UploadPetScanOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.WatchNoticesOptions: public .ctor()
+PetstoreClient.Api.Options.WatchNoticesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.WatchNoticesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.WatchNoticesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.WatchNoticesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.WatchNoticesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.WatchOrderEnvelopesOptions: public .ctor()
+PetstoreClient.Api.Options.WatchOrderEnvelopesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.WatchOrderEnvelopesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.WatchOrderEnvelopesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.WatchOrderEnvelopesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.WatchOrderEnvelopesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.WatchOrdersOptions: public .ctor()
+PetstoreClient.Api.Options.WatchOrdersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.WatchOrdersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.WatchOrdersOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.WatchOrdersOptions: public int? Timeout { get; init; }
@@ -1492,6 +1606,7 @@ PetstoreClient.Client: public PetstoreClient.Api.PetApi Pet { get; }
 PetstoreClient.Client: public PetstoreClient.Api.ProblemsApi Problems { get; }
 PetstoreClient.Client: public PetstoreClient.Api.StoreApi Store { get; }
 PetstoreClient.Client: public PetstoreClient.Api.TasksApi Tasks { get; }
+PetstoreClient.Client: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<object?>> RequestAsync(string method, string path, System.Collections.Generic.IReadOnlyDictionary<string, object?>? query = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? headers = null, object? body = null, PetstoreClient.RequestOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Client: public static PetstoreClient.Client FromEnvironment(string? host = null, string? token = null, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>? tokenProvider = null, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null)
 PetstoreClient.Client: public static PetstoreClient.Client WithAuthenticator(PetstoreClient.Auth.IAuthenticator authenticator, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null)
 PetstoreClient.Client: public static PetstoreClient.Client WithToken(string host, string accessToken, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null)
@@ -4867,6 +4982,9 @@ PetstoreClient.Page<T, TCursor>: public override string ToString()
 PetstoreClient.Paginator<T, TCursor>: public System.Collections.Generic.IAsyncEnumerable<PetstoreClient.Page<T?, TCursor?>> Pages()
 PetstoreClient.Paginator<T, TCursor>: public System.Collections.Generic.IAsyncEnumerable<T?> Items()
 PetstoreClient.Paginator<T, TCursor>: public System.Collections.Generic.IAsyncEnumerator<T?> GetAsyncEnumerator(System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.RequestOptions: public .ctor()
+PetstoreClient.RequestOptions: public int? MaxRetries { get; init; }
+PetstoreClient.RequestOptions: public int? Timeout { get; init; }
 PetstoreClient.ResponseHeaders: public PetstoreClient.ResponseHeaders Without(string name)
 PetstoreClient.ResponseHeaders: public System.Collections.Generic.IEnumerable<string> Names { get; }
 PetstoreClient.ResponseHeaders: public System.Collections.Generic.IReadOnlyList<string> GetValues(string name)
@@ -5521,6 +5639,7 @@ public sealed class PetstoreClient.JsonLinesStream<T> : System.Collections.Gener
 public sealed class PetstoreClient.OpenTelemetryCallHook : PetstoreClient.ICallHook, System.IDisposable
 public sealed class PetstoreClient.Page<T, TCursor>
 public sealed class PetstoreClient.Paginator<T, TCursor> : System.Collections.Generic.IAsyncEnumerable<T>
+public sealed class PetstoreClient.RequestOptions
 public sealed class PetstoreClient.ResponseHeaders
 public sealed class PetstoreClient.SecretString
 public sealed class PetstoreClient.ServerConfiguration

@@ -508,6 +508,7 @@ export abstract class BaseApi {
     bodyType: string | undefined
   ): Promise<ApiResult<T>> {
     BaseApi.checkCallLimits(requestOptions);
+    this.checkRawBody(body, contentType, rawBody, requestOptions?.rawBody);
     /* The opt-in constraint check runs before anything is built or sent, so a
      * refused body never reaches the call hook or the transport. */
     if (this.config.validateConstraints && body != null && bodyType !== undefined) {
@@ -697,7 +698,10 @@ export abstract class BaseApi {
     let responseHeaders: ResponseHeaders | null = null;
     let failure: unknown = null;
     try {
-      const serializedBody = this.serializeBody(body, contentType, rawBody);
+      let serializedBody = this.serializeBody(body, contentType, rawBody);
+      if (requestOptions?.rawBody !== undefined) {
+        serializedBody = BaseApi.withRawBody(serializedBody, requestOptions.rawBody);
+      }
       if (serializedBody === null) {
         for (const key of Object.keys(headers)) {
           if (key.toLowerCase() === 'content-type') delete headers[key];
@@ -1387,6 +1391,143 @@ export abstract class BaseApi {
       return `${url}?${rawQuery}`;
     }
     return mark === url.length - 1 ? url + rawQuery : `${url}&${rawQuery}`;
+  }
+
+  /**
+   * Refuse a per-call `rawBody` that cannot be added to the body of this call, before anything
+   * is built or sent: it is merged into a JSON object body, or is the whole body of a call with
+   * none. A form, multipart, binary, text, array or scalar body is refused.
+   *
+   * @param body the request body of the operation
+   * @param contentType the request content type of the operation
+   * @param binary whether the body is `format: binary` bytes sent unchanged
+   * @param extra the per-call `rawBody`, if any
+   * @throws TypeError if the map is not an object, or the body is not a JSON object
+   */
+  private checkRawBody(
+    body: unknown,
+    contentType: string,
+    binary: boolean,
+    extra: Record<string, unknown> | undefined
+  ): void {
+    const given: unknown = extra;
+    if (given == null) {
+      return;
+    }
+    if (typeof given !== 'object' || Array.isArray(given)) {
+      throw new TypeError('Invalid rawBody: must be an object of field names to JSON values');
+    }
+    if (Object.keys(given).length === 0) {
+      return;
+    }
+    const json = contentType === '' || this.headerSelector.isJsonMime(contentType);
+    const object =
+      body == null ||
+      (typeof body === 'object' &&
+        !binary &&
+        !Array.isArray(body) &&
+        !(body instanceof Set) &&
+        !(body instanceof Uint8Array) &&
+        !(body instanceof Blob) &&
+        !(body instanceof BodySource) &&
+        !isScalarObject(body));
+    if (!json || !object) {
+      throw new TypeError('{{{undocumented.rawBodyMessage}}}');
+    }
+  }
+
+  /**
+   * Add the per-call `rawBody` to the serialized body. Without a body the map is the whole body.
+   * With a JSON object body the documented properties stay exactly as the serializer wrote them:
+   * a key named like one of them replaces its value where it stands, and any other key is added
+   * at the end, in the order of the map.
+   *
+   * @param serialized the serialized body of the call, or null when it has none
+   * @param extra the per-call `rawBody`
+   * @returns the body to send
+   * @throws TypeError if the serialized body is not a JSON object
+   */
+  private static withRawBody(
+    serialized: string | Uint8Array | Record<string, unknown> | BodySource | null,
+    extra: Record<string, unknown>
+  ): string | Uint8Array | Record<string, unknown> | BodySource | null {
+    const entries = Object.entries(extra).filter(([, value]) => value !== undefined);
+    if (entries.length === 0) {
+      return serialized;
+    }
+    if (serialized === null) {
+      return JSON.stringify(Object.fromEntries(entries));
+    }
+    const refusal = (): TypeError => new TypeError('{{{undocumented.rawBodyMessage}}}');
+    if (typeof serialized !== 'string') {
+      throw refusal();
+    }
+    const json = serialized;
+    const start = json.search(/\S/);
+    const end = json.trimEnd().length - 1;
+    if (start < 0 || json.charAt(start) !== '{' || json.charAt(end) !== '}') {
+      throw refusal();
+    }
+    const skipSpace = (from: number): number => {
+      let at = from;
+      while (at < end && /\s/.test(json.charAt(at))) at++;
+      return at;
+    };
+    const skipString = (from: number): number => {
+      let at = from + 1;
+      while (at < end) {
+        const char = json.charAt(at);
+        if (char === '"') return at + 1;
+        at += char === '\\' ? 2 : 1;
+      }
+      throw refusal();
+    };
+    const members = new Map<string, { from: number; to: number }>();
+    let at = skipSpace(start + 1);
+    while (at < end) {
+      if (json.charAt(at) !== '"') throw refusal();
+      const keyEnd = skipString(at);
+      const key = JSON.parse(json.slice(at, keyEnd)) as string;
+      at = skipSpace(keyEnd);
+      if (json.charAt(at) !== ':') throw refusal();
+      const from = skipSpace(at + 1);
+      let to = from;
+      let depth = 0;
+      while (to < end) {
+        const char = json.charAt(to);
+        if (char === '"') {
+          to = skipString(to);
+          continue;
+        }
+        if (char === '{' || char === '[') depth++;
+        else if (char === '}' || char === ']') depth--;
+        else if (char === ',' && depth === 0) break;
+        to++;
+      }
+      let last = to;
+      while (last > from && /\s/.test(json.charAt(last - 1))) last--;
+      members.set(key, { from, to: last });
+      at = skipSpace(to);
+      if (json.charAt(at) === ',') at = skipSpace(at + 1);
+    }
+    let merged = json;
+    const replaced = entries
+      .flatMap(([key, value]) => {
+        const member = members.get(key);
+        return member === undefined ? [] : [{ ...member, text: JSON.stringify(value) }];
+      })
+      .sort((a, b) => b.from - a.from);
+    for (const { from, to, text } of replaced) {
+      merged = merged.slice(0, from) + text + merged.slice(to);
+    }
+    const added = entries
+      .filter(([key]) => !members.has(key))
+      .map(([key, value]) => `${JSON.stringify(key)}:${JSON.stringify(value)}`);
+    if (added.length === 0) {
+      return merged;
+    }
+    const close = merged.lastIndexOf('}');
+    return merged.slice(0, close) + (members.size > 0 ? ',' : '') + added.join(',') + merged.slice(close);
   }
 
   /**

@@ -3,6 +3,8 @@
 import asyncio
 import base64
 import functools
+import json
+from dataclasses import dataclass
 from datetime import timedelta
 from typing import (
     Any,
@@ -17,6 +19,7 @@ from typing import (
     ParamSpec,
     Protocol,
     Sequence,
+    Tuple,
     TypeVar,
     Union,
     cast,
@@ -50,6 +53,8 @@ from ..call_hook import CallInfo, CallObserver, CallOutcome, RetryInfo, RetryObs
 from ..configuration import Configuration
 from .._constraint_validator import validate_request_body
 from ..object_serializer import ObjectSerializer
+from ..request_options import RequestOptions
+from ..transport_options import _validated_call_headers
 from ..value_serializer import ValueSerializer, AllowReservedValue, EncodedPart
 from ..header_selector import HeaderSelector
 from ..trace_context_util import inject_trace_context
@@ -76,7 +81,9 @@ class CallOptions(Protocol):
     ``timeout`` (milliseconds, one end-to-end budget), ``headers`` (replace a
     default header of the same name) and ``max_retries`` override the client's
     settings for one call; ``None`` keeps the client's. ``raw_query`` is query
-    text appended after the encoded query parameters exactly as written.
+    text appended after the encoded query parameters exactly as written, and
+    ``raw_body`` is a mapping of fields merged into the top level of a JSON
+    object body (or the whole body of a call that has none).
     """
 
     @property
@@ -90,6 +97,99 @@ class CallOptions(Protocol):
 
     @property
     def raw_query(self) -> Optional[str]: ...
+
+    @property
+    def raw_body(self) -> Optional[Mapping[str, Any]]: ...
+
+
+@dataclass(frozen=True)
+class _RequestCall:
+    """The per-call settings of a :meth:`BaseApi._request` call, as :class:`CallOptions`."""
+
+    timeout: Optional[int] = None
+    headers: Optional[Mapping[str, str]] = None
+    max_retries: Optional[int] = None
+    raw_query: Optional[str] = None
+    raw_body: Optional[Mapping[str, Any]] = None
+
+
+_REQUEST_METHODS = frozenset("{{{undocumented.methodList}}}".split(', '))
+"""The methods ``request`` sends, upper-cased."""
+
+
+def _raw_json(value: Any) -> str:
+    """The compact JSON text of an untyped value, a mapping keeping the order it was written in."""
+    try:
+        return json.dumps(
+            value, default=str, ensure_ascii=False, allow_nan=False, separators=(',', ':')
+        )
+    except (TypeError, ValueError) as error:
+        raise SerializationException(f'Failed to serialize object to JSON: {error}', error)
+
+
+def _merge_raw_body(text: str, extra: Mapping[str, Any]) -> str:
+    """Merge ``extra`` into the top level of the JSON object ``text`` (D405).
+
+    The documented properties keep their text byte for byte. A key named like one
+    of them replaces its value where it stands, and any other key is added at the
+    end, in the order of ``extra``.
+
+    Raises:
+        ValueError: If ``text`` is not a JSON object.
+    """
+    refused = ValueError("{{{undocumented.rawBodyMessage}}}")
+    decoder = json.JSONDecoder()
+    length = len(text)
+
+    def skip(index: int) -> int:
+        while index < length and text[index] in ' \t\r\n':
+            index += 1
+        return index
+
+    start = skip(0)
+    if start >= length or text[start] != '{':
+        raise refused
+    spans: Dict[str, Tuple[int, int]] = {}
+    closing = -1
+    try:
+        index = skip(start + 1)
+        if text[index] == '}':
+            closing = index
+        while closing < 0:
+            key, index = decoder.raw_decode(text, index)
+            if not isinstance(key, str):
+                raise refused
+            index = skip(index)
+            if text[index] != ':':
+                raise refused
+            index = skip(index + 1)
+            value_start = index
+            _, index = decoder.raw_decode(text, index)
+            spans.setdefault(key, (value_start, index))
+            index = skip(index)
+            if text[index] == ',':
+                index = skip(index + 1)
+            elif text[index] == '}':
+                closing = index
+            else:
+                raise refused
+    except (ValueError, IndexError) as error:
+        raise refused from error
+    if skip(closing + 1) != length:
+        raise refused
+    pieces: List[str] = []
+    cursor = 0
+    for key, (value_start, value_end) in sorted(spans.items(), key=lambda entry: entry[1][0]):
+        if key in extra:
+            pieces.append(text[cursor:value_start])
+            pieces.append(_raw_json(extra[key]))
+            cursor = value_end
+    pieces.append(text[cursor:closing])
+    added = [f'{_raw_json(key)}:{_raw_json(value)}' for key, value in extra.items() if key not in spans]
+    if added:
+        pieces.append(('' if not spans else ',') + ','.join(added))
+    pieces.append(text[closing:])
+    return ''.join(pieces)
 
 
 def _is_replayable(body: Any) -> bool:
@@ -392,7 +492,7 @@ class BaseApi:
             operation_name: The operation id, named in the error text for an
                 unexpected response Content-Type.
             request_options: The operation's Options object: its ``timeout``,
-                ``headers``, ``max_retries`` and ``raw_query`` apply to this call only.
+                ``headers``, ``max_retries``, ``raw_query`` and ``raw_body`` apply to this call only.
             decode_success: Decodes a 2xx body by the status code it came with,
                 for an operation that answers different schemas per status.
             error_schemas: The factories of the error schemas this operation
@@ -519,6 +619,19 @@ class BaseApi:
                 url += raw_query
             else:
                 url += '&' + raw_query
+
+        # The per-call raw body is merged into a JSON object body, or is the whole body of a call
+        # that has none (D405). Any other body is refused before anything is sent.
+        call_raw_body = request_options.raw_body if request_options is not None else None
+        if call_raw_body:
+            if body is None:
+                body = {}
+                content_type = 'application/json'
+                raw_body = False
+            elif raw_body or (
+                content_type is not None and not self._header_selector.is_json_mime(content_type)
+            ):
+                raise ValueError("{{{undocumented.rawBodyMessage}}}")
 
         call_headers = request_options.headers if request_options is not None else None
         call_timeout = request_options.timeout if request_options is not None else None
@@ -754,6 +867,8 @@ class BaseApi:
                     )
                 else:
                     serialized_body = self._object_serializer.serialize(body)
+                    if call_raw_body:
+                        serialized_body = _merge_raw_body(serialized_body, call_raw_body)
             if isinstance(serialized_body, BodySource):
                 # An async stream is read from the worker thread that sends it, on this loop.
                 serialized_body._bind_loop(asyncio.get_running_loop())
@@ -873,6 +988,94 @@ class BaseApi:
             raise
         self._finish_call(observer, response, None, started)
         return result
+
+    async def _request(
+        self,
+        method: str,
+        path: str,
+        query: Optional[Mapping[str, Any]] = None,
+        headers: Optional[Mapping[str, str]] = None,
+        body: Any = None,
+        options: Optional[RequestOptions] = None,
+    ) -> 'ApiResult[Any]':
+        """Send a request the specification does not describe (D405).
+
+        The call takes the same road as a documented one: the authenticator of the
+        client, the default headers, the call hook (operation id ``request``, the path
+        as the URL template), retries, redirects, the timeout and cancellation.
+
+        Args:
+            method: One of {{{undocumented.methodList}}}, in any case.
+            path: A path that starts with ``/`` (joined to the base URL) or an absolute
+                ``http://`` or ``https://`` URL (used as it is). It is sent as written.
+            query: Query values, each a string, number, boolean or a list of those; a
+                ``None`` value is left out and a list repeats its key.
+            headers: Headers that win over the default headers.
+            body: Any JSON value, sent as JSON with ``Content-Type: application/json``
+                unless ``headers`` names its own content type; ``None`` sends no body.
+            options: The ``timeout`` and ``max_retries`` of this call.
+
+        Returns:
+            The status code, the headers, the raw body and ``data``, the decoded JSON
+            when the response is JSON and not empty and ``None`` otherwise.
+
+        Raises:
+            ValueError: If the method or the path is not accepted.
+            ApiException: The typed error of the status of a non-2xx answer.
+        """
+        verb = method.upper() if isinstance(method, str) else ''
+        if verb not in _REQUEST_METHODS:
+            raise ValueError("{{{undocumented.methodMessagePrefix}}}" + str(method) + "'")
+        if not isinstance(path, str) or not (
+            path.startswith('/') or path.startswith('http://') or path.startswith('https://')
+        ):
+            raise ValueError("{{{undocumented.pathMessage}}}")
+        settings = options if options is not None else RequestOptions()
+        call = _RequestCall(
+            timeout=settings.timeout,
+            headers=_validated_call_headers(settings.timeout, headers, settings.max_retries),
+            max_retries=settings.max_retries,
+        )
+        query_params: Dict[str, Any] = {}
+        for key, value in (query or {}).items():
+            if isinstance(value, (list, tuple)):
+                query_params[key] = [item for item in value if item is not None]
+            elif value is not None:
+                query_params[key] = value
+        text: Optional[str] = None
+        if body is not None:
+            text = self._object_serializer.serialize(body) if isinstance(body, BaseModel) else _raw_json(body)
+        result = await self._invoke_api_for_result(
+            verb,
+            path,
+            query_params,
+            {},
+            text,
+            ['application/json'],
+            'application/json' if text is not None else None,
+            None,
+            raw_body=True,
+            operation_name='{{{undocumented.hookOperationId}}}',
+            operation_id='{{{undocumented.hookOperationId}}}',
+            url_template=path,
+            request_options=call,
+        )
+        data: Any = None
+        content_type = (result.headers.get('content-type') or '').split(';')[0].strip()
+        if result.raw_body and self._header_selector.is_json_mime(content_type):
+            try:
+                data = ObjectSerializer.parse_json(result.raw_body)
+            except SerializationException as error:
+                error._with_response(
+                    result.status_code, result.headers, result.raw_body, verb, urlsplit(path).path
+                )
+                raise
+        return ApiResult(
+            status_code=result.status_code,
+            data=data,
+            raw_body=result.raw_body,
+            headers=result.headers,
+        )
 
     def _finish_call(
         self,

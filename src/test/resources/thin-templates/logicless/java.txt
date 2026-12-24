@@ -108,6 +108,7 @@ template java/paginator.mustache
 template java/pom.mustache
 template java/readme.mustache
 template java/reflect_config.mustache
+template java/request_options.mustache
 template java/retry_info.mustache
 template java/root_exception.mustache
 template java/server_configuration.mustache

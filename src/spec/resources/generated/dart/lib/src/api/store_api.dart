@@ -439,6 +439,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserializeByStatus: (body, statusCode) {
         if (statusCode == 200) {
@@ -518,6 +519,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
     );
   }
@@ -576,6 +578,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserializeByStatus: (body, statusCode) {
         if (statusCode == 200) {
@@ -672,6 +675,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserialize(body, Account.fromJson) as Account,
     );
@@ -746,6 +750,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
     );
   }
@@ -782,6 +787,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       decoder: (data) => deserialize(data, Order.fromJson) as Order,
       streamOptions: streamOptions,
@@ -820,6 +826,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       decoder: (data) => deserialize(data, Order.fromJson) as Order,
       streamOptions: streamOptions,
@@ -858,6 +865,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       decoder: (data) => deserialize(data, Order.fromJson) as Order,
       streamOptions: streamOptions,
@@ -897,6 +905,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       decoder: (data) => deserialize(data, Order.fromJson) as Order,
       streamOptions: streamOptions,
@@ -955,6 +964,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserialize(body, Order.fromJson) as Order,
     );
@@ -992,6 +1002,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       decoder: (data) => deserialize(data, Order.fromJson) as Order,
       streamOptions: streamOptions,
@@ -1055,6 +1066,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserialize(body, ApiResponse.fromJson) as ApiResponse,
@@ -1156,6 +1168,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserialize(body, Category.fromJson) as Category,
     );
@@ -1213,6 +1226,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserialize(body, Defaults.fromJson) as Defaults,
     );
@@ -1270,6 +1284,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserialize(body, Department.fromJson) as Department,
@@ -1330,6 +1345,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserializeArrayFromJson(
@@ -1395,6 +1411,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserializeMapFromJson(body, (Object? e) => readInt32(e))
@@ -1539,6 +1556,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserialize(body, ApiResponse.fromJson) as ApiResponse,
@@ -1597,6 +1615,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserializeArrayFromJson(
@@ -1716,6 +1735,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserialize(body, Memo.fromJson) as Memo,
     );
@@ -1774,6 +1794,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => readDecimalBody(body),
     );
@@ -1906,6 +1927,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserialize(body, NativeValues.fromJson) as NativeValues,
@@ -1996,6 +2018,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserialize(body, Order.fromJson) as Order,
     );
@@ -2109,6 +2132,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
       rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
       cancellationToken: options.cancellationToken,
       deserialize: (body) => deserialize(body, Order.fromJson) as Order,
     );
@@ -2181,6 +2205,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserialize(body, StockItem.fromJson) as StockItem,
     );
@@ -2238,6 +2263,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => Swatch.fromJson(deserializeRaw(body) as String),
     );
@@ -2298,6 +2324,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserializeArrayFromJson(
@@ -2366,6 +2393,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserializeArrayFromJson(
@@ -2431,6 +2459,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserialize(body, TreeNode.fromJson) as TreeNode,
     );
@@ -2541,6 +2570,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
       rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
       cancellationToken: options.cancellationToken,
       deserialize: (body) => deserialize(body, Workspace.fromJson) as Workspace,
     );
@@ -2618,6 +2648,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
     );
   }
@@ -2677,6 +2708,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserializeArrayFromJson(body, (Object? e) => readDecimalValue(e))
@@ -2755,6 +2787,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
       rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
       cancellationToken: options.cancellationToken,
       deserialize: (body) => deserialize(body, Account.fromJson) as Account,
     );
@@ -2832,6 +2865,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
     );
   }
@@ -2946,6 +2980,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserialize(body, Memo.fromJson) as Memo,
     );
@@ -3011,6 +3046,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserialize(body, Order.fromJson) as Order,
     );
@@ -3089,6 +3125,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
       rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
       cancellationToken: options.cancellationToken,
       deserialize: (body) => deserialize(body, File2.fromJson) as File2,
     );
@@ -3151,6 +3188,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserializeByStatus: (body, statusCode) {
         if (statusCode == 200) {
@@ -3264,6 +3302,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserializeList(body, Order.fromJson) as List<Order>,
@@ -3316,6 +3355,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
     );
   }
@@ -3392,6 +3432,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       errorSchemas: const {
         '403': AccessRefusalException.fromErrorResponse,
@@ -3440,6 +3481,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
     );
   }
@@ -3528,6 +3570,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserialize(body, TicketSettings.fromJson) as TicketSettings,
@@ -3606,6 +3649,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
     );
   }
@@ -3642,6 +3686,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       streamOptions: streamOptions,
     );
@@ -3679,6 +3724,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       decoder: (data) => deserialize(data, Order.fromJson) as Order,
       streamOptions: streamOptions,
@@ -3731,6 +3777,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       decoder: (data) => deserialize(data, Order.fromJson) as Order,
       streamOptions: streamOptions,

@@ -307,6 +307,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add("event_stream.mustache", srcDir, "event_stream.dart");
             filePlan.add("server_sent_event.mustache", srcDir, "server_sent_event.dart");
             filePlan.add("stream_options.mustache", srcDir, "stream_options.dart");
+            filePlan.add("request_options.mustache", srcDir, "request_options.dart");
             filePlan.add("cancellation_token.mustache", srcDir, "cancellation_token.dart");
             filePlan.add("clock.mustache", srcDir, "clock.dart");
             filePlan.add("json_lines_stream.mustache", srcDir, "json_lines_stream.dart");

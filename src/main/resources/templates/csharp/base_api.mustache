@@ -1,5 +1,6 @@
 {{>api_info}}
 
+using System.Text.Json;
 using {{packageName}}.Errors;
 using {{packageName}}.Auth;
 
@@ -224,6 +225,10 @@ public abstract class BaseApi
     /// <param name="rawQuery">
     /// Per-call query text appended after the encoded query exactly as written, or null for none.
     /// </param>
+    /// <param name="extraBody">
+    /// Per-call extra fields for the JSON request body, merged after its documented properties
+    /// (D405), or null for none.
+    /// </param>
     /// <param name="errorSchemas">
     /// The operation's error factories by declared status (<c>404</c>, <c>4XX</c>,
     /// <c>default</c>), or null when it declares none.
@@ -254,6 +259,7 @@ public abstract class BaseApi
         IReadOnlyDictionary<string, string>? extraHeaders = null,
         int? maxRetries = null,
         string? rawQuery = null,
+        IReadOnlyDictionary<string, object?>? extraBody = null,
         IReadOnlyDictionary<string, ErrorFactory>? errorSchemas = null,
         string? operationId = null,
         string? urlTemplate = null,
@@ -263,7 +269,7 @@ public abstract class BaseApi
         return InvokeCallAsync(
             false, method, path, queryParams, headerParams, body, accepts, contentType,
             returnType, auth, rawBody, operationName, decodeByStatus, timeout, extraHeaders,
-            maxRetries, rawQuery, errorSchemas, operationId, urlTemplate, null, cancellationToken);
+            maxRetries, rawQuery, extraBody, errorSchemas, operationId, urlTemplate, null, cancellationToken);
     }
 
     /// <summary>
@@ -289,6 +295,10 @@ public abstract class BaseApi
     /// <param name="rawQuery">
     /// Per-call query text appended after the encoded query exactly as written, or null for none.
     /// </param>
+    /// <param name="extraBody">
+    /// Per-call extra fields for the JSON request body, merged after its documented properties
+    /// (D405), or null for none.
+    /// </param>
     /// <param name="errorSchemas">The operation's error factories by declared status, or null.</param>
     /// <param name="operationId">The operation id exactly as the spec writes it, handed to the call hook.</param>
     /// <param name="urlTemplate">The spec path template of the operation, handed to the call hook.</param>
@@ -309,6 +319,7 @@ public abstract class BaseApi
         IReadOnlyDictionary<string, string>? extraHeaders = null,
         int? maxRetries = null,
         string? rawQuery = null,
+        IReadOnlyDictionary<string, object?>? extraBody = null,
         IReadOnlyDictionary<string, ErrorFactory>? errorSchemas = null,
         string? operationId = null,
         string? urlTemplate = null,
@@ -318,7 +329,7 @@ public abstract class BaseApi
         return InvokeCallAsync<ByteStream>(
             true, method, path, queryParams, headerParams, body, accepts, contentType,
             null, auth, rawBody, operationName, null, timeout, extraHeaders,
-            maxRetries, rawQuery, errorSchemas, operationId, urlTemplate, null, cancellationToken);
+            maxRetries, rawQuery, extraBody, errorSchemas, operationId, urlTemplate, null, cancellationToken);
     }
 
     /// <summary>
@@ -343,6 +354,10 @@ public abstract class BaseApi
     /// <param name="rawQuery">
     /// Per-call query text appended after the encoded query exactly as written, or null for none.
     /// </param>
+    /// <param name="extraBody">
+    /// Per-call extra fields for the JSON request body, merged after its documented properties
+    /// (D405), or null for none.
+    /// </param>
     /// <param name="errorSchemas">The operation's error factories by declared status, or null.</param>
     /// <param name="operationId">The operation id exactly as the spec writes it, handed to the call hook.</param>
     /// <param name="urlTemplate">The spec path template of the operation, handed to the call hook.</param>
@@ -366,6 +381,7 @@ public abstract class BaseApi
         IReadOnlyDictionary<string, string>? extraHeaders = null,
         int? maxRetries = null,
         string? rawQuery = null,
+        IReadOnlyDictionary<string, object?>? extraBody = null,
         IReadOnlyDictionary<string, ErrorFactory>? errorSchemas = null,
         string? operationId = null,
         string? urlTemplate = null,
@@ -379,7 +395,7 @@ public abstract class BaseApi
         ApiResult<ByteStream> opened = await InvokeCallAsync<ByteStream>(
                 true, method, path, queryParams, headerParams, body, accepts, contentType,
                 null, auth, rawBody, operationName, null, timeout, extraHeaders,
-                maxRetries, rawQuery, errorSchemas, operationId, urlTemplate, options.IdleTimeout, cancellationToken)
+                maxRetries, rawQuery, extraBody, errorSchemas, operationId, urlTemplate, options.IdleTimeout, cancellationToken)
             .ConfigureAwait(false);
         Func<string, T?> decoder = text
             ? line => (T)(object)line
@@ -411,6 +427,10 @@ public abstract class BaseApi
     /// <param name="rawQuery">
     /// Per-call query text appended after the encoded query exactly as written, or null for none.
     /// </param>
+    /// <param name="extraBody">
+    /// Per-call extra fields for the JSON request body, merged after its documented properties
+    /// (D405), or null for none.
+    /// </param>
     /// <param name="errorSchemas">The operation's error factories by declared status, or null.</param>
     /// <param name="operationId">The operation id exactly as the spec writes it, handed to the call hook.</param>
     /// <param name="urlTemplate">The spec path template of the operation, handed to the call hook.</param>
@@ -434,6 +454,7 @@ public abstract class BaseApi
         IReadOnlyDictionary<string, string>? extraHeaders = null,
         int? maxRetries = null,
         string? rawQuery = null,
+        IReadOnlyDictionary<string, object?>? extraBody = null,
         IReadOnlyDictionary<string, ErrorFactory>? errorSchemas = null,
         string? operationId = null,
         string? urlTemplate = null,
@@ -465,7 +486,7 @@ public abstract class BaseApi
             ApiResult<ByteStream> result = await InvokeCallAsync<ByteStream>(
                     true, method, path, new Dictionary<string, object?>(queryParams), headers, body,
                     accepts, contentType, null, auth, rawBody, operationName, null, timeout,
-                    extraHeaders, maxRetries, rawQuery, errorSchemas, operationId, urlTemplate,
+                    extraHeaders, maxRetries, rawQuery, extraBody, errorSchemas, operationId, urlTemplate,
                     options.IdleTimeout, token)
                 .ConfigureAwait(false);
             return result.Data!;
@@ -501,6 +522,110 @@ public abstract class BaseApi
             }
         }
         return true;
+    }
+
+    /// <summary>
+    /// Whether a request body can serialize to a JSON object, so that extra fields can be added
+    /// to it (D405). A scalar, a list, bytes and a stream cannot.
+    /// </summary>
+    private static bool MayBeJsonObject(object body)
+    {
+        if (body is System.IO.Stream or BodySource || ObjectSerializer.IsScalar(body))
+        {
+            return false;
+        }
+        return body is System.Collections.IDictionary or not System.Collections.IEnumerable;
+    }
+
+    /// <summary>
+    /// Merges extra fields into the top level of a serialized JSON object (D405). A key named
+    /// like an existing member replaces that member's value where it stands; any other key is
+    /// added at the end, in the order of the map. The members that are not replaced keep their
+    /// bytes.
+    /// </summary>
+    private string MergeBodyFields(string json, IReadOnlyDictionary<string, object?> extraBody)
+    {
+        byte[] utf8 = System.Text.Encoding.UTF8.GetBytes(json);
+        List<(string Name, int Start, int End)>? members = ScanMembers(utf8, out int close);
+        if (members is null)
+        {
+            throw new ArgumentException(
+                "{{{undocumented.rawBodyMessage}}}",
+                nameof(extraBody)
+            );
+        }
+        using MemoryStream merged = new();
+        HashSet<string> documented = new(StringComparer.Ordinal);
+        int cursor = 0;
+        foreach ((string name, int start, int end) in members)
+        {
+            _ = documented.Add(name);
+            if (!extraBody.TryGetValue(name, out object? replacement))
+            {
+                continue;
+            }
+            merged.Write(utf8.AsSpan(cursor, start - cursor));
+            merged.Write(System.Text.Encoding.UTF8.GetBytes(Serializer.Serialize(replacement)));
+            cursor = end;
+        }
+        merged.Write(utf8.AsSpan(cursor, close - cursor));
+        bool any = members.Count > 0;
+        foreach (KeyValuePair<string, object?> field in extraBody)
+        {
+            if (documented.Contains(field.Key))
+            {
+                continue;
+            }
+            string member =
+                Serializer.Serialize(field.Key) + ":" + Serializer.Serialize(field.Value);
+            merged.Write(System.Text.Encoding.UTF8.GetBytes((any ? "," : "") + member));
+            any = true;
+        }
+        merged.Write(utf8.AsSpan(close));
+        return System.Text.Encoding.UTF8.GetString(merged.ToArray());
+    }
+
+    /// <summary>
+    /// Finds the members of the top-level JSON object of <paramref name="utf8"/>: the name of
+    /// each, where its value starts and ends, and where the closing brace is. Null when the
+    /// text is not a JSON object.
+    /// </summary>
+    private static List<(string Name, int Start, int End)>? ScanMembers(byte[] utf8, out int close)
+    {
+        close = -1;
+        List<(string Name, int Start, int End)> members = [];
+        Utf8JsonReader reader = new(
+            utf8,
+            new JsonReaderOptions { MaxDepth = ObjectSerializer.MaxJsonDepth }
+        );
+        try
+        {
+            if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
+            {
+                return null;
+            }
+            while (reader.Read())
+            {
+                if (reader.TokenType == JsonTokenType.EndObject)
+                {
+                    close = (int)reader.TokenStartIndex;
+                    return members;
+                }
+                string name = reader.GetString()!;
+                _ = reader.Read();
+                int start = (int)reader.TokenStartIndex;
+                if (reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
+                {
+                    reader.Skip();
+                }
+                members.Add((name, start, (int)reader.BytesConsumed));
+            }
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+        return null;
     }
 
     /// <summary>
@@ -579,6 +704,7 @@ public abstract class BaseApi
         IReadOnlyDictionary<string, string>? extraHeaders,
         int? maxRetries,
         string? rawQuery,
+        IReadOnlyDictionary<string, object?>? extraBody,
         IReadOnlyDictionary<string, ErrorFactory>? errorSchemas,
         string? operationId,
         string? urlTemplate,
@@ -616,6 +742,32 @@ public abstract class BaseApi
         if (body is not null && Config.ValidateConstraints)
         {
             ConstraintValidator.Validate(body);
+        }
+        /* D405: the extra fields of a call are merged into a JSON object body once it is
+           serialized, and a call with no body sends them as the members of an empty object (the
+           serializer sorts the keys of a map, and these keep the order of the map). A body that
+           is not a JSON object is refused here, before the hook starts or a request is sent. */
+        IReadOnlyDictionary<string, object?>? mergedFields = null;
+        if (extraBody is { Count: > 0 })
+        {
+            if (body is null)
+            {
+                body = new Dictionary<string, object?>();
+                contentType = "application/json";
+                rawBody = false;
+                mergedFields = extraBody;
+            }
+            else if (rawBody || !HeaderSelector.IsJsonMime(contentType) || !MayBeJsonObject(body))
+            {
+                throw new ArgumentException(
+                    "{{{undocumented.rawBodyMessage}}}",
+                    nameof(extraBody)
+                );
+            }
+            else
+            {
+                mergedFields = extraBody;
+            }
         }
         /* Three-state auth resolution (the no-auth sentinel disambiguates the
            two meanings null used to carry):
@@ -968,7 +1120,8 @@ public abstract class BaseApi
             }
             else
             {
-                requestBody = Serializer.Serialize(body);
+                string json = Serializer.Serialize(body);
+                requestBody = mergedFields is null ? json : MergeBodyFields(json, mergedFields);
             }
         }
 

@@ -213,7 +213,41 @@ defmodule PetstoreClient.ObjectSerializer do
   @spec serialize(term()) :: String.t()
   def serialize(object) do
     sanitized = object |> sanitize_for_serialization() |> in_declaration_order(object)
+    encode_json(sanitized)
+  end
 
+  @doc false
+  # Whether an object is written as one JSON object: a model, a map, or a oneOf or anyOf wrapper
+  # around one.
+  @spec json_object?(term()) :: boolean()
+  def json_object?(object) do
+    sanitized = object |> sanitize_for_serialization() |> in_declaration_order(object)
+    match?(%Jason.OrderedObject{}, sanitized)
+  end
+
+  @doc false
+  # The JSON of an object with extra fields merged into its top level after the properties it
+  # writes: a field named like one of them replaces its value where it stands, any other is added
+  # at the end, in the order given. With no object (nil) the extra fields are the whole object.
+  @spec serialize_with_extras(term(), [{String.t(), term()}]) :: String.t()
+  def serialize_with_extras(object, extras) do
+    %Jason.OrderedObject{values: values} = ordered_object(object)
+
+    merged =
+      Enum.reduce(extras, values, fn {name, value}, pairs ->
+        extra = value |> sanitize_for_serialization() |> in_declaration_order(value)
+        put_in_place(pairs, name, extra)
+      end)
+
+    encode_json(Jason.OrderedObject.new(merged))
+  end
+
+  defp ordered_object(nil), do: Jason.OrderedObject.new([])
+
+  defp ordered_object(object),
+    do: object |> sanitize_for_serialization() |> in_declaration_order(object)
+
+  defp encode_json(sanitized) do
     case Jason.encode(sanitized) do
       {:ok, json} ->
         json

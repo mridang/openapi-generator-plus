@@ -99,6 +99,7 @@ template kotlin/page.mustache
 template kotlin/paginator.mustache
 template kotlin/per_call_options.mustache
 template kotlin/readme.mustache
+template kotlin/request_options.mustache
 template kotlin/root_exception.mustache
 template kotlin/server_configuration.mustache
 template kotlin/server_sent_event.mustache
@@ -146,6 +147,7 @@ template kotlin/test/api/StoreApiTest.mustache
 template kotlin/trace_context_util.mustache
 template kotlin/trace_context_util_jvm.mustache
 template kotlin/transport_options.mustache
+template kotlin/undocumented_fields.mustache
 template kotlin/usage_statements.mustache
 template kotlin/value_serializer.mustache
 loop always

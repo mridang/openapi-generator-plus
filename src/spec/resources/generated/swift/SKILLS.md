@@ -464,7 +464,32 @@ Cancel the Swift `_Concurrency.Task` that made the call and the call throws `Can
 
 ### Per-call options
 
-An operation's options struct also takes `timeout` (milliseconds, greater than zero), `maxRetries` (`0` turns retries off), `headers` and `rawQuery` for that call alone; a `nil` keeps the transport's setting. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. Every operation takes an options struct as its last argument, even one with no parameters and no security requirement, so each call can carry them.
+An operation's options struct also takes `timeout` (milliseconds, greater than zero), `maxRetries` (`0` turns retries off), `headers`, `rawQuery` and `rawBody` for that call alone; a `nil` keeps the transport's setting. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. Every operation takes an options struct as its last argument, even one with no parameters and no security requirement, so each call can carry them.
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+```swift file
+import PetstoreClient
+
+func searchDocumentsWithExtraField(client: Client) async throws {
+    let options = SearchDocumentsOptions(rawBody: ["note": AnyCodable("sent although undocumented")])
+    _ = try await client.documents.searchDocuments(options: options)
+}
+```
+
+```swift file
+import PetstoreClient
+
+func undocumentedCall(client: Client) async throws {
+    let query = ["verbose": AnyCodable(true)]
+    let result = try await client.request(method: "GET", path: "/status", query: query)
+    print(result.statusCode, result.data?.description ?? "no JSON body")
+}
+```
+
+`rawBody` is a `[String: AnyCodable]`; a Swift dictionary has no order, so the fields are added in key order. A body that is not a JSON object (a form, multipart, binary, array or scalar body) is refused with `ConfigurationException.invalidRequest` before anything is sent. `request` takes the method, the path, the optional `query` (`[String: AnyCodable]`), `headers` (`[String: String]`) and `body` (`AnyCodable`), and a trailing `RequestOptions` with `timeout` and `maxRetries`; it returns `ApiResult<AnyCodable>`, and `data` is `nil` when the response is not JSON.
 
 ### Raw responses, timeouts and the request id
 

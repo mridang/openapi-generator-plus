@@ -999,6 +999,7 @@ func petstore/pkg.WithLastEventID(string) petstore/pkg.RequestOption
 func petstore/pkg.WithMaxEventBytes(int) petstore/pkg.RequestOption
 func petstore/pkg.WithMaxReconnects(int) petstore/pkg.RequestOption
 func petstore/pkg.WithMaxRetries(int) petstore/pkg.RequestOption
+func petstore/pkg.WithRawBody(map[string]any) petstore/pkg.RequestOption
 func petstore/pkg.WithRawQuery(string) petstore/pkg.RequestOption
 func petstore/pkg.WithReconnectDelay(time.Duration) petstore/pkg.RequestOption
 func petstore/pkg.WithRequestContentType(string) petstore/pkg.RequestOption
@@ -1467,6 +1468,7 @@ method (*petstore/pkg.Client).HealthApi() petstore/pkg.HealthApiInterface
 method (*petstore/pkg.Client).NoticesApi() petstore/pkg.NoticesApiInterface
 method (*petstore/pkg.Client).PetApi() petstore/pkg.PetApiInterface
 method (*petstore/pkg.Client).ProblemsApi() petstore/pkg.ProblemsApiInterface
+method (*petstore/pkg.Client).Request(context.Context, string, string, map[string]any, map[string]string, any, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.Client).StoreApi() petstore/pkg.StoreApiInterface
 method (*petstore/pkg.Client).TasksApi() petstore/pkg.TasksApiInterface
 method (*petstore/pkg.Configuration).BaseURL() string
@@ -5143,9 +5145,11 @@ var petstore/pkg.ErrInvalidMaxResponseBytes error
 var petstore/pkg.ErrInvalidMaxRetries error
 var petstore/pkg.ErrInvalidPathParameter error
 var petstore/pkg.ErrInvalidProxyURL error
+var petstore/pkg.ErrInvalidRawBody error
 var petstore/pkg.ErrInvalidRawQuery error
 var petstore/pkg.ErrInvalidRequest error
 var petstore/pkg.ErrInvalidRequestBody error
+var petstore/pkg.ErrInvalidRequestPath error
 var petstore/pkg.ErrInvalidServerVariable error
 var petstore/pkg.ErrInvalidStreamOption error
 var petstore/pkg.ErrInvalidTimeout error
@@ -5154,6 +5158,7 @@ var petstore/pkg.ErrMissingRequiredParameter error
 var petstore/pkg.ErrStreamingUnsupported error
 var petstore/pkg.ErrTransportConflict error
 var petstore/pkg.ErrUnknownServer error
+var petstore/pkg.ErrUnsupportedMethod error
 var petstore/pkg.FromResponse func(statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
 var petstore/pkg.FromResponseWith func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string, factories map[string]petstore/pkg/errors.ErrorFactory) error
 var petstore/pkg.NewAccessRefusalExceptionFromResponse func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error

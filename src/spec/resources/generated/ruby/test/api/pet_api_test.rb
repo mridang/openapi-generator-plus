@@ -230,6 +230,70 @@ describe Petstore::Client::Api::PetApi do
     end
   end
 
+  describe 'a raw body given per call' do
+    def raw_body_api(client)
+      config = Petstore::Client::Configuration.new(base_url: 'http://localhost', default_headers: {})
+      Petstore::Client::Api::PetApi.new(client, config)
+    end
+
+    def raw_body_pet
+      Petstore::Client::Models::Pet.new(name: 'Rex', photo_urls: Set['u'])
+    end
+
+    # bhv: options802
+    it 'a raw body on a call with a JSON object body is merged after the documented properties in the order of the map, and a key named like a documented property replaces its value in place' do
+      client = RecordingPetClient.new
+      raw_body = { 'zeta' => 1, 'name' => 'Max', 'alpha' => [1, { 'b' => nil }] }
+      raw_body_api(client).add_pet(raw_body_pet, Petstore::Client::Api::Options::AddPetOptions.new(raw_body: raw_body))
+      _(client.request_body).must_equal '{"name":"Max","photoUrls":["u"],"zeta":1,"alpha":[1,{"b":null}]}'
+    end
+
+    # bhv: options803
+    it 'a raw body on a call with no request body is the whole JSON body with the content type application/json, and an empty raw body adds nothing and creates no body' do
+      client = RecordingPetClient.new
+      api = raw_body_api(client)
+      api.get_pet_by_id(1, Petstore::Client::Api::Options::GetPetByIdOptions.new(raw_body: { 'a' => 1, 'b' => { 'c' => 'd' } }))
+      _(client.request_body).must_equal '{"a":1,"b":{"c":"d"}}'
+      _(client.headers.fetch('Content-Type')).must_equal 'application/json'
+
+      [{}, nil].each_case do |empty|
+        api.get_pet_by_id(1, Petstore::Client::Api::Options::GetPetByIdOptions.new(raw_body: empty))
+        _(client.request_body).must_be_nil
+        _(client.headers.keys.map(&:downcase)).wont_include 'content-type'
+      end
+    end
+
+    # bhv: options804
+    it 'a raw body on a call whose request body is not a JSON object is refused before any request with the canonical message' do
+      client = RecordingPetClient.new
+      api = raw_body_api(client)
+      form = Petstore::Client::Api::Options::AddPetLabelFormOptions.new(label: 'x', raw_body: { 'a' => 1 })
+      binary = Petstore::Client::Api::Options::UploadPetScanOptions.new(raw_body: { 'a' => 1 })
+      calls = [
+        -> { api.add_pet_label_form(1, form) },
+        -> { api.upload_pet_scan(1, 'scan', binary, request_content_type: 'image/png') }
+      ]
+      calls.each_case do |call|
+        error = assert_raises(ArgumentError) { call.call }
+        _(error.message).must_equal 'rawBody can only be added to a JSON object body'
+      end
+      _(client.calls).must_equal 0
+    end
+
+    # bhv: options805
+    it 'a raw body value of null is sent as JSON null, nested maps and lists keep their shape, and a raw body given to one call does not change the next call of the client' do
+      client = RecordingPetClient.new
+      api = raw_body_api(client)
+      raw_body = { 'gone' => nil, 'nest' => { 'list' => [1, [2, nil], { 'k' => 'v' }] } }
+      api.add_pet(raw_body_pet, Petstore::Client::Api::Options::AddPetOptions.new(raw_body: raw_body))
+      _(client.request_body).must_equal '{"name":"Rex","photoUrls":["u"],"gone":null,"nest":{"list":[1,[2,null],{"k":"v"}]}}'
+
+      api.add_pet(raw_body_pet)
+      _(client.request_body).must_equal '{"name":"Rex","photoUrls":["u"]}'
+      _(raw_body).must_equal({ 'gone' => nil, 'nest' => { 'list' => [1, [2, nil], { 'k' => 'v' }] } })
+    end
+  end
+
   describe '#find_pets_by_status explicit empty status' do
     # bhv: operations040
     it 'find pets by status explicit empty status sends status key in query' do

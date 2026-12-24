@@ -102,6 +102,7 @@ class HealthApi extends BaseApi implements HealthApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserializeRaw(body) as String,
     );
@@ -189,6 +190,7 @@ class HealthApi extends BaseApi implements HealthApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserializeRaw(body) as String,
     );

@@ -253,6 +253,9 @@ class BaseApi
      *                                            ignores it).
      * @param string|null           $rawQuery     Per-call query text appended after the encoded
      *                                            query exactly as written, or null for none.
+     * @param array<string, mixed>|null $extraBody Fields the document does not declare: merged into the
+     *                                            top level of a JSON object body after the documented
+     *                                            properties, or the whole body when the call has none.
      * @param array<int|string, string> $successTypes Model type of each success status of an
      *                                            operation that declares several 2xx responses
      *                                            (a status such as 201, or a range such as 2XX).
@@ -293,6 +296,7 @@ class BaseApi
         ?array $headers = null,
         ?int $maxRetries = null,
         ?string $rawQuery = null,
+        ?array $extraBody = null,
         array $successTypes = [],
         array $securityRequirements = [],
         array $errorSchemas = [],
@@ -317,6 +321,7 @@ class BaseApi
             $headers,
             $maxRetries,
             $rawQuery,
+            $extraBody,
             $successTypes,
             $securityRequirements,
             $errorSchemas,
@@ -371,6 +376,9 @@ class BaseApi
      *                                            ignores it).
      * @param string|null           $rawQuery     Per-call query text appended after the encoded
      *                                            query exactly as written, or null for none.
+     * @param array<string, mixed>|null $extraBody Fields the document does not declare: merged into the
+     *                                            top level of a JSON object body after the documented
+     *                                            properties, or the whole body when the call has none.
      * @param array<array-key, mixed> $securityRequirements The operation's security requirement:
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
@@ -405,6 +413,7 @@ class BaseApi
         ?array $headers = null,
         ?int $maxRetries = null,
         ?string $rawQuery = null,
+        ?array $extraBody = null,
         array $securityRequirements = [],
         array $errorSchemas = [],
         ?string $operationId = null,
@@ -428,6 +437,7 @@ class BaseApi
             $headers,
             $maxRetries,
             $rawQuery,
+            $extraBody,
             [],
             $securityRequirements,
             $errorSchemas,
@@ -481,6 +491,9 @@ class BaseApi
      *                                            ignores it).
      * @param string|null           $rawQuery     Per-call query text appended after the encoded
      *                                            query exactly as written, or null for none.
+     * @param array<string, mixed>|null $extraBody Fields the document does not declare: merged into the
+     *                                            top level of a JSON object body after the documented
+     *                                            properties, or the whole body when the call has none.
      * @param array<array-key, mixed> $securityRequirements The operation's security requirement:
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
@@ -516,6 +529,7 @@ class BaseApi
         ?array $headers = null,
         ?int $maxRetries = null,
         ?string $rawQuery = null,
+        ?array $extraBody = null,
         array $securityRequirements = [],
         array $errorSchemas = [],
         ?string $operationId = null,
@@ -544,6 +558,7 @@ class BaseApi
             $headers,
             $maxRetries,
             $rawQuery,
+            $extraBody,
             [],
             $securityRequirements,
             $errorSchemas,
@@ -606,6 +621,9 @@ class BaseApi
      *                                            ignores it).
      * @param string|null           $rawQuery     Per-call query text appended after the encoded
      *                                            query exactly as written, or null for none.
+     * @param array<string, mixed>|null $extraBody Fields the document does not declare: merged into the
+     *                                            top level of a JSON object body after the documented
+     *                                            properties, or the whole body when the call has none.
      * @param array<array-key, mixed> $securityRequirements The operation's security requirement:
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
@@ -642,6 +660,7 @@ class BaseApi
         ?array $headers = null,
         ?int $maxRetries = null,
         ?string $rawQuery = null,
+        ?array $extraBody = null,
         array $securityRequirements = [],
         array $errorSchemas = [],
         ?string $operationId = null,
@@ -682,6 +701,7 @@ class BaseApi
             $headers,
             $maxRetries,
             $rawQuery,
+            $extraBody,
             $securityRequirements,
             $errorSchemas,
             $operationId,
@@ -711,6 +731,7 @@ class BaseApi
                 $headers,
                 $maxRetries,
                 $rawQuery,
+                $extraBody,
                 [],
                 $securityRequirements,
                 $errorSchemas,
@@ -755,6 +776,7 @@ class BaseApi
      * @param string[]              $accepts
      * @param array<string, bool>   $allowReservedKeys
      * @param array<string, string>|null $headers
+     * @param array<string, mixed>|null $extraBody
      * @param array<int|string, string> $successTypes
      * @param array<array-key, mixed> $securityRequirements
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -782,6 +804,7 @@ class BaseApi
         ?array $headers = null,
         ?int $maxRetries = null,
         ?string $rawQuery = null,
+        ?array $extraBody = null,
         array $successTypes = [],
         array $securityRequirements = [],
         array $errorSchemas = [],
@@ -815,6 +838,7 @@ class BaseApi
                 $headers,
                 $maxRetries,
                 $rawQuery,
+                $extraBody,
                 $successTypes,
                 $securityRequirements,
                 $errorSchemas,
@@ -874,6 +898,9 @@ class BaseApi
      *                                            ignores it).
      * @param string|null           $rawQuery     Per-call query text appended after the encoded
      *                                            query exactly as written, or null for none.
+     * @param array<string, mixed>|null $extraBody Fields the document does not declare: merged into the
+     *                                            top level of a JSON object body after the documented
+     *                                            properties, or the whole body when the call has none.
      * @param array<int|string, string> $successTypes Model type of each success status of an
      *                                            operation that declares several 2xx responses
      *                                            (a status such as 201, or a range such as 2XX).
@@ -914,6 +941,7 @@ class BaseApi
         ?array $headers = null,
         ?int $maxRetries = null,
         ?string $rawQuery = null,
+        ?array $extraBody = null,
         array $successTypes = [],
         array $securityRequirements = [],
         array $errorSchemas = [],
@@ -938,6 +966,11 @@ class BaseApi
             throw new \InvalidArgumentException(
                 'Invalid raw query: must hold only URL query characters and complete percent-encodings'
             );
+        }
+        $hasExtraBody = $extraBody !== null && $extraBody !== [];
+        if ($hasExtraBody && $body === null) {
+            /* D405: a call with no body of its own sends the extra fields as its whole JSON body. */
+            $contentType = 'application/json';
         }
         /* The opt-in constraint check runs before anything is built or sent, so
          * a refused body never reaches the call hook or the transport. */
@@ -1083,6 +1116,9 @@ class BaseApi
             : [];
         $headersForAttempt = function () use ($buildHeaders, $noBody, $idempotencyHeaders): array {
             $built = $this->mergeHeaders($idempotencyHeaders, $buildHeaders());
+        $noBody = $body === null && !$hasExtraBody;
+        $headersForAttempt = function () use ($buildHeaders, $noBody): array {
+            $built = $buildHeaders();
             if ($noBody) {
                 /* No body means no entity: never announce a Content-Type for it. */
                 foreach (array_keys($built) as $name) {
@@ -1135,6 +1171,15 @@ class BaseApi
         $responseHeaders = null;
         try {
             $serializedBody = $this->serializeBody($body, $contentType, $isMultipart, $rawBody, $allowReservedKeys);
+            if ($hasExtraBody) {
+                $serializedBody = $this->withExtraBody(
+                    $serializedBody,
+                    $body,
+                    $contentType,
+                    $isMultipart || $rawBody,
+                    $extraBody
+                );
+            }
 
             if ($stream) {
                 $result = $this->openStream(
@@ -1964,6 +2009,181 @@ class BaseApi
         }
 
         return ObjectSerializer::serialize($body);
+    }
+
+    /**
+     * Merge the extra fields of a call into its JSON body (D405). A call with no body gets them as
+     * its whole body. Otherwise the documented body must be a JSON object, and the fields are added
+     * after its properties in the order given; a key named like a documented property replaces that
+     * value where it stands, so the other bytes of the body are never rewritten.
+     *
+     * @param mixed                $serialized the body as serializeBody wrote it
+     * @param mixed                $body       the body the caller gave
+     * @param string|null          $contentType the content type of the body
+     * @param bool                 $notJson    true when the body is a form, multipart or binary one
+     * @param array<array-key, mixed> $extra   the fields to add
+     *
+     * @throws \InvalidArgumentException when the body is not a JSON object
+     */
+    private function withExtraBody(
+        mixed $serialized,
+        mixed $body,
+        ?string $contentType,
+        bool $notJson,
+        array $extra
+    ): string {
+        $fields = [];
+        foreach ($extra as $name => $value) {
+            $fields[(string) $name] = self::untypedJson($value);
+        }
+        if ($body === null) {
+            return $this->joinObject([], $fields);
+        }
+        $mediaType = strtolower(trim(explode(';', $contentType ?? '')[0]));
+        $members = !$notJson
+            && is_string($serialized)
+            && ($mediaType === '' || $this->headerSelector->isJsonMime($mediaType))
+                ? $this->objectMembers($serialized)
+                : null;
+        if ($members === null) {
+            throw new \InvalidArgumentException('rawBody can only be added to a JSON object body');
+        }
+
+        return $this->joinObject($members, $fields);
+    }
+
+    /**
+     * The JSON text of an untyped value, with its maps in the order they were given. A model or any
+     * other object is written by the serializer, which sorts the keys of a map.
+     *
+     * @internal
+     */
+    protected static function untypedJson(mixed $value): string
+    {
+        $hasObject = is_object($value);
+        if (is_array($value)) {
+            array_walk_recursive($value, static function (mixed $leaf) use (&$hasObject): void {
+                $hasObject = $hasObject || is_object($leaf);
+            });
+        }
+        if ($hasObject) {
+            return ObjectSerializer::serialize($value);
+        }
+        $text = json_encode(
+            $value,
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_LINE_TERMINATORS
+                | JSON_PRESERVE_ZERO_FRACTION
+        );
+        if ($text === false) {
+            throw new SerializationException('Failed to serialize the value to JSON: ' . json_last_error_msg());
+        }
+
+        return $text;
+    }
+
+    /**
+     * The text of a JSON object made of the given members, the fields replacing the members of the
+     * same name and the fields left over added at the end.
+     *
+     * @param list<array{0: string, 1: string, 2: string}> $members the members as written: name, name text, value text
+     * @param array<string, string>                        $fields  the field names and their JSON texts
+     */
+    private function joinObject(array $members, array $fields): string
+    {
+        $parts = [];
+        $used = [];
+        foreach ($members as [$name, $nameText, $valueText]) {
+            if (array_key_exists($name, $fields)) {
+                $parts[] = $nameText . ':' . $fields[$name];
+                $used[$name] = true;
+            } else {
+                $parts[] = $nameText . ':' . $valueText;
+            }
+        }
+        foreach ($fields as $name => $text) {
+            if (!isset($used[$name])) {
+                $parts[] = self::untypedJson((string) $name) . ':' . $text;
+            }
+        }
+
+        return '{' . implode(',', $parts) . '}';
+    }
+
+    /**
+     * Split the text of a JSON object into its members without decoding them, so that the value of
+     * each keeps the exact bytes it was written with.
+     *
+     * @return list<array{0: string, 1: string, 2: string}>|null the name, the name as written and the
+     *                                                           value as written of each member, or null
+     *                                                           when the text is not a JSON object
+     */
+    private function objectMembers(string $json): ?array
+    {
+        $length = strlen($json);
+        if ($length < 2 || $json[0] !== '{' || $json[$length - 1] !== '}') {
+            return null;
+        }
+        $members = [];
+        $at = 1;
+        while ($at < $length - 1) {
+            if ($json[$at] === ',') {
+                $at++;
+                continue;
+            }
+            if ($json[$at] !== '"') {
+                return null;
+            }
+            $nameEnd = $this->jsonStringEnd($json, $at);
+            $nameText = substr($json, $at, $nameEnd - $at);
+            $name = json_decode($nameText);
+            if (!is_string($name) || ($json[$nameEnd] ?? '') !== ':') {
+                return null;
+            }
+            $valueEnd = $this->jsonValueEnd($json, $nameEnd + 1);
+            $members[] = [$name, $nameText, substr($json, $nameEnd + 1, $valueEnd - $nameEnd - 1)];
+            $at = $valueEnd;
+        }
+
+        return $members;
+    }
+
+    /** The position after the JSON string that starts at the given quote. */
+    private function jsonStringEnd(string $json, int $from): int
+    {
+        $length = strlen($json);
+        for ($at = $from + 1; $at < $length; $at++) {
+            if ($json[$at] === '\\') {
+                $at++;
+            } elseif ($json[$at] === '"') {
+                return $at + 1;
+            }
+        }
+
+        return $length;
+    }
+
+    /** The position after the JSON value that starts at the given position: a comma or the closing brace. */
+    private function jsonValueEnd(string $json, int $from): int
+    {
+        $length = strlen($json);
+        $depth = 0;
+        for ($at = $from; $at < $length; $at++) {
+            $char = $json[$at];
+            if ($char === '"') {
+                $at = $this->jsonStringEnd($json, $at) - 1;
+            } elseif ($char === '{' || $char === '[') {
+                $depth++;
+            } elseif ($char === '}' || $char === ']') {
+                if ($depth === 0) {
+                    return $at;
+                }
+                $depth--;
+            } elseif ($char === ',' && $depth === 0) {
+                return $at;
+            }
+        }
+
+        return $length;
     }
 
     /** The request target of a URL: its path and query, without the scheme and host. */

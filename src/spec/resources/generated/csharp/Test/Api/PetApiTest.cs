@@ -2286,6 +2286,175 @@ public class PetApiTest
         Assert.Equal("status=sold", WireQuery(server.Heads[1]));
     }
 
+    [Fact(
+        DisplayName = "a rawBody on a call with a JSON object body is merged after the documented properties in the order of the map, and a key named like a documented property replaces its value in place"
+    )]
+    [Trait("bhv", "options802")]
+    public async global::System.Threading.Tasks.Task ARawBodyOnACallWithAJsonObjectBodyIsMergedAfterTheDocumentedPropertiesInTheOrderOfTheMapAndAKeyNamedLikeADocumentedPropertyReplacesItsValueInPlace()
+    {
+        List<string> bodies = [];
+        using RawServer server = BodyServer(bodies, "{\"name\":\"x\",\"photoUrls\":[]}");
+        var api = new PetApi(
+            new DefaultApiClient(),
+            Configuration.Builder().BaseUrl(server.Url("")).Build()
+        );
+        var pet = new Pet("Rex", new HashSet<string> { "http://example.com/a.jpg" }) { Id = 7L };
+
+        await api.AddPetAsync(
+            pet,
+            new AddPetOptions
+            {
+                RawBody = new Dictionary<string, object?>
+                {
+                    ["zeta"] = 1,
+                    ["name"] = "Fido",
+                    ["alpha"] = "a",
+                },
+            }
+        );
+        await api.AddPetAsync(pet);
+
+        string plain = bodies[1];
+        Assert.Contains("\"name\":\"Rex\"", plain, StringComparison.Ordinal);
+        string expected = plain.Replace(
+            "\"name\":\"Rex\"",
+            "\"name\":\"Fido\"",
+            StringComparison.Ordinal
+        );
+        Assert.Equal(expected[..^1] + ",\"zeta\":1,\"alpha\":\"a\"}", bodies[0]);
+    }
+
+    [Fact(
+        DisplayName = "a rawBody on a call with no request body is the whole JSON body with the content type application/json, and an empty rawBody adds nothing and creates no body"
+    )]
+    [Trait("bhv", "options803")]
+    public async global::System.Threading.Tasks.Task ARawBodyOnACallWithNoRequestBodyIsTheWholeJsonBodyWithTheContentTypeApplicationJsonAndAnEmptyRawBodyAddsNothingAndCreatesNoBody()
+    {
+        List<string> bodies = [];
+        using RawServer server = BodyServer(bodies, "[]");
+        var api = new PetApi(
+            new DefaultApiClient(),
+            Configuration.Builder().BaseUrl(server.Url("")).Build()
+        );
+
+        await api.FindPetsByStatusAsync(
+            new FindPetsByStatusOptions
+            {
+                RawBody = new Dictionary<string, object?> { ["a"] = 1, ["b"] = "two" },
+            }
+        );
+        await api.FindPetsByStatusAsync(
+            new FindPetsByStatusOptions { RawBody = new Dictionary<string, object?>() }
+        );
+
+        Assert.Equal("{\"a\":1,\"b\":\"two\"}", bodies[0]);
+        Assert.Contains(
+            "content-type: application/json",
+            server.Heads[0],
+            StringComparison.OrdinalIgnoreCase
+        );
+        Assert.Equal("", bodies[1]);
+        Assert.DoesNotContain("content-type", server.Heads[1], StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact(
+        DisplayName = "a rawBody on a call whose request body is not a JSON object is refused before any request with the canonical message"
+    )]
+    [Trait("bhv", "options804")]
+    public async global::System.Threading.Tasks.Task ARawBodyOnACallWhoseRequestBodyIsNotAJsonObjectIsRefusedBeforeAnyRequestWithTheCanonicalMessage()
+    {
+        List<string> bodies = [];
+        using RawServer server = BodyServer(bodies, "{}");
+        var api = new PetApi(
+            new DefaultApiClient(),
+            Configuration.Builder().BaseUrl(server.Url("")).Build()
+        );
+        var fileData = BodySource.Of(new byte[] { 0x25, 0x50, 0x44, 0x46, 0x2D });
+
+        var ex = await Assert.ThrowsAnyAsync<ArgumentException>(() =>
+            api.UploadPetDocumentAsync(
+                1L,
+                new UploadPetDocumentOptions
+                {
+                    File = fileData,
+                    DocumentType = "vaccination",
+                    RawBody = new Dictionary<string, object?> { ["extra"] = 1 },
+                }
+            )
+        );
+
+        Assert.StartsWith(
+            "rawBody can only be added to a JSON object body",
+            ex.Message,
+            StringComparison.Ordinal
+        );
+        Assert.Equal(0, server.Hits);
+    }
+
+    [Fact(
+        DisplayName = "a rawBody value of null is sent as JSON null, nested maps and lists keep their shape, and a rawBody given to one call does not change the next call of the client"
+    )]
+    [Trait("bhv", "options805")]
+    public async global::System.Threading.Tasks.Task ARawBodyValueOfNullIsSentAsJsonNullNestedMapsAndListsKeepTheirShapeAndARawBodyGivenToOneCallDoesNotChangeTheNextCallOfTheClient()
+    {
+        List<string> bodies = [];
+        using RawServer server = BodyServer(bodies, "{\"name\":\"x\",\"photoUrls\":[]}");
+        var api = new PetApi(
+            new DefaultApiClient(),
+            Configuration.Builder().BaseUrl(server.Url("")).Build()
+        );
+        var pet = new Pet("Rex", new HashSet<string> { "http://example.com/a.jpg" }) { Id = 7L };
+
+        await api.AddPetAsync(
+            pet,
+            new AddPetOptions
+            {
+                RawBody = new Dictionary<string, object?>
+                {
+                    ["gone"] = null,
+                    ["nested"] = new Dictionary<string, object?>
+                    {
+                        ["list"] = new List<object?> { 1, "two", null },
+                    },
+                },
+            }
+        );
+        await api.AddPetAsync(pet);
+
+        Assert.EndsWith(
+            ",\"gone\":null,\"nested\":{\"list\":[1,\"two\",null]}}",
+            bodies[0],
+            StringComparison.Ordinal
+        );
+        Assert.DoesNotContain("gone", bodies[1], StringComparison.Ordinal);
+        Assert.DoesNotContain("nested", bodies[1], StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A loopback server that records the body of every request it receives and answers each with
+    /// the given JSON text.
+    /// </summary>
+    private static RawServer BodyServer(List<string> bodies, string reply)
+    {
+        return RawServer.Serve(
+            async (_, socket, _, head) =>
+            {
+                Upload upload = await RawServer.ReadUploadAsync(socket, head);
+                lock (bodies)
+                {
+                    bodies.Add(System.Text.Encoding.UTF8.GetString(upload.Bytes));
+                }
+                await RawServer.HeadAsync(
+                    socket,
+                    200,
+                    "Content-Type: application/json",
+                    "Content-Length: " + System.Text.Encoding.UTF8.GetByteCount(reply)
+                );
+                await RawServer.WriteAsync(socket, reply);
+            }
+        );
+    }
+
     /// <summary>A loopback server that answers every request with an empty JSON list and records its head.</summary>
     private static RawServer EmptyListServer()
     {

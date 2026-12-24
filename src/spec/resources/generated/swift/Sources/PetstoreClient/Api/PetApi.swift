@@ -170,7 +170,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - pet: Create a new pet in the store
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -218,7 +218,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: Pet.self)
@@ -230,7 +231,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - petLabel: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -280,7 +281,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -291,7 +293,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -350,7 +352,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -361,7 +364,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -426,7 +429,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
     )
 
     return try await invokeAPIForResult(params, as: [Photo].self)
@@ -437,7 +441,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - petTreatment: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func addPetTreatment(
     petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions? = nil
   ) async throws -> PetTreatment {
@@ -489,7 +493,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: PetTreatment.self)
@@ -499,7 +504,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func appendPetNote(petId: Int64, options: AppendPetNoteOptions? = nil) async throws {
     let result = try await appendPetNoteWithHTTPInfo(petId: petId, options: options)
     _ = result
@@ -553,7 +558,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -564,7 +570,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func attachPetFiles(petId: Int64, options: AttachPetFilesOptions) async throws
     -> ApiResponse
   {
@@ -628,7 +634,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
     )
 
     return try await invokeAPIForResult(params, as: ApiResponse.self)
@@ -639,7 +646,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func attachPetImage(petId: Int64, options: AttachPetImageOptions) async throws
     -> ApiResponse
   {
@@ -709,7 +716,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
     )
 
     return try await invokeAPIForResult(params, as: ApiResponse.self)
@@ -720,7 +728,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - adoption: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func createAdoption(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws
     -> Adoption
   {
@@ -764,7 +772,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: Adoption.self)
@@ -775,7 +784,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: Pet id to delete
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -845,7 +854,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -857,7 +867,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - documentId: The documentId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -922,7 +932,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForStream(params)
@@ -932,7 +943,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - bornOn: Date of birth to match
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func findPetsBornOn(bornOn: DateComponents, options: FindPetsBornOnOptions? = nil)
     async throws -> [Pet]
   {
@@ -984,7 +995,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: [Pet].self)
@@ -994,7 +1006,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// See https://example.com/docs/filtering Find out more about filtering
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -1085,7 +1097,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: [Pet].self)
@@ -1096,7 +1109,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - server: Optional per-operation server override.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getExternalPetInfo(
     petId: Int64, server: (any GetExternalPetInfoServer)? = nil,
     options: GetExternalPetInfoOptions? = nil
@@ -1156,7 +1169,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: Pet.self)
@@ -1167,7 +1181,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - server: Optional per-operation server override.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getMultiServerPetInfo(
     petId: Int64, server: (any GetMultiServerPetInfoServer)? = nil,
     options: GetMultiServerPetInfoOptions? = nil
@@ -1227,7 +1241,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: Pet.self)
@@ -1238,7 +1253,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1295,7 +1310,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForStream(params)
@@ -1306,7 +1322,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1363,7 +1379,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: Data.self)
@@ -1375,7 +1392,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
   ///   - server: Optional per-operation server override.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -1460,7 +1477,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: Pet.self)
@@ -1470,7 +1488,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - name: The name path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getPetByName(name: String, options: GetPetByNameOptions) async throws -> Pet {
     let result = try await getPetByNameWithHTTPInfo(name: name, options: options)
     guard let data = result.data else {
@@ -1539,7 +1557,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
     )
 
     return try await invokeAPIForResult(params, as: Pet.self)
@@ -1548,7 +1567,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Look up a pet by note (required query parameters whose value may be null)
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getPetByNote(options: GetPetByNoteOptions) async throws -> Pet {
     let result = try await getPetByNoteWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1609,7 +1628,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
     )
 
     return try await invokeAPIForResult(params, as: Pet.self)
@@ -1620,7 +1640,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1677,7 +1697,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: PetPassport.self)
@@ -1689,7 +1710,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - photoId: The photoId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1753,7 +1774,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForStream(params)
@@ -1765,7 +1787,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - photoId: The photoId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1830,7 +1852,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForStream(params)
@@ -1842,7 +1865,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - photoId: The photoId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1907,7 +1930,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForStream(params)
@@ -1919,7 +1943,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - asOf: Summary date, sent as a matrix-style path segment
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -2019,7 +2043,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
     )
 
     return try await invokeAPIForResult(params, as: String.self)
@@ -2030,7 +2055,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - tagName: The tagName path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getPetTag(petId: Int64, tagName: String, options: GetPetTagOptions? = nil)
     async throws -> Pet
   {
@@ -2148,7 +2173,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: Pet.self)
@@ -2159,7 +2185,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - server: Optional per-operation server override.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getStagingPetInfo(
     petId: Int64, server: (any GetStagingPetInfoServer)? = nil,
     options: GetStagingPetInfoOptions? = nil
@@ -2219,7 +2245,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: Pet.self)
@@ -2228,7 +2255,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists archived pets; it looks paged, and the generator option says it is not
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetArchive(options: ListPetArchiveOptions? = nil) async throws -> PetArchivePage {
     let result = try await listPetArchiveWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2276,7 +2303,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: PetArchivePage.self)
@@ -2285,7 +2313,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists the pet catalog one page at a time with a next-cursor token
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetCatalog(options: ListPetCatalogOptions? = nil) async throws -> PetCatalogPage {
     let result = try await listPetCatalogWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2345,7 +2373,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: PetCatalogPage.self)
@@ -2374,7 +2403,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pet events; only the generator option says it is paged
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetEvents(options: ListPetEventsOptions? = nil) async throws -> PetEventPage {
     let result = try await listPetEventsWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2422,7 +2451,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: PetEventPage.self)
@@ -2452,7 +2482,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists the pet feed one page at a time with a Link header
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetFeed(options: ListPetFeedOptions? = nil) async throws -> [Pet] {
     let result = try await listPetFeedWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2507,7 +2537,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: pageURL != nil ? nil : options?.rawQuery
+      rawQuery: pageURL != nil ? nil : options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: [Pet].self)
@@ -2533,7 +2564,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Finds pets and their owners; two lists make it ambiguous, so it is not paged
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetMatches(options: ListPetMatchesOptions? = nil) async throws -> PetMatchPage {
     let result = try await listPetMatchesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2581,7 +2612,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: PetMatchPage.self)
@@ -2590,7 +2622,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pets with the URL of the next page in the body
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetNextUrl(options: ListPetNextUrlOptions? = nil) async throws -> PetNextUrlPage {
     let result = try await listPetNextUrlWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2645,7 +2677,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: pageURL != nil ? nil : options?.rawQuery
+      rawQuery: pageURL != nil ? nil : options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: PetNextUrlPage.self)
@@ -2672,7 +2705,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetNotes(options: ListPetNotesOptions? = nil) async throws -> PetNotePage {
     let result = try await listPetNotesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2720,7 +2753,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: PetNotePage.self)
@@ -2749,7 +2783,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pets by offset and limit; the list ends on an empty page
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetOffsets(options: ListPetOffsetsOptions? = nil) async throws -> PetOffsetPage {
     let result = try await listPetOffsetsWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2803,7 +2837,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: PetOffsetPage.self)
@@ -2833,7 +2868,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pets one numbered page at a time; the list ends on an empty page
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetPageNumbers(options: ListPetPageNumbersOptions? = nil) async throws
     -> PetPageNumberPage
   {
@@ -2889,7 +2924,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: PetPageNumberPage.self)
@@ -2921,7 +2957,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pets after the id of the last one; the has_more flag says when the list ends
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetsAfter(options: ListPetsAfterOptions? = nil) async throws -> PetAfterPage {
     let result = try await listPetsAfterWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2975,7 +3011,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: PetAfterPage.self)
@@ -3007,7 +3044,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - postNoteRequest: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func postNote(postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil)
     async throws
   {
@@ -3043,7 +3080,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -3053,7 +3091,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - postNoteRequest: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func postNoteXml(postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions? = nil)
     async throws
   {
@@ -3090,7 +3128,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -3102,7 +3141,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3159,7 +3198,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: Pet.self)
@@ -3170,7 +3210,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func recordPetCatalogEntry(
     petId: Int64,
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
@@ -3224,7 +3264,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -3234,7 +3275,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   public func registerPetWebhook(petId: Int64, options: RegisterPetWebhookOptions) async throws {
     let result = try await registerPetWebhookWithHTTPInfo(petId: petId, options: options)
     _ = result
@@ -3304,7 +3345,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -3315,7 +3357,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - petLabel: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3382,7 +3424,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -3391,7 +3434,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// ### `owner` — Example
   ///
@@ -3486,7 +3529,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
     )
 
     return try await invokeAPIForResult(params, as: PetNotePage.self)
@@ -3518,7 +3562,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - setPetAvatarRequest: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3568,7 +3612,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -3580,7 +3625,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - body: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3630,7 +3675,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -3642,7 +3688,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - body: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3692,7 +3738,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -3704,7 +3751,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - setPetAvatarThumbnailRequest: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3756,7 +3803,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -3767,7 +3815,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3875,7 +3923,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
     )
 
     return try await invokeAPIForResult(params, as: ApiResponse.self)
@@ -3886,7 +3935,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: ID of pet to update
   ///   - pet: Pet object that needs to be updated
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -3945,7 +3994,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: Pet.self)
@@ -3956,7 +4006,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -4021,7 +4071,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
     )
 
     return try await invokeAPIForResult(params, as: ApiResponse.self)
@@ -4032,7 +4083,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -4115,7 +4166,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
     )
 
     return try await invokeAPIForResult(params, as: ApiResponse.self)
@@ -4127,7 +4179,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - body: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -4186,7 +4238,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: ApiResponse.self)
@@ -4198,7 +4251,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - body: The scanned paperwork
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///   - requestContentType: Optional request Content-Type, chosen from the declared types (image/*). Defaults to the first declared type (application/octet-stream) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
@@ -4289,7 +4342,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForStream(params)

@@ -1386,3 +1386,284 @@ func TestClient_ClosingTheClientCancelsOpenStreamsAndTheNextReadRaisesTheClosedC
 		t.Errorf("expected a new call to return ErrClientClosed, got %v", err)
 	}
 }
+
+// undocumentedCall is what one request of a recording test server carried.
+type undocumentedCall struct {
+	method      string
+	path        string
+	rawQuery    string
+	contentType string
+	header      http.Header
+	body        string
+}
+
+// newUndocumentedClient builds a client on a test server that keeps every request
+// it gets and answers it with handler. It returns the client, the recorded
+// requests and the address of the server.
+func newUndocumentedClient(t *testing.T, transport *{{packageName}}.TransportOptions, handler func(w http.ResponseWriter, r *http.Request), options ...{{packageName}}.ClientOption) (*{{packageName}}.{{clientClassName}}, func() []undocumentedCall, string) {
+	t.Helper()
+	var mu sync.Mutex
+	var calls []undocumentedCall
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		payload, _ := io.ReadAll(r.Body)
+		mu.Lock()
+		calls = append(calls, undocumentedCall{method: r.Method, path: r.URL.Path, rawQuery: r.URL.RawQuery, contentType: r.Header.Get("Content-Type"), header: r.Header.Clone(), body: string(payload)})
+		mu.Unlock()
+		handler(w, r)
+	}))
+	t.Cleanup(server.Close)
+	client := {{packageName}}.New{{clientClassName}}(mustBearer(t, server.URL, "test-token"), transport, options...)
+	t.Cleanup(func() { _ = client.Close() })
+	recorded := func() []undocumentedCall {
+		mu.Lock()
+		defer mu.Unlock()
+		return append([]undocumentedCall(nil), calls...)
+	}
+	return client, recorded, server.URL
+}
+
+// answerJSON answers with a 200 and the given JSON text.
+func answerJSON(text string) func(w http.ResponseWriter, r *http.Request) {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(text))
+	}
+}
+
+// The request method sends the method, the path under the base URL and the headers it was given, and returns the status, the headers, the raw body and the decoded JSON of the response.
+// bhv: options806
+func TestClient_TheRequestMethodSendsTheMethodThePathUnderTheBaseURLAndTheHeadersItWasGivenAndReturnsTheStatusTheHeadersTheRawBodyAndTheDecodedJSONOfTheResponse(t *testing.T) {
+	t.Parallel()
+	client, calls, _ := newUndocumentedClient(t, nil, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v1/empty" {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("X-Reply", "yes")
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write([]byte(`{"id":7,"tags":["a"]}`))
+	})
+
+	result, err := client.Request(context.Background(), "patch", "/v1/things", nil, map[string]string{"X-Probe": "1"}, nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	sent := calls()[0]
+	if sent.method != "PATCH" || sent.path != "/v1/things" || sent.header.Get("X-Probe") != "1" {
+		t.Errorf("unexpected request %s %s with X-Probe %q", sent.method, sent.path, sent.header.Get("X-Probe"))
+	}
+	if result.StatusCode != http.StatusCreated || result.Headers.Get("x-reply") != "yes" || result.RawBody != `{"id":7,"tags":["a"]}` {
+		t.Errorf("unexpected result %d %q %q", result.StatusCode, result.Headers.Get("x-reply"), result.RawBody)
+	}
+	data, isMap := (*result.Data).(map[string]any)
+	if !isMap || data["id"] != float64(7) || !reflect.DeepEqual(data["tags"], []any{"a"}) {
+		t.Errorf("unexpected decoded data %v", *result.Data)
+	}
+
+	empty, err := client.Request(context.Background(), "GET", "/v1/empty", nil, nil, nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if empty.StatusCode != http.StatusNoContent || empty.Data != nil || empty.RawBody != "" {
+		t.Errorf("expected no data for an empty answer, got %d %v %q", empty.StatusCode, empty.Data, empty.RawBody)
+	}
+}
+
+// The request method sends a body as JSON with the content type application/json, repeats the key of a list query value, leaves out a null query value and sends no body for a null body.
+// bhv: options807
+func TestClient_TheRequestMethodSendsABodyAsJSONWithTheContentTypeApplicationJsonRepeatsTheKeyOfAListQueryValueLeavesOutANullQueryValueAndSendsNoBodyForANullBody(t *testing.T) {
+	t.Parallel()
+	client, calls, _ := newUndocumentedClient(t, nil, answerJSON(`{}`))
+
+	query := map[string]any{"tag": []any{"a", "b"}, "skip": nil, "limit": 5, "flag": true}
+	if _, err := client.Request(context.Background(), "POST", "/v1/things", query, nil, map[string]any{"name": "rex", "n": nil}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if _, err := client.Request(context.Background(), "POST", "/v1/things", nil, nil, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if _, err := client.Request(context.Background(), "POST", "/v1/things", nil, map[string]string{"Content-Type": "application/vnd.api+json"}, map[string]any{"a": 1}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	got := calls()
+	if len(got) != 3 {
+		t.Fatalf("expected three requests, got %d", len(got))
+	}
+	if got[0].rawQuery != "flag=true&limit=5&tag=a&tag=b" {
+		t.Errorf("expected the query flag=true&limit=5&tag=a&tag=b, got %q", got[0].rawQuery)
+	}
+	if got[0].body != `{"n":null,"name":"rex"}` || got[0].contentType != "application/json" {
+		t.Errorf("expected the JSON body with the content type application/json, got %q and %q", got[0].body, got[0].contentType)
+	}
+	if got[1].body != "" || got[1].contentType != "" {
+		t.Errorf("expected no body for a nil body, got %q and %q", got[1].body, got[1].contentType)
+	}
+	if got[2].contentType != "application/vnd.api+json" || got[2].body != `{"a":1}` {
+		t.Errorf("expected the content type of the headers and a JSON body, got %q and %q", got[2].contentType, got[2].body)
+	}
+}
+
+// The request method applies the authenticator, the default headers and the retries of the client as a documented call does, and a header it is given wins over a default header.
+// bhv: options808
+func TestClient_TheRequestMethodAppliesTheAuthenticatorTheDefaultHeadersAndTheRetriesOfTheClientAsADocumentedCallDoesAndAHeaderItIsGivenWinsOverADefaultHeader(t *testing.T) {
+	t.Parallel()
+	transport, err := {{packageName}}.NewTransportOptionsBuilder().DefaultHeader("X-Default", "d").DefaultHeader("X-Both", "default").Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var attempts atomic.Int32
+	client, calls, _ := newUndocumentedClient(t, transport, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v1/flaky" && attempts.Add(1) == 1 {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{}`))
+	})
+
+	if _, err := client.Request(context.Background(), "GET", "/v1/things", nil, map[string]string{"X-Both": "given"}, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	result, err := client.Request(context.Background(), "GET", "/v1/flaky", nil, nil, nil)
+	if err != nil {
+		t.Fatalf("expected the retry to succeed, got %v", err)
+	}
+
+	got := calls()
+	if len(got) != 3 || result.StatusCode != http.StatusOK {
+		t.Fatalf("expected three requests and a 200 after the retry, got %d requests and %d", len(got), result.StatusCode)
+	}
+	first := got[0].header
+	if first.Get("Authorization") != "Bearer test-token" || first.Get("X-Default") != "d" || first.Get("X-Both") != "given" {
+		t.Errorf("expected the authenticator, the default header and the winning header, got %v", first)
+	}
+}
+
+// The request method raises the typed error of the status for a non-2xx answer, the same type a documented call raises.
+// bhv: options809
+func TestClient_TheRequestMethodRaisesTheTypedErrorOfTheStatusForANon2xxAnswerTheSameTypeADocumentedCallRaises(t *testing.T) {
+	t.Parallel()
+	client, _, _ := newUndocumentedClient(t, nil, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = w.Write([]byte(`{"message":"missing"}`))
+	})
+
+	_, requestErr := client.Request(context.Background(), "GET", "/v1/things", nil, nil, nil)
+	_, documentedErr := client.Pet.GetPetById(context.Background(), int64(1), nil)
+
+	var notFound *apierrors.NotFoundException
+	if !errors.As(requestErr, &notFound) || notFound.StatusCode() != http.StatusNotFound {
+		t.Fatalf("expected a *NotFoundException, got %T: %v", requestErr, requestErr)
+	}
+	if reflect.TypeOf(requestErr) != reflect.TypeOf(documentedErr) {
+		t.Errorf("expected the type of a documented call %T, got %T", documentedErr, requestErr)
+	}
+}
+
+// The request method refuses an unknown HTTP method and a path that neither starts with a slash nor is an absolute URL before any request with the canonical message.
+// bhv: options810
+func TestClient_TheRequestMethodRefusesAnUnknownHTTPMethodAndAPathThatNeitherStartsWithASlashNorIsAnAbsoluteURLBeforeAnyRequestWithTheCanonicalMessage(t *testing.T) {
+	t.Parallel()
+	client, calls, _ := newUndocumentedClient(t, nil, answerJSON(`{}`))
+
+	for _, method := range []string{"CONNECT", "fetch", ""} {
+		_, err := client.Request(context.Background(), method, "/v1/things", nil, nil, nil)
+		if want := "unsupported HTTP method '" + method + "'"; !errors.Is(err, {{packageName}}.ErrUnsupportedMethod) || err.Error() != want {
+			t.Errorf("expected the refusal %q, got %v", want, err)
+		}
+	}
+	for _, path := range []string{"v1/things", "ftp://example.test/a", ""} {
+		_, err := client.Request(context.Background(), "GET", path, nil, nil, nil)
+		if want := "the path must start with '/' or be an absolute URL"; !errors.Is(err, {{packageName}}.ErrInvalidRequestPath) || err.Error() != want {
+			t.Errorf("expected the refusal %q, got %v", want, err)
+		}
+	}
+	if got := calls(); len(got) != 0 {
+		t.Errorf("expected no request, got %d", len(got))
+	}
+}
+
+// The request method reports the call to the call hook with the operation id request and the path as the URL template.
+// bhv: options811
+func TestClient_TheRequestMethodReportsTheCallToTheCallHookWithTheOperationIdRequestAndThePathAsTheURLTemplate(t *testing.T) {
+	t.Parallel()
+	hook := &hookRecorder{}
+	client, _, _ := newUndocumentedClient(t, nil, answerJSON(`{}`), {{packageName}}.WithCallHook(hook))
+
+	if _, err := client.Request(context.Background(), "post", "/v1/things/42", nil, nil, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if starts, finishes := hook.counts(); starts != 1 || finishes != 1 {
+		t.Fatalf("expected one start and one finish, got %d and %d", starts, finishes)
+	}
+	info := hook.infos[0]
+	if info.OperationID != "request" || info.URLTemplate != "/v1/things/42" || info.Method != "POST" {
+		t.Errorf("expected the operation id request and the path as the template, got %q, %q and %q", info.OperationID, info.URLTemplate, info.Method)
+	}
+}
+
+// The request method ends a call that was cancelled before or during the request with the cancellation error of the language, and a per-call timeout shorter than the answer raises the network timeout error.
+// bhv: options812
+func TestClient_TheRequestMethodEndsACallThatWasCancelledBeforeOrDuringTheRequestWithTheCancellationErrorOfTheLanguageAndAPerCallTimeoutShorterThanTheAnswerRaisesTheNetworkTimeoutError(t *testing.T) {
+	t.Parallel()
+	client, calls, _ := newUndocumentedClient(t, nil, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v1/slow" {
+			select {
+			case <-time.After(2 * time.Second):
+			case <-r.Context().Done():
+			}
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{}`))
+	})
+	var timeoutErr *apierrors.NetworkTimeoutException
+
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, err := client.Request(cancelled, "GET", "/v1/things", nil, nil, nil)
+	if !errors.Is(err, context.Canceled) || errors.As(err, &timeoutErr) {
+		t.Errorf("expected a cancellation error before the request, got %T: %v", err, err)
+	}
+	if got := calls(); len(got) != 0 {
+		t.Errorf("expected no request for a cancelled context, got %d", len(got))
+	}
+
+	during, cancelDuring := context.WithCancel(context.Background())
+	time.AfterFunc(50*time.Millisecond, cancelDuring)
+	_, err = client.Request(during, "GET", "/v1/slow", nil, nil, nil)
+	if !errors.Is(err, context.Canceled) || errors.As(err, &timeoutErr) {
+		t.Errorf("expected a cancellation error during the request, got %T: %v", err, err)
+	}
+
+	_, err = client.Request(context.Background(), "GET", "/v1/slow", nil, nil, nil, {{packageName}}.WithTimeout(80*time.Millisecond), {{packageName}}.WithMaxRetries(0))
+	if !errors.As(err, &timeoutErr) {
+		t.Errorf("expected a *NetworkTimeoutException, got %T: %v", err, err)
+	}
+}
+
+// The request method sends an absolute URL as it is, and a path with a query keeps it and appends the query it was given with an ampersand.
+// bhv: options813
+func TestClient_TheRequestMethodSendsAnAbsoluteURLAsItIsAndAPathWithAQueryKeepsItAndAppendsTheQueryItWasGivenWithAnAmpersand(t *testing.T) {
+	t.Parallel()
+	client, calls, _ := newUndocumentedClient(t, nil, answerJSON(`{}`))
+	other, otherCalls, otherAddress := newUndocumentedClient(t, nil, answerJSON(`{}`))
+	_ = other
+
+	if _, err := client.Request(context.Background(), "GET", otherAddress+"/elsewhere?a=1", map[string]any{"b": 2}, nil, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if _, err := client.Request(context.Background(), "GET", "/v1/things?a=1", map[string]any{"b": 2}, nil, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if got := otherCalls(); len(got) != 1 || got[0].path != "/elsewhere" || got[0].rawQuery != "a=1&b=2" {
+		t.Errorf("expected the absolute URL to be sent as it is with the query appended, got %+v", got)
+	}
+	if got := calls(); len(got) != 1 || got[0].path != "/v1/things" || got[0].rawQuery != "a=1&b=2" {
+		t.Errorf("expected the path to keep its query and append the given one, got %+v", got)
+	}
+}

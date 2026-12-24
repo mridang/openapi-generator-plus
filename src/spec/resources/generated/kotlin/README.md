@@ -275,6 +275,28 @@ suspend fun searchDocumentsWithOptions(client: Client) {
 }
 ```
 
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+```kotlin file
+import com.example.petstore.Client
+import com.example.petstore.api.options.SearchDocumentsOptions
+
+suspend fun searchDocumentsWithRawBody(client: Client) {
+    client.documents.searchDocuments(options = SearchDocumentsOptions(rawBody = mapOf("extraField" to "value")))
+}
+```
+
+```kotlin statements
+import com.example.petstore.Client
+import kotlinx.coroutines.runBlocking
+
+val client = Client.withToken("https://api.example.com", "token")
+val result = runBlocking { client.request("GET", "/v1/ping", query = mapOf("verbose" to true)) }
+println("${result.statusCode} ${result.data}")
+```
+
 ### Hooks and telemetry
 
 Every operation calls one small, optional hook around the call. The hook can edit the request headers before the send and observe the status or the error afterwards. With no hook set nothing changes, and the hook is the only seam for tracing.
