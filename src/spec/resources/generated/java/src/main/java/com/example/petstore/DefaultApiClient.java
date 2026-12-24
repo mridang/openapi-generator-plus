@@ -562,8 +562,7 @@ public final class DefaultApiClient implements ApiClient {
       handedOver = true;
       return opened;
     } catch (HttpTimeoutException e) {
-      throw new NetworkTimeoutException(
-          timedOut(call == null ? null : call.timeoutMillis), e, method, url);
+      throw new NetworkTimeoutException(timedOut(call.timeoutMillis), e, method, url);
     } catch (IOException e) {
       throw new NetworkException(e.toString(), e, method, url);
     } catch (InterruptedException e) {
