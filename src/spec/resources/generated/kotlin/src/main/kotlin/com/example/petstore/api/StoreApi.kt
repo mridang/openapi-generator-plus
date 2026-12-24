@@ -130,7 +130,7 @@ class StoreApi :
 
     /**
      * Audit the shelves, answering with the slots or with a task that was accepted
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return AuditShelvesResponse
      * @throws ApiException if fails to make API call
      */
@@ -152,6 +152,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/shelf-audit"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -171,6 +172,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "auditShelves",
             urlTemplate = "/store/shelf-audit",
             decodeSuccess = { status, text ->
@@ -187,7 +189,7 @@ class StoreApi :
 
     /**
      * Checks the ticket audit log
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun auditr153(options: AUDITR153Options?) {
@@ -202,6 +204,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/tickets/audits"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -219,6 +222,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "AUDIT_r153",
             urlTemplate = "/store/tickets/audits",
         )
@@ -226,7 +230,7 @@ class StoreApi :
 
     /**
      * Count the shelves, answering with the counts or with a task that was accepted
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return CountShelvesResponse
      * @throws ApiException if fails to make API call
      */
@@ -248,6 +252,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/shelf-count"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -267,6 +272,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "countShelves",
             urlTemplate = "/store/shelf-count",
             decodeSuccess = { status, text ->
@@ -284,7 +290,7 @@ class StoreApi :
     /**
      * Create an account
      * @param account  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Account
      * @throws ApiException if fails to make API call
      */
@@ -313,6 +319,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(account) {
             "Missing the required parameter 'account' when calling StoreApi.createAccount"
         }
@@ -335,6 +342,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "createAccount",
             urlTemplate = "/store/account",
         )
@@ -343,7 +351,7 @@ class StoreApi :
     /**
      * Delete purchase order by ID
      * @param orderId ID of the order to delete (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -367,6 +375,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(orderId) {
             "Missing the required parameter 'orderId' when calling StoreApi.deleteOrder"
         }
@@ -392,6 +401,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "deleteOrder",
             urlTemplate = "/store/order/{orderId}",
         )
@@ -399,7 +409,7 @@ class StoreApi :
 
     /**
      * Exports every order as JSON Lines, with an item schema beside the array schema
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -412,6 +422,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/orders/lines"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -428,6 +439,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "exportOrderLines",
             urlTemplate = "/store/orders/lines",
             decoder = { objectSerializer.deserialize<Order>(it) },
@@ -437,7 +449,7 @@ class StoreApi :
 
     /**
      * Exports every order as a multipart/mixed body, one order per part
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -450,6 +462,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/orders/parts"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -466,6 +479,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "exportOrderParts",
             urlTemplate = "/store/orders/parts",
             decoder = { objectSerializer.deserialize<Order>(it) },
@@ -475,7 +489,7 @@ class StoreApi :
 
     /**
      * Exports every order as JSON Lines
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -488,6 +502,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/orders/export"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -504,6 +519,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "exportOrders",
             urlTemplate = "/store/orders/export",
             decoder = { objectSerializer.deserialize<Order>(it) },
@@ -513,7 +529,7 @@ class StoreApi :
 
     /**
      * Exports every order as a JSON text sequence
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -526,6 +542,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/orders/sequence"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -542,6 +559,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "exportOrdersSequence",
             urlTemplate = "/store/orders/sequence",
             decoder = { objectSerializer.deserialize<Order>(it) },
@@ -552,7 +570,7 @@ class StoreApi :
 
     /**
      * Returns the latest order change, or streams the changes as server-sent events
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Order
      * @throws ApiException if fails to make API call
      */
@@ -574,6 +592,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/orders/feed"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -593,6 +612,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "followOrders",
             urlTemplate = "/store/orders/feed",
         )
@@ -600,7 +620,7 @@ class StoreApi :
 
     /**
      * Returns the latest order change, or streams the changes as server-sent events
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -613,6 +633,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/orders/feed"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -629,6 +650,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "followOrders",
             urlTemplate = "/store/orders/feed",
             decoder = { objectSerializer.deserialize<Order>(it) },
@@ -640,7 +662,7 @@ class StoreApi :
     /**
      * Read the audit trail, which needs a bearer token and an API key together
      * One security requirement that names two schemes, so a request carries both credentials.
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -662,6 +684,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/audit"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -681,6 +704,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getAuditTrail",
             urlTemplate = "/store/audit",
         )
@@ -689,7 +713,7 @@ class StoreApi :
     /**
      * Echoes a swatch supplied via path, query and header parameters.
      * @param pathSwatch  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Category
      * @throws ApiException if fails to make API call
      */
@@ -718,6 +742,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(pathSwatch) {
             "Missing the required parameter 'pathSwatch' when calling StoreApi.getBySwatch"
         }
@@ -751,6 +776,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getBySwatch",
             urlTemplate = "/store/by-swatch/{pathSwatch}",
         )
@@ -758,7 +784,7 @@ class StoreApi :
 
     /**
      * Returns a model exercising schema defaults on deserialize.
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Defaults
      * @throws ApiException if fails to make API call
      */
@@ -780,6 +806,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/defaults"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -799,6 +826,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getDefaults",
             urlTemplate = "/store/defaults",
         )
@@ -806,7 +834,7 @@ class StoreApi :
 
     /**
      * Returns a department (mutual-recursion codegen fixture).
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Department
      * @throws ApiException if fails to make API call
      */
@@ -828,6 +856,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/department"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -847,6 +876,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getDepartment",
             urlTemplate = "/store/department",
         )
@@ -854,7 +884,7 @@ class StoreApi :
 
     /**
      * Returns categories grouped into an array of string-keyed maps.
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<Map<String, Category>>
      * @throws ApiException if fails to make API call
      */
@@ -876,6 +906,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/grouped-categories"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -895,6 +926,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getGroupedCategories",
             urlTemplate = "/store/grouped-categories",
         )
@@ -902,7 +934,7 @@ class StoreApi :
 
     /**
      * Returns pet inventories by status
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Map<String, Int>
      * @throws ApiException if fails to make API call
      */
@@ -924,6 +956,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/inventory"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -943,6 +976,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getInventory",
             urlTemplate = "/store/inventory",
         )
@@ -953,7 +987,7 @@ class StoreApi :
      * The query parameter has the wire name of a path parameter, and the path parameter is named path.
      * @param accountId  (required)
      * @param pathParam  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -985,6 +1019,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(accountId) {
             "Missing the required parameter 'accountId' when calling StoreApi.getLedgerEntry"
         }
@@ -1027,6 +1062,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getLedgerEntry",
             urlTemplate = "/store/ledgers/{accountId}/{path}",
         )
@@ -1034,7 +1070,7 @@ class StoreApi :
 
     /**
      * Returns a matrix as an array of integer arrays.
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<List<Int>>
      * @throws ApiException if fails to make API call
      */
@@ -1056,6 +1092,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/matrix"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -1075,6 +1112,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getMatrix",
             urlTemplate = "/store/matrix",
         )
@@ -1089,7 +1127,7 @@ class StoreApi :
      * Extension x-audience: internal-tools
      * @param memoId The memo to address (required)
      * Example — Example: `m1`
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param server the server to send the request to; when null the default server is used
      * @return Memo
      * @throws ApiException if fails to make API call
@@ -1124,6 +1162,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(memoId) {
             "Missing the required parameter 'memoId' when calling StoreApi.getMemo"
         }
@@ -1160,6 +1199,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getMemo",
             urlTemplate = "/store/memos/{memoId}",
         )
@@ -1167,7 +1207,7 @@ class StoreApi :
 
     /**
      * Reads one exact decimal as the whole response body.
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return BigDecimal
      * @throws ApiException if fails to make API call
      */
@@ -1189,6 +1229,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/native-values/amount"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -1208,6 +1249,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getNativeAmount",
             urlTemplate = "/store/native-values/amount",
         )
@@ -1215,7 +1257,7 @@ class StoreApi :
 
     /**
      * Reads values of the formats the SDKs type natively.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return NativeValues
      * @throws ApiException if fails to make API call
      */
@@ -1237,6 +1279,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/native-values"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.address4 != null) {
@@ -1274,6 +1317,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getNativeValues",
             urlTemplate = "/store/native-values",
         )
@@ -1282,7 +1326,7 @@ class StoreApi :
     /**
      * Find purchase order by ID
      * @param orderId ID of order to return (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Order
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1313,6 +1357,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(orderId) {
             "Missing the required parameter 'orderId' when calling StoreApi.getOrderById"
         }
@@ -1340,6 +1385,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getOrderById",
             urlTemplate = "/store/order/{orderId}",
         )
@@ -1348,7 +1394,7 @@ class StoreApi :
     /**
      * Find purchase order by tracking id
      * @param trackingId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Order
      * @throws ApiException if fails to make API call
      */
@@ -1377,6 +1423,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         requireNotNull(trackingId) {
             "Missing the required parameter 'trackingId' when calling StoreApi.getOrderByTrackingId"
         }
@@ -1412,6 +1459,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getOrderByTrackingId",
             urlTemplate = "/store/order/by-tracking/{trackingId}",
         )
@@ -1419,7 +1467,7 @@ class StoreApi :
 
     /**
      * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return StockItem
      * @throws ApiException if fails to make API call
      */
@@ -1441,6 +1489,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/stock-item"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.asOf != null) {
@@ -1463,6 +1512,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getStockItem",
             urlTemplate = "/store/stock-item",
         )
@@ -1470,7 +1520,7 @@ class StoreApi :
 
     /**
      * Returns a bare enum (value-type response codegen fixture).
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Swatch
      * @throws ApiException if fails to make API call
      */
@@ -1492,6 +1542,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/swatch"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -1511,6 +1562,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getSwatch",
             urlTemplate = "/store/swatch",
         )
@@ -1518,7 +1570,7 @@ class StoreApi :
 
     /**
      * Returns swatches grouped as an array of string-keyed enum maps.
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<Map<String, Swatch>>
      * @throws ApiException if fails to make API call
      */
@@ -1540,6 +1592,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/swatch-groups"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -1559,6 +1612,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getSwatchGroups",
             urlTemplate = "/store/swatch-groups",
         )
@@ -1566,7 +1620,7 @@ class StoreApi :
 
     /**
      * Returns timestamps grouped as an array of string-keyed maps.
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<Map<String, OffsetDateTime>>
      * @throws ApiException if fails to make API call
      */
@@ -1588,6 +1642,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/timestamp-groups"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -1607,6 +1662,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getTimestampGroups",
             urlTemplate = "/store/timestamp-groups",
         )
@@ -1614,7 +1670,7 @@ class StoreApi :
 
     /**
      * Returns a self-referential tree (recursive-type codegen fixture)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return TreeNode
      * @throws ApiException if fails to make API call
      */
@@ -1636,6 +1692,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/tree"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -1655,6 +1712,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getTree",
             urlTemplate = "/store/tree",
         )
@@ -1666,7 +1724,7 @@ class StoreApi :
      * Response 200 example: Example
      * `{"accept":"* / *"}`
      * @param quote  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Workspace
      * @throws ApiException if fails to make API call
      */
@@ -1695,6 +1753,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         requireNotNull(quote) {
             "Missing the required parameter 'quote' when calling StoreApi.getWorkspace"
         }
@@ -1732,6 +1791,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getWorkspace",
             urlTemplate = "/store/workspaces/{quote}",
         )
@@ -1742,7 +1802,7 @@ class StoreApi :
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun headMemo(
@@ -1764,6 +1824,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(memoId) {
             "Missing the required parameter 'memoId' when calling StoreApi.headMemo"
         }
@@ -1792,6 +1853,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "headMemo",
             urlTemplate = "/store/memos/{memoId}/revisions",
         )
@@ -1799,7 +1861,7 @@ class StoreApi :
 
     /**
      * Reads a list of exact decimals as the whole response body.
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<BigDecimal>
      * @throws ApiException if fails to make API call
      */
@@ -1821,6 +1883,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/native-values/amounts"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -1840,6 +1903,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "listNativeAmounts",
             urlTemplate = "/store/native-values/amounts",
         )
@@ -1847,7 +1911,7 @@ class StoreApi :
 
     /**
      * Looks an account up by a password-formatted query and header value
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Account
      * @throws ApiException if fails to make API call
      */
@@ -1869,6 +1933,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         requireNotNull(options.passphrase) {
             "Missing the required parameter 'passphrase' when calling StoreApi.lookupAccount"
         }
@@ -1895,6 +1960,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "lookupAccount",
             urlTemplate = "/store/account/lookup",
         )
@@ -1905,7 +1971,7 @@ class StoreApi :
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun optionsMemo(
@@ -1927,6 +1993,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(memoId) {
             "Missing the required parameter 'memoId' when calling StoreApi.optionsMemo"
         }
@@ -1955,6 +2022,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "optionsMemo",
             urlTemplate = "/store/memos/{memoId}/revisions",
         )
@@ -1975,7 +2043,7 @@ class StoreApi :
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
      * @param memo The fields of the memo to change (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Memo
      * @throws ApiException if fails to make API call
      */
@@ -2007,6 +2075,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(memoId) {
             "Missing the required parameter 'memoId' when calling StoreApi.patchMemo"
         }
@@ -2040,6 +2109,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "patchMemo",
             urlTemplate = "/store/memos/{memoId}/revisions",
         )
@@ -2048,7 +2118,7 @@ class StoreApi :
     /**
      * Place an order for a pet
      * @param order  (optional)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Order
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2078,6 +2148,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/order"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -2097,6 +2168,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "placeOrder",
             urlTemplate = "/store/order",
         )
@@ -2104,7 +2176,7 @@ class StoreApi :
 
     /**
      * Plan the shelves
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ModelFile2
      * @throws ApiException if fails to make API call
      */
@@ -2126,6 +2198,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         requireNotNull(options.slots) {
             "Missing the required parameter 'slots' when calling StoreApi.planShelves"
         }
@@ -2154,6 +2227,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "planShelves",
             urlTemplate = "/store/shelf-plan",
         )
@@ -2162,7 +2236,7 @@ class StoreApi :
     /**
      * Reserve stock, answering with the existing or a new reservation
      * Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ReserveStockResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2185,6 +2259,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/reservation"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -2204,6 +2279,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "reserveStock",
             urlTemplate = "/store/reservation",
             decodeSuccess = { status, text ->
@@ -2220,7 +2296,7 @@ class StoreApi :
 
     /**
      * Searches the store; exercises content-encoded, Set and time-of-day parameters.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<Order>
      * @throws ApiException if fails to make API call
      */
@@ -2242,6 +2318,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/search"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.q != null) {
@@ -2273,6 +2350,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "searchStore",
             urlTemplate = "/store/search",
         )
@@ -2281,7 +2359,7 @@ class StoreApi :
     /**
      * Submit an allowance whose schema uses every validation keyword
      * @param allowance  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun submitAllowance(
@@ -2303,6 +2381,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(allowance) {
             "Missing the required parameter 'allowance' when calling StoreApi.submitAllowance"
         }
@@ -2323,6 +2402,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "submitAllowance",
             urlTemplate = "/store/allowance",
         )
@@ -2335,7 +2415,7 @@ class StoreApi :
      * The first line of the description and its second line.
      * `{}`
      * @param submitTicket  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return SubmitTicket
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a `AccessRefusal` body
@@ -2367,6 +2447,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(submitTicket) {
             "Missing the required parameter 'submitTicket' when calling StoreApi.submitTicket"
         }
@@ -2392,6 +2473,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "submitTicket",
             urlTemplate = "/store/tickets",
             errorSchemas =
@@ -2417,7 +2499,7 @@ class StoreApi :
 
     /**
      * Submits the last ticket again
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun submitTicket_0(options: SubmitTicket0Options?) {
@@ -2432,6 +2514,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/tickets/resubmissions"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -2449,6 +2532,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "SubmitTicket",
             urlTemplate = "/store/tickets/resubmissions",
         )
@@ -2457,7 +2541,7 @@ class StoreApi :
     /**
      * Reads the settings of a ticket
      * @param ticketCode  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return TicketSettings
      * @throws ApiException if fails to make API call
      */
@@ -2486,6 +2570,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(ticketCode) {
             "Missing the required parameter 'ticketCode' when calling StoreApi.ticketsSettings"
         }
@@ -2516,6 +2601,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "tickets/settings",
             urlTemplate = "/store/tickets/settings/{ticketCode}",
         )
@@ -2526,7 +2612,7 @@ class StoreApi :
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun traceMemo(
@@ -2548,6 +2634,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(memoId) {
             "Missing the required parameter 'memoId' when calling StoreApi.traceMemo"
         }
@@ -2576,6 +2663,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "traceMemo",
             urlTemplate = "/store/memos/{memoId}/revisions",
         )
@@ -2583,7 +2671,7 @@ class StoreApi :
 
     /**
      * Streams plain text notices as server-sent events
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -2596,6 +2684,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/notices"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -2612,6 +2701,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "watchNotices",
             urlTemplate = "/store/notices",
             decoder = null,
@@ -2622,7 +2712,7 @@ class StoreApi :
 
     /**
      * Streams order changes as server-sent events whose data is JSON
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -2635,6 +2725,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/orders/envelopes"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -2651,6 +2742,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "watchOrderEnvelopes",
             urlTemplate = "/store/orders/envelopes",
             decoder = { objectSerializer.deserialize<Order>(it) },
@@ -2661,7 +2753,7 @@ class StoreApi :
 
     /**
      * Streams order changes as server-sent events
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -2674,6 +2766,7 @@ class StoreApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/store/orders/events"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.status != null) {
@@ -2693,6 +2786,7 @@ class StoreApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "watchOrders",
             urlTemplate = "/store/orders/events",
             decoder = { objectSerializer.deserialize<Order>(it) },

@@ -99,6 +99,7 @@ template kotlin/page.mustache
 template kotlin/paginator.mustache
 template kotlin/per_call_options.mustache
 template kotlin/readme.mustache
+template kotlin/request_options.mustache
 template kotlin/root_exception.mustache
 template kotlin/server_configuration.mustache
 template kotlin/server_sent_event.mustache

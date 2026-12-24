@@ -21,6 +21,7 @@ import com.example.petstore.api.options.GetPetByNameOptions
 import com.example.petstore.api.options.GetPetByNoteOptions
 import com.example.petstore.api.options.GetPetPhotoOptions
 import com.example.petstore.api.options.GetPetTagOptions
+import com.example.petstore.api.options.SetPetAvatarJpegOptions
 import com.example.petstore.api.options.SetPetPreferencesOptions
 import com.example.petstore.api.options.UploadPetCertificateOptions
 import com.example.petstore.api.options.UploadPetDocumentOptions
@@ -2177,7 +2178,7 @@ class PetApiTest {
             // There is no per-call scheme override, so no Options object exposes
             // an auth field. An unsecured operation with path params only
             // (getPetById) still takes an Options object, which holds just the
-            // per-call timeout, headers, maxRetries and rawQuery (F827, D208).
+            // per-call timeout, headers, maxRetries, rawQuery and rawBody (F827, D208, D405).
             val opts = FindPetsByStatusOptions(status = "available")
             assertNotNull(opts)
             val callSettingsOnly =
@@ -2185,14 +2186,14 @@ class PetApiTest {
                     .GetPetByIdOptions(timeout = 1000L, maxRetries = 0)
             assertEquals(1000L, callSettingsOnly.timeout)
             assertEquals(
-                listOf("headers", "maxRetries", "rawQuery", "timeout"),
+                listOf("headers", "maxRetries", "rawBody", "rawQuery", "timeout"),
                 com.example.petstore.api.options.GetPetByIdOptions::class.java.declaredFields
                     .map { it.name }
                     .sorted(),
             )
             // AddPetOptions (secured op) carries no auth field either.
             assertEquals(
-                listOf("headers", "maxRetries", "rawQuery", "timeout"),
+                listOf("headers", "maxRetries", "rawBody", "rawQuery", "timeout"),
                 AddPetOptions::class.java.declaredFields
                     .map { it.name }
                     .sorted(),
@@ -2909,6 +2910,94 @@ class PetApiTest {
 
             runBlocking { api.findPetsByStatus(FindPetsByStatusOptions(status = "sold", rawQuery = "")) }
             assertEquals("status=sold", query)
+        }
+
+        private fun jsonObjectOf(text: String): kotlinx.serialization.json.JsonObject {
+            val parsed = ObjectSerializer().parseToJsonElement(text)
+            return parsed as kotlinx.serialization.json.JsonObject
+        }
+
+        @Test
+        @Tag("options802")
+        @DisplayName("a rawBody on a call with a JSON object body is merged after the documented properties in the order of the map, and a key named like a documented property replaces its value in place")
+        fun aRawBodyOnACallWithAJsonObjectBodyIsMergedAfterTheDocumentedPropertiesInTheOrderOfTheMap() {
+            val bodies = mutableListOf<String>()
+            val api = capturingPetApi("""{"id":1,"name":"x","photoUrls":[]}""") { _, body -> bodies.add(body) }
+            val pet = Pet(name = "rex", photoUrls = setOf("http://example.com/p.jpg"))
+
+            runBlocking { api.addPet(pet) }
+            runBlocking {
+                api.addPet(
+                    pet,
+                    AddPetOptions(rawBody = linkedMapOf("zeta" to 1, "name" to "max", "alpha" to mapOf("k" to listOf(1, 2)))),
+                )
+            }
+
+            val plain = jsonObjectOf(bodies[0])
+            val merged = jsonObjectOf(bodies[1])
+            assertEquals(plain.keys.toList() + listOf("zeta", "alpha"), merged.keys.toList())
+            assertEquals(kotlinx.serialization.json.JsonPrimitive("max"), merged["name"])
+            assertEquals(
+                bodies[0].replace("\"name\":\"rex\"", "\"name\":\"max\"").removeSuffix("}") +
+                    ",\"zeta\":1,\"alpha\":{\"k\":[1,2]}}",
+                bodies[1],
+            )
+        }
+
+        @Test
+        @Tag("options803")
+        @DisplayName("a rawBody on a call with no request body is the whole JSON body with the content type application/json, and an empty rawBody adds nothing and creates no body")
+        fun aRawBodyOnACallWithNoRequestBodyIsTheWholeJsonBodyWithTheContentTypeApplicationJson() {
+            val sent = mutableListOf<Pair<String?, String>>()
+            val api =
+                capturingPetApi("[]") { request, body ->
+                    sent.add((request.body.contentType?.toString() ?: request.headers["Content-Type"]) to body)
+                }
+
+            runBlocking { api.findPetsByStatus(FindPetsByStatusOptions(rawBody = linkedMapOf("b" to 2, "a" to null))) }
+            runBlocking { api.findPetsByStatus(FindPetsByStatusOptions(rawBody = emptyMap())) }
+            runBlocking { api.findPetsByStatus(FindPetsByStatusOptions()) }
+
+            assertEquals("application/json", sent[0].first?.substringBefore(';'))
+            assertEquals("""{"b":2,"a":null}""", sent[0].second)
+            assertEquals(listOf<Pair<String?, String>>(null to "", null to ""), sent.drop(1))
+        }
+
+        @Test
+        @Tag("options804")
+        @DisplayName("a rawBody on a call whose request body is not a JSON object is refused before any request with the canonical message")
+        fun aRawBodyOnACallWhoseRequestBodyIsNotAJsonObjectIsRefusedBeforeAnyRequest() {
+            var requests = 0
+            val api = capturingPetApi("{}") { _, _ -> requests++ }
+            val refused = mutableListOf<String?>()
+
+            val form = SetPetPreferencesOptions(nickname = "rex", rawBody = mapOf("a" to 1))
+            val multipart =
+                AddPetPhotosOptions(listOf(BodySource.of(byteArrayOf(1, 2, 3))), PhotoMetadata(), rawBody = mapOf("a" to 1))
+            val binary = { runBlocking { api.setPetAvatarJpeg(1L, BodySource.of(byteArrayOf(1)), SetPetAvatarJpegOptions(rawBody = mapOf("a" to 1))) } }
+            for (call in listOf({ runBlocking { api.setPetPreferences(1L, form) } }, { runBlocking { api.addPetPhotos(1L, multipart) } }, binary)) {
+                refused.add(assertThrowsExactly(IllegalArgumentException::class.java) { call() }.message)
+            }
+
+            assertEquals(List(3) { "rawBody can only be added to a JSON object body" }, refused)
+            assertEquals(0, requests)
+        }
+
+        @Test
+        @Tag("options805")
+        @DisplayName("a rawBody value of null is sent as JSON null, nested maps and lists keep their shape, and a rawBody given to one call does not change the next call of the client")
+        fun aRawBodyValueOfNullIsSentAsJsonNullAndARawBodyGivenToOneCallDoesNotChangeTheNextCall() {
+            val bodies = mutableListOf<String>()
+            val api = capturingPetApi("""{"id":1,"name":"x","photoUrls":[]}""") { _, body -> bodies.add(body) }
+            val pet = Pet(name = "rex", photoUrls = setOf("http://example.com/p.jpg"))
+            val extra = linkedMapOf<String, Any?>("gone" to null, "deep" to mapOf("list" to listOf(mapOf("n" to 1), listOf(true, null))))
+
+            runBlocking { api.addPet(pet, AddPetOptions(rawBody = extra)) }
+            runBlocking { api.addPet(pet) }
+
+            assertTrue(bodies[0].endsWith(""","gone":null,"deep":{"list":[{"n":1},[true,null]]}}"""), bodies[0])
+            assertFalse(bodies[1].contains("gone"), bodies[1])
+            assertEquals(bodies[0].substringBefore(",\"gone\"") + "}", bodies[1])
         }
 
         @Test

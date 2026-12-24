@@ -240,7 +240,7 @@ class PetApi :
     /**
      * Add a new pet to the store
      * @param pet Create a new pet in the store (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Pet
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -270,6 +270,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(pet) {
             "Missing the required parameter 'pet' when calling PetApi.addPet"
         }
@@ -292,6 +293,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "addPet",
             urlTemplate = "/pet",
         )
@@ -302,7 +304,7 @@ class PetApi :
      * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
      * @param petId  (required)
      * @param petLabel  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -328,6 +330,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.addPetLabel"
         }
@@ -356,6 +359,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "addPetLabel",
             urlTemplate = "/pet/{petId}/label",
         )
@@ -365,7 +369,7 @@ class PetApi :
      * Add a label to a pet
      * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -388,6 +392,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.addPetLabelForm"
         }
@@ -422,6 +427,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "addPetLabel_form",
             urlTemplate = "/pet/{petId}/label",
         )
@@ -431,7 +437,7 @@ class PetApi :
      * Add photos to the pet's gallery
      * Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<Photo>
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -461,6 +467,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.addPetPhotos"
         }
@@ -503,6 +510,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "addPetPhotos",
             urlTemplate = "/pet/{petId}/photos",
         )
@@ -512,7 +520,7 @@ class PetApi :
      * Record a treatment for a pet
      * @param petId  (required)
      * @param petTreatment  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return PetTreatment
      * @throws ApiException if fails to make API call
      */
@@ -544,6 +552,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.addPetTreatment"
         }
@@ -574,6 +583,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "addPetTreatment",
             urlTemplate = "/pet/{petId}/treatment",
         )
@@ -582,7 +592,7 @@ class PetApi :
     /**
      * Appends a note to a pet, where every option is optional and the body is a form
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun appendPetNote(
@@ -604,6 +614,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.appendPetNote"
         }
@@ -637,6 +648,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "appendPetNote",
             urlTemplate = "/pet/{petId}/notes/append",
         )
@@ -646,7 +658,7 @@ class PetApi :
      * Attach files in a multipart/mixed request
      * Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -675,6 +687,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.attachPetFiles"
         }
@@ -716,6 +729,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "attachPetFiles",
             urlTemplate = "/pet/{petId}/attachments",
         )
@@ -725,7 +739,7 @@ class PetApi :
      * Upload an image whose content type the caller chooses
      * The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -754,6 +768,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.attachPetImage"
         }
@@ -800,6 +815,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "attachPetImage",
             urlTemplate = "/pet/{petId}/images",
         )
@@ -809,7 +825,7 @@ class PetApi :
      * Create an adoption request
      * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
      * @param adoption  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Adoption
      * @throws ApiException if fails to make API call
      */
@@ -838,6 +854,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(adoption) {
             "Missing the required parameter 'adoption' when calling PetApi.createAdoption"
         }
@@ -860,6 +877,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "createAdoption",
             urlTemplate = "/adoptions",
         )
@@ -869,7 +887,7 @@ class PetApi :
      * Deletes a pet
      * Requires the OAuth scopes `pets:write` of `machineAuth`.
      * @param petId Pet id to delete (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
      */
@@ -892,6 +910,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.deletePet"
         }
@@ -937,6 +956,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "deletePet",
             urlTemplate = "/pet/{petId}",
         )
@@ -947,7 +967,7 @@ class PetApi :
      * Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
      * @param petId  (required)
      * @param documentId  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -980,6 +1000,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.downloadPetDocument"
         }
@@ -1010,6 +1031,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "downloadPetDocument",
             urlTemplate = "/pet/{petId}/documents/{documentId}",
         )
@@ -1018,7 +1040,7 @@ class PetApi :
     /**
      * List pets born on a given date
      * @param bornOn Date of birth to match (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      */
@@ -1047,6 +1069,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(bornOn) {
             "Missing the required parameter 'bornOn' when calling PetApi.findPetsBornOn"
         }
@@ -1074,6 +1097,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "findPetsBornOn",
             urlTemplate = "/pet/born-on/{bornOn}",
         )
@@ -1081,7 +1105,7 @@ class PetApi :
 
     /**
      * Finds Pets by status
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1108,6 +1132,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/pet/findByStatus"
         val queryParams = mutableMapOf<String, Any?>()
         if (options != null) {
@@ -1143,6 +1168,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "findPetsByStatus",
             urlTemplate = "/pet/findByStatus",
         )
@@ -1151,7 +1177,7 @@ class PetApi :
     /**
      * Get external pet info
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param server the server to send the request to; when null the default server is used
      * @return Pet
      * @throws ApiException if fails to make API call
@@ -1184,6 +1210,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getExternalPetInfo"
         }
@@ -1217,6 +1244,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getExternalPetInfo",
             urlTemplate = "/pet/{petId}/external",
         )
@@ -1225,7 +1253,7 @@ class PetApi :
     /**
      * Get multi-server pet info
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param server the server to send the request to; when null the default server is used
      * @return Pet
      * @throws ApiException if fails to make API call
@@ -1258,6 +1286,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getMultiServerPetInfo"
         }
@@ -1291,6 +1320,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getMultiServerPetInfo",
             urlTemplate = "/pet/{petId}/multi",
         )
@@ -1300,7 +1330,7 @@ class PetApi :
      * Get the pet's profile photo
      * Returns the raw image bytes of the pet's current avatar.
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1330,6 +1360,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetAvatar"
         }
@@ -1354,6 +1385,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getPetAvatar",
             urlTemplate = "/pet/{petId}/avatar",
         )
@@ -1363,7 +1395,7 @@ class PetApi :
      * Get the pet's avatar thumbnail as base64
      * Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ByteArray
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1393,6 +1425,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetAvatarThumbnail"
         }
@@ -1420,6 +1453,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getPetAvatarThumbnail",
             urlTemplate = "/pet/{petId}/avatar/thumbnail",
         )
@@ -1432,7 +1466,7 @@ class PetApi :
      * Example — Small breed ID: `1`
      * Example — Large breed ID: `42`
      * Example — Any id of a list kept in C:\users\Nina or under * / *: `7`
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param server the server to send the request to; when null the default server is used
      * @return Pet
      * @throws ApiException if fails to make API call
@@ -1470,6 +1504,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetById"
         }
@@ -1503,6 +1538,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getPetById",
             urlTemplate = "/pet/{petId}",
         )
@@ -1511,7 +1547,7 @@ class PetApi :
     /**
      * Look up a pet by name (simple string path param + required query)
      * @param name  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -1540,6 +1576,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         requireNotNull(name) {
             "Missing the required parameter 'name' when calling PetApi.getPetByName"
         }
@@ -1584,6 +1621,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getPetByName",
             urlTemplate = "/pet/byName/{name}",
         )
@@ -1591,7 +1629,7 @@ class PetApi :
 
     /**
      * Look up a pet by note (required query parameters whose value may be null)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -1613,6 +1651,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         require(options.note?.isNotEmpty() != false) {
             "Missing the required parameter 'note' when calling PetApi.getPetByNote"
         }
@@ -1647,6 +1686,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getPetByNote",
             urlTemplate = "/pet/byNote",
         )
@@ -1656,7 +1696,7 @@ class PetApi :
      * Get the pet's passport
      * Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return PetPassport
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1686,6 +1726,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetPassport"
         }
@@ -1713,6 +1754,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getPetPassport",
             urlTemplate = "/pet/{petId}/passport",
         )
@@ -1723,7 +1765,7 @@ class PetApi :
      * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
      * @param petId  (required)
      * @param photoId  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1756,6 +1798,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetPhoto"
         }
@@ -1786,6 +1829,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getPetPhoto",
             urlTemplate = "/pet/{petId}/photos/{photoId}",
         )
@@ -1796,7 +1840,7 @@ class PetApi :
      * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
      * @param petId  (required)
      * @param photoId  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1829,6 +1873,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetPhotoJpeg"
         }
@@ -1859,6 +1904,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getPetPhoto_jpeg",
             urlTemplate = "/pet/{petId}/photos/{photoId}",
         )
@@ -1869,7 +1915,7 @@ class PetApi :
      * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
      * @param petId  (required)
      * @param photoId  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1902,6 +1948,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetPhotoPng"
         }
@@ -1932,6 +1979,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getPetPhoto_png",
             urlTemplate = "/pet/{petId}/photos/{photoId}",
         )
@@ -1945,7 +1993,7 @@ class PetApi :
      * `hello`
      * @param petId  (required)
      * @param asOf Summary date, sent as a matrix-style path segment (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return String
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1978,6 +2026,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetSummary"
         }
@@ -2040,6 +2089,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getPetSummary",
             urlTemplate = "/pet/{petId}/summary/{asOf}",
         )
@@ -2049,7 +2099,7 @@ class PetApi :
      * Get a tag for a pet
      * @param petId  (required)
      * @param tagName  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -2081,6 +2131,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetTag"
         }
@@ -2148,6 +2199,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getPetTag",
             urlTemplate = "/pet/{petId}/tag/{tagName}",
         )
@@ -2156,7 +2208,7 @@ class PetApi :
     /**
      * Get staging pet info
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param server the server to send the request to; when null the default server is used
      * @return Pet
      * @throws ApiException if fails to make API call
@@ -2189,6 +2241,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getStagingPetInfo"
         }
@@ -2222,6 +2275,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getStagingPetInfo",
             urlTemplate = "/pet/{petId}/staging",
         )
@@ -2229,7 +2283,7 @@ class PetApi :
 
     /**
      * Lists archived pets; it looks paged, and the generator option says it is not
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return PetArchivePage
      * @throws ApiException if fails to make API call
      */
@@ -2251,6 +2305,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/pet/archive"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.cursor != null) {
@@ -2273,6 +2328,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "listPetArchive",
             urlTemplate = "/pet/archive",
         )
@@ -2280,7 +2336,7 @@ class PetApi :
 
     /**
      * Lists the pet catalog one page at a time with a next-cursor token
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return PetCatalogPage
      * @throws ApiException if fails to make API call
      */
@@ -2302,6 +2358,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/pet/catalog"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.bucket != null) {
@@ -2330,6 +2387,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "listPetCatalog",
             urlTemplate = "/pet/catalog",
         )
@@ -2344,7 +2402,7 @@ class PetApi :
      * The value of the `cursor` option is where the list
      * starts, and the page after each one is requested with the `next_cursor`
      * it returned.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return the paginator over the items
      */
     override fun listPetCatalogPages(options: ListPetCatalogOptions?): Paginator<Pet, String> {
@@ -2362,7 +2420,7 @@ class PetApi :
 
     /**
      * Lists pet events; only the generator option says it is paged
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return PetEventPage
      * @throws ApiException if fails to make API call
      */
@@ -2384,6 +2442,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/pet/events"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.since != null) {
@@ -2406,6 +2465,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "listPetEvents",
             urlTemplate = "/pet/events",
         )
@@ -2420,7 +2480,7 @@ class PetApi :
      * The value of the `since` option is where the list
      * starts, and the page after each one is requested with the `upto`
      * it returned.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return the paginator over the items
      */
     override fun listPetEventsPages(options: ListPetEventsOptions?): Paginator<String, String> {
@@ -2438,7 +2498,7 @@ class PetApi :
 
     /**
      * Lists the pet feed one page at a time with a Link header
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      */
@@ -2466,6 +2526,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/pet/feed"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.limit != null) {
@@ -2492,6 +2553,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = if (pageUrl != null) null else callRawQuery,
+            callRawBody = callRawBody,
             operationId = "listPetFeed",
             urlTemplate = "/pet/feed",
         )
@@ -2505,7 +2567,7 @@ class PetApi :
      * ordinary call of [listPetFeedWithHttpInfo], with the same options on each page.
      * The page after each one is the `rel="next"` link of its `Link` header, followed only within
      * the origin of the client.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return the paginator over the items
      */
     override fun listPetFeedPages(options: ListPetFeedOptions?): Paginator<Pet, Unit> =
@@ -2518,7 +2580,7 @@ class PetApi :
 
     /**
      * Finds pets and their owners; two lists make it ambiguous, so it is not paged
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return PetMatchPage
      * @throws ApiException if fails to make API call
      */
@@ -2540,6 +2602,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/pet/matches"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.cursor != null) {
@@ -2562,6 +2625,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "listPetMatches",
             urlTemplate = "/pet/matches",
         )
@@ -2569,7 +2633,7 @@ class PetApi :
 
     /**
      * Lists pets with the URL of the next page in the body
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return PetNextUrlPage
      * @throws ApiException if fails to make API call
      */
@@ -2597,6 +2661,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/pet/next"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.limit != null) {
@@ -2623,6 +2688,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = if (pageUrl != null) null else callRawQuery,
+            callRawBody = callRawBody,
             operationId = "listPetNextUrl",
             urlTemplate = "/pet/next",
         )
@@ -2636,7 +2702,7 @@ class PetApi :
      * ordinary call of [listPetNextUrlWithHttpInfo], with the same options on each page.
      * The page after each one is the URL in its `next_url`
      * property, followed only within the origin of the client.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return the paginator over the items
      */
     override fun listPetNextUrlPages(options: ListPetNextUrlOptions?): Paginator<Pet, Unit> =
@@ -2650,7 +2716,7 @@ class PetApi :
 
     /**
      * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return PetNotePage
      * @throws ApiException if fails to make API call
      */
@@ -2672,6 +2738,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/pet/notes"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.pos != null) {
@@ -2694,6 +2761,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "listPetNotes",
             urlTemplate = "/pet/notes",
         )
@@ -2708,7 +2776,7 @@ class PetApi :
      * The value of the `pos` option is where the list
      * starts, and the page after each one is requested with the `following`
      * it returned.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return the paginator over the items
      */
     override fun listPetNotesPages(options: ListPetNotesOptions?): Paginator<String, String> {
@@ -2726,7 +2794,7 @@ class PetApi :
 
     /**
      * Lists pets by offset and limit; the list ends on an empty page
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return PetOffsetPage
      * @throws ApiException if fails to make API call
      */
@@ -2748,6 +2816,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/pet/offsets"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.offset != null) {
@@ -2773,6 +2842,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "listPetOffsets",
             urlTemplate = "/pet/offsets",
         )
@@ -2787,7 +2857,7 @@ class PetApi :
      * The value of the `offset` option is the offset of the
      * first item, and each page after one is requested at the offset past the items it received. The
      * list ends on an empty page or when its `hasMore` is false.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return the paginator over the items
      */
     override fun listPetOffsetsPages(options: ListPetOffsetsOptions?): Paginator<Pet, Int> {
@@ -2805,7 +2875,7 @@ class PetApi :
 
     /**
      * Lists pets one numbered page at a time; the list ends on an empty page
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return PetPageNumberPage
      * @throws ApiException if fails to make API call
      */
@@ -2827,6 +2897,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/pet/pages"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.page != null) {
@@ -2852,6 +2923,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "listPetPageNumbers",
             urlTemplate = "/pet/pages",
         )
@@ -2866,7 +2938,7 @@ class PetApi :
      * The value of the `page` option is the page number of
      * the first request, and each page after one is requested with the next page number. The list ends
      * on an empty page or when its `hasMore` is false.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return the paginator over the items
      */
     override fun listPetPageNumbersPages(options: ListPetPageNumbersOptions?): Paginator<Pet, Int> {
@@ -2884,7 +2956,7 @@ class PetApi :
 
     /**
      * Lists pets after the id of the last one; the has_more flag says when the list ends
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return PetAfterPage
      * @throws ApiException if fails to make API call
      */
@@ -2906,6 +2978,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/pet/after"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.startingAfter != null) {
@@ -2931,6 +3004,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "listPetsAfter",
             urlTemplate = "/pet/after",
         )
@@ -2945,7 +3019,7 @@ class PetApi :
      * The value of the `starting_after` option is where the list
      * starts, the page after each one is requested with the `last_id`
      * it returned, and the list ends when its `hasMore` is false.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return the paginator over the items
      */
     override fun listPetsAfterPages(options: ListPetsAfterOptions?): Paginator<Pet, String> {
@@ -2965,7 +3039,7 @@ class PetApi :
     /**
      * Post a note in either JSON or XML
      * @param postNoteRequest  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun postNote(
@@ -2987,6 +3061,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(postNoteRequest) {
             "Missing the required parameter 'postNoteRequest' when calling PetApi.postNote"
         }
@@ -3007,6 +3082,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "postNote",
             urlTemplate = "/notes",
         )
@@ -3015,7 +3091,7 @@ class PetApi :
     /**
      * Post a note in either JSON or XML
      * @param postNoteRequest  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun postNoteXml(
@@ -3037,6 +3113,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(postNoteRequest) {
             "Missing the required parameter 'postNoteRequest' when calling PetApi.postNoteXml"
         }
@@ -3057,6 +3134,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "postNote_xml",
             urlTemplate = "/notes",
         )
@@ -3067,7 +3145,7 @@ class PetApi :
      * Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
      * Requires the OAuth scopes `pets:read` of `machineAuth`.
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Pet
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3097,6 +3175,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.readPetAsMachine"
         }
@@ -3124,6 +3203,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "readPetAsMachine",
             urlTemplate = "/pet/{petId}/machine-read",
         )
@@ -3133,7 +3213,7 @@ class PetApi :
      * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
      * @param petId  (required)
      * @param petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun recordPetCatalogEntry(
@@ -3158,6 +3238,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.recordPetCatalogEntry"
         }
@@ -3186,6 +3267,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "recordPetCatalogEntry",
             urlTemplate = "/pet/{petId}/catalog-entries",
         )
@@ -3194,7 +3276,7 @@ class PetApi :
     /**
      * Registers a callback for a pet, with a uri query parameter and a required uri form field
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun registerPetWebhook(
@@ -3216,6 +3298,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.registerPetWebhook"
         }
@@ -3254,6 +3337,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "registerPetWebhook",
             urlTemplate = "/pet/{petId}/webhooks",
         )
@@ -3263,7 +3347,7 @@ class PetApi :
      * Schedule a reminder for a pet
      * @param petId  (required)
      * @param petLabel  (optional)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -3289,6 +3373,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.schedulePetReminder"
         }
@@ -3324,6 +3409,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "schedulePetReminder",
             urlTemplate = "/pet/{petId}/reminder",
         )
@@ -3331,7 +3417,7 @@ class PetApi :
 
     /**
      * Searches pets by owner; a required query sits beside optional array filters, and the list is paged
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return PetNotePage
      * @throws ApiException if fails to make API call
      */
@@ -3353,6 +3439,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         requireNotNull(options.owner) {
             "Missing the required parameter 'owner' when calling PetApi.searchPetsByOwner"
         }
@@ -3391,6 +3478,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "searchPetsByOwner",
             urlTemplate = "/pet/search",
         )
@@ -3405,7 +3493,7 @@ class PetApi :
      * The value of the `cursor` option is where the list
      * starts, and the page after each one is requested with the `following`
      * it returned.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return the paginator over the items
      */
     override fun searchPetsByOwnerPages(options: SearchPetsByOwnerOptions): Paginator<String, String> {
@@ -3426,7 +3514,7 @@ class PetApi :
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param petId  (required)
      * @param setPetAvatarRequest  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -3452,6 +3540,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.setPetAvatar"
         }
@@ -3480,6 +3569,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "setPetAvatar",
             urlTemplate = "/pet/{petId}/avatar",
         )
@@ -3490,7 +3580,7 @@ class PetApi :
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param petId  (required)
      * @param body  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -3516,6 +3606,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.setPetAvatarJpeg"
         }
@@ -3544,6 +3635,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "setPetAvatar_jpeg",
             urlTemplate = "/pet/{petId}/avatar",
         )
@@ -3554,7 +3646,7 @@ class PetApi :
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param petId  (required)
      * @param body  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -3580,6 +3672,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.setPetAvatarPng"
         }
@@ -3608,6 +3701,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "setPetAvatar_png",
             urlTemplate = "/pet/{petId}/avatar",
         )
@@ -3618,7 +3712,7 @@ class PetApi :
      * Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
      * @param petId  (required)
      * @param setPetAvatarThumbnailRequest  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -3644,6 +3738,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.setPetAvatarThumbnail"
         }
@@ -3672,6 +3767,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "setPetAvatarThumbnail",
             urlTemplate = "/pet/{petId}/avatar/thumbnail",
         )
@@ -3681,7 +3777,7 @@ class PetApi :
      * Update a pet's notification preferences
      * Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3711,6 +3807,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.setPetPreferences"
         }
@@ -3788,6 +3885,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "setPetPreferences",
             urlTemplate = "/pet/{petId}/preferences",
         )
@@ -3797,7 +3895,7 @@ class PetApi :
      * Update an existing pet
      * @param petId ID of pet to update (required)
      * @param pet Pet object that needs to be updated (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Pet
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -3831,6 +3929,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.updatePet"
         }
@@ -3861,6 +3960,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "updatePet",
             urlTemplate = "/pet/{petId}",
         )
@@ -3870,7 +3970,7 @@ class PetApi :
      * Upload the pet's adoption certificate
      * Attaches a single adoption certificate document. No metadata fields are required alongside the file.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3900,6 +4000,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.uploadPetCertificate"
         }
@@ -3933,6 +4034,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "uploadPetCertificate",
             urlTemplate = "/pet/{petId}/certificate",
         )
@@ -3942,7 +4044,7 @@ class PetApi :
      * Attach a vet document or health record
      * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3972,6 +4074,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
         val callRawQuery: String? = options.rawQuery
+        val callRawBody: Map<String, Any?>? = options.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.uploadPetDocument"
         }
@@ -4023,6 +4126,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "uploadPetDocument",
             urlTemplate = "/pet/{petId}/documents",
         )
@@ -4033,7 +4137,7 @@ class PetApi :
      * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
      * @param petId  (required)
      * @param body  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -4066,6 +4170,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.uploadPetDocumentOctet"
         }
@@ -4096,6 +4201,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "uploadPetDocument_octet",
             urlTemplate = "/pet/{petId}/documents",
         )
@@ -4106,7 +4212,7 @@ class PetApi :
      * Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
      * @param petId  (required)
      * @param body The scanned paperwork (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
      * @return ByteStream
      * @throws ApiException if fails to make API call
@@ -4143,6 +4249,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.uploadPetScan"
         }
@@ -4194,6 +4301,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "uploadPetScan",
             urlTemplate = "/pet/{petId}/scan",
         )
