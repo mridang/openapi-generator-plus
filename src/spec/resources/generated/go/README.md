@@ -315,8 +315,6 @@ func callUndocumented(ctx context.Context, client *petstore.Client) (any, error)
 }
 ```
 
-In Go a map has no order, so the keys of `WithRawBody` that no documented property has are added in sorted order, and the keys of the `query` of `Request` are sent in sorted order. `Request` takes the same `RequestOption` values as an operation (`WithTimeout`, `WithMaxRetries`, `WithHeaders`, and `WithRawBody` for a JSON object body), a `nil` body sends none, and a method or path it refuses returns `ErrUnsupportedMethod` or `ErrInvalidRequestPath` before any request is sent; a `WithRawBody` given to a call whose body is not a JSON object returns `ErrInvalidRawBody`.
-
 ### Hooks and telemetry
 
 One optional hook runs around every operation call. It can edit the request headers before the send and observe the status or the error afterwards, and it does nothing when none is set. It runs once per call, however many sends happen inside it (retries, the one replay after a `401`), once for the plain and the `WithHTTPInfo` variant alike, and also when you supply your own transport.

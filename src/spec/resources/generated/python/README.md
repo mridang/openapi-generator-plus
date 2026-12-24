@@ -211,7 +211,7 @@ A custom `ApiClient` owns its own timeout, so only the headers, the retry budget
 
 ### Undocumented fields and endpoints
 
-The per-call options of every operation take `raw_body`, a map of field names to any JSON value that is merged into the top level of the JSON object body after the documented properties, replacing a documented property of the same name. An operation with no request body sends the map as its whole body, and a body that is not a JSON object is refused before the request is sent.
+Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
 
 ```python file
 from petstore_client.api.options import SearchDocumentsOptions
@@ -220,8 +220,6 @@ from petstore_client.client import Client
 async def call(client: Client) -> object:
     return await client.documents.search_documents(options=SearchDocumentsOptions(raw_body={'nickname': 'Rex'}))
 ```
-
-`request` on the client sends a call the specification does not describe through the same pipeline as a documented call (the authenticator, the default headers, the call hook, retries, redirects, the timeout and cancellation) and returns the same result as a `with_http_info` call. `method` is one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, `path` starts with `/` or is an absolute URL, and `body` is any JSON value sent as JSON.
 
 ```python file
 from petstore_client import Client, RequestOptions

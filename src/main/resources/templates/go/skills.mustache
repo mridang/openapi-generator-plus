@@ -648,8 +648,6 @@ func callUndocumented(ctx context.Context, client *{{packageName}}.{{clientClass
 }
 ```
 
-In Go a map has no order, so the keys of `WithRawBody` that no documented property has are added in sorted order, and the keys of the `query` of `Request` are sent in sorted order. `Request` takes the same `RequestOption` values as an operation (`WithTimeout`, `WithMaxRetries`, `WithHeaders`, and `WithRawBody` for a JSON object body), a `nil` body sends none, and a method or path it refuses returns `ErrUnsupportedMethod` or `ErrInvalidRequestPath` before any request is sent; a `WithRawBody` given to a call whose body is not a JSON object returns `ErrInvalidRawBody`.
-
 ### Raw responses, timeouts and the request id
 
 Every operation has a `...WithHTTPInfo` variant that returns an `ApiResult` with the status code, the headers, the raw body and the decoded data; it is the way to read a response header. `timeout` on the transport options is one end-to-end budget in milliseconds for the whole call (default 60000), and a call that exceeds it fails with `NetworkTimeoutException`. `NewTransportOptionsBuilder().InjectRequestID(true)` adds a unique `X-Request-ID` header to every request unless you set your own.

@@ -176,7 +176,7 @@ end
 
 ### Undocumented fields and endpoints
 
-A call can send a body field that the specification does not declare. Give its Options object a `raw_body`, a Hash from field name to any JSON value, which is merged into the top level of the JSON object body after the documented properties (a key named like a documented property replaces its value), and a body that is not a JSON object is refused before the request is sent.
+Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
 
 ```ruby file
 require 'petstore_client'
@@ -186,8 +186,6 @@ def search_documents_with_raw_body(client)
   client.documents.search_documents(options)
 end
 ```
-
-The client can also call an endpoint that the specification does not describe. `request` takes the method, the path, the query, the headers and the body, then an optional `RequestOptions` (timeout, max retries and cancellation), and sends them through the same authentication, hooks and retries as a documented call; it returns the same result as a `..._with_http_info` call, whose data is the decoded JSON of a JSON response.
 
 ```ruby statements
 require 'petstore_client'
