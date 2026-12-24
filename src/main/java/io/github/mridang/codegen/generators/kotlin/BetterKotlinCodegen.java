@@ -309,7 +309,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
      */
     @Override
     public void postProcess() {
-        final Path root = Path.of(getOutputDir());
+        final Path root = outputPath(getOutputDir());
         try (Stream<Path> files = Files.walk(root)) {
             final List<Path> models = files.filter(Files::isRegularFile)
                     .filter(file -> isModelSourceFile(root.relativize(file).toString().replace('\\', '/')))

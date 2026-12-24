@@ -299,6 +299,7 @@ dependencies {
     api group: 'org.openapitools', name: 'openapi-generator-core', version: openapiGeneratorVersion
     api group: 'org.graalvm.polyglot', name: 'polyglot', version: '24.2.2'
     api group: 'org.graalvm.polyglot', name: 'js', version: '24.2.2'
+    implementation(group: 'com.google.jimfs', name: 'jimfs', version: '1.3.1') { transitive = false }
     compileOnly group: 'jakarta.annotation', name: 'jakarta.annotation-api', version: '3.0.0'
     compileOnly group: 'com.google.code.findbugs', name: 'annotations', version: '3.0.1u2'
     compileOnly group: 'com.google.errorprone', name: 'error_prone_annotations', version: '2.40.0'
@@ -337,6 +338,11 @@ configurations {
 		'org.apache.commons:commons-lang3:3.18.0',
 		'org.slf4j:slf4j-api:1.7.36',
 		'org.yaml:snakeyaml:2.4'
+}
+
+// The WebAssembly build that runs in a browser. The Docker build copies this file without the gradle folder.
+if (file('gradle/wasm.gradle').exists()) {
+	apply from: 'gradle/wasm.gradle'
 }
 
 publishing {

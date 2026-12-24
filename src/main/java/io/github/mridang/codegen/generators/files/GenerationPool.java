@@ -59,14 +59,25 @@ public final class GenerationPool {
         static final GenerationPool POOL = new GenerationPool(GenerationThreads.resolve(null));
     }
 
+    /** The pool a serial scope sees. Its scope runs every unit on the calling thread, so it never starts a worker. */
+    private static final class Serial {
+        static final GenerationPool POOL = new GenerationPool(1, false);
+    }
+
     private final ForkJoinPool pool;
 
     private GenerationPool(int threads) {
+        this(threads, true);
+    }
+
+    private GenerationPool(int threads, boolean checked) {
         final int number = POOLS.incrementAndGet();
         final AtomicInteger workers = new AtomicInteger();
         this.pool = new ForkJoinPool(threads, p -> new Worker(p, THREAD_PREFIX + number + "-" + workers.incrementAndGet()),
                 null, false);
-        selfCheck();
+        if (checked) {
+            selfCheck();
+        }
     }
 
     /**
@@ -77,6 +88,9 @@ public final class GenerationPool {
      */
     public static GenerationPool shared() {
         final Scope scope = CURRENT.get();
+        if (scope != null && scope.serial) {
+            return Serial.POOL;
+        }
         final GenerationPool own = scope == null ? null : scope.pool;
         return own == null ? Shared.POOL : own;
     }

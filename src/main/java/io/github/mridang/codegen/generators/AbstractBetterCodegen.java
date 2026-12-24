@@ -63,6 +63,8 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -9482,7 +9484,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * external file dependencies.
      */
     private void writeTestFixtures() {
-        final Path outputDir = Path.of(getOutputDir());
+        final Path outputDir = outputPath(getOutputDir());
 
         final String inputSpec = getInputSpec();
         if (inputSpec != null) {
@@ -9492,7 +9494,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 if (parent != null) {
                     Files.createDirectories(parent);
                 }
-                Files.copy(Path.of(inputSpec), specTarget, StandardCopyOption.REPLACE_EXISTING);
+                final byte[] given = SpecDocuments.given(inputSpec);
+                if (given == null) {
+                    Files.copy(Path.of(inputSpec), specTarget, StandardCopyOption.REPLACE_EXISTING);
+                } else {
+                    Files.write(specTarget, given);
+                }
             } catch (IOException e) {
                 LOGGER.warn("Failed to copy {} to {}: {}", inputSpec, specTarget, e.getMessage());
             }
@@ -9593,7 +9600,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             justification = "filePath always contains a parent directory")
     protected void writeFile(String filePath, String content) {
         try {
-            final Path path = Path.of(filePath);
+            final Path path = outputPath(filePath);
             Files.createDirectories(path.getParent());
             Files.writeString(path, content, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -10151,7 +10158,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     void enforceMaxLineLength() {
         final int threads = GenerationThreads.resolve(additionalProperties.get(GenerationThreads.OPTION));
         final long start = System.nanoTime();
-        LineLengthGuard.enforce(Path.of(getOutputDir()), maxLineLength(), this::markLongLine, threads);
+        LineLengthGuard.enforce(outputPath(getOutputDir()), maxLineLength(), this::markLongLine, threads);
         LOGGER.info("Line length guard: {} ms on {} thread(s)", (System.nanoTime() - start) / 1_000_000, threads);
     }
 
@@ -10190,7 +10197,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return;
         }
         final Path manifest =
-                Path.of(getOutputDir(), ".openapi-generator", "FILES");
+                outputPath(getOutputDir(), ".openapi-generator", "FILES");
         if (!Files.exists(manifest)) {
             return;
         }
@@ -10233,7 +10240,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public void postProcessFile(File file, String fileType) {
         super.postProcessFile(file, fileType);
-        if (file == null || pendingFiles.holds(file) || !file.exists()) {
+        if (file == null || pendingFiles.holds(file) || !Files.exists(outputPath(file.getPath()))) {
             return;
         }
 
@@ -10284,6 +10291,30 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return clean;
     }
 
+    /** Where the files of the generation are: on the disk, unless {@link #writeInto} named another place. */
+    private FileSystem outputFiles = FileSystems.getDefault();
+
+    /**
+     * Writes the files of the generation into a file system of the caller, such as one in memory.
+     *
+     * @param files the file system; the output folder and every path in it are paths of this one
+     */
+    public final void writeInto(final FileSystem files) {
+        outputFiles = files;
+    }
+
+    /**
+     * The path of an output file or folder. Everything that reads or writes the output starts from here, so that
+     * the output can be somewhere other than the disk.
+     *
+     * @param first the path, or its first part
+     * @param more the other parts
+     * @return the path, in the file system the output is in
+     */
+    public final Path outputPath(final String first, final String... more) {
+        return outputFiles.getPath(first, more);
+    }
+
     /** The files that are rendered and written while the generation goes on. */
     private final PendingFiles pendingFiles = new PendingFiles();
 
@@ -10327,10 +10358,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /** Cleans a file that something else wrote, such as one copied from the templates as it is. */
     private void cleanInPlace(final File file) {
         try {
-            final String content = Files.readString(file.toPath(), StandardCharsets.UTF_8);
+            final Path path = outputPath(file.getPath());
+            final String content = Files.readString(path, StandardCharsets.UTF_8);
             final String clean = cleanText(file.getName(), content);
             if (!clean.equals(content)) {
-                Files.writeString(file.toPath(), clean, StandardCharsets.UTF_8);
+                Files.writeString(path, clean, StandardCharsets.UTF_8);
             }
         } catch (IOException e) {
             LOGGER.warn("Failed to clean {}", file, e);
@@ -10343,8 +10375,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * {@link WithTypeSignatureSupport#getSignatureDir()}.
      */
     private void moveToSignatureDir(File file, WithTypeSignatureSupport ts) {
-        final Path filePath = file.toPath();
-        final Path outputDir = Path.of(getOutputDir());
+        final Path filePath = outputPath(file.getPath());
+        final Path outputDir = outputPath(getOutputDir());
         final Path relative = outputDir.relativize(filePath);
         final String relStr = relative.toString();
         final String sourcePrefix = ts.getSignatureSourceDir() + File.separator;

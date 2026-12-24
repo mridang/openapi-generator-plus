@@ -41,6 +41,9 @@ public final class SpecDocuments {
 
     private static final ConcurrentMap<String, Remote> REMOTES = new ConcurrentHashMap<>();
 
+    /** The documents the caller handed over as bytes, by the location they are read under. */
+    private static final ConcurrentMap<String, byte[]> GIVEN = new ConcurrentHashMap<>();
+
     /** The swagger-parser system property that caps the code points of one YAML document. */
     private static final String MAX_YAML_CODE_POINTS = "maxYamlCodePoints";
 
@@ -54,6 +57,39 @@ public final class SpecDocuments {
     private static final ConcurrentMap<Integer, ObjectMapper> MAPPERS = new ConcurrentHashMap<>();
 
     private SpecDocuments() {}
+
+    /**
+     * Keeps a document that is in memory, so that every reader of the location reads it and none looks for a
+     * file. It stays until {@link #withdraw}.
+     *
+     * @param location the location the document is read under, which must not be a file that exists
+     * @param content the document in UTF-8
+     */
+    static void give(final String location, final byte[] content) {
+        GIVEN.put(location, content.clone());
+        REMOTES.put(location, new Remote(null));
+    }
+
+    /**
+     * Forgets a document that {@link #give} kept.
+     *
+     * @param location the location it was given under
+     */
+    static void withdraw(final String location) {
+        GIVEN.remove(location);
+        REMOTES.remove(location);
+    }
+
+    /**
+     * The bytes of a document that is in memory.
+     *
+     * @param location the location the document is read under
+     * @return a copy of the bytes, or null when no document was given under the location
+     */
+    @Nullable public static byte[] given(final String location) {
+        final byte[] content = GIVEN.get(location);
+        return content == null ? null : content.clone();
+    }
 
     /**
      * Raises the YAML code-point limit swagger-parser reads, unless the user set one already.
