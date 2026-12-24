@@ -13,6 +13,8 @@ NativeValues.readonly amount?: Decimal | undefined [uses decimal.js:Decimal] | f
 NativeValues.readonly ledger?: Decimal | undefined [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency
 NativeValues.readonly wait?: Temporal.Duration | undefined [uses temporal-spec:Temporal.Duration] | format: time and duration map to the Temporal types of temporal-polyfill; JavaScript has no built-in Temporal yet
 Pet.readonly weightKg?: Decimal | undefined [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency
+PetProfileUpdate.readonly insuredFor?: Decimal | null | undefined [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency
+PetProfileUpdate.readonly walkTime?: Temporal.Duration | null | undefined [uses temporal-spec:Temporal.Duration] | format: time and duration map to the Temporal types of temporal-polyfill; JavaScript has no built-in Temporal yet
 PetWithOwner.readonly weightKg?: Decimal | undefined [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency
 SearchStoreOptions.readonly at?: Temporal.PlainTime | undefined [uses temporal-spec:Temporal.PlainTime] | format: time and duration map to the Temporal types of temporal-polyfill; JavaScript has no built-in Temporal yet
 SetPetPreferencesOptions.readonly snooze?: Temporal.Duration | undefined [uses temporal-spec:Temporal.Duration] | format: time and duration map to the Temporal types of temporal-polyfill; JavaScript has no built-in Temporal yet
