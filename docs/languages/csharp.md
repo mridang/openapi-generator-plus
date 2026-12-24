@@ -72,6 +72,7 @@ The project also builds with documentation file and symbol package (`.snupkg`) o
 | `envVarPrefix` | the API title in upper snake case without a trailing `SDK`, else `API` | prefix of the credential environment variables (`{PREFIX}_BASE_URL`, `{PREFIX}_TOKEN` and one `{PREFIX}_{FIELD}` per credential field of each security scheme); the same option and default in every language |
 | `clientClassName` | `Client` | name of the client facade |
 | `errorPrefix` | `OpenAPI` | prefix of the root error type; C# appends `Exception`, giving `OpenAPIException` |
+| `targetFramework` | `net10.0` | target framework moniker of the library project; only `net10.0` is accepted until a Docker spec builds the SDK on another one (#904) |
 | `generateTests` | `false` | emit the full test suite, including the petstore-coupled tests (the golden only; a client never needs it) |
 | `generateUnitTests` | `false` | emit only the spec-independent unit tests |
 

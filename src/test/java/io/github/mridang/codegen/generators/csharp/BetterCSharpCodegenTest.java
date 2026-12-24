@@ -1920,4 +1920,28 @@ class BetterCSharpCodegenTest {
     assertTrue(text.contains("\"bare\" => JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options)"));
     assertTrue(text.contains("_ => JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options)"));
   }
+
+  @Test
+  @DisplayName("the target framework is net10.0 unless a supported moniker is given")
+  void targetFrameworkResolves() {
+    assertEquals("net10.0", BetterCSharpCodegen.resolveTargetFramework(null));
+    assertEquals("net10.0", BetterCSharpCodegen.resolveTargetFramework(""));
+    assertEquals("net10.0", BetterCSharpCodegen.resolveTargetFramework("net10.0"));
+    final IllegalArgumentException refused =
+        org.junit.jupiter.api.Assertions.assertThrows(
+            IllegalArgumentException.class, () -> BetterCSharpCodegen.resolveTargetFramework("net6.0"));
+    assertTrue(refused.getMessage().contains("net6.0"), refused.getMessage());
+  }
+
+  @Test
+  @DisplayName("the library project carries the target framework option")
+  void libraryProjectCarriesTargetFramework(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("spec.yaml");
+    Files.writeString(spec, "openapi: 3.0.3\ninfo: {title: Probe, version: 1.0.0}\npaths: {}\n", StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate(
+        "csharp-plus", Map.of("skipFormatter", "true", "packageName", "Probe"), out, spec.toString());
+    final String csproj = Files.readString(out.resolve("src/Probe/Probe.csproj"), StandardCharsets.UTF_8);
+    assertTrue(csproj.contains("<TargetFramework>net10.0</TargetFramework>"), csproj);
+  }
 }
