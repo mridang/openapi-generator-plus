@@ -3978,6 +3978,19 @@ public class BaseApiTest {
                         keys.get(0));
                 assertEquals(keys.get(0), hook.seen.get(0).get(KEY), "the hook sees the key");
             }
+            /* A request to an undocumented endpoint goes through the same pipeline. */
+            List<RetryInfo> retries = new java.util.ArrayList<>();
+            try (var server = new ScriptedServer(Map.of(), 503, 200);
+                    var client = {{clientClassName}}.builder(server.url)
+                            .transportOptions(instantRetries().idempotencyHeader(KEY).build())
+                            .callHook(retryRecorder(retries))
+                            .build()) {
+                client.request("post", "/undocumented", null, null, Map.of("a", 1), null);
+                assertEquals(2, server.received(KEY).size());
+                assertEquals(1, java.util.Set.copyOf(server.received(KEY)).size());
+                assertEquals(
+                        List.of(new RetryInfo(1, java.time.Duration.ofMillis(500), 503, null)), retries);
+            }
         }
 
         @Test
