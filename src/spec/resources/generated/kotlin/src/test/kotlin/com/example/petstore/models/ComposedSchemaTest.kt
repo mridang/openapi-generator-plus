@@ -1027,4 +1027,27 @@ class ComposedSchemaTest {
                 }
             assertTrue(ex.message!!.contains("fish"), ex.message)
         }
+
+    @Test
+    @Tag("langkotlin057")
+    @DisplayName("a union wrapper prints the value it holds instead of its type name and an identity hash")
+    fun aUnionWrapperPrintsTheValueItHoldsInsteadOfItsTypeNameAndAnIdentityHash() {
+        val food = PetFood.fromDryFood(DryFood(weightKg = 2.5))
+        assertTrue(food.toString().startsWith("PetFood(actualInstance=DryFood("), food.toString())
+        assertTrue(food.toString().contains("weightKg=2.5"), food.toString())
+        val treatment = json.decodeFromString<PetTreatment>("""{"drugName":"Amoxicillin","dosage":"500mg"}""")
+        assertTrue(treatment.toString().startsWith("PetTreatment(matchedInstances=[Medication("), treatment.toString())
+        assertTrue(treatment.toString().contains("drugName=Amoxicillin"), treatment.toString())
+    }
+
+    @Test
+    @Tag("langkotlin059")
+    @DisplayName("an any Of value that matched two variants equals the value a factory builds from the same number")
+    fun anAnyOfValueThatMatchedTwoVariantsEqualsTheValueAFactoryBuildsFromTheSameNumber() {
+        val decoded = json.decodeFromString<DossierSeconds>("45")
+        assertEquals(2, decoded.matchedInstances.size)
+        val built = DossierSeconds.fromBigDecimal(java.math.BigDecimal("45"))
+        assertEquals(built, decoded)
+        assertEquals(built.hashCode(), decoded.hashCode())
+    }
 }

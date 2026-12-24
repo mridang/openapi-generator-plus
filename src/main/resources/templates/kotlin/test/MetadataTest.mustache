@@ -314,6 +314,18 @@ class MetadataTest {
     }
 
     @Test
+    @Tag("langkotlin060")
+    @DisplayName("an additional property named like an unset declared property is dropped")
+    fun anAdditionalPropertyNamedLikeAnUnsetDeclaredPropertyIsDropped() {
+        val serializer = ObjectSerializer()
+        val metadata = Metadata()
+        metadata.additionalProperties["createdAt"] = "x"
+        metadata.additionalProperties["other"] = "y"
+
+        assertEquals("""{"other":"y"}""", serializer.serialize(metadata))
+    }
+
+    @Test
     @Tag("models001")
     @DisplayName("undeclared keys are captured into additional properties")
     fun testAdditionalPropertiesRoundTripThroughObjectSerializer() {
