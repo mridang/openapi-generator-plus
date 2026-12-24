@@ -325,7 +325,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                             "test",
                             "client_test.go");
             filePlan.add(
-                            "test/api_exception_test.mustache",
+                            "test/api_error_test.mustache",
                             "test",
                             "api_error_test.go");
             filePlan.add(

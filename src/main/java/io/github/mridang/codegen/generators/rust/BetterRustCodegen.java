@@ -280,7 +280,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                             "tests",
                             "client_test.rs");
             filePlan.add(
-                            "test/api_exception_test.mustache",
+                            "test/api_error_test.mustache",
                             "tests",
                             "api_error_test.rs");
             filePlan.add(
