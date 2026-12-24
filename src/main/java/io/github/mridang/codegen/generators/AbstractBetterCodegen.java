@@ -4492,14 +4492,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * a name takes no suffix for a local it cannot clash with.
      */
     private boolean isOptionsMember(String name) {
-        return optionalNonPathParameter || (optionalFormFields != null && optionalFormFields.contains(name));
+        return optionsMemberParameter.get() || formFieldNames.get().contains(name);
     }
 
-    /** Set while the parent builds a parameter that is optional and not in the path. */
-    private boolean optionalNonPathParameter;
+    /**
+     * Set while the parent builds a parameter that is optional and not in the path. The operations of
+     * one run are built on several threads, so the flag belongs to the thread.
+     */
+    private final ThreadLocal<Boolean> optionsMemberParameter = ThreadLocal.withInitial(() -> false);
 
-    /** Set while the parent builds the fields of a form body: the names of its fields. */
-    private @Nullable Set<String> optionalFormFields;
+    /** Set while the parent builds the fields of a form body: the names of its fields, on this thread. */
+    private final ThreadLocal<Set<String>> formFieldNames = ThreadLocal.withInitial(Set::of);
 
     /** The model file, named by the shared generator ({@link CodeNames#fileName}). */
     @Override
@@ -6834,13 +6837,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final Parameter named = parameter == null
                 ? null
                 : org.openapitools.codegen.utils.ModelUtils.getReferencedParameter(openAPI, parameter);
-        optionalNonPathParameter = named != null && !"path".equals(named.getIn())
-                && !Boolean.TRUE.equals(named.getRequired());
+        final boolean previous = optionsMemberParameter.get();
+        optionsMemberParameter.set(named != null && !"path".equals(named.getIn())
+                && !Boolean.TRUE.equals(named.getRequired()));
         final CodegenParameter cp;
         try {
             cp = super.fromParameter(parameter, imports);
         } finally {
-            optionalNonPathParameter = false;
+            optionsMemberParameter.set(previous);
         }
         if (cp.isPathParam) {
             cp.paramName = codeNames().argumentName(cp.paramName);
@@ -6940,12 +6944,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public List<CodegenParameter> fromRequestBodyToFormParameters(
             io.swagger.v3.oas.models.parameters.RequestBody body, Set<String> imports) {
-        optionalFormFields = fieldsOf(body);
+        final Set<String> previous = formFieldNames.get();
+        formFieldNames.set(fieldsOf(body));
         final List<CodegenParameter> params;
         try {
             params = super.fromRequestBodyToFormParameters(body, imports);
         } finally {
-            optionalFormFields = null;
+            formFieldNames.set(previous);
         }
         FormFieldEncoding.decide(openAPI, body, params);
         addPartOptions(params, imports);

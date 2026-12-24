@@ -1695,6 +1695,15 @@ import Testing
     }
   }
 
+  /* The cookies of several credentials follow the order of the security requirement. */
+  // bhv: langswift118
+  @Test("several credential cookies are written in the order of the security requirement")
+  func testSeveralCredentialCookiesAreWrittenInTheOrderOfTheSecurityRequirement() throws {
+    let value = try BaseApi.cookieHeaderValue(
+      ["zCookie": "v", "aCookie": "v"], order: ["zCookie", "aCookie"])
+    #expect(value == "zCookie=v; aCookie=v")
+  }
+
   /* A Cookie header that is empty is no cookie: the credential cookie is not written after a separator. */
   // bhv: langswift101
   @Test("an empty cookie header is treated as absent when a credential cookie is added")
@@ -2260,8 +2269,8 @@ import Testing
     #expect(result.data == Data(json.utf8))
   }
 
-  /* A binary return type gets the raw bytes of a JSON body that is an array or a scalar, never a parsed value. */
-  @Test(arguments: ["[1,2,3]", "5", "-1.5", "true", "null"])
+  /* A binary return type gets the raw bytes of a JSON body that is a string, an array or a scalar, never a parsed value. */
+  @Test(arguments: ["\"dGVzdA==\"", "[1,2,3]", "5", "-1.5", "true", "null"])
   // bhv: langswift112
   func testABinaryReturnTypeGetsTheRawBytesOfAJSONArrayOrScalarBody(json: String) async throws {
     let mockClient = MockApiClient()

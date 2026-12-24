@@ -1296,22 +1296,11 @@ public abstract class BaseApi {
            * JSON-deserialized. The transport base64-encodes the body
            * for non-text content types and leaves text content types
            * (including JSON) as a decoded string, so recover the raw
-           * bytes accordingly before wrapping. */
+           * bytes accordingly before wrapping. A JSON body is never
+           * parsed: a string, an array or a scalar is its raw bytes. */
           byte[] rawBytes;
           if (!isTextResponseContentType(responseContentType)) {
             rawBytes = java.util.Base64.getDecoder().decode(response.body());
-          } else if (returnType == byte[].class
-              && headerSelector.isJsonMime(responseContentType)
-              && response.body().trim().startsWith("\"")) {
-            /* A top-level `format: byte` value carried as application/json
-             * arrives as a JSON string literal (e.g. "dGVzdA==", quotes
-             * included). The transport leaves JSON bodies as a decoded
-             * string, so we must JSON-parse the literal first and then
-             * base64-decode the inner string to recover the raw bytes —
-             * returning neither the quoted literal's UTF-8 bytes nor the
-             * still-encoded base64 string. Any other JSON body (an object,
-             * an array, a number) is returned as its raw bytes. */
-            rawBytes = objectSerializer.deserialize(response.body(), byte[].class);
           } else {
             rawBytes = response.body().getBytes(StandardCharsets.UTF_8);
           }

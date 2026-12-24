@@ -261,6 +261,18 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert result.data == ~s({"a":1})
   end
 
+  @tag bhv: "langelixir129"
+  test "a binary return answered with a JSON string, array or scalar is the raw bytes of the body" do
+    for body <- [~s("dGVzdA=="), "[1,2,3]", "5", "true", "null"] do
+      json_state = answering_state(Req.Response.new(status: 200, headers: [{"content-type", "application/json"}], body: body))
+
+      assert {:ok, result} =
+               PetstoreClient.Api.BaseApi.invoke_api_for_result(json_state, :get, "/things", %{}, %{}, nil, ["application/octet-stream"], "application/json", "binary()")
+
+      assert result.data == body
+    end
+  end
+
   @tag bhv: "errors058"
   test "a 400 response maps to the bad request error", %{state: state} do
     assert {:error, error} =
