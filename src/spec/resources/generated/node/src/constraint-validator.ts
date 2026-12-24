@@ -111,6 +111,8 @@ export class ConstraintValidator {
 
   /**
    * Whether a number is a multiple of a limit, within 1e-9 of a whole quotient.
+   * A value that is not finite breaks no rule here, for a bound or for a
+   * multiple: the serializer refuses it, whether it has a constraint or not.
    *
    * @param value the number
    * @param limit the positive divisor
@@ -118,7 +120,10 @@ export class ConstraintValidator {
    */
   static isMultipleOf(value: unknown, limit: number): boolean {
     const quotient = Number(value) / limit;
-    return Math.abs(quotient - Math.round(quotient)) < 1e-9;
+    return (
+      !Number.isFinite(quotient) ||
+      Math.abs(quotient - Math.round(quotient)) < 1e-9
+    );
   }
 
   /**
@@ -331,7 +336,7 @@ function checkAllowanceTier(
     const property = value["serial"];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, "serial");
-      if (Number(property) > 1.8014398509481984e16) {
+      if ((property as number | bigint) > 18014398509481983n) {
         ConstraintValidator.refuse(
           path,
           "must be less than or equal to 18014398509481983",

@@ -569,6 +569,10 @@ describe("OpenIdConnectAuthenticator", () => {
       .buildAuthorizationUrl()
       .catch((e: unknown) => e);
     expect((error as Error).constructor).toBe(SerializationException);
+    expect((error as Error).message).toBe(
+      "OIDC discovery document is not valid JSON",
+    );
+    expect((error as Error).cause).toBeUndefined();
   });
 
   // bhv: authoauthtwotokenmgr030

@@ -1,13 +1,14 @@
 {{>api_info}}
 
 /**
- * Render a proxy URL for an error message with any userinfo replaced by
- * `{{secretPlaceholder}}@`, so a configuration error never prints the proxy credentials.
+ * Render a proxy URL for an error message or a printed form with any userinfo, a
+ * user name that stands alone included, replaced by `{{secretPlaceholder}}@`. The rest of the
+ * URL is shown as it was given.
  *
  * @param proxy proxy URL as supplied by the caller
  * @returns the URL with its userinfo masked
  */
-function proxyForMessage(proxy: string): string {
+function redactedProxy(proxy: string): string {
   return proxy.replace(/^([A-Za-z][A-Za-z0-9+.-]*:\/\/)[^/?#]*@/, '$1{{secretPlaceholder}}@');
 }
 
@@ -29,13 +30,13 @@ function assertValidProxy(proxy: string | null): void {
   } catch {
     /* The parser's own error carries the raw input (and so its userinfo),
      * which is why it is not chained as the cause. */
-    throw new TypeError(`Invalid proxy URL: ${proxyForMessage(proxy)}`);
+    throw new TypeError(`Invalid proxy URL: ${redactedProxy(proxy)}`);
   }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    throw new TypeError(`Invalid proxy URL (must use http or https scheme): ${proxyForMessage(proxy)}`);
+    throw new TypeError(`Invalid proxy URL (must use http or https scheme): ${redactedProxy(proxy)}`);
   }
   if (!parsed.hostname) {
-    throw new TypeError(`Invalid proxy URL (missing host): ${proxyForMessage(proxy)}`);
+    throw new TypeError(`Invalid proxy URL (missing host): ${redactedProxy(proxy)}`);
   }
 }
 
@@ -195,28 +196,6 @@ export function redactHeaders(headers: Readonly<Record<string, string>>): Record
     out[name] = isSecretHeader(name) ? '{{secretPlaceholder}}' : value;
   }
   return out;
-}
-
-/**
- * Replace the password in a proxy URL's userinfo with `{{secretPlaceholder}}`.
- *
- * @param proxy proxy URL, or null
- * @returns the URL without its password, or null
- */
-function redactProxy(proxy: string | null): string | null {
-  if (proxy == null) {
-    return null;
-  }
-  try {
-    const parsed = new URL(proxy);
-    if (parsed.password === '') {
-      return proxy;
-    }
-    parsed.password = '{{secretPlaceholder}}';
-    return parsed.toString();
-  } catch {
-    return '{{secretPlaceholder}}';
-  }
 }
 
 /**
@@ -446,7 +425,7 @@ export class TransportOptions {
     return {
       verifySsl: this.verifySsl,
       caCertPath: this.caCertPath,
-      proxy: redactProxy(this.proxy),
+      proxy: this.proxy === null ? null : redactedProxy(this.proxy),
       timeout: this.timeout,
       followRedirects: this.followRedirects,
       maxRedirects: this.maxRedirects,

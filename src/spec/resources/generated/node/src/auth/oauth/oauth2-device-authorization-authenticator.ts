@@ -170,10 +170,17 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
    * keeps polling and `slow_down` adds five seconds to the interval.
    *
    * @param authorization the value returned by {@link requestDeviceAuthorization}
+   * @param options its `signal` cancels the polling, during a wait and during a request
+   * @throws the reason of the signal (an AbortError by default) if the polling is cancelled
    * @throws OAuth2ServerException if the server refuses the grant (e.g. access_denied, expired_token)
    * @throws OAuth2TokenException if the device code expires before the user approves it
    */
-  async pollForToken(authorization: DeviceAuthorization): Promise<void> {
+  async pollForToken(
+    authorization: DeviceAuthorization,
+    options?: { readonly signal?: AbortSignal },
+  ): Promise<void> {
+    const signal = options?.signal;
+    signal?.throwIfAborted();
     const started = this.clock.monotonic();
     let interval = authorization.interval;
     for (;;) {
@@ -183,13 +190,20 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
           "Device authorization expired before the user approved it",
         );
       }
-      await this.clock.sleep(interval * 1000);
+      await this.clock.sleep(interval * 1000, signal);
+      signal?.throwIfAborted();
       try {
-        await this.tokenManager.exchange(this.tokenUrl, {
-          grant_type: DEVICE_CODE_GRANT,
-          client_id: this.clientId,
-          device_code: authorization.deviceCode,
-        });
+        await this.tokenManager.exchange(
+          this.tokenUrl,
+          {
+            grant_type: DEVICE_CODE_GRANT,
+            client_id: this.clientId,
+            device_code: authorization.deviceCode,
+          },
+          {},
+          null,
+          signal,
+        );
         return;
       } catch (error) {
         if (

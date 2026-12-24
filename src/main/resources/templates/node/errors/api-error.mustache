@@ -5,7 +5,7 @@ import type { ClassConstructor } from 'class-transformer';
 import { ObjectSerializer } from '../object-serializer{{importFileExtension}}';
 import { SerializationException } from './serialization-exception{{importFileExtension}}';
 import { {{rootErrorClassName}} } from './{{errorPrefixKebab}}-exception{{importFileExtension}}';
-import { utf8ByteLength } from '../bytes{{importFileExtension}}';
+import { utf8Bytes, utf8Text } from '../bytes{{importFileExtension}}';
 import type { Clock } from '../clock{{importFileExtension}}';
 
 /**
@@ -332,19 +332,23 @@ export class ApiException<T = unknown> extends {{rootErrorClassName}} {
   }
 
   /**
-   * Render the response body for the message: at most 1024 characters, then
-   * a `... (N more bytes)` suffix, with CR, LF and every other control
-   * character escaped so a hostile server cannot forge log lines. The
-   * `responseBody` field keeps the whole body.
+   * Render the response body for the message: at most 1024 bytes of UTF-8, cut
+   * at a character boundary, then a `... (N more bytes)` suffix. A line feed,
+   * a carriage return and a tab are written as `\n`, `\r` and `\t` and every
+   * other control character as `\xNN`, so a hostile server cannot forge log
+   * lines. The `responseBody` field keeps the whole body.
    */
   private static renderBody(body: string): string {
-    const limit = 1024;
-    let end = Math.min(limit, body.length);
-    const lastUnit = body.charCodeAt(end - 1);
-    if (end < body.length && lastUnit >= 0xd800 && lastUnit <= 0xdbff) {
-      end -= 1;
+    const bytes = utf8Bytes(body);
+    let end = bytes.length;
+    if (end > 1024) {
+      end = 1024;
+      /* A continuation byte (10xxxxxx) belongs to the character before it. */
+      while ((bytes[end] & 0xc0) === 0x80) {
+        end--;
+      }
     }
-    const kept = body.slice(0, end);
+    const kept = end === bytes.length ? body : utf8Text(bytes.subarray(0, end));
     let escaped = '';
     for (const ch of kept) {
       const code = ch.charCodeAt(0);
@@ -355,15 +359,11 @@ export class ApiException<T = unknown> extends {{rootErrorClassName}} {
       } else if (ch === '\t') {
         escaped += '\\t';
       } else if (code < 0x20 || code === 0x7f) {
-        escaped += `\\u${code.toString(16).padStart(4, '0')}`;
+        escaped += `\\x${code.toString(16).toUpperCase().padStart(2, '0')}`;
       } else {
         escaped += ch;
       }
     }
-    if (kept.length === body.length) {
-      return escaped;
-    }
-    const more = utf8ByteLength(body) - utf8ByteLength(kept);
-    return `${escaped}... (${more} more bytes)`;
+    return end === bytes.length ? escaped : `${escaped}... (${bytes.length - end} more bytes)`;
   }
 }

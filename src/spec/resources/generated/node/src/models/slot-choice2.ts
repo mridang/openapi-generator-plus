@@ -82,9 +82,11 @@ export class SlotChoice2 {
   }
 
   /**
-   * Value equality: two composites are equal when they retain equal variants
-   * in the same order, each compared by value (see __variantEquals): a model
-   * by its own equals(), an array or a plain object member by member.
+   * Value equality: two composites are equal when they are written the same. A
+   * decoded value holds every variant that matched and a value built by hand
+   * may hold one of them, so the merged fields are compared (see
+   * __variantEquals), not the lists: a model by its own equals(), an array or a
+   * plain object member by member.
    */
   equals(other: unknown): boolean {
     if (this === other) {
@@ -93,11 +95,23 @@ export class SlotChoice2 {
     if (!(other instanceof SlotChoice2)) {
       return false;
     }
-    if (this.matchedInstances.length !== other.matchedInstances.length) {
-      return false;
+    const left = this.toJSON();
+    const right = other.toJSON();
+    if (!SlotChoice2.__isRecord(left) || !SlotChoice2.__isRecord(right)) {
+      return SlotChoice2.__variantEquals(left, right);
     }
-    return this.matchedInstances.every((item, index) =>
-      SlotChoice2.__variantEquals(item, other.matchedInstances[index]),
+    /* A field left unset and a field that is null carry the same value, as in a model. */
+    return [...new Set([...Object.keys(left), ...Object.keys(right)])].every(
+      (key) =>
+        SlotChoice2.__variantEquals(left[key] ?? null, right[key] ?? null),
+    );
+  }
+
+  private static __isRecord(value: unknown): value is Record<string, unknown> {
+    return (
+      typeof value === "object" &&
+      value !== null &&
+      Object.getPrototypeOf(value) === Object.prototype
     );
   }
 
@@ -120,6 +134,21 @@ export class SlotChoice2 {
     }
     if (typeof (left as { equals?: unknown }).equals === "function") {
       return (left as { equals(o: unknown): boolean }).equals(right);
+    }
+    if (left instanceof Uint8Array && right instanceof Uint8Array) {
+      return (
+        left.length === right.length &&
+        left.every((octet, index) => octet === right[index])
+      );
+    }
+    if (left instanceof Set && right instanceof Set) {
+      const candidates = [...right];
+      return (
+        left.size === right.size &&
+        [...left].every((item: unknown) =>
+          candidates.some((other) => SlotChoice2.__variantEquals(item, other)),
+        )
+      );
     }
     if (left instanceof Date && right instanceof Date) {
       return left.getTime() === right.getTime();

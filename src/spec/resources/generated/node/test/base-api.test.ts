@@ -972,6 +972,109 @@ describe("BaseApi", () => {
     );
   });
 
+  // bhv: langnode186
+  test("a query key from a provider is obtained once per call and sent with that call", async () => {
+    const capturing = new CapturingApiClient();
+    let asked = 0;
+    const auth = new ApiKeyAuthenticator(
+      "https://api.example.com",
+      "api_key",
+      async () => `key-${++asked}`,
+      ApiKeyLocation.QUERY,
+    );
+    const testable = new TestableApi(
+      capturing,
+      new Configuration({ baseUrl: "https://api.example.com" }),
+      auth,
+    );
+
+    await testable.call(
+      "GET",
+      "/items",
+      {},
+      {},
+      null,
+      ["application/json"],
+      "application/json",
+      null,
+    );
+    expect(capturing.capturedUrl).toBe(
+      "https://api.example.com/items?api_key=key-1",
+    );
+    await testable.call(
+      "GET",
+      "/items",
+      {},
+      {},
+      null,
+      ["application/json"],
+      "application/json",
+      null,
+    );
+    expect(capturing.capturedUrl).toBe(
+      "https://api.example.com/items?api_key=key-2",
+    );
+  });
+
+  // bhv: langnode187
+  test("a per call Cookie header replaces the cookie of the authenticator", async () => {
+    const capturing = new CapturingApiClient();
+    const auth = new TestAuthenticator({}, {}, { session: "abc123" });
+    const testable = new TestableApi(
+      capturing,
+      new Configuration({ baseUrl: "https://api.example.com" }),
+      auth,
+    );
+
+    for (const name of ["Cookie", "cookie"]) {
+      await testable.callForResult(
+        "GET",
+        "/items",
+        {},
+        {},
+        null,
+        ["application/json"],
+        "application/json",
+        null,
+        undefined,
+        {
+          headers: { [name]: "x=1" },
+        },
+      );
+      const cookies = Object.entries(capturing.capturedHeaders).filter(
+        ([key]) => key.toLowerCase() === "cookie",
+      );
+      expect(cookies).toEqual([[name, "x=1"]]);
+    }
+  });
+
+  // bhv: langnode188
+  test("credential cookies keep the order of the requirement and an empty Cookie header leaves no separator", async () => {
+    const capturing = new CapturingApiClient();
+    const auth = new TestAuthenticator({}, {}, { zCookie: "z", aCookie: "a" });
+    const testable = new TestableApi(
+      capturing,
+      new Configuration({ baseUrl: "https://api.example.com" }),
+      auth,
+    );
+
+    await testable.call(
+      "GET",
+      "/items",
+      {},
+      { cookie: "" },
+      null,
+      ["application/json"],
+      "application/json",
+      null,
+    );
+
+    const cookies = Object.entries(capturing.capturedHeaders).filter(
+      ([key]) => key.toLowerCase() === "cookie",
+    );
+    expect(cookies).toEqual([["Cookie", "zCookie=z; aCookie=a"]]);
+  });
+
   // bhv: authintegration017
   test("authentication cookies are sent in the Cookie header", async () => {
     const capturing = new CapturingApiClient();
@@ -1313,6 +1416,83 @@ describe("BaseApi", () => {
       expect(
         seen.filter((entry) => entry.url === "https://api.example.com/items"),
       ).toHaveLength(2);
+    });
+
+    // bhv: langnode189
+    test("the replay after a 401 runs in the time and with the retries the first send left", async () => {
+      const clock = new FakeClock();
+      const sent: Array<{
+        timeout: number | null | undefined;
+        maxRetries: number | undefined;
+      }> = [];
+      let elapsed = 9_000;
+      const stub: ApiClient = {
+        clock,
+        async sendRequest(
+          _method,
+          url,
+          _headers,
+          _body,
+          options,
+        ): Promise<ApiHttpResponse> {
+          if (url === tokenUrl) {
+            return {
+              statusCode: 200,
+              body: '{"access_token":"tok","expires_in":3600}',
+              headers: new ResponseHeaders(),
+            };
+          }
+          sent.push({
+            timeout: options?.timeout,
+            maxRetries: options?.maxRetries,
+          });
+          if (sent.length === 1) {
+            /* The first send answers 503 twice, which the transport retries, and then 401. */
+            await options!.refreshAuthHeaders!();
+            clock.advance(elapsed);
+            return {
+              statusCode: 401,
+              body: "{}",
+              headers: new ResponseHeaders(),
+            };
+          }
+          return {
+            statusCode: 200,
+            body: "{}",
+            headers: new ResponseHeaders(),
+          };
+        },
+      };
+      const call = () =>
+        new TestableApi(
+          stub,
+          new Configuration({ baseUrl: "https://api.example.com" }),
+          oauth(stub),
+        ).callForResult(
+          "GET",
+          "/items",
+          {},
+          {},
+          null,
+          ["application/json"],
+          "application/json",
+          null,
+          undefined,
+          { timeout: 10_000, maxRetries: 2 },
+        );
+
+      await call();
+      expect(sent).toEqual([
+        { timeout: 10_000, maxRetries: 2 },
+        { timeout: 1_000, maxRetries: 1 },
+      ]);
+
+      sent.length = 0;
+      elapsed = 10_000;
+      await expect(call()).rejects.toThrow(
+        new NetworkTimeoutException("Request timed out after 10000 ms"),
+      );
+      expect(sent).toHaveLength(1);
     });
 
     // bhv: misc191
@@ -6497,6 +6677,21 @@ describe("BaseApi constraint validation", () => {
       "label must be at most 5 characters long",
     ],
     ["pattern", { label: "ab1" }, "label must match the pattern ^[a-z]+$"],
+    [
+      "pattern on every line",
+      { label: "ab\ncd" },
+      "label must match the pattern ^[a-z]+$",
+    ],
+    [
+      "pattern up to the end",
+      { label: "abc\n" },
+      "label must match the pattern ^[a-z]+$",
+    ],
+    [
+      "maximum above 2^53",
+      { tier: { serial: 18014398509481984n } },
+      "tier.serial must be less than or equal to 18014398509481983",
+    ],
     ["minimum", { count: 0 }, "count must be greater than or equal to 1"],
     ["maximum", { count: 11 }, "count must be less than or equal to 10"],
     ["exclusiveMinimum", { ratio: 0 }, "ratio must be greater than 0"],
@@ -6590,6 +6785,27 @@ describe("BaseApi constraint validation", () => {
     );
 
     expect(transport.sends()).toBe(1);
+  });
+
+  // bhv: langnode196
+  test("a number that is not finite breaks no constraint and is refused by the serializer", async () => {
+    for (const change of [{ ratio: NaN }, { step: NaN }, { step: Infinity }]) {
+      const { error, sends } = await refusal({ ...valid, ...change });
+
+      expect((error as Error).constructor).toBe(SerializationException);
+      expect(sends).toBe(0);
+    }
+  });
+
+  // bhv: langnode197
+  test("an integer at a bound above 2^53 is sent", async () => {
+    const { error, sends } = await refusal({
+      ...valid,
+      tier: { serial: 18014398509481983n },
+    });
+
+    expect(error).toBeNull();
+    expect(sends).toBe(1);
   });
 
   // bhv: models709

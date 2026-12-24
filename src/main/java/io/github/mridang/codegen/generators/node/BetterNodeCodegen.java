@@ -1966,7 +1966,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             // A static credential falls back to the environment, so it may be omitted.
             if (credentialed && !"host".equals(name)) {
                 param.put("optional", "true");
-                if ("token".equals(name)) {
+                if ("token".equals(name) || "apiKey".equals(name)) {
                     param.put("type", "string | CredentialProvider");
                 }
             }
@@ -1987,7 +1987,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             recordDeviceAuthorizationScheme(spec, String.valueOf(ctx.get("className")));
         }
         final List<Map<String, String>> typeImports = new ArrayList<>();
-        if (spec.kind() == SchemeKind.BEARER) {
+        if (spec.kind() == SchemeKind.BEARER || spec.kind() == SchemeKind.API_KEY) {
             typeImports.add(imp("CredentialProvider", "./credentials"));
         }
         if (secretParameter) {
@@ -2180,7 +2180,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         // The key's name appears twice, once inside the label of a missing credential, so it is not a pattern.
         final String keyName = java.util.Objects.toString(spec.keyParamName(), "");
         return List.of("host", NodeModelDescriptor.DESCRIPTOR.stringLiteral(keyName),
-                "resolveCredential(apiKey, " + NodeModelDescriptor.DESCRIPTOR.stringLiteral(envName(envNames, "apiKey")) + ", "
+                "typeof apiKey === 'function' ? apiKey : resolveCredential(apiKey, " + NodeModelDescriptor.DESCRIPTOR.stringLiteral(envName(envNames, "apiKey")) + ", "
                         + NodeModelDescriptor.DESCRIPTOR.stringLiteral("API key for '" + keyName + "'") + ")",
                 "ApiKeyLocation." + spec.keyIn());
     }

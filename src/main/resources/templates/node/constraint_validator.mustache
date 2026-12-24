@@ -102,6 +102,8 @@ export class ConstraintValidator {
 
   /**
    * Whether a number is a multiple of a limit, within 1e-9 of a whole quotient.
+   * A value that is not finite breaks no rule here, for a bound or for a
+   * multiple: the serializer refuses it, whether it has a constraint or not.
    *
    * @param value the number
    * @param limit the positive divisor
@@ -109,7 +111,7 @@ export class ConstraintValidator {
    */
   static isMultipleOf(value: unknown, limit: number): boolean {
     const quotient = Number(value) / limit;
-    return Math.abs(quotient - Math.round(quotient)) < 1e-9;
+    return !Number.isFinite(quotient) || Math.abs(quotient - Math.round(quotient)) < 1e-9;
   }
 
   /**
@@ -165,22 +167,22 @@ function check{{{classname}}}(value: Record<string, unknown>, prefix: string): v
       }
 {{/patternBlocks}}
 {{#minimumBlocks}}
-      if (Number(property) < {{{limitDouble}}}) {
+      if ({{{limitedValue}}} < {{{limitLiteral}}}) {
         ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
 {{/minimumBlocks}}
 {{#maximumBlocks}}
-      if (Number(property) > {{{limitDouble}}}) {
+      if ({{{limitedValue}}} > {{{limitLiteral}}}) {
         ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
 {{/maximumBlocks}}
 {{#exclusiveMinimumBlocks}}
-      if (Number(property) <= {{{limitDouble}}}) {
+      if ({{{limitedValue}}} <= {{{limitLiteral}}}) {
         ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
 {{/exclusiveMinimumBlocks}}
 {{#exclusiveMaximumBlocks}}
-      if (Number(property) >= {{{limitDouble}}}) {
+      if ({{{limitedValue}}} >= {{{limitLiteral}}}) {
         ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
 {{/exclusiveMaximumBlocks}}

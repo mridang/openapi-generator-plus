@@ -78,8 +78,7 @@ export class PhaseHolder {
       const phaseValues = Object.values(Phase2);
       if (!(phaseValues as readonly unknown[]).includes(this.phase)) {
         throw new TypeError(
-          `Unknown enum value for phase (Phase2): ${JSON.stringify(this.phase)}. ` +
-            `Expected one of [${phaseValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.phase)}' for enum Phase2`,
         );
       }
     }

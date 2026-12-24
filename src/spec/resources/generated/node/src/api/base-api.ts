@@ -29,7 +29,7 @@ import {
   OpenAPIException,
 } from "../errors/index.js";
 import type { ErrorSchemas } from "../errors/index.js";
-import { AbstractApiClient } from "../abstract-api-client.js";
+import { AbstractApiClient, requestTimedOut } from "../abstract-api-client.js";
 import type { ApiStreamResponse } from "../api-stream-response.js";
 import { BodySource } from "../body-source.js";
 import { base64Decode, utf8Bytes, utf8Text } from "../bytes.js";
@@ -660,6 +660,18 @@ export abstract class BaseApi {
     ) {
       auth.setApiClient(this.apiClient);
     }
+    const callHeaders = BaseApi.checkedCallHeaders(requestOptions?.headers);
+    /* The client-level signal and the per-call signal are merged: either one
+     * cancels the request. */
+    const signals = [this.clientCancellation(), requestOptions?.signal].filter(
+      (s): s is AbortSignal => s != null,
+    );
+    const signal = signals.length > 1 ? AbortSignal.any(signals) : signals[0];
+    /* The headers come first: a credential from a provider is obtained by this call, and the
+     * query parameters and cookies below carry the value it obtained. */
+    const credentialHeaders = effectiveAuth
+      ? await BaseApi.untilAborted(effectiveAuth.getAuthHeadersAsync(), signal)
+      : {};
     if (effectiveAuth) {
       const authQueryParams = effectiveAuth.getQueryParams();
       for (const [k, v] of Object.entries(authQueryParams)) {
@@ -727,14 +739,7 @@ export abstract class BaseApi {
     overlay(headerParams);
     /* Per-call headers replace a header of the same name set by the client
      * defaults, the operation or the authenticator (D21). */
-    const callHeaders = BaseApi.checkedCallHeaders(requestOptions?.headers);
     overlay(callHeaders);
-    /* The client-level signal and the per-call signal are merged: either one
-     * cancels the request. */
-    const signals = [this.clientCancellation(), requestOptions?.signal].filter(
-      (s): s is AbortSignal => s != null,
-    );
-    const signal = signals.length > 1 ? AbortSignal.any(signals) : signals[0];
     const callHeaderNames = new Set(
       Object.keys(callHeaders).map((name) => name.toLowerCase()),
     );
@@ -756,13 +761,13 @@ export abstract class BaseApi {
      * transport asks for the headers again, so it may carry a newer token than the first one. */
     let sentHeaders: Record<string, string> = {};
     if (effectiveAuth) {
-      const authHeaders = withoutCallHeaders(
-        await BaseApi.untilAborted(effectiveAuth.getAuthHeadersAsync(), signal),
-      );
+      const authHeaders = withoutCallHeaders(credentialHeaders);
       sentHeaders = authHeaders;
       overlay(authHeaders);
-      const cookies = effectiveAuth.getCookieParams();
-      const cookieEntries = Object.entries(cookies);
+      /* A per-call Cookie header replaces the cookies of the authenticator, like any other header (D21). */
+      const cookieEntries = callHeaderNames.has("cookie")
+        ? []
+        : Object.entries(effectiveAuth.getCookieParams());
       if (cookieEntries.length > 0) {
         /* RFC 6265 — don't URL-encode cookie name/value; most cookie
          * parsers don't URL-decode, so `=` (base64 padding) would
@@ -783,8 +788,10 @@ export abstract class BaseApi {
             return `${k}=${v}`;
           })
           .join("; ");
-        const existing = headers["Cookie"];
-        headers["Cookie"] = existing ? `${existing}; ${cookieStr}` : cookieStr;
+        const existing = Object.entries(headers).find(
+          ([name]) => name.toLowerCase() === "cookie",
+        )?.[1];
+        overlay({ Cookie: existing ? `${existing}; ${cookieStr}` : cookieStr });
       }
       /* A challenge authenticator answers the challenge it remembers (D192). */
       if (isChallengeAuthenticator(renewableAuth)) {
@@ -840,13 +847,7 @@ export abstract class BaseApi {
         }
       }
 
-      /* The client-level signal and the per-call signal are merged: either one
-       * cancels the request. */
-      const signals = [
-        this.clientCancellation(),
-        requestOptions?.signal,
-      ].filter((s): s is AbortSignal => s != null);
-      const signal = signals.length > 1 ? AbortSignal.any(signals) : signals[0];
+      let retriesUsed = 0;
       const sendOptions = {
         ...(signal ? { signal } : {}),
         ...(callTimeout !== undefined ? { timeout: callTimeout } : {}),
@@ -857,6 +858,7 @@ export abstract class BaseApi {
         ...(effectiveAuth
           ? {
               refreshAuthHeaders: async (): Promise<Record<string, string>> => {
+                retriesUsed++;
                 sentHeaders = withoutCallHeaders(
                   await effectiveAuth.getAuthHeadersAsync(),
                 );
@@ -864,6 +866,34 @@ export abstract class BaseApi {
               },
             }
           : {}),
+      };
+      /* A replay after a 401 is part of the same call: it runs in the time and with
+       * the retries that the first send left (D137). */
+      const limits =
+        this.apiClient instanceof AbstractApiClient
+          ? this.apiClient.callLimits
+          : undefined;
+      const budget = callTimeout !== undefined ? callTimeout : limits?.timeout;
+      const retryLimit = callMaxRetries ?? limits?.maxRetries;
+      const sendStart = this.clockOf().monotonic();
+      const replayOptions = (): typeof sendOptions => {
+        const left =
+          budget == null
+            ? null
+            : budget - (this.clockOf().monotonic() - sendStart);
+        if (left !== null && left < 1) {
+          throw new NetworkTimeoutException(requestTimedOut(budget!), {
+            requestMethod: method.toUpperCase(),
+            requestPath: BaseApi.pathOf(url),
+          });
+        }
+        return {
+          ...sendOptions,
+          ...(left === null ? {} : { timeout: left }),
+          ...(retryLimit === undefined
+            ? {}
+            : { maxRetries: Math.max(retryLimit - retriesUsed, 0) }),
+        };
       };
       if (stream) {
         const opened = await this.sendStreamReplayingOnUnauthorized(
@@ -875,6 +905,7 @@ export abstract class BaseApi {
           () => sentHeaders,
           signal,
           sendOptions,
+          replayOptions,
         );
         statusCode = opened.statusCode;
         responseHeaders = opened.headers;
@@ -962,7 +993,7 @@ export abstract class BaseApi {
             url,
             replayHeaders,
             serializedBody,
-            sendOptions,
+            replayOptions(),
           );
           statusCode = response.statusCode;
           responseHeaders = response.headers;
@@ -988,7 +1019,7 @@ export abstract class BaseApi {
             url,
             BaseApi.withAuthorization(headers, answer),
             serializedBody,
-            sendOptions,
+            replayOptions(),
           );
           statusCode = response.statusCode;
           responseHeaders = response.headers;
@@ -1173,6 +1204,7 @@ export abstract class BaseApi {
     sentHeaders: () => Record<string, string>,
     signal: AbortSignal | undefined,
     sendOptions: SendStreamingOptions,
+    replayOptions: () => SendStreamingOptions,
   ): Promise<ApiStreamResponse> {
     const transport = this.apiClient;
     if (typeof transport.sendStreaming !== "function") {
@@ -1224,7 +1256,7 @@ export abstract class BaseApi {
           url,
           replayHeaders,
           serializedBody,
-          sendOptions,
+          replayOptions(),
         );
       }
     }
@@ -1246,7 +1278,7 @@ export abstract class BaseApi {
           url,
           BaseApi.withAuthorization(headers, answer),
           serializedBody,
-          sendOptions,
+          replayOptions(),
         );
       }
     }

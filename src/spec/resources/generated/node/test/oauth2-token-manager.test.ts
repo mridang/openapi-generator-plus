@@ -2140,6 +2140,69 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
     );
   });
 
+  // bhv: langnode191
+  test("polling ends with the reason of its signal during a wait and before a request", async () => {
+    const sent: Sent[] = [];
+    const auth = authenticator([pending, granted], sent);
+    const controller = new AbortController();
+    const slept = fakeTime(auth);
+    const clock = clocks.get(auth)!;
+    const sleep = clock.sleep.bind(clock);
+    clock.sleep = async (ms: number, signal?: AbortSignal): Promise<void> => {
+      expect(signal).toBe(controller.signal);
+      await sleep(ms);
+      if (slept.length === 2) {
+        controller.abort();
+      }
+    };
+
+    const error = await auth
+      .pollForToken(authorization(5), { signal: controller.signal })
+      .catch((e: unknown) => e);
+
+    expect(error).toBe(controller.signal.reason);
+    expect((error as Error).name).toBe("AbortError");
+    expect(sent).toHaveLength(1);
+    await expect(
+      auth.pollForToken(authorization(5), { signal: controller.signal }),
+    ).rejects.toBe(controller.signal.reason);
+    expect(sent).toHaveLength(1);
+  });
+
+  // bhv: langnode192
+  test("a negative or malformed interval and lifetime in a device response are zero", async () => {
+    const answer = (lifetime: string, interval: string): Answer => ({
+      status: 200,
+      body: `{"device_code":"d","user_code":"u","verification_uri":"https://x","expires_in":${lifetime},"interval":${interval}}`,
+    });
+    for (const value of ["-1", "-0.5", '"-1"', '"3600."', '".5"', '"soon"']) {
+      const received = await authenticator([
+        answer(value, value),
+      ]).requestDeviceAuthorization();
+      expect(received.expiresIn).toBe(0);
+      expect(received.interval).toBe(0);
+    }
+  });
+
+  // bhv: langnode193
+  test("an expired device token with no refresh token fails locally and sends nothing", async () => {
+    const sent: Sent[] = [];
+    const auth = authenticator(
+      [{ status: 200, body: '{"access_token":"t","expires_in":1}' }],
+      sent,
+    );
+    await auth.pollForToken(authorization(5));
+    clocks.get(auth)!.advance(120_000);
+
+    const error = await auth.getAuthHeadersAsync().catch((e: unknown) => e);
+
+    expect((error as Error).constructor).toBe(OAuth2TokenException);
+    expect((error as Error).message).toBe(
+      "Access token expired and no refresh token is held; authorize again",
+    );
+    expect(sent).toHaveLength(1);
+  });
+
   // bhv: authoauthtwodevice706
   test("the generated device scheme wrapper passes the spec URLs and scopes in declared order", async () => {
     const sent: Sent[] = [];

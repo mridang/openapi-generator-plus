@@ -29,7 +29,10 @@ import {
   TracingConfigurationVariants,
   SlotChoice,
   TextChoice,
+  DossierSeconds,
+  ReadingLevel,
 } from "../src/models/index.js";
+import { Decimal } from "../src/brand.js";
 
 describe("Composed Schema", () => {
   // -- oneOf with discriminator: PetFood --
@@ -443,6 +446,9 @@ describe("Composed Schema", () => {
     // Re-serialize: the JSON still contains ALL FOUR fields — the
     // co-satisfied data round-trips with no silent drop.
     const serialized = ObjectSerializer.serialize(result!);
+    expect(serialized).toBe(
+      '{"drugName":"Amoxicillin","dosage":"250mg","procedureName":"Spay","durationMinutes":45}',
+    );
     const reparsed = JSON.parse(serialized) as Record<string, unknown>;
     expect(reparsed.drugName).toBe("Amoxicillin");
     expect(reparsed.dosage).toBe("250mg");
@@ -475,6 +481,9 @@ describe("Composed Schema", () => {
 
     // Surgery is the later-declared member, so its `notes` wins the collision.
     expect(reparsed.notes).toBe("from-surgery");
+    expect(serialized).toBe(
+      '{"drugName":"Amoxicillin","notes":"from-surgery","procedureName":"Spay"}',
+    );
     // `notes` appears exactly once — no duplicate key.
     expect(serialized.split('"notes"').length).toBe(2);
   });
@@ -789,6 +798,80 @@ describe("Composed Schema union accessors and equality", () => {
     const constructed = new PetTreatment(new Medication(data));
     expect(decoded.equals(decodedAgain)).toBe(true);
     expect(decoded.equals(constructed)).toBe(true);
+    expect(
+      decoded.equals(
+        new PetTreatment(new Medication({ drugName: "Ibuprofen" })),
+      ),
+    ).toBe(false);
+    /* 45 matches both number variants, so the decoded value holds it twice and the built one once. */
+    const seconds = ObjectSerializer.deserialize(45, DossierSeconds)!;
+    expect(seconds.equals(new DossierSeconds(new Decimal("45")))).toBe(true);
+    expect(
+      new DossierSeconds([new Decimal("45"), new Decimal("45")]).equals(
+        seconds,
+      ),
+    ).toBe(true);
+    expect(seconds.equals(new DossierSeconds(new Decimal("46")))).toBe(false);
+  });
+
+  // bhv: langnode194
+  test("an anyOf wrapper that holds nothing or a value outside its variants is refused by name", () => {
+    for (const [wrapped, name] of [
+      [new PetTreatment("kibble" as unknown as Medication), "PetTreatment"],
+      [
+        new PetTreatment({ drugName: "x" } as unknown as Medication),
+        "PetTreatment",
+      ],
+      [new PetTreatment([]), "PetTreatment"],
+      [new PetTreatment(undefined as unknown as Medication), "PetTreatment"],
+      [new ReadingLevel([]), "ReadingLevel"],
+      [new ReadingLevel(true as unknown as string), "ReadingLevel"],
+    ] as const) {
+      for (const holder of [wrapped, { level: wrapped }]) {
+        expect(() => ObjectSerializer.serialize(holder)).toThrow(
+          SerializationException,
+        );
+        expect(() => ObjectSerializer.serialize(holder)).toThrow(
+          `value is not a variant of ${name}`,
+        );
+      }
+    }
+    expect(ObjectSerializer.serialize(new ReadingLevel(7))).toBe("7");
+  });
+
+  // bhv: langnode195
+  test("a missing and an unknown discriminator value are refused with one text each", () => {
+    for (const [payload, type, message] of [
+      [
+        { weightKg: 2.5 },
+        PetFood,
+        "Missing discriminator property 'foodType' for PetFood",
+      ],
+      [
+        { foodType: null, weightKg: 2.5 },
+        PetFood,
+        "Missing discriminator property 'foodType' for PetFood",
+      ],
+      [
+        { foodType: "triangle" },
+        PetFood,
+        "Unknown discriminator value for PetFood: 'triangle' (property 'foodType')",
+      ],
+      [
+        { plate: "x" },
+        Vehicle,
+        "Missing discriminator property 'vehicleType' for Vehicle",
+      ],
+      [
+        { vehicleType: "boat", plate: "x" },
+        Vehicle,
+        "Unknown discriminator value for Vehicle: 'boat' (property 'vehicleType')",
+      ],
+    ] as const) {
+      expect(() =>
+        ObjectSerializer.deserialize(payload, type as new () => unknown),
+      ).toThrow(new SerializationException(message));
+    }
   });
 
   // bhv: unions047

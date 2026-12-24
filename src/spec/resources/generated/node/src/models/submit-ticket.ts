@@ -116,8 +116,7 @@ export class SubmitTicket {
           !(reply_channelsValues as readonly unknown[]).includes(__v)
         ) {
           throw new TypeError(
-            `Unknown enum value for reply_channels (SubmitTicketReplyChannelsEnum): ${JSON.stringify(__v)}. ` +
-              `Expected one of [${reply_channelsValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+            `Unexpected value '${String(__v)}' for enum SubmitTicketReplyChannelsEnum`,
           );
         }
       }

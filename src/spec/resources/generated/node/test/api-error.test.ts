@@ -1166,6 +1166,17 @@ describe("ApiError", () => {
       expect(err.toString()).toBe(
         `bad gateway\nHTTP status code: 502\nResponse body: ${"x".repeat(1023)}... (8 more bytes)`,
       );
+      /* The limit counts bytes, not UTF-16 units: 600 letters of two bytes are over it. */
+      const wide = new ApiException(
+        502,
+        "bad gateway",
+        new ResponseHeaders(),
+        "é".repeat(600),
+        null,
+      );
+      expect(wide.toString()).toBe(
+        `bad gateway\nHTTP status code: 502\nResponse body: ${"é".repeat(512)}... (176 more bytes)`,
+      );
     });
 
     // bhv: errors085
@@ -1179,7 +1190,7 @@ describe("ApiError", () => {
       );
 
       expect(err.toString()).toBe(
-        "boom\nHTTP status code: 500\nResponse body: a\\r\\nHTTP status code: 200\\u0001\\u007f",
+        "boom\nHTTP status code: 500\nResponse body: a\\r\\nHTTP status code: 200\\x01\\x7F",
       );
     });
 

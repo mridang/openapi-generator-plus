@@ -446,7 +446,7 @@ Rule: `TransportOptions.maxResponseBytes` (builder `maxResponseBytes(n)`, defaul
 Where: `abstract_api_client.mustache`, `default_api_client.mustache`, `transport_options.mustache`, `errors/response-too-large-error.mustache`, `readme.mustache`, `skills.mustache`. Test: `test/transport-options.test.mustache` (`bhv options 069`), `test/default-api-client-unit.test.mustache` (`bhv transport 095`, `096`), `test/api-error.test.mustache`.
 
 ### Already conforming
-F1080 (the rendered `ApiException.toString()` cap, escapes and header masks; control characters are `\n`, `\r`, `\t` and `\uNNNN`, the JS idiom). F825 is rust only.
+F1080 (the rendered `ApiException.toString()` cap, escapes and header masks; the body is cut at 1024 UTF-8 bytes on a character boundary; control characters are `\n`, `\r`, `\t` and `\xNN`, #736). F825 is rust only.
 
 ## Decisions taken in batch 10
 
