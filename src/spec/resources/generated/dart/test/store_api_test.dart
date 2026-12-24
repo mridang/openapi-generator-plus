@@ -1423,49 +1423,60 @@ void main() {
       );
     }
 
-    for (final (id, name, body, message)
-        in <(String, String, Allowance, String)>[
-          (
-            'langdart109',
-            'a NaN is refused by a bound',
-            const Allowance(ratio: double.nan),
-            'ratio must be greater than 0',
-          ),
-          (
-            'langdart110',
-            'an integer bound above 2^53 is compared exactly',
-            const Allowance(tier: AllowanceTier(serial: 18014398509481984)),
-            'tier.serial must be less than or equal to 18014398509481983',
-          ),
-          (
-            'langdart113',
-            'a trailing line feed breaks an anchored pattern',
-            const Allowance(label: 'abc\n'),
-            r'label must match the pattern ^[a-z]+$',
-          ),
-          (
-            'langdart113',
-            'a second line breaks an anchored pattern',
-            const Allowance(label: 'ab\nc'),
-            r'label must match the pattern ^[a-z]+$',
-          ),
-        ]) {
-      test(name, tags: [id], () async {
-        final client = _RecordingApiClient();
+    Future<void> expectRefusedByConstraint(
+      Allowance body,
+      String message,
+    ) async {
+      final client = _RecordingApiClient();
 
-        await expectLater(
-          _validatingStoreApi(client).submitAllowance(body, null),
-          throwsA(
-            isA<ArgumentError>().having(
-              (e) => '${e.message}',
-              'message',
-              'Invalid request body: $message',
-            ),
+      await expectLater(
+        _validatingStoreApi(client).submitAllowance(body, null),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => '${e.message}',
+            'message',
+            'Invalid request body: $message',
           ),
-        );
-        expect(client.methods, isEmpty);
-      });
+        ),
+      );
+      expect(client.methods, isEmpty);
     }
+
+    test(
+      'a NaN is refused by a bound',
+      tags: ['langdart109'],
+      () => expectRefusedByConstraint(
+        const Allowance(ratio: double.nan),
+        'ratio must be greater than 0',
+      ),
+    );
+
+    test(
+      'an integer bound above 2^53 is compared exactly',
+      tags: ['langdart110'],
+      () => expectRefusedByConstraint(
+        const Allowance(tier: AllowanceTier(serial: 18014398509481984)),
+        'tier.serial must be less than or equal to 18014398509481983',
+      ),
+    );
+
+    test(
+      'a trailing line feed breaks an anchored pattern',
+      tags: ['langdart113'],
+      () => expectRefusedByConstraint(
+        const Allowance(label: 'abc\n'),
+        r'label must match the pattern ^[a-z]+$',
+      ),
+    );
+
+    test(
+      'a second line breaks an anchored pattern',
+      tags: ['langdart113'],
+      () => expectRefusedByConstraint(
+        const Allowance(label: 'ab\nc'),
+        r'label must match the pattern ^[a-z]+$',
+      ),
+    );
 
     for (final (body, message) in _nestedConstraintRows) {
       test(
