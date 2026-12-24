@@ -84,12 +84,13 @@ public class OnceWritingGenerator extends DefaultGenerator {
         }
     }
 
-    /** A run that asked for one thread runs every stage on the calling thread, one after another. */
+    /** A run that asked for one thread runs every stage on the calling thread; any other count sizes its pool. */
     @Override
     public List<File> generate() {
-        serial = config != null
-                && GenerationThreads.resolve(config.additionalProperties().get(GenerationThreads.OPTION)) == 1;
-        return serial ? GenerationPool.serially(this::generateAndJoin) : generateAndJoin();
+        final int threads = config == null ? 0
+                : GenerationThreads.resolve(config.additionalProperties().get(GenerationThreads.OPTION));
+        serial = threads == 1;
+        return threads == 0 ? generateAndJoin() : GenerationPool.withThreads(threads, this::generateAndJoin);
     }
 
     /** A stage that fails leaves files on the pool; they are waited for, so none is written after the failure. */
