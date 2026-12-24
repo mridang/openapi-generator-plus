@@ -43,14 +43,16 @@ impl<'de> serde::Deserialize<'de> for PetHousingUpdate {
         let value: serde_json::Value = serde_json::from_str(&text).map_err(D::Error::custom)?;
         let found = value.get("kind").and_then(|v| v.as_str());
         let discriminator = found.ok_or_else(|| {
-            D::Error::custom("missing discriminator field `kind` for PetHousingUpdate".to_string())
+            D::Error::custom(
+                "Missing discriminator property 'kind' in PetHousingUpdate".to_string(),
+            )
         })?;
         match discriminator {
             "kennel" => crate::object_serializer::from_json_text::<PetKennelUpdate>(&text)
                 .map(PetHousingUpdate::PetKennelUpdate)
                 .map_err(D::Error::custom),
             other => Err(D::Error::custom(format!(
-                "unknown discriminator value `{}` for PetHousingUpdate",
+                "Unknown discriminator value '{}' for PetHousingUpdate",
                 other
             ))),
         }
