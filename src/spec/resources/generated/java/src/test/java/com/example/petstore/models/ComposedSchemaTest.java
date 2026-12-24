@@ -1077,7 +1077,7 @@ class ComposedSchemaTest {
         String json = "{\"foodType\":\"" + foodType + "\",\"weightKg\":2.5}";
         assertThatThrownBy(() -> serializer.deserialize(json, PET_FOOD_TYPE))
             .isExactlyInstanceOf(SerializationException.class)
-            .hasMessageContaining("Could not resolve");
+            .hasMessageContaining("Unknown discriminator value '" + foodType + "' for PetFood");
       }
     }
   }
