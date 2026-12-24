@@ -270,6 +270,12 @@ class TestPackageManifest:
         assert isinstance(description, str)
         assert description.strip() != ''
 
+    @pytest.mark.bhv("langpython239")
+    def test_the_contact_of_the_document_is_the_author_in_the_manifest(self) -> None:
+        with open(os.path.join(os.getcwd(), 'pyproject.toml'), 'rb') as handle:
+            authors = tomllib.load(handle)['project']['authors']
+        assert authors == [{'name': 'Petstore API support', 'email': 'support@example.com'}]
+
     @pytest.mark.bhv("langpython087")
     def test_pyproject_description_keeps_quotes_and_markup_unescaped(self) -> None:
         with open(os.path.join(os.getcwd(), 'pyproject.toml'), 'rb') as handle:

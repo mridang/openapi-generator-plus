@@ -251,7 +251,7 @@ class GetStagingPetInfoServerStagingServer(GetStagingPetInfoServer):
 
 
 class PetApiProtocol(Protocol):
-    """The contract of :class:`PetApi`: every operation of the pet API group and its
+    """The contract of :class:`PetApi`: every operation of the Pet API group and its
     ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
@@ -1203,7 +1203,7 @@ class PetApiProtocol(Protocol):
 
 
 class PetApi(BaseApi):
-    r"""PetApi provides methods for the pet API group.
+    r"""PetApi provides methods for the Pet API group.
     Everything about your Pets (globs like /pets/\* and /pets/\*\*/ and an id of #{petId}) # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \*/ early, and one that holds \\"\\"\\" triple quotes.
 
     .. seealso::

@@ -70,7 +70,7 @@ class {{serverVariantTypeName}}({{serverTypeName}}):
 {{/pyFile.serverTypes}}
 
 class {{apiInterfaceName}}(Protocol):
-    """The contract of :class:`{{classname}}`: every operation of the {{baseName}} API group and its
+    """The contract of :class:`{{classname}}`: every operation of the {{pyFile.tagName}} API group and its
     ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
@@ -117,7 +117,7 @@ class {{apiInterfaceName}}(Protocol):
 
 
 class {{classname}}(BaseApi):
-    r"""{{classname}} provides methods for the {{baseName}} API group.
+    r"""{{classname}} provides methods for the {{pyFile.tagName}} API group.
 {{#pyFile.tagSummaryLines}}
     {{{.}}}
 {{/pyFile.tagSummaryLines}}

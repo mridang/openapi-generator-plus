@@ -869,7 +869,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             filePlan.add(
                             "test/test_api_error.mustache",
                             "test",
-                            "test_api_error.py");
+                            "test_api_exception.py");
         });
     }
 

@@ -31,7 +31,7 @@ from .options.upload_adoption_contract_options import UploadAdoptionContractOpti
 
 
 class AdoptionsApiProtocol(Protocol):
-    """The contract of :class:`AdoptionsApi`: every operation of the adoptions API group and its
+    """The contract of :class:`AdoptionsApi`: every operation of the Adoptions API group and its
     ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
@@ -102,7 +102,7 @@ class AdoptionsApiProtocol(Protocol):
 
 
 class AdoptionsApi(BaseApi):
-    r"""AdoptionsApi provides methods for the adoptions API group.
+    r"""AdoptionsApi provides methods for the Adoptions API group.
     Pet adoption requests and their signed contracts
     """
 

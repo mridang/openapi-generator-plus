@@ -1519,7 +1519,7 @@ langpython221 | A union wrapper that holds nothing is refused when it is seriali
 langpython222 | An anyOf value equals another that writes the same JSON through a different number of variants, and their hashes are equal.
 langpython223 | A number parameter that is NaN or an infinity is refused in every location, alone and in a list.
 langpython224 | A NaN passes the numeric bounds, is a multiple of nothing, and is refused before anything is sent.
-langpython225 | The replay after a 401 goes on with the retry count of the call.
+langpython225 | A text/plain body writes a boolean and a number in their canonical text.
 langpython226 | The first rel parameter of a link counts even when it is empty, and a later one is ignored.
 langpython227 | A page prints its item count and status and never its items or the body.
 langpython228 | An event stream exposes the last event id, so a caller can resume later.
@@ -1532,6 +1532,9 @@ langpython234 | An idempotent request sent directly through the transport is ret
 langpython235 | A line break or NUL in a default header or a per-call header is refused before anything is sent.
 langpython236 | A streamed response read with a bound is a buffered response, and its body is closed.
 langpython237 | A deprecated operation is marked on the protocol as it is on the class.
+langpython238 | An empty object in a non-exploded form query is sent as an empty value.
+langpython239 | The contact of the document is the author in the package manifest.
+langpython240 | A success body of only white space goes to the decoder and is a serialization error.
 langruby001 | The generated YARD documentation shows operation prose without literal escape sequences
 langruby002 | The generated YARD options documentation shows prose without literal escape sequences
 langruby003 | A generated server class built from enum-valued variables resolves its URL from those values

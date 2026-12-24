@@ -2667,7 +2667,7 @@ class TestBodySerialization:
         )
         assert client.captured_body == "true"
 
-    @pytest.mark.bhv("serializationwire024")
+    @pytest.mark.bhv("langpython225")
     @pytest.mark.parametrize(
         ("value", "text"), [(True, "true"), (False, "false"), (1.5, "1.5"), (7, "7")]
     )
@@ -3098,6 +3098,27 @@ class MalformedJsonApiClient(CapturingApiClient):
         )
 
 
+class BlankBodyApiClient(CapturingApiClient):
+    """API client that returns a 2xx whose JSON body is only white space."""
+
+    def send_request(
+        self,
+        method: str,
+        url: str,
+        headers: dict[str, str],
+        body: Any = None,
+        no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
+    ) -> ApiHttpResponse:
+        super().send_request(method, url, headers, body)
+        return ApiHttpResponse(
+            status_code=200,
+            body=" \n",
+            headers=ResponseHeaders({"Content-Type": "application/json"}),
+        )
+
+
 class VendorJsonApiClient(CapturingApiClient):
     """API client that returns a vendor JSON response (application/problem+json)."""
 
@@ -3231,6 +3252,27 @@ class TestContentTypeDeserialization:
         assert excinfo.value.response_body == '{"id": 1, '
         assert excinfo.value.request_method == "GET"
         assert excinfo.value.request_path == "/test/echo"
+
+    @pytest.mark.bhv("langpython240")
+    async def test_a_success_body_of_only_white_space_goes_to_the_decoder_and_fails(
+        self,
+    ) -> None:
+        stub = StubApi(
+            api_client=BlankBodyApiClient(),
+            config=Configuration(base_url="http://localhost"),
+        )
+        with pytest.raises(SerializationException) as excinfo:
+            await stub.call(
+                "GET",
+                "/test/echo",
+                {},
+                {},
+                None,
+                ["application/json"],
+                "application/json",
+                "object",
+            )
+        assert excinfo.value.response_body == " \n"
 
     @pytest.mark.bhv("langpython024")
     async def test_unexpected_content_type_names_the_operation(self) -> None:
@@ -5453,7 +5495,7 @@ class TestUnauthorizedReplay:
 
         assert len(server.requests) == 1
 
-    @pytest.mark.bhv("langpython225")
+    @pytest.mark.bhv("retries063")
     async def test_the_replay_after_a_401_goes_on_with_the_retry_count_of_the_call(
         self, scripted: Any
     ) -> None:
