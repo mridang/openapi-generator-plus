@@ -130,7 +130,11 @@ class AdoptionResult(ApiModel):
             )
         discriminator_value = obj[cls._discriminator_property_name]
         if discriminator_value:
-            mapped = cls.discriminator_value_class_map.get(discriminator_value)
+            mapped = (
+                cls.discriminator_value_class_map.get(discriminator_value)
+                if isinstance(discriminator_value, str)
+                else None
+            )
             if mapped is None:
                 raise ValueError(
                     f"Unknown discriminator value '{discriminator_value}' "
