@@ -195,6 +195,7 @@ test('a JSON Lines line that does not decode raises a serialization error naming
     expect($stream->valid())->toBeFalse();
 })->group('streaming004');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record', function (): void {
     $decoder = static fn (string $text): mixed => json_decode($text, true, 512, JSON_THROW_ON_ERROR);
     $lines = EventStream::jsonLines(eventBytes("{\"a\":1}\nnull\n{\"b\":2}\n"), $decoder, 1024, 'GET', '/items');
@@ -210,6 +211,7 @@ test('a null item of a JSON Lines or JSON sequence stream raises the serializati
     }
     expect($seen)->toBe([['a' => 1]]);
 
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $records = EventStream::jsonLines(eventBytes("\x1e{\"a\":1}\n\x1enull\n\x1e{\"b\":2}\n"), $decoder, 1024, 'GET', '/items', true);
     $seen = [];
 
@@ -219,6 +221,7 @@ test('a null item of a JSON Lines or JSON sequence stream raises the serializati
         }
         test()->fail('Expected the null record to raise');
     } catch (SerializationException $failure) {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         expect($failure->getMessage())->toBe('Record 2 of the JSON sequence response does not decode: the item is null');
     }
     expect($seen)->toBe([['a' => 1]]);

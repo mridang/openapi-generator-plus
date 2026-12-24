@@ -102,6 +102,7 @@ test('discovery follows a redirect and carries none of the transport default hea
     $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
         $seen[] = [$url, strtolower(implode("\n", $options['headers']))];
         if ($url === 'https://auth.example.com/.well-known/openid-configuration') {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             return new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'https://auth.example.com/discovery/v1']]);
         }
         return new MockResponse((string) json_encode([

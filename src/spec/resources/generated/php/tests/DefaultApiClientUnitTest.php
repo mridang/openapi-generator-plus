@@ -280,6 +280,7 @@ test('a request id the caller sends stays the same on every retry', function ():
     expect($ids)->toBe(['mine', 'mine']);
 })->group('retries060');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a retryable answer after a redirect starts the call again from its first URL with one retry count', function (): void {
     $seen = [];
     $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
@@ -322,6 +323,7 @@ test('a retry after a wait sends the authentication headers the authenticator gi
     $transport = TransportOptions::builder()->maxRetries(1)->build();
     $client = new StubbedDefaultApiClient(new MockHttpClient($factory), $transport);
 
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $response = $client->sendWithRetries('GET', 'https://api.example.com/items', fn (): array => $auth->getAuthHeaders(), null);
 
     expect($response->statusCode)->toBe(200);
@@ -927,6 +929,7 @@ test('the charset in a response content type is honoured matched by parameter na
         'http_code' => 500,
         'response_headers' => ['Content-Type' => 'text/plain; xcharset=ISO-8859-1'],
     ]);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $unmatched = (new StubbedDefaultApiClient(new MockHttpClient($other)))->sendRequest('GET', 'http://example.com/err', [], null);
     expect($unmatched->body)->not->toBe("\xC3\xA9rreur");
 })->group('serialization055');
@@ -3961,6 +3964,7 @@ test('a multipart request keeps its declared subtype with a boundary or falls ba
     [, $value] = explode(': ', $capturedHeaders['content-type'][0], 2);
     expect($value)->toStartWith('multipart/form-data; boundary=');
     /* The boundary is a lower-case UUID with dashes, as in every SDK. */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect($value)->toMatch('/^multipart\/form-data; boundary=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/');
 })->group('misc100');
 

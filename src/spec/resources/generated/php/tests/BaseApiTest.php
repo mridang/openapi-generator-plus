@@ -330,6 +330,7 @@ test('the replay after a 401 is retried under the retries of the call', function
     /** @var \ArrayObject<int, string> $attempts */
     $attempts = new \ArrayObject();
     $mock = new \Symfony\Component\HttpClient\MockHttpClient(
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         function (string $method, string $url, array $options) use ($attempts): \Symfony\Component\HttpClient\Response\MockResponse {
             if ($url === 'https://auth.example.com/token') {
                 return new \Symfony\Component\HttpClient\Response\MockResponse(
@@ -1260,6 +1261,7 @@ test('skips deserialization for non json content type', function (): void {
     expect($result)->toBe('hello');
 })->group('serializationwire025');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a text plain body for a model return is rejected naming the content type', function (string $returnType, string $contentType): void {
     $client = new class implements ApiClient {
         public function close(): void
@@ -1314,19 +1316,28 @@ test('a binary body for a model return is rejected naming the content type', fun
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             return new ApiHttpResponse(200, 'AAEC', new ResponseHeaders(['Content-Type' => 'application/octet-stream']));
         }
     };
     $config = new Configuration('http://localhost');
     $testApi = new TestableApi($client, $config);
 
-    expect(fn () => $testApi->call('GET', '/test/echo', [], [], null,
-        ['application/json'], 'application/json', $returnType))
+    expect(fn () => $testApi->call(
+        'GET',
+        '/test/echo',
+        [],
+        [],
+        null,
+        ['application/json'],
+        'application/json',
+        $returnType
+    ))
         ->toThrow(
             \PetstoreClient\Errors\SerializationException::class,
             "Content-Type 'application/octet-stream'"
         );
-})->group('errors035')->with(['\PetstoreClient\Models\Pet', 'int', 'array<string>']);
+})->group('errors035')->with([\PetstoreClient\Models\Pet::class, 'int', 'array<string>']);
 
 test('an unexpected content type error names the operation rather than the HTTP verb', function (): void {
     $client = new class implements ApiClient {

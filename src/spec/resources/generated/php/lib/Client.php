@@ -375,6 +375,7 @@ class Client implements \PetstoreClient\ClientInterface
 
     /**
      * Closes the client gracefully: a request already sent finishes, and every
+     * phpcs:ignore Generic.Files.LineLength.TooLong
      * later request fails with a \LogicException ("ApiClient has been closed and can no longer send requests"). Only the
      * HTTP transport the SDK built itself is released; a transport supplied by
      * the caller is never closed here, the caller owns it and it keeps working

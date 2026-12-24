@@ -314,6 +314,7 @@ test('closing the client cancels open streams and the next read raises the close
     $client->close();
 
     expect(microtime(true) - $started)->toBeLessThan(5.0);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(fn (): string => $stream->read(1))->toThrow(\LogicException::class, 'ApiClient has been closed and can no longer send requests');
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(fn (): mixed => $open->invoke($api, 'GET', '/items/events', [], [], null, ['application/octet-stream'], null))
