@@ -484,6 +484,9 @@ errors202 | An error exposes the x-request-id response header as its request id
 errors203 | The error factory of an operation is chosen by exact status, then range, then default
 errors204 | A body that does not match its declared error schema leaves the status error with the raw body and a cause
 errors205 | A decode failure of a response carries the status, the headers and the raw body
+errors206 | A response body that fails to decode inside a nested property names the path of that property in the error text, such as items[2].price
+errors207 | A property name or map key outside letters, digits, underscore and hyphen is written as a quoted key in the path of a decode error
+errors208 | A decode failure of the whole body carries no path, and its text is the same as before
 examples001 | A generated SDK ships examples/quickstart, one complete program that builds a client, calls one operation and closes the client
 examples002 | The quickstart takes the host and the token from the environment variables its README names and holds no literal credential
 examples003 | The README Usage fence and the quickstart hold the same statements, line for line, whatever the imports
@@ -553,6 +556,9 @@ hooks022 | The string form of a configuration does not print the call hook
 hooks023 | A call hook given to the client reaches every API group
 hooks024 | A hook sees the headers as edited by the hooks before it in the chain
 hooks025 | When a later hook of a chain throws from start, the observers already started are finished in reverse order with status 0, no headers, that error and a zero duration, and the caller receives the same error | multi
+hooks026 | The observer of a call hook is told of each retry before its wait with the number of the attempt that failed, the wait in milliseconds, the status code (0 when no response arrived) and the error, once per retry and before finish
+hooks027 | A call that is not retried, the replay after a 401 and a redirect give no retry notification, and a retry the time budget refuses gives none
+hooks028 | An error thrown by the retry notification is swallowed and the call goes on, and chain tells the observers of a retry in the order of the hooks
 langcsharp001 | Constructing a model with an unknown enum value keeps that value without throwing
 langcsharp002 | Malformed JSON raises the library serialization error and no native parser error escapes
 langcsharp003 | A null in a free-form field stays null after decoding
@@ -2707,6 +2713,10 @@ retries061 | A retryable answer after a redirect starts the call again from its 
 retries062 | A retry after a wait sends the authentication headers the authenticator gives then
 retries064 | An X-Should-Retry header decides whether an error response is retried
 retries065 | A Retry-After-Ms header in milliseconds wins over Retry-After
+retries066 | With an idempotency header named in the transport options, a call whose method is not GET, HEAD, OPTIONS or TRACE and that carries no such header is sent with one generated key, and every retry of the call sends the same key
+retries067 | An idempotency key the caller sends in the default or the per-call headers is kept, whatever the case of its name, and is repeated on every retry; the client adds none of its own
+retries068 | Without an idempotency header in the transport options no key is added, a safe method gets none, and a second call gets a new key
+retries069 | An idempotency header name that is not a valid header name is refused when the transport options are built
 secretparam001 | A password parameter is sent as its plain value and shows the placeholder in its text
 secretstring001 | Every default text form of a secret prints the placeholder and never the value | multi
 secretstring002 | Only the accessor reveals the value of a secret | multi
