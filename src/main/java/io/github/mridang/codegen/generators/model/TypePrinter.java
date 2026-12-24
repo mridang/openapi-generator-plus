@@ -26,6 +26,11 @@ final class TypePrinter {
         return switch (t) {
             case TypeNode.Scalar scalar -> {
                 String unformatted = descriptor.unformattedInteger();
+                if (scalar.origin() == TypeNode.Origin.UNFORMATTED_NUMBER
+                        && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)) {
+                    // A number with no format is the number type of the language, as the renderer prints it.
+                    yield descriptor.operationScalarText(TypeNode.ScalarKind.NUMBER);
+                }
                 yield scalar.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null
                         ? unformatted : descriptor.scalarText(scalar.kind());
             }
