@@ -238,7 +238,7 @@ class TelemetryCallHook
       when ::Petstore::Client::Errors::NetworkTimeoutException then 'timeout'
       when ::Petstore::Client::Errors::NetworkException then 'network_error'
       when ::Petstore::Client::Errors::SerializationException then 'serialization_error'
-      when ::SignalException then 'cancelled'
+      when ::Petstore::Client::Errors::CancelledException then 'cancelled'
       else '_OTHER'
       end
     end

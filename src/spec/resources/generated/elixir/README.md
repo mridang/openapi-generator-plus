@@ -350,6 +350,7 @@ defmodule TelemetryCallHook do
   defp error_type(%{error: %PetstoreClient.Errors.SerializationException{}}),
     do: "serialization_error"
 
+  defp error_type(%{error: %PetstoreClient.Errors.CancelledException{}}), do: "cancelled"
   defp error_type(%{error: {:exit, _reason}}), do: "cancelled"
   defp error_type(_outcome), do: "_OTHER"
 end
