@@ -179,8 +179,8 @@ module Petstore::Client
 
       begin
         uri = URI.parse(val)
-      rescue URI::InvalidURIError => e
-        raise ArgumentError, mask_userinfo("Invalid proxy URL (#{e.message}): #{val}")
+      rescue URI::InvalidURIError
+        raise ArgumentError, mask_userinfo("Invalid proxy URL: #{val}")
       end
       raise ArgumentError, mask_userinfo("Invalid proxy URL (must use http or https scheme): #{val}") unless uri.scheme && %w[http https].include?(uri.scheme.downcase)
       raise ArgumentError, mask_userinfo("Invalid proxy URL (missing host): #{val}") unless uri.host && !uri.host.empty?
@@ -445,9 +445,7 @@ module Petstore::Client
       # Set the HTTP/HTTPS proxy URL.
       # @param val [String, nil] proxy URL (e.g. "http://proxy:3128")
       # @return [self]
-      # @raise [ArgumentError] if the URL is invalid
       def proxy(val)
-        TransportOptions.validate_proxy!(val)
         @proxy = val
         self
       end

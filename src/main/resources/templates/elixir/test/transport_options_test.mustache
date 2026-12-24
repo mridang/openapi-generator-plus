@@ -127,7 +127,7 @@ defmodule {{moduleName}}.TransportOptionsTest do
         {{moduleName}}.TransportOptions.new(proxy: "http://[::1:3128")
       end
 
-    assert error.message == "Invalid proxy URL (unterminated IPv6 literal): http://[::1:3128"
+    assert error.message == "Invalid proxy URL: http://[::1:3128"
   end
 
   @tag bhv: "options031"

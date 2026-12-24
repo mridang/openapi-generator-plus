@@ -47,7 +47,7 @@ class BearerAuthenticator extends BaseAuthenticator
             $token = $token->expose();
         }
         if ($token !== null && $tokenProvider instanceof \Closure) {
-            throw new \InvalidArgumentException('Pass either a bearer token or a token provider, not both');
+            throw new \InvalidArgumentException('Pass either token or tokenProvider, not both');
         }
         if ($token === null && !$tokenProvider instanceof \Closure) {
             /* Order: explicit token or provider, then the environment variable. A provider that

@@ -39,9 +39,7 @@ def _assert_valid_proxy(proxy: Optional[str]) -> None:
     try:
         parsed = urlparse(proxy)
     except ValueError:
-        raise ValueError(
-            f"Invalid proxy URL (unterminated IPv6 literal): {_proxy_in_message(proxy)}"
-        ) from None
+        raise ValueError(f"Invalid proxy URL: {_proxy_in_message(proxy)}") from None
     if parsed.scheme not in ("http", "https"):
         raise ValueError(
             f"Invalid proxy URL (must use http or https scheme): {_proxy_in_message(proxy)}"
@@ -542,11 +540,7 @@ class TransportOptionsBuilder:
 
         Returns:
             This builder.
-
-        Raises:
-            ValueError: If the proxy URL is not a valid URL with a scheme.
         """
-        _assert_valid_proxy(proxy)
         self._proxy = proxy
         return self
 

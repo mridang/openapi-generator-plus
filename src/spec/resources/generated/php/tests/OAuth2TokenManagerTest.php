@@ -280,6 +280,7 @@ test('the token request body is serialised with its parameters in one fixed key 
         'scope' => 's',
         'client_secret' => 'cs',
         'alpha' => 'a',
+        'code_verifier' => 'v',
         'client_id' => 'ci',
         'password' => 'p',
         'username' => 'u',
@@ -287,7 +288,7 @@ test('the token request body is serialised with its parameters in one fixed key 
     ]);
 
     expect($client->capturedRequests[0]['body'] ?? '')->toBe(
-        'grant_type=password&username=u&password=p&client_id=ci&client_secret=cs&scope=s&alpha=a&zeta=z'
+        'grant_type=password&username=u&password=p&client_id=ci&client_secret=cs&scope=s&alpha=a&code_verifier=v&zeta=z'
     );
 })->group('authoauthtwotokenmgr043');
 

@@ -2669,16 +2669,18 @@ final class PetApiTests {
     let server = try scriptedServer { _ in (Data(), 401, [:]) }
     defer { server.stop() }
     let transport = try TransportOptionsBuilder().maxRetries(2).build()
+    let auth = TokenDroppingAuth()
     let api = PetApi(
       apiClient: try DefaultApiClient(transportOptions: transport),
       config: ConfigurationBuilder().baseURL(server.origin).build(),
-      authenticator: TokenDroppingAuth())
+      authenticator: auth)
     let error = await #expect(throws: ApiException.self) {
       try await api.setPetAvatarJpeg(
         petId: 1, body: BodySource.once(InputStream(data: Data("payload".utf8))))
     }
     #expect(error?.statusCode == 401)
     #expect(server.requests.count == 1)
+    #expect(auth.invalidations == 0)
   }
 
   /// The query a raw-query call sent: the text after `?` of the URL the fake received.
@@ -2906,9 +2908,11 @@ private final class TokenDroppingAuth: BaseAuthenticator, AccessTokenInvalidatin
   @unchecked Sendable
 {
   private var generation = 1
+  private(set) var invalidations = 0
 
   func invalidateAccessToken() {
     generation += 1
+    invalidations += 1
   }
   override func host() -> String { return "" }
   override func authHeaders() async -> [String: String] {

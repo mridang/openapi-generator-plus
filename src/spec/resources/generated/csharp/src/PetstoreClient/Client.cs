@@ -323,7 +323,7 @@ public sealed class Client : IClient
         if (token is not null && tokenProvider is not null)
         {
             throw new ArgumentException(
-                "Pass a token or a tokenProvider, not both",
+                "Pass either token or tokenProvider, not both",
                 nameof(tokenProvider)
             );
         }

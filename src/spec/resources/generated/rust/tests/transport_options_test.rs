@@ -554,7 +554,7 @@ fn rejects_a_non_positive_timeout_with_the_canonical_message() {
 /* bhv: options030 */
 fn null_proxy_url_is_accepted() {
     let opts = TransportOptionsBuilder::new()
-        .proxy("")
+        .clear_proxy()
         .build()
         .expect("valid transport options");
 
@@ -1038,10 +1038,17 @@ fn an_invalid_per_call_timeout_retry_count_or_header_set_is_refused_with_an_argu
 fn clearing_the_proxy_with_no_value_removes_a_proxy_set_earlier_and_an_empty_string_is_refused() {
     let opts = TransportOptions::builder()
         .proxy("http://proxy.example.com:3128")
-        .proxy("")
+        .clear_proxy()
         .build()
         .expect("valid transport options");
     assert_eq!(None, opts.proxy());
+
+    let refused = TransportOptions::builder()
+        .proxy("http://proxy.example.com:3128")
+        .proxy("")
+        .build()
+        .expect_err("an empty proxy string is refused");
+    assert_eq!("Invalid proxy URL: ", refused.to_string());
 }
 
 #[test]

@@ -268,7 +268,7 @@ test('token provider is called for every request', function (): void {
 
 test('passing both a token and a token provider is rejected with an error', function (): void {
     expect(fn () => new BearerAuthenticator('https://api.example.com', 'a', fn (): string => 'b'))
-        ->toThrow(\InvalidArgumentException::class, 'not both');
+        ->toThrow(\InvalidArgumentException::class, 'Pass either token or tokenProvider, not both');
 })->group('auth039');
 
 test('a provider result is validated like a fixed token', function (): void {

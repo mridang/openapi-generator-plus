@@ -1376,6 +1376,46 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Decision.** The message is `API returned status code 404`. The text has the HTTP status line, the `Request:` line without the query string, the response headers and the response body, in this order.
 
+## D313: The https to http body refusal covers 301, 302, 307 and 308
+
+**Context.** D70 said the refusal of a request body on a redirect from https to http fired only for 307 and 308, while all twelve SDKs also refuse it for 301 and 302 and let only 303 through ([#728](https://github.com/mridang/openapi-generator-plus/issues/728)).
+
+**Decision.** A request with a non-empty body that is answered by 301, 302, 307 or 308 with an `http` Location from an `https` URL fails with `Refusing to replay request body across HTTPS->HTTP redirect`. A 303 is followed because the next request carries no body. Catalogue rows `misc124` and `redirects040` test this in all twelve.
+
+**Consequences.** The text of D70 now matches the code, so nobody changes the code to match the old text.
+
+## D337: A PKCE verifier is spent by a successful exchange
+
+**Context.** The PKCE code verifier of the authorization code flow had three lifetimes: dropped before the exchange in Java and Go, dropped after a success in nine SDKs and never dropped in Elixir ([#750](https://github.com/mridang/openapi-generator-plus/issues/750)).
+
+**Decision.** The verifier built with the authorization URL is sent with every code exchange until one succeeds, then it is forgotten. A failed exchange keeps it, so the same code can be tried again with it. A refresh never sends it. A verifier drawn by a later authorization URL is not forgotten by an exchange that sent the earlier one.
+
+**Consequences.** Java and Go no longer drop the verifier before the request is sent. Elixir forgets it after a success through `OAuth2TokenManager.clear_pkce/2`. Test: `auth020`.
+
+## D338: A 3xx at the operation layer is an API error
+
+**Context.** A 3xx that reached the operation layer was a success in Go and in Python (without `Location`) and an `ApiException` in the other ten SDKs ([#729](https://github.com/mridang/openapi-generator-plus/issues/729)).
+
+**Decision.** The transport returns a 3xx without a usable `Location` as it is (D70, `misc225`). An operation treats only 200 to 299 as success: any other status, a 3xx included, is raised as the API error of that status (`misc264`).
+
+**Consequences.** Go and Python raise for 3xx at the operation layer, as the other ten do.
+
+## D339: A proxy is checked at build and an empty string is refused
+
+**Context.** An invalid proxy URL was refused in the setter in Node, Python and Ruby, an empty string cleared the proxy in five SDKs, and six SDKs printed texts that D79 does not have ([#759](https://github.com/mridang/openapi-generator-plus/issues/759), [#760](https://github.com/mridang/openapi-generator-plus/issues/760), [#761](https://github.com/mridang/openapi-generator-plus/issues/761)).
+
+**Decision.** The proxy setter only stores the value and `build()` validates it (`options013`). An empty string is refused like any other value that is not an http or https URL with a host, and a proxy is cleared with no value (`null`, `None`, `nil`), never with an empty string (D109, `misc056`, `options031`). Go gains `ClearProxy()` and Rust `clear_proxy()` for the clear, because their setters take a string that cannot be absent. A URL that cannot be parsed at all is `Invalid proxy URL: <url>`, a value with another scheme or none is `Invalid proxy URL (must use http or https scheme): <url>` and a value with no host is `Invalid proxy URL (missing host): <url>`, each with the userinfo shown as `***@` (D79). No text names a parser detail such as an unterminated IPv6 literal.
+
+**Consequences.** Node, Python and Ruby stop raising in the setter. Node, Kotlin, Python, Ruby, Elixir and Dart print the D79 texts, and Dart now shows the redacted URL. Node, Dart and C# refuse the empty string.
+
+## D340: One text when a token and a token provider are both passed
+
+**Context.** The refusal of a token together with a provider had five wordings, and Swift let the provider win silently ([#809](https://github.com/mridang/openapi-generator-plus/issues/809)).
+
+**Decision.** Passing both is refused in every SDK that can receive both (D108, `auth039`) with `Pass either token or tokenProvider, not both`, and for an API key `Pass either apiKey or apiKeyProvider, not both`, the names written the way the language writes them (`token_provider`, `api_key_provider` in Python and Ruby).
+
+**Consequences.** Swift `Client.fromEnvironment` refuses the pair.
+
 ## D345: The languages of one run are generated two at a time, not all at once
 
 **Context.** Generating all twelve languages in one JVM ran out of memory at `-Xmx9g` and was killed by the kernel at `-Xmx12g` on the 32.8 MB Cloudflare document ([#471](https://github.com/mridang/openapi-generator-plus/issues/471), [#568](https://github.com/mridang/openapi-generator-plus/issues/568), [#569](https://github.com/mridang/openapi-generator-plus/issues/569)). A language holds the whole model and operation graph of the document until it ends (about 1.2 to 1.4 GB live for Go: 10,225 models, about 4,200 operations, 286,000 properties). A thread dump 60 s into the old run showed all twelve languages inside `GenerationRun.generate` at once: the languages were twelve units of one ForkJoin pool, and a worker that waits for the units of its own stage picks up any waiting unit, which is another language. After a language ends, nothing of it stays: with one language at a time in one JVM the live heap falls from 1.28 GB to 330 MB (the shared document, the raw document held softly and the caches) after each language.
@@ -1388,4 +1428,4 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## Decision numbers in use
 
-D293, D309, D313 to D319, D321 to D324, D326 to D329, D332, D333, D337 to D344 and D346 onward are free on this branch. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D341 to D344 and D346 onward are free on this branch. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

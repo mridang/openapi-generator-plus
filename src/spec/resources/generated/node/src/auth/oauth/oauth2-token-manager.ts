@@ -11,7 +11,19 @@ import type { ApiClient } from "../../api-client.js";
 import { systemClock, type Clock } from "../../clock.js";
 import { OAuth2ServerException } from "../../errors/oauth2-server-exception.js";
 import { OAuth2TokenException } from "../../errors/oauth2-token-exception.js";
-import { ApiException } from "../../errors/api-exception.js";
+
+/** The fixed order of the token request body keys shared by every SDK; keys outside it follow, sorted. */
+const TOKEN_FORM_KEY_ORDER = [
+  "grant_type",
+  "code",
+  "refresh_token",
+  "username",
+  "password",
+  "client_id",
+  "client_secret",
+  "redirect_uri",
+  "scope",
+];
 
 /**
  * Manages OAuth2 token lifecycle including fetching, caching, and refreshing tokens.
@@ -81,7 +93,7 @@ export class OAuth2TokenManager {
   }
 
   /**
-   * Stop the token manager. Any later token request fails with an ApiException
+   * Stop the token manager. Any later token request fails with an OAuth2TokenException
    * saying the manager has been stopped; stopping again does nothing.
    */
   stop(): void {
@@ -325,13 +337,7 @@ export class OAuth2TokenManager {
     extraHeaders: Record<string, string> = {},
   ): Promise<string> {
     if (this.stopped) {
-      throw new ApiException(
-        0,
-        "The token manager has been stopped.",
-        null,
-        null,
-        null,
-      );
+      throw new OAuth2TokenException("The token manager has been stopped.");
     }
     if (this.apiClient == null) {
       throw new Error(
@@ -345,7 +351,15 @@ export class OAuth2TokenManager {
      * %7E for '~' while keeping '*' literal; the RFC 3986 unreserved set keeps
      * '~' and escapes '*', so normalise both ('%7E' -> '~', '*' -> %2A) so
      * every SDK emits byte-identical bodies. */
-    const body = new URLSearchParams(params)
+    const keys = [
+      ...TOKEN_FORM_KEY_ORDER.filter((key) => key in params),
+      ...Object.keys(params)
+        .filter((key) => !TOKEN_FORM_KEY_ORDER.includes(key))
+        .sort(),
+    ];
+    const body = new URLSearchParams(
+      keys.map((key): [string, string] => [key, params[key]]),
+    )
       .toString()
       .replace(/%7E/g, "~")
       .replace(/\*/g, "%2A");
