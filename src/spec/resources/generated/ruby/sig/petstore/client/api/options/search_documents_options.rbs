@@ -11,7 +11,8 @@ module Petstore::Client
         attr_reader headers: Hash[String, String]?
         attr_reader max_retries: Integer?
         attr_reader raw_query: String?
-        def initialize: (?content_types: Array[String]?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?) -> void
+        attr_reader raw_body: Hash[String, untyped]?
+        def initialize: (?content_types: Array[String]?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?, ?raw_body: Hash[String, untyped]?) -> void
       end
     end
   end

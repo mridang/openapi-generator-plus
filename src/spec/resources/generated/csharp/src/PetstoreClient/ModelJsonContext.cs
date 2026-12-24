@@ -1281,6 +1281,14 @@ namespace PetstoreClient;
     TypeInfoPropertyName = "NullableWrapperInnerModesEnumJson"
 )]
 [JsonSerializable(
+    typeof(global::PetstoreClient.PatchValue<byte[]>),
+    TypeInfoPropertyName = "PatchValueByteArrayJson"
+)]
+[JsonSerializable(
+    typeof(global::PetstoreClient.PatchValue<decimal?>),
+    TypeInfoPropertyName = "PatchValueNullableDecimalJson"
+)]
+[JsonSerializable(
     typeof(global::PetstoreClient.PatchValue<double?>),
     TypeInfoPropertyName = "PatchValueNullableDoubleJson"
 )]
@@ -1307,6 +1315,14 @@ namespace PetstoreClient;
 [JsonSerializable(
     typeof(global::PetstoreClient.PatchValue<global::System.DateTimeOffset?>),
     TypeInfoPropertyName = "PatchValueNullableDateTimeOffsetJson"
+)]
+[JsonSerializable(
+    typeof(global::PetstoreClient.PatchValue<global::System.Guid?>),
+    TypeInfoPropertyName = "PatchValueNullableGuidJson"
+)]
+[JsonSerializable(
+    typeof(global::PetstoreClient.PatchValue<global::System.TimeSpan?>),
+    TypeInfoPropertyName = "PatchValueNullableTimeSpanJson"
 )]
 [JsonSerializable(
     typeof(global::PetstoreClient.PatchValue<string>),
@@ -1654,9 +1670,11 @@ namespace PetstoreClient;
 [JsonSerializable(typeof(long))]
 [JsonSerializable(typeof(long?), TypeInfoPropertyName = "NullableLongJson")]
 [JsonSerializable(typeof(object))]
+[JsonSerializable(typeof(object[]))]
 [JsonSerializable(typeof(sbyte))]
 [JsonSerializable(typeof(short))]
 [JsonSerializable(typeof(string))]
+[JsonSerializable(typeof(string[]))]
 [JsonSerializable(typeof(uint))]
 [JsonSerializable(typeof(ulong))]
 [JsonSerializable(typeof(ushort))]

@@ -1508,6 +1508,328 @@ void main() {
       },
     );
   });
+  group('request', () {
+    Client clientFor(
+      RawServer server, {
+      String base = '',
+      TransportOptions? transport,
+      CallHook? hook,
+    }) {
+      return Client(
+        authenticator: BearerAuthenticator(
+          host: server.url(base),
+          token: 'tok',
+        ),
+        transportOptions:
+            transport ?? TransportOptionsBuilder().maxRetries(0).build(),
+        callHook: hook,
+      );
+    }
+
+    test(
+      'the request method sends the method, the path under the base URL and the headers it was given, and returns the status, the headers, the raw body and the decoded JSON of the response',
+      tags: ['options806'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(
+          seen,
+          body: '{"ok":true,"n":[1,2]}',
+          headers: ['X-Reply: r'],
+        );
+        try {
+          final result = await clientFor(
+            server,
+            base: '/v1/',
+          ).request('get', '/things/1', headers: {'X-One': '1'});
+
+          expect(seen.single.line, equals('GET /v1/things/1 HTTP/1.1'));
+          expect(seen.single.header('x-one'), equals('1'));
+          expect(result.statusCode, equals(200));
+          expect(result.headers.value('x-reply'), equals('r'));
+          expect(result.rawBody, equals('{"ok":true,"n":[1,2]}'));
+          expect(
+            result.data,
+            equals({
+              'ok': true,
+              'n': [1, 2],
+            }),
+          );
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'the request method sends a body as JSON with the content type application/json, repeats the key of a list query value, leaves out a null query value and sends no body for a null body',
+      tags: ['options807'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(seen);
+        try {
+          final client = clientFor(server);
+
+          await client.request(
+            'POST',
+            '/things',
+            query: {
+              't': ['a', 'b'],
+              'skip': null,
+              'n': 3,
+              'ok': true,
+            },
+            body: {
+              'name': 'a',
+              'tags': ['x', 'y'],
+            },
+          );
+          await client.request('POST', '/things');
+
+          expect(
+            seen[0].line,
+            equals('POST /things?t=a&t=b&n=3&ok=true HTTP/1.1'),
+          );
+          expect(
+            seen[0].header('content-type'),
+            startsWith('application/json'),
+          );
+          expect(seen[0].body, equals('{"name":"a","tags":["x","y"]}'));
+          expect(seen[1].line, equals('POST /things HTTP/1.1'));
+          expect(seen[1].body, isEmpty);
+          expect(seen[1].header('content-type'), isNull);
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'the request method applies the authenticator, the default headers and the retries of the client as a documented call does, and a header it is given wins over a default header',
+      tags: ['options808'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(
+          seen,
+          statusByHit: {1: 503},
+          headers: ['Retry-After-Ms: 1'],
+        );
+        try {
+          final client = clientFor(
+            server,
+            transport: TransportOptionsBuilder()
+                .maxRetries(2)
+                .defaultHeader('X-Default', 'd')
+                .defaultHeader('X-Wins', 'default')
+                .build(),
+          );
+
+          final result = await client.request(
+            'GET',
+            '/things',
+            headers: {'X-Wins': 'call'},
+          );
+
+          expect(result.statusCode, equals(200));
+          expect(seen, hasLength(2));
+          for (final request in seen) {
+            expect(request.header('authorization'), equals('Bearer tok'));
+            expect(request.header('x-default'), equals('d'));
+            expect(request.header('x-wins'), equals('call'));
+          }
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'the request method raises the typed error of the status for a non-2xx answer, the same type a documented call raises',
+      tags: ['options809'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(
+          seen,
+          status: 404,
+          body: '{"message":"no"}',
+        );
+        try {
+          final client = clientFor(server);
+          Object? requestError;
+          Object? documentedError;
+          try {
+            await client.request('GET', '/missing');
+          } catch (e) {
+            requestError = e;
+          }
+          try {
+            await client.pet.getPetById(1, null, null);
+          } catch (e) {
+            documentedError = e;
+          }
+
+          expect(
+            requestError,
+            isA<NotFoundException>().having(
+              (e) => e.statusCode,
+              'statusCode',
+              404,
+            ),
+          );
+          expect(requestError.runtimeType, equals(documentedError.runtimeType));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'the request method refuses an unknown HTTP method and a path that neither starts with a slash nor is an absolute URL before any request with the canonical message',
+      tags: ['options810'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(seen);
+        try {
+          final client = clientFor(server);
+
+          await expectLater(
+            client.request('FETCH', '/things'),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                "Unsupported HTTP method 'FETCH'",
+              ),
+            ),
+          );
+          await expectLater(
+            client.request('GET', 'things'),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                "The path must start with '/' or be an absolute URL",
+              ),
+            ),
+          );
+          expect(seen, isEmpty);
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'the request method reports the call to the call hook with the operation id request and the path as the URL template',
+      tags: ['options811'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(seen);
+        try {
+          final hook = _RecordingHook();
+
+          await clientFor(
+            server,
+            hook: hook,
+          ).request('GET', '/things/1', query: {'x': 1});
+
+          expect(hook.infos, hasLength(1));
+          expect(hook.infos.single.operationId, equals('request'));
+          expect(hook.infos.single.urlTemplate, equals('/things/1'));
+          expect(hook.infos.single.method, equals('GET'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'the request method ends a call that was cancelled before or during the request with the cancellation error of the language, and a per-call timeout shorter than the answer raises the network timeout error',
+      tags: ['options812'],
+      () async {
+        final seen = <SeenRequest>[];
+        final answering = await answeringServer(seen);
+        final holding = await RawServer.serve(
+          (self, socket, hit, head) => self.awaitRelease(),
+        );
+        try {
+          final before = CancellationToken()..cancel();
+          await expectLater(
+            clientFor(answering).request(
+              'GET',
+              '/things',
+              options: RequestOptions(cancellationToken: before),
+            ),
+            throwsA(isA<CancelledException>()),
+          );
+          expect(seen, isEmpty);
+
+          final during = CancellationToken();
+          final outcome = expectLater(
+            clientFor(holding).request(
+              'GET',
+              '/slow',
+              options: RequestOptions(cancellationToken: during),
+            ),
+            throwsA(isA<CancelledException>()),
+          );
+          while (holding.hits < 1) {
+            await Future<void>.delayed(const Duration(milliseconds: 5));
+          }
+          during.cancel();
+          await outcome;
+
+          await expectLater(
+            clientFor(holding).request(
+              'GET',
+              '/slow',
+              options: const RequestOptions(timeout: 200),
+            ),
+            throwsA(isA<NetworkTimeoutException>()),
+          );
+        } finally {
+          await answering.close();
+          await holding.close();
+        }
+      },
+    );
+
+    test(
+      'the request method sends an absolute URL as it is, and a path with a query keeps it and appends the query it was given with an ampersand',
+      tags: ['options813'],
+      () async {
+        final seen = <SeenRequest>[];
+        final other = <SeenRequest>[];
+        final server = await answeringServer(seen);
+        final absolute = await answeringServer(other);
+        try {
+          final client = clientFor(server);
+
+          await client.request(
+            'GET',
+            absolute.url('/abs?x=1'),
+            query: {'y': '2'},
+          );
+          await client.request('GET', '/p?x=1', query: {'y': '2'});
+
+          expect(other.single.line, equals('GET /abs?x=1&y=2 HTTP/1.1'));
+          expect(seen.single.line, equals('GET /p?x=1&y=2 HTTP/1.1'));
+        } finally {
+          await server.close();
+          await absolute.close();
+        }
+      },
+    );
+  });
+}
+
+class _RecordingHook implements CallHook {
+  final List<CallInfo> infos = [];
+
+  @override
+  CallObserver? start(CallInfo info, Map<String, String> headers) {
+    infos.add(info);
+    return null;
+  }
 }
 
 class _TransportRecordingBearer extends BearerAuthenticator

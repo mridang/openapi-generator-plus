@@ -376,3 +376,60 @@ Future<void> rawReply(
 /// Deterministic bytes of the given [size] that no two neighbours share.
 List<int> patterned(int size) =>
     List<int>.generate(size, (index) => (index * 31 + 7) & 0xff);
+
+/// One request as a [RawServer] received it.
+class SeenRequest {
+  SeenRequest(this.head, this.body);
+
+  /// The request line and the headers, without any body byte.
+  final String head;
+
+  /// The body decoded as UTF-8; empty when the request had none.
+  final String body;
+
+  /// The request line, for example `GET /pet/1 HTTP/1.1`.
+  String get line => head.substring(0, head.indexOf('\r\n'));
+
+  /// The value of the header [name], whatever its case, or null when the
+  /// request has none.
+  String? header(String name) {
+    for (final text in head.split('\r\n').skip(1)) {
+      final colon = text.indexOf(':');
+      if (colon > 0 &&
+          text.substring(0, colon).toLowerCase() == name.toLowerCase()) {
+        return text.substring(colon + 1).trim();
+      }
+    }
+    return null;
+  }
+}
+
+/// A loopback server that records every request in [seen] and answers each
+/// with [status] (or the status [statusByHit] gives for that connection),
+/// [body] and [contentType] (none when it is empty) and the extra [headers].
+Future<RawServer> answeringServer(
+  List<SeenRequest> seen, {
+  int status = 200,
+  Map<int, int> statusByHit = const {},
+  String body = '{"ok":true}',
+  String contentType = 'application/json',
+  List<String> headers = const [],
+}) {
+  return RawServer.serve((self, socket, hit, head) async {
+    final upload = await rawUpload(self, hit);
+    seen.add(
+      SeenRequest(
+        head.substring(0, head.indexOf('\r\n\r\n')),
+        utf8.decode(upload.bytes),
+      ),
+    );
+    final bytes = utf8.encode(body);
+    await rawHead(socket, statusByHit[hit] ?? status, [
+      if (contentType.isNotEmpty) 'Content-Type: $contentType',
+      'Content-Length: ${bytes.length}',
+      ...headers,
+    ]);
+    socket.add(bytes);
+    await socket.flush();
+  });
+}

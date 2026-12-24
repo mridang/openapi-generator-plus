@@ -1,0 +1,36 @@
+{{>api_info}}
+namespace {{invokerPackage}};
+
+/**
+ * Settings of one {@see {{clientClassName}}::request()} call, passed as its last argument. Every
+ * value is optional; a value left out takes the setting of the client.
+ *
+ * @category Class
+ * @package  {{invokerPackage}}
+ */
+final class RequestOptions
+{
+    /**
+     * @param int|null               $timeout           the timeout of this call in milliseconds; replaces the
+     *                                                  transport timeout
+     * @param int|null               $maxRetries        the retries after a transient failure for this call; replaces
+     *                                                  the transport retry count
+     * @param CancellationToken|null $cancellationToken cancels this call; the transport's token cancels it too
+     */
+    public function __construct(
+        public readonly ?int $timeout = null,
+        public readonly ?int $maxRetries = null,
+        public readonly ?CancellationToken $cancellationToken = null,
+    ) {
+        if ($timeout !== null && $timeout <= 0) {
+            throw new \InvalidArgumentException(
+                "Invalid timeout: must be a positive number of milliseconds (got $timeout)"
+            );
+        }
+        if ($maxRetries !== null && $maxRetries < 0) {
+            throw new \InvalidArgumentException(
+                "Invalid maxRetries: must be a non-negative integer (got $maxRetries)"
+            );
+        }
+    }
+}

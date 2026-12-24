@@ -10,6 +10,7 @@ namespace PetstoreClient\Test\Api;
 
 use PetstoreClient\ResponseHeaders;
 use PetstoreClient\Api\Options\AddPetOptions;
+use PetstoreClient\Api\Options\AddPetLabelFormOptions;
 use PetstoreClient\Api\Options\AddPetPhotosOptions;
 use PetstoreClient\Api\Options\AttachPetFilesOptions;
 use PetstoreClient\Api\Options\DeletePetOptions;
@@ -19,6 +20,7 @@ use PetstoreClient\Api\Options\GetPetByNoteOptions;
 use PetstoreClient\Api\Options\GetPetPhotoOptions;
 use PetstoreClient\Api\Options\GetPetSummaryOptions;
 use PetstoreClient\Api\Options\GetPetTagOptions;
+use PetstoreClient\Api\Options\SetPetAvatarPngOptions;
 use PetstoreClient\Api\Options\SetPetPreferencesOptions;
 use PetstoreClient\Api\Options\UploadPetCertificateOptions;
 use PetstoreClient\Api\Options\UploadPetDocumentOptions;
@@ -1657,6 +1659,85 @@ test('a raw query on a call with no query parameters starts the query and an emp
     findPetsByStatusIgnoringReply($api, new FindPetsByStatusOptions(status: 'sold', rawQuery: ''));
     expect(sentRawQuery($captured->url))->toBe('status=sold');
 })->group('options801');
+
+/**
+ * Calls addPet and leaves the canned reply of the capturing transport undecoded: only the request
+ * it received matters.
+ */
+function addPetIgnoringReply(PetApi $api, Pet $pet, ?AddPetOptions $options = null): void
+{
+    try {
+        $api->addPet($pet, $options);
+    } catch (\Throwable) {
+        /* The canned reply is not a pet; the request was captured before it was read. */
+    }
+}
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a raw body on a call with a JSON object body is merged after the documented properties in the order of the map and a key named like a documented property replaces its value in place', function (): void {
+    [$api, $captured] = newBodyCapturingPetApi();
+    $pet = new Pet(name: 'Rex', photoUrls: new \Ds\Set(['http://example.com/p.jpg']));
+    addPetIgnoringReply($api, $pet);
+    $documented = $captured->body;
+
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    addPetIgnoringReply($api, $pet, new AddPetOptions(rawBody: ['nickname' => 'Rexy', 'name' => 'Replaced', 'extra' => ['a' => 1]]));
+
+    expect($captured->body)->toBe(
+        substr(str_replace('"name":"Rex"', '"name":"Replaced"', $documented), 0, -1)
+        . ',"nickname":"Rexy","extra":{"a":1}}'
+    );
+})->group('options802');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a raw body on a call with no request body is the whole JSON body with the content type application json and an empty raw body adds nothing and creates no body', function (): void {
+    [$api, $captured] = newBodyCapturingPetApi();
+
+    findPetsByStatusIgnoringReply($api, new FindPetsByStatusOptions(rawBody: ['a' => 1, 'b' => ['c' => true]]));
+
+    expect($captured->body)->toBe('{"a":1,"b":{"c":true}}');
+    expect(array_change_key_case($captured->headers)['content-type'] ?? null)->toBe('application/json');
+
+    findPetsByStatusIgnoringReply($api, new FindPetsByStatusOptions(rawBody: []));
+
+    expect($captured->body)->toBe('');
+    expect(array_change_key_case($captured->headers))->not->toHaveKey('content-type');
+})->group('options803');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a raw body on a call whose request body is not a JSON object is refused before any request with the canonical message', function (): void {
+    [$api, $captured] = newBodyCapturingPetApi();
+    $message = 'rawBody can only be added to a JSON object body';
+
+    expect(fn () => $api->addPetLabelForm(7, new AddPetLabelFormOptions(label: 'x', rawBody: ['a' => 1])))
+        ->toThrow(\InvalidArgumentException::class, $message);
+    expect(fn () => $api->addPetPhotos(7, new AddPetPhotosOptions(
+        files: [],
+        metadata: new PhotoMetadata(),
+        rawBody: ['a' => 1]
+    )))->toThrow(\InvalidArgumentException::class, $message);
+    expect(fn () => $api->setPetAvatarPng(7, BodySource::of('png'), new SetPetAvatarPngOptions(rawBody: ['a' => 1])))
+        ->toThrow(\InvalidArgumentException::class, $message);
+    expect($captured->url)->toBe('');
+})->group('options804');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a raw body value of null is sent as JSON null and nested maps and lists keep their shape and a raw body given to one call does not change the next call of the client', function (): void {
+    [$api, $captured] = newBodyCapturingPetApi();
+    $pet = new Pet(name: 'Rex', photoUrls: new \Ds\Set(['http://example.com/p.jpg']));
+    addPetIgnoringReply($api, $pet);
+    $documented = $captured->body;
+
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    addPetIgnoringReply($api, $pet, new AddPetOptions(rawBody: ['none' => null, 'nested' => ['list' => [1, 'two', null], 'map' => ['k' => 'v']]]));
+
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect($captured->body)->toBe(substr($documented, 0, -1) . ',"none":null,"nested":{"list":[1,"two",null],"map":{"k":"v"}}}');
+
+    addPetIgnoringReply($api, $pet);
+
+    expect($captured->body)->toBe($documented);
+})->group('options805');
 
 test('a per call timeout of zero or less or a negative retry count is refused before sending', function (): void {
     expect(fn () => new AddPetOptions(timeout: 0))

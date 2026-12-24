@@ -282,6 +282,7 @@
         Integer callMaxRetries = options != null ? options.maxRetries() : null;
         Map<String, String> callHeaders = options != null ? options.headers() : null;
         String callRawQuery = options != null ? options.rawQuery() : null;
+        Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
         if (callHeaders != null) {
             headerParams.putAll(callHeaders);
         }
@@ -291,6 +292,7 @@
         Integer callMaxRetries = options.maxRetries();
         Map<String, String> callHeaders = options.headers();
         String callRawQuery = options.rawQuery();
+        Map<String, Object> callRawBody = options.rawBody();
         if (callHeaders != null) {
             headerParams.putAll(callHeaders);
         }

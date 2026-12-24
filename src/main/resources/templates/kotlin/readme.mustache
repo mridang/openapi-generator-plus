@@ -303,6 +303,8 @@ for that call and leaves it as it was for every other.
 
 {{>per_call_options}}
 
+{{>undocumented_fields}}
+
 ### Hooks and telemetry
 
 Every operation calls one small, optional hook around the call. The hook can edit the request headers before the send and observe the status or the error afterwards. With no hook set nothing changes, and the hook is the only seam for tracing.

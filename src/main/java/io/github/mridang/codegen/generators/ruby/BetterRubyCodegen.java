@@ -322,6 +322,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             filePlan.add("event_stream.mustache", libPath, "event_stream.rb");
             filePlan.add("server_sent_event.mustache", libPath, "server_sent_event.rb");
             filePlan.add("stream_options.mustache", libPath, "stream_options.rb");
+            filePlan.add("request_options.mustache", libPath, "request_options.rb");
             filePlan.add("json_lines_stream.mustache", libPath, "json_lines_stream.rb");
             filePlan.add("sse_stream.mustache", libPath, "sse_stream.rb");
             filePlan.add("page.mustache", libPath, "page.rb");
@@ -1399,12 +1400,12 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             sig.append(p.paramName).append(": nil");
         }
         // The per-call request options, on every Options object: a timeout in
-        // milliseconds, extra headers, a retry count and a raw query that apply
-        // to this call alone (nil keeps the client's value). There is no
+        // milliseconds, extra headers, a retry count, a raw query and a raw body
+        // that apply to this call alone (nil keeps the client's value). There is no
         // per-call authenticator (F857): an operation uses the credential of
         // the scheme its spec names, held by the client.
         if (!first) sig.append(", ");
-        sig.append("timeout: nil, headers: nil, max_retries: nil, raw_query: nil");
+        sig.append("timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil");
 
         // Single grouped attr_accessor line (Style/AccessorGrouping): all
         // option params plus the per-call request options.
@@ -1416,7 +1417,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             accessors.append(':').append(p.paramName);
         }
         if (!firstAcc) accessors.append(", ");
-        accessors.append(":timeout, :headers, :max_retries, :raw_query");
+        accessors.append(":timeout, :headers, :max_retries, :raw_query, :raw_body");
 
         context.put("moduleName", moduleName);
         context.put("initializeSignature", sig.toString());
@@ -1515,7 +1516,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             sig.append('?').append(p.paramName).append(": ").append(rbsType).append('?');
         }
         if (!first) sig.append(", ");
-        sig.append("?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?");
+        sig.append("?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?, ?raw_body: Hash[String, untyped]?");
 
         final Map<String, Object> context = new HashMap<>();
         context.put("className", className);
@@ -1543,8 +1544,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /**
      * Every operation gets an Options object (F827), so each call has a slot for
-     * the optional per-call {@code timeout}, {@code headers}, {@code max_retries}
-     * and {@code raw_query} even when it has no parameter of its own.
+     * the optional per-call {@code timeout}, {@code headers}, {@code max_retries},
+     * {@code raw_query} and {@code raw_body} even when it has no parameter of its own.
      */
     @Override
     protected boolean mintsOptionsForEveryOperation() {

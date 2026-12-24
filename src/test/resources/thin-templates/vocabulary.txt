@@ -382,6 +382,18 @@ collection csHomepages
 collection csRepositories
 collection csGitHubRepositories
 collection csTupleTypes
+collection csJsonTypes
+collection propertyNames
+collection csJsonLists
+collection csJsonMaps
+collection csJsonSets
+collection csJsonPatchValues
+collection csJsonShapes
+collection builds
+collection declaredExtensions
+collection extensions
+collection typed
+collection fallbackTypes
 collection items
 collection multiples
 collection csNested
@@ -2833,3 +2845,4 @@ collection vendorExtensions.rust.heldSerdeLines
 collection vendorExtensions.rust.plainParameters
 collection vendorExtensions.rust.requiredPlainNames
 collection vendorExtensions.rust.seededFieldLines
+collection elixirView.absentFieldClauses

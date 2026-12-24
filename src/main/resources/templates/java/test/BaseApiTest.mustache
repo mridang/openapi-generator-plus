@@ -150,14 +150,14 @@ public class BaseApiTest {
             return this.<JsonNode>invokeApiForResult(
                     "echoOperation", method, path, queryParams, new HashMap<>(), body,
                     new String[] {"application/json"}, "application/json", JSON_NODE_TYPE, auth,
-                    null, null, null, null, "echo_operation", urlTemplate, null);
+                    null, null, null, null, "echo_operation", urlTemplate, null, null);
         }
 
         {{invokerPackage}}.ApiResult<JsonNode> timed(@Nullable Authenticator auth, int timeoutMillis) {
             return this.<JsonNode>invokeApiForResult(
                     "echoOperation", "GET", "/echo", new HashMap<>(), new HashMap<>(), null,
                     new String[] {"application/json"}, "application/json", JSON_NODE_TYPE, auth,
-                    timeoutMillis, null, null, null, "echo_operation", "/echo", null);
+                    timeoutMillis, null, null, null, "echo_operation", "/echo", null, null);
         }
 
         SseStream<String> events(
@@ -165,14 +165,14 @@ public class BaseApiTest {
             return this.<String>invokeApiForSse(
                     "watchEvents", "GET", "/items/events", new HashMap<>(), headerParams, null,
                     new String[] {"text/event-stream"}, "application/json", null, null, null, null,
-                    "watch_events", "/items/events", null, null, null, streamOptions);
+                    "watch_events", "/items/events", null, null, null, null, streamOptions);
         }
 
         {{invokerPackage}}.ApiResult<ByteStream> stream(String method, String path) {
             return invokeApiForStream(
                     "downloadOperation", method, path, new HashMap<>(), new HashMap<>(), null,
                     new String[] {"application/octet-stream"}, "application/json", null, null, null,
-                    null, "download_operation", path, null);
+                    null, "download_operation", path, null, null);
         }
 
         <T> {{invokerPackage}}.ApiResult<T> callForResult(

@@ -53,7 +53,6 @@ final class CSharpSupportingText {
         out.put("digestCheckText", digests ? " || AcceptsChallenge(effectiveAuth, response.Headers)" : "");
         out.put("csTests", when("generateTests"));
         out.put("csExamples", when("generateExamples"));
-        out.put("csModels", models());
         putPackage(out);
         putServers(out);
         out.put("csTupleTypes", tupleTypes());
@@ -285,7 +284,8 @@ final class CSharpSupportingText {
     /** What the serializer context names, and how each model is built when it is decoded. */
     private void putJsonTypes(Map<String, Object> out) {
         final Map<String, CodegenModel> byName = new LinkedHashMap<>();
-        models().forEach(model -> byName.put(model.classname, model));
+        models().stream().filter(model -> model.vendorExtensions.get("decided") instanceof DecidedModel)
+                .forEach(model -> byName.put(model.classname, model));
         final CSharpJsonTypes types = new CSharpJsonTypes(String.valueOf(lookup.apply("packageName")),
                 String.valueOf(lookup.apply("secretTypeName")), byName.keySet(),
                 name -> Objects.requireNonNull(byName.get(name)).isEnum);

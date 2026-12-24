@@ -5750,6 +5750,18 @@ components:
         accessCode:
           type: [string, "null"]
           format: password
+        trackerId:
+          type: [string, "null"]
+          format: uuid
+        insuredFor:
+          type: [string, "null"]
+          format: decimal
+        walkTime:
+          type: [string, "null"]
+          format: duration
+        pawPrint:
+          type: [string, "null"]
+          format: byte
         motto:
           type: [string, "null"]
           default: unknown

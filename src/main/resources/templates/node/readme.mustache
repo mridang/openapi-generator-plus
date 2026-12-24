@@ -286,6 +286,29 @@ async function {{nickname}}WithinTwoSeconds(client: {{clientClassName}}): Promis
 ```
 {{/requestExamples}}
 
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+{{#requestExamples}}
+```typescript file
+import { {{clientClassName}} } from '{{npmName}}';
+
+async function {{nickname}}WithAnExtraField(client: {{clientClassName}}): Promise<void> {
+  await client.{{clientPropertyName}}.{{nickname}}({{#leadingArguments}}{{.}}, {{/leadingArguments}}{ rawBody: { 'x-experimental': true } });
+}
+```
+{{/requestExamples}}
+
+```typescript file
+import { {{clientClassName}} } from '{{npmName}}';
+
+async function readBetaStatus(client: {{clientClassName}}): Promise<unknown> {
+  const result = await client.request('GET', '/beta/status', { verbose: true });
+  return result.data;
+}
+```
+
 ### Hooks and telemetry
 
 A call hook is one small, optional object that runs around every operation call. Before the request is sent it can read and edit the request headers, and when the call ends it is told the status or the error. A client with no hook does nothing extra. The hook runs once per call, however many sends happen inside it (transport retries, the one replay after a 401), and also when you supply the transport.

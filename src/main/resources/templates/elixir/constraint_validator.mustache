@@ -57,9 +57,9 @@ defmodule {{moduleName}}.ConstraintValidator do
 
   # Runs the checks of one property; a nil (absent) value is not checked.
   defp check_field(nil, _path, _checks), do: :ok
-{{#threeStateOptional}}
-  defp check_field({{moduleName}}.{{threeStateType}}, _path, _checks), do: :ok
-{{/threeStateOptional}}
+{{#elixirView.absentFieldClauses}}
+  {{{.}}}
+{{/elixirView.absentFieldClauses}}
   defp check_field(field, path, checks), do: checks.(field, path)
 {{/decided.clientWhen.hasConstraintModels}}
 {{#ex.when.elixirConstraintHasPattern}}

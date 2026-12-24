@@ -560,6 +560,8 @@ internal partial class ObjectSerializer
             new HashSetJsonConverter<global::PetstoreClient.Models.Measurement>()
         );
         options.Converters.Add(new HashSetJsonConverter<string>());
+        options.Converters.Add(new PatchValueConverter<byte[]>());
+        options.Converters.Add(new PatchValueConverter<decimal?>());
         options.Converters.Add(new PatchValueConverter<double?>());
         options.Converters.Add(
             new PatchValueConverter<global::PetstoreClient.Models.PetKeeperUpdate>()
@@ -573,11 +575,12 @@ internal partial class ObjectSerializer
         );
         options.Converters.Add(new PatchValueConverter<global::System.DateOnly?>());
         options.Converters.Add(new PatchValueConverter<global::System.DateTimeOffset?>());
+        options.Converters.Add(new PatchValueConverter<global::System.Guid?>());
+        options.Converters.Add(new PatchValueConverter<global::System.TimeSpan?>());
         options.Converters.Add(new PatchValueConverter<string>());
         if (ReflectionEnabled)
         {
             options.Converters.Add(new HashSetJsonConverterFactory());
-            options.Converters.Add(new PatchValueConverterFactory());
         }
         options.Converters.Add(new GeoPointTupleConverter());
         options.Converters.Add(new LetterRouteTupleConverter());
@@ -2091,6 +2094,27 @@ internal sealed class LiteralStringConverter : JsonConverter<string>
     )
     {
         return reader.GetString();
+    }
+
+    /* A map key is read and written as the library does it. Without reflection the library has no
+     * converter of its own to fall back to for the keys of a type that has a custom one. */
+    public override string ReadAsPropertyName(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
+    {
+        return reader.GetString()!;
+    }
+
+    public override void WriteAsPropertyName(
+        Utf8JsonWriter writer,
+        string value,
+        JsonSerializerOptions options
+    )
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WritePropertyName(value);
     }
 
     public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options)

@@ -30,6 +30,7 @@ import { SessionCookieAuthenticator } from "../src/auth/session-cookie-authentic
 import { SsoAuthAuthenticator } from "../src/auth/oauth/sso-auth-authenticator.js";
 import { UserAuthAuthorizationCodeAuthenticator } from "../src/auth/oauth/user-auth-authorization-code-authenticator.js";
 import type { ApiClient } from "../src/api-client.js";
+import type { CallHook } from "../src/call-hook.js";
 import { DefaultApiClient } from "../src/default-api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
 import * as entryPoint from "../src/index.js";
@@ -61,6 +62,11 @@ import {
 import { OpenIdConnectAuthenticator } from "../src/auth/oauth/openid-connect-authenticator.js";
 import { TransportOptions } from "../src/transport-options.js";
 import { Pet } from "../src/models/index.js";
+import {
+  ApiException,
+  NetworkTimeoutException,
+  NotFoundException,
+} from "../src/errors/index.js";
 import { FakeClock } from "./fake-clock.js";
 
 describe("Client", () => {
@@ -2236,5 +2242,261 @@ describe("client credentials and API groups", () => {
         [held],
       );
     }
+  });
+});
+
+describe("Client request", () => {
+  interface Seen {
+    method: string;
+    url: string;
+    headers: http.IncomingHttpHeaders;
+    body: string;
+  }
+  interface Answer {
+    status?: number;
+    headers?: Record<string, string>;
+    body?: string;
+    delay?: number;
+  }
+  const seen: Seen[] = [];
+  let answer: (index: number) => Answer = () => ({});
+  let server: http.Server;
+  let host = "";
+
+  beforeAll(async () => {
+    server = http.createServer((incoming, outgoing) => {
+      const chunks: Buffer[] = [];
+      incoming.on("data", (chunk: Buffer) => chunks.push(chunk));
+      incoming.on("end", () => {
+        const index = seen.length;
+        seen.push({
+          method: incoming.method ?? "",
+          url: incoming.url ?? "",
+          headers: incoming.headers,
+          body: Buffer.concat(chunks).toString("utf8"),
+        });
+        const reply = answer(index);
+        const send = (): void => {
+          outgoing.writeHead(reply.status ?? 200, {
+            "content-type": "application/json",
+            ...reply.headers,
+          });
+          outgoing.end(reply.body ?? '{"ok":true,"items":[1,2]}');
+        };
+        if (reply.delay === undefined) {
+          send();
+        } else {
+          setTimeout(send, reply.delay);
+        }
+      });
+    });
+    await new Promise<void>((resolve) =>
+      server.listen(0, "127.0.0.1", resolve),
+    );
+    host = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  });
+
+  afterAll(async () => {
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  });
+
+  beforeEach(() => {
+    seen.length = 0;
+    answer = () => ({});
+  });
+
+  const clientWith = (
+    transport: TransportOptions = TransportOptions.builder()
+      .maxRetries(0)
+      .build(),
+    base: string = host,
+    clientOptions: { callHook?: CallHook } = {},
+  ): Client =>
+    new Client(
+      new BearerAuthenticator(base, "test-token"),
+      transport,
+      clientOptions,
+    );
+
+  // bhv: options806
+  test("the request method sends the method the path under the base URL and the headers it was given and returns the status the headers the raw body and the decoded JSON", async () => {
+    answer = () => ({
+      headers: { "x-answer": "yes" },
+      body: '{"ok":true,"items":[1,2]}',
+    });
+    const client = clientWith();
+
+    const result = await client.request("get", "/things/42", undefined, {
+      "X-Trace": "abc",
+    });
+
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!.method).toBe("GET");
+    expect(seen[0]!.url).toBe("/things/42");
+    expect(seen[0]!.headers["x-trace"]).toBe("abc");
+    expect(result.statusCode).toBe(200);
+    expect(result.headers.get("x-answer")).toBe("yes");
+    expect(result.rawBody).toBe('{"ok":true,"items":[1,2]}');
+    expect(result.data).toEqual({ ok: true, items: [1, 2] });
+    await client.close();
+  });
+
+  // bhv: options807
+  test("the request method sends a body as JSON with the content type application/json and repeats the key of a list query value and leaves out a null query value and sends no body for a null body", async () => {
+    const client = clientWith();
+
+    await client.request(
+      "POST",
+      "/things",
+      { tag: ["a", "b"], skip: null, n: 3, flag: true },
+      undefined,
+      { a: 1, b: [null] },
+    );
+    await client.request("POST", "/things", undefined, undefined, null);
+
+    expect(seen[0]!.url).toBe("/things?tag=a&tag=b&n=3&flag=true");
+    expect(seen[0]!.headers["content-type"]).toBe("application/json");
+    expect(seen[0]!.body).toBe('{"a":1,"b":[null]}');
+    expect(seen[1]!.body).toBe("");
+    expect(seen[1]!.headers["content-type"]).toBeUndefined();
+    await client.close();
+  });
+
+  // bhv: options808
+  test("the request method applies the authenticator the default headers and the retries of the client as a documented call does and a header it is given wins over a default header", async () => {
+    answer = (index) =>
+      index === 0 ? { status: 503, headers: { "retry-after-ms": "1" } } : {};
+    const transport = TransportOptions.builder()
+      .maxRetries(2)
+      .jitter(false)
+      .defaultHeader("X-Default", "client")
+      .defaultHeader("X-Kept", "kept")
+      .build();
+    const client = clientWith(transport);
+
+    const result = await client.request("GET", "/things", undefined, {
+      "X-Default": "call",
+    });
+
+    expect(result.statusCode).toBe(200);
+    expect(seen).toHaveLength(2);
+    expect(seen[1]!.headers["authorization"]).toBe("Bearer test-token");
+    expect(seen[1]!.headers["x-default"]).toBe("call");
+    expect(seen[1]!.headers["x-kept"]).toBe("kept");
+    await client.close();
+  });
+
+  // bhv: options809
+  test("the request method raises the typed error of the status for a non-2xx answer the same type a documented call raises", async () => {
+    answer = () => ({ status: 404, body: '{"message":"missing"}' });
+    const client = clientWith();
+
+    const error = await client
+      .request("GET", "/things/1")
+      .catch((e: unknown) => e);
+    const documented = await client.pet.getPetById(1n).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(NotFoundException);
+    expect(error).toBeInstanceOf(ApiException);
+    expect((error as ApiException).statusCode).toBe(404);
+    expect((error as Error).constructor).toBe(
+      (documented as Error).constructor,
+    );
+    await client.close();
+  });
+
+  // bhv: options810
+  test("the request method refuses an unknown HTTP method and a path that neither starts with a slash nor is an absolute URL before any request with the canonical message", async () => {
+    const client = clientWith();
+
+    const method = await client
+      .request("FETCH", "/things")
+      .catch((e: unknown) => e);
+    const path = await client.request("GET", "things").catch((e: unknown) => e);
+
+    expect((method as Error).constructor).toBe(TypeError);
+    expect((method as Error).message).toBe("Unsupported HTTP method 'FETCH'");
+    expect((path as Error).constructor).toBe(TypeError);
+    expect((path as Error).message).toBe(
+      "The path must start with '/' or be an absolute URL",
+    );
+    expect(seen).toHaveLength(0);
+    await client.close();
+  });
+
+  // bhv: options811
+  test("the request method reports the call to the call hook with the operation id request and the path as the URL template", async () => {
+    const started: Array<{
+      operationId: string;
+      urlTemplate: string;
+      method: string;
+    }> = [];
+    const callHook = {
+      start: (info: {
+        operationId: string;
+        urlTemplate: string;
+        method: string;
+      }) => {
+        started.push({
+          operationId: info.operationId,
+          urlTemplate: info.urlTemplate,
+          method: info.method,
+        });
+        return { finish: () => undefined };
+      },
+    };
+    const client = clientWith(undefined, host, { callHook });
+
+    await client.request("DELETE", "/things/42");
+
+    expect(started).toEqual([
+      { operationId: "request", urlTemplate: "/things/42", method: "DELETE" },
+    ]);
+    await client.close();
+  });
+
+  // bhv: options812
+  test("the request method ends a call that was cancelled before or during the request with the cancellation error of the language and a per call timeout shorter than the answer raises the network timeout error", async () => {
+    answer = () => ({ delay: 600 });
+    const client = clientWith();
+
+    const before = await client
+      .request("GET", "/slow", undefined, undefined, undefined, {
+        signal: AbortSignal.abort(),
+      })
+      .catch((e: unknown) => e);
+    const controller = new AbortController();
+    const during = client
+      .request("GET", "/slow", undefined, undefined, undefined, {
+        signal: controller.signal,
+      })
+      .catch((e: unknown) => e);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    controller.abort();
+    const timeout = await client
+      .request("GET", "/slow", undefined, undefined, undefined, {
+        timeout: 100,
+      })
+      .catch((e: unknown) => e);
+
+    expect((before as Error).name).toBe("AbortError");
+    expect(((await during) as Error).name).toBe("AbortError");
+    expect(timeout).toBeInstanceOf(NetworkTimeoutException);
+    await client.close();
+  });
+
+  // bhv: options813
+  test("the request method sends an absolute URL as it is and a path with a query keeps it and appends the query it was given with an ampersand", async () => {
+    const client = clientWith(undefined, "http://127.0.0.1:1");
+
+    await client.request("GET", `${host}/absolute/path?x=1`);
+    const other = clientWith();
+    await other.request("GET", "/search?q=a%20b", { page: 2 });
+
+    expect(seen[0]!.url).toBe("/absolute/path?x=1");
+    expect(seen[1]!.url).toBe("/search?q=a%20b&page=2");
+    await client.close();
+    await other.close();
   });
 });

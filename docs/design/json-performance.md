@@ -76,7 +76,7 @@ Any codec has to keep the contract the serializer enforces today, or it is faste
 | python | No | Remove the pure-Python depth scan and the wrapper first (about 12 of 28 us on a medium decode); a pure-Python codec is only about 1.5x faster than pydantic-core. |
 | rust | No | serde derive is the codec; the 1.2 to 1.7x gap is the shell's depth scan and float pre-walk, which a cheaper single pass would close. simd-json and sonic-rs are an opt-in, not a default. |
 | java | No | Within 10% of a hand-written codec, and Blackbird and Afterburner change nothing. |
-| csharp | Not for speed | Within noise. Source generation is worth doing only for trimming and AOT, and needs the enum converters made accessible first. |
+| csharp | Not for speed | Within noise. Source generation is used for trimming and AOT, not for speed (D470). |
 | kotlin, dart, swift, elixir, ruby | Not measured | Expected not to need one: kotlin already uses kotlinx.serialization (compile-time plugin, same JVM as java), dart and elixir already map fields in generated code, swift uses synthesized Codable. Ruby was not read closely enough to say. These are readings of the generated sources, not measurements. |
 
 The order is php, go, node. The go finding (repeated decoding) and the python finding (the depth scan) are cheaper to fix than a codec and should be done whether or not a codec is built; the box for each is its own issue.

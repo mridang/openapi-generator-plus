@@ -60,6 +60,16 @@ class ElixirTemplateViewTest {
     }
 
     @Test
+    void anAbsentThreeStateFieldIsPassedOverAndNotSent() {
+        final ElixirTemplateView threeState = of(Map.of("threeStateOptional", true, "moduleName", "Acme"));
+        assertEquals(
+                List.of("defp check_field(Acme.PatchValue, _path, _checks), do: :ok"), threeState.absentFieldClauses());
+        assertEquals("is_nil(v) or Acme.PatchValue.absent?(v)", threeState.unsentCondition());
+        assertEquals(List.of(), of(Map.of("moduleName", "Acme")).absentFieldClauses());
+        assertEquals("is_nil(v)", of(Map.of("moduleName", "Acme")).unsentCondition());
+    }
+
+    @Test
     void theCredoTestDirectoriesAreListedOnlyWithTests() {
         assertEquals(List.of("\"test/\","), of(Map.of("hasUnitTests", true)).testsDirectories());
         assertEquals(List.of(), of(Map.of("hasUnitTests", false)).testsDirectories());

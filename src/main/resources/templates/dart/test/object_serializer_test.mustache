@@ -3453,6 +3453,53 @@ void main() {
     });
 {{/dartTupleRoundTrips}}
 
+    test('a PATCH body property that is left out is not written and takes no schema default', tags: ['threestate001'], () {
+      expect(serialize(const PetProfileUpdate()), equals('{}'));
+    });
+
+    test('a PATCH body property set to null is written as null', tags: ['threestate002'], () {
+      expect(
+        jsonDecode(serialize(const PetProfileUpdate(nickname: {{threeStateType}}.ofNull(), motto: {{threeStateType}}.ofNull()))),
+        equals({'nickname': null, 'motto': null}),
+      );
+    });
+
+    test('a PATCH body property set to a value is written as that value', tags: ['threestate003'], () {
+      final update = PetProfileUpdate(
+        nickname: const {{threeStateType}}.of('Rex'),
+        birthday: {{threeStateType}}.of(DateTime.utc(2024, 2, 29)),
+        aliases: const {{threeStateType}}.of(['Rexy']),
+        accessCode: const {{threeStateType}}.of({{secretTypeName}}('1234')),
+        keeper: const {{threeStateType}}.of(PetKeeperUpdate(phone: {{threeStateType}}.ofNull())),
+      );
+      expect(jsonDecode(serialize(update)), equals(jsonDecode('{"nickname":"Rex","birthday":"2024-02-29","aliases":["Rexy"],"accessCode":"1234","keeper":{"phone":null}}')));
+      expect(update.toString(), isNot(contains('1234')));
+    });
+
+    test('a PATCH body reads an absent key, a null and a value as three states and writes each back', tags: ['threestate004'], () {
+      const json = '{"nickname":null,"weight":4.5,"temperament":"calm","keeper":{"phone":null}}';
+      final update = deserialize<PetProfileUpdate>(json, PetProfileUpdate.fromJson)!;
+      expect(update.nickname.isNull, isTrue);
+      expect(update.weight.value, equals(4.5));
+      expect(update.motto.isAbsent, isTrue);
+      expect(update.keeper.value?.phone.isNull, isTrue);
+      expect(jsonDecode(serialize(update)), equals(jsonDecode(json)));
+    });
+
+    test('a PATCH body with a null property is not equal to one with that property absent', tags: ['threestate005'], () {
+      const absent = PetProfileUpdate();
+      const cleared = PetProfileUpdate(nickname: {{threeStateType}}.ofNull());
+      expect(cleared, isNot(equals(absent)));
+      expect(cleared, equals(const PetProfileUpdate(nickname: {{threeStateType}}.ofNull())));
+    });
+
+    test('a copy of a PATCH body can clear one property and keeps the absent ones absent', tags: ['threestate006'], () {
+      const update = PetProfileUpdate(nickname: {{threeStateType}}.of('Rex'));
+      final cleared = update.copyWith(nickname: const {{threeStateType}}.ofNull());
+      expect(serialize(cleared), equals('{"nickname":null}'));
+      expect(serialize(update), equals('{"nickname":"Rex"}'));
+    });
+
     test('a nullable property with a default that is null is written as null and reads back as null', tags: ['serialization851'], () {
       final decoded = Defaults.fromJson(jsonDecode('{"label":null}') as Map<String, dynamic>);
       final json = serialize(decoded);

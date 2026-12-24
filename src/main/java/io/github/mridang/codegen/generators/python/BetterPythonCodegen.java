@@ -644,6 +644,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             filePlan.add("event_stream.mustache", packagePath, "event_stream.py");
             filePlan.add("server_sent_event.mustache", packagePath, "server_sent_event.py");
             filePlan.add("stream_options.mustache", packagePath, "stream_options.py");
+            filePlan.add("request_options.mustache", packagePath, "request_options.py");
             filePlan.add("json_lines_stream.mustache", packagePath, "json_lines_stream.py");
             filePlan.add("sse_stream.mustache", packagePath, "sse_stream.py");
             filePlan.add("base_api.mustache", apiPath, "base_api.py");
@@ -1294,10 +1295,10 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         final Map<String, Object> context = options.context();
         final ImportPlanner.Plan plan = planImportsOf(
                 optionsParams.stream().map(p -> p.dataType).toList());
-        /* The template prints the per-call settings, which are Optional and a Mapping (F827). */
+        /* The template prints the per-call settings, which are Optional, a Mapping and an Any (F827, D405). */
         final List<String> imports = new ArrayList<>(plan.lines());
         imports.add("from dataclasses import dataclass");
-        imports.add("from typing import Mapping, Optional");
+        imports.add("from typing import Any, Mapping, Optional");
         context.put("imports", mergeImports(imports));
         for (int i = 0; i < optionsParams.size(); i++) {
             completeOptionsRow(options.rows().get(i));

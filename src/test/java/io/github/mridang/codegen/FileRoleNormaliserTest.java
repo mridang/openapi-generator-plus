@@ -73,6 +73,7 @@ class FileRoleNormaliserTest {
             row("java", "src/spec/java/com/example/petstore/PetstoreSpec.java", Kind.TEST, "petstorespec"),
             row("swift", "Tests/PetstoreClientTests/ApiClientTests.swift", Kind.TEST, "apiclienttests"),
             row("ruby", "sig/petstore/client/api_client.rbs", Kind.TYPE_DECLARATION, "apiclient"),
+            row("ruby", "rbi/petstore/client/api_client.rbi", Kind.TYPE_DECLARATION, "apiclient"),
             row("go", "examples/quickstart/main.go", Kind.EXAMPLE, "main"),
             row("php", "examples/quickstart.php", Kind.EXAMPLE, "quickstart"),
             row("csharp", "examples/Quickstart/Quickstart.csproj", Kind.EXAMPLE, "quickstart"),

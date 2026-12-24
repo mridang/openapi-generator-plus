@@ -13,6 +13,7 @@ public final class RegisterPetWebhookOptions {
   @Nullable private Integer maxRetries;
   @Nullable private Map<String, String> headers;
   @Nullable private String rawQuery;
+  @Nullable private Map<String, Object> rawBody;
 
   /**
    * Creates an options instance with the required parameters.
@@ -168,6 +169,35 @@ public final class RegisterPetWebhookOptions {
   @Nullable
   public String rawQuery() {
     return rawQuery;
+  }
+
+  /**
+   * Fields for the request body that the specification does not declare. They are merged into the
+   * top level of a JSON object body after the documented properties, in the order of the map, and a
+   * key with the name of a documented property replaces its value. An operation with no request
+   * body sends the map as its whole body. A value of {@code null} is sent as JSON {@code null}. A
+   * call whose request body is not a JSON object (a form, multipart, binary, array or scalar body)
+   * is refused before anything is sent.
+   *
+   * @param rawBody the fields to send, or {@code null} (or empty) to send none
+   * @return this options instance for chaining
+   */
+  public RegisterPetWebhookOptions rawBody(@Nullable Map<String, Object> rawBody) {
+    this.rawBody =
+        rawBody == null
+            ? null
+            : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(rawBody));
+    return this;
+  }
+
+  /**
+   * Returns the per-call raw body fields.
+   *
+   * @return a copy of the fields in their order, or {@code null} when none were set
+   */
+  @Nullable
+  public Map<String, Object> rawBody() {
+    return rawBody == null ? null : new java.util.LinkedHashMap<>(rawBody);
   }
 
   /* RFC 3986 query characters: ASCII letters, digits, -._~, !$&'()*+,;=, :@/? and a percent

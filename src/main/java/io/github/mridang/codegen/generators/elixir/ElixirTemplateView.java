@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.elixir;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import java.util.List;
 import java.util.Map;
 import java.util.function.UnaryOperator;
@@ -61,6 +62,21 @@ public final class ElixirTemplateView {
         return OptionalBlock.of(isSet("generateTests")
                 ? "stream_data ~> 1.1  # test/object_serializer_test.exs (the D220 round trip)"
                 : null);
+    }
+
+    /** The clause that passes over an absent three-state field, none when the package has no such field (D460). */
+    public List<String> absentFieldClauses() {
+        return OptionalBlock.of(isSet("threeStateOptional")
+                ? "defp check_field(" + threeStateModule() + ", _path, _checks), do: :ok" : null);
+    }
+
+    /** The condition that a field has nothing to send: nil, or absent for a three-state field (D460). */
+    public String unsentCondition() {
+        return "is_nil(v)" + (isSet("threeStateOptional") ? " or " + threeStateModule() + ".absent?(v)" : "");
+    }
+
+    private String threeStateModule() {
+        return properties.get("moduleName") + "." + ModelDescriptor.THREE_STATE_TYPE;
     }
 
     private boolean isSet(String key) {

@@ -30,10 +30,17 @@ class ListPetPageNumbersOptions(
      * percent-encodings.
      */
     val rawQuery: String? = null,
+    /**
+     * A field the specification does not declare, sent in the JSON object body of this call: it is
+     * merged into the top level after the documented properties, in the order of the map, and a key
+     * named like a documented property replaces its value. An operation with no request body sends it
+     * as the whole body; a body that is not a JSON object refuses the call.
+     */
+    val rawBody: Map<String, Any?>? = null,
 ) {
     /**
      * Returns a copy of these options with the given values: every parameter, the timeout, the retry
-     * count, the headers and the raw query keep the value they have here unless a new one is passed. A paged list
+     * count, the headers, the raw query and the raw body keep the value they have here unless a new one is passed. A paged list
      * uses it to send each page with its own cursor and leaves the caller's options untouched.
      */
     internal fun copy(
@@ -43,6 +50,7 @@ class ListPetPageNumbersOptions(
         headers: Map<String, String>? = this.headers,
         maxRetries: Int? = this.maxRetries,
         rawQuery: String? = this.rawQuery,
+        rawBody: Map<String, Any?>? = this.rawBody,
     ): ListPetPageNumbersOptions =
         ListPetPageNumbersOptions(
             page = page,
@@ -51,5 +59,6 @@ class ListPetPageNumbersOptions(
             headers = headers,
             maxRetries = maxRetries,
             rawQuery = rawQuery,
+            rawBody = rawBody,
         )
 }

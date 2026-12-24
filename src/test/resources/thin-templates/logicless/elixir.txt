@@ -93,6 +93,7 @@ template elixir/object_serializer.mustache
 template elixir/page.mustache
 template elixir/paginator.mustache
 template elixir/readme.mustache
+template elixir/request_options.mustache
 template elixir/response_headers.mustache
 template elixir/server_configuration.mustache
 template elixir/server_sent_event.mustache
@@ -298,6 +299,7 @@ template elixir/test/paginator_test.mustache
 template elixir/test/response_headers_test.mustache
 template elixir/api/api_server_url_template.mustache
 template elixir/models/model_open_properties.mustache
+template elixir/patch_value.mustache
 loop vendorExtensions.ex.orderedBodies
 loop exValueNotes
 loop vendorExtensions.decided.queryStrings
@@ -331,3 +333,5 @@ loop elixirPlainUrls
 loop exAdditionalTypes
 loop exAdditionalEntries
 loop exSecretAliases
+loop elixirView.absentFieldClauses
+loop threeStateOptional

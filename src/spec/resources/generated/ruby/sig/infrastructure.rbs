@@ -333,6 +333,13 @@ module Petstore::Client
     def at_least!: (Integer, untyped, String) -> Integer?
   end
 
+  class RequestOptions
+    attr_reader timeout: Numeric?
+    attr_reader max_retries: Integer?
+    attr_reader cancellation_token: CancellationToken?
+    def initialize: (?timeout: Numeric?, ?max_retries: Integer?, ?cancellation_token: CancellationToken?) -> void
+  end
+
   module EventStream
     class TooLongError < StandardError
     end
@@ -786,9 +793,9 @@ module Petstore::Client
     def jitter: () -> bool
 
     def initialize: (?TransportOptions?, ?clock: untyped) -> void
-    def send_request: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?) -> ApiHttpResponse
+    def send_request: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?, ?cancellation_token: CancellationToken?) -> ApiHttpResponse
     def send_streaming: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?, ?idle_timeout: (Integer | Float)?) -> ApiStreamResponse
-    def with_client_cancellation: [T] () { () -> T } -> T
+    def with_client_cancellation: [T] (?CancellationToken?) { () -> T } -> T
     def remaining_call_options: (Hash[Symbol, untyped], Float, Integer) -> Hash[Symbol, untyped]
     def close: () -> void
     def self.supported_encodings: () -> String
@@ -955,7 +962,10 @@ module Petstore::Client
     INT64_RANGE: Range[Integer]
     def self.stringify: (untyped) -> String
     def self.encode_base64_param: (String?) -> String?
-    def self.serialize: (untyped) -> String
+    def self.serialize: (untyped, ?Hash[String, untyped]?) -> String
+    def self.serialize_json_value: (untyped) -> String
+    private def self.merge_raw_body: (untyped, Hash[String, untyped]) -> untyped
+    private def self.raw_json_value: (untyped) -> untyped
     def self.encode_oneof_body: (untyped, String) -> untyped
     def self.parse_json: (String, ?symbolize_names: bool, ?decimal: bool) -> untyped
     private def self.exact_number_pattern: () -> Regexp
@@ -1300,8 +1310,10 @@ module Petstore::Client
     attr_reader store: Api::StoreApi
     attr_reader tasks: Api::TasksApi
     @api_client: DefaultApiClient
+    @generic_api: Api::BaseApi
     def initialize: (?Auth::Authenticator?, ?TransportOptions?, ?pet_store_basic: Auth::Authenticator?, ?admin_basic: Auth::Authenticator?, ?archive_digest: Auth::Authenticator?, ?pet_store_bearer: Auth::Authenticator?, ?service_token: Auth::Authenticator?, ?api_key_header: Auth::Authenticator?, ?internal_api_key: Auth::Authenticator?, ?api_key_query: Auth::Authenticator?, ?session_cookie: Auth::Authenticator?, ?api_key: Auth::Authenticator?, ?machine_auth: Auth::Authenticator?, ?legacy_auth: Auth::Authenticator?, ?user_auth: Auth::Authenticator?, ?browser_auth: Auth::Authenticator?, ?device_auth: Auth::Authenticator?, ?adoption_auth: Auth::Authenticator?, ?pkce_auth: Auth::Authenticator?, ?adoption_client_auth: Auth::Authenticator?, ?sso_auth: Auth::Authenticator?, ?partner_auth: Auth::Authenticator?, ?call_hook: _CallHook?, ?clock: untyped) -> void
     def close: () -> void
+    def request: ((String | Symbol), String, ?Hash[String, untyped]?, ?Hash[String, String]?, ?untyped, ?RequestOptions?) -> ApiResult[untyped]
     def self.with_token: (String, ?String?, ?TransportOptions?, ?token_provider: (^() -> String)?, ?call_hook: _CallHook?, ?clock: untyped) -> Petstore
     def self.with_authenticator: (Auth::Authenticator, ?TransportOptions?, ?call_hook: _CallHook?, ?clock: untyped) -> Petstore
   end
@@ -1326,6 +1338,7 @@ module Petstore::Client
       private def invoke_api_for_sse: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?item_type: String?, ?terminator: String?, ?stream_options: StreamOptions?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?) -> SseStream
       private def invoke_api_for_stream: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?) -> ApiResult[ByteStream]
       private def invoke_api: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, String?, ?(Auth::Authenticator | Object)?, ?operation_id: String?) -> untyped
+      def request: ((String | Symbol), String, ?Hash[String, untyped]?, ?Hash[String, String]?, ?untyped, ?RequestOptions?) -> ApiResult[untyped]
       private
       def authenticated_headers: (Hash[String, String], untyped, untyped, String, Hash[String, String]) -> Hash[String, String]
       def credentialed_headers: (Hash[String, String], untyped, untyped, String, Hash[String, String]) -> Hash[String, String]
@@ -1349,9 +1362,14 @@ module Petstore::Client
       def merge_call_headers: (Hash[String, String], untyped) -> void
       def drop_refused_token: (untyped, Hash[String, String], Hash[Symbol, untyped]?) -> void
       RAW_QUERY_PATTERN: Regexp
+      REQUEST_METHODS: Array[String]
       def validate_raw_query: (untyped) -> void
       def append_raw_query: (String, String?) -> String
       def transport_call_options: (untyped) -> Hash[Symbol, untyped]
+      def option_of: (untyped, Symbol) -> untyped
+      def merged_raw_body: (untyped, untyped, String?, bool) -> String?
+      def request_query: (Hash[String, untyped]?) -> Hash[String, untyped]
+      def decode_untyped: (ApiResult[untyped], String, String) -> ApiResult[untyped]
       def remaining_deadline: (Hash[Symbol, untyped], Float) -> Hash[Symbol, untyped]
       def replay_options: (Hash[Symbol, untyped], Float, Integer) -> Hash[Symbol, untyped]
       def build_query_string: (Hash[String, untyped]) -> String

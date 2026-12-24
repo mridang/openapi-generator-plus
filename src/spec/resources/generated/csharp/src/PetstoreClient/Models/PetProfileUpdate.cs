@@ -99,6 +99,23 @@ public record PetProfileUpdate
     public PatchValue<SecretString?> AccessCode { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonPropertyName("trackerId")]
+    public PatchValue<Guid?> TrackerId { get; init; }
+
+    [JsonConverter(typeof(PatchValueConverter<decimal?, DecimalStringConverter>))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonPropertyName("insuredFor")]
+    public PatchValue<decimal?> InsuredFor { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonPropertyName("walkTime")]
+    public PatchValue<TimeSpan?> WalkTime { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonPropertyName("pawPrint")]
+    public PatchValue<byte[]?> PawPrint { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [JsonPropertyName("motto")]
     public PatchValue<string?> Motto { get; init; }
 
@@ -143,6 +160,22 @@ public record PetProfileUpdate
                         this.AccessCode,
                         other.AccessCode
                     )
+                    && EqualityComparer<PatchValue<Guid?>>.Default.Equals(
+                        this.TrackerId,
+                        other.TrackerId
+                    )
+                    && EqualityComparer<PatchValue<decimal?>>.Default.Equals(
+                        this.InsuredFor,
+                        other.InsuredFor
+                    )
+                    && EqualityComparer<PatchValue<TimeSpan?>>.Default.Equals(
+                        this.WalkTime,
+                        other.WalkTime
+                    )
+                    && EqualityComparer<PatchValue<byte[]?>>.Default.Equals(
+                        this.PawPrint,
+                        other.PawPrint
+                    )
                     && EqualityComparer<PatchValue<string?>>.Default.Equals(this.Motto, other.Motto)
                     && EqualityComparer<PatchValue<PetKeeperUpdate?>>.Default.Equals(
                         this.Keeper,
@@ -162,6 +195,10 @@ public record PetProfileUpdate
         hash.Add(this.Temperament);
         hash.Add(this.Aliases);
         hash.Add(this.AccessCode);
+        hash.Add(this.TrackerId);
+        hash.Add(this.InsuredFor);
+        hash.Add(this.WalkTime);
+        hash.Add(this.PawPrint);
         hash.Add(this.Motto);
         hash.Add(this.Keeper);
         hash.Add(this.Listed);
@@ -185,7 +222,16 @@ public record PetProfileUpdate
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Temperament));
         sb.Append(", Aliases=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Aliases));
-        sb.Append(", AccessCode=").Append(this.AccessCode is null ? "null" : "***");
+        sb.Append(", AccessCode=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.AccessCode));
+        sb.Append(", TrackerId=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.TrackerId));
+        sb.Append(", InsuredFor=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.InsuredFor));
+        sb.Append(", WalkTime=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.WalkTime));
+        sb.Append(", PawPrint=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.PawPrint));
         sb.Append(", Motto=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Motto));
         sb.Append(", Keeper=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Keeper));

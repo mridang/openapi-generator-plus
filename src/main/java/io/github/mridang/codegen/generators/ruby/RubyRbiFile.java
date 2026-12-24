@@ -34,8 +34,9 @@ final class RubyRbiFile {
     private static final Pattern LINE_BREAK = Pattern.compile("\\R");
     private static final Pattern COMMA = Pattern.compile("\\s*,\\s*");
     private static final Pattern USE = Pattern.compile("use (\\S+::(\\w+))");
-    private static final Pattern SCOPE = Pattern.compile(
-            "(class|module|interface) ([\\w:]+)(?:\\[([^\\]]*)\\])?(?: < ([\\w:]+)(?:\\[(.*)\\])?)?");
+    private static final Pattern SCOPE = Pattern.compile("(class|module|interface) ([\\w:]+)(.*)");
+    private static final Pattern TYPE_PARAMETERS = Pattern.compile("\\[([^\\]]*)\\](.*)");
+    private static final Pattern PARENT = Pattern.compile(" < ([\\w:]+)(?:\\[(.*)\\])?");
     private static final Pattern MIXIN = Pattern.compile("(include|extend) ([\\w:]+)(?:\\[(.*)\\])?");
     private static final Pattern ATTRIBUTE = Pattern.compile("(attr_(?:reader|writer|accessor)) (\\w+[?!]?): (.+)");
     private static final Pattern CONSTANT = Pattern.compile("([A-Z]\\w*): (.+)");
@@ -127,22 +128,28 @@ final class RubyRbiFile {
 
     private void open(final Matcher scope) {
         final Map<String, String> names = new HashMap<>(uses);
-        final String parameters = scope.group(3);
+        final Matcher parameters = TYPE_PARAMETERS.matcher(scope.group(3));
+        final boolean generic = parameters.matches();
         final List<String> members = new ArrayList<>();
-        if (parameters != null) {
-            for (final String parameter : COMMA.splitAsStream(parameters).toList()) {
+        if (generic) {
+            for (final String parameter : COMMA.splitAsStream(parameters.group(1)).toList()) {
                 /* A type member called T would hide the T module of Sorbet, and Enumerable calls its own Elem. */
                 final String member = "T".equals(parameter) ? "Elem" : parameter;
                 names.put(parameter, member);
                 members.add(member + " = type_member");
             }
         }
-        final String parent = scope.group(4);
-        write(Last.MEMBER, scope.group(1) + " " + scope.group(2) + (parent == null ? "" : " < " + parent));
+        final String rest = generic ? parameters.group(2) : scope.group(3);
+        final Matcher parent = PARENT.matcher(rest);
+        final boolean inherits = parent.matches();
+        if (!inherits && !rest.isEmpty()) {
+            throw unreadable(scope.group());
+        }
+        write(Last.MEMBER, scope.group(1) + " " + scope.group(2) + (inherits ? " < " + parent.group(1) : ""));
         scopes.push(new Scope(names));
         last = Last.OPENING;
-        if (scope.group(5) != null) {
-            members.add(fixedElement(scope.group(5), names));
+        if (inherits && parent.group(2) != null) {
+            members.add(fixedElement(parent.group(2), names));
         }
         if (!members.isEmpty()) {
             write(Last.CONSTANT, "extend T::Generic");
@@ -193,11 +200,15 @@ final class RubyRbiFile {
         }
         final Matcher method = METHOD.matcher(statement);
         if (!method.matches()) {
-            throw new IllegalArgumentException("Cannot read the RBS declaration \"" + statement + "\"");
+            throw unreadable(statement);
         }
         if (!scope.restricted) {
             method(method.group(1) + method.group(2), new RubyRbiTypes(method.group(3), scope.names).forms());
         }
+    }
+
+    private static IllegalArgumentException unreadable(final String statement) {
+        return new IllegalArgumentException("Cannot read the RBS declaration \"" + statement + "\"");
     }
 
     private void mix(final Matcher mixin, final Scope scope) {

@@ -14,10 +14,19 @@ package models
 import (
 	"encoding/json"
 	"fmt"
+	"time"
+
+	"petstore/pkg/internal/exactdecimal"
+
+	"petstore/pkg/internal/protoduration"
 
 	"petstore/pkg/secret"
 
 	"cloud.google.com/go/civil"
+
+	"github.com/google/uuid"
+
+	"github.com/shopspring/decimal"
 )
 
 // PetProfileUpdate is a model class generated from the OpenAPI schema.
@@ -89,6 +98,10 @@ type PetProfileUpdate struct {
 	Temperament Nullable[PetProfileUpdateTemperamentEnum] `json:"temperament,omitzero"`
 	Aliases     Nullable[[]string]                        `json:"aliases,omitzero"`
 	AccessCode  Nullable[secret.SecretString]             `json:"accessCode,omitzero"`
+	TrackerId   Nullable[uuid.UUID]                       `json:"trackerId,omitzero"`
+	InsuredFor  Nullable[decimal.Decimal]                 `json:"insuredFor,omitzero"`
+	WalkTime    Nullable[time.Duration]                   `json:"walkTime,omitzero"`
+	PawPrint    Nullable[[]byte]                          `json:"pawPrint,omitzero"`
 	Motto       Nullable[string]                          `json:"motto,omitzero"`
 	Keeper      Nullable[PetKeeperUpdate]                 `json:"keeper,omitzero"`
 	Listed      *bool                                     `json:"listed,omitempty"`
@@ -197,6 +210,54 @@ func (o PetProfileUpdate) WithoutAccessCode() PetProfileUpdate {
 	return o
 }
 
+// WithTrackerId returns a copy of the model with TrackerId replaced; the receiver is unchanged.
+func (o PetProfileUpdate) WithTrackerId(value uuid.UUID) PetProfileUpdate {
+	o.TrackerId = NewNullable(value)
+	return o
+}
+
+// WithoutTrackerId returns a copy of the model with TrackerId left unset; the receiver is unchanged.
+func (o PetProfileUpdate) WithoutTrackerId() PetProfileUpdate {
+	o.TrackerId = Nullable[uuid.UUID]{}
+	return o
+}
+
+// WithInsuredFor returns a copy of the model with InsuredFor replaced; the receiver is unchanged.
+func (o PetProfileUpdate) WithInsuredFor(value decimal.Decimal) PetProfileUpdate {
+	o.InsuredFor = NewNullable(value)
+	return o
+}
+
+// WithoutInsuredFor returns a copy of the model with InsuredFor left unset; the receiver is unchanged.
+func (o PetProfileUpdate) WithoutInsuredFor() PetProfileUpdate {
+	o.InsuredFor = Nullable[decimal.Decimal]{}
+	return o
+}
+
+// WithWalkTime returns a copy of the model with WalkTime replaced; the receiver is unchanged.
+func (o PetProfileUpdate) WithWalkTime(value time.Duration) PetProfileUpdate {
+	o.WalkTime = NewNullable(value)
+	return o
+}
+
+// WithoutWalkTime returns a copy of the model with WalkTime left unset; the receiver is unchanged.
+func (o PetProfileUpdate) WithoutWalkTime() PetProfileUpdate {
+	o.WalkTime = Nullable[time.Duration]{}
+	return o
+}
+
+// WithPawPrint returns a copy of the model with PawPrint replaced; the receiver is unchanged.
+func (o PetProfileUpdate) WithPawPrint(value []byte) PetProfileUpdate {
+	o.PawPrint = NewNullable(value)
+	return o
+}
+
+// WithoutPawPrint returns a copy of the model with PawPrint left unset; the receiver is unchanged.
+func (o PetProfileUpdate) WithoutPawPrint() PetProfileUpdate {
+	o.PawPrint = Nullable[[]byte]{}
+	return o
+}
+
 // WithMotto returns a copy of the model with Motto replaced; the receiver is unchanged.
 func (o PetProfileUpdate) WithMotto(value string) PetProfileUpdate {
 	o.Motto = NewNullable(value)
@@ -245,8 +306,16 @@ func (o PetProfileUpdate) MarshalJSON() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	/* encoding/json writes a time.Duration as nanoseconds; the wire form is the protobuf-JSON string. */
+	if b, err = protoduration.EncodeFields(b, "walkTime"); err != nil {
+		return nil, err
+	}
+	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
+	if b, err = exactdecimal.EncodeFields(b, exactdecimal.Field{Key: "insuredFor", Value: o.InsuredFor.Ptr(), Quoted: true}); err != nil {
+		return nil, err
+	}
 	/* A secret prints its placeholder in every encoder; the wire form carries the value it holds (D288). */
-	if b, err = encodeSecretFields(b, secretField{Key: "accessCode", Value: o.AccessCode}); err != nil {
+	if b, err = encodeSecretFields(b, secretField{Key: "accessCode", Value: o.AccessCode.Ptr()}); err != nil {
 		return nil, err
 	}
 	return b, nil
@@ -297,6 +366,26 @@ func (o *PetProfileUpdate) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["accessCode"]; ok {
 		if err := unmarshalValue(value, &out.AccessCode); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["trackerId"]; ok {
+		if err := decodeChecked(value, &out.TrackerId, "trackerId", checkUuid); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["insuredFor"]; ok {
+		if err := decodeChecked(value, &out.InsuredFor, "insuredFor", checkDecimalString); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["walkTime"]; ok {
+		if err := unmarshalValue(value, &out.WalkTime); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["pawPrint"]; ok {
+		if err := decodeChecked(value, &out.PawPrint, "pawPrint", checkBase64); err != nil {
 			return err
 		}
 	}
