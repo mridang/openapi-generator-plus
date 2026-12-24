@@ -1,8 +1,10 @@
 {{>api_info}}
 
+import * as util from 'node:util';
+import { {{secretTypeName}} } from '../src/secret-string{{importFileExtension}}';
 import { ObjectSerializer } from '../src/object-serializer{{importFileExtension}}';
 import { SerializationException } from '../src/errors/serialization-exception{{importFileExtension}}';
-import { PetWithOwner, PetFood, DryFood, WetFood, PetTreatment, TreatmentRecord, Medication, Surgery, Vehicle, Car, Boat, Truck, Shape, Circle, TitledDiscriminatedMembers, TracingConfiguration2, TracingConfigurationVariants, SlotChoice, TextChoice, DossierSeconds, ReadingLevel } from '../src/models/index{{importFileExtension}}';
+import { PetWithOwner, PetFood, DryFood, WetFood, PetTreatment, TreatmentRecord, Medication, Surgery, Vehicle, Car, Boat, Truck, Shape, Circle, TitledDiscriminatedMembers, TracingConfiguration2, TracingConfigurationVariants, SlotChoice, TextChoice, DossierSeconds, Reading, ReadingLevel, Account } from '../src/models/index{{importFileExtension}}';
 import { Decimal } from '../src/brand{{importFileExtension}}';
 
 describe('Composed Schema', () => {
@@ -670,6 +672,15 @@ describe('Composed Schema union accessors and equality', () => {
       }
     }
     expect(ObjectSerializer.serialize(new ReadingLevel(7))).toBe('7');
+  });
+
+  // bhv: langnode211
+  test('the console form of a model shows the value a union holds and masks a nested secret', () => {
+    const holder = { reading: new Reading({ level: new ReadingLevel('high') }), owner: { account: new Account({ password: new {{secretTypeName}}('s3cret') }) } };
+    const text = util.inspect(holder, { depth: 9 });
+    expect(text).toContain("'high'");
+    expect(text).toContain("password: '***'");
+    expect(text).not.toContain('s3cret');
   });
 
   // bhv: langnode195

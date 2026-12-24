@@ -1260,6 +1260,8 @@ langnode206 | The discovery request is retried under the retry settings of the t
 langnode207 | A string operation decodes a JSON body and a body with no content type
 langnode208 | A body of only white space is decoded and refused, and is never no data
 langnode209 | A field of an exploded object and a query parameter of the same name are both sent, in declaration order
+langnode210 | The first rel parameter of a link names its relations, even when it is empty
+langnode211 | The console form of a model shows the value a union holds and masks a nested secret
 langphp001 | An object without a string form is stringified through its fallback rather than failing.
 langphp002 | A forward slash in a serialized string is written without escaping.
 langphp003 | A string leaf inside a container keeps its text and is never parsed as JSON again.

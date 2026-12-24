@@ -891,6 +891,22 @@ describe("Paginator", () => {
     expect(asked).toEqual([undefined, "http://localhost/items?page=2"]);
   });
 
+  // bhv: langnode210
+  test("the first rel parameter of a link names its relations even when it is empty", async () => {
+    for (const [parameters, sent] of [
+      ['rel=""; rel="next"', 1],
+      ['rel="next"; rel=""', 2],
+      ['rel="prev\tnext"', 2],
+    ] as const) {
+      const server = await feedServer(
+        2,
+        (next, self) => `<${self().url}/pet/feed?page=${next}>; ${parameters}`,
+      );
+      await names(petApi(server).listPetFeedPages());
+      expect(server.seen).toHaveLength(sent);
+    }
+  });
+
   // bhv: pagination029
   test("a next URL in the body is followed and a next URL on another origin is refused", async () => {
     const server = await nextUrlServer(3);
