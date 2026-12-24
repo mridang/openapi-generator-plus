@@ -220,6 +220,10 @@ class TestMetadataTypedAdditionalProperties:
         assert data['createdAt'] == declared_only['createdAt']
         assert data['extra'] == 'y'
 
+        # An unset declared property keeps its name too: the extra of that name is dropped.
+        unset = Metadata(additional_properties={'createdAt': 'x', 'extra': 'y'})
+        assert ObjectSerializer().serialize(unset) == '{"extra":"y"}'
+
 
 class TestModelDocstringNoExampleNull:
 
