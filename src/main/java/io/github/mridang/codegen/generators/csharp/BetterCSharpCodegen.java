@@ -128,7 +128,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      * @return the moniker to write to the library project
      * @throws IllegalArgumentException when the moniker is not supported
      */
-    static String resolveTargetFramework(final String requested) {
+    static String resolveTargetFramework(@Nullable final String requested) {
         if (requested == null || requested.isEmpty()) {
             return DEFAULT_TARGET_FRAMEWORK;
         }
