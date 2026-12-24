@@ -660,8 +660,7 @@ public class BaseApiTest {
             @Override
             public Map<String, String> getAuthHeaders() {
               if (invalidations > 0) {
-                throw new com.example.petstore.errors.OAuth2TokenException(
-                    "re-authentication failed");
+                throw new com.example.petstore.errors.OAuth2TokenException("renewal failed");
               }
               return super.getAuthHeaders();
             }
