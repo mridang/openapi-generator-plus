@@ -136,6 +136,15 @@ internal static class ConstraintValidator
 
     internal static void Minimum(double? value, double limit, string prefix, string name, string message)
     {
+        if (value is double number && (double.IsNaN(number) || number < limit))
+        {
+            throw Refused(prefix, name, message);
+        }
+    }
+
+    /* An integer bound beyond 2^53 is compared as a decimal, which holds every integer of a 64-bit property exactly. */
+    internal static void Minimum(decimal? value, decimal limit, string prefix, string name, string message)
+    {
         if (value < limit)
         {
             throw Refused(prefix, name, message);
@@ -143,6 +152,15 @@ internal static class ConstraintValidator
     }
 
     internal static void Maximum(double? value, double limit, string prefix, string name, string message)
+    {
+        if (value is double number && (double.IsNaN(number) || number > limit))
+        {
+            throw Refused(prefix, name, message);
+        }
+    }
+
+    /* An integer bound beyond 2^53 is compared as a decimal, which holds every integer of a 64-bit property exactly. */
+    internal static void Maximum(decimal? value, decimal limit, string prefix, string name, string message)
     {
         if (value > limit)
         {
@@ -152,6 +170,15 @@ internal static class ConstraintValidator
 
     internal static void ExclusiveMinimum(double? value, double limit, string prefix, string name, string message)
     {
+        if (value is double number && (double.IsNaN(number) || number <= limit))
+        {
+            throw Refused(prefix, name, message);
+        }
+    }
+
+    /* An integer bound beyond 2^53 is compared as a decimal, which holds every integer of a 64-bit property exactly. */
+    internal static void ExclusiveMinimum(decimal? value, decimal limit, string prefix, string name, string message)
+    {
         if (value <= limit)
         {
             throw Refused(prefix, name, message);
@@ -159,6 +186,15 @@ internal static class ConstraintValidator
     }
 
     internal static void ExclusiveMaximum(double? value, double limit, string prefix, string name, string message)
+    {
+        if (value is double number && (double.IsNaN(number) || number >= limit))
+        {
+            throw Refused(prefix, name, message);
+        }
+    }
+
+    /* An integer bound beyond 2^53 is compared as a decimal, which holds every integer of a 64-bit property exactly. */
+    internal static void ExclusiveMaximum(decimal? value, decimal limit, string prefix, string name, string message)
     {
         if (value >= limit)
         {
@@ -173,7 +209,7 @@ internal static class ConstraintValidator
             return;
         }
         double quotient = number / limit;
-        if (Math.Abs(quotient - Math.Round(quotient)) >= 1e-9)
+        if (!double.IsFinite(quotient) || Math.Abs(quotient - Math.Round(quotient)) >= 1e-9)
         {
             throw Refused(prefix, name, message);
         }

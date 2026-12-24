@@ -6213,6 +6213,50 @@ public class BaseApiTest
         }
     }
 
+    [Fact(DisplayName = "a NaN in a bounded number is refused as outside its bound")]
+    [Trait("bhv", "langcsharp089")]
+    public async global::System.Threading.Tasks.Task ANaNInABoundedNumberIsRefusedAsOutsideItsBound()
+    {
+        var client = new ScriptedApiClient(204);
+
+        ArgumentException refused = await Assert.ThrowsAsync<ArgumentException>(() =>
+            ConstraintApi(client, true).SubmitAllowanceAsync(ValidAllowance with { Ratio = double.NaN })
+        );
+
+        Assert.Equal("Invalid request body: ratio must be greater than 0", refused.Message);
+        Assert.Empty(client.Sent);
+    }
+
+    [Fact(DisplayName = "an integer bound above 2 to the power 53 is compared exactly")]
+    [Trait("bhv", "langcsharp090")]
+    public async global::System.Threading.Tasks.Task AnIntegerBoundAbove2ToThePower53IsComparedExactly()
+    {
+        var client = new ScriptedApiClient(204);
+
+        ArgumentException refused = await Assert.ThrowsAsync<ArgumentException>(() =>
+            ConstraintApi(client, true)
+                .SubmitAllowanceAsync(
+                    ValidAllowance with
+                    {
+                        Tier = ValidTier with { Serial = 18014398509481984L },
+                    }
+                )
+        );
+        await ConstraintApi(client, true)
+            .SubmitAllowanceAsync(
+                ValidAllowance with
+                {
+                    Tier = ValidTier with { Serial = 18014398509481983L },
+                }
+            );
+
+        Assert.Equal(
+            "Invalid request body: tier.serial must be less than or equal to 18014398509481983",
+            refused.Message
+        );
+        Assert.Single(client.Sent);
+    }
+
     [Fact(DisplayName = "a violation inside a held model or a list names its path")]
     [Trait("bhv", "models708")]
     public async global::System.Threading.Tasks.Task AViolationInsideAHeldModelOrAListNamesItsPath()
