@@ -16,7 +16,7 @@ import {
 } from '../src/object-serializer{{importFileExtension}}';
 import { ValueSerializer } from '../src/value-serializer{{importFileExtension}}';
 import { {{rootErrorClassName}}, SerializationException } from '../src/errors/index{{importFileExtension}}';
-import { GeoPoint, NativeValues, Account, Allowance, BinaryVault, Category, Department, Employee, EdgeCases, ModelError, ModelResult, Separator, DryFood, WetFood, PetFood, PetPassport, Pet, PetStatusEnum, Order, OrderStatusEnum, TreeNode, Defaults, DefaultsModeEnum, FormatDefaults, StockItem, Priority, Availability, PhotoMetadata, PhotoMetadataLocation, Metadata, PetWithOwner, StrictTag, Ledger, Roster, Tag, RequiredNullable, Tier, Rank, Stage, Subscription, SubscriptionIntervalEnum, Swatch, Reading, Audit, Shipment, Parcel, ParcelSeal, ParcelSealKeyed, Letter, Packet, EnumFlags, Moments, Quota, DocumentShapes } from '../src/models/index{{importFileExtension}}';
+import { GeoPoint, NativeValues, Account, Allowance, BinaryVault, Category, Department, Employee, EdgeCases, ModelError, ModelResult, Separator, DryFood, WetFood, PetFood, PetPassport, Pet, PetStatusEnum, Order, OrderStatusEnum, TreeNode, Defaults, DefaultsModeEnum, FormatDefaults, StockItem, Priority, Availability, PhotoMetadata, PhotoMetadataLocation, Metadata, PetWithOwner, StrictTag, Ledger, Roster, Tag, RequiredNullable, Tier, Rank, Stage, Subscription, SubscriptionIntervalEnum, Swatch, Reading, Audit, Shipment, Parcel, ParcelSeal, ParcelSealKeyed, Letter, Packet, EnumFlags, Moments, Quota, DocumentShapes, AdoptionOutcome, NestedMapHolder, PetCatalogPage, PlanShelvesRequest, ShelfSlot, WireNameShapes } from '../src/models/index{{importFileExtension}}';
 // SetPetAvatarThumbnailRequest is a non-discriminated oneOf rendered as a
 // bare type alias (Array<Buffer> | Buffer), so it is a type-only import.
 import type { SetPetAvatarThumbnailRequest } from '../src/models/index{{importFileExtension}}';
@@ -1083,7 +1083,7 @@ describe('ObjectSerializer', () => {
     test('deserialize raises when a required field is missing', () => {
       const json = { value: 'root', child: {} };
       expect(() => ObjectSerializer.deserialize(json, TreeNode)).toThrow(
-        /^Failed to deserialize JSON: value is required$/,
+        /^Failed to deserialize JSON: value is required \(at child\)$/,
       );
     });
 
@@ -1091,7 +1091,7 @@ describe('ObjectSerializer', () => {
     test('a JSON value of the wrong primitive type raises a serialization error', () => {
       const json = { value: 'root', child: { value: 5 } };
       expect(() => ObjectSerializer.deserialize(json, TreeNode)).toThrow(
-        /^Failed to deserialize JSON: value must be a string, got number$/,
+        /^Failed to deserialize JSON: value must be a string, got number \(at child\.value\)$/,
       );
     });
 
@@ -1099,7 +1099,7 @@ describe('ObjectSerializer', () => {
     test('a nested model that lacks a required field is refused naming the field', () => {
       const json = { value: 'root', child: { value: 'a', child: { value: 'b', child: {} } } };
       expect(() => ObjectSerializer.deserialize(json, TreeNode)).toThrow(
-        /^Failed to deserialize JSON: value is required$/,
+        /^Failed to deserialize JSON: value is required \(at child\.child\.child\)$/,
       );
     });
 
@@ -1116,7 +1116,7 @@ describe('ObjectSerializer', () => {
     test('a wrong typed field on a nested single model is rejected', () => {
       const json = { name: 'x', photoUrls: [], category: { id: '42' } };
       expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(
-        /^Failed to deserialize JSON: id must be a number, got string$/,
+        /^Failed to deserialize JSON: id must be a number, got string \(at category\.id\)$/,
       );
     });
 
@@ -1124,7 +1124,7 @@ describe('ObjectSerializer', () => {
     test('a wrong typed field on a model inside an array is rejected', () => {
       const json = { name: 'x', photoUrls: [], tags: [{ id: 1 }, { id: '7' }] };
       expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(
-        /^Failed to deserialize JSON: id must be a number, got string$/,
+        /^Failed to deserialize JSON: id must be a number, got string \(at tags\[1\]\.id\)$/,
       );
     });
 
@@ -1140,7 +1140,7 @@ describe('ObjectSerializer', () => {
     test('required field checks apply to a nested model', () => {
       const json = { pet: {} };
       expect(() => ObjectSerializer.deserialize(json, PetPassport)).toThrow(
-        /^Failed to deserialize JSON: name is required$/,
+        /^Failed to deserialize JSON: name is required \(at pet\)$/,
       );
     });
 
@@ -1171,7 +1171,7 @@ describe('ObjectSerializer', () => {
     ] as const) {
         const json = { name: 'x', photoUrls: [], category: value };
         expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(
-          new RegExp(`^Failed to deserialize JSON: category must be an object, got ${received}$`),
+          new RegExp(`^Failed to deserialize JSON: category must be an object, got ${received} \\(at category\\)$`),
         );
       }
     });
@@ -1185,7 +1185,7 @@ describe('ObjectSerializer', () => {
     ] as const) {
         const json = { name: 'x', photoUrls: [], tags: value };
         expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(
-          new RegExp(`^Failed to deserialize JSON: tags must be an array, got ${received}$`),
+          new RegExp(`^Failed to deserialize JSON: tags must be an array, got ${received} \\(at tags\\)$`),
         );
       }
     });
@@ -1199,7 +1199,7 @@ describe('ObjectSerializer', () => {
     ] as const) {
         const json = { name: 'x', photoUrls: [], tags: [{ id: 1 }, element] };
         expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(
-          new RegExp(`^Failed to deserialize JSON: tags elements must be objects, got ${received}$`),
+          new RegExp(`^Failed to deserialize JSON: tags elements must be objects, got ${received} \\(at tags\\[1\\]\\)$`),
         );
       }
     });
@@ -1208,7 +1208,7 @@ describe('ObjectSerializer', () => {
     test('a non string element of a string set is rejected', () => {
       const json = { name: 'x', photoUrls: ['a', 1] };
       expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(
-        /^Failed to deserialize JSON: photoUrls elements must be strings, got number$/,
+        /^Failed to deserialize JSON: photoUrls elements must be strings, got number \(at photoUrls\[1\]\)$/,
       );
     });
 
@@ -1216,7 +1216,7 @@ describe('ObjectSerializer', () => {
     test('a non string element of a string set on a nested model is rejected', () => {
       const json = { pet: { name: 'x', photoUrls: [true] } };
       expect(() => ObjectSerializer.deserialize(json, PetPassport)).toThrow(
-        /^Failed to deserialize JSON: photoUrls elements must be strings, got boolean$/,
+        /^Failed to deserialize JSON: photoUrls elements must be strings, got boolean \(at pet\.photoUrls\[0\]\)$/,
       );
     });
 
@@ -1300,6 +1300,79 @@ describe('ObjectSerializer', () => {
     });
   });
 
+  describe('DecodePath', () => {
+    const wrongId = 'Failed to deserialize JSON: id must be a number, got string';
+    const refusalOf = (read: () => unknown): string => {
+      try {
+        read();
+      } catch (error) {
+        expect(error).toBeInstanceOf(SerializationException);
+        return (error as Error).message;
+      }
+      return 'nothing was refused';
+    };
+    const refusal = (json: string, cls: ClassConstructor<unknown>): string =>
+      refusalOf(() => ObjectSerializer.deserialize(ObjectSerializer.parseJson(json), cls));
+    const refusalInList = (json: string, cls: ClassConstructor<unknown>): string =>
+      refusalOf(() => ObjectSerializer.deserializeArray(ObjectSerializer.parseJson(json), cls));
+
+    // bhv: errors206
+    test('a decode failure inside a nested property names the path of the property', () => {
+      const pet = '{"name":"x","photoUrls":[]}';
+      const rows: Array<[string, ClassConstructor<unknown>, string]> = [
+        [`{"items":[${pet},${pet},{"name":5,"photoUrls":[]}]}`, PetCatalogPage, 'Failed to deserialize JSON: name must be a string, got number (at items[2].name)'],
+        ['{"pet":{"name":"x","photoUrls":[],"category":{"id":"q"}}}', PetPassport, `${wrongId} (at pet.category.id)`],
+        /* An index counts the elements on the wire, not those of the set. */
+        ['{"name":"x","photoUrls":["a","a",5]}', Pet, 'Failed to deserialize JSON: photoUrls elements must be strings, got number (at photoUrls[2])'],
+        ['{"slots":{"top":{"aisle":5}}}', PlanShelvesRequest, 'Failed to deserialize JSON: aisle must be a string, got number (at slots.top.aisle)'],
+        /* The failures the SDK raises itself, in the check of the model and in the decoder of a field. */
+        ['{"items":[{"name":"x","photoUrls":[],"status":"nope"}]}', PetCatalogPage, "Failed to deserialize JSON: Unexpected value 'nope' for enum PetStatusEnum (at items[0].status)"],
+        ['{"quantity":3000000000}', Order, 'Failed to deserialize JSON: quantity is outside the 32-bit integer range, got 3000000000 (at quantity)'],
+        [`{"items":[${pet},{"name":"x","photoUrls":[],"weightKg":"5"}]}`, PetCatalogPage, "Expected a JSON number for 'weightKg' but received a quoted string (at items[1].weightKg)"],
+        ['{"amounts":[1,"x"]}', NativeValues, 'Expected a JSON number but received a quoted string (at amounts[1])'],
+        ['{"wait":"soon"}', NativeValues, 'Invalid protobuf-JSON duration "soon": expected a decimal number of seconds suffixed with "s" (e.g. "3600s"). (at wait)'],
+        ['{"name":"x","photoUrls":[],"location":[1.5,"y","z"]}', Pet, 'Failed to deserialize JSON: location item 1 must be number, got string (at location[1])'],
+        ['{"result":{}}', AdoptionOutcome, "Missing discriminator property 'outcome' in AdoptionResult (at result)"],
+        /* A null for a required property is found at the property, a missing one at its model. */
+        ['{"items":[{"photoUrls":[]}]}', PetCatalogPage, 'Failed to deserialize JSON: name is required (at items[0])'],
+        ['{"items":[{"name":null,"photoUrls":[]}]}', PetCatalogPage, 'Failed to deserialize JSON: name is required (at items[0].name)']
+      ];
+      for (const [json, cls, message] of rows) {
+        expect(refusal(json, cls)).toBe(message);
+      }
+      expect(refusalInList('[{"id":1},{"id":"x"}]', Tag)).toBe(`${wrongId} (at [1].id)`);
+      expect(refusalInList(`[${pet},null]`, Pet)).toBe('Null element at index 1 of an array of Pet (at [1])');
+    });
+
+    // bhv: errors207
+    test('a key outside the plain characters is a quoted key in the path of a decode error', () => {
+      expect(refusal('{"a.b":5}', WireNameShapes)).toBe('Failed to deserialize JSON: a_b must be a string, got number (at ["a.b"])');
+      expect(refusal('{"slots":{"a.b":{"aisle":5}}}', PlanShelvesRequest)).toBe(
+        'Failed to deserialize JSON: aisle must be a string, got number (at slots["a.b"].aisle)',
+      );
+      const inMaps = (json: string): string => refusal(`{"scopes":${json}}`, NestedMapHolder);
+      expect(inMaps('{"a.b":{"x":{"id":"no"}}}')).toBe(`${wrongId} (at scopes["a.b"].x.id)`);
+      expect(inMaps('{"pet-name_1":{"q\\"\\\\":{"id":"no"}}}')).toBe(`${wrongId} (at scopes.pet-name_1["q\\"\\\\"].id)`);
+      /* A key made of digits is a name, not the index of a list. */
+      expect(inMaps('{"0":{"7":{"id":"no"}}}')).toBe(`${wrongId} (at scopes.0.7.id)`);
+      expect(inMaps('{"":{"x":null}}')).toBe('Null value for key "x" of a map of Tag (at scopes[""].x)');
+    });
+
+    // bhv: errors208
+    test('a decode failure of the whole body carries no path', () => {
+      expect(refusal('{"photoUrls":[]}', Pet)).toBe('Failed to deserialize JSON: name is required');
+      expect(refusalInList('[{"photoUrls":[]}]', Pet)).toBe('Failed to deserialize JSON: name is required (at [0])');
+      expect(refusal('{"petType":"x"}', PetFood)).toBe("Missing discriminator property 'foodType' in PetFood");
+      expect(refusal('[1.5]', GeoPoint)).toBe('tuple must be an array of 3 items');
+      expect(refusalInList('{"id":1}', Tag)).toBe('Expected array but received: object');
+      /* Text that is not JSON fails as a whole, wherever in it the parser stopped. */
+      for (const text of ['not json at all', '{"items":[{"name":']) {
+        expect(refusal(text, PetCatalogPage)).toMatch(/^Failed to deserialize JSON: .*[^)]$/);
+        expect(refusal(text, PetCatalogPage)).not.toContain('(at ');
+      }
+    });
+  });
+
   describe('WireScalarStrictness', () => {
     // bhv: langnode118
     test('a nested number field decodes losslessly', () => {
@@ -1331,7 +1404,7 @@ describe('ObjectSerializer', () => {
     test('an integer field refuses any number written with a fraction or an exponent even when whole', () => {
       const json = { id: 1.5, name: 'x', photoUrls: [] };
       expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(
-        /^Failed to deserialize JSON: id must be an integer, got 1\.5$/,
+        /^Failed to deserialize JSON: id must be an integer, got 1\.5 \(at id\)$/,
       );
       for (const text of ['1.0', '1e2']) {
         expect(() => ObjectSerializer.deserialize(ObjectSerializer.parseJson(`{"quantity":${text}}`), Order)).toThrow(
@@ -1365,7 +1438,7 @@ describe('ObjectSerializer', () => {
     // bhv: serializationobject120
     test('rejects a fractional number for an int32 field', () => {
       expect(() => ObjectSerializer.deserialize({ quantity: 7.5 }, Order)).toThrow(
-        /^Failed to deserialize JSON: quantity must be an integer, got 7\.5$/,
+        /^Failed to deserialize JSON: quantity must be an integer, got 7\.5 \(at quantity\)$/,
       );
     });
 
@@ -1462,7 +1535,7 @@ describe('ObjectSerializer', () => {
     // bhv: serializationobject003
     test('a date time without an offset is rejected', () => {
       expect(() => ObjectSerializer.deserialize({ shipDate: 'garbage' }, Order)).toThrow(
-        /^Failed to deserialize JSON: shipDate must be a valid Date, got garbage$/,
+        /^Failed to deserialize JSON: shipDate must be a valid Date, got garbage \(at shipDate\)$/,
       );
     });
   });
@@ -1769,6 +1842,12 @@ describe('ObjectSerializer', () => {
       expect(out['dogs']).toBeInstanceOf(Category);
       expect(out['dogs']!.id).toBe(1n);
       expect(out['cats']!.name).toBe('Cats');
+
+      const slots = ObjectSerializer.deserialize({ slots: { top: { aisle: 'A' } } }, PlanShelvesRequest)!.slots;
+      expect(slots['top']).toBeInstanceOf(ShelfSlot);
+      expect(slots['top']!.aisle).toBe('A');
+      const scopes = ObjectSerializer.deserialize({ scopes: { a: { b: { name: 'x' } } } }, NestedMapHolder)!.scopes!;
+      expect(scopes['a']!['b']).toBeInstanceOf(Tag);
     });
 
     // bhv: serialization026

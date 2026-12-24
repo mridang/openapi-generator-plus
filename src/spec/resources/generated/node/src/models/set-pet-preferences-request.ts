@@ -10,6 +10,13 @@
 import { Expose, Transform, Type } from "class-transformer";
 import { Temporal } from "temporal-polyfill";
 import {
+  checkItems,
+  invalidField,
+  missingField,
+  readAt,
+  readField,
+} from "../decode-path.js";
+import {
   ObjectSerializer,
   decodeIntegerField,
   decodeWithSource,
@@ -119,8 +126,10 @@ export class SetPetPreferencesRequest {
    * ("3600s"), not ISO-8601 ("PT1H") — protobuf-JSON APIs reject the ISO form.
    */
   @Transform(
-    ({ value }) =>
-      typeof value === "string" ? durationFromProtoJson(value) : value,
+    ({ value, obj }) =>
+      typeof value === "string"
+        ? readField(obj, "snooze", () => durationFromProtoJson(value))
+        : value,
     { toClassOnly: true },
   )
   @Transform(
@@ -136,7 +145,8 @@ export class SetPetPreferencesRequest {
   @Expose({ name: "aliases" })
   readonly aliases?: Array<string>;
   @Expose({ name: "limits" })
-  /* An array, set or map of integers: each element is read from its exact digits. */
+  /* A container of integers, or one with a map of models, is decoded by the serializer: each
+   * integer is read from its exact digits, and each model is built from its own entry. */
   @Transform(
     ({ obj }) =>
       decodeWithSource(obj, "limits", (x: unknown) =>
@@ -186,11 +196,12 @@ export class SetPetPreferencesRequest {
   __validate(): void {
     {
       if (this.nickname == null) {
-        throw new TypeError("nickname is required");
+        throw missingField(this.nickname, "nickname", "nickname is required");
       }
     }
     if (this.nickname != null && typeof this.nickname !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["nickname"],
         `nickname must be a string, got ${typeof this.nickname}`,
       );
     }
@@ -199,13 +210,20 @@ export class SetPetPreferencesRequest {
       !Array.isArray(this.tags) &&
       !((this.tags as unknown) instanceof Set)
     ) {
-      throw new TypeError(`tags must be an array, got ${typeof this.tags}`);
+      throw invalidField(
+        ["tags"],
+        `tags must be an array, got ${typeof this.tags}`,
+      );
     }
     if (this.note != null && typeof this.note !== "string") {
-      throw new TypeError(`note must be a string, got ${typeof this.note}`);
+      throw invalidField(
+        ["note"],
+        `note must be a string, got ${typeof this.note}`,
+      );
     }
     if (this.intervalDays != null && typeof this.intervalDays !== "number") {
-      throw new TypeError(
+      throw invalidField(
+        ["intervalDays"],
         `intervalDays must be a number, got ${typeof this.intervalDays}`,
       );
     }
@@ -214,7 +232,8 @@ export class SetPetPreferencesRequest {
       typeof this.intervalDays === "number" &&
       !Number.isInteger(this.intervalDays)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["intervalDays"],
         `intervalDays must be an integer, got ${this.intervalDays}`,
       );
     }
@@ -223,19 +242,27 @@ export class SetPetPreferencesRequest {
       ((this.intervalDays as number) < -2147483648 ||
         (this.intervalDays as number) > 2147483647)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["intervalDays"],
         `intervalDays is outside the 32-bit integer range, got ${this.intervalDays}`,
       );
     }
     if (this.ratio != null && typeof this.ratio !== "number") {
-      throw new TypeError(`ratio must be a number, got ${typeof this.ratio}`);
+      throw invalidField(
+        ["ratio"],
+        `ratio must be a number, got ${typeof this.ratio}`,
+      );
     }
     /* A JSON number too large for a double (1e400) decodes to Infinity. */
     if (this.ratio != null && !Number.isFinite(this.ratio)) {
-      throw new TypeError(`ratio must be a finite number, got ${this.ratio}`);
+      throw invalidField(
+        ["ratio"],
+        `ratio must be a finite number, got ${this.ratio}`,
+      );
     }
     if (this.urgent != null && typeof this.urgent !== "boolean") {
-      throw new TypeError(
+      throw invalidField(
+        ["urgent"],
         `urgent must be a boolean, got ${typeof this.urgent}`,
       );
     }
@@ -248,23 +275,30 @@ export class SetPetPreferencesRequest {
     if (this.snooze != null) {
       if (typeof this.snooze === "string") {
         Object.assign(this, {
-          snooze: durationFromProtoJson(this.snooze as unknown as string),
+          snooze: readAt(["snooze"], () =>
+            durationFromProtoJson(this.snooze as unknown as string),
+          ),
         });
       } else if (!isTemporalValue(this.snooze, "Duration")) {
-        throw new TypeError(
+        throw invalidField(
+          ["snooze"],
           `snooze must be a Temporal.Duration or protobuf-JSON duration string, got ${typeof this.snooze}`,
         );
       }
     }
     if (this.route != null && typeof this.route !== "string") {
-      throw new TypeError(`route must be a string, got ${typeof this.route}`);
+      throw invalidField(
+        ["route"],
+        `route must be a string, got ${typeof this.route}`,
+      );
     }
     if (
       this.aliases != null &&
       !Array.isArray(this.aliases) &&
       !((this.aliases as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["aliases"],
         `aliases must be an array, got ${typeof this.aliases}`,
       );
     }
@@ -273,13 +307,18 @@ export class SetPetPreferencesRequest {
       !Array.isArray(this.labels) &&
       !((this.labels as unknown) instanceof Set)
     ) {
-      throw new TypeError(`labels must be an array, got ${typeof this.labels}`);
+      throw invalidField(
+        ["labels"],
+        `labels must be an array, got ${typeof this.labels}`,
+      );
     }
     /* `format: date` is a plain YYYY-MM-DD string, kept exactly as it came: it
      * must be a real calendar day. A Date is accepted and read as its UTC date. */
     if (this.renewalDate != null) {
       Object.assign(this, {
-        renewalDate: plainDate(this.renewalDate, "renewalDate"),
+        renewalDate: readAt(["renewalDate"], () =>
+          plainDate(this.renewalDate, "renewalDate"),
+        ),
       });
     }
     /* `format: date-time`: an unparseable wire value becomes an Invalid Date
@@ -289,36 +328,37 @@ export class SetPetPreferencesRequest {
       (!(this.reminder instanceof Date) ||
         Number.isNaN(this.reminder.getTime()))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["reminder"],
         `reminder must be a valid Date, got ${String(this.reminder)}`,
       );
     }
     if (this.tags != null) {
-      for (const __e of this.tags as Iterable<unknown>) {
+      checkItems("tags", this.tags as Iterable<unknown>, (__e) => {
         if (__e != null && typeof __e !== "string") {
           throw new TypeError(
             `tags elements must be strings, got ${typeof __e}`,
           );
         }
-      }
+      });
     }
     if (this.aliases != null) {
-      for (const __e of this.aliases as Iterable<unknown>) {
+      checkItems("aliases", this.aliases as Iterable<unknown>, (__e) => {
         if (__e != null && typeof __e !== "string") {
           throw new TypeError(
             `aliases elements must be strings, got ${typeof __e}`,
           );
         }
-      }
+      });
     }
     if (this.labels != null) {
-      for (const __e of this.labels as Iterable<unknown>) {
+      checkItems("labels", this.labels as Iterable<unknown>, (__e) => {
         if (__e != null && typeof __e !== "string") {
           throw new TypeError(
             `labels elements must be strings, got ${typeof __e}`,
           );
         }
-      }
+      });
     }
   }
 

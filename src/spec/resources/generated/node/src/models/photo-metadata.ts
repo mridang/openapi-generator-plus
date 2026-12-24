@@ -9,6 +9,7 @@
 
 import { PhotoMetadataLocation } from "./photo-metadata-location.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { invalidField, readField } from "../decode-path.js";
 import {
   isDateTime,
   reattachAdditionalProperties,
@@ -89,9 +90,11 @@ export class PhotoMetadata {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["location"],
+      readField(obj, "location", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["location"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -120,12 +123,14 @@ export class PhotoMetadata {
    */
   __validate(): void {
     if (this.caption != null && typeof this.caption !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["caption"],
         `caption must be a string, got ${typeof this.caption}`,
       );
     }
     if (this.isPrimary != null && typeof this.isPrimary !== "boolean") {
-      throw new TypeError(
+      throw invalidField(
+        ["isPrimary"],
         `isPrimary must be a boolean, got ${typeof this.isPrimary}`,
       );
     }
@@ -133,7 +138,8 @@ export class PhotoMetadata {
       this.location != null &&
       (typeof this.location !== "object" || Array.isArray(this.location))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["location"],
         `location must be an object, got ${Array.isArray(this.location) ? "array" : typeof this.location}`,
       );
     }
@@ -143,7 +149,8 @@ export class PhotoMetadata {
       this.takenAt != null &&
       (!(this.takenAt instanceof Date) || Number.isNaN(this.takenAt.getTime()))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["takenAt"],
         `takenAt must be a valid Date, got ${String(this.takenAt)}`,
       );
     }

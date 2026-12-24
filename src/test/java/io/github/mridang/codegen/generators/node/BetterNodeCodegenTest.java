@@ -702,7 +702,7 @@ class BetterNodeCodegenTest {
         final String model = generatedFile(generateDateSpec("model"), "src/models/booking.ts");
         assertTrue(model.contains("readonly checkIn!: string;"), model);
         assertTrue(
-                model.contains("Object.assign(this, { checkIn: plainDate(this.checkIn, 'checkIn') });"),
+                model.contains("Object.assign(this, { checkIn: readAt(['checkIn'], () => plainDate(this.checkIn, 'checkIn')) });"),
                 model);
         assertTrue(model.contains("readonly holidays?: Array<string>;"), model);
         assertTrue(model.contains("plainDate(__e, 'holidays element')"), model);
@@ -722,7 +722,8 @@ class BetterNodeCodegenTest {
         assertFalse(constructorBody.contains("throw "), constructorBody);
         assertFalse(constructorBody.contains("plainDate"), constructorBody);
         final String validateBody = model.substring(validate, copy);
-        assertTrue(validateBody.contains("throw new TypeError('checkIn is required');"), validateBody);
+        assertTrue(validateBody.contains("throw missingField(this.checkIn, 'checkIn', 'checkIn is required');"), validateBody);
+        assertTrue(model.matches("(?s).*import \\{[^}]*\\bmissingField\\b[^}]*} from '../decode-path.js';.*"), model);
         assertTrue(validateBody.contains("ratio must be a finite number"), validateBody);
     }
 

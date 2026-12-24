@@ -9,6 +9,7 @@
 
 import { PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields } from "./pet-store-catalog-entry-revision-history-snapshot-audit-trail-record-item-descriptor-with-extended-metadata-fields.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { checkItems, invalidField, readField } from "../decode-path.js";
 import { reattachAdditionalProperties } from "../object-serializer.js";
 
 export class PetStoreCatalogEntryBatchOfRevisionHistoryEntries {
@@ -59,9 +60,11 @@ export class PetStoreCatalogEntryBatchOfRevisionHistoryEntries {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["entries"],
+      readField(obj, "entries", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["entries"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -99,18 +102,19 @@ export class PetStoreCatalogEntryBatchOfRevisionHistoryEntries {
       !Array.isArray(this.entries) &&
       !((this.entries as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["entries"],
         `entries must be an array, got ${typeof this.entries}`,
       );
     }
     if (this.entries != null) {
-      for (const __e of this.entries as Iterable<unknown>) {
+      checkItems("entries", this.entries as Iterable<unknown>, (__e) => {
         if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
           throw new TypeError(
             `entries elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
           );
         }
-      }
+      });
     }
   }
 

@@ -286,7 +286,7 @@ final class NodeModelBlocks {
         final List<Map<String, Object>> required = new ArrayList<>();
         if (decided.hasNotedRequired()) {
             for (final DecidedModel.Field field : decided.notedRequired()) {
-                required.add(Map.of("name", text(field.name()),
+                required.add(Map.of("name", text(field.name()), "wireLiteral", field.wireLiteral(),
                         "strictBlocks", when(!field.nullable()), "nullableBlocks", when(field.nullable())));
             }
         }
@@ -462,7 +462,9 @@ final class NodeModelBlocks {
         row.put("decimalStringBlocks", when(shape != null && shape.decimalString()));
         row.put("int64Blocks", when(shape != null && shape.int64()));
         row.put("integerBlocks", when(shape != null && (shape.int32() || shape.unformattedInteger())));
-        row.put("integerDecoders", OptionalBlock.of(shape != null && shape.holdsInteger() && (shape.list() || shape.map())
+        final boolean mapOfModels = shape != null && NodeModelDescriptor.holdsMapOfModels(shape);
+        row.put("containerDecoders", OptionalBlock.of(shape != null
+                && (mapOfModels || (shape.holdsInteger() && (shape.list() || shape.map())))
                 ? text(shape.coded().get("decode")) : null));
         row.put("timeBlocks", when(shape != null && shape.time()));
         row.put("durationBlocks", when(shape != null && shape.duration()));
@@ -479,7 +481,7 @@ final class NodeModelBlocks {
                 list && element != null && element.object() ? text(element.refName()) : null));
         final boolean map = shape != null && shape.map();
         row.put("bytesValueBlocks", when(map && item != null && item.bytes()));
-        row.put("objectValueRefs", OptionalBlock.of(map && item != null && item.object() ? text(item.refName()) : null));
+        row.put("objectValueRefs", OptionalBlock.of(map && !mapOfModels && item != null && item.object() ? text(item.refName()) : null));
         return row;
     }
 

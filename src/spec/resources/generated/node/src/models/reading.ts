@@ -11,6 +11,7 @@ import { ReadingInlineLevel } from "./reading-inline-level.js";
 import { ReadingLevel } from "./reading-level.js";
 import { ReadingShape } from "./reading-shape.js";
 import { Expose, Transform } from "class-transformer";
+import { missingField, readField } from "../decode-path.js";
 import { ObjectSerializer } from "../object-serializer.js";
 
 export class Reading {
@@ -65,7 +66,9 @@ export class Reading {
       const wire = (obj as Record<string, unknown>)["level"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, ReadingLevel);
+        : readField(obj, "level", () =>
+            ObjectSerializer.deserialize(wire, ReadingLevel),
+          );
     },
     { toClassOnly: true },
   )
@@ -78,7 +81,9 @@ export class Reading {
       const wire = (obj as Record<string, unknown>)["shape"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, ReadingShape);
+        : readField(obj, "shape", () =>
+            ObjectSerializer.deserialize(wire, ReadingShape),
+          );
     },
     { toClassOnly: true },
   )
@@ -91,7 +96,9 @@ export class Reading {
       const wire = (obj as Record<string, unknown>)["inlineLevel"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, ReadingInlineLevel);
+        : readField(obj, "inlineLevel", () =>
+            ObjectSerializer.deserialize(wire, ReadingInlineLevel),
+          );
     },
     { toClassOnly: true },
   )
@@ -123,7 +130,7 @@ export class Reading {
   __validate(): void {
     {
       if (this.level == null) {
-        throw new TypeError("level is required");
+        throw missingField(this.level, "level", "level is required");
       }
     }
   }

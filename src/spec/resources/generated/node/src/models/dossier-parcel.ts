@@ -9,6 +9,7 @@
 
 import { DossierSigner } from "./dossier-signer.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { invalidField, missingField, readField } from "../decode-path.js";
 import {
   decodeIntegerField,
   reattachAdditionalProperties,
@@ -68,9 +69,11 @@ export class DossierParcel {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["signer"],
+      readField(obj, "signer", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["signer"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -100,24 +103,31 @@ export class DossierParcel {
   __validate(): void {
     {
       if (this.grams == null) {
-        throw new TypeError("grams is required");
+        throw missingField(this.grams, "grams", "grams is required");
       }
     }
     if (this.grams != null && typeof this.grams !== "number") {
-      throw new TypeError(`grams must be a number, got ${typeof this.grams}`);
+      throw invalidField(
+        ["grams"],
+        `grams must be a number, got ${typeof this.grams}`,
+      );
     }
     if (
       this.grams != null &&
       typeof this.grams === "number" &&
       !Number.isInteger(this.grams)
     ) {
-      throw new TypeError(`grams must be an integer, got ${this.grams}`);
+      throw invalidField(
+        ["grams"],
+        `grams must be an integer, got ${this.grams}`,
+      );
     }
     if (
       this.signer != null &&
       (typeof this.signer !== "object" || Array.isArray(this.signer))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["signer"],
         `signer must be an object, got ${Array.isArray(this.signer) ? "array" : typeof this.signer}`,
       );
     }

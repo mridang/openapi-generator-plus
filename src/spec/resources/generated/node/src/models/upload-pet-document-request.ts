@@ -9,6 +9,7 @@
 
 import { Swatch } from "./swatch.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { invalidField, missingField } from "../decode-path.js";
 import { decodeInt64Field, isDateTime } from "../object-serializer.js";
 
 export class UploadPetDocumentRequest {
@@ -123,14 +124,18 @@ export class UploadPetDocumentRequest {
   __validate(): void {
     {
       if (this.file == null) {
-        throw new TypeError("file is required");
+        throw missingField(this.file, "file", "file is required");
       }
     }
     if (this.notes != null && typeof this.notes !== "string") {
-      throw new TypeError(`notes must be a string, got ${typeof this.notes}`);
+      throw invalidField(
+        ["notes"],
+        `notes must be a string, got ${typeof this.notes}`,
+      );
     }
     if (this.isPrimary != null && typeof this.isPrimary !== "boolean") {
-      throw new TypeError(
+      throw invalidField(
+        ["isPrimary"],
         `isPrimary must be a boolean, got ${typeof this.isPrimary}`,
       );
     }
@@ -139,12 +144,14 @@ export class UploadPetDocumentRequest {
       typeof this.pageCount !== "bigint" &&
       typeof this.pageCount !== "number"
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["pageCount"],
         `pageCount must be a number, got ${typeof this.pageCount}`,
       );
     }
     if (this.pageCount != null && typeof this.pageCount === "number") {
-      throw new TypeError(
+      throw invalidField(
+        ["pageCount"],
         `pageCount must be an integer, got ${this.pageCount}`,
       );
     }
@@ -152,7 +159,10 @@ export class UploadPetDocumentRequest {
       typeof this.pageCount === "bigint" &&
       (this.pageCount < -(2n ** 63n) || this.pageCount > 2n ** 63n - 1n)
     ) {
-      throw new TypeError(`pageCount is outside the 64-bit integer range`);
+      throw invalidField(
+        ["pageCount"],
+        `pageCount is outside the 64-bit integer range`,
+      );
     }
     /* `format: date-time`: an unparseable wire value becomes an Invalid Date
      * rather than an error, so reject it here. */
@@ -160,7 +170,8 @@ export class UploadPetDocumentRequest {
       this.takenAt != null &&
       (!(this.takenAt instanceof Date) || Number.isNaN(this.takenAt.getTime()))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["takenAt"],
         `takenAt must be a valid Date, got ${String(this.takenAt)}`,
       );
     }
@@ -171,7 +182,8 @@ export class UploadPetDocumentRequest {
       if (
         !(documentTypeValues as readonly unknown[]).includes(this.documentType)
       ) {
-        throw new TypeError(
+        throw invalidField(
+          ["documentType"],
           `Unexpected value '${String(this.documentType)}' for enum UploadPetDocumentRequestDocumentTypeEnum`,
         );
       }
@@ -179,7 +191,8 @@ export class UploadPetDocumentRequest {
     if (this.swatch != null) {
       const swatchValues = Object.values(Swatch);
       if (!(swatchValues as readonly unknown[]).includes(this.swatch)) {
-        throw new TypeError(
+        throw invalidField(
+          ["swatch"],
           `Unexpected value '${String(this.swatch)}' for enum Swatch`,
         );
       }

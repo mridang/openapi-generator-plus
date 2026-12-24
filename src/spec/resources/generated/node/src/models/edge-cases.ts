@@ -13,6 +13,7 @@ import { ModelResult } from "./model-result.js";
 import { Separator } from "./separator.js";
 import { Expose, Transform, Type } from "class-transformer";
 import { Temporal } from "temporal-polyfill";
+import { invalidField, readAt, readField } from "../decode-path.js";
 import {
   durationFromProtoJson,
   durationToProtoJson,
@@ -123,8 +124,10 @@ export class EdgeCases {
    * ("3600s"), not ISO-8601 ("PT1H") — protobuf-JSON APIs reject the ISO form.
    */
   @Transform(
-    ({ value }) =>
-      typeof value === "string" ? durationFromProtoJson(value) : value,
+    ({ value, obj }) =>
+      typeof value === "string"
+        ? readField(obj, "retryAfter", () => durationFromProtoJson(value))
+        : value,
     { toClassOnly: true },
   )
   @Transform(
@@ -175,9 +178,11 @@ export class EdgeCases {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["lastError"],
+      readField(obj, "lastError", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["lastError"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -188,9 +193,11 @@ export class EdgeCases {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["outcome"],
+      readField(obj, "outcome", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["outcome"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -198,7 +205,10 @@ export class EdgeCases {
   @Expose({ name: "cutoff" })
   /* 4.8 — `format: time` round-trips via Temporal.PlainTime. */
   @Transform(
-    ({ value }) => (typeof value === "string" ? parsePlainTime(value) : value),
+    ({ value, obj }) =>
+      typeof value === "string"
+        ? readField(obj, "cutoff", () => parsePlainTime(value))
+        : value,
     { toClassOnly: true },
   )
   @Transform(
@@ -242,24 +252,37 @@ export class EdgeCases {
       this.permissionsNote != null &&
       typeof this.permissionsNote !== "string"
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["permissionsNote"],
         `permissionsNote must be a string, got ${typeof this.permissionsNote}`,
       );
     }
     if (this.and != null && typeof this.and !== "boolean") {
-      throw new TypeError(`and must be a boolean, got ${typeof this.and}`);
+      throw invalidField(
+        ["and"],
+        `and must be a boolean, got ${typeof this.and}`,
+      );
     }
     if (this.or != null && typeof this.or !== "boolean") {
-      throw new TypeError(`or must be a boolean, got ${typeof this.or}`);
+      throw invalidField(["or"], `or must be a boolean, got ${typeof this.or}`);
     }
     if (this.not != null && typeof this.not !== "boolean") {
-      throw new TypeError(`not must be a boolean, got ${typeof this.not}`);
+      throw invalidField(
+        ["not"],
+        `not must be a boolean, got ${typeof this.not}`,
+      );
     }
     if (this.class != null && typeof this.class !== "string") {
-      throw new TypeError(`class must be a string, got ${typeof this.class}`);
+      throw invalidField(
+        ["class"],
+        `class must be a string, got ${typeof this.class}`,
+      );
     }
     if (this.return != null && typeof this.return !== "string") {
-      throw new TypeError(`return must be a string, got ${typeof this.return}`);
+      throw invalidField(
+        ["return"],
+        `return must be a string, got ${typeof this.return}`,
+      );
     }
     /**
      * 4.8 — `format: duration` (google.protobuf.Duration). Accept a
@@ -270,33 +293,47 @@ export class EdgeCases {
     if (this.retryAfter != null) {
       if (typeof this.retryAfter === "string") {
         Object.assign(this, {
-          retryAfter: durationFromProtoJson(
-            this.retryAfter as unknown as string,
+          retryAfter: readAt(["retryAfter"], () =>
+            durationFromProtoJson(this.retryAfter as unknown as string),
           ),
         });
       } else if (!isTemporalValue(this.retryAfter, "Duration")) {
-        throw new TypeError(
+        throw invalidField(
+          ["retryAfter"],
           `retryAfter must be a Temporal.Duration or protobuf-JSON duration string, got ${typeof this.retryAfter}`,
         );
       }
     }
     if (this.n2fa != null && typeof this.n2fa !== "boolean") {
-      throw new TypeError(`n2fa must be a boolean, got ${typeof this.n2fa}`);
+      throw invalidField(
+        ["2fa"],
+        `n2fa must be a boolean, got ${typeof this.n2fa}`,
+      );
     }
     if (this.null != null && typeof this.null !== "string") {
-      throw new TypeError(`null must be a string, got ${typeof this.null}`);
+      throw invalidField(
+        ["null"],
+        `null must be a string, got ${typeof this.null}`,
+      );
     }
     if (this.true != null && typeof this.true !== "boolean") {
-      throw new TypeError(`true must be a boolean, got ${typeof this.true}`);
+      throw invalidField(
+        ["true"],
+        `true must be a boolean, got ${typeof this.true}`,
+      );
     }
     if (this.false != null && typeof this.false !== "boolean") {
-      throw new TypeError(`false must be a boolean, got ${typeof this.false}`);
+      throw invalidField(
+        ["false"],
+        `false must be a boolean, got ${typeof this.false}`,
+      );
     }
     if (
       this.lastError != null &&
       (typeof this.lastError !== "object" || Array.isArray(this.lastError))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["lastError"],
         `lastError must be an object, got ${Array.isArray(this.lastError) ? "array" : typeof this.lastError}`,
       );
     }
@@ -304,7 +341,8 @@ export class EdgeCases {
       this.outcome != null &&
       (typeof this.outcome !== "object" || Array.isArray(this.outcome))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["outcome"],
         `outcome must be an object, got ${Array.isArray(this.outcome) ? "array" : typeof this.outcome}`,
       );
     }
@@ -318,16 +356,22 @@ export class EdgeCases {
     if (this.cutoff != null) {
       if (typeof this.cutoff === "string") {
         Object.assign(this, {
-          cutoff: parsePlainTime(this.cutoff as unknown as string),
+          cutoff: readAt(["cutoff"], () =>
+            parsePlainTime(this.cutoff as unknown as string),
+          ),
         });
       } else if (!isTemporalValue(this.cutoff, "PlainTime")) {
-        throw new TypeError(
+        throw invalidField(
+          ["cutoff"],
           `cutoff must be a Temporal.PlainTime or ISO time string, got ${typeof this.cutoff}`,
         );
       }
     }
     if (this.slug != null && typeof this.slug !== "string") {
-      throw new TypeError(`slug must be a string, got ${typeof this.slug}`);
+      throw invalidField(
+        ["slug"],
+        `slug must be a string, got ${typeof this.slug}`,
+      );
     }
     /* `format: date-time`: an unparseable wire value becomes an Invalid Date
      * rather than an error, so reject it here. */
@@ -336,7 +380,8 @@ export class EdgeCases {
       (!(this.expiresAt instanceof Date) ||
         Number.isNaN(this.expiresAt.getTime()))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["expiresAt"],
         `expiresAt must be a valid Date, got ${String(this.expiresAt)}`,
       );
     }
@@ -347,7 +392,8 @@ export class EdgeCases {
           this.favoriteColor,
         )
       ) {
-        throw new TypeError(
+        throw invalidField(
+          ["favoriteColor"],
           `Unexpected value '${String(this.favoriteColor)}' for enum Color`,
         );
       }
@@ -355,7 +401,8 @@ export class EdgeCases {
     if (this.separator != null) {
       const separatorValues = Object.values(Separator);
       if (!(separatorValues as readonly unknown[]).includes(this.separator)) {
-        throw new TypeError(
+        throw invalidField(
+          ["separator"],
           `Unexpected value '${String(this.separator)}' for enum Separator`,
         );
       }
@@ -363,7 +410,8 @@ export class EdgeCases {
     if (this.phase != null) {
       const phaseValues = Object.values(EdgeCasesPhaseEnum);
       if (!(phaseValues as readonly unknown[]).includes(this.phase)) {
-        throw new TypeError(
+        throw invalidField(
+          ["phase"],
           `Unexpected value '${String(this.phase)}' for enum EdgeCasesPhaseEnum`,
         );
       }

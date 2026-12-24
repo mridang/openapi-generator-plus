@@ -271,6 +271,7 @@ class GeneratedFileLayoutTest {
           "credential value types for the authenticators, which other languages declare inline");
     }
     allow(ALLOWED_EXTRA, "rust", "datetime", "rust date-time (de)serialisation helpers");
+    allow(ALLOWED_EXTRA, "node", "decodepath", "the path of a decode failure (D407) in its own module, because the models and the serializer import each other");
     allow(ALLOWED_EXTRA, "node", "deepinput", "TypeScript helper that deep-freezes configuration input");
     allow(ALLOWED_EXTRA, "dart", "defaultapiclientio", "dart:io implementation chosen by conditional import");
     allow(ALLOWED_EXTRA, "dart", "defaultapiclientweb", "dart:html implementation chosen by conditional import");

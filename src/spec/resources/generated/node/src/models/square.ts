@@ -9,6 +9,7 @@
 
 import { Shape } from "./shape.js";
 import { Expose } from "class-transformer";
+import { invalidField, missingField } from "../decode-path.js";
 
 export class Square extends Shape {
   /**
@@ -87,23 +88,33 @@ export class Square extends Shape {
     super.__validate();
     {
       if (this.side == null) {
-        throw new TypeError("side is required");
+        throw missingField(this.side, "side", "side is required");
       }
     }
     if (this.shapeType != null && typeof this.shapeType !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["shapeType"],
         `shapeType must be a string, got ${typeof this.shapeType}`,
       );
     }
     if (this.label != null && typeof this.label !== "string") {
-      throw new TypeError(`label must be a string, got ${typeof this.label}`);
+      throw invalidField(
+        ["label"],
+        `label must be a string, got ${typeof this.label}`,
+      );
     }
     if (this.side != null && typeof this.side !== "number") {
-      throw new TypeError(`side must be a number, got ${typeof this.side}`);
+      throw invalidField(
+        ["side"],
+        `side must be a number, got ${typeof this.side}`,
+      );
     }
     /* A JSON number too large for a double (1e400) decodes to Infinity. */
     if (this.side != null && !Number.isFinite(this.side)) {
-      throw new TypeError(`side must be a finite number, got ${this.side}`);
+      throw invalidField(
+        ["side"],
+        `side must be a finite number, got ${this.side}`,
+      );
     }
   }
 

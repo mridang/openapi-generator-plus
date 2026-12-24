@@ -9,6 +9,7 @@
 
 import { Expose, Transform } from "class-transformer";
 import { Decimal } from "../brand.js";
+import { invalidField } from "../decode-path.js";
 import { decodePlainNumber } from "../object-serializer.js";
 
 export class Measurement {
@@ -83,7 +84,10 @@ export class Measurement {
     /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
      * decoded into a decimal.js Decimal from the number's exact text. */
     if (this.value != null && !Decimal.isDecimal(this.value)) {
-      throw new TypeError(`value must be a Decimal, got ${typeof this.value}`);
+      throw invalidField(
+        ["value"],
+        `value must be a Decimal, got ${typeof this.value}`,
+      );
     }
   }
 

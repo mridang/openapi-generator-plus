@@ -9,6 +9,7 @@
 
 import { Pet } from "./pet.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { invalidField, readAt, readField } from "../decode-path.js";
 import {
   decodeBase64,
   encodeBase64,
@@ -67,9 +68,11 @@ export class PetPassport {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["pet"],
+      readField(obj, "pet", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["pet"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -81,7 +84,10 @@ export class PetPassport {
   @Expose({ name: "thumbnail" })
   /** 2.1 — `format: byte` round-trips Uint8Array <-> base64 string at the serde boundary. */
   @Transform(
-    ({ value }) => (typeof value === "string" ? decodeBase64(value) : value),
+    ({ value, obj }) =>
+      typeof value === "string"
+        ? readField(obj, "thumbnail", () => decodeBase64(value))
+        : value,
     { toClassOnly: true },
   )
   @Transform(
@@ -100,10 +106,14 @@ export class PetPassport {
    * non-array values pass through untouched.
    */
   @Transform(
-    ({ value }) =>
+    ({ value, obj }) =>
       Array.isArray(value)
-        ? value.map((__e) =>
-            typeof __e === "string" ? decodeBase64(__e) : __e,
+        ? value.map((__e: unknown, __i) =>
+            typeof __e === "string"
+              ? readField(obj, "scans", () =>
+                  readAt([__i], () => decodeBase64(__e)),
+                )
+              : __e,
           )
         : value,
     { toClassOnly: true },
@@ -145,7 +155,10 @@ export class PetPassport {
   @Expose({ name: "biometricChip" })
   /** 2.1 — `format: byte` round-trips Uint8Array <-> base64 string at the serde boundary. */
   @Transform(
-    ({ value }) => (typeof value === "string" ? decodeBase64(value) : value),
+    ({ value, obj }) =>
+      typeof value === "string"
+        ? readField(obj, "biometricChip", () => decodeBase64(value))
+        : value,
     { toClassOnly: true },
   )
   @Transform(
@@ -183,7 +196,8 @@ export class PetPassport {
       this.pet != null &&
       (typeof this.pet !== "object" || Array.isArray(this.pet))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["pet"],
         `pet must be an object, got ${Array.isArray(this.pet) ? "array" : typeof this.pet}`,
       );
     }
@@ -194,13 +208,16 @@ export class PetPassport {
      */
     if (this.thumbnail != null && typeof this.thumbnail === "string") {
       Object.assign(this, {
-        thumbnail: decodeBase64(this.thumbnail as unknown as string),
+        thumbnail: readAt(["thumbnail"], () =>
+          decodeBase64(this.thumbnail as unknown as string),
+        ),
       });
     } else if (
       this.thumbnail != null &&
       !(this.thumbnail instanceof Uint8Array)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["thumbnail"],
         `thumbnail must be a Uint8Array or base64 string, got ${typeof this.thumbnail}`,
       );
     }
@@ -209,7 +226,10 @@ export class PetPassport {
       !Array.isArray(this.scans) &&
       !((this.scans as unknown) instanceof Set)
     ) {
-      throw new TypeError(`scans must be an array, got ${typeof this.scans}`);
+      throw invalidField(
+        ["scans"],
+        `scans must be an array, got ${typeof this.scans}`,
+      );
     }
     /**
      * 2.1 — array of `format: byte`. The wire form is base64 per element;
@@ -219,12 +239,13 @@ export class PetPassport {
      * non-string elements.
      */
     if (this.scans != null && Array.isArray(this.scans)) {
-      const decoded = (this.scans as unknown as unknown[]).map((__e) => {
+      const decoded = (this.scans as unknown as unknown[]).map((__e, __i) => {
         if (typeof __e === "string") {
-          return decodeBase64(__e);
+          return readAt(["scans", __i], () => decodeBase64(__e));
         }
         if (__e != null && !(__e instanceof Uint8Array)) {
-          throw new TypeError(
+          throw invalidField(
+            ["scans", __i],
             `scans elements must be a Uint8Array or base64 string, got ${typeof __e}`,
           );
         }
@@ -239,13 +260,16 @@ export class PetPassport {
      */
     if (this.biometricChip != null && typeof this.biometricChip === "string") {
       Object.assign(this, {
-        biometricChip: decodeBase64(this.biometricChip as unknown as string),
+        biometricChip: readAt(["biometricChip"], () =>
+          decodeBase64(this.biometricChip as unknown as string),
+        ),
       });
     } else if (
       this.biometricChip != null &&
       !(this.biometricChip instanceof Uint8Array)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["biometricChip"],
         `biometricChip must be a Uint8Array or base64 string, got ${typeof this.biometricChip}`,
       );
     }
@@ -256,7 +280,8 @@ export class PetPassport {
       (!(this.issuedAt instanceof Date) ||
         Number.isNaN(this.issuedAt.getTime()))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["issuedAt"],
         `issuedAt must be a valid Date, got ${String(this.issuedAt)}`,
       );
     }

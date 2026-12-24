@@ -13,6 +13,13 @@ import { Temporal } from "temporal-polyfill";
 import * as models from "./models/index.js";
 import { SerializationException } from "./errors/serialization-exception.js";
 import {
+  decodeFailure,
+  invalidField,
+  readAt,
+  readField,
+  readTree,
+} from "./decode-path.js";
+import {
   type Decimal,
   decimalFromText,
   decimalText,
@@ -875,11 +882,17 @@ function isNestedModelClass(
 function revalidateNestedValue(value: unknown): unknown {
   if (Array.isArray(value)) {
     return Object.freeze(
-      value.map((element) => revalidateNestedValue(element)),
+      value.map((element, index) =>
+        readAt([index], () => revalidateNestedValue(element)),
+      ),
     );
   }
   if (value instanceof Set) {
-    return new Set([...value].map((element) => revalidateNestedValue(element)));
+    return new Set(
+      [...value].map((element, index) =>
+        readAt([index], () => revalidateNestedValue(element)),
+      ),
+    );
   }
   if (value === null || typeof value !== "object") {
     return value;
@@ -895,7 +908,7 @@ function revalidateNestedValue(value: unknown): unknown {
       Object.fromEntries(
         Object.entries(value as Record<string, unknown>).map(([k, v]) => [
           k,
-          revalidateNestedValue(v),
+          readAt([k], () => revalidateNestedValue(v)),
         ]),
       ),
     );
@@ -923,7 +936,7 @@ export function reattachAdditionalProperties(
   if (Array.isArray(value)) {
     if (Array.isArray(raw)) {
       value.forEach((element, i) =>
-        reattachAdditionalProperties(element, raw[i]),
+        readAt([i], () => reattachAdditionalProperties(element, raw[i])),
       );
     }
     return value;
@@ -1071,8 +1084,14 @@ function propertyNameOf(holder: unknown, wireKey: string): string {
 }
 
 function revalidateNestedFields(holder: Record<string, unknown>): void {
+  const names = (
+    holder.constructor as
+      { __wireNames?: Readonly<Record<string, string>> } | undefined
+  )?.__wireNames;
   for (const key of Object.keys(holder)) {
-    holder[key] = revalidateNestedValue(holder[key]);
+    const wireName =
+      names !== undefined && Object.hasOwn(names, key) ? names[key] : key;
+    holder[key] = readAt([wireName], () => revalidateNestedValue(holder[key]));
   }
 }
 
@@ -1340,6 +1359,19 @@ function recordNumberSource(
 }
 
 /**
+ * Refuses one field of a wire object, so the error names the path of the field.
+ *
+ * @param obj the wire object that holds the field
+ * @param wireName the field's wire name
+ * @param message what is wrong
+ */
+function refuseField(obj: unknown, wireName: string, message: string): never {
+  return readField(obj, wireName, () => {
+    throw new SerializationException(message);
+  });
+}
+
+/**
  * Decode a bare `type: number` field of a wire object into a decimal.js
  * Decimal. The Decimal is built from the number's exact source text, never
  * from the double JSON.parse produced, and keeps the decimal places it was
@@ -1366,13 +1398,17 @@ export function decodePlainNumber(obj: unknown, wireName: string): unknown {
       ]?.get(wireName) ?? String(raw);
     const value = decimalFromText(text);
     if (value === undefined) {
-      throw new SerializationException(
+      return refuseField(
+        obj,
+        wireName,
         `Expected a JSON number for '${wireName}' but received ${text}`,
       );
     }
     return value;
   }
-  throw new SerializationException(
+  return refuseField(
+    obj,
+    wireName,
     `Expected a JSON number for '${wireName}' but received ${typeof raw === "string" ? "a quoted string" : typeof raw}`,
   );
 }
@@ -1401,8 +1437,10 @@ export function decodePlainNumberArray(
   if (raw === null || raw === undefined) {
     return raw;
   }
-  return ObjectSerializer.deserializeArray(raw, (x: unknown) =>
-    ObjectSerializer.deserializeDecimal(x, false, nullable),
+  return readField(obj, wireName, () =>
+    ObjectSerializer.deserializeArray(raw, (x: unknown) =>
+      ObjectSerializer.deserializeDecimal(x, false, nullable),
+    ),
   );
 }
 
@@ -1431,7 +1469,9 @@ export function decodeInt64Field(obj: unknown, wireName: string): unknown {
     return exact;
   }
   if (!JSON_SOURCE_TEXT && !Number.isSafeInteger(raw)) {
-    throw new SerializationException(
+    return refuseField(
+      obj,
+      wireName,
       `${wireName} cannot be read exactly: this runtime has no JSON.parse source-text access`,
     );
   }
@@ -1460,7 +1500,9 @@ export function decodeIntegerField(obj: unknown, wireName: string): unknown {
   }
   const text = recordedSource(obj, wireName) ?? String(raw);
   if (int64FromText(text) === undefined) {
-    throw new SerializationException(
+    return refuseField(
+      obj,
+      wireName,
       `${wireName} must be an integer within [-2^63, 2^63-1], got ${text}`,
     );
   }
@@ -1489,7 +1531,9 @@ export function decodeWithSource<T>(
   if (raw === null || raw === undefined) {
     return raw;
   }
-  return withPendingSource(recordedSource(obj, wireName), () => read(raw));
+  return readField(obj, wireName, () =>
+    withPendingSource(recordedSource(obj, wireName), () => read(raw)),
+  );
 }
 
 /**
@@ -1545,13 +1589,17 @@ export function decodeStringDecimal(obj: unknown, wireName: string): unknown {
   if (typeof raw === "string") {
     const value = decimalFromText(raw, true);
     if (value === undefined) {
-      throw new SerializationException(
+      return refuseField(
+        obj,
+        wireName,
         `Expected a decimal number in the JSON string '${wireName}' but received ${JSON.stringify(raw)}`,
       );
     }
     return value;
   }
-  throw new SerializationException(
+  return refuseField(
+    obj,
+    wireName,
     `Expected a JSON string for '${wireName}' but received ${typeof raw === "number" ? "a bare number" : typeof raw}`,
   );
 }
@@ -1664,8 +1712,9 @@ export function checkTuple(
     throw new TypeError(`${name} must be an array of ${types.length} items`);
   }
   types.forEach((type, index) => {
-    if (!isTupleElement(value[index], type)) {
-      throw new TypeError(
+    if (!readAt([index], () => isTupleElement(value[index], type))) {
+      throw invalidField(
+        [index],
         `${name} item ${index} must be ${type}, got ${value[index] === null ? "null" : typeof value[index]}`,
       );
     }
@@ -2207,7 +2256,11 @@ export class ObjectSerializer {
     key: string,
     schemas: string[],
   ): unknown {
-    return decodeWithSource(holder, key, (raw) =>
+    const raw = (holder as Record<string, unknown>)[key];
+    if (raw === null || raw === undefined) {
+      return raw;
+    }
+    return withPendingSource(recordedSource(holder, key), () =>
       ObjectSerializer.deserializeUnion(raw, schemas),
     );
   }
@@ -2230,9 +2283,7 @@ export class ObjectSerializer {
       try {
         return checkTuple(json, cls) as T;
       } catch (e) {
-        throw new SerializationException(
-          e instanceof Error ? e.message : String(e),
-        );
+        throw decodeFailure(e, "");
       }
     }
     /* An enum is a const object of its wire values, not a class to construct. */
@@ -2350,9 +2401,11 @@ export class ObjectSerializer {
               targetName
             ] as ClassConstructor<unknown> | undefined;
             if (targetCls) {
-              const instance = plainToInstance(targetCls, json, {
-                excludeExtraneousValues: true,
-              });
+              const instance = readTree(json, () =>
+                plainToInstance(targetCls, json, {
+                  excludeExtraneousValues: true,
+                }),
+              );
               /**
                * plainToInstance bypasses the variant's constructor, and the
                * constructor validates nothing, so its required-field and
@@ -2439,9 +2492,9 @@ export class ObjectSerializer {
         }
       }
 
-      const instance = plainToInstance(cls, json, {
-        excludeExtraneousValues: true,
-      });
+      const instance = readTree(json, () =>
+        plainToInstance(cls, json, { excludeExtraneousValues: true }),
+      );
       /**
        * Gap S: validate the plain-instance so the model's primitive-type
        * assertions fire. class-transformer bypasses the constructor and the
@@ -2470,13 +2523,7 @@ export class ObjectSerializer {
       }
       return instance;
     } catch (e) {
-      if (e instanceof SerializationException) {
-        throw e;
-      }
-      throw new SerializationException(
-        `Failed to deserialize JSON: ${e instanceof Error ? e.message : String(e)}`,
-        e instanceof Error ? e : undefined,
-      );
+      throw decodeFailure(e);
     }
   }
 
@@ -2497,11 +2544,6 @@ export class ObjectSerializer {
       );
     }
     const deserializeElement = ObjectSerializer.elementDeserializer(cls);
-    const mapped = json.map((item: unknown, index: number) =>
-      withPendingSource(recordedSource(json, String(index)), () =>
-        deserializeElement(item),
-      ),
-    );
     /**
      * A null element of a model-class element type is rejected: null is not
      * an object, and the element type cannot express nullability, so it is
@@ -2509,16 +2551,26 @@ export class ObjectSerializer {
      * primitive/enum element deserializer a `null` is a legitimate wire value
      * (e.g. `items: { nullable: true }`) and is preserved.
      */
-    if (ObjectSerializer.isClassConstructor(cls)) {
-      mapped.forEach((x, index) => {
-        if (x === null || x === undefined) {
-          throw new SerializationException(
-            `Null element at index ${index} of an array of ${(cls as ClassConstructor<T>).name}`,
+    const rejectNulls = ObjectSerializer.isClassConstructor(cls);
+    try {
+      return json.map((item: unknown, index: number) =>
+        readAt([index], () => {
+          const element = withPendingSource(
+            recordedSource(json, String(index)),
+            () => deserializeElement(item),
           );
-        }
-      });
+          if (rejectNulls && (element === null || element === undefined)) {
+            throw new SerializationException(
+              `Null element at index ${index} of an array of ${(cls as ClassConstructor<T>).name}`,
+            );
+          }
+          return element as T;
+        }),
+      );
+    } catch (e) {
+      /* The element function is the caller's: an error of another type keeps its type. */
+      throw e instanceof SerializationException ? decodeFailure(e) : e;
     }
-    return mapped as T[];
   }
 
   /**
@@ -2654,16 +2706,21 @@ export class ObjectSerializer {
     const rejectNulls = ObjectSerializer.isClassConstructor(cls);
     const out: Record<string, T> = {};
     for (const [k, v] of Object.entries(json as Record<string, unknown>)) {
-      const deserialized = withPendingSource(recordedSource(json, k), () =>
-        deserializeValue(v),
-      );
-      if (
-        rejectNulls &&
-        (deserialized === null || deserialized === undefined)
-      ) {
-        throw new SerializationException(
-          `Null value for key ${JSON.stringify(k)} of a map of ${(cls as ClassConstructor<T>).name}`,
-        );
+      let deserialized: T | null;
+      try {
+        deserialized = readAt([k], () => {
+          const value = withPendingSource(recordedSource(json, k), () =>
+            deserializeValue(v),
+          );
+          if (rejectNulls && (value === null || value === undefined)) {
+            throw new SerializationException(
+              `Null value for key ${JSON.stringify(k)} of a map of ${(cls as ClassConstructor<T>).name}`,
+            );
+          }
+          return value;
+        });
+      } catch (e) {
+        throw e instanceof SerializationException ? decodeFailure(e) : e;
       }
       /* defineProperty, never `out[k] =`: a wire key "__proto__" must stay an
        * own entry, not call the prototype setter and re-prototype the map. */

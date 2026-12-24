@@ -1885,7 +1885,7 @@ collection decimalNumberBlocks
 collection decimalStringBlocks
 collection docComments
 collection durationBlocks
-collection integerDecoders
+collection containerDecoders
 collection libraries
 collection mapping
 collection modelLines

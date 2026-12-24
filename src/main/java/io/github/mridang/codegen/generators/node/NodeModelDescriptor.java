@@ -43,6 +43,11 @@ public final class NodeModelDescriptor {
         if (model.typedAdditionalProperties()) {
             uses.add("ObjectSerializer");
         }
+        for (final DecidedModel.Field field : model.notedRequired()) {
+            if (!field.nullable()) {
+                uses.add("missingField");
+            }
+        }
         for (final DecidedModel.Field field : model.fields()) {
             final Shape s = field.shape();
             if (s == null) {
@@ -53,12 +58,83 @@ public final class NodeModelDescriptor {
                 decorators(s, uses);
             }
             checks(s, uses);
+            pathSteps(s, uses);
+            if (field.redeclared() && decodesField(s)) {
+                uses.add("readField");
+            }
             if (field.defaultText() != null) {
                 // A default names an enum member or a constant: ToolChoiceOptions.Auto.
                 uses.add(field.defaultText());
             }
         }
         return uses;
+    }
+
+    /** The helpers that put the path of a value in front of the error of a check (D407). */
+    private static void pathSteps(final Shape s, final java.util.List<String> uses) {
+        final Shape item = s.item();
+        if (s.list() || s.object() || s.enumeration() || checkedScalar(s)) {
+            uses.add("invalidField");
+        }
+        if (s.bytes() || s.time() || s.duration() || s.date() || s.arity() > 0) {
+            uses.add("readAt");
+        }
+        if (item == null) {
+            return;
+        }
+        if (s.list() && (item.bytes() || item.union() || item.date())) {
+            uses.add("readAt");
+        }
+        if (s.map() && (item.bytes() || item.union())) {
+            uses.add("readAt");
+        }
+        if (s.list() && checkedItem(item)) {
+            uses.add("checkItems");
+        }
+        if (s.map() && item.enumeration()) {
+            uses.add("checkValues");
+        }
+    }
+
+    /** Whether the decode check of a model tests the type of the scalar and refuses another one. */
+    private static boolean checkedScalar(final Shape s) {
+        return s.int32() || s.int64() || s.unformattedInteger() || s.floating() || s.decimal() || s.bool() || s.text()
+                || s.bytes() || s.uuid() || s.time() || s.duration() || s.dateTime();
+    }
+
+    /** Whether the decode check of a model goes through the elements of a list of this item. */
+    private static boolean checkedItem(final Shape item) {
+        final Shape inner = item.item();
+        return item.ipv4() || item.ipv6() || item.dateTime() || item.arity() > 0 || item.object() || item.plainText()
+                || item.enumeration() || (item.list() && inner != null && inner.enumeration());
+    }
+
+    /**
+     * Whether a field is a container with a map in it that ends in models. class-transformer reads such
+     * a map as one model and drops its keys, so the serializer decodes it. A container that allows a null
+     * is left out, because the decoder of a container refuses a null.
+     */
+    static boolean holdsMapOfModels(final Shape shape) {
+        boolean map = false;
+        for (Shape s = shape; s != null; s = s.item()) {
+            if (s != shape && s.nullable()) {
+                return false;
+            }
+            map |= s.map();
+        }
+        return map && shape.leaf().object();
+    }
+
+    /** Whether the decorator of a field decodes it itself, so it reads the field at its place. */
+    private static boolean decodesField(final Shape s) {
+        if (s.time() || s.duration() || s.bytes() || s.union() || s.object()) {
+            return true;
+        }
+        final Shape item = s.item();
+        if (item == null) {
+            return false;
+        }
+        return item.bytes() || (s.list() && (item.union() || s.element().object()));
     }
 
     private static void decorators(final Shape s, final java.util.List<String> uses) {
@@ -75,7 +151,7 @@ public final class NodeModelDescriptor {
             uses.add("Transform decodeInt64Field");
         } else if (s.int32() || s.unformattedInteger()) {
             uses.add("Transform decodeIntegerField");
-        } else if (s.holdsInteger()) {
+        } else if (s.holdsInteger() || holdsMapOfModels(s)) {
             // The decoder of a container is deserializeArray or deserializeMap, at every depth.
             uses.add("Transform decodeWithSource ObjectSerializer");
         }
@@ -120,7 +196,7 @@ public final class NodeModelDescriptor {
                 uses.add("Transform decodeBase64 encodeBase64");
             }
             if (item.object()) {
-                uses.add("Type " + item.refName());
+                uses.add(holdsMapOfModels(s) ? item.refName() : "Type " + item.refName());
             }
         }
     }
@@ -354,6 +430,12 @@ public final class NodeModelDescriptor {
             .importFor("URI", "../brand.js#URI")
             .importFor("Email", "../brand.js#Email")
             .importFor("Decimal", "../brand.js#Decimal")
+            .importFor("checkItems", "../decode-path.js#checkItems")
+            .importFor("checkValues", "../decode-path.js#checkValues")
+            .importFor("invalidField", "../decode-path.js#invalidField")
+            .importFor("missingField", "../decode-path.js#missingField")
+            .importFor("readAt", "../decode-path.js#readAt")
+            .importFor("readField", "../decode-path.js#readField")
             .importFor("ObjectSerializer", "../object-serializer.js#ObjectSerializer")
             .importFor("decodeBase64", "../object-serializer.js#decodeBase64")
             .importFor("decodeInt64Field", "../object-serializer.js#decodeInt64Field")

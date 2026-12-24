@@ -259,6 +259,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add("errors/oauth2-token-error.mustache", "src/errors", "oauth2-token-exception.ts");
             filePlan.add("brand.mustache", "src", "brand.ts");
             filePlan.add("deep_input.mustache", "src", "deep-input.ts");
+            filePlan.add("decode_path.mustache", "src", "decode-path.ts");
             filePlan.add("object_serializer.mustache", "src", "object-serializer.ts");
             filePlan.add("value_serializer.mustache", "src", "value-serializer.ts");
             filePlan.add("header_selector.mustache", "src", "header-selector.ts");

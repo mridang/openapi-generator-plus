@@ -9,6 +9,7 @@
 
 import { PhotoMetadata } from "./photo-metadata.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { invalidField, missingField, readField } from "../decode-path.js";
 import { reattachAdditionalProperties } from "../object-serializer.js";
 
 export class AddPetPhotosRequest {
@@ -61,9 +62,11 @@ export class AddPetPhotosRequest {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["metadata"],
+      readField(obj, "metadata", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["metadata"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -96,10 +99,10 @@ export class AddPetPhotosRequest {
   __validate(): void {
     {
       if (this.files == null) {
-        throw new TypeError("files is required");
+        throw missingField(this.files, "files", "files is required");
       }
       if (this.metadata == null) {
-        throw new TypeError("metadata is required");
+        throw missingField(this.metadata, "metadata", "metadata is required");
       }
     }
     if (
@@ -107,13 +110,17 @@ export class AddPetPhotosRequest {
       !Array.isArray(this.files) &&
       !((this.files as unknown) instanceof Set)
     ) {
-      throw new TypeError(`files must be an array, got ${typeof this.files}`);
+      throw invalidField(
+        ["files"],
+        `files must be an array, got ${typeof this.files}`,
+      );
     }
     if (
       this.metadata != null &&
       (typeof this.metadata !== "object" || Array.isArray(this.metadata))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["metadata"],
         `metadata must be an object, got ${Array.isArray(this.metadata) ? "array" : typeof this.metadata}`,
       );
     }

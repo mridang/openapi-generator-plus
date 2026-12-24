@@ -2725,6 +2725,10 @@ ResponseTooLargeException.get isRetryable: boolean
 ResponseTooLargeException.readonly limit: number
 ResponseTooLargeModelException.constructor(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: ResponseTooLarge | null, options?: ApiErrorOptions)
 ResponseTooLargeModelException.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiException
+RetryInfo.readonly attempt: number
+RetryInfo.readonly delay: Temporal.Duration [uses temporal-spec:Temporal.Duration]
+RetryInfo.readonly error: unknown
+RetryInfo.readonly statusCode: number
 Roster.[key: string]: unknown
 Roster.__validate(): void
 Roster.constructor(data?: Partial<Roster>)
@@ -2773,6 +2777,7 @@ SecretString.toString(): string
 SendRequestOptions.readonly maxRetries?: number | undefined
 SendRequestOptions.readonly noDefaultHeaders?: boolean | undefined
 SendRequestOptions.readonly noRedirect?: boolean | undefined
+SendRequestOptions.readonly onRetry?: ((info: RetryInfo) => void) | undefined
 SendRequestOptions.readonly refreshAuthHeaders?: (() => Promise<Record<string, string>>) | undefined
 SendRequestOptions.readonly signal?: AbortSignal | undefined
 SendRequestOptions.readonly timeout?: number | null | undefined
@@ -3506,7 +3511,7 @@ TrackEntry.static readonly __requiredNullableFields: ReadonlySet<string>
 TrackEntry.static readonly __stringDecimalFields: ReadonlySet<string>
 TrackEntry.static readonly __uuidFields: ReadonlySet<string>
 TrackEntry.with(patch: Partial<TrackEntry>): TrackEntry
-TransportOptions.constructor(options: { verifySsl: boolean; caCertPath: string | null; proxy: string | null; timeout: number | null; followRedirects: boolean; maxRedirects: number | null; maxRetries?: number; jitter?: boolean; idleTimeout?: number | null; maxResponseBytes?: number | null; contentDecoders?: ReadonlyMap<string, ContentDecoder>; userAgent: string | null; defaultHeaders: Record<string, string>; injectRequestId: boolean; fetch?: typeof fetch | null; fetchOptions?: Record<string, unknown> | null; cancellationToken?: AbortSignal | null; })
+TransportOptions.constructor(options: { verifySsl: boolean; caCertPath: string | null; proxy: string | null; timeout: number | null; followRedirects: boolean; maxRedirects: number | null; maxRetries?: number; jitter?: boolean; idleTimeout?: number | null; maxResponseBytes?: number | null; contentDecoders?: ReadonlyMap<string, ContentDecoder>; userAgent: string | null; defaultHeaders: Record<string, string>; injectRequestId: boolean; idempotencyHeader?: string | null; fetch?: typeof fetch | null; fetchOptions?: Record<string, unknown> | null; cancellationToken?: AbortSignal | null; })
 TransportOptions.readonly caCertPath: string | null
 TransportOptions.readonly cancellationToken: AbortSignal | null
 TransportOptions.readonly contentDecoders: ReadonlyMap<string, ContentDecoder>
@@ -3514,6 +3519,7 @@ TransportOptions.readonly defaultHeaders: Readonly<Record<string, string>>
 TransportOptions.readonly fetch: ((input: string | URL | Request, init?: RequestInit) => Promise<Response>) | null
 TransportOptions.readonly fetchOptions: Readonly<Record<string, unknown>> | null
 TransportOptions.readonly followRedirects: boolean
+TransportOptions.readonly idempotencyHeader: string | null
 TransportOptions.readonly idleTimeout: number | null
 TransportOptions.readonly injectRequestId: boolean
 TransportOptions.readonly jitter: boolean
@@ -3536,6 +3542,7 @@ TransportOptionsBuilder.defaultHeaders(headers: Record<string, string>): this
 TransportOptionsBuilder.fetch(fetchFunction: typeof fetch | null): this
 TransportOptionsBuilder.fetchOptions(fetchOptions: Record<string, unknown> | null): this
 TransportOptionsBuilder.followRedirects(followRedirects: boolean): this
+TransportOptionsBuilder.idempotencyHeader(idempotencyHeader: string | null): this
 TransportOptionsBuilder.idleTimeout(idleTimeout: number | null): this
 TransportOptionsBuilder.injectRequestId(injectRequestId: boolean): this
 TransportOptionsBuilder.jitter(jitter: boolean): this
@@ -4290,6 +4297,7 @@ interface PlanShelvesOptions
 interface ProblemsApiInterface
 interface RegisterPetWebhookOptions
 interface RequestOptions
+interface RetryInfo
 interface SchedulePetReminderOptions
 interface SearchDocumentsOptions
 interface SearchPetsByOwnerOptions

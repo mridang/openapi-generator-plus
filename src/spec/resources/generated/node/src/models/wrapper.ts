@@ -9,6 +9,7 @@
 
 import { WrapperInner } from "./wrapper-inner.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { invalidField, readField } from "../decode-path.js";
 import { reattachAdditionalProperties } from "../object-serializer.js";
 
 export class Wrapper {
@@ -56,9 +57,11 @@ export class Wrapper {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["inner"],
+      readField(obj, "inner", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["inner"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -90,7 +93,8 @@ export class Wrapper {
       this.inner != null &&
       (typeof this.inner !== "object" || Array.isArray(this.inner))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["inner"],
         `inner must be an object, got ${Array.isArray(this.inner) ? "array" : typeof this.inner}`,
       );
     }
