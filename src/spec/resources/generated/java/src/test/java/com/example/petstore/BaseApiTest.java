@@ -655,7 +655,17 @@ public class BaseApiTest {
     @DisplayName("a failed re authentication leaves the 401 as it is")
     void failedReAuthenticationLeavesThe401AsItIs() {
       var client = new ScriptedApiClient(401, 200);
-      var auth = new RotatingTokenAuthenticator(false);
+      var auth =
+          new RotatingTokenAuthenticator(true) {
+            @Override
+            public Map<String, String> getAuthHeaders() {
+              if (invalidations > 0) {
+                throw new com.example.petstore.errors.OAuth2TokenException(
+                    "re-authentication failed");
+              }
+              return super.getAuthHeaders();
+            }
+          };
       assertThrowsExactly(
           UnauthorizedException.class, () -> callWith(client, auth, "{}", "application/json"));
       assertEquals(1, client.sentHeaders.size());
