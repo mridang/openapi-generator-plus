@@ -124,6 +124,19 @@ class GeneratedProseTest {
   }
 
   @Test
+  void theApiClassCarriesTheTagTextAndADeprecatedOperationIsMarkedOnTheInterface() throws IOException {
+    final String dart = read("dart", "lib/src/api/pet_api.dart");
+    assertThat(dart).contains("/// PetApi provides methods for the Pet API group.");
+    assertThat(dart.indexOf("/// PetApi provides methods for the Pet API group."))
+        .isGreaterThan(dart.indexOf("abstract interface class PetApiInterface {"))
+        .isLessThan(dart.indexOf("class PetApi extends BaseApi implements PetApiInterface {"));
+    final String go = read("go", "pkg/adoptions_api.go");
+    assertThat(go).contains("\t// Deprecated: This operation is deprecated.\n\tFindPetsByStatus(ctx context.Context");
+    final String python = read("python", "petstore_client/api/adoptions_api.py");
+    assertThat(python).contains("\"\"\"The ``find_pets_by_status`` operation. This operation is deprecated.\"\"\"");
+  }
+
+  @Test
   void theOpenTelemetryRecipesMapTheCancelledExceptionOfTheSdkToCancelled() throws IOException {
     assertThat(read("ruby", "README.md")).contains("when ::Petstore::Client::Errors::CancelledException then 'cancelled'")
         .doesNotContain("SignalException");

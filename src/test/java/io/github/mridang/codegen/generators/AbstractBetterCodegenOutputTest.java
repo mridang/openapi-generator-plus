@@ -486,6 +486,9 @@ class AbstractBetterCodegenOutputTest {
             continue;
           }
           String text = Files.readString(file);
+          if (path.contains("test") && language.name.equals("elixir") && text.isBlank()) {
+            found.add(language.name + "/" + unit.relativize(file) + ": the unit test is written empty");
+          }
           int inCrate = language.name.equals("rust") ? text.indexOf("#[cfg(test)]") : -1;
           if (!path.contains("test") && inCrate < 0) {
             continue;
