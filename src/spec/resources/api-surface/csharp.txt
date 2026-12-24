@@ -4914,6 +4914,7 @@ PetstoreClient.SseStream<T>: public PetstoreClient.ResponseHeaders Headers { get
 PetstoreClient.SseStream<T>: public System.Collections.Generic.IAsyncEnumerator<PetstoreClient.ServerSentEvent<T?>> GetAsyncEnumerator(System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.SseStream<T>: public System.Threading.Tasks.ValueTask DisposeAsync()
 PetstoreClient.SseStream<T>: public int StatusCode { get; }
+PetstoreClient.SseStream<T>: public string LastEventId { get; }
 PetstoreClient.SseStream<T>: public override string ToString()
 PetstoreClient.SseStream<T>: public void Dispose()
 PetstoreClient.StreamOptions: public .ctor()
