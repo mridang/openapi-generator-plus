@@ -6061,6 +6061,9 @@ func TestBaseApi_ConstraintValidationRefusesEachBrokenKeyword(t *testing.T) {
 	}{
 		{"minLength", base.WithLabel("a"), "Invalid request body: label must be at least 2 characters long"},
 		{"maxLength", base.WithLabel("abcdef"), "Invalid request body: label must be at most 5 characters long"},
+		{"pattern with a second line", base.WithLabel("ab\nCD"), "Invalid request body: label must match the pattern ^[a-z]+$"},
+		{"pattern with a final line feed", base.WithLabel("abc\n"), "Invalid request body: label must match the pattern ^[a-z]+$"},
+		{"a number that is not one", base.WithRatio(math.NaN()), "Invalid request body: ratio must be greater than 0"},
 		{"maximum beyond 2^53", base.WithTier(models.NewAllowanceTier().WithSerial(18014398509481984)), "Invalid request body: tier.serial must be less than or equal to 18014398509481983"},
 		{"pattern", base.WithLabel("ab1"), "Invalid request body: label must match the pattern ^[a-z]+$"},
 		{"minimum", base.WithCount(0), "Invalid request body: count must be greater than or equal to 1"},
@@ -6137,5 +6140,77 @@ func TestBaseApi_ConstraintValidationSendsAValidBodyAndSkipsAbsentValues(t *test
 				t.Errorf("expected one call to the transport, got %d", client.calls)
 			}
 		})
+	}
+}
+
+// answering is a server that answers every request with one body and one Content-Type,
+// or with no Content-Type when it is empty.
+func answering(t *testing.T, contentType, body string) (*httptest.Server, *[]http.Header) {
+	t.Helper()
+	seen := &[]http.Header{}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		*seen = append(*seen, r.Header.Clone())
+		w.Header()["Content-Type"] = nil
+		if contentType != "" {
+			w.Header().Set("Content-Type", contentType)
+		}
+		_, _ = w.Write([]byte(body))
+	}))
+	t.Cleanup(server.Close)
+	return server, seen
+}
+
+// bhv: langgo158
+func TestBaseApi_AStringResultIsDecodedFromJSONAndABodyOfWhiteSpaceIsNotAnEmptyBody(t *testing.T) {
+	t.Parallel()
+	ping := func(contentType, body string) (string, error) {
+		server, _ := answering(t, contentType, body)
+		config := petstore.NewConfigurationBuilder().BaseURL(server.URL).Build()
+		return petstore.NewHealthApi(nil, config, nil, petstore.Credentials{}).PingHealth(context.Background())
+	}
+	for _, contentType := range []string{"application/json", ""} {
+		if got, err := ping(contentType, `"pong"`); err != nil || got != "pong" {
+			t.Errorf("%q: expected the decoded string, got %q (%v)", contentType, got, err)
+		}
+	}
+	if got, err := ping("text/plain", `"pong"`); err != nil || got != `"pong"` {
+		t.Errorf("expected the text as it is, got %q (%v)", got, err)
+	}
+	for _, body := range []string{"pong", "\n"} {
+		var refused *apierrors.SerializationException
+		if _, err := ping("", body); !errors.As(err, &refused) {
+			t.Errorf("%q: expected a serialization error, got %v", body, err)
+		}
+	}
+}
+
+// bhv: langgo159
+func TestBaseApi_ABinaryResultKeepsTheBytesOfAJSONBody(t *testing.T) {
+	t.Parallel()
+	for _, body := range []string{`"dGVzdA=="`, "[1,2,3]", "5", "true", "null"} {
+		server, _ := answering(t, "application/json", body)
+		config := petstore.NewConfigurationBuilder().BaseURL(server.URL).Build()
+		stream, err := petstore.NewPetApi(nil, config, nil, petstore.Credentials{}).GetPetAvatar(context.Background(), 1)
+		if err != nil {
+			t.Fatalf("%s: unexpected error: %v", body, err)
+		}
+		if got, err := stream.ReadAll(); err != nil || string(got) != body {
+			t.Errorf("expected the bytes %s, got %s (%v)", body, got, err)
+		}
+	}
+}
+
+// bhv: langgo160
+func TestBaseApi_APerCallCookieHeaderReplacesTheCookieOfTheAuthenticator(t *testing.T) {
+	t.Parallel()
+	server, seen := answering(t, "application/json", `{"id":1,"name":"Test","photoUrls":[]}`)
+	config := petstore.NewConfigurationBuilder().BaseURL(server.URL).Build()
+	auth := &baseApiAuth{cookies: map[string]string{"sid": "abc"}}
+	api := petstore.NewPetApi(nil, config, auth, petstore.Credentials{})
+	if _, err := api.GetPetById(context.Background(), 1, nil, petstore.WithHeaders(map[string]string{"cookie": "x=1"})); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := (*seen)[0].Values("Cookie"); len(got) != 1 || got[0] != "x=1" {
+		t.Errorf("expected only the cookie of the call, got %q", got)
 	}
 }

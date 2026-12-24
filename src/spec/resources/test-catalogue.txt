@@ -953,6 +953,10 @@ langgo153 | The response headers can be copied without some of them and tested f
 langgo154 | The Makefile has the target names that every SDK shares.
 langgo155 | The package exposes the version of the SDK, and the telemetry scope carries it.
 langgo156 | A deprecated operation is marked as deprecated on the interface of its group.
+langgo157 | The first rel parameter of a Link header is used even when it is empty, and its relations are split on any white space.
+langgo158 | A string result is decoded from a JSON body or one with no Content-Type, and a body of only white space is not an empty body.
+langgo159 | A binary result keeps the bytes of a body that is sent as JSON.
+langgo160 | A per-call Cookie header replaces the cookie of the authenticator.
 langjava001 | Closing a client leaves a transport the caller injected open, so another client can reuse it.
 langjava002 | A default header the caller sets wins over the SDK header of the same name, whatever the case of the name.
 langjava003 | The sensitive header names the SDK masks are stored lowercased so that lookups ignore case.
