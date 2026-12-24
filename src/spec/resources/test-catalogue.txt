@@ -649,6 +649,7 @@ langcsharp096 | An anyOf value that matches two object variants is written in th
 langcsharp097 | An additional property named like an unset declared property is not written
 langcsharp098 | A page prints its item count, whether a next page follows and its status and never its items
 langcsharp099 | A text/plain body that is not a string is written as its canonical text.
+langcsharp100 | A key from a provider function is obtained again for each request a client makes.
 langdart001 | a path or query value holding reserved punctuation is refused before any request is sent
 langdart002 | operation prose from the spec appears verbatim in the generated documentation
 langdart003 | a server variant substitutes each of its variables into the URL when selected
