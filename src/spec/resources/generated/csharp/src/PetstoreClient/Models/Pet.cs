@@ -77,7 +77,7 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
                 "pending" => StatusEnum.Pending,
                 "sold" => StatusEnum.Sold,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum StatusEnum."
+                    $"Unexpected value '{value}' for enum StatusEnum"
                 ),
             };
         }
@@ -96,7 +96,7 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
                     StatusEnum.Pending => "pending",
                     StatusEnum.Sold => "sold",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum StatusEnum."
+                        $"Unexpected value '{value}' for enum StatusEnum"
                     ),
                 },
                 options

@@ -53,7 +53,7 @@ internal sealed class CoverageConverter : JsonConverter<Coverage>
             "try" => Coverage.Try,
             "class" => Coverage.Class,
             "gold﻿" => Coverage.Gold,
-            _ => throw new JsonException($"Unknown value '{value}' for enum Coverage."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Coverage"),
         };
     }
 
@@ -67,7 +67,7 @@ internal sealed class CoverageConverter : JsonConverter<Coverage>
                 Coverage.Try => "try",
                 Coverage.Class => "class",
                 Coverage.Gold => "gold﻿",
-                _ => throw new JsonException($"Unknown value '{value}' for enum Coverage."),
+                _ => throw new JsonException($"Unexpected value '{value}' for enum Coverage"),
             },
             options
         );

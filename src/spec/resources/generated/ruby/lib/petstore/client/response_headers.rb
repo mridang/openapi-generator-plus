@@ -63,6 +63,13 @@ module Petstore::Client
       @lines.transform_values(&:dup)
     end
 
+    # The names of the headers, lower-cased, in the order the server sent them.
+    #
+    # @return [Array<String>]
+    def names
+      @lines.keys
+    end
+
     # Whether the response carried no header at all.
     #
     # @return [Boolean]

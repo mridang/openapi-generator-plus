@@ -20,8 +20,8 @@ export class HeadMemoResponseHeaders {
 
   /**
    * Reads the declared headers from a response's headers, matching each name
-   * without regard to case. A declared Set-Cookie list takes every line; any
-   * other header is read as its single value.
+   * without regard to case. A declared list takes every line and splits
+   * each on its commas; any other header is read as its single value.
    *
    * @param headers the response headers, for example `ApiResult.headers`
    * @returns the headers in their declared types
@@ -62,5 +62,10 @@ function parseIntegerHeader(
   if (!/^[+-]?\d+$/.test(value)) {
     throw invalidHeader(wireName, kind, value);
   }
-  return Number(value);
+  const number = Number(value);
+  /* A plain integer is 32 bits wide in every SDK; a long is 64 bits. */
+  if (kind === "integer" && (number < -2147483648 || number > 2147483647)) {
+    throw invalidHeader(wireName, kind, value);
+  }
+  return number;
 }

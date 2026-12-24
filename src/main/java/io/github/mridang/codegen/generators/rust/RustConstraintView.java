@@ -1,14 +1,20 @@
 package io.github.mridang.codegen.generators.rust;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
 
 /** One model of the logicless constraint validator template, with its optional parts decided. */
 public final class RustConstraintView {
+
+    /** The largest magnitude at which every integer is also a double. */
+    private static final BigInteger EXACT_AS_DOUBLE = BigInteger.ONE.shiftLeft(53);
 
     private final CodegenModel model;
     private final Map<String, Map<String, Object>> tables;
@@ -52,6 +58,7 @@ public final class RustConstraintView {
                 final Map<String, Object> decided = new HashMap<>(RustTexts.copy(check));
                 decided.put("patternInString", RustModelDescriptor.DESCRIPTOR.stringBody(RustTexts.text(decided.get("checkPattern"))));
                 decided.put("ruleInString", RustModelDescriptor.DESCRIPTOR.stringBody(RustTexts.text(decided.get("message"))));
+                decided.put("checkIntegerLimit", integerLimitText(decided.get("integerLimit")));
                 checks.add(decided);
             }
             row.put("checks", checks);
@@ -59,6 +66,7 @@ public final class RustConstraintView {
                 final StringBuilder signature = new StringBuilder();
                 for (final Map<String, Object> check : checks) {
                     signature.append(check.get("checkKind")).append('\u0001').append(check.get("checkLimit"))
+                            .append('\u0001').append(check.get("checkIntegerLimit"))
                             .append('\u0001').append(check.get("patternInString")).append('\u0001')
                             .append(check.get("ruleInString")).append('\u0002');
                 }
@@ -73,5 +81,18 @@ public final class RustConstraintView {
             rows.add(row);
         }
         return rows;
+    }
+
+    /**
+     * The integer bound of a check as a Rust option: kept only when a double cannot hold it exactly, so a value one
+     * above a bound beyond 2^53 is not rounded onto the bound. Every other bound is compared as a double, as before.
+     */
+    static String integerLimitText(@Nullable final Object integerLimit) {
+        final String text = RustTexts.text(integerLimit);
+        if (text.isEmpty()) {
+            return "None";
+        }
+        final BigInteger limit = new BigDecimal(text).toBigIntegerExact();
+        return limit.abs().compareTo(EXACT_AS_DOUBLE) > 0 ? "Some(" + limit + ")" : "None";
     }
 }

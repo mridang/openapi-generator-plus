@@ -26,6 +26,7 @@ from petstore_client.errors import OpenAPIException
 from typing import Tuple
 from urllib.parse import parse_qs
 
+from petstore_client.cancellation_token import CancellationToken
 from petstore_client.auth.oauth.oauth2_device_authorization_authenticator import (
     DeviceAuthorization,
     OAuth2DeviceAuthorizationAuthenticator,
@@ -1943,6 +1944,50 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
             == "Device authorization expired before the user approved it"
         )
         assert len(client.requests) == 2
+
+    @pytest.mark.bhv("langpython232")
+    def test_cancelling_the_token_given_to_the_poll_ends_the_wait_with_the_cancelled_error(
+        self, fake_clock: Any
+    ) -> None:
+        cancellation = CancellationToken()
+
+        def answer(*_args: Any, **_kwargs: Any) -> ApiHttpResponse:
+            cancellation.cancel()
+            return ApiHttpResponse(
+                400, '{"error":"authorization_pending"}', ResponseHeaders()
+            )
+
+        client = _ScriptedApiClient(answer, clock=fake_clock)
+        auth = _device_authenticator(client)
+
+        with pytest.raises(RuntimeError, match="The call was cancelled"):
+            auth.poll_for_token(_authorization(5), cancellation)
+        assert len(client.requests) == 1, "nothing is sent after the cancellation"
+        assert sum(fake_clock.sleeps) == 5, (
+            "the wait before the second poll is cut short"
+        )
+
+        with pytest.raises(RuntimeError, match="The call was cancelled"):
+            auth.poll_for_token(_authorization(5), cancellation)
+        assert len(client.requests) == 1
+
+    @pytest.mark.bhv("langpython233")
+    def test_a_negative_interval_or_lifetime_counts_as_zero(
+        self, fake_clock: Any
+    ) -> None:
+        answer = '{"device_code":"d","user_code":"u","verification_uri":"https://v","expires_in":%s,"interval":%s}'
+        for raw in ("-1", "-0.5", '"-1"'):
+            auth = _device_authenticator(
+                _replies((200, answer % (raw, raw)), clock=fake_clock)
+            )
+            authorization = auth.request_device_authorization()
+            assert (authorization.expires_in, authorization.interval) == (0, 0)
+
+        auth = _device_authenticator(
+            _replies((200, answer % (600, -1)), _GRANTED, clock=fake_clock)
+        )
+        auth.poll_for_token(auth.request_device_authorization())
+        assert fake_clock.sleeps == [0]
 
     @pytest.mark.bhv("authoauthtwodevice705")
     def test_before_polling_completes_the_authenticator_refuses_and_afterwards_sends_the_token(

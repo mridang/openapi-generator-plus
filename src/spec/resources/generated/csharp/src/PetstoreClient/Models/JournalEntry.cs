@@ -34,11 +34,18 @@ public record JournalEntry
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(MatchedInstances);
     }
 
-    /// <summary>Keeps the class name as the string form, as a plain class does; a record would print its members.</summary>
+    /// <summary>The string form shows the values the union holds, each in its own string form, so a secret stays masked.</summary>
     public override string ToString()
     {
-        return base.ToString() ?? string.Empty;
+        return $"{GetType().Name}(MatchedInstances={(global::PetstoreClient.ObjectSerializer.Describe(MatchedInstances))})";
     }
+
+    /// <summary>Whether the union holds at least one value and every value it holds is one of its variants.</summary>
+    private bool HoldsOnlyVariants =>
+        MatchedInstances.Count > 0
+        && MatchedInstances.All(instance =>
+            false || instance is TextEntry || instance is LinesEntry
+        );
 
     /// <summary>
     /// Every union variant that successfully validated against the payload.
@@ -74,6 +81,14 @@ public record JournalEntry
         MatchedInstances = matchedInstances;
     }
 
+    /// <summary>Wraps a <c>TextEntry</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static JournalEntry FromTextEntry(TextEntry value)
+    {
+        return new JournalEntry(value);
+    }
+
     /// <summary>Whether a retained variant is a <c>TextEntry</c>.</summary>
     /// <returns>True when one is.</returns>
     public bool IsTextEntry()
@@ -85,7 +100,15 @@ public record JournalEntry
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public TextEntry? AsTextEntry()
     {
-        return MatchedInstances.OfType<TextEntry>().FirstOrDefault();
+        return MatchedInstances.OfType<TextEntry>().Select(instance => (TextEntry?)instance).FirstOrDefault();
+    }
+
+    /// <summary>Wraps a <c>LinesEntry</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static JournalEntry FromLinesEntry(LinesEntry value)
+    {
+        return new JournalEntry(value);
     }
 
     /// <summary>Whether a retained variant is a <c>LinesEntry</c>.</summary>
@@ -99,7 +122,7 @@ public record JournalEntry
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public LinesEntry? AsLinesEntry()
     {
-        return MatchedInstances.OfType<LinesEntry>().FirstOrDefault();
+        return MatchedInstances.OfType<LinesEntry>().Select(instance => (LinesEntry?)instance).FirstOrDefault();
     }
 
     private sealed class JournalEntryConverter : JsonConverter<JournalEntry>
@@ -116,12 +139,12 @@ public record JournalEntry
             /* Declaration order: the bare anyOf set is alphabetical. */
             try
             {
-                matched.Add(JsonSerializer.Deserialize<TextEntry>(raw, options)!);
+                AddDistinct(matched, JsonSerializer.Deserialize<TextEntry>(raw, options)!);
             }
             catch (JsonException) { }
             try
             {
-                matched.Add(JsonSerializer.Deserialize<LinesEntry>(raw, options)!);
+                AddDistinct(matched, JsonSerializer.Deserialize<LinesEntry>(raw, options)!);
             }
             catch (JsonException) { }
             if (matched.Count > 0)
@@ -138,12 +161,31 @@ public record JournalEntry
             );
         }
 
+        /// <summary>Keeps a match once when two variants decode to equal values, so a decoded value equals one built by a factory.</summary>
+        private static void AddDistinct(List<object> matched, object candidate)
+        {
+            if (
+                !matched.Any(existing =>
+                    global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)
+                )
+            )
+            {
+                matched.Add(candidate);
+            }
+        }
+
         public override void Write(
             Utf8JsonWriter writer,
             JournalEntry value,
             JsonSerializerOptions options
         )
         {
+            if (!value.HoldsOnlyVariants)
+            {
+                throw new JsonException(
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the JournalEntry union"
+                );
+            }
             /* anyOf is inclusive, so emit the union of every retained variant's
              * fields. Serialize each matched variant to its own JSON object and
              * merge their properties into a single object; the last variant to

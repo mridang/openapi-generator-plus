@@ -50,7 +50,7 @@ public record Allowance
                 2 => GradeEnum.Number2,
                 3 => GradeEnum.Number3,
                 _ => throw new System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum GradeEnum."
+                    $"Unexpected value '{value}' for enum GradeEnum"
                 ),
             };
         }
@@ -68,7 +68,7 @@ public record Allowance
                     GradeEnum.Number2 => 2,
                     GradeEnum.Number3 => 3,
                     _ => throw new System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum GradeEnum."
+                        $"Unexpected value '{value}' for enum GradeEnum"
                     ),
                 }
             );
@@ -111,7 +111,7 @@ public record Allowance
                 0 => OffsetEnum.Number0,
                 1 => OffsetEnum.Number1,
                 _ => throw new System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum OffsetEnum."
+                    $"Unexpected value '{value}' for enum OffsetEnum"
                 ),
             };
         }
@@ -129,7 +129,7 @@ public record Allowance
                     OffsetEnum.Number0 => 0,
                     OffsetEnum.Number1 => 1,
                     _ => throw new System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum OffsetEnum."
+                        $"Unexpected value '{value}' for enum OffsetEnum"
                     ),
                 }
             );
@@ -169,7 +169,7 @@ public record Allowance
                 1.0 => WeightEnum.Number1Dot0,
                 2.5 => WeightEnum.Number2Dot5,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum WeightEnum."
+                    $"Unexpected value '{value}' for enum WeightEnum"
                 ),
             };
         }
@@ -188,7 +188,7 @@ public record Allowance
                     WeightEnum.Number1Dot0 => 1.0,
                     WeightEnum.Number2Dot5 => 2.5,
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum WeightEnum."
+                        $"Unexpected value '{value}' for enum WeightEnum"
                     ),
                 },
                 options
@@ -223,7 +223,7 @@ public record Allowance
             {
                 true => ConfirmedEnum.True,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum ConfirmedEnum."
+                    $"Unexpected value '{value}' for enum ConfirmedEnum"
                 ),
             };
         }
@@ -240,7 +240,7 @@ public record Allowance
                 {
                     ConfirmedEnum.True => true,
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum ConfirmedEnum."
+                        $"Unexpected value '{value}' for enum ConfirmedEnum"
                     ),
                 },
                 options

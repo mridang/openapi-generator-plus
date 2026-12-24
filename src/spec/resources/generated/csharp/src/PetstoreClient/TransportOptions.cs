@@ -261,7 +261,7 @@ public sealed class TransportOptions
     }
 
     /// <summary>
-    /// Returns the proxy URL with the password of any <c>user:password@</c> userinfo masked.
+    /// Returns the proxy URL with the password of any <c>user:password@</c> userinfo masked, or the whole user name when it stands alone.
     /// </summary>
     internal static string? RedactProxy(string? proxy)
     {
@@ -269,12 +269,12 @@ public sealed class TransportOptions
         {
             return proxy;
         }
-        int colon = uri.UserInfo.IndexOf(':', StringComparison.Ordinal);
-        if (colon < 0)
+        if (uri.UserInfo.Length == 0)
         {
             return proxy;
         }
-        string masked = string.Concat(uri.UserInfo.AsSpan(0, colon), ":***");
+        int colon = uri.UserInfo.IndexOf(':', StringComparison.Ordinal);
+        string masked = colon < 0 ? "***" : string.Concat(uri.UserInfo.AsSpan(0, colon), ":***");
         return proxy.Replace(uri.UserInfo, masked, StringComparison.Ordinal);
     }
 

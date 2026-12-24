@@ -393,6 +393,14 @@ class NamePipelineTest {
     }
 
     @Test
+    void aFieldNamedLikeTheHolderOfUndeclaredPropertiesIsNumbered() {
+        ModelDescriptor d = ModelFixtures.javaBuilder().build();
+        assertEquals(java.util.List.of("additionalProperties2", "name"),
+                NamePipeline.resolveFields(java.util.List.of("additionalProperties", "name"),
+                        java.util.List.of(false, false), java.util.List.of(), d));
+    }
+
+    @Test
     void lowersEveryMemberOfALanguageThatSpellsMembersInLowerCase() {
         ModelDescriptor lower = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
                 .enumMemberSpelling(ModelDescriptor.EnumMemberSpelling.LOWER_CASE)

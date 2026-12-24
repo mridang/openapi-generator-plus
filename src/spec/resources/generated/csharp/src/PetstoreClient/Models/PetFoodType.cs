@@ -44,7 +44,7 @@ internal sealed class PetFoodTypeConverter : JsonConverter<PetFoodType>
         {
             "dry" => PetFoodType.Dry,
             "wet" => PetFoodType.Wet,
-            _ => throw new JsonException($"Unknown value '{value}' for enum PetFoodType."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum PetFoodType"),
         };
     }
 
@@ -60,7 +60,7 @@ internal sealed class PetFoodTypeConverter : JsonConverter<PetFoodType>
             {
                 PetFoodType.Dry => "dry",
                 PetFoodType.Wet => "wet",
-                _ => throw new JsonException($"Unknown value '{value}' for enum PetFoodType."),
+                _ => throw new JsonException($"Unexpected value '{value}' for enum PetFoodType"),
             },
             options
         );

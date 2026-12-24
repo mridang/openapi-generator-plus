@@ -93,10 +93,10 @@ public final class DartSupportViews {
                 client.clientSseStreamOperation(), client.clientSseStreamGroup()));
         data.put("dartPagedCalls", streamCall(data.get("hasPagedOperation"),
                 client.clientPagedOperation(), client.clientPagedGroup()));
+        data.put("dartScopeRows", scopeRows(list(data.get("dartApis"))));
         data.put("dartSchemeDescriptions", OptionalBlock.isSet(client.clientHasSecuritySchemeDescriptions())
                 ? List.of(Map.of(
-                        "schemes", schemeDescriptions(client.clientSecuritySchemeDescriptions(), singleLine),
-                        "operations", scopeRows(list(data.get("dartApis")))))
+                        "schemes", schemeDescriptions(client.clientSecuritySchemeDescriptions(), singleLine)))
                 : List.of());
         data.put("dartFirstCalls", firstCall(list(data.get("dartApis"))));
         final List<?> models = list(data.get("models"));

@@ -374,6 +374,11 @@ module {{moduleName}}
         value.{{secretAccessor}}
       when BigDecimal
         decimal_to_plain(value)
+      when Float
+        # A value no JSON number can hold is refused here as it is in a body.
+        raise Errors::SerializationException, "#{value} is not a finite JSON number" unless value.finite?
+
+        value.to_s
       when IPAddr
         ip_to_text(value)
       when ISO8601::Duration
@@ -454,6 +459,11 @@ module {{moduleName}}
       # variant's fields — the co-satisfied data round-trips losslessly instead
       # of collapsing to whichever variant happened to match first.
       if object.respond_to?(:anyof_matched_instances)
+        if object.anyof_matched_instances.empty?
+          union = object.class.name.to_s.split('::')[-2]
+          raise Errors::SerializationException, "#{union} has no instance to serialize"
+        end
+
         # @type var merged: Hash[untyped, untyped]
         merged = {}
         object.anyof_matched_instances.each do |instance|
@@ -569,11 +579,13 @@ module {{moduleName}}
             if object.class.const_defined?(:ADDITIONAL_PROPERTIES) && object.class::ADDITIONAL_PROPERTIES &&
                object.respond_to?(:additional_properties)
               extras = object.additional_properties
+              declared = object.class::ATTRIBUTE_MAP.values
               if extras.is_a?(Hash)
                 extras.sort_by { |json_key, _value| json_key.to_s }.each do |json_key, value|
                   # A declared property is authoritative: an extra under the
-                  # same wire name is dropped, so no key is ever written twice.
-                  next if hash.key?(json_key.to_s)
+                  # same wire name is dropped, whether the property is set or not,
+                  # so no key is ever written twice or with an undeclared type.
+                  next if declared.include?(json_key.to_s)
 
                   # A null extra is written as null when the value schema is
                   # nullable (the decoder kept it); otherwise it is omitted.

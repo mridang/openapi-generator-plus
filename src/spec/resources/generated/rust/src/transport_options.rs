@@ -200,18 +200,26 @@ pub(crate) fn mask_userinfo(raw: &str) -> String {
     }
 }
 
-/// Masks the password in a proxy URL's userinfo as `***`.
+/// Masks the secret part of a proxy URL's userinfo and changes nothing else in the
+/// URL: the password of `user:password@` shows as `user:***@`, and a user name that
+/// stands alone, which is often a token, shows as `***@`.
 fn redact_proxy(proxy: &str) -> String {
-    match reqwest::Url::parse(proxy) {
-        Ok(mut url) => {
-            if url.password().is_none() {
-                return proxy.to_string();
-            }
-            let _ = url.set_password(Some("***"));
-            url.to_string()
-        }
-        Err(_) => "***".to_string(),
+    if reqwest::Url::parse(proxy).is_err() {
+        return "***".to_string();
     }
+    let Some(scheme_end) = proxy.find("://") else {
+        return proxy.to_string();
+    };
+    let (head, rest) = proxy.split_at(scheme_end + 3);
+    let authority_end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let Some(at) = rest[..authority_end].rfind('@') else {
+        return proxy.to_string();
+    };
+    let masked = match rest[..at].split_once(':') {
+        Some((user, _)) => format!("{user}:***"),
+        None => "***".to_string(),
+    };
+    format!("{head}{masked}{}", &rest[at..])
 }
 
 impl std::fmt::Debug for TransportOptions {

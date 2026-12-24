@@ -463,7 +463,7 @@ class OAuth2TokenManager:
     def _parse_expires_in(raw: object) -> int:
         """Defensively parse the OAuth2 ``expires_in`` value.
 
-        Returns ``0`` (caller skips caching) when the value is missing,
+        Returns ``0``, never a negative number, (caller skips caching) when the value is missing,
         unparseable, or non-positive. Accepts ints, floors floats, and
         parses digit strings (e.g. ``"3600"`` from Salesforce).
         """
@@ -471,13 +471,13 @@ class OAuth2TokenManager:
             # bool is a subclass of int in Python; reject it explicitly.
             return 0
         if isinstance(raw, int):
-            return raw
+            return max(raw, 0)
         if isinstance(raw, float):
             import math
 
             if math.isnan(raw) or math.isinf(raw):
                 return 0
-            return int(math.floor(raw))
+            return max(int(math.floor(raw)), 0)
         if isinstance(raw, str):
             trimmed = raw.strip()
             # Only a plain decimal (digits, optionally a fraction) is a lifetime.

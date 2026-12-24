@@ -41,7 +41,7 @@ public record DocumentShapes
             {
                 "email" => SignersEnum.Email,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum SignersEnum."
+                    $"Unexpected value '{value}' for enum SignersEnum"
                 ),
             };
         }
@@ -58,7 +58,7 @@ public record DocumentShapes
                 {
                     SignersEnum.Email => "email",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum SignersEnum."
+                        $"Unexpected value '{value}' for enum SignersEnum"
                     ),
                 },
                 options
@@ -96,7 +96,7 @@ public record DocumentShapes
                 "on" => ModeEnum.On,
                 "off" => ModeEnum.Off,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum ModeEnum."
+                    $"Unexpected value '{value}' for enum ModeEnum"
                 ),
             };
         }
@@ -114,7 +114,7 @@ public record DocumentShapes
                     ModeEnum.On => "on",
                     ModeEnum.Off => "off",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum ModeEnum."
+                        $"Unexpected value '{value}' for enum ModeEnum"
                     ),
                 },
                 options
@@ -158,7 +158,7 @@ public record DocumentShapes
                 "asc" => DirectionEnum.Asc2,
                 "desc" => DirectionEnum.Desc2,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum DirectionEnum."
+                    $"Unexpected value '{value}' for enum DirectionEnum"
                 ),
             };
         }
@@ -178,7 +178,7 @@ public record DocumentShapes
                     DirectionEnum.Asc2 => "asc",
                     DirectionEnum.Desc2 => "desc",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum DirectionEnum."
+                        $"Unexpected value '{value}' for enum DirectionEnum"
                     ),
                 },
                 options

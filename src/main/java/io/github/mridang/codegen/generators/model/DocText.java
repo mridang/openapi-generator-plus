@@ -178,8 +178,7 @@ public final class DocText {
         YARD {
             @Override
             public String apply(String line) {
-                return BRACED_WORD.matcher(line)
-                        .replaceAll(match -> Matcher.quoteReplacement("<tt>" + match.group() + "</tt>"));
+                return codeSpans(line);
             }
         };
 
@@ -266,7 +265,42 @@ public final class DocText {
         return text == null ? "" : text.replace("&", "&#38;").replace("<", "&#60;").replace("\"", "&#34;");
     }
 
-    private static final Pattern BRACED_WORD = Pattern.compile("\\S*[{}]\\S*");
+    private static final Pattern WORD_OR_SPACE = Pattern.compile("\\S+|\\s+");
+
+    /**
+     * Writes every run of words that holds braces as one code span: a span opens on the first word with
+     * a brace and closes on the word that balances it, so an example with a space in it stays whole.
+     */
+    private static String codeSpans(String line) {
+        final StringBuilder out = new StringBuilder();
+        final Matcher parts = WORD_OR_SPACE.matcher(line);
+        int depth = 0;
+        boolean open = false;
+        while (parts.find()) {
+            final String part = parts.group();
+            final boolean word = !Character.isWhitespace(part.charAt(0));
+            if (word) {
+                final boolean braced = part.indexOf('{') >= 0 || part.indexOf('}') >= 0;
+                if (!open && braced) {
+                    out.append("<tt>");
+                    open = true;
+                    depth = 0;
+                }
+                if (open) {
+                    depth += part.chars().map(c -> c == '{' ? 1 : c == '}' ? -1 : 0).sum();
+                }
+            }
+            out.append(part);
+            if (open && word && depth <= 0) {
+                out.append("</tt>");
+                open = false;
+            }
+        }
+        if (open) {
+            out.append("</tt>");
+        }
+        return out.toString();
+    }
 
     /**
      * Escapes what an Elixir heredoc reads: a backslash and the start of an interpolation.

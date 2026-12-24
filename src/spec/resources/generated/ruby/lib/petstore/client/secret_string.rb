@@ -62,5 +62,10 @@ module Petstore::Client
     def pretty_print(pp)
       pp.text(inspect)
     end
+
+    # A secret is never written by Marshal.dump, so a cached model cannot leak it.
+    def marshal_dump
+      raise TypeError, 'SecretString cannot be marshalled'
+    end
   end
 end

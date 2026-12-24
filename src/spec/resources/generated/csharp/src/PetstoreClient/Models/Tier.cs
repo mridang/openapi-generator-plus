@@ -56,7 +56,7 @@ internal sealed class TierConverter : JsonConverter<Tier>
             "s" => Tier.Small,
             "m" => Tier.Medium,
             "l" => Tier.Large,
-            _ => throw new JsonException($"Unknown value '{value}' for enum Tier."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Tier"),
         };
     }
 
@@ -69,7 +69,7 @@ internal sealed class TierConverter : JsonConverter<Tier>
                 Tier.Small => "s",
                 Tier.Medium => "m",
                 Tier.Large => "l",
-                _ => throw new JsonException($"Unknown value '{value}' for enum Tier."),
+                _ => throw new JsonException($"Unexpected value '{value}' for enum Tier"),
             },
             options
         );

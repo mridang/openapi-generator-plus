@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Optional
 
 import pytest
@@ -18,6 +19,9 @@ from petstore_client.models.medication import Medication
 from petstore_client.models.surgery import Surgery
 from petstore_client.models.text_choice import TextChoice
 from petstore_client.models.pet_treatment import PetTreatment
+from petstore_client.models.dossier_seconds import DossierSeconds
+from petstore_client.models.reading import Reading
+from petstore_client.models.reading_level import ReadingLevel
 from petstore_client.models.set_pet_avatar_thumbnail_request import (
     SetPetAvatarThumbnailRequest,
 )
@@ -109,6 +113,20 @@ class TestOneOfPetFood:
         with pytest.raises(SerializationException) as exc_info:
             ObjectSerializer().serialize(wrapped)
         assert "PetFood" in str(exc_info.value)
+
+        treatment = PetTreatment("kibble")  # type: ignore[arg-type]
+        with pytest.raises(SerializationException) as exc_info:
+            ObjectSerializer().serialize(treatment)
+        assert "PetTreatment holds a value that is not one of its variants" in str(
+            exc_info.value
+        )
+
+        reading = Reading(level=ReadingLevel(2.5))
+        with pytest.raises(SerializationException) as exc_info:
+            ObjectSerializer().serialize(reading)
+        assert "ReadingLevel holds a value that is not one of its variants" in str(
+            exc_info.value
+        )
 
     @pytest.mark.bhv("unions020")
     def test_a_dry_food_serializes_back_to_json(self) -> None:
@@ -369,6 +387,22 @@ class TestAnyOfPetTreatment:
         built = PetTreatment(Medication(drugName="Amoxicillin", dosage="500mg"))
         assert decoded == built
 
+        # Both variants of this union accept the number, and a number is one value however it is held.
+        seconds = ObjectSerializer().deserialize("45", "DossierSeconds")
+        assert seconds == DossierSeconds(45)
+        assert hash(seconds) == hash(DossierSeconds(45))
+        assert seconds.matched_instances == [Decimal("45")]
+
+        # A decoded value that retains two variants equals the one built from a variant that writes the same.
+        both = PetTreatment(
+            [Medication(drugName="A", notes="n"), Surgery(procedureName="P", notes="n")]
+        )
+        merged = ObjectSerializer().deserialize(
+            ObjectSerializer().serialize(both), "PetTreatment"
+        )
+        assert merged == both
+        assert merged != PetTreatment(Medication(drugName="A", notes="n"))
+
     @pytest.mark.bhv("misc046")
     def test_unions_with_equal_content_compare_and_hash_equally_and_unequal_content_compares_unequal(
         self,
@@ -456,6 +490,8 @@ class TestAnyOfPetTreatment:
         assert "45" in serialized
         for field in ("drugName", "dosage", "procedureName", "durationMinutes"):
             assert field in serialized
+        # The members are written in the order of the variants and of their properties.
+        assert serialized == json_str
 
     @pytest.mark.bhv("unions010")
     def test_any_of_shared_property_collision_keeps_the_last_variant_emitted_once(
@@ -480,6 +516,10 @@ class TestAnyOfPetTreatment:
         assert "from-medication" not in serialized
         # `notes` appears exactly once -- no duplicate key.
         assert serialized.count('"notes"') == 1
+        assert (
+            serialized
+            == '{"drugName":"Amoxicillin","notes":"from-surgery","procedureName":"Spay"}'
+        )
 
     @pytest.mark.bhv("unions003")
     def test_a_single_variant_any_of_is_its_own_actual_and_matched_instance(
@@ -746,6 +786,38 @@ class TestUnionWrapperBehaviours:
         assert (
             SetPetAvatarThumbnailRequest(actual_instance=None).actual_instance is None
         )
+        assert ReadingLevel().actual_instance is None
+
+    @pytest.mark.bhv("langpython221")
+    def test_a_union_wrapper_that_holds_nothing_is_refused_when_it_is_serialized(
+        self,
+    ) -> None:
+        for empty in (
+            ReadingLevel(),
+            ReadingLevel(None),
+            PetTreatment([]),
+            SetPetAvatarThumbnailRequest(),
+            PetFood(),
+            Reading(level=ReadingLevel()),
+        ):
+            with pytest.raises(
+                SerializationException,
+                match="holds a value that is not one of its variants",
+            ):
+                ObjectSerializer().serialize(empty)
+
+    @pytest.mark.bhv("langpython222")
+    def test_an_any_of_value_equals_another_that_writes_the_same_json_through_fewer_variants(
+        self,
+    ) -> None:
+        text = {"procedureName": "P", "notes": "n"}
+        surgery = Surgery.model_validate(text)
+        twice = PetTreatment([surgery, surgery])
+        once = PetTreatment(surgery)
+
+        assert twice == once
+        assert hash(twice) == hash(once)
+        assert twice != PetTreatment(Surgery(procedureName="Q", notes="n"))
 
     @pytest.mark.bhv("unions043")
     def test_a_discriminator_value_set_on_a_subtype_is_written_as_given_not_replaced_by_the_default(

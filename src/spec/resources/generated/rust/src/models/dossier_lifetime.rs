@@ -47,7 +47,7 @@ impl<'de> serde::Deserialize<'de> for DossierLifetimeChannelsEnum {
             "event" => Ok(DossierLifetimeChannelsEnum::Event),
             "courier" => Ok(DossierLifetimeChannelsEnum::Courier),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum DossierLifetimeChannelsEnum"
+                "Unexpected value '{value}' for enum DossierLifetimeChannelsEnum"
             ))),
         }
     }

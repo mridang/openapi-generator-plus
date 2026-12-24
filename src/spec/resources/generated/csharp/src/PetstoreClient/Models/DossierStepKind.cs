@@ -44,7 +44,7 @@ internal sealed class DossierStepKindConverter : JsonConverter<DossierStepKind>
         {
             "review" => DossierStepKind.Review,
             "approve" => DossierStepKind.Approve,
-            _ => throw new JsonException($"Unknown value '{value}' for enum DossierStepKind."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum DossierStepKind"),
         };
     }
 
@@ -60,7 +60,9 @@ internal sealed class DossierStepKindConverter : JsonConverter<DossierStepKind>
             {
                 DossierStepKind.Review => "review",
                 DossierStepKind.Approve => "approve",
-                _ => throw new JsonException($"Unknown value '{value}' for enum DossierStepKind."),
+                _ => throw new JsonException(
+                    $"Unexpected value '{value}' for enum DossierStepKind"
+                ),
             },
             options
         );

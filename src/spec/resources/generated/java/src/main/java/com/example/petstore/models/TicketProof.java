@@ -111,6 +111,17 @@ public class TicketProof {
     return com.example.petstore.ObjectSerializer.structuralHashCode(actualInstance);
   }
 
+  /* The held value in brackets: a model prints its own masked form and bytes print only their
+   * length, so the text never carries a secret. */
+  @Override
+  public String toString() {
+    return "TicketProof("
+        + (actualInstance instanceof byte[] bytes
+            ? "byte[" + bytes.length + "]"
+            : String.valueOf(actualInstance))
+        + ")";
+  }
+
   static class TicketProofDeserializer
       extends com.fasterxml.jackson.databind.JsonDeserializer<TicketProof> {
     @Override

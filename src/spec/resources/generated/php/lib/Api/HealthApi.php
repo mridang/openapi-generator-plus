@@ -168,14 +168,6 @@ class HealthApi extends BaseApi implements HealthApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'probe' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`

@@ -88,7 +88,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
                 'csv',
                 'form',
                 false,
-            ));
+            ), $allowReservedKeys);
         }
         $headerParams = [];
         $requestBody = null;

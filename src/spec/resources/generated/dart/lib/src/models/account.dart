@@ -108,5 +108,5 @@ class Account {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() => 'Account(id: $id, username: $username, password: ***)';
+  String toString() => 'Account(id: $id, username: $username, password: $password)';
 }

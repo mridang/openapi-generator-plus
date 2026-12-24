@@ -159,6 +159,9 @@ func BodyFromReader(r io.Reader) *BodySource {
 // with Content-Length instead of chunked. The length must be the number of bytes
 // the body delivers.
 func (b *BodySource) WithLength(length int64) *BodySource {
+	if length < 0 {
+		panic("The length of a body cannot be negative")
+	}
 	copied := *b
 	copied.length = length
 	inner := b.open
@@ -263,12 +266,12 @@ func (b *BodySource) String() string {
 	if b == nil {
 		return "BodySource(none)"
 	}
-	use := "single use"
-	if b.replayable {
-		use = "replayable"
+	kind := b.kind
+	if kind == "once" {
+		kind = "single use"
 	}
 	if b.length < 0 {
-		return fmt.Sprintf("BodySource(%s, %s, length unknown)", b.kind, use)
+		return fmt.Sprintf("BodySource[%s, length unknown]", kind)
 	}
-	return fmt.Sprintf("BodySource(%s, %s, length %d)", b.kind, use, b.length)
+	return fmt.Sprintf("BodySource[%s, %d bytes]", kind, b.length)
 }

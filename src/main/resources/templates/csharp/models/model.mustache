@@ -47,7 +47,7 @@ internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
             {{#members}}
             {{{literal}}} => {{classname}}.{{name}},
             {{/members}}
-            _ => throw new JsonException($"Unknown value '{value}' for enum {{classname}}.")
+            _ => throw new JsonException($"Unexpected value '{value}' for enum {{classname}}")
         };
     }
 
@@ -58,7 +58,7 @@ internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
             {{#members}}
             {{classname}}.{{name}} => {{{literal}}},
             {{/members}}
-            _ => throw new JsonException($"Unknown value '{value}' for enum {{classname}}.")
+            _ => throw new JsonException($"Unexpected value '{value}' for enum {{classname}}")
         }, options);
     }
 }
@@ -103,11 +103,21 @@ public record {{classname}}
         return global::{{packageName}}.ObjectSerializer.StructuralHashCode(MatchedInstances);
     }
 
-    /// <summary>Keeps the class name as the string form, as a plain class does; a record would print its members.</summary>
+    /// <summary>The string form shows the values the union holds, each in its own string form, so a secret stays masked.</summary>
     public override string ToString()
     {
-        return base.ToString() ?? string.Empty;
+        return $"{GetType().Name}(MatchedInstances={(global::{{packageName}}.ObjectSerializer.Describe(MatchedInstances))})";
     }
+
+    /// <summary>Whether the union holds at least one value and every value it holds is one of its variants.</summary>
+    private bool HoldsOnlyVariants =>
+        MatchedInstances.Count > 0
+        && MatchedInstances.All(instance =>
+            false
+{{#vendorExtensions.decided.variants}}
+            || instance is {{{patternText}}}
+{{/vendorExtensions.decided.variants}}
+        );
 
     /// <summary>
     /// Every union variant that successfully validated against the payload.
@@ -144,6 +154,14 @@ public record {{classname}}
     }
 {{#vendorExtensions.cs.variantRows}}
 
+    /// <summary>Wraps a <c>{{#typeTexts}}{{{open}}}{{{first}}}{{{close}}}{{/typeTexts}}</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static {{classname}} From{{name}}({{{typeText}}} value)
+    {
+        return new {{classname}}(value);
+    }
+
     /// <summary>Whether a retained variant is a <c>{{#typeTexts}}{{{open}}}{{{first}}}{{{close}}}{{/typeTexts}}</c>.</summary>
     /// <returns>True when one is.</returns>
     public bool Is{{name}}()
@@ -155,7 +173,7 @@ public record {{classname}}
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public {{{typeText}}}? As{{name}}()
     {
-        return MatchedInstances.OfType<{{{typeText}}}>().FirstOrDefault();
+        return MatchedInstances.OfType<{{{typeText}}}>().Select(instance => ({{{typeText}}}?)instance).FirstOrDefault();
     }
 {{/vendorExtensions.cs.variantRows}}
 
@@ -168,7 +186,7 @@ public record {{classname}}
             List<object> matched = new List<object>();
             /* Declaration order: the bare anyOf set is alphabetical. */
             {{#vendorExtensions.decided.variants}}
-            try { matched.Add(JsonSerializer.Deserialize<{{{typeText}}}>(raw, options)!); }
+            try { AddDistinct(matched, JsonSerializer.Deserialize<{{{typeText}}}>(raw, options)!); }
             catch (JsonException) { }
             {{/vendorExtensions.decided.variants}}
             if (matched.Count > 0)
@@ -184,8 +202,22 @@ public record {{classname}}
                 $"JSON did not match any schema in the {{classname}} union: {raw}");
         }
 
+        /// <summary>Keeps a match once when two variants decode to equal values, so a decoded value equals one built by a factory.</summary>
+        private static void AddDistinct(List<object> matched, object candidate)
+        {
+            if (!matched.Any(existing => global::{{packageName}}.ObjectSerializer.StructuralEquals(existing, candidate)))
+            {
+                matched.Add(candidate);
+            }
+        }
+
         public override void Write(Utf8JsonWriter writer, {{classname}} value, JsonSerializerOptions options)
         {
+            if (!value.HoldsOnlyVariants)
+            {
+                throw new JsonException(
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the {{classname}} union");
+            }
             /* anyOf is inclusive, so emit the union of every retained variant's
              * fields. Serialize each matched variant to its own JSON object and
              * merge their properties into a single object; the last variant to

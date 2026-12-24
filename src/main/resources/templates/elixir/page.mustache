@@ -20,4 +20,12 @@ defmodule {{moduleName}}.Page do
           next_cursor: String.t() | integer() | nil,
           result: {{moduleName}}.ApiResult.t()
         }
+
+  # The count of items and the status of the result: the items, the cursor and the raw body
+  # never show, so a page in a log line holds no data of the response.
+  defimpl Inspect do
+    def inspect(%{items: items, result: result}, _opts) do
+      "#{{moduleName}}.Page<items: #{length(items)}, status_code: #{result.status_code}>"
+    end
+  end
 end

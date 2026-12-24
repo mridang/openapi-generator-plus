@@ -54,6 +54,25 @@ class ApiResultTest {
   }
 
   @Test
+  @Tag("langjava082")
+  @DisplayName(
+      "the response headers tell whether they are empty and give a copy without one header")
+  void theResponseHeadersTellWhetherTheyAreEmptyAndGiveACopyWithoutOneHeader() {
+    ApiHttpResponse.ResponseHeaders headers =
+        ApiHttpResponse.ResponseHeaders.of(
+            Map.of(
+                "content-type",
+                java.util.List.of("application/json"),
+                "x-id",
+                java.util.List.of("7")));
+    assertEquals(false, headers.isEmpty());
+    assertEquals(true, ApiHttpResponse.ResponseHeaders.empty().isEmpty());
+    ApiHttpResponse.ResponseHeaders without = headers.without("X-ID");
+    assertEquals(java.util.Set.of("content-type"), without.names());
+    assertEquals(java.util.Set.of("content-type", "x-id"), headers.names());
+  }
+
+  @Test
   @Tag("results002")
   @DisplayName("an API result exposes the response headers it was built with")
   void exposesHeaders() {

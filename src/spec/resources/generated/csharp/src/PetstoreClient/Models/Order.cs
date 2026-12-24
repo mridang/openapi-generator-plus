@@ -47,7 +47,7 @@ public record Order
                 "approved" => StatusEnum.Approved,
                 "delivered" => StatusEnum.Delivered,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum StatusEnum."
+                    $"Unexpected value '{value}' for enum StatusEnum"
                 ),
             };
         }
@@ -66,7 +66,7 @@ public record Order
                     StatusEnum.Approved => "approved",
                     StatusEnum.Delivered => "delivered",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum StatusEnum."
+                        $"Unexpected value '{value}' for enum StatusEnum"
                     ),
                 },
                 options

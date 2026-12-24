@@ -16,7 +16,7 @@ import {
 } from '../src/object-serializer{{importFileExtension}}';
 import { ValueSerializer } from '../src/value-serializer{{importFileExtension}}';
 import { {{rootErrorClassName}}, SerializationException } from '../src/errors/index{{importFileExtension}}';
-import { GeoPoint, NativeValues, Account, Allowance, BinaryVault, Category, Department, Employee, EdgeCases, ModelError, ModelResult, Separator, DryFood, WetFood, PetFood, PetPassport, Pet, PetStatusEnum, Order, OrderStatusEnum, TreeNode, Defaults, DefaultsModeEnum, FormatDefaults, StockItem, Priority, Availability, PhotoMetadata, PhotoMetadataLocation, Metadata, PetWithOwner, StrictTag, Ledger, Roster, Tag, RequiredNullable, Tier, Rank, Stage, Subscription, SubscriptionIntervalEnum, Swatch, Reading, Audit, Shipment, Parcel, ParcelSeal, ParcelSealKeyed, Letter, Packet, EnumFlags, Moments } from '../src/models/index{{importFileExtension}}';
+import { GeoPoint, NativeValues, Account, Allowance, BinaryVault, Category, Department, Employee, EdgeCases, ModelError, ModelResult, Separator, DryFood, WetFood, PetFood, PetPassport, Pet, PetStatusEnum, Order, OrderStatusEnum, TreeNode, Defaults, DefaultsModeEnum, FormatDefaults, StockItem, Priority, Availability, PhotoMetadata, PhotoMetadataLocation, Metadata, PetWithOwner, StrictTag, Ledger, Roster, Tag, RequiredNullable, Tier, Rank, Stage, Subscription, SubscriptionIntervalEnum, Swatch, Reading, Audit, Shipment, Parcel, ParcelSeal, ParcelSealKeyed, Letter, Packet, EnumFlags, Moments, Quota, DocumentShapes } from '../src/models/index{{importFileExtension}}';
 // SetPetAvatarThumbnailRequest is a non-discriminated oneOf rendered as a
 // bare type alias (Array<Buffer> | Buffer), so it is a type-only import.
 import type { SetPetAvatarThumbnailRequest } from '../src/models/index{{importFileExtension}}';
@@ -2988,6 +2988,20 @@ describe('validation happens at decode, never at construction (F316)', () => {
   test('an unknown enum string fails at decode', () => {
     expect(() => ObjectSerializer.deserialize({ status: 'teleported' }, Order)).toThrow(
       /Unknown enum value for status \(OrderStatusEnum\): "teleported"\. Expected one of \[/,
+    );
+  });
+
+  // bhv: serializationobject192
+  test('an unknown enum value in a map of enum values fails at decode', () => {
+    expect(() => ObjectSerializer.deserialize({ roles: { x: 'root' } }, Quota)).toThrow(
+      /Unknown enum value for roles \(QuotaRolesValue\): "root"\. Expected one of \[/,
+    );
+  });
+
+  // bhv: serializationobject192
+  test('an unknown enum value in an array of arrays of enum values fails at decode', () => {
+    expect(() => ObjectSerializer.deserialize({ signers: [['fax']] }, DocumentShapes)).toThrow(
+      /Unknown enum value for signers \(DocumentShapesSignersEnum\): "fax"\. Expected one of \[/,
     );
   });
 

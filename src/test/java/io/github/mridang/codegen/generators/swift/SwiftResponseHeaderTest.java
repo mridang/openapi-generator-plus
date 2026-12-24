@@ -116,6 +116,7 @@ class SwiftResponseHeaderTest {
         final CodegenProperty list = header("counts", "[Int]");
         list.isArray = true;
         list.items = item;
-        assertEquals("Int($0)", rows(list).get(0).parseBody());
+        // A plain integer header is 32 bits wide, so a value outside the range is refused (#849).
+        assertEquals("Int32($0).map { Int($0) }", rows(list).get(0).parseBody());
     }
 }

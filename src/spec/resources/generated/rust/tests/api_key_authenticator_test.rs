@@ -528,3 +528,73 @@ async fn a_secret_key_is_sent_as_its_value_and_never_printed() {
     assert_eq!(headers.get("X-Api-Key").map(|s| s.as_str()), Some("abc123"));
     assert!(!format!("{:?}", auth).contains("abc123"));
 }
+
+/// A key from a provider function is asked for again on every request, whichever
+/// location the key is sent in.
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: auth005 */
+async fn a_key_from_a_provider_function_is_obtained_again_for_each_request_in_every_location() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
+    for location in [
+        ApiKeyLocation::Header,
+        ApiKeyLocation::Query,
+        ApiKeyLocation::Cookie,
+    ] {
+        let calls = Arc::new(AtomicUsize::new(0));
+        let counter = calls.clone();
+        let auth = ApiKeyAuthenticator::with_key_provider(
+            "https://api.example.com",
+            "k",
+            Arc::new(move || {
+                Ok(format!(
+                    "key-{}",
+                    counter.fetch_add(1, Ordering::SeqCst) + 1
+                ))
+            }),
+            location,
+        );
+        for expected in ["key-1", "key-2", "key-3"] {
+            let sent = match location {
+                ApiKeyLocation::Header => auth.try_auth_headers().await.expect("a key"),
+                ApiKeyLocation::Query => auth.query_params(),
+                ApiKeyLocation::Cookie => auth.cookie_params(),
+            };
+            assert_eq!(sent.get("k").map(|s| s.as_str()), Some(expected));
+        }
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: langrust109 */
+async fn a_provider_that_fails_or_returns_an_unusable_key_fails_a_header_request_and_never_sends_the_key(
+) {
+    let failing = ApiKeyAuthenticator::with_key_provider(
+        "https://api.example.com",
+        "X-API-Key",
+        std::sync::Arc::new(|| Err("vault unreachable".into())),
+        ApiKeyLocation::Header,
+    );
+    let err = failing
+        .try_auth_headers()
+        .await
+        .expect_err("the provider error");
+    assert_eq!("vault unreachable", err.to_string());
+    assert!(failing.auth_headers().await.is_empty());
+
+    let unusable = ApiKeyAuthenticator::with_key_provider(
+        "https://api.example.com",
+        "X-API-Key",
+        std::sync::Arc::new(|| Ok("a\r\nb".to_string())),
+        ApiKeyLocation::Header,
+    );
+    let err = unusable
+        .try_auth_headers()
+        .await
+        .expect_err("an unusable key");
+    assert!(
+        err.downcast_ref::<ConfigurationException>().is_some(),
+        "got: {err}"
+    );
+    assert!(unusable.auth_headers().await.is_empty());
+}

@@ -386,11 +386,15 @@ describe 'Composed Schema' do
 
       # Re-serialize: the union of ALL FOUR fields round-trips losslessly.
       serialized = Petstore::Client::ObjectSerializer.serialize(result)
-      reparsed = JSON.parse(serialized)
-      _(reparsed['drugName']).must_equal('Amoxicillin')
-      _(reparsed['dosage']).must_equal('250mg')
-      _(reparsed['procedureName']).must_equal('Spay')
-      _(reparsed['durationMinutes']).must_equal(45)
+      _(serialized).must_equal(json)
+    end
+
+    # bhv: langruby105
+    it 'an anyOf value that holds no variant is refused and not written as an empty object' do
+      empty = Petstore::Client::Models::PetTreatment::Composite.new([])
+
+      error = _(-> { Petstore::Client::ObjectSerializer.serialize(empty) }).must_raise(Petstore::Client::Errors::SerializationException)
+      _(error.message).must_include 'PetTreatment has no instance to serialize'
     end
 
     # bhv: unions010
@@ -406,6 +410,7 @@ describe 'Composed Schema' do
       serialized = Petstore::Client::ObjectSerializer.serialize(composite)
       reparsed = JSON.parse(serialized)
 
+      _(serialized).must_equal('{"drugName":"Amoxicillin","notes":"from-surgery","procedureName":"Spay"}')
       # Surgery is the later-declared member, so its `notes` wins the collision.
       _(reparsed['notes']).must_equal('from-surgery')
       # `notes` appears exactly once — no duplicate key.

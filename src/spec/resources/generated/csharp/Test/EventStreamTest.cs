@@ -374,6 +374,31 @@ public class EventStreamTest
         );
     }
 
+    [Fact(DisplayName = "the first boundary parameter is used and a lone quote stays in the boundary")]
+    [Trait("bhv", "langcsharp078")]
+    public async global::System.Threading.Tasks.Task TheFirstBoundaryParameterIsUsedAndALoneQuoteStaysInTheBoundary()
+    {
+        Assert.Equal(
+            ["a"],
+            await PartsAsync("--A\n\na\n--A--\n--B\n\nb\n--B--\n", "multipart/mixed; boundary=A; boundary=B"));
+        Assert.Equal(["a"], await PartsAsync("--\"A\n\na\n--\"A--\n", "multipart/mixed; boundary=\"A"));
+    }
+
+    [Fact(DisplayName = "an SSE stream exposes the id of the last event it read")]
+    [Trait("bhv", "langcsharp085")]
+    public async global::System.Threading.Tasks.Task AnSSEStreamExposesTheIdOfTheLastEventItRead()
+    {
+        await using SseStream<string> stream = await SseAsync(
+            new Script("id: 7\ndata: one\n\n"),
+            Fast()
+        );
+        Assert.Equal(string.Empty, stream.LastEventId);
+
+        _ = await stream.AdvanceAsync(default);
+
+        Assert.Equal("7", stream.LastEventId);
+    }
+
     [Fact(DisplayName = "an empty multipart part is skipped")]
     [Trait("bhv", "streaming041")]
     public async global::System.Threading.Tasks.Task AnEmptyMultipartPartIsSkipped()

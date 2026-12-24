@@ -45,7 +45,7 @@ impl<'de> serde::Deserialize<'de> for OrderStatusEnum {
             "approved" => Ok(OrderStatusEnum::Approved),
             "delivered" => Ok(OrderStatusEnum::Delivered),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum OrderStatusEnum"
+                "Unexpected value '{value}' for enum OrderStatusEnum"
             ))),
         }
     }

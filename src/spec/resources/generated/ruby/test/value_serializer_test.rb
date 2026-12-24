@@ -749,6 +749,8 @@ describe Petstore::Client::ValueSerializer do
       # Space is illegal in a URL and must still be percent-encoded even
       # when reserved characters are preserved.
       _(Petstore::Client::ValueSerializer.encode_query_allowing_reserved('a b:c')).must_equal('a%20b:c')
+      # A percent sign is encoded like any character, so an existing triplet is not kept.
+      _(Petstore::Client::ValueSerializer.encode_query_allowing_reserved('a%2Fb')).must_equal('a%252Fb')
     end
 
     # bhv: serializationparam068
@@ -1015,5 +1017,14 @@ describe Petstore::Client::ValueSerializer do
     _(result.keys).must_equal ['filter[a]', 'filter[b]']
     flat = Petstore::Client::ValueSerializer.serialize_styled('filter', { 'b' => '2', 'a' => '1', 'gone' => nil }, :query, 'object', nil, 'form', false)
     _(flat).must_equal 'a,1,b,2'
+  end
+
+  # bhv: langruby114
+  it 'a float parameter that is not finite is refused in every location' do
+    [Float::NAN, Float::INFINITY, -Float::INFINITY].each do |value|
+      %i[path query header cookie form].each do |location|
+        _(-> { Petstore::Client::ValueSerializer.serialize(value, location, 'number') }).must_raise Petstore::Client::Errors::SerializationException
+      end
+    end
   end
 end

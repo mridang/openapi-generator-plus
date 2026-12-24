@@ -263,6 +263,16 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManager do
                   end
               end
 
+            params["grant_type"] == "refresh_token" and params["refresh_token"] in [nil, ""] ->
+              # An expired session with no refresh token to renew it: nothing is sent, because a
+              # refresh grant with an empty token could only be refused by the server.
+              exception =
+                {{moduleName}}.Errors.OAuth2TokenException.exception(
+                  message: "The access token has expired and no refresh token is held"
+                )
+
+              {{:raise, exception, []}, state}
+
             true ->
               try do
                 new_state = fetch_token(state, token_url, params, {extra_headers, request_opts})

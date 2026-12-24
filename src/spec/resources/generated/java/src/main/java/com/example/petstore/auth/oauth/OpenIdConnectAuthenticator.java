@@ -187,8 +187,9 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
       try {
         discovery = new ObjectMapper().readTree(response.body());
       } catch (IOException e) {
-        throw new SerializationException(
-            "OIDC discovery document is not valid JSON: " + e.getMessage(), e);
+        /* Neither the parser's message nor the exception is passed on: Jackson quotes the
+         * offending text of the document. */
+        throw new SerializationException("OIDC discovery document is not valid JSON");
       }
       if (discovery == null || !discovery.isObject()) {
         throw new SerializationException("OIDC discovery document is not a JSON object");

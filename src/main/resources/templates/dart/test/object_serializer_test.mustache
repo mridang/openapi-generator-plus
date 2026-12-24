@@ -430,6 +430,13 @@ void main() {
       expect(serialize(flags), contains('"ratio":2.5'));
     });
 
+    test('a number valued enum decodes a whole-number token as its member', tags: ['serializationobject851'], () {
+      final allowance = deserialize<Allowance>('{"weight":1}', Allowance.fromJson);
+
+      expect(allowance, isNotNull);
+      expect(allowance!.weight, equals(AllowanceWeightEnum.number1_dot_0));
+    });
+
     test('a boolean array or object default applies to an absent property', tags: ['serializationobject850'], () {
       final filled = deserialize<Defaults>('{}', Defaults.fromJson);
       expect(filled, isNotNull);
@@ -3235,6 +3242,8 @@ void main() {
     test('a password property is masked in the string and debug forms of a model', tags: ['serialization112'], () {
       const account = Account(username: 'u', password: {{secretTypeName}}('p-secret-value'));
       expect(account.toString(), isNot(contains('p-secret-value')));
+      expect(account.toString(), contains('password: {{secretPlaceholder}}'));
+      expect(const Account(username: 'u').toString(), contains('password: null'));
       expect(serialize(account), contains('"password":"p-secret-value"'));
     });
 

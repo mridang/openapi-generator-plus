@@ -249,6 +249,15 @@ describe '{{moduleName}}::EventStream' do
     _(event.raw).must_equal 'one'
   end
 
+  # bhv: langruby108
+  it 'the last event id of an SSE stream can be read to resume later' do
+    stream = sse(script("id: 7\ndata: one\n\ndata: two\n\n"), {{moduleName}}::StreamOptions.new(last_event_id: '3', max_reconnects: 0))
+    _(stream.last_event_id).must_equal '3'
+    _(stream.to_a.length).must_equal 2
+    _(stream.last_event_id).must_equal '7'
+    _(sse(script("data: one\n\n"), fast).last_event_id).must_equal ''
+  end
+
   # bhv: sse002
   it 'an SSE stream joins consecutive data lines with a newline and skips comment lines' do
     events = parse(": a comment\ndata: one\n: another\ndata: two\n\n")

@@ -124,6 +124,35 @@ class ComposedSchemaTest {
     }
 
     @Test
+    @Tag("langjava069")
+    @DisplayName(
+        "serializing an any Of union that holds no instance is refused with an error naming the"
+            + " union")
+    void serializingAnAnyOfUnionThatHoldsNoInstanceIsRefusedWithAnErrorNamingTheUnion() {
+      SerializationException ex =
+          assertThrows(
+              SerializationException.class,
+              () ->
+                  serializer.serialize(
+                      new com.example.petstore.models.PetTreatment((Object) null)));
+      assertThat(ex.getMessage()).contains("PetTreatment has no instance to serialize");
+    }
+
+    @Test
+    @Tag("langjava070")
+    @DisplayName("a union prints the value it holds, not a class name and an identity hash")
+    void unionPrintsTheValueItHoldsNotAClassNameAndAnIdentityHash() {
+      com.example.petstore.models.Medication aspirin =
+          Objects.requireNonNull(
+              serializer.deserialize(
+                  "{\"drugName\":\"aspirin\"}", com.example.petstore.models.Medication.class));
+      assertThat(com.example.petstore.models.PetTreatment.ofMedication(aspirin).toString())
+          .isEqualTo("PetTreatment(" + aspirin + ")");
+      assertThat(new com.example.petstore.models.PetTreatment((Object) null).toString())
+          .isEqualTo("PetTreatment()");
+    }
+
+    @Test
     @Tag("unions042")
     @DisplayName(
         "a union wrapper built with no variant holds no instance so every is accessor is false")
@@ -990,6 +1019,20 @@ class ComposedSchemaTest {
       com.example.petstore.models.PetTreatment second =
           serializer.deserialize(json, com.example.petstore.models.PetTreatment.class);
       assertThat(second).isEqualTo(first);
+    }
+
+    @Test
+    @Tag("langjava080")
+    @DisplayName(
+        "an any Of value that matched two variants alike equals the value a factory builds from it")
+    void anAnyOfValueThatMatchedTwoVariantsAlikeEqualsTheValueAFactoryBuildsFromIt() {
+      com.example.petstore.models.DossierSeconds decoded =
+          serializer.deserialize("45", com.example.petstore.models.DossierSeconds.class);
+      com.example.petstore.models.DossierSeconds built =
+          com.example.petstore.models.DossierSeconds.ofBigDecimal(new java.math.BigDecimal("45"));
+      assertThat(decoded.getMatchedInstances()).hasSize(2);
+      assertThat(decoded).isEqualTo(built);
+      assertThat(decoded.hashCode()).isEqualTo(built.hashCode());
     }
 
     @Test

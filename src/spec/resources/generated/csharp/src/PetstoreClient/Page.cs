@@ -49,4 +49,10 @@ public sealed class Page<T, TCursor>
     /// type for the typed body.
     /// </summary>
     public IApiResult Result { get; }
+
+    /// <summary>A short, safe summary: the item count, whether a next page follows and the status. The items and the raw body are not printed.</summary>
+    public override string ToString()
+    {
+        return $"Page(Items={Items.Count}, NextCursor={NextCursor is not null}, StatusCode={Result.StatusCode})";
+    }
 }

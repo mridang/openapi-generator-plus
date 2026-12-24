@@ -581,6 +581,17 @@ namespace {
     test('reserved characters left literal other characters still encoded', function (): void {
         expect(ValueSerializer::encodeQueryAllowingReserved(":/?@!$&'()*+,;="))->toBe(":/?@!$&'()*+,;=");
         expect(ValueSerializer::encodeQueryAllowingReserved('a#b[c]d e'))->toBe('a%23b%5Bc%5Dd%20e');
+
+        /* The fields of an exploded object keep the flag of their parameter. */
+        $keys = ['criteria' => true];
+        $query = ValueSerializer::putQueryParam([], 'criteria', ['breed' => 'a/b', 'min_age' => '3'], $keys);
+
+        expect($query)->toBe(['breed' => 'a/b', 'min_age' => '3']);
+        expect($keys)->toBe(['criteria' => true, 'breed' => true, 'min_age' => true]);
+
+        $plain = [];
+        ValueSerializer::putQueryParam([], 'criteria', ['breed' => 'a/b'], $plain);
+        expect($plain)->toBe([]);
     })->group('serializationparam080');
 
     test('a path value keeps unreserved and sub delimiter characters literal and encodes the rest', function (): void {
@@ -885,4 +896,14 @@ namespace {
         ->toBe('a%3Fb%23c%5Bd%5De%25f%20g');
         expect(ValueSerializer::allowReservedInPath('%2f'))->toBe('/');
     })->group('serializationparam503');
+
+    test('a number that is not finite is refused in every parameter', function (float $value): void {
+        foreach (['path', 'query', 'header'] as $location) {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            expect(fn (): mixed => ValueSerializer::serializeStyled('ratio', $value, $location, 'number', null, $location === 'query' ? 'form' : 'simple', false))
+            ->toThrow(\PetstoreClient\Errors\SerializationException::class, 'is not finite');
+        }
+        expect(fn (): string => ValueSerializer::cookiePairs('ratio', $value, false))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class, 'is not finite');
+    })->group('langphp090')->with([[\NAN], [\INF], [-\INF]]);
 }

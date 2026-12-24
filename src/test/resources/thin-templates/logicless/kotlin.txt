@@ -302,6 +302,7 @@ loop ktLinkedDocs
 loop ktLinks
 loop ktMappedUnions
 loop ktMappings
+loop ktMasksSecrets
 loop ktUnionMappings
 loop ktModelMappings
 loop ktPlainMappings

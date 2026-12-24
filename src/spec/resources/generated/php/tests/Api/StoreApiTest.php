@@ -824,6 +824,9 @@ test('a response header that does not parse as its declared type raises a serial
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(fn (): GetMemoResponseHeaders => GetMemoResponseHeaders::from(new ResponseHeaders(['x-revision' => 'seven'])))
         ->toThrow(SerializationException::class, "Response header 'X-Revision' is not a valid integer: 'seven'");
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect(fn (): GetMemoResponseHeaders => GetMemoResponseHeaders::from(new ResponseHeaders(['x-revision' => '3000000000'])))
+        ->toThrow(SerializationException::class, "Response header 'X-Revision' is not a valid integer: '3000000000'");
 })->group('headers502');
 
 test('a date-time response header is read into the date-time type', function (): void {

@@ -105,7 +105,9 @@ final class PatchMemoResponseHeaders
         if (preg_match('/\A([+-]?)0*([0-9]+)\z/', $value, $match) === 1) {
             $canonical = ($match[1] === '-' && $match[2] !== '0' ? '-' : '') . $match[2];
             $number = (int) $canonical;
-            if ((string) $number === $canonical) {
+            /* A plain integer is 32 bits wide in every SDK; a long is 64 bits. */
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            if ((string) $number === $canonical && ($kind !== 'integer' || ($number >= -2147483648 && $number <= 2147483647))) {
                 return $number;
             }
         }

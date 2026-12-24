@@ -537,16 +537,19 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Types a {@code format: decimal} parameter, number- or string-shaped, as
-     * decimal.js's {@code Decimal}, like the model fields, so the value is
+     * Types a {@code format: decimal} parameter, number- or string-shaped, and a plain {@code type: number}
+     * parameter as decimal.js's {@code Decimal}, like the model fields, so the value is
      * exact and written in plain notation.
      */
     @Override
     public CodegenParameter fromParameter(
             io.swagger.v3.oas.models.parameters.Parameter parameter, Set<String> imports) {
         final CodegenParameter p = super.fromParameter(parameter, imports);
-        if ("decimal".equals(p.dataFormat)
-                && ("number".equals(p.dataType) || "string".equals(p.dataType))) {
+        // A plain type: number with no format is a Decimal like the same schema in a model (D83, D135).
+        final boolean plainNumber = p.dataFormat == null && "number".equals(p.dataType) && !p.isEnum && !p.isContainer;
+        if (plainNumber
+                || ("decimal".equals(p.dataFormat)
+                        && ("number".equals(p.dataType) || "string".equals(p.dataType)))) {
             p.dataType = "Decimal";
             p.baseType = "Decimal";
         }

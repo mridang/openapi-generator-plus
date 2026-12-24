@@ -103,7 +103,7 @@ module Petstore::Client
     # it names none or an unknown one); a byte the charset cannot hold becomes
     # U+FFFD.
     def decode_text(bytes, content_type)
-      charset = content_type[/charset\s*=\s*"?([^";\s]+)"?/i, 1]
+      charset = content_type[/(?:\A|;)\s*charset\s*=\s*"?([^";\s]+)"?/i, 1]
       encoding = (charset && Encoding.find(charset)) || Encoding::UTF_8
       bytes.dup.force_encoding(encoding).encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
     rescue ArgumentError, EncodingError

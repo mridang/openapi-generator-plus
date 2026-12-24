@@ -75,7 +75,7 @@ public record Subscription
                 "month" => IntervalEnum.MONTHLY,
                 "year" => IntervalEnum.YEARLY,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum IntervalEnum."
+                    $"Unexpected value '{value}' for enum IntervalEnum"
                 ),
             };
         }
@@ -93,7 +93,7 @@ public record Subscription
                     IntervalEnum.MONTHLY => "month",
                     IntervalEnum.YEARLY => "year",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum IntervalEnum."
+                        $"Unexpected value '{value}' for enum IntervalEnum"
                     ),
                 },
                 options

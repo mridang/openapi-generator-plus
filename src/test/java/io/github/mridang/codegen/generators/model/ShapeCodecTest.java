@@ -19,6 +19,8 @@ class ShapeCodecTest {
             .rule("decode", "date", "date%{nullable??}%{!nullable?!}")
             .rule("guarded", "date,!nullable", "never")
             .rule("guarded", "date,nullable", "[%{self:decode}]")
+            .rule("wire", "enumeration,!rawDouble", "%{type}(e as %{raw})")
+            .rule("wire", "enumeration,rawDouble", "%{type}((e as num).toDouble())")
             .rule("field", "", "%{name}=json['%{wire}'] as %{type}");
 
     private String decode(Shape shape) {
@@ -49,6 +51,14 @@ class ShapeCodecTest {
     @Test
     void aNegatedConditionalTextIsWrittenWhenItsFlagDoesNot() {
         assertEquals("date?", decode(when));
+    }
+
+    @Test
+    void anEnumBackedByADoubleReadsAnyNumberToken() {
+        Shape weight = Shape.reference(Shape.Kind.ENUM, "Weight", false, false, java.util.List.of()).backedBy("double");
+        Shape code = Shape.reference(Shape.Kind.ENUM, "Code", false, false, java.util.List.of()).backedBy("String");
+        assertEquals("Weight((e as num).toDouble())", codec.render("wire", weight, "", ""));
+        assertEquals("Code(e as String)", codec.render("wire", code, "", ""));
     }
 
     @Test

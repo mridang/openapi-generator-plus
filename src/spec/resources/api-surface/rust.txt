@@ -243,6 +243,7 @@ async fn petstore::auth::oauth::OAuth2TokenManager::refresh_token(&self) -> Stri
 async fn petstore::auth::oauth::OAuth2TokenManager::set_access_token(&self, &str)
 async fn petstore::auth::oauth::OpenIdConnectAuthenticator::build_authorization_url(&self, &str) -> Result<String, Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OpenIdConnectAuthenticator::exchange_code(&self, &str) -> Result<(), Box<dyn Error + Send + Sync>>
+const petstore::VERSION: &str
 const petstore::auth::oauth::MachineAuthClientCredentialsAuthenticator::METADATA_URL: &'static str
 enum petstore::api::GetMultiServerPetInfoServerChannel
 enum petstore::api::GetMultiServerPetInfoServerMirrorRegion
@@ -2635,6 +2636,7 @@ fn petstore::api_client::RequestOptions::no_redirect(self, bool) -> Self
 fn petstore::api_client::ordered_multipart_part(petstore::api_client::MultipartValue, usize, &[petstore::api_client::PartEncoding], Option<&petstore::api_client::PartEncoding>) -> petstore::api_client::MultipartValue
 fn petstore::auth::AdminBasicAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::ApiKeyAuthenticator::new(&str, &str, impl Into<petstore::SecretString>, petstore::auth::ApiKeyLocation) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::ApiKeyAuthenticator::with_key_provider(&str, &str, petstore::auth::ApiKeyProvider, petstore::auth::ApiKeyLocation) -> Self
 fn petstore::auth::ApiKeyHeaderAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::ApiKeyQueryAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::ApiKeySchemeAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
@@ -6927,10 +6929,10 @@ impl<'de> serde::Deserialize<'de> for petstore::models::Wrapper
 impl<'de> serde::Deserialize<'de> for petstore::models::WrapperInner
 impl<'de> serde::Deserialize<'de> for petstore::models::WrapperInnerModesEnum
 impl<T, C, B> Clone for petstore::Paginator<T, C, B>
+impl<T, C, B> Debug for petstore::Page<T, C, B>
 impl<T: Clone, C: Clone, B: Clone> Clone for petstore::Page<T, C, B>
 impl<T: Clone> Clone for petstore::ApiResult<T>
 impl<T: Clone> Clone for petstore::ServerSentEvent<T>
-impl<T: Debug, C: Debug, B: Debug> Debug for petstore::Page<T, C, B>
 impl<T: Debug> Debug for petstore::ApiResult<T>
 impl<T: PartialEq> PartialEq for petstore::ServerSentEvent<T>
 impl<T: Send + 'static> futures_core::Stream for petstore::SseStream<T>
@@ -7516,6 +7518,7 @@ type petstore::ClientTrait::Problems: petstore::api::ProblemsApiTrait
 type petstore::ClientTrait::Store: petstore::api::StoreApiTrait
 type petstore::ClientTrait::Tasks: petstore::api::TasksApiTrait
 type petstore::ContentDecoder = Arc<dyn Fn(&[u8]) -> Result<Vec<u8>> + Send + Sync>
+type petstore::auth::ApiKeyProvider = Arc<dyn Fn() -> Result<String, Box<dyn Error + Send + Sync>> + Send + Sync>
 type petstore::auth::TokenProvider = Arc<dyn Fn() -> Result<String, Box<dyn Error + Send + Sync>> + Send + Sync>
 type petstore::body_source::BodyChunks = Pin<Box<dyn futures_core::Stream<Item = Result<bytes::Bytes>> + Send>>
 type petstore::errors::ErrorFactory = fn(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>

@@ -47,7 +47,7 @@ internal sealed class SwatchConverter : JsonConverter<Swatch>
             "red" => Swatch.Red,
             "green" => Swatch.Green,
             "blue" => Swatch.Blue,
-            _ => throw new JsonException($"Unknown value '{value}' for enum Swatch."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Swatch"),
         };
     }
 
@@ -60,7 +60,7 @@ internal sealed class SwatchConverter : JsonConverter<Swatch>
                 Swatch.Red => "red",
                 Swatch.Green => "green",
                 Swatch.Blue => "blue",
-                _ => throw new JsonException($"Unknown value '{value}' for enum Swatch."),
+                _ => throw new JsonException($"Unexpected value '{value}' for enum Swatch"),
             },
             options
         );

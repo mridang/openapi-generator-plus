@@ -61,7 +61,7 @@ class MetadataTest {
   @Test
   @Tag("models030")
   @DisplayName("a schema named with dots, a hyphen and an accent is one model with a plain name")
-  void aSchemaNamedWithDotsAHyphenAndAnAccentIsOneModel() {
+  void schemaNamedWithDotsAHyphenAndAnAccentIsOneModel() {
     String json = "{\"label\":\"x\"}";
 
     WarehouseStockEntryCafe model =
