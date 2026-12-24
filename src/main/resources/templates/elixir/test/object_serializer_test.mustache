@@ -1916,8 +1916,8 @@ defmodule {{moduleName}}.ObjectSerializerTest do
 
     @tag bhv: "models018"
     test "models whose decimal fields are numerically equal compare equal whatever their trailing zeros" do
-      first = {{moduleName}}.ObjectSerializer.deserialize(~s({"weightKg":2.5,"pricePerKg":"1.5"}), "DryFood")
-      second = {{moduleName}}.ObjectSerializer.deserialize(~s({"weightKg":2.50,"pricePerKg":"1.50"}), "DryFood")
+      first = {{moduleName}}.ObjectSerializer.deserialize(~s({"weightKg":2.5,"pricePerKg":1.5}), "DryFood")
+      second = {{moduleName}}.ObjectSerializer.deserialize(~s({"weightKg":2.50,"pricePerKg":1.50}), "DryFood")
       other = %{second | price_per_kg: Decimal.new("1.6")}
 
       assert {{moduleName}}.ObjectSerializer.equal?(first, second)

@@ -9,6 +9,7 @@
 
 package com.example.petstore.models
 
+import com.example.petstore.ObjectSerializer
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -1044,7 +1045,12 @@ class ComposedSchemaTest {
     @Tag("langkotlin059")
     @DisplayName("an any Of value that matched two variants equals the value a factory builds from the same number")
     fun anAnyOfValueThatMatchedTwoVariantsEqualsTheValueAFactoryBuildsFromTheSameNumber() {
-        val decoded = json.decodeFromString<DossierSeconds>("45")
+        val contextualJson =
+            Json {
+                ignoreUnknownKeys = true
+                serializersModule = ObjectSerializer.contextualSerializersModule
+            }
+        val decoded = contextualJson.decodeFromString<DossierSeconds>("45")
         assertEquals(2, decoded.matchedInstances.size)
         val built = DossierSeconds.fromBigDecimal(java.math.BigDecimal("45"))
         assertEquals(built, decoded)

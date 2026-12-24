@@ -456,7 +456,10 @@ public class ApiKeyAuthenticatorTest
             "h1",
             (await header.GetAuthHeadersAsync(TestContext.Current.CancellationToken))["X-Key"]
         );
-        Assert.Equal("h2", header.GetAuthHeaders()["X-Key"]);
+        Assert.Equal(
+            "h2",
+            (await header.GetAuthHeadersAsync(TestContext.Current.CancellationToken))["X-Key"]
+        );
         Assert.Equal("q3", query.GetQueryParams()["key"]);
         Assert.Equal("q4", query.GetQueryParams()["key"]);
         Assert.Equal("c5", cookie.GetCookieParams()["sid"]);

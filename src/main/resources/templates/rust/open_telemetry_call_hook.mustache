@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use opentelemetry::global::BoxedTracer;
 use opentelemetry::metrics::{Counter, Histogram, Meter, MeterProvider};
-use opentelemetry::propagation::{Injector, TextMapPropagator};
+use opentelemetry::propagation::Injector;
 use opentelemetry::trace::{SpanKind, Status, TraceContextExt, Tracer, TracerProvider};
 use opentelemetry::{global, Context, InstrumentationScope, KeyValue};
 
@@ -247,6 +247,7 @@ mod tests {
     use crate::clock::{Clock, SystemClock};
     use crate::errors::ApiException;
     use crate::ConfigurationBuilder;
+    use opentelemetry::propagation::TextMapPropagator;
     use opentelemetry::trace::Span as _;
     use opentelemetry_sdk::metrics::data::{AggregatedMetrics, MetricData};
     use opentelemetry_sdk::metrics::{InMemoryMetricExporter, PeriodicReader, SdkMeterProvider};

@@ -1263,8 +1263,8 @@ test('skips deserialization for non json content type', function (): void {
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a text plain body for a model return is rejected naming the content type', function (string $returnType, string $contentType): void {
-    $client = new readonly class ($contentType) implements ApiClient {
-        public function __construct(private string $contentType)
+    $client = new class($contentType) implements ApiClient {
+        public function __construct(private readonly string $contentType)
         {
         }
 

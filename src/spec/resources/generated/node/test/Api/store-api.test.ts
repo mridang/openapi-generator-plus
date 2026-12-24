@@ -74,7 +74,7 @@ describe("StoreApi", () => {
     }
   });
 
-  // bhv: serializationparam106
+  // bhv: langnode213
   test("a plain number query parameter is an exact Decimal", () => {
     const options: GetAdoptionOptions = {
       maxFee: new Decimal("10.12345678901234567890123"),
