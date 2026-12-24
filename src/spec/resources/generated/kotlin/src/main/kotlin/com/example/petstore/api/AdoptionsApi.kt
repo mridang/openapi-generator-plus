@@ -52,7 +52,7 @@ class AdoptionsApi :
      * Create an adoption request
      * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
      * @param adoption  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Adoption
      * @throws ApiException if fails to make API call
      */
@@ -81,6 +81,7 @@ class AdoptionsApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(adoption) {
             "Missing the required parameter 'adoption' when calling AdoptionsApi.createAdoption"
         }
@@ -103,6 +104,7 @@ class AdoptionsApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "createAdoption",
             urlTemplate = "/adoptions",
         )
@@ -110,7 +112,7 @@ class AdoptionsApi :
 
     /**
      * Finds Pets by status
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -137,6 +139,7 @@ class AdoptionsApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/pet/findByStatus"
         val queryParams = mutableMapOf<String, Any?>()
         if (options != null) {
@@ -172,6 +175,7 @@ class AdoptionsApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "findPetsByStatus",
             urlTemplate = "/pet/findByStatus",
         )
@@ -181,7 +185,7 @@ class AdoptionsApi :
      * Fetch the decision on an adoption
      * Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
      * @param adoptionId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return AdoptionResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -211,6 +215,7 @@ class AdoptionsApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(adoptionId) {
             "Missing the required parameter 'adoptionId' when calling AdoptionsApi.getAdoption"
         }
@@ -244,6 +249,7 @@ class AdoptionsApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getAdoption",
             urlTemplate = "/adoptions/{adoptionId}",
         )
@@ -253,7 +259,7 @@ class AdoptionsApi :
      * Upload the signed adoption contract
      * @param adoptionId  (required)
      * @param body  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -279,6 +285,7 @@ class AdoptionsApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(adoptionId) {
             "Missing the required parameter 'adoptionId' when calling AdoptionsApi.uploadAdoptionContract"
         }
@@ -307,6 +314,7 @@ class AdoptionsApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "uploadAdoptionContract",
             urlTemplate = "/adoptions/{adoptionId}/contract",
         )

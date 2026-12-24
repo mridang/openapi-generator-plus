@@ -105,6 +105,7 @@ com/example/petstore/CallTracker: public final fun start (Lkotlin/jvm/functions/
 com/example/petstore/CallTracker: public fun <init> (Lcom/example/petstore/CallHook;Lcom/example/petstore/Clock;)V
 com/example/petstore/Client$Companion: public final fun withAuthenticator (Lcom/example/petstore/auth/Authenticator;Lcom/example/petstore/TransportOptions;Lcom/example/petstore/CallHook;)Lcom/example/petstore/Client;
 com/example/petstore/Client$Companion: public final fun withToken (Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/TransportOptions;Lcom/example/petstore/CallHook;)Lcom/example/petstore/Client;
+com/example/petstore/Client: public final fun request (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Object;Lcom/example/petstore/RequestOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/Client: public fun <init> (Lcom/example/petstore/auth/Authenticator;)V
 com/example/petstore/Client: public fun <init> (Lcom/example/petstore/auth/Authenticator;Lcom/example/petstore/TransportOptions;Lcom/example/petstore/CallHook;)V
 com/example/petstore/Client: public fun <init> (Ljava/lang/String;Lcom/example/petstore/auth/PetStoreBasicAuthenticator;Lcom/example/petstore/auth/AdminBasicAuthenticator;Lcom/example/petstore/auth/ArchiveDigestAuthenticator;Lcom/example/petstore/auth/PetStoreBearerAuthenticator;Lcom/example/petstore/auth/ServiceTokenAuthenticator;Lcom/example/petstore/auth/ApiKeyHeaderAuthenticator;Lcom/example/petstore/auth/InternalApiKeyAuthenticator;Lcom/example/petstore/auth/ApiKeyQueryAuthenticator;Lcom/example/petstore/auth/SessionCookieAuthenticator;Lcom/example/petstore/auth/ApiKeySchemeAuthenticator;Lcom/example/petstore/auth/oauth/MachineAuthClientCredentialsAuthenticator;Lcom/example/petstore/auth/oauth/LegacyAuthPasswordAuthenticator;Lcom/example/petstore/auth/oauth/UserAuthAuthorizationCodeAuthenticator;Lcom/example/petstore/auth/oauth/BrowserAuthImplicitAuthenticator;Lcom/example/petstore/auth/oauth/DeviceAuthDeviceAuthorizationAuthenticator;Lcom/example/petstore/auth/oauth/AdoptionAuthAuthorizationCodeAuthenticator;Lcom/example/petstore/auth/oauth/PkceAuthAuthorizationCodeAuthenticator;Lcom/example/petstore/auth/oauth/AdoptionClientAuthClientCredentialsAuthenticator;Lcom/example/petstore/auth/oauth/SsoAuthAuthenticator;Lcom/example/petstore/auth/oauth/PartnerAuthClientCredentialsAuthenticator;Lcom/example/petstore/TransportOptions;Lcom/example/petstore/CallHook;)V
@@ -203,6 +204,11 @@ com/example/petstore/Page: public fun <init> (Ljava/util/List;Ljava/lang/Object;
 com/example/petstore/Page: public fun toString ()Ljava/lang/String;
 com/example/petstore/Paginator: public final fun items ()Lkotlinx/coroutines/flow/Flow;
 com/example/petstore/Paginator: public final fun pages ()Lkotlinx/coroutines/flow/Flow;
+com/example/petstore/RequestOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/RequestOptions: public final fun getTimeout ()Ljava/lang/Long;
+com/example/petstore/RequestOptions: public fun <init> ()V
+com/example/petstore/RequestOptions: public fun <init> (Ljava/lang/Long;Ljava/lang/Integer;)V
+com/example/petstore/RequestOptions: public fun toString ()Ljava/lang/String;
 com/example/petstore/ResponseHeaders$Companion: public final fun of (Ljava/util/Map;)Lcom/example/petstore/ResponseHeaders;
 com/example/petstore/ResponseHeaders: public final fun get (Ljava/lang/String;)Ljava/lang/String;
 com/example/petstore/ResponseHeaders: public final fun getAll (Ljava/lang/String;)Ljava/util/List;
@@ -341,10 +347,10 @@ com/example/petstore/api/AdoptionsApiInterface: public abstract fun uploadAdopti
 com/example/petstore/api/BaseApi: protected final fun getApiClient ()Lcom/example/petstore/ApiClient;
 com/example/petstore/api/BaseApi: protected final fun getAuthenticator ()Lcom/example/petstore/auth/Authenticator;
 com/example/petstore/api/BaseApi: protected final fun getConfig ()Lcom/example/petstore/Configuration;
-com/example/petstore/api/BaseApi: protected final fun invokeApi (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Object;[Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/auth/Authenticator;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-com/example/petstore/api/BaseApi: protected final fun invokeApiForJsonLines (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Object;[Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/auth/Authenticator;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/example/petstore/StreamOptions;Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-com/example/petstore/api/BaseApi: protected final fun invokeApiForSse (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Object;[Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/auth/Authenticator;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lcom/example/petstore/StreamOptions;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-com/example/petstore/api/BaseApi: protected final fun invokeApiForStream (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Object;[Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/auth/Authenticator;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/BaseApi: protected final fun invokeApi (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Object;[Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/auth/Authenticator;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/BaseApi: protected final fun invokeApiForJsonLines (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Object;[Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/auth/Authenticator;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/example/petstore/StreamOptions;Ljava/lang/String;Ljava/util/Map;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/BaseApi: protected final fun invokeApiForSse (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Object;[Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/auth/Authenticator;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lcom/example/petstore/StreamOptions;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/BaseApi: protected final fun invokeApiForStream (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Object;[Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/auth/Authenticator;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/BaseApi: protected final fun isValidCookieName (Ljava/lang/String;)Z
 com/example/petstore/api/BaseApi: protected final fun isValidCookieValue (Ljava/lang/String;)Z
 com/example/petstore/api/BaseApi: protected final fun requirementAuthenticator ([[Ljava/lang/String;Ljava/util/Map;)Lcom/example/petstore/auth/Authenticator;
@@ -352,7 +358,7 @@ com/example/petstore/api/BaseApi: protected final fun schemeAuthenticator ([Ljav
 com/example/petstore/api/BaseApi: protected final fun withResponseContext (Lcom/example/petstore/errors/SerializationException;Lcom/example/petstore/ApiHttpResponse;Ljava/lang/String;Ljava/lang/String;)Lcom/example/petstore/errors/SerializationException;
 com/example/petstore/api/BaseApi: public final fun getHeaderSelector ()Lcom/example/petstore/HeaderSelector;
 com/example/petstore/api/BaseApi: public final fun getObjectSerializer ()Lcom/example/petstore/ObjectSerializer;
-com/example/petstore/api/BaseApi: public final fun invokeApiTracked (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Object;[Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/auth/Authenticator;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/CallTracker;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/BaseApi: public final fun invokeApiTracked (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Object;[Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/auth/Authenticator;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/CallTracker;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/BaseApi: public final fun isTextResponseContentType (Ljava/lang/String;)Z
 com/example/petstore/api/BaseApi: public final fun newCallTracker ()Lcom/example/petstore/CallTracker;
 com/example/petstore/api/BaseApi: public fun <init> ()V
@@ -946,251 +952,289 @@ com/example/petstore/api/TasksApiInterface: public abstract fun getCurrentTask (
 com/example/petstore/api/TasksApiInterface: public abstract fun getCurrentTaskWithHttpInfo (Lcom/example/petstore/api/options/GetCurrentTaskOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/options/AUDITR153Options: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/AUDITR153Options: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/AUDITR153Options: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/AUDITR153Options: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/AUDITR153Options: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/AUDITR153Options: public fun <init> ()V
-com/example/petstore/api/options/AUDITR153Options: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/AUDITR153Options: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/AcknowledgeNoticeOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/AcknowledgeNoticeOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/AcknowledgeNoticeOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/AcknowledgeNoticeOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/AcknowledgeNoticeOptions: public final fun getReference ()Ljava/lang/String;
 com/example/petstore/api/options/AcknowledgeNoticeOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/AcknowledgeNoticeOptions: public fun <init> ()V
-com/example/petstore/api/options/AcknowledgeNoticeOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/AcknowledgeNoticeOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/AddPetLabelFormOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/AddPetLabelFormOptions: public final fun getLabel ()Ljava/lang/String;
 com/example/petstore/api/options/AddPetLabelFormOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/AddPetLabelFormOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/AddPetLabelFormOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/AddPetLabelFormOptions: public final fun getTimeout ()Ljava/lang/Long;
-com/example/petstore/api/options/AddPetLabelFormOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/AddPetLabelFormOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/AddPetLabelOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/AddPetLabelOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/AddPetLabelOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/AddPetLabelOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/AddPetLabelOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/AddPetLabelOptions: public fun <init> ()V
-com/example/petstore/api/options/AddPetLabelOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/AddPetLabelOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/AddPetOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/AddPetOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/AddPetOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/AddPetOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/AddPetOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/AddPetOptions: public fun <init> ()V
-com/example/petstore/api/options/AddPetOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/AddPetOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/AddPetPhotosOptions: public final fun getFiles ()Ljava/util/List;
 com/example/petstore/api/options/AddPetPhotosOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/AddPetPhotosOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/AddPetPhotosOptions: public final fun getMetadata ()Lcom/example/petstore/models/PhotoMetadata;
+com/example/petstore/api/options/AddPetPhotosOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/AddPetPhotosOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/AddPetPhotosOptions: public final fun getTimeout ()Ljava/lang/Long;
-com/example/petstore/api/options/AddPetPhotosOptions: public fun <init> (Ljava/util/List;Lcom/example/petstore/models/PhotoMetadata;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/AddPetPhotosOptions: public fun <init> (Ljava/util/List;Lcom/example/petstore/models/PhotoMetadata;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/AddPetTreatmentOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/AddPetTreatmentOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/AddPetTreatmentOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/AddPetTreatmentOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/AddPetTreatmentOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/AddPetTreatmentOptions: public fun <init> ()V
-com/example/petstore/api/options/AddPetTreatmentOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/AddPetTreatmentOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/AppendPetNoteOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/AppendPetNoteOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/AppendPetNoteOptions: public final fun getNote ()Ljava/lang/String;
 com/example/petstore/api/options/AppendPetNoteOptions: public final fun getPinned ()Ljava/lang/Boolean;
+com/example/petstore/api/options/AppendPetNoteOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/AppendPetNoteOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/AppendPetNoteOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/AppendPetNoteOptions: public fun <init> ()V
-com/example/petstore/api/options/AppendPetNoteOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/AppendPetNoteOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/AttachNoticeImageOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/AttachNoticeImageOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/AttachNoticeImageOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/AttachNoticeImageOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/AttachNoticeImageOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/AttachNoticeImageOptions: public fun <init> ()V
-com/example/petstore/api/options/AttachNoticeImageOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/AttachNoticeImageOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/AttachPetFilesOptions: public final fun getCaption ()Ljava/lang/String;
 com/example/petstore/api/options/AttachPetFilesOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/AttachPetFilesOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/AttachPetFilesOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/AttachPetFilesOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/AttachPetFilesOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/AttachPetFilesOptions: public final fun get_file ()Lcom/example/petstore/BodySource;
-com/example/petstore/api/options/AttachPetFilesOptions: public fun <init> (Lcom/example/petstore/BodySource;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/AttachPetFilesOptions: public fun <init> (Lcom/example/petstore/BodySource;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/AttachPetImageOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/AttachPetImageOptions: public final fun getImage ()Lcom/example/petstore/BodySource;
 com/example/petstore/api/options/AttachPetImageOptions: public final fun getImageContentType ()Ljava/lang/String;
 com/example/petstore/api/options/AttachPetImageOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/AttachPetImageOptions: public final fun getNote ()Ljava/lang/String;
 com/example/petstore/api/options/AttachPetImageOptions: public final fun getNoteXNoteId ()Ljava/lang/String;
+com/example/petstore/api/options/AttachPetImageOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/AttachPetImageOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/AttachPetImageOptions: public final fun getTimeout ()Ljava/lang/Long;
-com/example/petstore/api/options/AttachPetImageOptions: public fun <init> (Lcom/example/petstore/BodySource;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/AttachPetImageOptions: public fun <init> (Lcom/example/petstore/BodySource;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/AuditShelvesOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/AuditShelvesOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/AuditShelvesOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/AuditShelvesOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/AuditShelvesOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/AuditShelvesOptions: public fun <init> ()V
-com/example/petstore/api/options/AuditShelvesOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/AuditShelvesOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/CountShelvesOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/CountShelvesOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/CountShelvesOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/CountShelvesOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/CountShelvesOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/CountShelvesOptions: public fun <init> ()V
-com/example/petstore/api/options/CountShelvesOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/CountShelvesOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/CreateAccountOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/CreateAccountOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/CreateAccountOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/CreateAccountOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/CreateAccountOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/CreateAccountOptions: public fun <init> ()V
-com/example/petstore/api/options/CreateAccountOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/CreateAccountOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/CreateAdoptionOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/CreateAdoptionOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/CreateAdoptionOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/CreateAdoptionOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/CreateAdoptionOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/CreateAdoptionOptions: public fun <init> ()V
-com/example/petstore/api/options/CreateAdoptionOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/CreateAdoptionOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/DeleteOrderOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/DeleteOrderOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/DeleteOrderOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/DeleteOrderOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/DeleteOrderOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/DeleteOrderOptions: public fun <init> ()V
-com/example/petstore/api/options/DeleteOrderOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/DeleteOrderOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/DeletePetOptions: public final fun getApiKey ()Ljava/lang/String;
 com/example/petstore/api/options/DeletePetOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/DeletePetOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/DeletePetOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/DeletePetOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/DeletePetOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/DeletePetOptions: public fun <init> ()V
-com/example/petstore/api/options/DeletePetOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/DeletePetOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/DownloadPetDocumentOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/DownloadPetDocumentOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/DownloadPetDocumentOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/DownloadPetDocumentOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/DownloadPetDocumentOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/DownloadPetDocumentOptions: public fun <init> ()V
-com/example/petstore/api/options/DownloadPetDocumentOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/DownloadPetDocumentOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ExportOrderLinesOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ExportOrderLinesOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ExportOrderLinesOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ExportOrderLinesOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ExportOrderLinesOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ExportOrderLinesOptions: public fun <init> ()V
-com/example/petstore/api/options/ExportOrderLinesOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ExportOrderLinesOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ExportOrderPartsOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ExportOrderPartsOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ExportOrderPartsOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ExportOrderPartsOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ExportOrderPartsOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ExportOrderPartsOptions: public fun <init> ()V
-com/example/petstore/api/options/ExportOrderPartsOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ExportOrderPartsOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ExportOrdersOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ExportOrdersOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ExportOrdersOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ExportOrdersOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ExportOrdersOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ExportOrdersOptions: public fun <init> ()V
-com/example/petstore/api/options/ExportOrdersOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ExportOrdersOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ExportOrdersSequenceOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ExportOrdersSequenceOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ExportOrdersSequenceOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ExportOrdersSequenceOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ExportOrdersSequenceOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ExportOrdersSequenceOptions: public fun <init> ()V
-com/example/petstore/api/options/ExportOrdersSequenceOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ExportOrdersSequenceOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/FindPetsBornOnOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/FindPetsBornOnOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/FindPetsBornOnOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/FindPetsBornOnOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/FindPetsBornOnOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/FindPetsBornOnOptions: public fun <init> ()V
-com/example/petstore/api/options/FindPetsBornOnOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/FindPetsBornOnOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/FindPetsByStatusOptions: public final fun getBornAfter ()Ljava/time/LocalDate;
 com/example/petstore/api/options/FindPetsByStatusOptions: public final fun getFilter ()Ljava/util/Map;
 com/example/petstore/api/options/FindPetsByStatusOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/FindPetsByStatusOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/FindPetsByStatusOptions: public final fun getN2ndPage ()Ljava/lang/Integer;
+com/example/petstore/api/options/FindPetsByStatusOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/FindPetsByStatusOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/FindPetsByStatusOptions: public final fun getReportDate ()Ljava/time/LocalDate;
 com/example/petstore/api/options/FindPetsByStatusOptions: public final fun getStatus ()Ljava/lang/String;
 com/example/petstore/api/options/FindPetsByStatusOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/FindPetsByStatusOptions: public fun <init> ()V
-com/example/petstore/api/options/FindPetsByStatusOptions: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/time/LocalDate;Ljava/lang/Integer;Ljava/time/LocalDate;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/FindPetsByStatusOptions: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/time/LocalDate;Ljava/lang/Integer;Ljava/time/LocalDate;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/FollowOrdersOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/FollowOrdersOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/FollowOrdersOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/FollowOrdersOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/FollowOrdersOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/FollowOrdersOptions: public fun <init> ()V
-com/example/petstore/api/options/FollowOrdersOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/FollowOrdersOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetAdoptionOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetAdoptionOptions: public final fun getMaxFee ()Ljava/math/BigDecimal;
 com/example/petstore/api/options/GetAdoptionOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/GetAdoptionOptions: public final fun getMinFee ()Ljava/math/BigDecimal;
+com/example/petstore/api/options/GetAdoptionOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetAdoptionOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetAdoptionOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetAdoptionOptions: public fun <init> ()V
-com/example/petstore/api/options/GetAdoptionOptions: public fun <init> (Ljava/math/BigDecimal;Ljava/math/BigDecimal;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetAdoptionOptions: public fun <init> (Ljava/math/BigDecimal;Ljava/math/BigDecimal;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetAuditTrailOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetAuditTrailOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetAuditTrailOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetAuditTrailOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetAuditTrailOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetAuditTrailOptions: public fun <init> ()V
-com/example/petstore/api/options/GetAuditTrailOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetAuditTrailOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetBySwatchOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetBySwatchOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/GetBySwatchOptions: public final fun getPreferredSwatch ()Lcom/example/petstore/models/Swatch;
 com/example/petstore/api/options/GetBySwatchOptions: public final fun getQuerySwatch ()Lcom/example/petstore/models/Swatch;
+com/example/petstore/api/options/GetBySwatchOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetBySwatchOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetBySwatchOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetBySwatchOptions: public fun <init> ()V
-com/example/petstore/api/options/GetBySwatchOptions: public fun <init> (Lcom/example/petstore/models/Swatch;Lcom/example/petstore/models/Swatch;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetBySwatchOptions: public fun <init> (Lcom/example/petstore/models/Swatch;Lcom/example/petstore/models/Swatch;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetCurrentTaskOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetCurrentTaskOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetCurrentTaskOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetCurrentTaskOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetCurrentTaskOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetCurrentTaskOptions: public fun <init> ()V
-com/example/petstore/api/options/GetCurrentTaskOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetCurrentTaskOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetDefaultsOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetDefaultsOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetDefaultsOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetDefaultsOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetDefaultsOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetDefaultsOptions: public fun <init> ()V
-com/example/petstore/api/options/GetDefaultsOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetDefaultsOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetDepartmentOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetDepartmentOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetDepartmentOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetDepartmentOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetDepartmentOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetDepartmentOptions: public fun <init> ()V
-com/example/petstore/api/options/GetDepartmentOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetDepartmentOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetExternalPetInfoOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetExternalPetInfoOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetExternalPetInfoOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetExternalPetInfoOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetExternalPetInfoOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetExternalPetInfoOptions: public fun <init> ()V
-com/example/petstore/api/options/GetExternalPetInfoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetExternalPetInfoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetFallbackOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetFallbackOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetFallbackOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetFallbackOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetFallbackOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetFallbackOptions: public fun <init> ()V
-com/example/petstore/api/options/GetFallbackOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetFallbackOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetGroupedCategoriesOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetGroupedCategoriesOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetGroupedCategoriesOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetGroupedCategoriesOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetGroupedCategoriesOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetGroupedCategoriesOptions: public fun <init> ()V
-com/example/petstore/api/options/GetGroupedCategoriesOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetGroupedCategoriesOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetInventoryOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetInventoryOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetInventoryOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetInventoryOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetInventoryOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetInventoryOptions: public fun <init> ()V
-com/example/petstore/api/options/GetInventoryOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetInventoryOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetLedgerEntryOptions: public final fun getAccountId2 ()Ljava/lang/String;
 com/example/petstore/api/options/GetLedgerEntryOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetLedgerEntryOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetLedgerEntryOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetLedgerEntryOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetLedgerEntryOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetLedgerEntryOptions: public fun <init> ()V
-com/example/petstore/api/options/GetLedgerEntryOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetLedgerEntryOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetMatrixOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetMatrixOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetMatrixOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetMatrixOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetMatrixOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetMatrixOptions: public fun <init> ()V
-com/example/petstore/api/options/GetMatrixOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetMatrixOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetMemberOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetMemberOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetMemberOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetMemberOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetMemberOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetMemberOptions: public fun <init> ()V
-com/example/petstore/api/options/GetMemberOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetMemberOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetMemo404ResponseHeaders$Companion: public final fun from (Lcom/example/petstore/ResponseHeaders;)Lcom/example/petstore/api/options/GetMemo404ResponseHeaders;
 com/example/petstore/api/options/GetMemo404ResponseHeaders: public final fun getRetryAfter ()Ljava/lang/Long;
 com/example/petstore/api/options/GetMemo404ResponseHeaders: public final fun getXRequestId ()Ljava/lang/String;
@@ -1199,10 +1243,11 @@ com/example/petstore/api/options/GetMemo404ResponseHeaders: public fun <init> (L
 com/example/petstore/api/options/GetMemo404ResponseHeaders: public static final field Companion Lcom/example/petstore/api/options/GetMemo404ResponseHeaders$Companion;
 com/example/petstore/api/options/GetMemoOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetMemoOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetMemoOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetMemoOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetMemoOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetMemoOptions: public fun <init> ()V
-com/example/petstore/api/options/GetMemoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetMemoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetMemoResponseHeaders$Companion: public final fun from (Lcom/example/petstore/ResponseHeaders;)Lcom/example/petstore/api/options/GetMemoResponseHeaders;
 com/example/petstore/api/options/GetMemoResponseHeaders: public final fun getXArchived ()Ljava/lang/Boolean;
 com/example/petstore/api/options/GetMemoResponseHeaders: public final fun getXExpiresAt ()Ljava/time/OffsetDateTime;
@@ -1218,104 +1263,119 @@ com/example/petstore/api/options/GetMemoServerResponseHeaders: public fun <init>
 com/example/petstore/api/options/GetMemoServerResponseHeaders: public static final field Companion Lcom/example/petstore/api/options/GetMemoServerResponseHeaders$Companion;
 com/example/petstore/api/options/GetMultiServerPetInfoOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetMultiServerPetInfoOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetMultiServerPetInfoOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetMultiServerPetInfoOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetMultiServerPetInfoOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetMultiServerPetInfoOptions: public fun <init> ()V
-com/example/petstore/api/options/GetMultiServerPetInfoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetMultiServerPetInfoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetNativeAmountOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetNativeAmountOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetNativeAmountOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetNativeAmountOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetNativeAmountOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetNativeAmountOptions: public fun <init> ()V
-com/example/petstore/api/options/GetNativeAmountOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetNativeAmountOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetNativeValuesOptions: public final fun getAddress4 ()Ljava/lang/String;
 com/example/petstore/api/options/GetNativeValuesOptions: public final fun getAmount ()Ljava/math/BigDecimal;
 com/example/petstore/api/options/GetNativeValuesOptions: public final fun getDelay ()Ljava/time/Duration;
 com/example/petstore/api/options/GetNativeValuesOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetNativeValuesOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetNativeValuesOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetNativeValuesOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetNativeValuesOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetNativeValuesOptions: public final fun getToString ()Ljava/lang/Boolean;
 com/example/petstore/api/options/GetNativeValuesOptions: public final fun getWait ()Ljava/lang/Boolean;
 com/example/petstore/api/options/GetNativeValuesOptions: public final fun getXAddress6 ()Ljava/lang/String;
 com/example/petstore/api/options/GetNativeValuesOptions: public fun <init> ()V
-com/example/petstore/api/options/GetNativeValuesOptions: public fun <init> (Ljava/lang/String;Ljava/time/Duration;Ljava/math/BigDecimal;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetNativeValuesOptions: public fun <init> (Ljava/lang/String;Ljava/time/Duration;Ljava/math/BigDecimal;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetOrderByIdOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetOrderByIdOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetOrderByIdOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetOrderByIdOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetOrderByIdOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetOrderByIdOptions: public fun <init> ()V
-com/example/petstore/api/options/GetOrderByIdOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetOrderByIdOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetOrderByTrackingIdOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetOrderByTrackingIdOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetOrderByTrackingIdOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetOrderByTrackingIdOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetOrderByTrackingIdOptions: public final fun getSessionId ()Lkotlin/uuid/Uuid;
 com/example/petstore/api/options/GetOrderByTrackingIdOptions: public final fun getSince ()Ljava/time/OffsetDateTime;
 com/example/petstore/api/options/GetOrderByTrackingIdOptions: public final fun getTimeout ()Ljava/lang/Long;
-com/example/petstore/api/options/GetOrderByTrackingIdOptions: public fun <init> (Lkotlin/uuid/Uuid;Ljava/time/OffsetDateTime;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetOrderByTrackingIdOptions: public fun <init> (Lkotlin/uuid/Uuid;Ljava/time/OffsetDateTime;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetPetAvatarOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetAvatarOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetPetAvatarOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetAvatarOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetPetAvatarOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetPetAvatarOptions: public fun <init> ()V
-com/example/petstore/api/options/GetPetAvatarOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetPetAvatarOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetPetAvatarThumbnailOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetAvatarThumbnailOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetPetAvatarThumbnailOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetAvatarThumbnailOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetPetAvatarThumbnailOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetPetAvatarThumbnailOptions: public fun <init> ()V
-com/example/petstore/api/options/GetPetAvatarThumbnailOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetPetAvatarThumbnailOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetPetByIdOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetByIdOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetPetByIdOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetByIdOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetPetByIdOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetPetByIdOptions: public fun <init> ()V
-com/example/petstore/api/options/GetPetByIdOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetPetByIdOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetPetByNameOptions: public final fun getCategory ()Ljava/lang/String;
 com/example/petstore/api/options/GetPetByNameOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetByNameOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetPetByNameOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetByNameOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetPetByNameOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetPetByNameOptions: public final fun getXCorrelationId ()Ljava/lang/String;
-com/example/petstore/api/options/GetPetByNameOptions: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetPetByNameOptions: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetPetByNoteOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetByNoteOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/GetPetByNoteOptions: public final fun getNote ()Ljava/lang/String;
 com/example/petstore/api/options/GetPetByNoteOptions: public final fun getRank ()Ljava/lang/Long;
+com/example/petstore/api/options/GetPetByNoteOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetByNoteOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetPetByNoteOptions: public final fun getTimeout ()Ljava/lang/Long;
-com/example/petstore/api/options/GetPetByNoteOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetPetByNoteOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetPetPassportOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetPassportOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetPetPassportOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetPassportOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetPetPassportOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetPetPassportOptions: public fun <init> ()V
-com/example/petstore/api/options/GetPetPassportOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetPetPassportOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetPetPhotoJpegOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetPhotoJpegOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetPetPhotoJpegOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetPhotoJpegOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetPetPhotoJpegOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetPetPhotoJpegOptions: public fun <init> ()V
-com/example/petstore/api/options/GetPetPhotoJpegOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetPetPhotoJpegOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetPetPhotoOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetPhotoOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetPetPhotoOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetPhotoOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetPetPhotoOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetPetPhotoOptions: public fun <init> ()V
-com/example/petstore/api/options/GetPetPhotoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetPetPhotoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetPetPhotoPngOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetPhotoPngOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetPetPhotoPngOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetPhotoPngOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetPetPhotoPngOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetPetPhotoPngOptions: public fun <init> ()V
-com/example/petstore/api/options/GetPetPhotoPngOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetPetPhotoPngOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetPetSummaryOptions: public final fun getDays ()Ljava/util/List;
 com/example/petstore/api/options/GetPetSummaryOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetSummaryOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetPetSummaryOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetSummaryOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetPetSummaryOptions: public final fun getSession ()Ljava/lang/String;
 com/example/petstore/api/options/GetPetSummaryOptions: public final fun getTimeout ()Ljava/lang/Long;
-com/example/petstore/api/options/GetPetSummaryOptions: public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetPetSummaryOptions: public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetPetTagOptions: public final fun getColors ()Ljava/util/List;
 com/example/petstore/api/options/GetPetTagOptions: public final fun getCriteria ()Lcom/example/petstore/models/PetCriteria;
 com/example/petstore/api/options/GetPetTagOptions: public final fun getCriteriaCsv ()Lcom/example/petstore/models/PetCriteria;
@@ -1324,6 +1384,7 @@ com/example/petstore/api/options/GetPetTagOptions: public final fun getFilter ()
 com/example/petstore/api/options/GetPetTagOptions: public final fun getFingerprint ()[B
 com/example/petstore/api/options/GetPetTagOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetTagOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetPetTagOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetPetTagOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetPetTagOptions: public final fun getRevision ()Ljava/lang/String;
 com/example/petstore/api/options/GetPetTagOptions: public final fun getSizes ()Ljava/util/List;
@@ -1331,75 +1392,86 @@ com/example/petstore/api/options/GetPetTagOptions: public final fun getTimeout (
 com/example/petstore/api/options/GetPetTagOptions: public final fun getXCriteria ()Lcom/example/petstore/models/PetCriteria;
 com/example/petstore/api/options/GetPetTagOptions: public final fun getXFingerprint ()[B
 com/example/petstore/api/options/GetPetTagOptions: public fun <init> ()V
-com/example/petstore/api/options/GetPetTagOptions: public fun <init> (Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/models/PetCriteria;Lcom/example/petstore/models/PetCriteria;Lcom/example/petstore/models/PetCriteria;[BLcom/example/petstore/models/PetCriteria;[BLjava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetPetTagOptions: public fun <init> (Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/models/PetCriteria;Lcom/example/petstore/models/PetCriteria;Lcom/example/petstore/models/PetCriteria;[BLcom/example/petstore/models/PetCriteria;[BLjava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetProjectOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetProjectOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetProjectOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetProjectOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetProjectOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetProjectOptions: public fun <init> ()V
-com/example/petstore/api/options/GetProjectOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetProjectOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetRangeOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetRangeOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetRangeOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetRangeOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetRangeOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetRangeOptions: public fun <init> ()V
-com/example/petstore/api/options/GetRangeOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetRangeOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetStagingPetInfoOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetStagingPetInfoOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetStagingPetInfoOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetStagingPetInfoOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetStagingPetInfoOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetStagingPetInfoOptions: public fun <init> ()V
-com/example/petstore/api/options/GetStagingPetInfoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetStagingPetInfoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetStockItemOptions: public final fun getAsOf ()Ljava/time/OffsetDateTime;
 com/example/petstore/api/options/GetStockItemOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetStockItemOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetStockItemOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetStockItemOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetStockItemOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetStockItemOptions: public fun <init> ()V
-com/example/petstore/api/options/GetStockItemOptions: public fun <init> (Ljava/time/OffsetDateTime;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetStockItemOptions: public fun <init> (Ljava/time/OffsetDateTime;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetSwatchGroupsOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetSwatchGroupsOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetSwatchGroupsOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetSwatchGroupsOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetSwatchGroupsOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetSwatchGroupsOptions: public fun <init> ()V
-com/example/petstore/api/options/GetSwatchGroupsOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetSwatchGroupsOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetSwatchOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetSwatchOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetSwatchOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetSwatchOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetSwatchOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetSwatchOptions: public fun <init> ()V
-com/example/petstore/api/options/GetSwatchOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetSwatchOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetTimestampGroupsOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetTimestampGroupsOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetTimestampGroupsOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetTimestampGroupsOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetTimestampGroupsOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetTimestampGroupsOptions: public fun <init> ()V
-com/example/petstore/api/options/GetTimestampGroupsOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetTimestampGroupsOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetTreeOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetTreeOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetTreeOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetTreeOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetTreeOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetTreeOptions: public fun <init> ()V
-com/example/petstore/api/options/GetTreeOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetTreeOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetUpstreamOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetUpstreamOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetUpstreamOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetUpstreamOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetUpstreamOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetUpstreamOptions: public fun <init> ()V
-com/example/petstore/api/options/GetUpstreamOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetUpstreamOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/GetWorkspaceOptions: public final fun getExpand ()Ljava/util/List;
 com/example/petstore/api/options/GetWorkspaceOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetWorkspaceOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetWorkspaceOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/GetWorkspaceOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/GetWorkspaceOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetWorkspaceOptions: public final fun getWindow ()Lcom/example/petstore/models/GetWorkspaceWindowParameter;
-com/example/petstore/api/options/GetWorkspaceOptions: public fun <init> (Lcom/example/petstore/models/GetWorkspaceWindowParameter;Ljava/util/List;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetWorkspaceOptions: public fun <init> (Lcom/example/petstore/models/GetWorkspaceWindowParameter;Ljava/util/List;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/HeadMemoOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/HeadMemoOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/HeadMemoOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/HeadMemoOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/HeadMemoOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/HeadMemoOptions: public fun <init> ()V
-com/example/petstore/api/options/HeadMemoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/HeadMemoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/HeadMemoResponseHeaders$Companion: public final fun from (Lcom/example/petstore/ResponseHeaders;)Lcom/example/petstore/api/options/HeadMemoResponseHeaders;
 com/example/petstore/api/options/HeadMemoResponseHeaders: public final fun getXRevision ()Ljava/lang/Integer;
 com/example/petstore/api/options/HeadMemoResponseHeaders: public fun <init> ()V
@@ -1407,40 +1479,45 @@ com/example/petstore/api/options/HeadMemoResponseHeaders: public fun <init> (Lja
 com/example/petstore/api/options/HeadMemoResponseHeaders: public static final field Companion Lcom/example/petstore/api/options/HeadMemoResponseHeaders$Companion;
 com/example/petstore/api/options/ListNativeAmountsOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ListNativeAmountsOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ListNativeAmountsOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ListNativeAmountsOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ListNativeAmountsOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ListNativeAmountsOptions: public fun <init> ()V
-com/example/petstore/api/options/ListNativeAmountsOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ListNativeAmountsOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ListPetArchiveOptions: public final fun getCursor ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetArchiveOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetArchiveOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ListPetArchiveOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetArchiveOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetArchiveOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ListPetArchiveOptions: public fun <init> ()V
-com/example/petstore/api/options/ListPetArchiveOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ListPetArchiveOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ListPetCatalogOptions: public final fun getBucket ()Lcom/example/petstore/models/Bucket;
 com/example/petstore/api/options/ListPetCatalogOptions: public final fun getCursor ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetCatalogOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetCatalogOptions: public final fun getLimit ()Ljava/lang/Integer;
 com/example/petstore/api/options/ListPetCatalogOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ListPetCatalogOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetCatalogOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetCatalogOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ListPetCatalogOptions: public fun <init> ()V
-com/example/petstore/api/options/ListPetCatalogOptions: public fun <init> (Lcom/example/petstore/models/Bucket;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ListPetCatalogOptions: public fun <init> (Lcom/example/petstore/models/Bucket;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ListPetEventsOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetEventsOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ListPetEventsOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetEventsOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetEventsOptions: public final fun getSince ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetEventsOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ListPetEventsOptions: public fun <init> ()V
-com/example/petstore/api/options/ListPetEventsOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ListPetEventsOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ListPetFeedOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetFeedOptions: public final fun getLimit ()Ljava/lang/Integer;
 com/example/petstore/api/options/ListPetFeedOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ListPetFeedOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetFeedOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetFeedOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ListPetFeedOptions: public fun <init> ()V
-com/example/petstore/api/options/ListPetFeedOptions: public fun <init> (Ljava/lang/Integer;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ListPetFeedOptions: public fun <init> (Ljava/lang/Integer;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ListPetFeedResponseHeaders$Companion: public final fun from (Lcom/example/petstore/ResponseHeaders;)Lcom/example/petstore/api/options/ListPetFeedResponseHeaders;
 com/example/petstore/api/options/ListPetFeedResponseHeaders: public final fun getLink ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetFeedResponseHeaders: public fun <init> ()V
@@ -1449,61 +1526,69 @@ com/example/petstore/api/options/ListPetFeedResponseHeaders: public static final
 com/example/petstore/api/options/ListPetMatchesOptions: public final fun getCursor ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetMatchesOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetMatchesOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ListPetMatchesOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetMatchesOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetMatchesOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ListPetMatchesOptions: public fun <init> ()V
-com/example/petstore/api/options/ListPetMatchesOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ListPetMatchesOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ListPetNextUrlOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetNextUrlOptions: public final fun getLimit ()Ljava/lang/Integer;
 com/example/petstore/api/options/ListPetNextUrlOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ListPetNextUrlOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetNextUrlOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetNextUrlOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ListPetNextUrlOptions: public fun <init> ()V
-com/example/petstore/api/options/ListPetNextUrlOptions: public fun <init> (Ljava/lang/Integer;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ListPetNextUrlOptions: public fun <init> (Ljava/lang/Integer;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ListPetNotesOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetNotesOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/ListPetNotesOptions: public final fun getPos ()Ljava/lang/String;
+com/example/petstore/api/options/ListPetNotesOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetNotesOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetNotesOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ListPetNotesOptions: public fun <init> ()V
-com/example/petstore/api/options/ListPetNotesOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ListPetNotesOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ListPetOffsetsOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetOffsetsOptions: public final fun getLimit ()Ljava/lang/Integer;
 com/example/petstore/api/options/ListPetOffsetsOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/ListPetOffsetsOptions: public final fun getOffset ()Ljava/lang/Integer;
+com/example/petstore/api/options/ListPetOffsetsOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetOffsetsOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetOffsetsOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ListPetOffsetsOptions: public fun <init> ()V
-com/example/petstore/api/options/ListPetOffsetsOptions: public fun <init> (Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ListPetOffsetsOptions: public fun <init> (Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ListPetPageNumbersOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetPageNumbersOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/ListPetPageNumbersOptions: public final fun getPage ()Ljava/lang/Integer;
 com/example/petstore/api/options/ListPetPageNumbersOptions: public final fun getPerPage ()Ljava/lang/Integer;
+com/example/petstore/api/options/ListPetPageNumbersOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetPageNumbersOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetPageNumbersOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ListPetPageNumbersOptions: public fun <init> ()V
-com/example/petstore/api/options/ListPetPageNumbersOptions: public fun <init> (Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ListPetPageNumbersOptions: public fun <init> (Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ListPetsAfterOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetsAfterOptions: public final fun getLimit ()Ljava/lang/Integer;
 com/example/petstore/api/options/ListPetsAfterOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ListPetsAfterOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ListPetsAfterOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetsAfterOptions: public final fun getStartingAfter ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetsAfterOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ListPetsAfterOptions: public fun <init> ()V
-com/example/petstore/api/options/ListPetsAfterOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ListPetsAfterOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/LookupAccountOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/LookupAccountOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/LookupAccountOptions: public final fun getPassphrase ()Lcom/example/petstore/SecretString;
+com/example/petstore/api/options/LookupAccountOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/LookupAccountOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/LookupAccountOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/LookupAccountOptions: public final fun getXAccountPin ()Lcom/example/petstore/SecretString;
-com/example/petstore/api/options/LookupAccountOptions: public fun <init> (Lcom/example/petstore/SecretString;Lcom/example/petstore/SecretString;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/LookupAccountOptions: public fun <init> (Lcom/example/petstore/SecretString;Lcom/example/petstore/SecretString;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/OptionsMemoOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/OptionsMemoOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/OptionsMemoOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/OptionsMemoOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/OptionsMemoOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/OptionsMemoOptions: public fun <init> ()V
-com/example/petstore/api/options/OptionsMemoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/OptionsMemoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/OptionsMemoResponseHeaders$Companion: public final fun from (Lcom/example/petstore/ResponseHeaders;)Lcom/example/petstore/api/options/OptionsMemoResponseHeaders;
 com/example/petstore/api/options/OptionsMemoResponseHeaders: public final fun getAllow ()Ljava/lang/String;
 com/example/petstore/api/options/OptionsMemoResponseHeaders: public fun <init> ()V
@@ -1511,10 +1596,11 @@ com/example/petstore/api/options/OptionsMemoResponseHeaders: public fun <init> (
 com/example/petstore/api/options/OptionsMemoResponseHeaders: public static final field Companion Lcom/example/petstore/api/options/OptionsMemoResponseHeaders$Companion;
 com/example/petstore/api/options/PatchMemoOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/PatchMemoOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/PatchMemoOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/PatchMemoOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/PatchMemoOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/PatchMemoOptions: public fun <init> ()V
-com/example/petstore/api/options/PatchMemoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/PatchMemoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/PatchMemoResponseHeaders$Companion: public final fun from (Lcom/example/petstore/ResponseHeaders;)Lcom/example/petstore/api/options/PatchMemoResponseHeaders;
 com/example/petstore/api/options/PatchMemoResponseHeaders: public final fun getXArchived ()Ljava/lang/Boolean;
 com/example/petstore/api/options/PatchMemoResponseHeaders: public final fun getXExpiresAt ()Ljava/time/OffsetDateTime;
@@ -1525,125 +1611,143 @@ com/example/petstore/api/options/PatchMemoResponseHeaders: public fun <init> (Lj
 com/example/petstore/api/options/PatchMemoResponseHeaders: public static final field Companion Lcom/example/petstore/api/options/PatchMemoResponseHeaders$Companion;
 com/example/petstore/api/options/PingHealthOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/PingHealthOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/PingHealthOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/PingHealthOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/PingHealthOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/PingHealthOptions: public fun <init> ()V
-com/example/petstore/api/options/PingHealthOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/PingHealthOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/PlaceOrderOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/PlaceOrderOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/PlaceOrderOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/PlaceOrderOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/PlaceOrderOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/PlaceOrderOptions: public fun <init> ()V
-com/example/petstore/api/options/PlaceOrderOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/PlaceOrderOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/PlanShelvesOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/PlanShelvesOptions: public final fun getLabels ()Ljava/util/Map;
 com/example/petstore/api/options/PlanShelvesOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/PlanShelvesOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/PlanShelvesOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/PlanShelvesOptions: public final fun getSlots ()Ljava/util/Map;
 com/example/petstore/api/options/PlanShelvesOptions: public final fun getTimeout ()Ljava/lang/Long;
-com/example/petstore/api/options/PlanShelvesOptions: public fun <init> (Ljava/util/Map;Ljava/util/Map;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/PlanShelvesOptions: public fun <init> (Ljava/util/Map;Ljava/util/Map;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/PostNoteOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/PostNoteOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/PostNoteOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/PostNoteOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/PostNoteOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/PostNoteOptions: public fun <init> ()V
-com/example/petstore/api/options/PostNoteOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/PostNoteOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/PostNoteXmlOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/PostNoteXmlOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/PostNoteXmlOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/PostNoteXmlOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/PostNoteXmlOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/PostNoteXmlOptions: public fun <init> ()V
-com/example/petstore/api/options/PostNoteXmlOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/PostNoteXmlOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ProbeHealthOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ProbeHealthOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ProbeHealthOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ProbeHealthOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ProbeHealthOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ProbeHealthOptions: public fun <init> ()V
-com/example/petstore/api/options/ProbeHealthOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ProbeHealthOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ReadPetAsMachineOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ReadPetAsMachineOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ReadPetAsMachineOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ReadPetAsMachineOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ReadPetAsMachineOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ReadPetAsMachineOptions: public fun <init> ()V
-com/example/petstore/api/options/ReadPetAsMachineOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ReadPetAsMachineOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/RecordPetCatalogEntryOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/RecordPetCatalogEntryOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/RecordPetCatalogEntryOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/RecordPetCatalogEntryOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/RecordPetCatalogEntryOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/RecordPetCatalogEntryOptions: public fun <init> ()V
-com/example/petstore/api/options/RecordPetCatalogEntryOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/RecordPetCatalogEntryOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/RegisterPetWebhookOptions: public final fun getCallbackUri ()Ljava/net/URI;
 com/example/petstore/api/options/RegisterPetWebhookOptions: public final fun getFilter ()Ljava/lang/Object;
 com/example/petstore/api/options/RegisterPetWebhookOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/RegisterPetWebhookOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/RegisterPetWebhookOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/RegisterPetWebhookOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/RegisterPetWebhookOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/RegisterPetWebhookOptions: public final fun getUrlParam ()Ljava/net/URI;
-com/example/petstore/api/options/RegisterPetWebhookOptions: public fun <init> (Ljava/net/URI;Ljava/net/URI;Ljava/lang/Object;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/RegisterPetWebhookOptions: public fun <init> (Ljava/net/URI;Ljava/net/URI;Ljava/lang/Object;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/ReserveStockOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ReserveStockOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ReserveStockOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/ReserveStockOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/ReserveStockOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ReserveStockOptions: public fun <init> ()V
-com/example/petstore/api/options/ReserveStockOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ReserveStockOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/SchedulePetReminderOptions: public final fun getChannel ()Ljava/lang/String;
 com/example/petstore/api/options/SchedulePetReminderOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/SchedulePetReminderOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/SchedulePetReminderOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/SchedulePetReminderOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/SchedulePetReminderOptions: public final fun getSnoozeMinutes ()Ljava/lang/Long;
 com/example/petstore/api/options/SchedulePetReminderOptions: public final fun getTimeout ()Ljava/lang/Long;
-com/example/petstore/api/options/SchedulePetReminderOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/SchedulePetReminderOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/SearchDocumentsOptions: public final fun getContentTypes ()Ljava/util/List;
 com/example/petstore/api/options/SearchDocumentsOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/SearchDocumentsOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/SearchDocumentsOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/SearchDocumentsOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/SearchDocumentsOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/SearchDocumentsOptions: public fun <init> ()V
-com/example/petstore/api/options/SearchDocumentsOptions: public fun <init> (Ljava/util/List;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/SearchDocumentsOptions: public fun <init> (Ljava/util/List;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/SearchPetsByOwnerOptions: public final fun getCursor ()Ljava/lang/String;
 com/example/petstore/api/options/SearchPetsByOwnerOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/SearchPetsByOwnerOptions: public final fun getIds ()Ljava/util/List;
 com/example/petstore/api/options/SearchPetsByOwnerOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/SearchPetsByOwnerOptions: public final fun getOwner ()Ljava/lang/String;
 com/example/petstore/api/options/SearchPetsByOwnerOptions: public final fun getOwners ()Ljava/util/List;
+com/example/petstore/api/options/SearchPetsByOwnerOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/SearchPetsByOwnerOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/SearchPetsByOwnerOptions: public final fun getTags ()Ljava/util/List;
 com/example/petstore/api/options/SearchPetsByOwnerOptions: public final fun getTimeout ()Ljava/lang/Long;
-com/example/petstore/api/options/SearchPetsByOwnerOptions: public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/SearchPetsByOwnerOptions: public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/SearchStoreOptions: public final fun getAt ()Ljava/time/LocalTime;
 com/example/petstore/api/options/SearchStoreOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/SearchStoreOptions: public final fun getLabels ()Ljava/util/Set;
 com/example/petstore/api/options/SearchStoreOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/SearchStoreOptions: public final fun getQ ()Lcom/example/petstore/models/PhotoMetadata;
+com/example/petstore/api/options/SearchStoreOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/SearchStoreOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/SearchStoreOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/SearchStoreOptions: public final fun getXFilter ()Ljava/util/Map;
 com/example/petstore/api/options/SearchStoreOptions: public fun <init> ()V
-com/example/petstore/api/options/SearchStoreOptions: public fun <init> (Lcom/example/petstore/models/PhotoMetadata;Ljava/util/Set;Ljava/time/LocalTime;Ljava/util/Map;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/SearchStoreOptions: public fun <init> (Lcom/example/petstore/models/PhotoMetadata;Ljava/util/Set;Ljava/time/LocalTime;Ljava/util/Map;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/SetPetAvatarJpegOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/SetPetAvatarJpegOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/SetPetAvatarJpegOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/SetPetAvatarJpegOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/SetPetAvatarJpegOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/SetPetAvatarJpegOptions: public fun <init> ()V
-com/example/petstore/api/options/SetPetAvatarJpegOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/SetPetAvatarJpegOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/SetPetAvatarOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/SetPetAvatarOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/SetPetAvatarOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/SetPetAvatarOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/SetPetAvatarOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/SetPetAvatarOptions: public fun <init> ()V
-com/example/petstore/api/options/SetPetAvatarOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/SetPetAvatarOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/SetPetAvatarPngOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/SetPetAvatarPngOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/SetPetAvatarPngOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/SetPetAvatarPngOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/SetPetAvatarPngOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/SetPetAvatarPngOptions: public fun <init> ()V
-com/example/petstore/api/options/SetPetAvatarPngOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/SetPetAvatarPngOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/SetPetAvatarThumbnailOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/SetPetAvatarThumbnailOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/SetPetAvatarThumbnailOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/SetPetAvatarThumbnailOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/SetPetAvatarThumbnailOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/SetPetAvatarThumbnailOptions: public fun <init> ()V
-com/example/petstore/api/options/SetPetAvatarThumbnailOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/SetPetAvatarThumbnailOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/SetPetPreferencesOptions: public final fun getAliases ()Ljava/util/List;
 com/example/petstore/api/options/SetPetPreferencesOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/SetPetPreferencesOptions: public final fun getIntervalDays ()Ljava/lang/Integer;
@@ -1653,6 +1757,7 @@ com/example/petstore/api/options/SetPetPreferencesOptions: public final fun getM
 com/example/petstore/api/options/SetPetPreferencesOptions: public final fun getNickname ()Ljava/lang/String;
 com/example/petstore/api/options/SetPetPreferencesOptions: public final fun getNote ()Ljava/lang/String;
 com/example/petstore/api/options/SetPetPreferencesOptions: public final fun getRatio ()Ljava/lang/Double;
+com/example/petstore/api/options/SetPetPreferencesOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/SetPetPreferencesOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/SetPetPreferencesOptions: public final fun getReminder ()Ljava/time/OffsetDateTime;
 com/example/petstore/api/options/SetPetPreferencesOptions: public final fun getRenewalDate ()Ljava/time/LocalDate;
@@ -1661,26 +1766,29 @@ com/example/petstore/api/options/SetPetPreferencesOptions: public final fun getS
 com/example/petstore/api/options/SetPetPreferencesOptions: public final fun getTags ()Ljava/util/List;
 com/example/petstore/api/options/SetPetPreferencesOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/SetPetPreferencesOptions: public final fun getUrgent ()Ljava/lang/Boolean;
-com/example/petstore/api/options/SetPetPreferencesOptions: public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/time/LocalDate;Ljava/time/OffsetDateTime;Ljava/lang/Integer;Ljava/lang/Double;Ljava/lang/Boolean;Ljava/time/Duration;Ljava/lang/String;Ljava/util/List;Ljava/util/Map;Ljava/util/List;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/SetPetPreferencesOptions: public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/time/LocalDate;Ljava/time/OffsetDateTime;Ljava/lang/Integer;Ljava/lang/Double;Ljava/lang/Boolean;Ljava/time/Duration;Ljava/lang/String;Ljava/util/List;Ljava/util/Map;Ljava/util/List;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/SubmitAllowanceOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/SubmitAllowanceOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/SubmitAllowanceOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/SubmitAllowanceOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/SubmitAllowanceOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/SubmitAllowanceOptions: public fun <init> ()V
-com/example/petstore/api/options/SubmitAllowanceOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/SubmitAllowanceOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/SubmitTicket0Options: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/SubmitTicket0Options: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/SubmitTicket0Options: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/SubmitTicket0Options: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/SubmitTicket0Options: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/SubmitTicket0Options: public fun <init> ()V
-com/example/petstore/api/options/SubmitTicket0Options: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/SubmitTicket0Options: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/SubmitTicketOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/SubmitTicketOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/SubmitTicketOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/SubmitTicketOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/SubmitTicketOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/SubmitTicketOptions: public final fun getXTicketChannel ()Ljava/lang/String;
 com/example/petstore/api/options/SubmitTicketOptions: public fun <init> ()V
-com/example/petstore/api/options/SubmitTicketOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/SubmitTicketOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/SubmitTicketResponseHeaders$Companion: public final fun from (Lcom/example/petstore/ResponseHeaders;)Lcom/example/petstore/api/options/SubmitTicketResponseHeaders;
 com/example/petstore/api/options/SubmitTicketResponseHeaders: public final fun getSetCookie ()Ljava/util/List;
 com/example/petstore/api/options/SubmitTicketResponseHeaders: public fun <init> ()V
@@ -1688,83 +1796,95 @@ com/example/petstore/api/options/SubmitTicketResponseHeaders: public fun <init> 
 com/example/petstore/api/options/SubmitTicketResponseHeaders: public static final field Companion Lcom/example/petstore/api/options/SubmitTicketResponseHeaders$Companion;
 com/example/petstore/api/options/TakeLockOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/TakeLockOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/TakeLockOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/TakeLockOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/TakeLockOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/TakeLockOptions: public fun <init> ()V
-com/example/petstore/api/options/TakeLockOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/TakeLockOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/TicketsSettingsOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/TicketsSettingsOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/TicketsSettingsOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/TicketsSettingsOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/TicketsSettingsOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/TicketsSettingsOptions: public fun <init> ()V
-com/example/petstore/api/options/TicketsSettingsOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/TicketsSettingsOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/TraceMemoOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/TraceMemoOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/TraceMemoOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/TraceMemoOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/TraceMemoOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/TraceMemoOptions: public fun <init> ()V
-com/example/petstore/api/options/TraceMemoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/TraceMemoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/UpdatePetOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/UpdatePetOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/UpdatePetOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/UpdatePetOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/UpdatePetOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/UpdatePetOptions: public fun <init> ()V
-com/example/petstore/api/options/UpdatePetOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/UpdatePetOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/UploadAdoptionContractOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/UploadAdoptionContractOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/UploadAdoptionContractOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/UploadAdoptionContractOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/UploadAdoptionContractOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/UploadAdoptionContractOptions: public fun <init> ()V
-com/example/petstore/api/options/UploadAdoptionContractOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/UploadAdoptionContractOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/UploadPetCertificateOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/UploadPetCertificateOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/UploadPetCertificateOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/UploadPetCertificateOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/UploadPetCertificateOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/UploadPetCertificateOptions: public final fun get_file ()Lcom/example/petstore/BodySource;
-com/example/petstore/api/options/UploadPetCertificateOptions: public fun <init> (Lcom/example/petstore/BodySource;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/UploadPetCertificateOptions: public fun <init> (Lcom/example/petstore/BodySource;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/UploadPetDocumentOctetOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/UploadPetDocumentOctetOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/UploadPetDocumentOctetOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/UploadPetDocumentOctetOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/UploadPetDocumentOctetOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/UploadPetDocumentOctetOptions: public fun <init> ()V
-com/example/petstore/api/options/UploadPetDocumentOctetOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/UploadPetDocumentOctetOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/UploadPetDocumentOptions: public final fun getDocumentType ()Ljava/lang/String;
 com/example/petstore/api/options/UploadPetDocumentOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/UploadPetDocumentOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/UploadPetDocumentOptions: public final fun getNotes ()Ljava/lang/String;
 com/example/petstore/api/options/UploadPetDocumentOptions: public final fun getPageCount ()Ljava/lang/Long;
+com/example/petstore/api/options/UploadPetDocumentOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/UploadPetDocumentOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/UploadPetDocumentOptions: public final fun getSwatch ()Lcom/example/petstore/models/Swatch;
 com/example/petstore/api/options/UploadPetDocumentOptions: public final fun getTakenAt ()Ljava/time/OffsetDateTime;
 com/example/petstore/api/options/UploadPetDocumentOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/UploadPetDocumentOptions: public final fun get_file ()Lcom/example/petstore/BodySource;
 com/example/petstore/api/options/UploadPetDocumentOptions: public final fun isPrimary ()Ljava/lang/Boolean;
-com/example/petstore/api/options/UploadPetDocumentOptions: public fun <init> (Lcom/example/petstore/BodySource;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Long;Ljava/time/OffsetDateTime;Lcom/example/petstore/models/Swatch;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/UploadPetDocumentOptions: public fun <init> (Lcom/example/petstore/BodySource;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Long;Ljava/time/OffsetDateTime;Lcom/example/petstore/models/Swatch;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/UploadPetScanOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/UploadPetScanOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/UploadPetScanOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/UploadPetScanOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/UploadPetScanOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/UploadPetScanOptions: public fun <init> ()V
-com/example/petstore/api/options/UploadPetScanOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/UploadPetScanOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/WatchNoticesOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/WatchNoticesOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/WatchNoticesOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/WatchNoticesOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/WatchNoticesOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/WatchNoticesOptions: public fun <init> ()V
-com/example/petstore/api/options/WatchNoticesOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/WatchNoticesOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/WatchOrderEnvelopesOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/WatchOrderEnvelopesOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/WatchOrderEnvelopesOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/WatchOrderEnvelopesOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/WatchOrderEnvelopesOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/WatchOrderEnvelopesOptions: public fun <init> ()V
-com/example/petstore/api/options/WatchOrderEnvelopesOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/WatchOrderEnvelopesOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/WatchOrdersOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/WatchOrdersOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/WatchOrdersOptions: public final fun getRawBody ()Ljava/util/Map;
 com/example/petstore/api/options/WatchOrdersOptions: public final fun getRawQuery ()Ljava/lang/String;
 com/example/petstore/api/options/WatchOrdersOptions: public final fun getStatus ()Ljava/lang/String;
 com/example/petstore/api/options/WatchOrdersOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/WatchOrdersOptions: public fun <init> ()V
-com/example/petstore/api/options/WatchOrdersOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/WatchOrdersOptions: public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/auth/AdminBasicAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/auth/ApiKeyAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/SecretString;Lcom/example/petstore/auth/ApiKeyLocation;)V
 com/example/petstore/auth/ApiKeyAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/auth/ApiKeyLocation;Lkotlin/jvm/functions/Function1;)V
@@ -5744,6 +5864,7 @@ public final class com/example/petstore/OpenTelemetryCallHook : com/example/pets
 public final class com/example/petstore/OpenTelemetryCallHook$Companion
 public final class com/example/petstore/Page
 public final class com/example/petstore/Paginator
+public final class com/example/petstore/RequestOptions
 public final class com/example/petstore/ResponseHeaders
 public final class com/example/petstore/ResponseHeaders$Companion
 public final class com/example/petstore/SecretString
