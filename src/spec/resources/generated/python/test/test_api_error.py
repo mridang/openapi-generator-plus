@@ -1239,7 +1239,9 @@ class TestErrorBehaviours:
 
         text = str(error)
 
-        assert "... (177 more bytes)" in text
+        assert "a" + "é" * 511 + "... (178 more bytes)" in text, (
+            "the character that is cut is counted whole"
+        )
         assert "�" not in text
 
     @pytest.mark.bhv("errors076")

@@ -202,6 +202,12 @@ class SseStream(Generic[T]):
         """The response headers of the current connection."""
         return self._current.headers
 
+    @property
+    def last_event_id(self) -> str:
+        """The id of the last event, which a later stream resumes from through
+        ``StreamOptions.last_event_id``; an empty string when there is none."""
+        return self._last_event_id
+
     @staticmethod
     async def _connect_to(
         opener: Callable[[str], Awaitable[ByteStream]],

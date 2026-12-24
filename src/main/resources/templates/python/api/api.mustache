@@ -86,7 +86,7 @@ class {{apiInterfaceName}}(Protocol):
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.py.contentTypeParameter}}
     ) -> {{{vendorExtensions.decided.callReturnOrNone}}}:
-        """The ``{{operationId}}`` operation."""
+        """The ``{{operationId}}`` operation.{{{vendorExtensions.py.deprecatedSentence}}}"""
         ...
 
     async def {{vendorExtensions.op.httpInfoName}}(
@@ -98,7 +98,7 @@ class {{apiInterfaceName}}(Protocol):
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.py.contentTypeParameter}}
     ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
-        """The ``{{operationId}}`` operation with its status code, headers and body."""
+        """The ``{{operationId}}`` operation with its status code, headers and body.{{{vendorExtensions.py.deprecatedSentence}}}"""
         ...
 {{/vendorExtensions.py.when.standard}}
 {{#vendorExtensions.py.when.streamOnly}}
@@ -107,7 +107,7 @@ class {{apiInterfaceName}}(Protocol):
         self,
 {{>api/operation_args}}        stream_options: Optional[StreamOptions] = None,
     ) -> {{{returnType}}}:
-        """The ``{{vendorExtensions.op.streamMethodName}}`` operation: its {{{vendorExtensions.py.sseText}}}{{{vendorExtensions.py.jsonLinesText}}} as a stream."""
+        """The ``{{vendorExtensions.op.streamMethodName}}`` operation: its {{{vendorExtensions.py.sseText}}}{{{vendorExtensions.py.jsonLinesText}}} as a stream.{{{vendorExtensions.py.deprecatedSentence}}}"""
         ...
 {{/vendorExtensions.py.when.streamOnly}}
 {{#vendorExtensions.py.when.paginated}}

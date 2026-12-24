@@ -56,14 +56,14 @@ class AdoptionsApiProtocol(Protocol):
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> List[Pet]:
-        """The ``find_pets_by_status`` operation."""
+        """The ``find_pets_by_status`` operation. This operation is deprecated."""
         ...
 
     async def find_pets_by_status_with_http_info(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> "ApiResult[List[Pet]]":
-        """The ``find_pets_by_status`` operation with its status code, headers and body."""
+        """The ``find_pets_by_status`` operation with its status code, headers and body. This operation is deprecated."""
         ...
 
     async def get_adoption(

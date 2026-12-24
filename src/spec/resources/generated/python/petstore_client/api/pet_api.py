@@ -458,14 +458,14 @@ class PetApiProtocol(Protocol):
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> List[Pet]:
-        """The ``find_pets_by_status`` operation."""
+        """The ``find_pets_by_status`` operation. This operation is deprecated."""
         ...
 
     async def find_pets_by_status_with_http_info(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> "ApiResult[List[Pet]]":
-        """The ``find_pets_by_status`` operation with its status code, headers and body."""
+        """The ``find_pets_by_status`` operation with its status code, headers and body. This operation is deprecated."""
         ...
 
     async def get_external_pet_info(
@@ -542,7 +542,7 @@ class PetApiProtocol(Protocol):
         server: Optional["GetPetByIdServer"] = None,
         options: Optional[GetPetByIdOptions] = None,
     ) -> Pet:
-        """The ``get_pet_by_id`` operation."""
+        """The ``get_pet_by_id`` operation. This operation is deprecated."""
         ...
 
     async def get_pet_by_id_with_http_info(
@@ -551,7 +551,7 @@ class PetApiProtocol(Protocol):
         server: Optional["GetPetByIdServer"] = None,
         options: Optional[GetPetByIdOptions] = None,
     ) -> "ApiResult[Pet]":
-        """The ``get_pet_by_id`` operation with its status code, headers and body."""
+        """The ``get_pet_by_id`` operation with its status code, headers and body. This operation is deprecated."""
         ...
 
     async def get_pet_by_name(

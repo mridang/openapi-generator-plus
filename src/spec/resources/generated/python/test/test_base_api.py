@@ -65,6 +65,7 @@ from petstore_client.errors.service_unavailable_exception import (
     ServiceUnavailableException,
 )
 from petstore_client.errors.pagination_exception import PaginationException
+from petstore_client.link_header import next_link
 from petstore_client.paginator import Paginator
 from petstore_client.errors.bad_gateway_exception import BadGatewayException
 from petstore_client.errors.client_exception import ClientException
@@ -5405,6 +5406,13 @@ class TestUnauthorizedReplay:
 
         assert len(server.requests) == 1
 
+        # The transport injection alone does not make an authenticator renewable.
+        server = scripted((401, {}, "{}"), _OK)
+        with pytest.raises(UnauthorizedException):
+            await self._call(_retry_api(server), HttpAwareStubAuthenticator())
+
+        assert len(server.requests) == 1
+
     @pytest.mark.bhv("retries006")
     async def test_does_not_replay_a_multipart_body_with_a_single_use_file_part(
         self, scripted: Any
@@ -5444,6 +5452,24 @@ class TestUnauthorizedReplay:
             await self._call(_retry_api(server), auth)
 
         assert len(server.requests) == 1
+
+    @pytest.mark.bhv("langpython225")
+    async def test_the_replay_after_a_401_goes_on_with_the_retry_count_of_the_call(
+        self, scripted: Any
+    ) -> None:
+        busy: Reply = (503, _SOON, "{}")
+        server = scripted(busy, busy, (401, {}, "{}"), busy, _OK)
+        auth = OAuthStubAuthenticator()
+
+        with pytest.raises(ServiceUnavailableException):
+            await self._call(_retry_api(server, max_retries=2), auth)
+
+        assert len(server.requests) == 4, "both retries were used before the 401"
+
+        server = scripted(busy, (401, {}, "{}"), busy, _OK)
+        await self._call(_retry_api(server, max_retries=2), OAuthStubAuthenticator())
+
+        assert len(server.requests) == 4, "the replay had one retry left"
 
     @pytest.mark.bhv("retries043")
     async def test_an_unauthorized_response_is_returned_after_one_request_when_no_authenticator_can_refresh(
@@ -7878,6 +7904,33 @@ class TestPagedLists:
         assert [item async for item in pages] == ["i1", "i2"]
         assert asked == [None, "http://localhost/items?page=2"]
 
+    @pytest.mark.bhv("langpython226")
+    async def test_the_first_rel_of_a_link_counts_even_when_it_is_empty_and_a_later_one_is_ignored(
+        self,
+    ) -> None:
+        for header, target in (
+            ('</items?page=2>; rel=""; rel="next"', None),
+            ('</items?page=2>; rel; rel="next"', None),
+            ('</items?page=2>; rel="prev"; rel="next"', None),
+            ('</items?page=2>; rel="prev\tnext"; rel="last"', "/items?page=2"),
+        ):
+            assert next_link(header) == target, header
+
+    @pytest.mark.bhv("langpython227")
+    async def test_a_page_prints_its_item_count_and_status_and_never_the_items_or_the_body(
+        self,
+    ) -> None:
+        result = ApiResult(
+            200,
+            ["kept private"],
+            '["kept private"]',
+            ResponseHeaders({"x-secret": "header"}),
+        )
+        page = Page(["kept private"], "cursor-1", result)
+
+        assert repr(page) == "Page(items=1, status_code=200)"
+        assert str(page) == repr(page)
+
     @pytest.mark.bhv("pagination034")
     @pytest.mark.parametrize("next_url", ["", "  "])
     async def test_an_empty_or_blank_next_url_in_the_body_ends_the_list_after_one_request(
@@ -8074,6 +8127,16 @@ class TestConstraintValidation:
                 "label must be at most 5 characters long",
             ),
             ("pattern", {"label": "ab1"}, "label must match the pattern ^[a-z]+$"),
+            (
+                "pattern before a last line feed",
+                {"label": "abc\n"},
+                "label must match the pattern ^[a-z]+$",
+            ),
+            (
+                "pattern on one of two lines",
+                {"label": "ab\nD"},
+                "label must match the pattern ^[a-z]+$",
+            ),
             ("minimum", {"count": 0}, "count must be greater than or equal to 1"),
             ("maximum", {"count": 11}, "count must be less than or equal to 10"),
             (
@@ -8084,6 +8147,16 @@ class TestConstraintValidation:
             ("exclusiveMinimum", {"ratio": 0.0}, "ratio must be greater than 0"),
             ("exclusiveMaximum", {"ratio": 1.0}, "ratio must be less than 1"),
             ("multipleOf", {"step": 7}, "step must be a multiple of 5"),
+            (
+                "multipleOf of an infinity",
+                {"step": float("inf")},
+                "step must be a multiple of 5",
+            ),
+            (
+                "maximum beyond 2^53",
+                {"tier": AllowanceTier(serial=18014398509481984)},
+                "tier.serial must be less than or equal to 18014398509481983",
+            ),
             ("minItems", {"codes": []}, "codes must have at least 1 items"),
             (
                 "maxItems",
@@ -8109,6 +8182,26 @@ class TestConstraintValidation:
         assert type(error) is ValueError, keyword
         assert str(error) == f"Invalid request body: {rule}"
         assert sends == 0
+
+    @pytest.mark.bhv("langpython224")
+    async def test_a_nan_passes_the_bounds_is_a_multiple_of_nothing_and_is_never_sent(
+        self,
+    ) -> None:
+        error, sends = await _submit_validating(
+            _valid_allowance().model_copy(update={"ratio": float("nan")})
+        )
+        assert type(error) is SerializationException
+        assert sends == 0
+
+        for change, rule in (
+            ({"step": float("nan")}, "step must be a multiple of 5"),
+            ({"fee": Decimal("NaN")}, "fee must be a multiple of 0.01"),
+        ):
+            error, sends = await _submit_validating(
+                _valid_allowance().model_copy(update=change)
+            )
+            assert str(error) == f"Invalid request body: {rule}"
+            assert sends == 0
 
     @pytest.mark.bhv("models707")
     async def test_a_length_counts_code_points_so_three_astral_characters_are_within_a_maximum_of_5(

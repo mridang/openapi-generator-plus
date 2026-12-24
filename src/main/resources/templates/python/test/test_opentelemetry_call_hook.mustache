@@ -15,7 +15,8 @@ from opentelemetry.trace import SpanKind, StatusCode
 
 from {{packageName}}.api.base_api import BaseApi
 from {{packageName}}.api_http_response import ApiHttpResponse, ResponseHeaders
-from {{packageName}}.call_hook import CallHook
+from {{packageName}}.call_hook import CallHook, CallInfo
+from {{packageName}}.clock import SystemClock
 from {{packageName}}.configuration import Configuration
 from {{packageName}}.default_api_client import DefaultApiClient
 from {{packageName}}.errors import (
@@ -313,6 +314,11 @@ class TestSpan:
             @property
             def fields(self) -> Any:
                 return {'x-marker'}
+
+        given = OpenTelemetryCallHook(recorded.tracer_provider, recorded.meter_provider, propagator=_Marker())
+        headers: dict[str, str] = {}
+        given.start(CallInfo('getItem', 'GET', '/items', 'https://example.test/items', 'example.test', SystemClock()), headers)
+        assert headers == {'x-marker': 'client-span'}, 'a propagator given to the hook is used in place of the global one'
 
         previous = propagate.get_global_textmap()
         propagate.set_global_textmap(_Marker())

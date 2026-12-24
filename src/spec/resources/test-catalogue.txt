@@ -1515,6 +1515,23 @@ langpython217 | A canonical uuid given as a string to a uuid parameter is writte
 langpython218 | A refused token is dropped on a worker thread, so the event loop never waits for a token request of another call
 langpython219 | A custom authenticator receives the scopes of an operation through a public with_scopes method.
 langpython220 | The public cancellation token has a cancel method and an is_cancelled flag, and its listener hook is private.
+langpython221 | A union wrapper that holds nothing is refused when it is serialized, and the error names the union.
+langpython222 | An anyOf value equals another that writes the same JSON through a different number of variants, and their hashes are equal.
+langpython223 | A number parameter that is NaN or an infinity is refused in every location, alone and in a list.
+langpython224 | A NaN passes the numeric bounds, is a multiple of nothing, and is refused before anything is sent.
+langpython225 | The replay after a 401 goes on with the retry count of the call.
+langpython226 | The first rel parameter of a link counts even when it is empty, and a later one is ignored.
+langpython227 | A page prints its item count and status and never its items or the body.
+langpython228 | An event stream exposes the last event id, so a caller can resume later.
+langpython229 | An API key passed together with a key provider is refused, and so is a bad key that a provider returns.
+langpython230 | A generated API key scheme wrapper takes a key provider in place of the environment variable.
+langpython231 | A discovery document that is not JSON has one error text with no parser detail.
+langpython232 | Cancelling the token given to the device poll ends the wait with the cancelled error, and nothing more is sent.
+langpython233 | A negative interval or lifetime in a device authorization response counts as zero.
+langpython234 | An idempotent request sent directly through the transport is retried and a POST is sent once.
+langpython235 | A line break or NUL in a default header or a per-call header is refused before anything is sent.
+langpython236 | A streamed response read with a bound is a buffered response, and its body is closed.
+langpython237 | A deprecated operation is marked on the protocol as it is on the class.
 langruby001 | The generated YARD documentation shows operation prose without literal escape sequences
 langruby002 | The generated YARD options documentation shows prose without literal escape sequences
 langruby003 | A generated server class built from enum-valued variables resolves its URL from those values

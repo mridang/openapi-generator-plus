@@ -4456,6 +4456,105 @@ async def _read_exactly(stream: ByteStream, count: int) -> bytes:
     return data
 
 
+class TestDirectSend:
+    @staticmethod
+    def _scripted(raw_server: Any, *statuses: int) -> Any:
+        remaining = list(statuses)
+
+        def script(connection: Any) -> None:
+            status = remaining.pop(0) if len(remaining) > 1 else remaining[0]
+            connection.head(
+                status,
+                "Content-Type: text/plain",
+                "Content-Length: 2",
+                "Retry-After: 0",
+            )
+            connection.send(b"ok")
+
+        return raw_server(script)
+
+    @pytest.mark.bhv("langpython234")
+    def test_an_idempotent_request_sent_through_the_transport_is_retried_and_a_post_is_sent_once(
+        self, raw_server: Any
+    ) -> None:
+        def client(retries: int) -> DefaultApiClient:
+            return DefaultApiClient(
+                TransportOptions.builder().max_retries(retries).build()
+            )
+
+        server = self._scripted(raw_server, 503, 503, 200)
+        assert (
+            client(2).send_request("GET", server.url("/document"), {}).status_code
+            == 200
+        )
+        assert server.hits == 3
+
+        server = self._scripted(raw_server, 503)
+        assert (
+            client(1).send_request("GET", server.url("/document"), {}).status_code
+            == 503
+        )
+        assert server.hits == 2, "the last outcome stands once the retries are used"
+
+        for method, retries in (("GET", 0), ("POST", 2)):
+            server = self._scripted(raw_server, 503)
+            assert (
+                client(retries)
+                .send_request(method, server.url("/token"), {}, "a=b")
+                .status_code
+                == 503
+            )
+            assert server.hits == 1, method
+
+    @pytest.mark.bhv("langpython235")
+    @pytest.mark.parametrize(
+        "forbidden", ["\r\nInjected: 1", "\n folded", "\r", "\x00"]
+    )
+    def test_a_line_break_or_nul_in_any_header_value_is_refused_before_anything_is_sent(
+        self, raw_server: Any, forbidden: str
+    ) -> None:
+        server = self._scripted(raw_server, 200)
+        defaults = (
+            TransportOptions.builder()
+            .default_headers({"X-Trace": "a" + forbidden})
+            .build()
+        )
+        refusal = "^Header 'X-Trace' must not contain CR, LF, or NUL characters$"
+
+        with pytest.raises(ValueError, match=refusal):
+            DefaultApiClient(defaults).send_request("GET", server.url("/document"), {})
+        with pytest.raises(ValueError, match=refusal):
+            DefaultApiClient().send_request(
+                "GET", server.url("/document"), {"X-Trace": "a" + forbidden}
+            )
+        with pytest.raises(ValueError, match=refusal):
+            DefaultApiClient().send_streaming(
+                "GET", server.url("/document"), {"X-Trace": "a" + forbidden}
+            )
+        assert server.hits == 0
+
+    @pytest.mark.bhv("langpython236")
+    def test_a_streamed_response_read_with_a_bound_is_a_buffered_response_and_its_body_is_closed(
+        self, raw_server: Any
+    ) -> None:
+        def script(connection: Any) -> None:
+            connection.head(
+                500, "Content-Type: text/plain", "Transfer-Encoding: chunked"
+            )
+            connection.chunk("0123456789")
+            connection.hold()
+
+        response = DefaultApiClient().send_streaming(
+            "GET", raw_server(script).url("/document"), {}
+        )
+        buffered = response.read_bounded(4)
+
+        assert (buffered.status_code, buffered.body) == (500, "0123")
+        assert buffered.headers is response.headers
+        with pytest.raises(ValueError):
+            response.body.read(1)
+
+
 class TestByteStreamTransport:
     @pytest.mark.bhv("streaming001")
     async def test_a_binary_stream_call_delivers_the_bytes_in_order_and_returns_before_the_body_has_ended(
