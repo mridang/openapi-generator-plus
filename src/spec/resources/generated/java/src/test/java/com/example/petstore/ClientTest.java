@@ -1404,7 +1404,10 @@ class ClientTest {
 
   @Test
   @Tag("options806")
-  @DisplayName("the request method sends the method, the path under the base URL and the headers it was given, and returns the status, the headers, the raw body and the decoded JSON of the response")
+  @DisplayName(
+      "the request method sends the method, the path under the base URL and the headers it was"
+          + " given, and returns the status, the headers, the raw body and the decoded JSON of the"
+          + " response")
   void theRequestMethodSendsTheMethodThePathAndTheHeadersAndReturnsTheResponse() throws Exception {
     try (RequestServer server = new RequestServer()) {
       server.reply = "{\"ok\":true,\"items\":[1,2.5,null]}";
@@ -1432,7 +1435,10 @@ class ClientTest {
 
   @Test
   @Tag("options807")
-  @DisplayName("the request method sends a body as JSON with the content type application/json, repeats the key of a list query value, leaves out a null query value and sends no body for a null body")
+  @DisplayName(
+      "the request method sends a body as JSON with the content type application/json, repeats the"
+          + " key of a list query value, leaves out a null query value and sends no body for a null"
+          + " body")
   void theRequestMethodSendsABodyAsJsonRepeatsListQueryKeysAndSendsNoBodyForNull()
       throws Exception {
     try (RequestServer server = new RequestServer()) {
@@ -1460,7 +1466,10 @@ class ClientTest {
 
   @Test
   @Tag("options808")
-  @DisplayName("the request method applies the authenticator, the default headers and the retries of the client as a documented call does, and a header it is given wins over a default header")
+  @DisplayName(
+      "the request method applies the authenticator, the default headers and the retries of the"
+          + " client as a documented call does, and a header it is given wins over a default"
+          + " header")
   void theRequestMethodAppliesTheAuthenticatorTheDefaultHeadersAndTheRetriesOfTheClient()
       throws Exception {
     try (RequestServer server = new RequestServer()) {
@@ -1483,7 +1492,9 @@ class ClientTest {
 
   @Test
   @Tag("options809")
-  @DisplayName("the request method raises the typed error of the status for a non 2xx answer, the same type a documented call raises")
+  @DisplayName(
+      "the request method raises the typed error of the status for a non 2xx answer, the same type"
+          + " a documented call raises")
   void theRequestMethodRaisesTheTypedErrorOfTheStatusForANon2xxAnswer() throws Exception {
     try (RequestServer server = new RequestServer()) {
       server.status = 404;
@@ -1510,7 +1521,9 @@ class ClientTest {
 
   @Test
   @Tag("options810")
-  @DisplayName("the request method refuses an unknown HTTP method and a path that neither starts with a slash nor is an absolute URL before any request with the canonical message")
+  @DisplayName(
+      "the request method refuses an unknown HTTP method and a path that neither starts with a"
+          + " slash nor is an absolute URL before any request with the canonical message")
   void theRequestMethodRefusesAnUnknownMethodAndARelativePathBeforeAnyRequest() throws Exception {
     try (RequestServer server = new RequestServer()) {
       Client client = server.client();
@@ -1533,7 +1546,9 @@ class ClientTest {
 
   @Test
   @Tag("options811")
-  @DisplayName("the request method reports the call to the call hook with the operation id request and the path as the URL template")
+  @DisplayName(
+      "the request method reports the call to the call hook with the operation id request and the"
+          + " path as the URL template")
   void theRequestMethodReportsTheCallToTheCallHookWithTheOperationIdRequest() throws Exception {
     try (RequestServer server = new RequestServer()) {
       List<String> seen = new java.util.ArrayList<>();
@@ -1552,7 +1567,10 @@ class ClientTest {
 
   @Test
   @Tag("options812")
-  @DisplayName("the request method ends a call that was cancelled before or during the request with the cancellation error of the language, and a per call timeout shorter than the answer raises the network timeout error")
+  @DisplayName(
+      "the request method ends a call that was cancelled before or during the request with the"
+          + " cancellation error of the language, and a per call timeout shorter than the answer"
+          + " raises the network timeout error")
   void theRequestMethodEndsACancelledCallWithTheCancellationErrorAndATimeoutWithTheTimeoutError()
       throws Exception {
     try (RequestServer server = new RequestServer()) {
@@ -1610,7 +1628,9 @@ class ClientTest {
 
   @Test
   @Tag("options813")
-  @DisplayName("the request method sends an absolute URL as it is, and a path with a query keeps it and appends the query it was given with an ampersand")
+  @DisplayName(
+      "the request method sends an absolute URL as it is, and a path with a query keeps it and"
+          + " appends the query it was given with an ampersand")
   void theRequestMethodSendsAnAbsoluteUrlAsItIsAndAppendsTheQueryToAPathWithAQuery()
       throws Exception {
     try (RequestServer server = new RequestServer()) {

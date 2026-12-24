@@ -2414,7 +2414,10 @@ class PetApiTest {
 
   @Test
   @Tag("options802")
-  @DisplayName("a rawBody on a call with a JSON object body is merged after the documented properties in the order of the map, and a key named like a documented property replaces its value in place")
+  @DisplayName(
+      "a rawBody on a call with a JSON object body is merged after the documented properties in the"
+          + " order of the map, and a key named like a documented property replaces its value in"
+          + " place")
   void rawBodyOnACallWithAJsonObjectBodyIsMergedAfterTheDocumentedPropertiesAndReplacesInPlace()
       throws Exception {
     UrlRecording recording = new UrlRecording(RAW_BODY_PET_JSON);
@@ -2433,7 +2436,9 @@ class PetApiTest {
 
   @Test
   @Tag("options803")
-  @DisplayName("a rawBody on a call with no request body is the whole JSON body with the content type application/json, and an empty rawBody adds nothing and creates no body")
+  @DisplayName(
+      "a rawBody on a call with no request body is the whole JSON body with the content type"
+          + " application/json, and an empty rawBody adds nothing and creates no body")
   void rawBodyOnACallWithNoRequestBodyIsTheWholeJsonBodyAndAnEmptyOneCreatesNoBody()
       throws Exception {
     UrlRecording recording = new UrlRecording("");
@@ -2454,7 +2459,9 @@ class PetApiTest {
 
   @Test
   @Tag("options804")
-  @DisplayName("a rawBody on a call whose request body is not a JSON object is refused before any request with the canonical message")
+  @DisplayName(
+      "a rawBody on a call whose request body is not a JSON object is refused before any request"
+          + " with the canonical message")
   void rawBodyOnACallWhoseRequestBodyIsNotAJsonObjectIsRefusedBeforeAnyRequest() {
     UrlRecording recording = new UrlRecording("");
     PetApi petApi =
@@ -2473,7 +2480,9 @@ class PetApiTest {
 
   @Test
   @Tag("options805")
-  @DisplayName("a rawBody value of null is sent as JSON null, nested maps and lists keep their shape, and a rawBody given to one call does not change the next call of the client")
+  @DisplayName(
+      "a rawBody value of null is sent as JSON null, nested maps and lists keep their shape, and a"
+          + " rawBody given to one call does not change the next call of the client")
   void rawBodyKeepsNullAndNestedShapesAndDoesNotChangeTheNextCall() throws Exception {
     UrlRecording recording = new UrlRecording(RAW_BODY_PET_JSON);
     PetApi petApi =

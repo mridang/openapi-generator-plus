@@ -1046,8 +1046,8 @@ public abstract class BaseApi {
           idleTimeoutMillis,
           successDecoder,
           errorSchemas,
+          rawBody,
           null);
-          rawBody);
     }
     final CallObserver observing = observer;
     final ApiResult<T> result;
@@ -1070,8 +1070,8 @@ public abstract class BaseApi {
               idleTimeoutMillis,
               successDecoder,
               errorSchemas,
+              rawBody,
               retry -> retryQuietly(observing, retry));
-              rawBody);
     } catch (RuntimeException | Error failure) {
       finishQuietly(
           observer,
@@ -1234,8 +1234,8 @@ public abstract class BaseApi {
       @Nullable Integer idleTimeoutMillis,
       @Nullable BiFunction<Integer, String, T> successDecoder,
       @Nullable Map<String, ErrorFactory> errorSchemas,
+      @Nullable Map<String, Object> rawFields,
       @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
-      @Nullable Map<String, Object> rawFields) {
     Object requestBody = null;
     final Map<String, Object> extraFields =
         rawFields != null && !rawFields.isEmpty() ? rawFields : null;

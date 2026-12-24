@@ -656,16 +656,15 @@ public class BaseApiTest {
 
     @Test
     @Tag("authintegration001")
-    @DisplayName("a renewal that fails after a 401 leaves the 401 as it is")
-    void renewalThatFailsAfterA401LeavesThe401AsItIs() {
+    @DisplayName("a failed re authentication leaves the 401 as it is")
+    void failedReAuthenticationLeavesThe401AsItIs() {
       var client = new ScriptedApiClient(401, 200);
       var auth =
           new RotatingTokenAuthenticator(true) {
             @Override
             public Map<String, String> getAuthHeaders() {
               if (invalidations > 0) {
-                throw new com.example.petstore.errors.OAuth2TokenException(
-                    "re-authentication failed");
+                throw new com.example.petstore.errors.OAuth2TokenException("renewal failed");
               }
               return super.getAuthHeaders();
             }
@@ -4548,6 +4547,20 @@ public class BaseApiTest {
                 .matches("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"),
             keys.get(0));
         assertEquals(keys.get(0), hook.seen.get(0).get(KEY), "the hook sees the key");
+      }
+      /* A request to an undocumented endpoint goes through the same pipeline. */
+      List<RetryInfo> retries = new java.util.ArrayList<>();
+      try (var server = new ScriptedServer(Map.of(), 503, 200);
+          var client =
+              Client.builder(server.url)
+                  .transportOptions(instantRetries().idempotencyHeader(KEY).build())
+                  .callHook(retryRecorder(retries))
+                  .build()) {
+        client.request("post", "/undocumented", null, null, Map.of("a", 1), null);
+        assertEquals(2, server.received(KEY).size());
+        assertEquals(1, java.util.Set.copyOf(server.received(KEY)).size());
+        assertEquals(
+            List.of(new RetryInfo(1, java.time.Duration.ofMillis(500), 503, null)), retries);
       }
     }
 

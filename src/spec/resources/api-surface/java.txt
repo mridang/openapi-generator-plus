@@ -279,6 +279,11 @@ com.example.petstore.Paginator: public static <T, B> com.example.petstore.Pagina
 com.example.petstore.Paginator: public static <T, B> com.example.petstore.Paginator<T, java.lang.Void> ofNextUrl(java.lang.String, java.util.function.Function<java.lang.String, com.example.petstore.ApiResult<B>>, java.util.function.Function<B, java.util.List<T>>, java.util.function.Function<B, java.lang.String>, java.lang.String)
 com.example.petstore.Paginator: public static <T, C, B> com.example.petstore.Paginator<T, C> ofCursor(C, java.util.function.Function<C, com.example.petstore.ApiResult<B>>, java.util.function.Function<B, java.util.List<T>>, java.util.function.Function<B, C>, java.lang.String)
 com.example.petstore.Paginator: public static <T, C, B> com.example.petstore.Paginator<T, C> ofCursor(C, java.util.function.Function<C, com.example.petstore.ApiResult<B>>, java.util.function.Function<B, java.util.List<T>>, java.util.function.Function<B, C>, java.util.function.Function<B, java.lang.Boolean>, java.lang.String)
+com.example.petstore.RequestOptions: public com.example.petstore.RequestOptions maxRetries(java.lang.Integer)
+com.example.petstore.RequestOptions: public com.example.petstore.RequestOptions timeout(java.lang.Integer)
+com.example.petstore.RequestOptions: public com.example.petstore.RequestOptions()
+com.example.petstore.RequestOptions: public java.lang.Integer maxRetries()
+com.example.petstore.RequestOptions: public java.lang.Integer timeout()
 com.example.petstore.RetryInfo: public com.example.petstore.RetryInfo(int, java.time.Duration, int, java.lang.Throwable)
 com.example.petstore.RetryInfo: public final boolean equals(java.lang.Object)
 com.example.petstore.RetryInfo: public final int hashCode()
@@ -287,11 +292,6 @@ com.example.petstore.RetryInfo: public int attempt()
 com.example.petstore.RetryInfo: public int statusCode()
 com.example.petstore.RetryInfo: public java.lang.Throwable error()
 com.example.petstore.RetryInfo: public java.time.Duration delay()
-com.example.petstore.RequestOptions: public com.example.petstore.RequestOptions maxRetries(java.lang.Integer)
-com.example.petstore.RequestOptions: public com.example.petstore.RequestOptions timeout(java.lang.Integer)
-com.example.petstore.RequestOptions: public com.example.petstore.RequestOptions()
-com.example.petstore.RequestOptions: public java.lang.Integer maxRetries()
-com.example.petstore.RequestOptions: public java.lang.Integer timeout()
 com.example.petstore.SecretString: public boolean equals(java.lang.Object)
 com.example.petstore.SecretString: public com.example.petstore.SecretString(java.lang.String)
 com.example.petstore.SecretString: public int hashCode()
@@ -6749,8 +6749,8 @@ public final class com.example.petstore.ObjectSerializer$StringDecimalSerializer
 public final class com.example.petstore.OpenTelemetryCallHook implements com.example.petstore.CallHook
 public final class com.example.petstore.Page<T, C> extends java.lang.Record
 public final class com.example.petstore.Paginator<T, C> implements java.lang.Iterable<T>
-public final class com.example.petstore.RetryInfo extends java.lang.Record
 public final class com.example.petstore.RequestOptions
+public final class com.example.petstore.RetryInfo extends java.lang.Record
 public final class com.example.petstore.SecretString
 public final class com.example.petstore.ServerConfiguration
 public final class com.example.petstore.ServerSentEvent<T> extends java.lang.Record
