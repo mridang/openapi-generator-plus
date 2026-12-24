@@ -6,9 +6,9 @@ import Foundation
 public class {{{className}}}: {{{parentClassName}}}, @unchecked Sendable {
     /// Creates the error.{{{fixedNote}}}
     public init(
-{{#familyParents}}
-        statusCode: Int,
-{{/familyParents}}
+{{#statusCodeParameters}}
+        {{{.}}}
+{{/statusCodeParameters}}
         message: String = "",
         responseBody: String? = nil,
         responseHeaders: ResponseHeaders? = nil,
@@ -18,9 +18,9 @@ public class {{{className}}}: {{{parentClassName}}}, @unchecked Sendable {
         requestPath: String? = nil
     ) {
         super.init(
-{{#familyParents}}
-            statusCode: statusCode,
-{{/familyParents}}
+{{#statusCodeArguments}}
+            {{{.}}}
+{{/statusCodeArguments}}
             message: message,
             responseBody: responseBody,
             responseHeaders: responseHeaders,
@@ -58,9 +58,9 @@ public class {{{className}}}: {{{parentClassName}}}, @unchecked Sendable {
                 throw SerializationException(message: "Error body is empty")
             }
             return {{{className}}}(
-{{#familyParents}}
-                statusCode: statusCode,
-{{/familyParents}}
+{{#statusCodeArguments}}
+                {{{.}}}
+{{/statusCodeArguments}}
                 message: status.message,
                 responseBody: body,
                 responseHeaders: headers,

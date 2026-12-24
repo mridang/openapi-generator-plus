@@ -42,14 +42,10 @@ public final class SwiftResponseHeader {
         return rows;
     }
 
-    /** The description as comment text, when the header has one. */
-    public List<String> descriptions() {
-        return OptionalBlock.of(header.hasDescription() ? comment.apply(String.valueOf(header.description())) : null);
-    }
-
-    /** One item when the header has no description, for the default sentence. */
-    public List<Boolean> undescribed() {
-        return OptionalBlock.when(!header.hasDescription());
+    /** What the comment of the property says: the description of the header, or the sentence that stands for it. */
+    public String docLine() {
+        return header.hasDescription() ? comment.apply(String.valueOf(header.description()))
+                : "The `" + header.headerNameDoc() + "` response header.";
     }
 
     /** The example as one line of comment text, when the header has one. */
@@ -103,14 +99,16 @@ public final class SwiftResponseHeader {
                 + "\").isEmpty ? nil : headers.values(forName: \"" + wire + "\")" + lineSeparator());
     }
 
-    /** One item when the header is a list of text. */
-    public List<Boolean> textListReads() {
-        return OptionalBlock.when(!header.isSetCookie() && header.isString() && header.isArray());
-    }
-
-    /** One item when the header is one text. */
-    public List<Boolean> textReads() {
-        return OptionalBlock.when(!header.isSetCookie() && header.isString() && !header.isArray());
+    /** The read of a header of text, or of a list of text that is split on its commas; none for any other. */
+    public List<String> textLines() {
+        if (header.isSetCookie() || !header.isString()) {
+            return List.of();
+        }
+        final String argument = "(forName: \"" + header.wireLiteral() + "\")";
+        final String values = "headers.values" + argument;
+        return List.of(header.varName() + ": " + (header.isArray()
+                ? values + ".isEmpty ? nil : " + values + ".flatMap(items)"
+                : "headers.value" + argument) + lineSeparator());
     }
 
     /** One item when the header is a list of values that are parsed. */

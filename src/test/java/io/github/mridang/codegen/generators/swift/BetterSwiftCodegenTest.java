@@ -473,7 +473,8 @@ class BetterSwiftCodegenTest {
         assertEquals(" = nil", cursor.get("nilDefault"));
         assertEquals("cursor", cursor.get("swiftCopyValue"));
         assertEquals(List.of("<d>"), cursor.get("swiftDocs"));
-        assertEquals(List.of(true), cursor.get("swiftDeprecations"));
+        assertEquals(
+                List.of("@available(*, deprecated, message: \"This parameter is deprecated.\")"), cursor.get("swiftDeprecations"));
     }
 
     @Test

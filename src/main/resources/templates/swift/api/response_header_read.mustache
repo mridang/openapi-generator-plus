@@ -1,12 +1,9 @@
 {{#setCookieLines}}
             {{{.}}}
 {{/setCookieLines}}
-{{#textListReads}}
-            {{varName}}: headers.values(forName: "{{{wireLiteral}}}").isEmpty ? nil : headers.values(forName: "{{{wireLiteral}}}").flatMap(items){{lineSeparator}}
-{{/textListReads}}
-{{#textReads}}
-            {{varName}}: headers.value(forName: "{{{wireLiteral}}}"){{lineSeparator}}
-{{/textReads}}
+{{#textLines}}
+            {{{.}}}
+{{/textLines}}
 {{#parsedListReads}}
             {{varName}}: try typedList(headers.values(forName: "{{{wireLiteral}}}")) { item in
                 try parse(item, "{{{wireLiteral}}}", "{{{kind}}}") { {{{parseBody}}} }

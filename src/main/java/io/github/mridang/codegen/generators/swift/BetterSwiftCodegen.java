@@ -824,7 +824,8 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             final Object description = row.get("description");
             final boolean required = OptionalBlock.isSet(row.get("required"));
             row.put("swiftDocs", OptionalBlock.of(description == null ? null : comment.apply(description.toString())));
-            row.put("swiftDeprecations", OptionalBlock.when(OptionalBlock.isSet(row.get("deprecated"))));
+            row.put("swiftDeprecations", OptionalBlock.of(OptionalBlock.isSet(row.get("deprecated"))
+                    ? "@available(*, deprecated, message: \"This parameter is deprecated.\")" : null));
             row.put("swiftOptionalMark", !required || OptionalBlock.isSet(row.get("requiredNullable")) ? "?" : "");
             row.put("nilDefault", required ? "" : " = nil");
             row.put("swiftCopyValue", OptionalBlock.isSet(row.get("isCursor")) ? "cursor" : row.get("name"));
@@ -839,7 +840,8 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     protected void decorateErrorSchemaContext(Map<String, Object> context) {
         final boolean family = Boolean.TRUE.equals(context.get("parentIsFamily"));
-        context.put("familyParents", OptionalBlock.when(family));
+        context.put("statusCodeParameters", OptionalBlock.of(family ? "statusCode: Int," : null));
+        context.put("statusCodeArguments", OptionalBlock.of(family ? "statusCode: statusCode," : null));
         context.put("fixedNote", family ? "" : " The status is fixed by the parent type.");
     }
 

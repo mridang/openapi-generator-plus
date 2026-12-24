@@ -7,7 +7,7 @@ public struct {{className}}: Sendable {
     /// {{{.}}}
 {{/swiftDocs}}
 {{#swiftDeprecations}}
-    @available(*, deprecated, message: "This parameter is deprecated.")
+    {{{.}}}
 {{/swiftDeprecations}}
     public let {{name}}: {{{dataType}}}{{swiftOptionalMark}}
 {{/params}}

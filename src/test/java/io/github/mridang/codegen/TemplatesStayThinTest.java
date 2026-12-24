@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -18,8 +19,6 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * The rule that a template prints decided values and decides nothing, as a ratchet. Every {@code
@@ -83,12 +82,15 @@ public class TemplatesStayThinTest {
             + String.join("\n  ", problems));
   }
 
-  @ParameterizedTest
-  @ValueSource(strings = {"elixir", "rust"})
-  void aFlagHandedOverAsAListAddsABlockAndNothingElse(String language) throws IOException {
-    final List<String> problems =
-        LogiclessTemplates.misusedFlagLists(
-            Paths.get("src/main/java/io/github/mridang/codegen/generators", language), TEMPLATES_DIR.resolve(language));
+  @Test
+  void aFlagHandedOverAsAListAddsABlockAndNothingElse() throws IOException {
+    final List<String> problems = new ArrayList<>();
+    for (final String language : List.of("elixir", "rust", "swift")) {
+      problems.addAll(
+          LogiclessTemplates.misusedFlagLists(
+              Paths.get("src/main/java/io/github/mridang/codegen/generators", language),
+              TEMPLATES_DIR.resolve(language)));
+    }
     assertTrue(
         problems.isEmpty(),
         "A yes or no in a list is still a flag. Hand over the line as a text (OptionalBlock.of), or move the"
