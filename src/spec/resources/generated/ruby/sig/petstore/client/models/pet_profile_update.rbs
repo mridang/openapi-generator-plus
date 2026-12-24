@@ -26,6 +26,10 @@ module Petstore::Client::Models
     attr_reader temperament: String?
     attr_reader aliases: Array[String]?
     attr_reader access_code: SecretString?
+    attr_reader tracker_id: String?
+    attr_reader insured_for: BigDecimal?
+    attr_reader walk_time: ISO8601::Duration?
+    attr_reader paw_print: String?
     attr_reader motto: String?
     attr_reader keeper: PetKeeperUpdate?
     attr_reader listed: bool?

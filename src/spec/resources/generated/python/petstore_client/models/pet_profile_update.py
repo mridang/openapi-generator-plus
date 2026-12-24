@@ -21,9 +21,13 @@ from pydantic import (
     model_serializer,
 )
 
+from petstore_client._duration import ProtobufDuration
 from petstore_client._types import (
     ApiModel,
+    Base64Bytes,
     CalendarDate,
+    CanonicalUuid,
+    DecimalStr,
     LaxFloat,
     OffsetDateTime,
     hash_model,
@@ -56,6 +60,10 @@ class PetProfileUpdate(ApiModel):
     )
     aliases: Optional[List[StrictStr]] = Field(default=None, alias="aliases")
     access_code: Optional[SecretString] = Field(default=None, alias="accessCode")
+    tracker_id: Optional[CanonicalUuid] = Field(default=None, alias="trackerId")
+    insured_for: Optional[DecimalStr] = Field(default=None, alias="insuredFor")
+    walk_time: Optional[ProtobufDuration] = Field(default=None, alias="walkTime")
+    paw_print: Optional[Base64Bytes] = Field(default=None, alias="pawPrint")
     motto: Optional[StrictStr] = Field(default=None, alias="motto")
     keeper: Optional[PetKeeperUpdate] = Field(default=None, alias="keeper")
     listed: Optional[StrictBool] = Field(default=None, alias="listed")
@@ -85,6 +93,14 @@ class PetProfileUpdate(ApiModel):
             data.setdefault("aliases" if info.by_alias else "aliases", None)
         if "access_code" in self.model_fields_set:
             data.setdefault("accessCode" if info.by_alias else "access_code", None)
+        if "tracker_id" in self.model_fields_set:
+            data.setdefault("trackerId" if info.by_alias else "tracker_id", None)
+        if "insured_for" in self.model_fields_set:
+            data.setdefault("insuredFor" if info.by_alias else "insured_for", None)
+        if "walk_time" in self.model_fields_set:
+            data.setdefault("walkTime" if info.by_alias else "walk_time", None)
+        if "paw_print" in self.model_fields_set:
+            data.setdefault("pawPrint" if info.by_alias else "paw_print", None)
         if "motto" in self.model_fields_set:
             data.setdefault("motto" if info.by_alias else "motto", None)
         if "keeper" in self.model_fields_set:
@@ -119,6 +135,10 @@ class PetProfileUpdate(ApiModel):
                     "temperament",
                     "aliases",
                     "access_code",
+                    "tracker_id",
+                    "insured_for",
+                    "walk_time",
+                    "paw_print",
                     "motto",
                     "keeper",
                 )

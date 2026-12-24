@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -131,18 +130,10 @@ public final class RequestBodyReach {
             return;
         }
         for (final Map.Entry<String, MediaType> media : content.entrySet()) {
-            if (media.getValue().getSchema() != null && (!jsonOnly || isJson(media.getKey()))) {
+            if (media.getValue().getSchema() != null && (!jsonOnly || MediaTypeVariants.isJson(media.getKey()))) {
                 walk(media.getValue().getSchema(), pending);
             }
         }
-    }
-
-    /** Whether a media type is JSON or has the {@code +json} suffix, whatever parameters it carries. */
-    private static boolean isJson(String mediaType) {
-        final int parameters = mediaType.indexOf(';');
-        final String bare = (parameters < 0 ? mediaType : mediaType.substring(0, parameters))
-                .trim().toLowerCase(Locale.ROOT);
-        return bare.equals("application/json") || bare.endsWith("+json");
     }
 
     /** Queues every schema the given schema names, and walks the schemas written inline inside it. */

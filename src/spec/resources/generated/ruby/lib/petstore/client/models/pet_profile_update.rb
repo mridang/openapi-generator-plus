@@ -54,6 +54,10 @@ module Petstore::Client
         temperament: 'temperament',
         aliases: 'aliases',
         access_code: 'accessCode',
+        tracker_id: 'trackerId',
+        insured_for: 'insuredFor',
+        walk_time: 'walkTime',
+        paw_print: 'pawPrint',
         motto: 'motto',
         keeper: 'keeper',
         listed: 'listed'
@@ -73,6 +77,10 @@ module Petstore::Client
         temperament: 'PetProfileUpdate::TemperamentEnum',
         aliases: 'Array<String>',
         access_code: 'SecretString',
+        tracker_id: 'String',
+        insured_for: 'BigDecimal',
+        walk_time: 'ISO8601::Duration',
+        paw_print: 'String',
         motto: 'String',
         keeper: 'PetKeeperUpdate',
         listed: 'Boolean'
@@ -93,7 +101,11 @@ module Petstore::Client
       # which openapi-generator calls "inner", registering a phantom +inner:+
       # key instead of the real map/array attribute.
       # @type var openapi_formats: Hash[Symbol, String]
-      openapi_formats = {}
+      openapi_formats = {
+        tracker_id: 'uuid',
+        insured_for: 'decimal',
+        paw_print: 'byte'
+      }
       OPENAPI_FORMATS = openapi_formats.freeze
 
       # Nullable properties whose nil ::Petstore::Client::ObjectSerializer writes
@@ -117,6 +129,10 @@ module Petstore::Client
         temperament: true,
         aliases: true,
         access_code: true,
+        tracker_id: true,
+        insured_for: true,
+        walk_time: true,
+        paw_print: true,
         motto: true,
         keeper: true
       }
@@ -174,6 +190,10 @@ module Petstore::Client
       attribute :temperament, Types::Any.optional.meta(omittable: true)
       attribute :aliases, Types::Any.optional.meta(omittable: true)
       attribute :access_code, Types::Any.optional.meta(omittable: true)
+      attribute :tracker_id, Types::Any.optional.meta(omittable: true)
+      attribute :insured_for, Types::Any.optional.meta(omittable: true)
+      attribute :walk_time, Types::Any.optional.meta(omittable: true)
+      attribute :paw_print, Types::Any.optional.meta(omittable: true)
       attribute :motto, Types::Any.optional.meta(omittable: true)
       attribute :keeper, Types::Any.optional.meta(omittable: true)
       attribute :listed, Types::Any.optional.meta(omittable: true)

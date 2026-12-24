@@ -32,6 +32,10 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
   public let temperament: PatchValue<PetProfileUpdateTemperamentEnum>
   public let aliases: PatchValue<[String]>
   public let accessCode: PatchValue<SecretString>
+  public let trackerId: PatchValue<UUID>
+  public let insuredFor: PatchValue<ExactDecimal>
+  public let walkTime: PatchValue<Duration>
+  public let pawPrint: PatchValue<Data>
   public let motto: PatchValue<String>
   public let keeper: PatchValue<PetKeeperUpdate>
   public let listed: Bool?
@@ -44,6 +48,10 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
     case temperament = "temperament"
     case aliases = "aliases"
     case accessCode = "accessCode"
+    case trackerId = "trackerId"
+    case insuredFor = "insuredFor"
+    case walkTime = "walkTime"
+    case pawPrint = "pawPrint"
     case motto = "motto"
     case keeper = "keeper"
     case listed = "listed"
@@ -55,6 +63,8 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
     birthday: PatchValue<DateComponents> = .absent, checkedAt: PatchValue<Date> = .absent,
     temperament: PatchValue<PetProfileUpdateTemperamentEnum> = .absent,
     aliases: PatchValue<[String]> = .absent, accessCode: PatchValue<SecretString> = .absent,
+    trackerId: PatchValue<UUID> = .absent, insuredFor: PatchValue<ExactDecimal> = .absent,
+    walkTime: PatchValue<Duration> = .absent, pawPrint: PatchValue<Data> = .absent,
     motto: PatchValue<String> = .absent, keeper: PatchValue<PetKeeperUpdate> = .absent,
     listed: Bool? = nil
   ) {
@@ -65,6 +75,10 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
     self.temperament = temperament
     self.aliases = aliases
     self.accessCode = accessCode
+    self.trackerId = trackerId
+    self.insuredFor = insuredFor
+    self.walkTime = walkTime
+    self.pawPrint = pawPrint
     self.motto = motto
     self.keeper = keeper
     self.listed = listed
@@ -80,6 +94,8 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
     birthday: PatchValue<DateComponents>? = nil, checkedAt: PatchValue<Date>? = nil,
     temperament: PatchValue<PetProfileUpdateTemperamentEnum>? = nil,
     aliases: PatchValue<[String]>? = nil, accessCode: PatchValue<SecretString>? = nil,
+    trackerId: PatchValue<UUID>? = nil, insuredFor: PatchValue<ExactDecimal>? = nil,
+    walkTime: PatchValue<Duration>? = nil, pawPrint: PatchValue<Data>? = nil,
     motto: PatchValue<String>? = nil, keeper: PatchValue<PetKeeperUpdate>? = nil,
     listed: Bool?? = .none
   ) -> PetProfileUpdate {
@@ -87,7 +103,9 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
       nickname: nickname ?? self.nickname, weight: weight ?? self.weight,
       birthday: birthday ?? self.birthday, checkedAt: checkedAt ?? self.checkedAt,
       temperament: temperament ?? self.temperament, aliases: aliases ?? self.aliases,
-      accessCode: accessCode ?? self.accessCode, motto: motto ?? self.motto,
+      accessCode: accessCode ?? self.accessCode, trackerId: trackerId ?? self.trackerId,
+      insuredFor: insuredFor ?? self.insuredFor, walkTime: walkTime ?? self.walkTime,
+      pawPrint: pawPrint ?? self.pawPrint, motto: motto ?? self.motto,
       keeper: keeper ?? self.keeper, listed: listed ?? self.listed)
   }
 
@@ -120,6 +138,18 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
     self.aliases = container.contains(.aliases) ? .of(aliasesHeld) : .absent
     let accessCodeHeld = try container.decodeIfPresent(SecretString.self, forKey: .accessCode)
     self.accessCode = container.contains(.accessCode) ? .of(accessCodeHeld) : .absent
+    let trackerIdHeld = try container.decodeIfPresent(UUID.self, forKey: .trackerId)
+    self.trackerId = container.contains(.trackerId) ? .of(trackerIdHeld) : .absent
+    let insuredForHeld = try container.decodeIfPresent(String.self, forKey: .insuredFor).map {
+      try ObjectSerializer.decodeDecimalString($0)
+    }
+    self.insuredFor = container.contains(.insuredFor) ? .of(insuredForHeld) : .absent
+    let walkTimeHeld = try container.decodeIfPresent(String.self, forKey: .walkTime).map {
+      try ObjectSerializer.decodeDuration($0)
+    }
+    self.walkTime = container.contains(.walkTime) ? .of(walkTimeHeld) : .absent
+    let pawPrintHeld = try container.decodeIfPresent(Data.self, forKey: .pawPrint)
+    self.pawPrint = container.contains(.pawPrint) ? .of(pawPrintHeld) : .absent
     let mottoHeld = try container.decodeIfPresent(String.self, forKey: .motto)
     self.motto = container.contains(.motto) ? .of(mottoHeld) : .absent
     let keeperHeld = try container.decodeIfPresent(PetKeeperUpdate.self, forKey: .keeper)
@@ -153,6 +183,15 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(
       ObjectSerializer.ordered(self.accessCode.value), forKey: .accessCode)
     if case .null = self.accessCode { try container.encodeNil(forKey: .accessCode) }
+    try container.encodeIfPresent(self.trackerId.value?.uuidString.lowercased(), forKey: .trackerId)
+    if case .null = self.trackerId { try container.encodeNil(forKey: .trackerId) }
+    try container.encodeIfPresent(self.insuredFor.value.map { $0.description }, forKey: .insuredFor)
+    if case .null = self.insuredFor { try container.encodeNil(forKey: .insuredFor) }
+    try container.encodeIfPresent(
+      try self.walkTime.value.map { try ObjectSerializer.encodeDuration($0) }, forKey: .walkTime)
+    if case .null = self.walkTime { try container.encodeNil(forKey: .walkTime) }
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.pawPrint.value), forKey: .pawPrint)
+    if case .null = self.pawPrint { try container.encodeNil(forKey: .pawPrint) }
     try container.encodeIfPresent(ObjectSerializer.ordered(self.motto.value), forKey: .motto)
     if case .null = self.motto { try container.encodeNil(forKey: .motto) }
     try container.encodeIfPresent(ObjectSerializer.ordered(self.keeper.value), forKey: .keeper)
@@ -175,6 +214,10 @@ extension PetProfileUpdate: CustomReflectable {
         (label: "temperament", value: temperament as Any),
         (label: "aliases", value: aliases as Any),
         (label: "accessCode", value: accessCode.value.map { _ in "***" } as Any),
+        (label: "trackerId", value: trackerId as Any),
+        (label: "insuredFor", value: insuredFor as Any),
+        (label: "walkTime", value: walkTime as Any),
+        (label: "pawPrint", value: pawPrint as Any),
         (label: "motto", value: motto as Any),
         (label: "keeper", value: keeper as Any),
         (label: "listed", value: listed as Any),

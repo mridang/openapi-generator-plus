@@ -22,6 +22,16 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 class PetProfileUpdate implements \Ds\Hashable, \Stringable
 {
     /**
+     * The `format: byte` properties: they hold raw bytes and the serializer
+     * applies base64 at the wire boundary.
+     *
+     * @var array<string, string>
+     */
+    protected const array BYTE_PROPERTIES = [
+        'pawPrint' => 'scalar',
+    ];
+
+    /**
      * The wire names of the `format: date` properties: the serializer reads and
      * writes them as a calendar day (YYYY-MM-DD), not as a date-time.
      *
@@ -45,6 +55,10 @@ class PetProfileUpdate implements \Ds\Hashable, \Stringable
         'temperament',
         'aliases',
         'accessCode',
+        'trackerId',
+        'insuredFor',
+        'walkTime',
+        'pawPrint',
         'motto',
         'keeper',
     ];
@@ -74,6 +88,22 @@ class PetProfileUpdate implements \Ds\Hashable, \Stringable
     #[SerializedName('accessCode')]
     public readonly ?SecretString $accessCode;
 
+    #[SerializedName('trackerId')]
+    public readonly ?\Symfony\Component\Uid\Uuid $trackerId;
+
+    #[\PetstoreClient\WireFormat('decimal')]
+    #[SerializedName('insuredFor')]
+    public readonly ?\Brick\Math\BigDecimal $insuredFor;
+
+    #[SerializedName('walkTime')]
+    public readonly ?\DateInterval $walkTime;
+
+    /**
+     * Raw bytes; base64-encoded only on the wire.
+     */
+    #[SerializedName('pawPrint')]
+    public readonly ?string $pawPrint;
+
     #[SerializedName('motto')]
     public readonly ?string $motto;
 
@@ -95,6 +125,10 @@ class PetProfileUpdate implements \Ds\Hashable, \Stringable
         PetProfileUpdateTemperamentEnum|\PetstoreClient\PatchValue|null $temperament = \PetstoreClient\PatchValue::Absent,
         \Ds\Vector|\PetstoreClient\PatchValue|null $aliases = \PetstoreClient\PatchValue::Absent,
         SecretString|\PetstoreClient\PatchValue|null $accessCode = \PetstoreClient\PatchValue::Absent,
+        \Symfony\Component\Uid\Uuid|\PetstoreClient\PatchValue|null $trackerId = \PetstoreClient\PatchValue::Absent,
+        \Brick\Math\BigDecimal|\PetstoreClient\PatchValue|null $insuredFor = \PetstoreClient\PatchValue::Absent,
+        \DateInterval|\PetstoreClient\PatchValue|null $walkTime = \PetstoreClient\PatchValue::Absent,
+        string|\PetstoreClient\PatchValue|null $pawPrint = \PetstoreClient\PatchValue::Absent,
         string|\PetstoreClient\PatchValue|null $motto = \PetstoreClient\PatchValue::Absent,
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         \PetstoreClient\Models\PetKeeperUpdate|\PetstoreClient\PatchValue|null $keeper = \PetstoreClient\PatchValue::Absent,
@@ -107,6 +141,10 @@ class PetProfileUpdate implements \Ds\Hashable, \Stringable
         $this->temperament = $temperament instanceof \PetstoreClient\PatchValue ? null : $temperament;
         $this->aliases = $aliases instanceof \PetstoreClient\PatchValue ? null : $aliases;
         $this->accessCode = $accessCode instanceof \PetstoreClient\PatchValue ? null : $accessCode;
+        $this->trackerId = $trackerId instanceof \PetstoreClient\PatchValue ? null : $trackerId;
+        $this->insuredFor = $insuredFor instanceof \PetstoreClient\PatchValue ? null : $insuredFor;
+        $this->walkTime = $walkTime instanceof \PetstoreClient\PatchValue ? null : $walkTime;
+        $this->pawPrint = $pawPrint instanceof \PetstoreClient\PatchValue ? null : $pawPrint;
         $this->motto = $motto instanceof \PetstoreClient\PatchValue ? null : $motto;
         $this->keeper = $keeper instanceof \PetstoreClient\PatchValue ? null : $keeper;
         $this->listed = $listed;
@@ -118,6 +156,10 @@ class PetProfileUpdate implements \Ds\Hashable, \Stringable
             'temperament' => $temperament,
             'aliases' => $aliases,
             'accessCode' => $accessCode,
+            'trackerId' => $trackerId,
+            'insuredFor' => $insuredFor,
+            'walkTime' => $walkTime,
+            'pawPrint' => $pawPrint,
             'motto' => $motto,
             'keeper' => $keeper,
         ], static fn (mixed $value): bool => $value === \PetstoreClient\PatchValue::Absent));
@@ -193,6 +235,38 @@ class PetProfileUpdate implements \Ds\Hashable, \Stringable
     }
 
     /**
+     * Returns a copy of this model with trackerId replaced. This model is not changed.
+     */
+    public function withTrackerId(\Symfony\Component\Uid\Uuid|\PetstoreClient\PatchValue|null $trackerId): self
+    {
+        return new self(...[...$this->values(), 'trackerId' => $trackerId]);
+    }
+
+    /**
+     * Returns a copy of this model with insuredFor replaced. This model is not changed.
+     */
+    public function withInsuredFor(\Brick\Math\BigDecimal|\PetstoreClient\PatchValue|null $insuredFor): self
+    {
+        return new self(...[...$this->values(), 'insuredFor' => $insuredFor]);
+    }
+
+    /**
+     * Returns a copy of this model with walkTime replaced. This model is not changed.
+     */
+    public function withWalkTime(\DateInterval|\PetstoreClient\PatchValue|null $walkTime): self
+    {
+        return new self(...[...$this->values(), 'walkTime' => $walkTime]);
+    }
+
+    /**
+     * Returns a copy of this model with pawPrint replaced. This model is not changed.
+     */
+    public function withPawPrint(string|\PetstoreClient\PatchValue|null $pawPrint): self
+    {
+        return new self(...[...$this->values(), 'pawPrint' => $pawPrint]);
+    }
+
+    /**
      * Returns a copy of this model with motto replaced. This model is not changed.
      */
     public function withMotto(string|\PetstoreClient\PatchValue|null $motto): self
@@ -220,7 +294,7 @@ class PetProfileUpdate implements \Ds\Hashable, \Stringable
      * The constructor arguments of this model by name, which every copy spreads.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @return array{nickname: string|\PetstoreClient\PatchValue|null, weight: float|\PetstoreClient\PatchValue|null, birthday: \DateTime|\PetstoreClient\PatchValue|null, checkedAt: \DateTime|\PetstoreClient\PatchValue|null, temperament: PetProfileUpdateTemperamentEnum|\PetstoreClient\PatchValue|null, aliases: \Ds\Vector<string>|null|\PetstoreClient\PatchValue, accessCode: SecretString|\PetstoreClient\PatchValue|null, motto: string|\PetstoreClient\PatchValue|null, keeper: \PetstoreClient\Models\PetKeeperUpdate|\PetstoreClient\PatchValue|null, listed: ?bool}
+     * @return array{nickname: string|\PetstoreClient\PatchValue|null, weight: float|\PetstoreClient\PatchValue|null, birthday: \DateTime|\PetstoreClient\PatchValue|null, checkedAt: \DateTime|\PetstoreClient\PatchValue|null, temperament: PetProfileUpdateTemperamentEnum|\PetstoreClient\PatchValue|null, aliases: \Ds\Vector<string>|null|\PetstoreClient\PatchValue, accessCode: SecretString|\PetstoreClient\PatchValue|null, trackerId: \Symfony\Component\Uid\Uuid|\PetstoreClient\PatchValue|null, insuredFor: \Brick\Math\BigDecimal|\PetstoreClient\PatchValue|null, walkTime: \DateInterval|\PetstoreClient\PatchValue|null, pawPrint: string|\PetstoreClient\PatchValue|null, motto: string|\PetstoreClient\PatchValue|null, keeper: \PetstoreClient\Models\PetKeeperUpdate|\PetstoreClient\PatchValue|null, listed: ?bool}
      */
     private function values(): array
     {
@@ -246,6 +320,18 @@ class PetProfileUpdate implements \Ds\Hashable, \Stringable
             'accessCode' => $this->isAbsent('accessCode')
                 ? \PetstoreClient\PatchValue::Absent
                 : $this->accessCode,
+            'trackerId' => $this->isAbsent('trackerId')
+                ? \PetstoreClient\PatchValue::Absent
+                : $this->trackerId,
+            'insuredFor' => $this->isAbsent('insuredFor')
+                ? \PetstoreClient\PatchValue::Absent
+                : $this->insuredFor,
+            'walkTime' => $this->isAbsent('walkTime')
+                ? \PetstoreClient\PatchValue::Absent
+                : $this->walkTime,
+            'pawPrint' => $this->isAbsent('pawPrint')
+                ? \PetstoreClient\PatchValue::Absent
+                : $this->pawPrint,
             'motto' => $this->isAbsent('motto')
                 ? \PetstoreClient\PatchValue::Absent
                 : $this->motto,
