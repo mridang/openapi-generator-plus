@@ -7,6 +7,9 @@ field petstore/pkg/models.NativeValues.Amount *github.com/shopspring/decimal.Dec
 field petstore/pkg/models.NativeValues.Ledger *github.com/shopspring/decimal.Decimal `json:"ledger,omitempty"` | format: decimal maps to shopspring/decimal; the standard library has no decimal type
 field petstore/pkg/models.NativeValues.Since *cloud.google.com/go/civil.Date `json:"since,omitempty"` | format: date maps to civil.Date; the standard library has no date-only type
 field petstore/pkg/models.Order.TrackingId *github.com/google/uuid.UUID `json:"trackingId,omitempty"` | format: uuid maps to google/uuid; the standard library has no UUID type
+field petstore/pkg/models.PetProfileUpdate.Birthday petstore/pkg/models.Nullable[cloud.google.com/go/civil.Date] `json:"birthday,omitzero"` | format: date maps to civil.Date; the standard library has no date-only type
+field petstore/pkg/models.PetProfileUpdate.InsuredFor petstore/pkg/models.Nullable[github.com/shopspring/decimal.Decimal] `json:"insuredFor,omitzero"` | format: decimal maps to shopspring/decimal; the standard library has no decimal type
+field petstore/pkg/models.PetProfileUpdate.TrackerId petstore/pkg/models.Nullable[github.com/google/uuid.UUID] `json:"trackerId,omitzero"` | format: uuid maps to google/uuid; the standard library has no UUID type
 field petstore/pkg/models.PriceBounds.Amount github.com/shopspring/decimal.Decimal `json:"amount"` | format: decimal maps to shopspring/decimal; the standard library has no decimal type
 field petstore/pkg/options.FindPetsByStatusOptions.BornAfter *cloud.google.com/go/civil.Date | format: date maps to civil.Date; the standard library has no date-only type
 field petstore/pkg/options.FindPetsByStatusOptions.ReportDate *cloud.google.com/go/civil.Date | format: date maps to civil.Date; the standard library has no date-only type
@@ -34,6 +37,9 @@ method (petstore/pkg/models.NativeValues).WithAmount(github.com/shopspring/decim
 method (petstore/pkg/models.NativeValues).WithLedger(github.com/shopspring/decimal.Decimal) petstore/pkg/models.NativeValues | format: decimal maps to shopspring/decimal; the standard library has no decimal type
 method (petstore/pkg/models.NativeValues).WithSince(cloud.google.com/go/civil.Date) petstore/pkg/models.NativeValues | format: date maps to civil.Date; the standard library has no date-only type
 method (petstore/pkg/models.Order).WithTrackingId(github.com/google/uuid.UUID) petstore/pkg/models.Order | format: uuid maps to google/uuid; the standard library has no UUID type
+method (petstore/pkg/models.PetProfileUpdate).WithBirthday(cloud.google.com/go/civil.Date) petstore/pkg/models.PetProfileUpdate | format: date maps to civil.Date; the standard library has no date-only type
+method (petstore/pkg/models.PetProfileUpdate).WithInsuredFor(github.com/shopspring/decimal.Decimal) petstore/pkg/models.PetProfileUpdate | format: decimal maps to shopspring/decimal; the standard library has no decimal type
+method (petstore/pkg/models.PetProfileUpdate).WithTrackerId(github.com/google/uuid.UUID) petstore/pkg/models.PetProfileUpdate | format: uuid maps to google/uuid; the standard library has no UUID type
 method (petstore/pkg/models.PriceBounds).WithAmount(github.com/shopspring/decimal.Decimal) petstore/pkg/models.PriceBounds | format: decimal maps to shopspring/decimal; the standard library has no decimal type
 method petstore/pkg.PetApiInterface.FindPetsBornOn(context.Context, cloud.google.com/go/civil.Date, ...petstore/pkg.RequestOption) ([]petstore/pkg/models.Pet, error) | format: date maps to civil.Date; the standard library has no date-only type
 method petstore/pkg.PetApiInterface.FindPetsBornOnWithHTTPInfo(context.Context, cloud.google.com/go/civil.Date, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[[]petstore/pkg/models.Pet], error) | format: date maps to civil.Date; the standard library has no date-only type

@@ -106,10 +106,20 @@ public class CSharpTrimmedSpec extends AbstractIntegrationSpec implements CSharp
           "undeclared properties",
           "{\\"label\\":\\"x\\",\\"extra\\":\\"y\\"}",
           () => serializer.Serialize(serializer.Deserialize<Freeform>("{\\"label\\":\\"x\\",\\"extra\\":\\"y\\"}")));
+      // InsuredFor has a converter of its own inside the three states; Weight stays absent.
+      string patch = "{\\"nickname\\":null,\\"insuredFor\\":\\"12.5\\"}";
       Check(
           "three states of a PATCH body",
-          "{\\"nickname\\":null,\\"weight\\":2}",
-          () => serializer.Serialize(new PetProfileUpdate { Nickname = null, Weight = 2 }));
+          patch,
+          () => serializer.Serialize(new PetProfileUpdate { Nickname = null, InsuredFor = 12.5m }));
+      Check(
+          "three states read back",
+          "True 12.5 True",
+          () =>
+          {
+              PetProfileUpdate update = serializer.Deserialize<PetProfileUpdate>(patch)!;
+              return $"{update.Nickname.IsNull} {update.InsuredFor.Value} {update.Weight.IsAbsent}";
+          });
       Check(
           "null of a required property",
           "refused",
