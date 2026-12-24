@@ -1359,8 +1359,10 @@ defmodule PetstoreClient.Api.BaseApi do
   end
 
   defp delay_for({:ok, %{status_code: status} = response}, _method, retry_number, ctx) do
-    if retryable_status?(status) do
-      retry_after_ms(Map.get(response, :headers), ctx.clock.now()) ||
+    headers = Map.get(response, :headers)
+
+    if should_retry?(status, headers) do
+      server_delay_ms(headers, ctx.clock.now()) ||
         backoff_delay(retry_number, jitter_sample(ctx))
     end
   end
@@ -1395,6 +1397,28 @@ defmodule PetstoreClient.Api.BaseApi do
   end
 
   @doc false
+  # Whether a response is worth another attempt. An `X-Should-Retry` header of
+  # `true` or `false` decides for a status of 400 or more; without it, or with
+  # another value, the status decides (`retryable_status?/1`). A status below 400
+  # is never retried.
+  @spec should_retry?(integer(), term()) :: boolean()
+  def should_retry?(status, _headers) when status < 400, do: false
+
+  def should_retry?(status, headers) do
+    case PetstoreClient.ResponseHeaders.get(headers, "x-should-retry") do
+      value when is_binary(value) ->
+        case value |> String.trim() |> String.downcase() do
+          "true" -> true
+          "false" -> false
+          _ -> retryable_status?(status)
+        end
+
+      _ ->
+        retryable_status?(status)
+    end
+  end
+
+  @doc false
   # The statuses worth a retry: a request timeout, a conflict, a rate limit and
   # a server error other than 501 (not implemented).
   @spec retryable_status?(integer()) :: boolean()
@@ -1411,6 +1435,26 @@ defmodule PetstoreClient.Api.BaseApi do
 
     round(base * (1 - @retry_jitter * jitter))
   end
+
+  @doc false
+  # The wait a server asks for in milliseconds: its `Retry-After-Ms` header
+  # (milliseconds, digits with an optional fraction), else its `Retry-After`
+  # header, both capped at 60 s, or nil when neither is usable.
+  @spec server_delay_ms(term(), DateTime.t()) :: non_neg_integer() | nil
+  def server_delay_ms(headers, now) do
+    value = PetstoreClient.ResponseHeaders.get(headers, "retry-after-ms")
+
+    parse_retry_after_ms(value) || retry_after_ms(headers, now)
+  end
+
+  defp parse_retry_after_ms(value) when is_binary(value) do
+    case Regex.run(~r/\A([0-9]+)(?:\.[0-9]+)?\z/, String.trim(value)) do
+      [_, whole] -> min(String.to_integer(whole), @retry_after_cap_ms)
+      nil -> nil
+    end
+  end
+
+  defp parse_retry_after_ms(_value), do: nil
 
   @doc false
   # The wait a `Retry-After` header asks for in milliseconds (a number of

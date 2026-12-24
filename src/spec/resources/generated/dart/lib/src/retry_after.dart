@@ -33,6 +33,20 @@ final List<RegExp> _httpDates = [
   ),
 ];
 
+/// The `Retry-After-Ms` header of [headers] (milliseconds, digits with an
+/// optional fraction) as a wait capped at 60 s, or null when it is absent or
+/// not understood.
+Duration? retryAfterMsOf(ResponseHeaders headers) {
+  final raw = headers.value('retry-after-ms')?.trim() ?? '';
+  if (!_seconds.hasMatch(raw)) {
+    return null;
+  }
+  final millis = double.parse(raw).floor();
+  return millis >= maxRetryAfter.inMilliseconds
+      ? maxRetryAfter
+      : Duration(milliseconds: millis);
+}
+
 /// The `Retry-After` header of [headers] (digits with an optional fraction, or
 /// an HTTP date in one of its three forms) as a wait capped at 60 s, or null
 /// when it is absent or not understood.

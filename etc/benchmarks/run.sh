@@ -68,8 +68,8 @@ if [ -z "$spec_url" ]; then
     exit 2
   }
 fi
-# The JVM options the Docker image runs the generator with (etc/docker-entrypoint.sh reads the same file).
-jvm_opts=("@$root/etc/generator.jvmopts")
+# The JVM options the Docker image runs the generator with (etc/docker-entrypoint.sh reads the same file), and quiet logging.
+jvm_opts=("@$root/etc/generator.jvmopts" "-Dlogback.configurationFile=$root/etc/benchmarks/logback-quiet.xml")
 work="$(mktemp -d "${TMPDIR:-/tmp}/openapi-bench-$name.XXXXXX")"
 mkdir -p "$work/logs" "$work/sdk" "$work/mock"
 echo "work dir: $work"

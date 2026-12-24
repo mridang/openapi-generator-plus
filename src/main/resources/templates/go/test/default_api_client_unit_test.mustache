@@ -3583,6 +3583,54 @@ func TestDefaultApiClientUnit_TheRetryAfterHeaderIsReadByOneGrammarAndAnyOtherVa
 	}
 }
 
+// bhv: retries064
+func TestDefaultApiClientUnit_AnXShouldRetryHeaderDecidesWhetherAnErrorResponseIsRetried(t *testing.T) {
+	t.Parallel()
+	header := func(value string) ResponseHeaders {
+		return NewResponseHeaders(map[string][]string{"X-Should-Retry": {value}})
+	}
+	for _, test := range []struct {
+		status int
+		value  string
+		want   bool
+	}{
+		{400, "true", true},
+		{503, " TRUE ", true},
+		{503, "false", false},
+		{429, "False", false},
+		{503, "maybe", true},
+		{400, "maybe", false},
+		{200, "true", false},
+	} {
+		if got := shouldRetry(test.status, header(test.value)); got != test.want {
+			t.Errorf("%d with %q: expected %t, got %t", test.status, test.value, test.want, got)
+		}
+	}
+}
+
+// bhv: retries065
+func TestDefaultApiClientUnit_ARetryAfterMsHeaderInMillisecondsWinsOverRetryAfter(t *testing.T) {
+	t.Parallel()
+	now := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
+	for _, test := range []struct {
+		name    string
+		headers map[string][]string
+		want    time.Duration
+	}{
+		{"both", map[string][]string{"Retry-After-Ms": {"250"}, "Retry-After": {"7"}}, 250 * time.Millisecond},
+		{"fraction", map[string][]string{"Retry-After-Ms": {"12.5"}}, 12 * time.Millisecond},
+		{"capped", map[string][]string{"Retry-After-Ms": {"900000"}}, 60 * time.Second},
+		{"seconds only", map[string][]string{"Retry-After": {"7"}}, 7 * time.Second},
+		{"unreadable", map[string][]string{"Retry-After-Ms": {"soon"}, "Retry-After": {"7"}}, 7 * time.Second},
+		{"negative", map[string][]string{"Retry-After-Ms": {"-5"}}, 500 * time.Millisecond},
+		{"none", map[string][]string{"X-Other": {"1"}}, 500 * time.Millisecond},
+	} {
+		if got := retryDelay(0, NewResponseHeaders(test.headers), now, false); got != test.want {
+			t.Errorf("%s: expected a wait of %v, got %v", test.name, test.want, got)
+		}
+	}
+}
+
 // A Retry-After that cannot be read is ignored, so the wait is the first backoff step.
 // bhv: retries029
 func TestDefaultApiClientUnit_FallsBackToTheBackoffWhenRetryAfterIsNotUnderstood(t *testing.T) {
