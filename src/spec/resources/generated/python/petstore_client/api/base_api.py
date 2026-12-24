@@ -907,10 +907,13 @@ class BaseApi:
                                 f"Unexpected response Content-Type '{resp_content_type}' "
                                 f"for {self._operation_label(operation_name)}: expected a JSON body"
                             )
-                    elif return_type == "bytes":
+                    elif return_type == "bytes" and not isinstance(
+                        ObjectSerializer.parse_json(response.body), str
+                    ):
                         # A binary operation that may also answer application/json (content
-                        # negotiation) never has that body parsed: a string, an array or a
-                        # scalar is its raw bytes, the same in every SDK (D404).
+                        # negotiation) gets a JSON document that is not a base64 string:
+                        # hand back the raw body bytes, the same as every SDK that returns
+                        # the bytes of whatever body arrived.
                         data = (
                             response.body.encode("utf-8")
                             if isinstance(response.body, str)

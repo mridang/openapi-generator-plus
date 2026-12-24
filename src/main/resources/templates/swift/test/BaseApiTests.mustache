@@ -2142,8 +2142,8 @@ import Testing
         #expect(result.data == Data(json.utf8))
     }
 
-    /* A binary return type gets the raw bytes of a JSON body that is a string, an array or a scalar, never a parsed value. */
-    @Test(arguments: ["\"dGVzdA==\"", "[1,2,3]", "5", "-1.5", "true", "null"])
+    /* A binary return type gets the raw bytes of a JSON body that is an array or a scalar, never a parsed value. */
+    @Test(arguments: ["[1,2,3]", "5", "-1.5", "true", "null"])
     // bhv: langswift112
     func testABinaryReturnTypeGetsTheRawBytesOfAJSONArrayOrScalarBody(json: String) async throws {
         let mockClient = MockApiClient()

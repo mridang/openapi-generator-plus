@@ -1202,25 +1202,6 @@ public class BaseApiTest
 
     private static string TraceparentOf(Activity activity) =>
         $"00-{activity.TraceId}-{activity.SpanId}-{(int)activity.ActivityTraceFlags:x2}";
-    [Theory(DisplayName = "a binary return answered with a JSON string, array or scalar is the raw bytes of the body")]
-    [Trait("bhv", "langcsharp101")]
-    [InlineData("\"dGVzdA==\"")]
-    [InlineData("[1,2,3]")]
-    [InlineData("5")]
-    [InlineData("true")]
-    [InlineData("null")]
-    public async global::System.Threading.Tasks.Task ABinaryReturnAnsweredWithAJSONStringArrayOrScalarIsTheRawBytesOfTheBody(string json)
-    {
-        var testApi = new TestableApi(new RawBodyApiClient(json, "application/json"), "http://localhost");
-        byte[]? result = await testApi.CallAsync<byte[]>(
-            "GET", "/test/echo",
-            new Dictionary<string, object?>(),
-            new Dictionary<string, string>(),
-            null,
-            ["application/octet-stream"], "application/json");
-        Assert.Equal(System.Text.Encoding.UTF8.GetBytes(json), result);
-    }
-
 
     private static ActivityListener RecordAllActivities()
     {

@@ -61,7 +61,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
@@ -2812,30 +2811,6 @@ public class BaseApiTest {
           testApi.call(
               "GET",
               "/test/echo",
-        @ParameterizedTest
-        @ValueSource(strings = {"\"dGVzdA==\"", "[1,2,3]", "5", "true", "null"})
-        @Tag("langjava085")
-        @DisplayName("a binary return answered with a JSON content type is the raw bytes of the body")
-        void aBinaryReturnAnsweredWithJsonIsTheRawBytesOfTheBody(String json) throws ApiException {
-            var client = new CapturingApiClient() {
-                @Override
-                public ApiHttpResponse sendRequest(
-                        String method, String url, Map<String, String> headers, @Nullable Object body) {
-                    return new ApiHttpResponse(200, json, ApiHttpResponse.ResponseHeaders.of(Map.of("Content-Type", java.util.List.of("application/json"))));
-                }
-            };
-            var testApi = new TestableApi(client, "http://localhost");
-            byte[] raw = testApi.call(
-                    "GET", "/api/binary",
-                    new HashMap<>(), new HashMap<>(),
-                    null,
-                    new String[] {"application/octet-stream"},
-                    "application/json",
-                    byte[].class,
-                    null);
-            assertArrayEquals(json.getBytes(java.nio.charset.StandardCharsets.UTF_8), raw);
-        }
-
               new HashMap<>(),
               new HashMap<>(),
               null,

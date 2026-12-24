@@ -837,16 +837,31 @@ abstract class BaseApi {
                             // operation whose Accept set includes application/json can
                             // still receive raw image bytes). Recover the raw bytes the
                             // way the transport encoded them:
-                            //   * application/json: the transport keeps the body as a
-                            //     decoded string and it is never parsed, so the raw bytes
-                            //     are its UTF-8.
+                            //   * application/json: a top-level `format: byte` value is a
+                            //     JSON string literal ("dGVzdC1pbWFnZQ==") — JSON-parse to
+                            //     strip the quotes/escapes, then base64-decode the inner
+                            //     string to the raw bytes. Returning the quoted literal's
+                            //     UTF-8 bytes (with the `"`) or the un-decoded base64 text
+                            //     would both be wrong.
                             //   * other text content types: the transport keeps the body
                             //     as a decoded string, so the raw bytes are its UTF-8.
                             //   * binary content types: base64-encoded by the transport.
                             if (headerSelector.isJsonMime(responseContentType)) {
-                                // A JSON body is never parsed: a string, an array or a
-                                // scalar is its raw bytes (D404).
-                                response.body.toByteArray(Charsets.UTF_8) as T
+                                val document = response.body.trimStart()
+                                if (document.startsWith("{") || document.startsWith("[")) {
+                                    // A JSON document (content negotiation answered the
+                                    // binary operation with its application/json variant):
+                                    // the caller gets its raw bytes.
+                                    response.body.toByteArray(Charsets.UTF_8) as T
+                                } else {
+                                    val inner = objectSerializer.deserialize<String>(response.body) ?: ""
+                                    try {
+                                        java.util.Base64.getDecoder().decode(inner) as T
+                                    } catch (e: IllegalArgumentException) {
+                                        throw {{invokerPackage}}.errors.SerializationException(
+                                            "Invalid base64 value for a format: byte response", e)
+                                    }
+                                }
                             } else if (isTextResponseContentType(responseContentType)) {
                                 response.body.toByteArray(Charsets.UTF_8) as T
                             } else {

@@ -1548,17 +1548,23 @@ defmodule PetstoreClient.Api.BaseApi do
             PetstoreClient.HeaderSelector.json_mime?(resp_content_type)
 
         cond do
-          is_json and return_type == "binary()" ->
+          is_json and return_type == "binary()" and json_document?(response.body) ->
             # A binary operation that also declares application/json (content
-            # negotiation) answered with a JSON body: a string, an array or a
-            # scalar is never parsed, the caller gets its raw bytes (D404).
+            # negotiation) answered with a JSON document: the caller gets its raw
+            # bytes, never a decode error. A JSON string literal (format: byte)
+            # still goes through the base64 path below.
             response.body
 
           is_json ->
             # A 2xx body that does not match the declared schema is a
             # contract violation; propagate the decode error to the
             # caller instead of silently substituting the raw body
-            # string (which would yield type confusion).
+            # string (which would yield type confusion). For a binary
+            # return type (a top-level `format: byte` value carried as
+            # application/json) the body is a JSON string literal of base64,
+            # quotes included: deserialize/2 JSON-parses it first and the
+            # "binary()" conversion then base64-decodes the inner string, so
+            # the quoted literal is never base64-decoded directly.
             PetstoreClient.ObjectSerializer.deserialize(response.body, return_type)
 
           return_type == "binary()" ->
@@ -1630,6 +1636,14 @@ defmodule PetstoreClient.Api.BaseApi do
     code == Integer.to_string(status) or
       (String.ends_with?(code, "XX") and
          String.first(code) == String.first(Integer.to_string(status)))
+  end
+
+  defp json_document?(body) do
+    case String.trim_leading(body) do
+      "{" <> _ -> true
+      "[" <> _ -> true
+      _ -> false
+    end
   end
 
   @doc """

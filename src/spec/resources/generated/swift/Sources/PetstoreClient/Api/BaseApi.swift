@@ -983,13 +983,20 @@ public class BaseApi: @unchecked Sendable {
            if the body isn't valid base64 (e.g. a server that wrote raw
            bytes), so we never lose the payload.
         
-           A binary operation answered with `application/json` is handled
-           below: its body is never parsed. */
+           A `format: byte` response carried as `application/json` is NOT
+           handled here — it is a JSON string literal (`"dGVzdC1pbWFnZQ=="`)
+           and must be JSON-parsed before base64-decoding. That case falls
+           through to the JSON branch below, where Foundation's JSONDecoder
+           decodes the quoted base64 string into `Data` automatically. */
         data =
           (Data(base64Encoded: response.body) ?? response.body.data(using: .utf8) ?? Data()) as? T
-      } else if type == Data.self && !response.body.isEmpty {
-        /* A binary operation answered with a JSON body (content negotiation): a string, an
-           array or a scalar is never parsed, the caller gets its raw bytes. */
+      } else if type == Data.self,
+        let first = response.body.drop(while: { $0.isWhitespace }).first,
+        first != "\""
+      {
+        /* A binary operation answered with a JSON document that is not a string (an object, an
+           array, a number, true, false or null; content negotiation): the caller gets its raw
+           bytes, never a decode error. */
         data = Data(response.body.utf8) as? T
       } else if !response.body.isEmpty {
         /* Default to JSON when Content-Type is missing — matches the other
@@ -1791,11 +1798,11 @@ struct OrderedParams<Value>: ExpressibleByDictionaryLiteral, Sequence {
       if let value = newValue {
         if storage[key] == nil {
 
-    /// The cookie names of the parts in the order of the security requirement,
-    /// which a dictionary does not keep.
-    func cookieOrder() -> [String] {
-        return parts.flatMap { $0.cookieParams().keys.sorted() }
-    }
+  /// The cookie names of the parts in the order of the security requirement,
+  /// which a dictionary does not keep.
+  func cookieOrder() -> [String] {
+    return parts.flatMap { $0.cookieParams().keys.sorted() }
+  }
           orderedKeys.append(key)
         }
         storage[key] = value
