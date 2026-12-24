@@ -86,6 +86,10 @@ After generation each language's own formatter runs in a Docker container throug
 
 The JVM options of the generator are in `etc/generator.jvmopts`, which the image's entrypoint and `etc/benchmarks/run.sh` both read, so the benchmark measures what the image runs. They size the upstream name caches, keep the optimising compiler and the common pool from taking the cores a short run needs, and select the parallel collector (decision D346). The image also carries an AOT cache (JEP 483, 514 and 515), recorded while the image is built by generating the petstore SDK in all twelve languages. It holds the loaded and linked classes and the method profiles of that run, so a run spends less time starting and warming up (decision D308). The cache never changes the output. It fits one JVM build, class path and object layout: with `-XX:+UseZGC`, `-XX:-UseCompactObjectHeaders` or a heap of 32 GB or more in `JAVA_OPTS`, the JVM prints a warning and runs without it. `JAVA_OPTS=-XX:AOTMode=off` turns it off without the warning.
 
+### The browser build
+
+`InMemoryGenerator` runs the same steps for a document in memory and returns the files, with the formatter skipped and every stage on the calling thread. Compiled to WebAssembly it is the [playground](playground.md).
+
 ### The native command line
 
 The command line is also built as a GraalVM native binary. It holds the classes of the JVM image in the same order, all the generators of OpenAPI Generator included, so it takes the same commands and writes the same bytes. `./gradlew nativeCompile` builds it into `build/native` and needs `GRAALVM_HOME` to name a GraalVM for JDK 25. `-PnativeLinkage=musl` gives a static binary (Linux x64 only), `-PnativeLinkage=mostly-static` leaves only glibc dynamic, and `-PnativeImageArgs=-Ob` builds faster and runs slower. `etc/native-smoke.sh build/native/openapi-generator-plus` generates all twelve SDKs of a small document with the binary and with the JVM and compares every file. `Dockerfile.native` builds the image, and the workflow `release-native.yml` builds, tests and publishes both for a release.
