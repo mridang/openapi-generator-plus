@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.kotlin;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import io.github.mridang.codegen.generators.model.DecidedModel.Equality.Mode;
 import io.swagger.v3.oas.models.ExternalDocumentation;
@@ -49,7 +50,9 @@ class KotlinModelViewsTest {
 
     @Test
     void aDeprecatedModelTakesTheDeprecatedComment() {
-        assertEquals(List.of(true), docs(true, true, false).get("ktDeprecatedDocs"));
+        assertEquals(
+                List.of("@Deprecated(\"This schema is deprecated.\")"), docs(true, true, false).get("ktDeprecatedDocs"));
+        assertEquals(List.of(), docs(false, true, false).get("ktDeprecatedDocs"));
         assertEquals(List.of("c:a pet"), docs(true, true, false).get("ktDescribedDeprecatedDocs"));
         assertEquals(List.of(), docs(true, true, false).get("ktPlainDocs"));
         assertEquals(List.of(true), docs(true, false, false).get("ktBareDeprecatedDocs"));
@@ -65,6 +68,46 @@ class KotlinModelViewsTest {
         assertEquals("mapContentNullable", KotlinModelViews.equalityKey(Mode.MAP_CONTENT, false));
         assertEquals("numericPresent", KotlinModelViews.equalityKey(Mode.NUMERIC, true));
         assertEquals("deepNullable", KotlinModelViews.equalityKey(Mode.DEEP, false));
+    }
+
+    @Test
+    void aComparisonOfOneLineIsATextAndAnyOtherIsLeftToThePartial() {
+        assertEquals("if (name != other.name) return false", KotlinModelViews.equalityLine("standard", "", "name", ""));
+        assertEquals("if (!this.other.contentEquals(other.other)) return false",
+                KotlinModelViews.equalityLine("contentPresent", "this.", "other", ""));
+        assertEquals("if (price.compareTo(other.price) != 0) return false",
+                KotlinModelViews.equalityLine("numericPresent", "", "price", ""));
+        assertEquals("if (!(same(a, b))) return false",
+                KotlinModelViews.equalityLine("deepPresent", "", "tags", "same(a, b)"));
+        assertNull(KotlinModelViews.equalityLine("contentNullable", "", "name", ""));
+    }
+
+    @Test
+    void aNullablePropertyAddsZeroToTheHashWhenItIsNull() {
+        assertEquals("n.hashCode()", KotlinModelViews.hashTerm("plainPresent", "n", "", ""));
+        assertEquals("(n?.hashCode() ?: 0)", KotlinModelViews.hashTerm("plainNullable", "n", "", ""));
+        assertEquals("n.contentHashCode()", KotlinModelViews.hashTerm("contentPresent", "n", "", ""));
+        assertEquals("(n?.contentHashCode() ?: 0)", KotlinModelViews.hashTerm("contentNullable", "n", "", ""));
+        assertEquals("n.fold(0) { acc, e -> 31 * acc + e.contentHashCode() }",
+                KotlinModelViews.hashTerm("listContentPresent", "n", "", ""));
+        assertEquals("(n?.fold(0) { acc, e -> 31 * acc + e.contentHashCode() } ?: 0)",
+                KotlinModelViews.hashTerm("listContentNullable", "n", "", ""));
+        assertEquals("n.entries.fold(0) { acc, e -> acc xor (e.key.hashCode() * 31 + e.value.contentHashCode()) }",
+                KotlinModelViews.hashTerm("mapContentPresent", "n", "", ""));
+        assertEquals("(n?.entries?.fold(0) { acc, e -> acc xor (e.key.hashCode() * 31 + e.value.contentHashCode()) }"
+                + " ?: 0)", KotlinModelViews.hashTerm("mapContentNullable", "n", "", ""));
+        assertEquals("n.stripTrailingZeros().hashCode()", KotlinModelViews.hashTerm("numericPresent", "n", "", ""));
+        assertEquals("(n?.stripTrailingZeros()?.hashCode() ?: 0)",
+                KotlinModelViews.hashTerm("numericNullable", "n", "", ""));
+        assertEquals("(h)", KotlinModelViews.hashTerm("deepPresent", "n", "h", "i"));
+        assertEquals("(n?.let { i } ?: 0)", KotlinModelViews.hashTerm("deepNullable", "n", "h", "i"));
+    }
+
+    @Test
+    void theAdditionalPropertiesAreHashedByContentWhenTheyHoldBytes() {
+        assertEquals("additionalProperties.hashCode()", KotlinModelViews.additionalHashTerm(false));
+        assertEquals("additionalProperties.entries.sumOf { (k, v) -> k.hashCode() xor v.contentHashCode() }",
+                KotlinModelViews.additionalHashTerm(true));
     }
 
     @Test

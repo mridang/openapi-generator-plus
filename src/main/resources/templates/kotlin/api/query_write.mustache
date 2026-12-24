@@ -1,15 +1,12 @@
 {{#guards}}
         if ({{{probe}}} != null) {
 {{/guards}}
-{{#deepObject}}
-            queryParams.putAll(ValueSerializer.serializeDeepObject("{{{wire}}}", {{{read}}}))
-{{/deepObject}}
+{{#queryLines}}
+            {{{.}}}
+{{/queryLines}}
 {{#queryStrings}}
             queryParams.putAll(ValueSerializer.serializeQueryString("{{{wire}}}", {{{read}}}, mapOf<String, String>({{#forms}}"{{{name}}}" to "{{{form}}}"{{{separator}}}{{/forms}}), setOf<String>({{#reserved}}"{{{name}}}"{{{separator}}}{{/reserved}})))
 {{/queryStrings}}
-{{#content}}
-            queryParams["{{{wire}}}"] = objectSerializer.serialize({{{read}}})
-{{/content}}
 {{#emptyForNull}}
         val {{name}}Value = options.{{name}}
         if ({{name}}Value == null) {
@@ -24,9 +21,6 @@
             ValueSerializer.putQuery(queryParams, "{{{wire}}}", {{name}}Styled, {{reserved}})
         }
 {{/styledAllowEmpty}}
-{{#styled}}
-            ValueSerializer.putQuery(queryParams, "{{{wire}}}", ValueSerializer.serializeStyled("{{{wire}}}", {{{read}}}, "query", "{{{schemaTag}}}", {{{collectionArgument}}}, "{{{style}}}", {{explode}}), {{reserved}})
-{{/styled}}
 {{#guards}}
         }
 {{/guards}}

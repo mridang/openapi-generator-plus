@@ -10,9 +10,9 @@ import {{modelPackage}}.{{schemaName}}
  * Exception for a response whose body is a [{{schemaName}}], declared under HTTP
  * {{#ktStatuses}}{{separator}}{{status}}{{/ktStatuses}}.
  *
-{{#ktFamilies}}
- * @param statusCode the HTTP status code of the response
-{{/ktFamilies}}
+{{#ktStatusDocs}}
+ * {{{.}}}
+{{/ktStatusDocs}}
  * @param message the error message
  * @param responseHeaders the HTTP response headers, if available
  * @param responseBody the raw HTTP response body, if available
@@ -22,9 +22,9 @@ import {{modelPackage}}.{{schemaName}}
  * @param requestPath the path of the request that failed, without its query string, if known
  */
 open class {{className}}(
-{{#ktFamilies}}
-    statusCode: Int,
-{{/ktFamilies}}
+{{#ktStatusParameters}}
+    {{{.}}}
+{{/ktStatusParameters}}
     message: String = "",
     responseHeaders: ResponseHeaders? = null,
     responseBody: String? = null,
@@ -68,9 +68,9 @@ open class {{className}}(
                     ObjectSerializer().deserialize<{{schemaName}}>(responseBody)
                         ?: throw SerializationException("Error body is empty")
                 {{className}}(
-{{#ktFamilies}}
-                    statusCode,
-{{/ktFamilies}}
+{{#ktStatusArguments}}
+                    {{{.}}}
+{{/ktStatusArguments}}
                     message,
                     responseHeaders,
                     responseBody,

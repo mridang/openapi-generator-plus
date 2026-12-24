@@ -6,9 +6,9 @@ val token = System.getenv("{{envTokenVariable}}") ?: error("{{envTokenVariable}}
     val result = runBlocking { client.{{property}}.{{operation.operationId}}() }
     println(result)
 {{/returning}}
-{{#returningNothing}}
-    runBlocking { client.{{property}}.{{operation.operationId}}() }
-{{/returningNothing}}
+{{#voidCallLines}}
+    {{{.}}}
+{{/voidCallLines}}
 }
 {{/kotlinClient.examples}}
 {{#kotlinClient.closedClientName}}

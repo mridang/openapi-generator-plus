@@ -27,14 +27,14 @@
                         .replace(
                                 "{" + "{{{wire}}}" + "}",
                                 {{{reservedOpen}}}{{{valueExpression}}}{{{reservedClose}}}){{/vendorExtensions.ktRequest.paths}}
-{{#vendorExtensions.kt.servers}}
+{{#vendorExtensions.kt.serverOverrides}}
         if (server != null) {
             val serverUrl = server.getUrl()
             if (serverUrl.startsWith("http://") || serverUrl.startsWith("https://")) {
                 path = serverUrl + path
             }
         }
-{{/vendorExtensions.kt.servers}}
+{{/vendorExtensions.kt.serverOverrides}}
         val queryParams = mutableMapOf<String, Any?>()
 {{#vendorExtensions.ktRequest.queries}}
 {{>api/query_write}}
@@ -43,7 +43,7 @@
 {{#vendorExtensions.ktRequest.headers}}
 {{>api/header_write}}
 {{/vendorExtensions.ktRequest.headers}}
-{{#vendorExtensions.kt.cookies}}
+{{#vendorExtensions.kt.cookieHeader}}
         val cookieParts = mutableListOf<String>()
 {{#vendorExtensions.ktRequest.cookies}}
 {{>api/cookie_write}}
@@ -51,7 +51,7 @@
         if (cookieParts.isNotEmpty()) {
             headerParams["Cookie"] = cookieParts.joinToString("; ")
         }
-{{/vendorExtensions.kt.cookies}}
+{{/vendorExtensions.kt.cookieHeader}}
 {{#vendorExtensions.kotlinOrdered}}
         val {{argName}}Ordered = ValueSerializer.orderedParts({{argName}}, listOf<ValueSerializer.PartEncoding>({{{prefixText}}}), {{{itemText}}})
 {{/vendorExtensions.kotlinOrdered}}
@@ -63,25 +63,5 @@
 
 {{/vendorExtensions.kt.form}}
 {{#vendorExtensions.kt.selects}}
-        // Reject an unrecognised requestContentType client-side so a typo never
-        // rides the wire as an undeclared Content-Type (matching java/elixir and
-        // the other SDKs); null defaults to the first declared type.
-        val declaredConsumes = listOf({{#vendorExtensions.kt.consumes}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.consumes}})
-        val effectiveRequestContentType = when {
-            requestContentType == null -> "{{{vendorExtensions.op.effectiveConsumes}}}"
-{{#vendorExtensions.kt.exactContentTypeLines}}
-            {{{.}}}
-{{/vendorExtensions.kt.exactContentTypeLines}}
-{{#vendorExtensions.kt.mediaRanges}}
-            /* D216: a concrete type inside a declared media range is accepted;
-             * a range itself is never sent as a Content-Type. */
-            '*' !in requestContentType && (requestContentType in declaredConsumes ||
-                requestContentType.substringBefore(';').trim().lowercase().let { essence ->
-                    essence.count { it == '/' } == 1 && !essence.startsWith('/') && !essence.endsWith('/') &&
-                        ' ' !in essence && listOf({{#vendorExtensions.kt.mediaRangePrefixes}}{{separator}}"{{prefix}}"{{/vendorExtensions.kt.mediaRangePrefixes}}).any { essence.startsWith(it) }
-                }) -> requestContentType
-{{/vendorExtensions.kt.mediaRanges}}
-            else -> throw IllegalArgumentException(
-                "Unsupported request content-type '$requestContentType' for {{operationId}}; declared types are $declaredConsumes")
-        }
+{{>api/content_type_selection}}
 {{/vendorExtensions.kt.selects}}

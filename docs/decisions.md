@@ -1819,7 +1819,7 @@ No language is left out. What differs is what each one already has to tell absen
 
 **Decision.** Option (b). The rule of D325 holds for those names. A single line is a text that Java decides and hands over with `OptionalBlock.of`, and the template prints it. A block with an inner condition is a partial. A section that holds only a line break is layout, so it stays. Within one language a name is either a flag or a list of rows, never both.
 
-**Consequences.** `TemplatesStayThinTest.aFlagHandedOverAsAListAddsABlockAndNothingElse` checks the languages that have been moved. The generated SDKs do not change.
+**Consequences.** `TemplatesStayThinTest.aFlagHandedOverAsAListAddsABlockAndNothingElse` checks Elixir, Kotlin, Rust and Swift; the other eight languages follow with work of their own. The generated SDKs do not change.
 
 ## Decision numbers in use
 

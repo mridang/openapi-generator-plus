@@ -1,9 +1,4 @@
-{{#always}}
-        run {
-{{/always}}
-{{#guards}}
-        if ({{{probe}}} != null) {
-{{/guards}}
+        {{{opening}}}
 {{#pairs}}
             val {{name}}Pairs = ValueSerializer.cookiePairs("{{{wire}}}", {{{read}}}, {{explode}})
             if ({{name}}Pairs.isNotEmpty()) {

@@ -85,7 +85,7 @@ public class TemplatesStayThinTest {
   @Test
   void aFlagHandedOverAsAListAddsABlockAndNothingElse() throws IOException {
     final List<String> problems = new ArrayList<>();
-    for (final String language : List.of("elixir", "rust", "swift")) {
+    for (final String language : List.of("elixir", "kotlin", "rust", "swift")) {
       problems.addAll(
           LogiclessTemplates.misusedFlagLists(
               Paths.get("src/main/java/io/github/mridang/codegen/generators", language),

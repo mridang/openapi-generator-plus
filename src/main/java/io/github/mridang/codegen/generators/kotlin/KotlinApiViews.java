@@ -42,20 +42,29 @@ final class KotlinApiViews {
      * The view of one operation, printed by the API class, its interface and their partials.
      *
      * @param op the operation, after its decorators were populated
+     * @param classname the API class the operation is declared in, which owns the server types
      * @param call the decided call of the operation
      * @param sseTerminator the data of the event that ends a stream, empty when there is none
      * @return the values and lists, by the name the templates use
      */
-    Map<String, Object> operation(CodegenOperation op, DecidedOperationView call, String sseTerminator) {
+    Map<String, Object> operation(CodegenOperation op, String classname, DecidedOperationView call, String sseTerminator) {
         final Object decorators = op.vendorExtensions.get("op");
         final Map<?, ?> view = decorators instanceof Map ? (Map<?, ?>) decorators : Map.of();
         final Map<String, Object> out = new LinkedHashMap<>();
         final boolean selects = call.callSelectsContentType();
         out.put("selects", OptionalBlock.when(selects));
+        out.put("selectsDocs", OptionalBlock.of(selects
+                ? "@param requestContentType one of the declared request content-types; when null the first declared"
+                        + " type is used (defaults to the first declared content-type)" : null));
+        out.put("selectsArguments", OptionalBlock.of(selects ? "requestContentType," : null));
         out.put("contentTypeArgument", contentTypeArgument(selects, String.valueOf(view.get("effectiveConsumes"))));
         out.put("optionsDocLine", OptionalBlock.of(optionsDocLine(call.callHasOptions())));
-        out.put("deprecated", OptionalBlock.when(op.isDeprecated));
+        out.put("deprecatedDocs",
+                OptionalBlock.of(op.isDeprecated ? "@deprecated This operation is deprecated." : null));
+        out.put("deprecatedAnnotations", OptionalBlock.of(
+                op.isDeprecated ? "@Deprecated(\"This operation is deprecated.\")" : null));
         out.put("returns", OptionalBlock.when(call.callReturns()));
+        out.put("returnDocs", OptionalBlock.of(call.callReturns() ? "@return " + op.returnType : null));
         out.put("returnPrefix", returnPrefix(call.callReturns()));
         out.put("requestContentParameter", requestContentParameter(selects));
         out.put("requestContentNamed", requestContentNamed(selects));
@@ -65,14 +74,19 @@ final class KotlinApiViews {
                 ? java.util.Objects.toString(op.returnType, "") : null));
         out.put("contentTypeParameter", contentTypeParameter(selects));
         out.put("contentTypeCallArgument", contentTypeCallArgument(selects));
-        out.put("named", OptionalBlock.when(!call.callStreamsBinary()));
+        out.put("nameArguments", OptionalBlock.of(
+                call.callStreamsBinary() ? null : "\"" + view.get("callName") + "\","));
         stream(out, call, sseTerminator, java.util.Objects.toString(op.vendorExtensions.get("kotlinStreamItem"), ""));
         authentication(out, call, view.get("scopedCalls"));
-        out.put("servers", OptionalBlock.when(op.servers != null && !op.servers.isEmpty()));
+        final boolean servers = op.servers != null && !op.servers.isEmpty();
+        out.put("serverOverrides", OptionalBlock.when(servers));
+        out.put("serverDocs", OptionalBlock.of(servers
+                ? "@param server the server to send the request to; when null the default server is used" : null));
         out.put("notes", OptionalBlock.of(OptionalBlock.isSet(op.notes) ? comment.apply(op.notes) : null));
-        out.put("scopes", OptionalBlock.when(OptionalBlock.isSet(call.callScopeSummary())));
-        out.put("signature", arguments(call.callSignature()));
-        out.put("signatureNoServer", arguments(call.callSignatureNoServer()));
+        out.put("scopeDocs", OptionalBlock.of(
+                OptionalBlock.isSet(call.callScopeSummary()) ? String.valueOf(view.get("scopesNote")) : null));
+        out.put("signature", arguments(call.callSignature(), classname, call.callPagination()));
+        out.put("signatureNoServer", arguments(call.callSignatureNoServer(), classname, call.callPagination()));
         out.put("pathParams", parameters(op.pathParams));
         out.put("body", parameters(op.bodyParam == null ? List.of() : List.of(op.bodyParam)));
         out.put("produces", mediaTypes(op.produces));
@@ -81,13 +95,13 @@ final class KotlinApiViews {
         out.put("exactContentTypeLines", OptionalBlock.of(!call.callMediaRanges()
                 ? "requestContentType in declaredConsumes -> requestContentType" : null));
         out.put("mediaRangePrefixes", separated(call.callMediaRangePrefixes()));
-        out.put("cookies", OptionalBlock.when(op.getHasCookieParams()));
+        out.put("cookieHeader", OptionalBlock.when(op.getHasCookieParams()));
         out.put("form", OptionalBlock.when(op.getHasFormParams()));
         final List<?> examples = list(call.callExamples());
-        out.put("examplesLead", OptionalBlock.when(!examples.isEmpty()));
+        out.put("examplesLead", OptionalBlock.of(examples.isEmpty() ? null : "*"));
         out.put("examples", examples(examples));
         final List<?> extensions = list(call.callExposedExtensions());
-        out.put("extensionsLead", OptionalBlock.when(!extensions.isEmpty()));
+        out.put("extensionsLead", OptionalBlock.of(extensions.isEmpty() ? null : "*"));
         out.put("errors", thrown(list(call.callErrorResponses())));
         out.put("typedErrors", OptionalBlock.when(call.callTypedErrors()));
         out.put("errorSchemas", errorSchemas(list(call.callErrorSchemaResponses())));
@@ -105,7 +119,8 @@ final class KotlinApiViews {
     private static void stream(Map<String, Object> out, DecidedOperationView call, String sseTerminator, String streamItem) {
         final boolean sse = call.callStreamsSse();
         out.put("terminatorArgument", OptionalBlock.of(terminatorArgument(sse, sseTerminator)));
-        out.put("recordSeparated", OptionalBlock.when(!sse && call.callStreamRecordSeparated()));
+        out.put("recordSeparated", OptionalBlock.of(
+                !sse && call.callStreamRecordSeparated() ? "recordSeparated = true," : null));
         out.put("decoder", decoder(call.callStreamTyped(), streamItem));
     }
 
@@ -360,17 +375,28 @@ final class KotlinApiViews {
         return out;
     }
 
-    private static List<Map<String, Object>> arguments(List<DecidedOperationView.Argument> arguments) {
+    private static List<Map<String, Object>> arguments(
+            List<DecidedOperationView.Argument> arguments, String classname, @Nullable Object pagination) {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final DecidedOperationView.Argument argument : arguments) {
             final Map<String, Object> item = new LinkedHashMap<>();
             item.put("separator", separator(out.size()));
             item.put("argument", argument);
-            item.put("server", OptionalBlock.when(argument.argServer()));
-            item.put("options", OptionalBlock.when(argument.argOptions()));
+            item.put("typeOwner", argument.argServer() ? classname + "." : "");
+            item.put("pagePosition", argument.argOptions() ? pagePosition(pagination) : "");
             out.add(item);
         }
         return out;
+    }
+
+    /** The end of the options a page is requested with: the position of the page, and the parenthesis of the copy. */
+    private static String pagePosition(@Nullable Object pagination) {
+        if (!(pagination instanceof Map<?, ?> paged)) {
+            return "";
+        }
+        final String position = OptionalBlock.isSet(paged.get("isOffset")) ? "pageOffset"
+                : OptionalBlock.isSet(paged.get("isPage")) ? "pageNumber" : "pageCursor";
+        return paged.get("requestParamName") + " = " + position + ")";
     }
 
     private List<Map<String, Object>> parameters(List<CodegenParameter> params) {
@@ -441,7 +467,6 @@ final class KotlinApiViews {
         for (final Object entry : examples) {
             final Map<?, ?> example = (Map<?, ?>) entry;
             final Map<String, Object> item = new LinkedHashMap<>();
-            item.put("descriptions", OptionalBlock.when(OptionalBlock.isSet(example.get("hasDescription"))));
             item.put("example", example);
             out.add(item);
         }
@@ -513,8 +538,8 @@ final class KotlinApiViews {
         out.put("cursorPaged", OptionalBlock.when(!OptionalBlock.isSet(paged.get("isUrlPaged"))));
         out.put("moreFlagPropertyNames", OptionalBlock.of(OptionalBlock.isSet(paged.get("hasHasMore"))
                 ? java.util.Objects.toString(paged.get("hasMorePropertyName"), "") : null));
-        out.put("itemsFromBody", OptionalBlock.when(OptionalBlock.isSet(paged.get("itemsFromBody"))));
-        out.put("itemsFromProperty", OptionalBlock.when(!OptionalBlock.isSet(paged.get("itemsFromBody"))));
+        out.put("pageItems",
+                OptionalBlock.isSet(paged.get("itemsFromBody")) ? "page" : "page." + paged.get("itemsPropertyName"));
         out.put("nextUrlSuffix", nextUrlSuffix(OptionalBlock.isSet(paged.get("nextUrlIsUri"))));
     }
 
@@ -595,7 +620,8 @@ final class KotlinApiViews {
                 }
                 final Map<String, Object> item = new LinkedHashMap<>();
                 item.put("variant", variant);
-                item.put("descriptions", OptionalBlock.when(OptionalBlock.isSet(variant.get("hasDescription"))));
+                item.put("descriptions", OptionalBlock.of(
+                        OptionalBlock.isSet(variant.get("hasDescription")) ? variant.get("descriptionDoc") : null));
                 item.put("classes", OptionalBlock.when(OptionalBlock.isSet(variant.get("hasVariables"))));
                 item.put("objects", OptionalBlock.when(!OptionalBlock.isSet(variant.get("hasVariables"))));
                 item.put("urlLiteral", literal.apply(String.valueOf(variant.get("url"))));

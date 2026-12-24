@@ -625,9 +625,9 @@ internal class ObjectSerializer(
     private fun mergeAdditionalProperties(encoded: JsonElement, value: Any?): JsonElement =
         when {
             value == null || isLeafValue(value) -> encoded
-{{#threeStateSections}}
-            value is {{threeStateType}}<*> -> mergeAdditionalProperties(encoded, value.value)
-{{/threeStateSections}}
+{{#kotlinInfo.threeStateBranches}}
+            value {{{.}}}
+{{/kotlinInfo.threeStateBranches}}
             value is Map<*, *> ->
                 if (encoded is JsonObject) {
                     JsonObject(encoded.mapValues { (key, child) -> mergeAdditionalProperties(child, value[key]) })

@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.kotlin;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
@@ -90,14 +91,8 @@ class KotlinRequestViewsTest {
                 KotlinRequestViews.pathValue(true, "id", "`in`", "Long", "simple", "false"));
     }
 
-    private static String render(String partial, Map<String, Object> values) throws IOException {
+    private static Map<String, Object> values(Map<String, Object> changed) {
         final Map<String, Object> context = new HashMap<>();
-        for (final String block : List.of(
-                "guards", "deepObject", "content", "emptyForNull", "styledAllowEmpty", "styled",
-                "always", "pairs", "validated", "encoded", "plain", "contentTypes", "untyped", "headers",
-                "nestedArguments")) {
-            context.put(block, List.of());
-        }
         context.put("name", "tag");
         context.put("wire", "tag");
         context.put("schemaTag", "string");
@@ -107,7 +102,43 @@ class KotlinRequestViewsTest {
         context.put("read", "options!!.tag");
         context.put("value", "options.tag");
         context.put("collectionArgument", "null");
-        context.putAll(values);
+        context.putAll(changed);
+        return context;
+    }
+
+    @Test
+    void aQueryParameterWrittenInOneLineIsAText() {
+        assertEquals("queryParams.putAll(ValueSerializer.serializeDeepObject(\"tag\", options!!.tag))",
+                KotlinRequestViews.queryLine("deepObject", values(Map.of())));
+        assertEquals("queryParams[\"tag\"] = objectSerializer.serialize(options!!.tag)",
+                KotlinRequestViews.queryLine("content", values(Map.of())));
+        for (final String kind : List.of("queryString", "emptyForNull", "styledAllowEmpty")) {
+            assertNull(KotlinRequestViews.queryLine(kind, values(Map.of())), kind);
+        }
+    }
+
+    @Test
+    void aStyledFormFieldGoesThroughTheSerializer() {
+        assertEquals("ValueSerializer.putQuery(formBody, \"tag\", ValueSerializer.serializeStyled(\"tag\", options.tag, "
+                        + "\"query\", \"string\", null, \"form\", true), false)",
+                KotlinRequestViews.formLine(true, values(Map.of())));
+    }
+
+    @Test
+    void anOptionalCookieIsWrittenOnlyWhenItIsSet() {
+        assertEquals("run {", KotlinRequestViews.cookieOpening(true, "options.tag"));
+        assertEquals("if (options?.tag != null) {", KotlinRequestViews.cookieOpening(false, "options?.tag"));
+    }
+
+    private static String render(String partial, Map<String, Object> values) throws IOException {
+        final Map<String, Object> context = new HashMap<>();
+        for (final String block : List.of(
+                "guards", "queryStrings", "queryLines", "emptyForNull", "styledAllowEmpty", "formLines",
+                "pairs", "validated", "encoded", "contentTypes", "untyped", "headers",
+                "nestedArguments")) {
+            context.put(block, List.of());
+        }
+        context.putAll(values(values));
         try (InputStream in = Objects.requireNonNull(KotlinRequestViewsTest.class.getResourceAsStream(
                 "/templates/kotlin/api/" + partial + ".mustache"))) {
             return Mustache.compiler()
@@ -128,7 +159,7 @@ class KotlinRequestViewsTest {
                 render(
                         "query_write",
                         Map.of(
-                                "styled", List.of(true),
+                                "queryLines", List.of(KotlinRequestViews.queryLine("styled", values(Map.of()))),
                                 "guards", List.of(Map.of("probe", "options?.tag")))));
     }
 
@@ -185,7 +216,7 @@ class KotlinRequestViewsTest {
                             }
                         }
                 """,
-                render("cookie_write", Map.of("always", List.of(true), "pairs", List.of(true))));
+                render("cookie_write", Map.of("opening", KotlinRequestViews.cookieOpening(true, "options.tag"), "pairs", List.of(true))));
     }
 
     @Test
@@ -199,10 +230,8 @@ class KotlinRequestViewsTest {
                 render(
                         "form_write",
                         Map.of(
-                                "plain",
-                                List.of(true),
-                                "valueExpression",
-                                "options!!.tag",
+                                "formLines",
+                                List.of(KotlinRequestViews.formLine(false, values(Map.of("valueExpression", "options!!.tag")))),
                                 "guards",
                                 List.of(Map.of("probe", "options?.tag")))));
     }
