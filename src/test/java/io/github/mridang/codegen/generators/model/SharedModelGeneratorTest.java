@@ -8,6 +8,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.ref;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -121,5 +122,49 @@ class SharedModelGeneratorTest {
         Map<String, Schema<?>> components = petstoreComponents();
         assertEquals(summary(SharedModelGenerator.generate(components, go())),
                 summary(SharedModelGenerator.generate(components, go())));
+    }
+
+    private static Map<String, DecidedModel.Field> partialFields(java.util.Set<String> partialSchemas) {
+        final Schema<?> cleared = string(null);
+        cleared.setNullable(true);
+        cleared.setDefault("x");
+        final Schema<?> plain = string(null);
+        plain.setDefault("y");
+        final Schema<?> demanded = string(null);
+        demanded.setNullable(true);
+        final Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("cleared", cleared);
+        props.put("plain", plain);
+        props.put("demanded", demanded);
+        final PipelineInput input = new PipelineInput(java.util.function.UnaryOperator.identity(), Map.of(),
+                java.util.Set.of(), Map.of(), java.util.function.UnaryOperator.identity(), Map.of(), partialSchemas);
+        final DecidedModel model = java.util.Objects.requireNonNull(SharedModelGenerator.generate(
+                Map.of("PetPatch", object(props, "demanded")), java(), input).models().get(ModelId.of("PetPatch")));
+        final Map<String, DecidedModel.Field> fields = new LinkedHashMap<>();
+        model.fields().forEach(field -> fields.put(field.wireName(), field));
+        return fields;
+    }
+
+    private static DecidedModel.Field named(Map<String, DecidedModel.Field> fields, String name) {
+        return java.util.Objects.requireNonNull(fields.get(name));
+    }
+
+    @Test
+    void anOptionalNullableFieldOfAPartialSchemaHoldsThreeStatesAndTakesNoDefault() {
+        final Map<String, DecidedModel.Field> fields = partialFields(java.util.Set.of("PetPatch"));
+        assertTrue(named(fields, "cleared").threeState());
+        assertNull(named(fields, "cleared").defaultText());
+        assertFalse(named(fields, "plain").threeState());
+        assertNull(named(fields, "plain").defaultText());
+        assertFalse(named(fields, "demanded").threeState());
+        assertTrue(named(fields, "demanded").writesNull());
+    }
+
+    @Test
+    void aFieldOfAnyOtherSchemaKeepsItsDefaultAndItsTwoStates() {
+        final Map<String, DecidedModel.Field> fields = partialFields(java.util.Set.of("Other"));
+        assertFalse(named(fields, "cleared").threeState());
+        assertNotNull(named(fields, "cleared").defaultText());
+        assertNotNull(named(fields, "plain").defaultText());
     }
 }

@@ -1304,7 +1304,7 @@ pub mod required_nullable {
     }
 }
 
-{{#threeStateOptional}}
+{{#threeStateSections}}
 /// Decode adapter for an optional nullable property of a PATCH body (D460). An
 /// absent key never reaches it and stays `None`; a `null` is `Some(None)` and a
 /// value is `Some(Some(value))`, so a cleared field and an untouched one stay
@@ -1322,7 +1322,7 @@ pub mod three_state {
     }
 }
 
-{{/threeStateOptional}}
+{{/threeStateSections}}
 /// Writes a model's additional properties, leaving out every key that is the
 /// wire name of one of its `declared` properties: the declared value wins and
 /// no key is ever written twice. The keys are written in ascending order: a

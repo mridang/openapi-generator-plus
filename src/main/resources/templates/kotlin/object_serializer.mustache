@@ -625,9 +625,9 @@ internal class ObjectSerializer(
     private fun mergeAdditionalProperties(encoded: JsonElement, value: Any?): JsonElement =
         when {
             value == null || isLeafValue(value) -> encoded
-{{#threeStateOptional}}
+{{#threeStateSections}}
             value is {{threeStateType}}<*> -> mergeAdditionalProperties(encoded, value.value)
-{{/threeStateOptional}}
+{{/threeStateSections}}
             value is Map<*, *> ->
                 if (encoded is JsonObject) {
                     JsonObject(encoded.mapValues { (key, child) -> mergeAdditionalProperties(child, value[key]) })
@@ -1302,10 +1302,10 @@ internal class ObjectSerializer(
          * property whose value may be null (OAS 3.1 `required` plus a `null`
          * type), always written because required constrains presence, or an
          * optional nullable property with a schema default ([WritesNull], D222).
-{{#threeStateOptional}}
+{{#threeStateSections}}
          * A three-state property of a PATCH body carries the mark too: an absent one
          * is not encoded at all, so a null there is one the caller set (D460).
-{{/threeStateOptional}}
+{{/threeStateSections}}
          */
         @OptIn(ExperimentalSerializationApi::class)
         private fun writesNull(

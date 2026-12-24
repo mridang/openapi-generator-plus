@@ -97,6 +97,7 @@ template kotlin/object_serializer.mustache
 template kotlin/open_telemetry_call_hook.mustache
 template kotlin/page.mustache
 template kotlin/paginator.mustache
+template kotlin/patch_value.mustache
 template kotlin/per_call_options.mustache
 template kotlin/readme.mustache
 template kotlin/request_options.mustache
@@ -162,7 +163,6 @@ loop classes
 loop content
 loop copies
 loop dateTimeParsers
-loop decided.annotationLines
 loop decimalParsers
 loop deepObject
 loop deprecatedDocs
@@ -254,6 +254,7 @@ loop kotlinClient.digestParagraphs
 loop kotlinInfo.constraintModels
 loop kotlinModels
 loop ktAdditionalNullable
+loop ktAnnotationLines
 loop ktBareDeprecatedDocs
 loop ktBaseProperties
 loop ktBases
@@ -284,6 +285,7 @@ loop ktExamples
 loop ktFactories
 loop ktFamilies
 loop ktFollowing
+loop ktHasThreeStates
 loop ktHash.contentNullable
 loop ktHash.contentPresent
 loop ktHash.deepNullable
@@ -336,6 +338,7 @@ loop ktStringEnums
 loop ktStringNestedEnums
 loop ktSuperArguments
 loop ktTestable
+loop ktThreeStates
 loop ktThrowing
 loop ktTriedUnions
 loop ktTyped
@@ -384,6 +387,7 @@ loop styled
 loop styledAllowEmpty
 loop textListReads
 loop textReads
+loop threeStateSections
 loop urls
 loop validated
 loop values
