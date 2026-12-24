@@ -26,7 +26,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - fallbackId: The fallbackId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UnexpectedFailureException`` on HTTP default with a ``UnexpectedFailure`` body
@@ -86,6 +86,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody,
       errorSchemas: [
         "default": UnexpectedFailureException.fromErrorResponse
       ]
@@ -98,7 +99,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - memberId: The memberId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``MemberNotFoundException`` on HTTP 404 with a ``MemberNotFound`` body
@@ -157,6 +158,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody,
       errorSchemas: [
         "404": MemberNotFoundException.fromErrorResponse
       ]
@@ -169,7 +171,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - projectId: The projectId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``ProjectNotFoundException`` on HTTP 404 with a ``ProjectNotFound`` body
@@ -229,6 +231,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody,
       errorSchemas: [
         "404": ProjectNotFoundException.fromErrorResponse
       ]
@@ -241,7 +244,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - rangeId: The rangeId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``RejectedRequestException`` on HTTP 4XX with a ``RejectedRequest`` body
@@ -299,6 +302,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody,
       errorSchemas: [
         "4XX": RejectedRequestException.fromErrorResponse
       ]
@@ -311,7 +315,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - upstreamId: The upstreamId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UpstreamFailureException`` on HTTP 5XX with a ``UpstreamFailure`` body
@@ -371,6 +375,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody,
       errorSchemas: [
         "5XX": UpstreamFailureException.fromErrorResponse
       ]
@@ -383,7 +388,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - lockId: The lockId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``StateConflictException`` on HTTP 409 with a ``StateConflict`` body
@@ -443,6 +448,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody,
       errorSchemas: [
         "409": StateConflictException.fromErrorResponse,
         "423": StateConflictException.fromErrorResponse,

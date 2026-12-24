@@ -2780,12 +2780,12 @@ import Testing
   }
 
   /* There is no per-call scheme override: an Options object carries the
-   * timeout, headers, retry limit, raw query and the operation's parameters only. */
+   * timeout, headers, retry limit, raw query, raw body and the operation's parameters only. */
   // bhv: authintegration011
   @Test("has no per call authenticator on any options object")
   func testHasNoPerCallAuthenticatorOnAnyOptionsObject() {
     let labels = Mirror(reflecting: AddPetOptions()).children.compactMap { $0.label }
-    #expect(labels.sorted() == ["headers", "maxRetries", "rawQuery", "timeout"])
+    #expect(labels.sorted() == ["headers", "maxRetries", "rawBody", "rawQuery", "timeout"])
     let deleteLabels = Mirror(reflecting: DeletePetOptions()).children.compactMap { $0.label }
     #expect(!deleteLabels.contains("auth"))
   }
