@@ -252,7 +252,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             filePlan.add("server_configuration.mustache", libPath, "server_configuration.rb");
             filePlan.add("server_variable.mustache", libPath, "server_variable.rb");
             filePlan.add("servers.mustache", libPath, "servers.rb");
-            filePlan.add("errors/api_error.mustache", errorsPath, "api_exception.rb");
+            filePlan.add("errors/api_exception.mustache", errorsPath, "api_exception.rb");
             filePlan.add("errors/client_error.mustache", errorsPath, "client_exception.rb");
             filePlan.add("errors/server_error.mustache", errorsPath, "server_exception.rb");
             filePlan.add("errors/bad_request_error.mustache", errorsPath, "bad_request_exception.rb");
@@ -494,9 +494,9 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
         // The error base (whether our branded `<moduleName>::<errorPrefix>Exception` or a custom
         // hand-written class) lives outside the entrypoint's fixed-order requires,
-        // so api_error.rb must load it before evaluating `class ApiException < <parent>`.
-        // Make api_error.rb self-sufficient with a `require_relative`. The base
-        // lives in the same dir as api_error.rb, so the relative file name is the
+        // so api_exception.rb must load it before evaluating `class ApiException < <parent>`.
+        // Make api_exception.rb self-sufficient with a `require_relative`. The base
+        // lives in the same dir as api_exception.rb, so the relative file name is the
         // snake_case of the parent's unqualified class name (Zitadel::Client::
         // ZitadelError -> zitadel_error; PetstoreClient::OpenAPIException ->
         // open_api_error).
@@ -639,6 +639,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                             "test/api/store_api_test.mustache",
                             Path.of("test", "api").toString(),
                             "store_api_test.rb");
+            filePlan.add("test/paginator_test.mustache", "test", "paginator_test.rb");
             filePlan.add(
                             "test/default_api_client_test.mustache",
                             "test",
@@ -668,9 +669,9 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                             "test",
                             "client_test.rb");
             filePlan.add(
-                            "test/api_error_test.mustache",
+                            "test/api_exception_test.mustache",
                             "test",
-                            "api_error_test.rb");
+                            "api_exception_test.rb");
             filePlan.add(
                             "test/event_stream_test.mustache",
                             "test",
@@ -1182,8 +1183,9 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             superArgs.add("username_env: " + rubyLiteral(envByParam.get("username")));
             superArgs.add("password_env: " + rubyLiteral(envByParam.get("password")));
         } else if ("ApiKeyAuthenticator".equals(base)) {
-            signature.append(", api_key = nil, env: ENV");
-            rbs.append(", ?String? api_key, ?env: untyped");
+            signature.append(", api_key = nil, api_key_provider: nil, env: ENV");
+            rbs.append(", ?String? api_key, ?api_key_provider: (^() -> String)?, ?env: untyped");
+            superArgs.add("api_key_provider: api_key_provider");
             superArgs.add("env: env");
             superArgs.add("api_key_env: " + rubyLiteral(envByParam.get("api_key")));
         } else {

@@ -1879,7 +1879,7 @@ internal object RetryPolicy {
  * source as it is sent.
  */
 internal class MultipartWriter {
-    private val boundary = "----" + generateRequestId().replace("-", "")
+    private val boundary = generateRequestId()
 
     /** The body in order: a [ByteArray] of head, text or content bytes, or a [BodySource] file part. */
     private val segments = mutableListOf<Any>()

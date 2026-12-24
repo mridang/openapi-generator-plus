@@ -26,7 +26,7 @@ The policy behind the floor is the oldest Python release that still receives sec
 | `string` with `format: email`, `hostname` | `StrictStr` | No format validation. |
 | `string` with `format: byte` | `Base64Bytes` (`bytes`) | Raw bytes in memory, base64 on the wire. Decoding is strict. |
 | `string` with `format: binary`, file upload and download | `BodySource` for a raw request body, `ByteStream` for a response | The response is read as you consume it and the request body is sent as it is read, see Streaming. |
-| `string` with `format: password` | `PasswordStr` (`SecretStr`) | The value is masked in `repr` but the real value is sent on the wire. |
+| `string` with `format: password` | `SecretString` | The value is masked in `repr` and `str()`, and the real value is sent on the wire. |
 | `array` | `List[T]` | |
 | `array` with `uniqueItems` | `Set[T]` | |
 | `additionalProperties` map | `Dict[str, T]` | `T` is the declared value type; a free-form bucket keeps the any-type |

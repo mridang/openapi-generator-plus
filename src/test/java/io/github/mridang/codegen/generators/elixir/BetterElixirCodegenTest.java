@@ -542,6 +542,23 @@ class BetterElixirCodegenTest {
                 .endsWith(" |> to_string() |> Sdk.ValueSerializer.allow_reserved_in_path()");
     }
 
+    @org.junit.jupiter.api.Test
+    void aContentPathValueIsEncodedAsAPathSegmentLikeEverySdk() {
+        final CodegenParameter param = new CodegenParameter();
+        param.paramName = "id";
+        param.dataType = "String.t()";
+        param.isPathParam = true;
+        final java.util.LinkedHashMap<String, org.openapitools.codegen.CodegenMediaType> content =
+                new java.util.LinkedHashMap<>();
+        content.put("application/json", new org.openapitools.codegen.CodegenMediaType(null, null, null));
+        param.setContent(content);
+        param.vendorExtensions.put("wireLiteral", "q");
+        param.vendorExtensions.put("decided",
+                io.github.mridang.codegen.generators.operation.DecidedParameter.of(param, "String.t()", "Id", false));
+        assertThat(BetterElixirCodegen.parameterText(param, "Sdk").get("value"))
+                .isEqualTo("Sdk.ValueSerializer.encode_path_segment(Sdk.ObjectSerializer.serialize(id))");
+    }
+
     private static Map<String, String> textOf(java.util.function.Consumer<CodegenParameter> setup) {
         final CodegenParameter param = new CodegenParameter();
         param.paramName = "id";

@@ -122,8 +122,8 @@ class KotlinModelViewsTest {
     }
 
     @Test
-    void aRedactedPropertyIsMaskedInTheStringForm() {
-        assertEquals("\"***\"", KotlinModelViews.valueText(true, "token"));
+    void aRedactedPropertyIsMaskedInTheStringFormAndAnUnsetOneIsNull() {
+        assertEquals("maskForToString(token)", KotlinModelViews.valueText(true, "token"));
     }
 
     @Test

@@ -550,6 +550,23 @@ test('an SSE event with an id and no data is not dispatched but updates the last
     expect(array_slice($ids, 0, 2))->toBe(['', '2']);
 })->group('sse017');
 
+test('an SSE stream reports the id of the last event so a caller can resume later', function (): void {
+    $ids = [];
+    $stream = openEvents(
+        scriptedOpener(["data: a\nid: 1\n\ndata: b\n\nid: 2\n\n", noContentStream()], $ids),
+        new StreamOptions(lastEventId: '0')
+    );
+    expect($stream->getLastEventId())->toBe('0');
+
+    $seen = [];
+    foreach ($stream as $event) {
+        $seen[] = $stream->getLastEventId();
+    }
+
+    expect($seen)->toBe(['1', '1']);
+    expect($stream->getLastEventId())->toBe('2');
+})->group('langphp092');
+
 test('an SSE event cut off by the end of the connection is discarded', function (): void {
     $events = parseEvents("data: whole\n\ndata: cut off\n");
 

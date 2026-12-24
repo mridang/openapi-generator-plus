@@ -28,12 +28,21 @@ go get petstore
 
 ```go statements
 import (
+	"log"
 	"os"
 
 	"petstore/pkg"
 )
 
-client, err := petstore.NewClientWithToken(os.Getenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"), os.Getenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"), nil)
+host := os.Getenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
+if host == "" {
+	log.Fatal("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL is not set")
+}
+token := os.Getenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
+if token == "" {
+	log.Fatal("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set")
+}
+client, err := petstore.NewClientWithToken(host, token, nil)
 if err != nil {
 	return err
 }

@@ -352,4 +352,34 @@ class PhpModelViewTest {
         DecidedModel view = decided(schema);
         assertEquals("byte", first(classView(model(view)), "additionalTypes").get("type"));
     }
+
+    private static Map<?, ?> exclusive(Schema<?>... variants) {
+        return first(first(view(model(decided(oneOf(null, variants)))), "classes"), "exclusiveUnions");
+    }
+
+    @Test
+    void aSecondVariantOfOneTypeIsNumberedFromTwo() {
+        List<?> accessors = (List<?>) exclusive(string(null), string("ipv4")).get("accessors");
+        assertEquals(List.of("String", "String2"),
+                accessors.stream().map(row -> ((Map<?, ?>) row).get("label")).toList());
+        assertEquals("String", ((Map<?, ?>) accessors.get(1)).get("kind"));
+    }
+
+    @Test
+    void aUnionNamesTheTypesOfItsVariantsOnce() {
+        assertEquals("['string']", exclusive(string(null), string("ipv4")).get("variantTypes"));
+        assertEquals("[\\Ds\\Vector::class, \\Ds\\Set::class, 'string']",
+                exclusive(array(string(null)), string(null)).get("variantTypes"));
+    }
+
+    @Test
+    void aUnionWithAVariantNoTypeTellsApartNamesNone() {
+        assertEquals("null", exclusive(string(null), new Schema<>().type("object")).get("variantTypes"));
+    }
+
+    @Test
+    void aUnionWithAPasswordVariantHidesTheStringItHolds() {
+        assertEquals(", true", exclusive(string("password"), primitive("integer", null)).get("secretArgument"));
+        assertEquals("", exclusive(string(null), primitive("integer", null)).get("secretArgument"));
+    }
 }

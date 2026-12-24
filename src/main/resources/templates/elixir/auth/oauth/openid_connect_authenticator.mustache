@@ -306,17 +306,7 @@ defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator do
 
     headers = %{"Accept" => "application/json"}
 
-    response =
-      case self.api_client do
-        %{__struct__: mod} = c ->
-          if function_exported?(mod, :send_request, 6) do
-            mod.send_request(c, :get, self.openid_connect_url, headers, nil, no_default_headers: true)
-          else
-            mod.send_request(c, :get, self.openid_connect_url, headers, nil)
-          end
-
-        mod when is_atom(mod) -> mod.send_request(:get, self.openid_connect_url, headers, nil)
-      end
+    response = discovery_response(self.api_client, self.openid_connect_url, headers, 0)
 
     # Discovery is an HTTP call like any other: a transport failure is
     # already a NetworkException or NetworkTimeoutException and propagates as is, and
@@ -341,9 +331,13 @@ defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator do
         {:ok, %{} = map} ->
           map
 
-        _ ->
+        {:ok, _other} ->
           raise {{moduleName}}.Errors.SerializationException,
             message: "OIDC discovery document is not a JSON object"
+
+        {:error, _reason} ->
+          raise {{moduleName}}.Errors.SerializationException,
+            message: "OIDC discovery document is not valid JSON"
       end
 
     authorization_endpoint = discovery["authorization_endpoint"]
@@ -384,6 +378,65 @@ defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator do
     Agent.update(self.discovery_cache, &Map.put(&1, :issuer, discovery["issuer"]))
     %{self | delegate: delegate, discovery_expiry: expiry}
   end
+
+  # The discovery GET is an idempotent request like any other, so it is retried under the retry
+  # settings of the transport: a 408, 409, 429 or 5xx answer other than 501, and a dropped connection
+  # that is not a TLS failure. The token POST is not retried.
+  defp discovery_response(api_client, url, headers, retries) do
+    clock = {{moduleName}}.Clock.for_client(api_client)
+
+    result =
+      try do
+        {:ok, request_discovery(api_client, url, headers)}
+      rescue
+        error in [{{moduleName}}.Errors.NetworkException, {{moduleName}}.Errors.NetworkTimeoutException] ->
+          {:error, error, __STACKTRACE__}
+      end
+
+    case discovery_delay(result, retries, max_retries(api_client), clock) do
+      nil ->
+        case result do
+          {:ok, response} -> response
+          {:error, error, stacktrace} -> reraise error, stacktrace
+        end
+
+      delay ->
+        clock.sleep(delay)
+        discovery_response(api_client, url, headers, retries + 1)
+    end
+  end
+
+  defp request_discovery(api_client, url, headers) do
+    case api_client do
+      %{__struct__: mod} = c ->
+        if function_exported?(mod, :send_request, 6) do
+          mod.send_request(c, :get, url, headers, nil, no_default_headers: true)
+        else
+          mod.send_request(c, :get, url, headers, nil)
+        end
+
+      mod when is_atom(mod) ->
+        mod.send_request(:get, url, headers, nil)
+    end
+  end
+
+  defp discovery_delay(_result, retries, max, _clock) when retries >= max, do: nil
+
+  defp discovery_delay({:ok, %{status_code: status} = response}, retries, _max, clock) do
+    if {{moduleName}}.Api.BaseApi.retryable_status?(status) do
+      {{moduleName}}.Api.BaseApi.retry_after_ms(Map.get(response, :headers), clock.now()) ||
+        {{moduleName}}.Api.BaseApi.backoff_delay(retries + 1, :rand.uniform())
+    end
+  end
+
+  defp discovery_delay({:error, %{cause: %{reason: {:tls_alert, _}}}, _stacktrace}, _retries, _max, _clock), do: nil
+
+  defp discovery_delay({:error, _error, _stacktrace}, retries, _max, _clock) do
+    {{moduleName}}.Api.BaseApi.backoff_delay(retries + 1, :rand.uniform())
+  end
+
+  defp max_retries(%{transport_options: %{max_retries: retries}}) when is_integer(retries), do: retries
+  defp max_retries(_api_client), do: 0
 
   # Validate the claims of the id_token of a code exchange (OpenID Connect Core
   # 3.1.3.7): the nonce of the authorization URL when one was sent, the

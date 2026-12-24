@@ -1489,6 +1489,42 @@ test('an unusable device authorization response fails with the exact OAuth2 toke
     ['{"device_code":"D","user_code":"U","verification_uri":7}', 'Device authorization response missing or empty verification_uri field'],
 ]);
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a negative or malformed lifetime and interval of a device response are read as zero', function (string $expiresIn, string $interval): void {
+    $client = new MockTokenApiClient();
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $client->enqueueResponse(deviceAnswer(200, '{"device_code":"D","user_code":"U","verification_uri":"https://v","expires_in":' . $expiresIn . ',"interval":' . $interval . '}'));
+
+    $answer = deviceAuthenticator($client)->requestDeviceAuthorization();
+
+    expect($answer->expiresIn)->toBe(0);
+    expect($answer->interval)->toBe(0);
+})->group('langphp088')->with([
+    'negative integers' => ['-600', '-1'],
+    'negative floats' => ['-0.5', '-1.5'],
+    'a negative string' => ['"-600"', '"-1"'],
+    'a string with no digit on one side of the point' => ['"3600."', '".5"'],
+]);
+
+test('cancelling the poll for a device token ends it with the cancelled error', function (): void {
+    $client = new MockTokenApiClient();
+    $authenticator = deviceAuthenticator($client);
+    $token = new CancellationToken();
+    CancellationScope::cancelAfter($token, 100);
+    $started = microtime(true);
+
+    expect(fn () => $authenticator->pollForToken(deviceAuthorization(30), $token))->toThrow(CancelledException::class);
+
+    expect(microtime(true) - $started)->toBeLessThan(10.0);
+    expect($client->capturedRequests)->toBe([]);
+    expect(CancellationScope::current())->toBeNull();
+
+    $before = new CancellationToken();
+    $before->cancel();
+    expect(fn () => $authenticator->pollForToken(deviceAuthorization(0), $before))->toThrow(CancelledException::class);
+    expect($client->capturedRequests)->toBe([]);
+})->group('langphp089');
+
 test('a non-2xx device authorization answer fails with the OAuth2 server error', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(deviceAnswer(400, '{"error":"invalid_client"}'));

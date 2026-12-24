@@ -41,7 +41,7 @@ impl<'de> serde::Deserialize<'de> for TicketTempo {
             1 => Ok(TicketTempo::Number1),
             2 => Ok(TicketTempo::Number2),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value} for enum TicketTempo"
+                "Unexpected value '{value}' for enum TicketTempo"
             ))),
         }
     }

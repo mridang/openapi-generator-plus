@@ -102,11 +102,42 @@ internal enum ObjectSerializer {
     init?(intValue: Int) { return nil }
   }
 
+  /* A key of an object that is not a model, with its position among its siblings: it is written where it
+     stands in the list, as a model's keys are written in the order its `CodingKeys` declare. */
+  private struct PositionedKey: CodingKey {
+    let stringValue: String
+    let position: Int
+    var intValue: Int? { return nil }
+    init(stringValue: String) {
+      self.stringValue = stringValue
+      self.position = 0
+    }
+    init?(intValue: Int) { return nil }
+    init(_ stringValue: String, position: Int) {
+      self.stringValue = stringValue
+      self.position = position
+    }
+  }
+
+  /// An object written key by key in the order given, for the merged object of an anyOf: the keys keep the
+  /// order of the variants and of their properties, where a plain map writes them sorted.
+  struct OrderedObject: Encodable {
+    let entries: [(key: String, value: AnyCodable)]
+
+    func encode(to encoder: Encoder) throws {
+      var container = encoder.container(keyedBy: PositionedKey.self)
+      for (position, entry) in entries.enumerated() {
+        try container.encode(entry.value, forKey: PositionedKey(entry.key, position: position))
+      }
+    }
+  }
+
   /// The position of a key among the cases of the model's `CodingKeys`.
   private static func declarationIndex(of key: CodingKey) -> Int? {
     func position<K: CaseIterable & CodingKey>(_ known: K) -> Int? {
       return K.allCases.enumerated().first { $0.element.stringValue == known.stringValue }?.offset
     }
+    if let positioned = key as? PositionedKey { return positioned.position }
     guard let known = key as? any (CaseIterable & CodingKey) else { return nil }
     return position(known)
   }

@@ -256,6 +256,16 @@ describe("DefaultApiClient unit", () => {
     }
   });
 
+  // bhv: streaming046
+  it("a negative body length is refused with one text and the argument error", () => {
+    expect(() =>
+      BodySource.once(
+        (async function* (): AsyncGenerator<Uint8Array> {})(),
+        -5,
+      ),
+    ).toThrow(new RangeError("The length of a body cannot be negative"));
+  });
+
   // bhv: transport054
   it("sends get request and returns response", async () => {
     const client = new DefaultApiClient();
@@ -1342,6 +1352,16 @@ describe("DefaultApiClient.decodeBody charset handling", () => {
     expect(
       DefaultApiClient.decodeBody(buf, "text/plain; charset=ISO-8859-1"),
     ).toBe("é");
+    // The parameter is found by its exact name, with optional spaces around the equals sign.
+    expect(
+      DefaultApiClient.decodeBody(buf, "text/plain; charset = ISO-8859-1"),
+    ).toBe("é");
+    expect(
+      DefaultApiClient.decodeBody(
+        Buffer.from([0xc3, 0xa9]),
+        "text/plain; xcharset=ISO-8859-1",
+      ),
+    ).toBe("é");
   });
 
   // bhv: serializationwire034
@@ -1373,6 +1393,21 @@ describe("DefaultApiClient.decodeBody charset handling", () => {
     expect(
       DefaultApiClient.decodeBody(buf, 'text/plain; charset="ISO-8859-1"'),
     ).toBe("é");
+    expect(
+      DefaultApiClient.decodeBody(buf, "text/plain; charset = iso-8859-1"),
+    ).toBe("é");
+    expect(
+      DefaultApiClient.decodeBody(buf, "text/plain; xcharset=iso-8859-1"),
+    ).toBe("\ufffd");
+  });
+
+  // bhv: langnode183
+  it("a leading byte order mark stays in a UTF-8 text body", () => {
+    const bytes = Buffer.from([0xef, 0xbb, 0xbf, 0x68, 0x69]);
+    expect(DefaultApiClient.decodeBody(bytes, "text/plain")).toBe("\ufeffhi");
+    expect(
+      DefaultApiClient.decodeBody(bytes, "text/plain; charset=utf-8"),
+    ).toBe("\ufeffhi");
   });
 
   // bhv: serializationwire033
@@ -5586,7 +5621,7 @@ describe("DefaultApiClient multipart parts and bodies (misc behaviours)", () => 
         "POST",
         url,
         {},
-        { tags: ["a", "b"], name: "x" },
+        { tags: ["a", null, "b"], name: "x" },
       );
       const body = getBody();
       expect(body.split('name="tags"').length - 1).toBe(2);

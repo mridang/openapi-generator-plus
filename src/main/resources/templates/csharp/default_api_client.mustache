@@ -1010,7 +1010,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         /* A multipart body keeps a declared plain multipart/<subtype> and falls
            back to multipart/form-data when the declared value is anything else
            (parameters, a space, an empty subtype), so it never reaches the wire. */
-        if (body is Dictionary<string, object> && contentType != null
+        if ((body is Dictionary<string, object> || body is ValueSerializer.OrderedParts) && contentType != null
             && contentType.StartsWith("multipart/", StringComparison.OrdinalIgnoreCase))
         {
             contentType = MultipartMediaType(contentType);
@@ -1040,6 +1040,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             if (
                 contentType != null
                 && body is not Dictionary<string, object>
+                && body is not ValueSerializer.OrderedParts
                 && body is not string
             )
             {
@@ -1057,7 +1058,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             }
             else if (
                 contentType != null
-                && body is Dictionary<string, object>
+                && (body is Dictionary<string, object> || body is ValueSerializer.OrderedParts)
                 && request.Content.Headers.ContentType != null
                 && contentType.StartsWith("multipart/", StringComparison.OrdinalIgnoreCase)
                 && System.Net.Http.Headers.MediaTypeHeaderValue.Parse(contentType).MediaType
@@ -1960,6 +1961,22 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         return "multipart/" + AsciiLower(subtype);
     }
 
+    /// <summary>
+    /// Writes the boundary of a multipart body without quotes, as every other SDK does: the framework
+    /// quotes the parameter, which a boundary made of token characters does not need.
+    /// </summary>
+    private static void UnquoteBoundary(MultipartContent multipart)
+    {
+        System.Net.Http.Headers.NameValueHeaderValue? parameter = multipart
+            .Headers.ContentType?.Parameters.FirstOrDefault(candidate =>
+                string.Equals(candidate.Name, "boundary", StringComparison.OrdinalIgnoreCase)
+            );
+        if (parameter?.Value is { Length: > 1 } value && value[0] == '"' && value[^1] == '"')
+        {
+            parameter.Value = value[1..^1];
+        }
+    }
+
     private static MultipartFormDataContent BuildMultipartContent(
         Dictionary<string, object> formParts,
         ObjectSerializer serializer,
@@ -1994,6 +2011,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 AddMultipartField(multipart, wrappedPart.Key, partValue, serializer, encoding);
             }
         }
+        UnquoteBoundary(multipart);
         return multipart;
     }
 
@@ -2028,6 +2046,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             SetPartDisposition(content, "form-data");
             multipart.Add(ApplyPartEncoding(content, encoding));
         }
+        UnquoteBoundary(multipart);
         return multipart;
     }
 
@@ -2105,6 +2124,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         using System.Text.Json.JsonDocument document = System.Text.Json.JsonDocument.Parse(serializer.Serialize(value));
         foreach (System.Text.Json.JsonProperty property in document.RootElement.EnumerateObject())
         {
+            ValidateMultipartFieldName(property.Name);
             _ = nested.Named.TryGetValue(property.Name, out ValueSerializer.PartEncoding? declared);
             IEnumerable<System.Text.Json.JsonElement> items = property.Value.ValueKind == System.Text.Json.JsonValueKind.Array
                 ? property.Value.EnumerateArray().ToList()
@@ -2148,6 +2168,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         ValueSerializer.EncodedPart? encoding
     )
     {
+        ValidateMultipartFieldName(name);
         if (encoding is not null && IsNestedMultipart(encoding))
         {
             MultipartContent nestedContent = NestedPartContent(value, encoding, serializer);
@@ -2182,7 +2203,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 multipart.Add(ApplyPartEncoding(fileContent, encoding));
                 break;
             case string s:
-                ValidateMultipartFilename(name);
                 StringContent stringContent = BuildTextPart(s);
                 _ = stringContent.Headers.Remove("Content-Disposition");
                 _ = stringContent.Headers.TryAddWithoutValidation(
@@ -2199,7 +2219,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                        canonical Stringify form (true, not True; invariant
                        culture; .fff+00:00 date-times; enum wire values). Only
                        models, maps and other objects become JSON parts. */
-                    ValidateMultipartFilename(name);
                     StringContent scalarContent = BuildTextPart(ObjectSerializer.Stringify(value));
                     _ = scalarContent.Headers.Remove("Content-Disposition");
                     _ = scalarContent.Headers.TryAddWithoutValidation(
@@ -2210,7 +2229,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 }
                 else
                 {
-                    ValidateMultipartFilename(name);
                     /* Route the model part through the SDK's configured
                        ObjectSerializer rather than a bare
                        JsonSerializer.Serialize(value) call. The bare call would
@@ -2353,6 +2371,29 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 throw new ArgumentException(
                     "multipart filename must not contain CR, LF, or NUL characters",
                     nameof(filename));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Rejects multipart field names that would allow Content-Disposition
+    /// header injection or smuggling. Throws <see cref="ArgumentException"/>
+    /// when the name contains CR, LF, or NUL characters.
+    /// </summary>
+    /// <param name="name">The field name to validate.</param>
+    public static void ValidateMultipartFieldName(string? name)
+    {
+        if (name is null)
+        {
+            return;
+        }
+        foreach (char c in name)
+        {
+            if (c == '\r' || c == '\n' || c == '\0')
+            {
+                throw new ArgumentException(
+                    "multipart field name must not contain CR, LF, or NUL characters",
+                    nameof(name));
             }
         }
     }

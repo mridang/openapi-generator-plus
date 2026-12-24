@@ -43,6 +43,9 @@ impl serde::Serialize for SlotChoice2 {
                 other => return other.serialize(serializer),
             }
         }
+        if !self.matches_any() {
+            return Err(S::Error::custom("SlotChoice2 has no instance to serialize"));
+        }
         serde_json::Value::Object(merged).serialize(serializer)
     }
 }

@@ -30,7 +30,7 @@ public final class BasicAuthenticator extends BaseAuthenticator {
    * @param username the Basic auth user-id
    * @param password the Basic auth password
    */
-  public BasicAuthenticator(String host, String username, String password) {
+  public BasicAuthenticator(String host, @Nullable String username, @Nullable String password) {
     this(host, username, password == null ? null : new SecretString(password));
   }
 
@@ -41,28 +41,28 @@ public final class BasicAuthenticator extends BaseAuthenticator {
    * @param username the Basic auth user-id
    * @param passwordSecret the Basic auth password
    */
-  public BasicAuthenticator(String host, String username, @Nullable SecretString passwordSecret) {
+  public BasicAuthenticator(
+      String host, @Nullable String username, @Nullable SecretString passwordSecret) {
     final String password = passwordSecret == null ? null : passwordSecret.expose();
-    if (username != null) {
-      for (int i = 0; i < username.length(); i++) {
-        char c = username.charAt(i);
-        if (c == '\r' || c == '\n' || c == '\0') {
-          throw new IllegalArgumentException(
-              "Basic auth username must not contain CR, LF, or NUL characters");
-        }
-        if (c == ':') {
-          throw new IllegalArgumentException(
-              "Basic auth username must not contain ':' (RFC 7617 §2)");
-        }
+    if (username == null || password == null) {
+      throw new IllegalArgumentException("Basic auth needs both a username and a password");
+    }
+    for (int i = 0; i < username.length(); i++) {
+      char c = username.charAt(i);
+      if (c == '\r' || c == '\n' || c == '\0') {
+        throw new IllegalArgumentException(
+            "Basic auth username must not contain CR, LF, or NUL characters");
+      }
+      if (c == ':') {
+        throw new IllegalArgumentException(
+            "Basic auth username must not contain ':' (RFC 7617 §2)");
       }
     }
-    if (password != null) {
-      for (int i = 0; i < password.length(); i++) {
-        char c = password.charAt(i);
-        if (c == '\r' || c == '\n' || c == '\0') {
-          throw new IllegalArgumentException(
-              "Basic auth password must not contain CR, LF, or NUL characters");
-        }
+    for (int i = 0; i < password.length(); i++) {
+      char c = password.charAt(i);
+      if (c == '\r' || c == '\n' || c == '\0') {
+        throw new IllegalArgumentException(
+            "Basic auth password must not contain CR, LF, or NUL characters");
       }
     }
     this.host = host;
@@ -77,10 +77,7 @@ public final class BasicAuthenticator extends BaseAuthenticator {
 
   @Override
   public Map<String, String> getAuthHeaders() {
-    String credentials =
-        (username == null ? "" : username)
-            + ":"
-            + (passwordSecret == null ? "" : passwordSecret.expose());
+    String credentials = username + ":" + java.util.Objects.requireNonNull(passwordSecret).expose();
     String authHeader =
         "Basic "
             + Base64.getEncoder()

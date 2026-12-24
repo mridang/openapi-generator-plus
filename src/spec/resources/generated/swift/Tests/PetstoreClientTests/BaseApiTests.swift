@@ -88,6 +88,28 @@ import Testing
     }
   }
 
+  /// An authenticator whose renewal throws the given error once it has been invalidated.
+  private final class ThrowingReauthAuth: BaseAuthenticator, AccessTokenInvalidating,
+    @unchecked Sendable
+  {
+    let failure: Error
+    var renewalFailed = false
+
+    init(failure: Error) {
+      self.failure = failure
+      super.init()
+    }
+
+    func invalidateAccessToken() {
+      renewalFailed = true
+    }
+    override func host() -> String { return "" }
+    override func authHeaders() async throws -> [String: String] {
+      if renewalFailed { throw failure }
+      return ["Authorization": "Bearer t1"]
+    }
+  }
+
   /// Answers each request with the next status, recording every request.
   private final class ScriptedApiClient: ApiClient, @unchecked Sendable {
     var statuses: [Int]
@@ -1019,6 +1041,36 @@ import Testing
     #expect(client.seenAuthorization == ["Bearer t1"])
   }
 
+  /* A renewal that fails with an error of its own leaves the 401 as the answer. */
+  // bhv: langswift099
+  @Test("a renewal that fails with its own error after a 401 leaves the 401")
+  func testARenewalThatFailsWithItsOwnErrorAfterA401LeavesThe401() async throws {
+    struct RenewalError: Error {}
+    let client = ScriptedApiClient(statuses: [401, 200])
+    let auth = ThrowingReauthAuth(failure: RenewalError())
+    let config = ConfigurationBuilder().baseURL("https://example.com").build()
+    let api = PetApi(apiClient: client, config: config, authenticator: auth)
+
+    await #expect(throws: UnauthorizedException.self) {
+      _ = try await api.getPetById(petId: 1)
+    }
+    #expect(client.seenAuthorization == ["Bearer t1"])
+  }
+
+  /* A renewal the caller cancelled is a cancellation, never the 401. */
+  // bhv: langswift100
+  @Test("a cancelled renewal after a 401 is a cancellation and not the 401")
+  func testACancelledRenewalAfterA401IsACancellationAndNotThe401() async throws {
+    let client = ScriptedApiClient(statuses: [401, 200])
+    let auth = ThrowingReauthAuth(failure: CancellationError())
+    let config = ConfigurationBuilder().baseURL("https://example.com").build()
+    let api = PetApi(apiClient: client, config: config, authenticator: auth)
+
+    await #expect(throws: CancellationError.self) {
+      _ = try await api.getPetById(petId: 1)
+    }
+  }
+
   /* A bearer token is not one this SDK fetched, so a 401 is never replayed. */
   // bhv: retries002
   @Test("a 401 is not replayed when the authenticator cannot refresh its token")
@@ -1531,6 +1583,10 @@ import Testing
       #expect(str != nil)
       #expect(str!.contains("name=alice"))
     }
+    // A byte field is a scalar: its base64 text, never a quoted JSON string.
+    let bytes = try? BaseApi.serializeBody(
+      ["thumb": Data("hi".utf8)] as [String: Any], contentType: "application/x-www-form-urlencoded")
+    #expect(bytes.flatMap { String(data: $0, encoding: .utf8) } == "thumb=aGk%3D")
   }
 
   // form-urlencoded-space-plus-vs-pct20: application/x-www-form-urlencoded
@@ -1567,7 +1623,15 @@ import Testing
     }
   }
 
-  // bhv: serialization007
+  // bhv: langswift116
+    @Test("a byte field of a form urlencoded body is written as its base64 text")
+    func testAByteFieldOfAFormUrlencodedBodyIsWrittenAsItsBase64Text() throws {
+        let params: [String: Any] = ["thumb": Data("hi".utf8)]
+        let result = try BaseApi.serializeBody(params, contentType: "application/x-www-form-urlencoded")
+        #expect(result.flatMap { String(data: $0, encoding: .utf8) } == "thumb=aGk%3D")
+    }
+
+    // bhv: serialization007
   @Test("a literal plus sign is sent as %2B and non-ASCII text as percent-encoded UTF-8 bytes")
   func testALiteralPlusSignIsSentAs2BAndNonASCIITextAsPercentEncodedUTF8Bytes() {
     let params: [String: Any] = ["q": "a+b"]
@@ -1629,6 +1693,22 @@ import Testing
     if let cookie = mockClient.lastHeaders["Cookie"] {
       #expect(cookie.contains("session=abc123"))
     }
+  }
+
+  /* A Cookie header that is empty is no cookie: the credential cookie is not written after a separator. */
+  // bhv: langswift101
+  @Test("an empty cookie header is treated as absent when a credential cookie is added")
+  func testAnEmptyCookieHeaderIsTreatedAsAbsentWhenACredentialCookieIsAdded() async throws {
+    let mockClient = MockApiClient()
+    mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"
+    let config = ConfigurationBuilder().baseURL("https://example.com")
+      .defaultHeader(name: "Cookie", value: "").build()
+    let auth = MockAuth(cookies: ["session": "abc123"])
+    let api = PetApi(apiClient: mockClient, config: config, authenticator: auth)
+
+    _ = try await api.getPetById(petId: 1)
+
+    #expect(mockClient.lastHeaders["Cookie"] == "session=abc123")
   }
 
   /* An authenticator cookie holding characters RFC 6265 forbids is a caller
@@ -1748,6 +1828,18 @@ import Testing
     let mockClient = MockApiClient()
     try await constraintApi(mockClient, validate: true).submitAllowance(allowance: allowance)
     #expect(mockClient.calls == 1)
+  }
+
+  /* A trailing line feed does not satisfy an end anchor: the pattern ends at the end of the whole value. */
+  @Test(arguments: [
+    (Allowance(label: "abc\n"), "Invalid request body: label must match the pattern ^[a-z]+$"),
+    (Allowance(label: "ab\nde"), "Invalid request body: label must match the pattern ^[a-z]+$"),
+  ])
+  // bhv: langswift108
+  func testAPatternEndAnchorEndsTheWholeValueSoALineFeedDoesNotPassIt(
+    allowance: Allowance, message: String
+  ) async {
+    await expectConstraintRefused(MockApiClient(), allowance, message)
   }
 
   // MARK: - Query parameter serialization
@@ -2038,6 +2130,20 @@ import Testing
       "space must still be percent-encoded, got: \(spaced)")
   }
 
+  // An exploded object-valued parameter with allowReserved keeps the reserved characters of each field
+  // literal and still writes one pair per field under the field's own name.
+  // bhv: langswift117
+  @Test("an allow reserved object parameter writes each field with its reserved characters literal")
+  func testAnAllowReservedObjectParameterWritesEachFieldWithItsReservedCharactersLiteral() {
+    let object = ValueSerializer.ObjectParameter(
+      fields: [(name: "breed", value: "a/b:c"), (name: "min age", value: "3")], failure: nil)
+    let encoded = BaseApi.buildQueryString(
+      ["criteria": ValueSerializer.AllowReservedValue(value: object)])
+    #expect(encoded == "breed=a/b:c&min%20age=3", "got: \(encoded)")
+    let plain = BaseApi.buildQueryString(["criteria": object])
+    #expect(plain == "breed=a%2Fb%3Ac&min%20age=3", "got: \(plain)")
+  }
+
   // '#', '[' and ']' are percent-encoded by the encoder itself, so the bytes
   // it produces are the bytes the HTTP client sends.
   // bhv: langswift010
@@ -2140,6 +2246,24 @@ import Testing
   @Test("a binary return type gets the raw bytes of a JSON body")
   func testABinaryReturnTypeGetsTheRawBytesOfAJSONBody() async throws {
     let json = "{\"method\":\"GET\"}"
+    let mockClient = MockApiClient()
+    mockClient.responseBody = json
+    mockClient.responseHeaders = ["Content-Type": "application/json"]
+    let config = ConfigurationBuilder().baseURL("https://example.com").build()
+    let api = PetApi(apiClient: mockClient, config: config)
+    let params = BaseApi.InvokeAPIParams(
+      method: "GET", path: "/items", queryParams: [:],
+      headerParams: [:], body: nil,
+      accepts: ["application/json"], contentType: "application/json",
+      returnType: "Data", auth: BaseApi.noAuthSentinel)
+    let result = try await api.invokeAPIForResult(params, as: Data.self)
+    #expect(result.data == Data(json.utf8))
+  }
+
+  /* A binary return type gets the raw bytes of a JSON body that is an array or a scalar, never a parsed value. */
+  @Test(arguments: ["[1,2,3]", "5", "-1.5", "true", "null"])
+  // bhv: langswift112
+  func testABinaryReturnTypeGetsTheRawBytesOfAJSONArrayOrScalarBody(json: String) async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = json
     mockClient.responseHeaders = ["Content-Type": "application/json"]
@@ -2525,6 +2649,29 @@ import Testing
     #expect(throws: ConfigurationException.self) {
       _ = try body.open()
     }
+  }
+
+  /* The properties of a nested multipart part are written in the order the object is written: a model's declaration order. */
+  // bhv: langswift098
+  @Test("the properties of a nested multipart part follow the declaration order of the object")
+  func testThePropertiesOfANestedMultipartPartFollowTheDeclarationOrderOfTheObject() throws {
+    struct Ranked: Codable {
+      let zeta: Int
+      let alpha: Int
+      enum CodingKeys: String, CodingKey, CaseIterable {
+        case zeta
+        case alpha
+      }
+    }
+    let nested = ValueSerializer.NestedEncoding(named: [:], prefix: [], item: nil)
+    var fields: OrderedParams<Any> = [:]
+    fields["payload"] = ValueSerializer.EncodedPart(
+      value: Ranked(zeta: 1, alpha: 2), contentType: "multipart/mixed", headers: [], nested: nested)
+    let body = try BaseApi.buildMultipartSource(ordered: fields, boundary: "b").joinedInMemory()
+    let text = String(decoding: body, as: UTF8.self)
+    let zeta = try #require(text.range(of: "name=\"zeta\""))
+    let alpha = try #require(text.range(of: "name=\"alpha\""))
+    #expect(zeta.lowerBound < alpha.lowerBound)
   }
 
   /* An authenticator passed for one call overrides the client-level one. */
@@ -3502,6 +3649,22 @@ import Testing
     _ = try await api.invokeAPI(params)
     #expect(transport.urls.first?.contains("api_key=abc123") == true)
   }
+    /* The API-key query wrapper joins its key with an ampersand when the path already carries a query. */
+    // bhv: langswift115
+    @Test("the API key query wrapper joins its key with an ampersand when the path already has a query")
+    func testTheAPIKeyQueryWrapperJoinsItsKeyWithAnAmpersandWhenThePathAlreadyHasAQuery() async throws {
+        let transport = ScriptedTransport([.status(200)])
+        let auth = try ApiKeyQueryAuthenticator(host: "https://example.com", apiKey: "abc123")
+        let config = ConfigurationBuilder().baseURL("https://example.com").build()
+        let api = BaseApi(apiClient: transport, config: config, authenticator: auth)
+        let params = BaseApi.InvokeAPIParams(
+            method: "get", path: "/items?cursor=2", queryParams: [:], headerParams: [:], body: nil,
+            accepts: ["application/json"], contentType: "application/json", returnType: "String",
+            auth: nil, operationId: "listItems", urlTemplate: "/items")
+        _ = try await api.invokeAPI(params)
+        #expect(transport.urls.first?.hasSuffix("/items?cursor=2&api_key=abc123") == true)
+    }
+
 
   /* An operation whose named schemes the client does not hold is served by the client's default authenticator. */
   // bhv: misc197
@@ -4806,6 +4969,18 @@ extension TraceContextUtilTests {
       items.append(item)
     }
     #expect(items == ["first", "http://localhost/items?page=2"])
+  }
+
+  /* Only the first rel parameter of a link counts, even when it is empty, and its types are split on any white space. */
+  // bhv: langswift103
+  @Test(
+    "the first rel parameter of a link counts even when it is empty and its types split on any white space"
+  )
+  func testTheFirstRelParameterOfALinkCountsEvenWhenItIsEmptyAndItsTypesSplitOnAnyWhiteSpace() {
+    #expect(LinkHeader.next("<https://api.example.com/pets?page=2>; rel=\"\"; rel=\"next\"") == nil)
+    #expect(
+      LinkHeader.next("<https://api.example.com/pets?page=2>; rel=\"prev\nnext\"")
+        == "https://api.example.com/pets?page=2")
   }
 
   // bhv: pagination034

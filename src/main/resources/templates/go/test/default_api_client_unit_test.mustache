@@ -70,6 +70,16 @@ func TestDefaultApiClientUnit_ACustomUserAgentSetInTheTransportOptionsIsSentInTh
 	}
 }
 
+// bhv: streaming046
+func TestDefaultApiClientUnit_ANegativeBodyLengthIsRefusedWithOneText(t *testing.T) {
+	defer func() {
+		if got := recover(); got != "The length of a body cannot be negative" {
+			t.Errorf("expected the shared refusal, got %v", got)
+		}
+	}()
+	BodyFromBytes([]byte("x")).WithLength(-5)
+}
+
 // bhv: transport042
 func TestDefaultApiClientUnit_InjectsDefaultUserAgentWhenNotExplicitlySet(t *testing.T) {
 	t.Parallel()
@@ -6125,13 +6135,13 @@ func TestDefaultApiClientUnit_AStreamedUploadWithAKnownLengthSendsContentLength(
 			t.Errorf("source %d: expected the whole body, not chunked", index)
 		}
 	}
-	if got := sources[0].String(); got != "BodySource(bytes, replayable, length 100000)" {
+	if got := sources[0].String(); got != "BodySource[bytes, 100000 bytes]" {
 		t.Errorf("unexpected string %q", got)
 	}
-	if got := sources[4].String(); got != "BodySource(once, single use, length 100000)" {
+	if got := sources[4].String(); got != "BodySource[single use, 100000 bytes]" {
 		t.Errorf("unexpected string %q", got)
 	}
-	if got := BodyFromFactory(nil).String(); got != "BodySource(factory, replayable, length unknown)" {
+	if got := BodyFromFactory(nil).String(); got != "BodySource[factory, length unknown]" {
 		t.Errorf("unexpected string %q", got)
 	}
 }

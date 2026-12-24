@@ -27,3 +27,7 @@ class Page(Generic[T, C]):
     def __post_init__(self) -> None:
         # Take a copy so the page cannot be changed after it was built.
         object.__setattr__(self, 'items', list(self.items))
+
+    def __repr__(self) -> str:
+        """Shows how many items the page holds and its status, never the items or the body."""
+        return f'Page(items={len(self.items)}, status_code={self.result.status_code})'

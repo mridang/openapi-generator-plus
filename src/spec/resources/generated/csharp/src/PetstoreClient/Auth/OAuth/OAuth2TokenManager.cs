@@ -769,7 +769,7 @@ public sealed class OAuth2TokenManager
             case JsonValueKind.Number:
                 if (element.TryGetInt64(out long asInt))
                 {
-                    return Math.Min(asInt, MaxExpiresInSeconds);
+                    return Math.Clamp(asInt, 0L, MaxExpiresInSeconds);
                 }
                 if (element.TryGetDouble(out double asDouble))
                 {
@@ -849,7 +849,9 @@ public sealed class OAuth2TokenManager
         {
             return 0L;
         }
-        return seconds >= MaxExpiresInSeconds ? MaxExpiresInSeconds : (long)Math.Floor(seconds);
+        return seconds >= MaxExpiresInSeconds
+            ? MaxExpiresInSeconds
+            : Math.Max(0L, (long)Math.Floor(seconds));
     }
 
     /// <summary>Gets the refresh token returned by the token endpoint, if any.</summary>

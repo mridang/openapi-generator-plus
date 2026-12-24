@@ -268,14 +268,6 @@ class GetStagingPetInfoServerStagingServer extends GetStagingPetInfoServer {
   }
 }
 
-/// PetApi provides methods for the Pet API group.
-/// Everything about your Pets
-/// (globs like /pets/* and /pets/**/ and an id of #{petId})
-/// # A line that starts with a hash mark, which a comment reads as a marker.
-/// A line that closes */ early, and one that holds """ triple quotes.
-///
-/// See <https://example.com/docs/pets> Find out more about pets (it's */ here)
-/// on two lines
 /// The contract of [PetApi]: every operation of the Pet API group and its
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
@@ -816,6 +808,14 @@ abstract interface class PetApiInterface {
   ]);
 }
 
+/// PetApi provides methods for the Pet API group.
+/// Everything about your Pets
+/// (globs like /pets/* and /pets/**/ and an id of #{petId})
+/// # A line that starts with a hash mark, which a comment reads as a marker.
+/// A line that closes */ early, and one that holds """ triple quotes.
+///
+/// See <https://example.com/docs/pets> Find out more about pets (it's */ here)
+/// on two lines
 class PetApi extends BaseApi implements PetApiInterface {
   PetApi({
     super.apiClient,

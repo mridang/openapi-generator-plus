@@ -221,10 +221,11 @@ export class BodySource {
     if (length === undefined) {
       return null;
     }
-    if (!Number.isSafeInteger(length) || length < 0) {
-      throw new RangeError(
-        "The length of a body must be a non-negative integer",
-      );
+    if (!Number.isSafeInteger(length)) {
+      throw new RangeError("The length of a body must be an integer");
+    }
+    if (length < 0) {
+      throw new RangeError("The length of a body cannot be negative");
     }
     return length;
   }

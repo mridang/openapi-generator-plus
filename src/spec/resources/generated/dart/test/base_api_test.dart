@@ -4749,10 +4749,20 @@ void main() {
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
+          /* The parameter is found by its exact name, with optional spaces around the equals sign. */
+          final spaced = request.uri.path == '/spaced';
+          final lookalike = request.uri.path == '/lookalike';
           request.response
             ..statusCode = 200
-            ..headers.set('content-type', 'text/plain; charset=ISO-8859-1')
-            ..add([0xE9])
+            ..headers.set(
+              'content-type',
+              lookalike
+                  ? 'text/plain; xcharset=ISO-8859-1'
+                  : spaced
+                  ? 'text/plain; charset = ISO-8859-1'
+                  : 'text/plain; charset=ISO-8859-1',
+            )
+            ..add(lookalike ? [0xC3, 0xA9] : [0xE9])
             ..close();
         });
 
@@ -4769,6 +4779,15 @@ void main() {
             equals('é'),
             reason: 'byte 0xE9 under ISO-8859-1 should decode to é (U+00E9)',
           );
+          for (final path in ['/spaced', '/lookalike']) {
+            final other = await client.sendRequest(
+              'GET',
+              'http://localhost:${server.port}$path',
+              {},
+              null,
+            );
+            expect(other.body, equals('é'), reason: path);
+          }
         } finally {
           await server.close();
         }

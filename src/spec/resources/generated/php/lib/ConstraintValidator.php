@@ -308,7 +308,7 @@ final class ConstraintValidator
         }
         self::minLength($value->label, 2, self::join($prefix, 'label'), 'must be at least 2 characters long');
         self::maxLength($value->label, 5, self::join($prefix, 'label'), 'must be at most 5 characters long');
-        self::pattern($value->label, '/^[a-z]+$/u', self::join($prefix, 'label'), 'must match the pattern ^[a-z]+$');
+        self::pattern($value->label, '/^[a-z]+$/uD', self::join($prefix, 'label'), 'must match the pattern ^[a-z]+$');
         self::minimum($value->count, 1, self::join($prefix, 'count'), 'must be greater than or equal to 1');
         self::maximum($value->count, 10, self::join($prefix, 'count'), 'must be less than or equal to 10');
         self::exclusiveMinimum($value->ratio, 0, self::join($prefix, 'ratio'), 'must be greater than 0');
@@ -343,7 +343,7 @@ final class ConstraintValidator
         if (!$value instanceof \PetstoreClient\Models\AllowanceBadge) {
             return;
         }
-        self::pattern($value->code, '/^[A-Z]+$/u', self::join($prefix, 'code'), 'must match the pattern ^[A-Z]+$');
+        self::pattern($value->code, '/^[A-Z]+$/uD', self::join($prefix, 'code'), 'must match the pattern ^[A-Z]+$');
     }
 
     /** Check a value of the AllowanceTier model; the arguments are those of {@see checkModel()}. */
@@ -390,7 +390,7 @@ final class ConstraintValidator
         self::minLength($value->nickname, 2, self::join($prefix, 'nickname'), 'must be at least 2 characters long');
         self::maxLength($value->nickname, 8, self::join($prefix, 'nickname'), 'must be at most 8 characters long');
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        self::pattern($value->nickname, '/^(?!admin)[a-z\']+$/u', self::join($prefix, 'nickname'), 'must match the pattern ^(?!admin)[a-z\']+$');
+        self::pattern($value->nickname, '/^(?!admin)[a-z\']+$/uD', self::join($prefix, 'nickname'), 'must match the pattern ^(?!admin)[a-z\']+$');
     }
 
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -415,7 +415,7 @@ final class ConstraintValidator
         self::minLength($value->nickname, 2, self::join($prefix, 'nickname'), 'must be at least 2 characters long');
         self::maxLength($value->nickname, 8, self::join($prefix, 'nickname'), 'must be at most 8 characters long');
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        self::pattern($value->nickname, '/^(?!admin)[a-z\']+$/u', self::join($prefix, 'nickname'), 'must match the pattern ^(?!admin)[a-z\']+$');
+        self::pattern($value->nickname, '/^(?!admin)[a-z\']+$/uD', self::join($prefix, 'nickname'), 'must match the pattern ^(?!admin)[a-z\']+$');
     }
 
     /** Check a value of the Quota model; the arguments are those of {@see checkModel()}. */

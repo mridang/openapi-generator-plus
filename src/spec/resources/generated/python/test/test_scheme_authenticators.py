@@ -586,7 +586,9 @@ class TestBearerSchemeAuthenticator:
     def test_passing_both_a_token_and_a_token_provider_is_rejected_with_an_error(
         self, module: str, name: str, variables: List[Tuple[str, str]]
     ) -> None:
-        with pytest.raises(ValueError, match="Pass either token or token_provider, not both"):
+        with pytest.raises(
+            ValueError, match="Pass either token or token_provider, not both"
+        ):
             _scheme_class(module, name)(HOST, "explicit", token_provider=lambda: "live")
 
     @pytest.mark.bhv("auth023")

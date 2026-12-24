@@ -141,8 +141,18 @@ final class ConstraintValidator {
       minLength(model.label, 2, prefix, "label", "must be at least 2 characters long");
       maxLength(model.label, 5, prefix, "label", "must be at most 5 characters long");
       pattern(model.label, "^[a-z]+$", prefix, "label", "must match the pattern ^[a-z]+$");
-      minimum(model.count, 1.0, prefix, "count", "must be greater than or equal to 1");
-      maximum(model.count, 10.0, prefix, "count", "must be less than or equal to 10");
+      minimum(
+          model.count,
+          new java.math.BigDecimal("1"),
+          prefix,
+          "count",
+          "must be greater than or equal to 1");
+      maximum(
+          model.count,
+          new java.math.BigDecimal("10"),
+          prefix,
+          "count",
+          "must be less than or equal to 10");
       exclusiveMinimum(model.ratio, 0.0, prefix, "ratio", "must be greater than 0");
       exclusiveMaximum(model.ratio, 1.0, prefix, "ratio", "must be less than 1");
       multipleOf(model.step, 5.0, prefix, "step", "must be a multiple of 5");
@@ -164,11 +174,16 @@ final class ConstraintValidator {
 
     private static void validateAllowanceTier(
         com.example.petstore.models.AllowanceTier model, String prefix) {
-      minimum(model.level, 0.0, prefix, "level", "must be greater than or equal to 0");
+      minimum(
+          model.level,
+          new java.math.BigDecimal("0"),
+          prefix,
+          "level",
+          "must be greater than or equal to 0");
       maxLength(model.name, 3, prefix, "name", "must be at most 3 characters long");
       maximum(
           model.serial,
-          1.8014398509481984E16,
+          new java.math.BigDecimal("18014398509481983"),
           prefix,
           "serial",
           "must be less than or equal to 18014398509481983");
@@ -179,8 +194,18 @@ final class ConstraintValidator {
     }
 
     private static void validateOrder(com.example.petstore.models.Order model, String prefix) {
-      minimum(model.quantity, 1.0, prefix, "quantity", "must be greater than or equal to 1");
-      maximum(model.quantity, 100.0, prefix, "quantity", "must be less than or equal to 100");
+      minimum(
+          model.quantity,
+          new java.math.BigDecimal("1"),
+          prefix,
+          "quantity",
+          "must be greater than or equal to 1");
+      maximum(
+          model.quantity,
+          new java.math.BigDecimal("100"),
+          prefix,
+          "quantity",
+          "must be less than or equal to 100");
     }
 
     private static void validatePet(com.example.petstore.models.Pet model, String prefix) {
@@ -252,9 +277,35 @@ final class ConstraintValidator {
     }
   }
 
+  /**
+   * A {@code $} outside a character class means the end of the whole value, as in the other SDKs:
+   * the JDK engine would also let it match before a final line feed, so it is written {@code \z}.
+   */
+  static String wholeValueAnchors(String regex) {
+    StringBuilder out = new StringBuilder(regex.length() + 4);
+    boolean inClass = false;
+    for (int i = 0; i < regex.length(); i++) {
+      char c = regex.charAt(i);
+      if (c == '\\' && i + 1 < regex.length()) {
+        out.append(c).append(regex.charAt(++i));
+      } else if (c == '[') {
+        inClass = true;
+        out.append(c);
+      } else if (c == ']') {
+        inClass = false;
+        out.append(c);
+      } else if (c == '$' && !inClass) {
+        out.append("\\z");
+      } else {
+        out.append(c);
+      }
+    }
+    return out.toString();
+  }
+
   static Optional<Pattern> compile(String regex) {
     try {
-      return Optional.of(Pattern.compile(regex));
+      return Optional.of(Pattern.compile(wholeValueAnchors(regex)));
     } catch (PatternSyntaxException unsupported) {
       return Optional.empty();
     }
@@ -262,30 +313,89 @@ final class ConstraintValidator {
 
   static void minimum(
       @Nullable Number value, double limit, String prefix, String name, String message) {
-    if (value != null && value.doubleValue() < limit) {
+    if (value != null && !(value.doubleValue() >= limit)) {
+      throw refused(prefix, name, message);
+    }
+  }
+
+  /* An integer bound is compared exactly: a double holds no integer above 2^53, so a value one
+   * past the bound would round onto it and pass. */
+  static void minimum(
+      @Nullable Number value,
+      java.math.BigDecimal limit,
+      String prefix,
+      String name,
+      String message) {
+    if (value != null && compareExact(value, limit) < 0) {
       throw refused(prefix, name, message);
     }
   }
 
   static void maximum(
       @Nullable Number value, double limit, String prefix, String name, String message) {
-    if (value != null && value.doubleValue() > limit) {
+    if (value != null && !(value.doubleValue() <= limit)) {
+      throw refused(prefix, name, message);
+    }
+  }
+
+  static void maximum(
+      @Nullable Number value,
+      java.math.BigDecimal limit,
+      String prefix,
+      String name,
+      String message) {
+    if (value != null && compareExact(value, limit) > 0) {
       throw refused(prefix, name, message);
     }
   }
 
   static void exclusiveMinimum(
       @Nullable Number value, double limit, String prefix, String name, String message) {
-    if (value != null && value.doubleValue() <= limit) {
+    if (value != null && !(value.doubleValue() > limit)) {
+      throw refused(prefix, name, message);
+    }
+  }
+
+  static void exclusiveMinimum(
+      @Nullable Number value,
+      java.math.BigDecimal limit,
+      String prefix,
+      String name,
+      String message) {
+    if (value != null && compareExact(value, limit) <= 0) {
       throw refused(prefix, name, message);
     }
   }
 
   static void exclusiveMaximum(
       @Nullable Number value, double limit, String prefix, String name, String message) {
-    if (value != null && value.doubleValue() >= limit) {
+    if (value != null && !(value.doubleValue() < limit)) {
       throw refused(prefix, name, message);
     }
+  }
+
+  static void exclusiveMaximum(
+      @Nullable Number value,
+      java.math.BigDecimal limit,
+      String prefix,
+      String name,
+      String message) {
+    if (value != null && compareExact(value, limit) >= 0) {
+      throw refused(prefix, name, message);
+    }
+  }
+
+  private static int compareExact(Number value, java.math.BigDecimal limit) {
+    if (value instanceof java.math.BigDecimal exact) {
+      return exact.compareTo(limit);
+    }
+    if (value instanceof java.math.BigInteger integer) {
+      return new java.math.BigDecimal(integer).compareTo(limit);
+    }
+    if (value instanceof Double || value instanceof Float) {
+      return Double.compare(value.doubleValue(), limit.doubleValue());
+    }
+    return java.math.BigDecimal.valueOf(value.longValue()).compareTo(limit);
   }
 
   static void multipleOf(
@@ -294,7 +404,8 @@ final class ConstraintValidator {
       return;
     }
     double quotient = value.doubleValue() / limit;
-    if (Math.abs(quotient - Math.rint(quotient)) >= 1e-9) {
+    /* NaN is a multiple of nothing: it fails every comparison, so the check asks what holds. */
+    if (!(Math.abs(quotient - Math.rint(quotient)) < 1e-9)) {
       throw refused(prefix, name, message);
     }
   }

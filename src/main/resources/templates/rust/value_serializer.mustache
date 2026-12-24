@@ -1748,6 +1748,8 @@ mod tests {
             super::encode_query_allowing_reserved("a:b/c+d e\u{e9}"),
             "a:b/c+d%20e%C3%A9"
         );
+        /* A percent sign is encoded like any character, so an existing triplet is not kept. */
+        assert_eq!(super::encode_query_allowing_reserved("a%2Fb"), "a%252Fb");
     }
 
     #[test]

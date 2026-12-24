@@ -55,7 +55,7 @@ internal sealed class RankConverter : JsonConverter<Rank>
             1 => Rank.LOW,
             2 => Rank.MEDIUM,
             3 => Rank.HIGH,
-            _ => throw new JsonException($"Unknown value '{value}' for enum Rank."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Rank"),
         };
     }
 
@@ -67,7 +67,7 @@ internal sealed class RankConverter : JsonConverter<Rank>
                 Rank.LOW => 1,
                 Rank.MEDIUM => 2,
                 Rank.HIGH => 3,
-                _ => throw new JsonException($"Unknown value '{value}' for enum Rank."),
+                _ => throw new JsonException($"Unexpected value '{value}' for enum Rank"),
             }
         );
     }

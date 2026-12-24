@@ -44,7 +44,7 @@ template elixir/credo_exs.mustache
 template elixir/default_api_client.mustache
 template elixir/dev_dependencies.mustache
 template elixir/editorconfig.mustache
-template elixir/errors/api_error.mustache
+template elixir/errors/api_exception.mustache
 template elixir/errors/bad_gateway_error.mustache
 template elixir/errors/bad_request_error.mustache
 template elixir/errors/cancelled_error.mustache
@@ -102,7 +102,7 @@ template elixir/sse_stream.mustache
 template elixir/stream_body.mustache
 template elixir/test/api/pet_api_test.mustache
 template elixir/test/api/store_api_test.mustache
-template elixir/test/api_error_test.mustache
+template elixir/test/api_exception_test.mustache
 template elixir/test/api_key_authenticator_test.mustache
 template elixir/test/api_result_test.mustache
 template elixir/test/base_api_test.mustache
@@ -160,7 +160,6 @@ loop elixirView.appNameComments
 loop enumValues
 loop envVars
 loop ex.apiKeyHeaderNames
-loop ex.authorNames
 loop ex.binaryStreamCalls
 loop ex.clientSchemes
 loop ex.constraintModels
@@ -298,6 +297,11 @@ template elixir/models/model_discriminated_base.mustache
 template elixir/models/model_ex_discriminated.mustache
 template elixir/models/model_ex_discriminators.mustache
 template elixir/models/model_discriminator_functions.mustache
+template elixir/test/body_source_test.mustache
+template elixir/test/main_module_test.mustache
+template elixir/test/page_test.mustache
+template elixir/test/paginator_test.mustache
+template elixir/test/response_headers_test.mustache
 loop vendorExtensions.ex.orderedBodies
 loop exValueNotes
 loop vendorExtensions.decided.queryStrings
@@ -309,6 +313,7 @@ loop ex.oauthDeviceLines
 loop ex.digestLines
 loop ex.authorLines
 loop ex.closeWithoutExampleLines
+loop ex.maintainerNames
 loop readLines
 loop elixirHeaders.scalarHelperLines
 loop vendorExtensions.ex.deprecatedDocLines

@@ -2705,6 +2705,15 @@ final class PetApiTests {
     _ = try await api.findPetsByStatus(
       options: FindPetsByStatusOptions(status: "sold", rawQuery: "a=1&a=2&b=%20x%2B&c=%7E"))
     #expect(querySent(mockClient) == "status=sold&a=1&a=2&b=%20x%2B&c=%7E")
+    /* A base URL that already has a query takes the built query after an ampersand, not a second question mark. */
+    let mockWithQuery = MockApiClient()
+    mockWithQuery.responseStatusCode = 200
+    mockWithQuery.responseBody = "[]"
+    let withQuery = PetApi(
+      apiClient: mockWithQuery, config: ConfigurationBuilder().baseURL("http://localhost/v2?cursor=2").build())
+    _ = try await withQuery.findPetsByStatus(options: FindPetsByStatusOptions(status: "sold"))
+    #expect(mockWithQuery.lastURL.filter { $0 == "?" }.count == 1)
+    #expect(mockWithQuery.lastURL.hasSuffix("&status=sold"))
   }
 
   /* A raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message. */

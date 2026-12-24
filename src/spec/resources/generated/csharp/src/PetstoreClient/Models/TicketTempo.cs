@@ -46,7 +46,7 @@ internal sealed class TicketTempoConverter : JsonConverter<TicketTempo>
         {
             1 => TicketTempo.Number1,
             2 => TicketTempo.Number2,
-            _ => throw new JsonException($"Unknown value '{value}' for enum TicketTempo."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum TicketTempo"),
         };
     }
 
@@ -61,7 +61,7 @@ internal sealed class TicketTempoConverter : JsonConverter<TicketTempo>
             {
                 TicketTempo.Number1 => 1,
                 TicketTempo.Number2 => 2,
-                _ => throw new JsonException($"Unknown value '{value}' for enum TicketTempo."),
+                _ => throw new JsonException($"Unexpected value '{value}' for enum TicketTempo"),
             }
         );
     }

@@ -3,6 +3,7 @@
 package {{invokerPackage}}.auth.oauth;
 
 import {{invokerPackage}}.ApiClient;
+import {{invokerPackage}}.CancellationToken;
 import {{invokerPackage}}.Clock;
 import {{invokerPackage}}.SystemClock;
 import {{invokerPackage}}.auth.HttpAwareAuthenticator;
@@ -169,6 +170,22 @@ public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
      * @throws OAuth2TokenException  when the device code expires before the user approves it
      */
     public void pollForToken(DeviceAuthorization authorization) {
+        pollForToken(authorization, null);
+    }
+
+    /**
+     * Poll the token endpoint like {@link #pollForToken(DeviceAuthorization)}, until the caller
+     * cancels the poll with a {@link CancellationToken}. A cancelled poll ends with the same
+     * {@link java.util.concurrent.CancellationException} as a cancelled call, at the latest one
+     * second after the cancel, and sends nothing more.
+     *
+     * @param authorization the device authorization to poll for
+     * @param cancellation the token that cancels the poll, or {@code null} for none
+     * @throws OAuth2ServerException when the token endpoint answers with any other error
+     * @throws OAuth2TokenException  when the device code expires before the user approves it
+     * @throws java.util.concurrent.CancellationException when the poll is cancelled
+     */
+    public void pollForToken(DeviceAuthorization authorization, @Nullable CancellationToken cancellation) {
         long interval = authorization.interval();
         long started = clock.nanoTime();
         while (true) {
@@ -176,7 +193,7 @@ public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
             if (elapsed + interval > authorization.expiresIn()) {
                 throw new OAuth2TokenException("Device authorization expired before the user approved it");
             }
-            waitSeconds(interval);
+            waitSeconds(interval, cancellation);
             Map<String, String> params = new LinkedHashMap<>();
             params.put("grant_type", DEVICE_CODE_GRANT);
             params.put("client_id", clientId);
@@ -250,12 +267,27 @@ public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
         return node.asText();
     }
 
-    private void waitSeconds(long seconds) {
+    private void waitSeconds(long seconds, @Nullable CancellationToken cancellation) {
         try {
-            clock.sleep(Duration.ofSeconds(seconds));
+            if (cancellation == null) {
+                clock.sleep(Duration.ofSeconds(seconds));
+                return;
+            }
+            /* One second at a time, so a cancel is seen within a second. */
+            for (long waited = 0; waited < seconds; waited++) {
+                refuseWhenCancelled(cancellation);
+                clock.sleep(Duration.ofSeconds(1));
+            }
+            refuseWhenCancelled(cancellation);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new java.util.concurrent.CancellationException("Polling for the device token was interrupted");
+        }
+    }
+
+    private static void refuseWhenCancelled(CancellationToken cancellation) {
+        if (cancellation.isCancelled()) {
+            throw new java.util.concurrent.CancellationException("The call was cancelled");
         }
     }
 

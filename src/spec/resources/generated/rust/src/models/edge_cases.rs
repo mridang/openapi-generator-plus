@@ -50,7 +50,7 @@ impl<'de> serde::Deserialize<'de> for EdgeCasesPhaseEnum {
             "on-hold" => Ok(EdgeCasesPhaseEnum::OnHold),
             "OUT_OF_STOCK" => Ok(EdgeCasesPhaseEnum::OUTOFSTOCK),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum EdgeCasesPhaseEnum"
+                "Unexpected value '{value}' for enum EdgeCasesPhaseEnum"
             ))),
         }
     }

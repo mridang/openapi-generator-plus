@@ -567,7 +567,6 @@ CallOutcome::final Object? error
 CallOutcome::final ResponseHeaders? headers
 CallOutcome::final int statusCode
 CancellationToken::CancellationToken()
-CancellationToken::Future<void> get whenCancelled
 CancellationToken::String toString()
 CancellationToken::bool get isCancelled
 CancellationToken::void cancel()

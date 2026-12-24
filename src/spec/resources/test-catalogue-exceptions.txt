@@ -299,3 +299,5 @@ dart | serializationobject107 | A Dart DateTime is an instant that is local or U
 dart | serializationobject116 | A Dart DateTime is an instant that is local or UTC and holds no other offset, so the input offset cannot be kept; the instant is kept and written in UTC
 swift | serializationobject107 | A Swift Date is an absolute instant with no zone, so the input offset cannot be kept; the instant is kept and written in UTC
 swift | serializationobject116 | A Swift Date is an absolute instant with no zone, so the input offset cannot be kept; the instant is kept and written in UTC
+rust | streaming046 | A Rust body length is a u64, so a negative length cannot be written
+swift | streaming046 | The Swift refusal is a precondition failure, which ends the process and cannot be asserted in a test

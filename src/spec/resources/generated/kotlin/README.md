@@ -34,8 +34,8 @@ every authentication scheme, transport options, error handling and models.
 import com.example.petstore.Client
 import kotlinx.coroutines.runBlocking
 
-val host = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
-val token = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
+val host = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL") ?: error("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL is not set")
+val token = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN") ?: error("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set")
 Client.withToken(host, token).use { client ->
     val result = runBlocking { client.documents.searchDocuments() }
     println(result)

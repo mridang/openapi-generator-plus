@@ -49,7 +49,7 @@ impl<'de> serde::Deserialize<'de> for PetStatusEnum {
             "pending" => Ok(PetStatusEnum::Pending),
             "sold" => Ok(PetStatusEnum::Sold),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum PetStatusEnum"
+                "Unexpected value '{value}' for enum PetStatusEnum"
             ))),
         }
     }

@@ -127,6 +127,15 @@ class TestAuthenticator < Petstore::Client::Auth::Authenticator
   end
 end
 
+# A plain authenticator that can drop its credential, without HTTP access.
+class InvalidatingAuthenticator < TestAuthenticator
+  attr_reader :dropped
+
+  def invalidate_access_token
+    @dropped = dropped.to_i + 1
+  end
+end
+
 # A token authenticator whose cached token another call renews once t1 has been sent.
 class RenewedElsewhereAuthenticator < Petstore::Client::Auth::BaseAuthenticator
   attr_reader :refused
@@ -736,6 +745,22 @@ describe Petstore::Client::Api::BaseApi do
     test_api.call('GET', '/test/echo', {}, { 'Cookie' => 'theme=dark' }, nil,
                   ['application/json'], 'application/json', nil, auth)
     _(client.captured_headers['Cookie']).must_equal 'theme=dark; session=abc123'
+  end
+
+  # bhv: langruby113
+  it 'credential cookies follow the requirement order and an empty Cookie header counts as absent' do
+    client = CapturingApiClient.new
+    config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
+    test_api = TestableApi.new(client, config)
+    both = Petstore::Client::Auth::AllOfAuthenticator.of(
+      [TestAuthenticator.new(cookies: { 'zed' => '1' }), TestAuthenticator.new(cookies: { 'abc' => '2' })]
+    )
+    test_api.call('GET', '/test/echo', {}, { 'Cookie' => '' }, nil, ['application/json'], 'application/json', nil, both)
+    _(client.captured_headers['Cookie']).must_equal 'zed=1; abc=2'
+
+    test_api.call('GET', '/test/echo', {}, { 'cookie' => 'theme=dark' }, nil, ['application/json'], 'application/json', nil, both)
+    cookies = client.captured_headers.select { |name, _| name.casecmp?('Cookie') }
+    _(cookies.values).must_equal ['theme=dark; zed=1; abc=2']
   end
 
   # bhv: authintegration009
@@ -1761,6 +1786,30 @@ describe Petstore::Client::Api::BaseApi do
     _(result.read).must_equal('{"id":7,"label":"scan"}')
   end
 
+  # bhv: langruby118
+  it 'a binary return type gets a JSON string array or scalar body as the bytes that arrived' do
+    ['"dGVzdA=="', '[1,2,3]', '5', 'true', 'null'].each_case do |body|
+      client = FixedResponseApiClient.new(
+        Petstore::Client::ApiHttpResponse.new(status_code: 200, body: body, headers: { 'Content-Type' => 'application/json' })
+      )
+      config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
+      result = TestableApi.new(client, config).call('GET', '/test/echo', {}, {}, nil, ['application/octet-stream'], nil, 'File')
+      _(result.read).must_equal body
+    end
+  end
+
+  # bhv: langruby119
+  it 'a success body of only white space goes to the decoder and is not taken as no data' do
+    client = FixedResponseApiClient.new(
+      Petstore::Client::ApiHttpResponse.new(status_code: 200, body: "\n", headers: { 'Content-Type' => 'application/json' })
+    )
+    config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
+    test_api = TestableApi.new(client, config)
+
+    _(-> { test_api.call('GET', '/test/echo', {}, {}, nil, ['application/json'], nil, 'Object') })
+      .must_raise Petstore::Client::Errors::SerializationException
+  end
+
   # bhv: serializationwire006
   it 'an empty binary response body yields no value' do
     client = FixedResponseApiClient.new(
@@ -2206,6 +2255,55 @@ describe Petstore::Client::Api::BaseApi do
     api = replay_api(client, client_credentials_auth)
 
     assert_raises(Petstore::Client::Errors::UnauthorizedException) { replay_call(api) }
+    _(client.api_requests.length).must_equal 1
+  end
+
+  # A transport over scripted statuses on the fake clock: every answer takes +step+ seconds.
+  def replay_transport(statuses, clock, step: 0.0, timeouts: [])
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      stub.get('/items') do |env|
+        timeouts << env.request.timeout
+        clock.advance(step)
+        [statuses.shift || 500, { 'content-type' => 'application/json', 'retry-after' => '0' }, '{}']
+      end
+    end
+    connection = Faraday.new('https://api.example.com') { |f| f.adapter :test, stubs }
+    transport = Petstore::Client::TransportOptions.builder.connection(connection).max_retries(2).timeout(10_000).build
+    Petstore::Client::DefaultApiClient.new(transport, clock: clock)
+  end
+
+  def replay_get(client)
+    config = Petstore::Client::Configuration.builder.base_url('https://api.example.com').build
+    TestableApi.new(client, config, RenewedElsewhereAuthenticator.new)
+      .call('GET', '/items', {}, {}, nil, ['application/json'], 'application/json', nil)
+  end
+
+  # bhv: langruby112
+  it 'the replay after a 401 goes on with the timeout and the retry count of the call' do
+    statuses = [503, 503, 401, 503, 200]
+    timeouts = []
+    client = replay_transport(statuses, FakeClock.new(1000.0), step: 3.0, timeouts: timeouts)
+
+    assert_raises(Petstore::Client::Errors::ServiceUnavailableException) { replay_get(client) }
+    _(statuses).must_equal [200]
+    _(timeouts).must_equal [10.0, 7.0, 4.0, 1.0]
+
+    late = replay_transport([401, 200], FakeClock.new(1000.0), step: 11.0)
+    error = assert_raises(Petstore::Client::Errors::NetworkTimeoutException) { replay_get(late) }
+    _(error.message).must_include 'Request timed out after 10000 ms'
+  end
+
+  # bhv: langruby115
+  it 'a replay after a 401 depends on the invalidation method and not on the authenticator type' do
+    invalidating = InvalidatingAuthenticator.new(headers: { 'Authorization' => 'Bearer fixed' })
+    client = ReplayApiClient.new([401, 200])
+    replay_call(replay_api(client, invalidating))
+    _(invalidating.dropped).must_equal 1
+    _(client.api_requests.length).must_equal 2
+
+    http_aware = PerCallHttpAwareAuthenticator.new
+    client = ReplayApiClient.new([401, 200])
+    assert_raises(Petstore::Client::Errors::UnauthorizedException) { replay_call(replay_api(client, http_aware)) }
     _(client.api_requests.length).must_equal 1
   end
 

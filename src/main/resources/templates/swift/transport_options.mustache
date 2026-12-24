@@ -530,6 +530,9 @@ extension TransportOptions: CustomStringConvertible, CustomDebugStringConvertibl
             var parts = URLComponents(url: proxy, resolvingAgainstBaseURL: false)
             if parts?.password != nil {
                 parts?.password = "{{secretPlaceholder}}"
+            } else if parts?.user != nil {
+                /* A user name that stands alone is the credential, as a token is. */
+                parts?.user = "{{secretPlaceholder}}"
             }
             shownProxy = parts?.string ?? proxy.absoluteString
         }

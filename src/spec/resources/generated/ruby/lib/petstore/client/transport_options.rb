@@ -358,12 +358,13 @@ module Petstore::Client
       redacted
     end
 
-    # +url+ with the password in its userinfo replaced by +***+.
+    # +url+ with the password in its userinfo replaced by +***+, or the
+    # whole userinfo when it holds no colon: a lone name is a token.
     # @api private
     # @param url [String, nil] a URL, or +nil+
     # @return [String, nil]
     def self.redact_url(url)
-      url&.sub(%r{\A([A-Za-z][A-Za-z0-9+.-]*://[^/?#@:]*:)[^/?#@]*@}, '\\1***@')
+      url&.sub(%r{\A([A-Za-z][A-Za-z0-9+.-]*://(?:[^/?#@:]*:)?)[^/?#]*@}, '\\1***@')
     end
 
     # A readable form of the options that never reveals secrets: the proxy

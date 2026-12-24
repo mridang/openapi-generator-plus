@@ -41,6 +41,11 @@ impl serde::Serialize for DossierSeconds {
                 other => return other.serialize(serializer),
             }
         }
+        if !self.matches_any() {
+            return Err(S::Error::custom(
+                "DossierSeconds has no instance to serialize",
+            ));
+        }
         serde_json::Value::Object(merged).serialize(serializer)
     }
 }

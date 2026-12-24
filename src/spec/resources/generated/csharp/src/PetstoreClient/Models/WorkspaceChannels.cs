@@ -34,11 +34,16 @@ public record WorkspaceChannels
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(MatchedInstances);
     }
 
-    /// <summary>Keeps the class name as the string form, as a plain class does; a record would print its members.</summary>
+    /// <summary>The string form shows the values the union holds, each in its own string form, so a secret stays masked.</summary>
     public override string ToString()
     {
-        return base.ToString() ?? string.Empty;
+        return $"{GetType().Name}(MatchedInstances={(global::PetstoreClient.ObjectSerializer.Describe(MatchedInstances))})";
     }
+
+    /// <summary>Whether the union holds at least one value and every value it holds is one of its variants.</summary>
+    private bool HoldsOnlyVariants =>
+        MatchedInstances.Count > 0
+        && MatchedInstances.All(instance => false || instance is List<string> || instance is bool);
 
     /// <summary>
     /// Every union variant that successfully validated against the payload.
@@ -74,6 +79,14 @@ public record WorkspaceChannels
         MatchedInstances = matchedInstances;
     }
 
+    /// <summary>Wraps a <c><![CDATA[List<string>]]></c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static WorkspaceChannels FromListString(List<string> value)
+    {
+        return new WorkspaceChannels(value);
+    }
+
     /// <summary>Whether a retained variant is a <c><![CDATA[List<string>]]></c>.</summary>
     /// <returns>True when one is.</returns>
     public bool IsListString()
@@ -85,7 +98,15 @@ public record WorkspaceChannels
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public List<string>? AsListString()
     {
-        return MatchedInstances.OfType<List<string>>().FirstOrDefault();
+        return MatchedInstances.OfType<List<string>>().Select(instance => (List<string>?)instance).FirstOrDefault();
+    }
+
+    /// <summary>Wraps a <c>bool</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static WorkspaceChannels FromBool(bool value)
+    {
+        return new WorkspaceChannels(value);
     }
 
     /// <summary>Whether a retained variant is a <c>bool</c>.</summary>
@@ -99,7 +120,7 @@ public record WorkspaceChannels
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public bool? AsBool()
     {
-        return MatchedInstances.OfType<bool>().FirstOrDefault();
+        return MatchedInstances.OfType<bool>().Select(instance => (bool?)instance).FirstOrDefault();
     }
 
     private sealed class WorkspaceChannelsConverter : JsonConverter<WorkspaceChannels>
@@ -116,12 +137,12 @@ public record WorkspaceChannels
             /* Declaration order: the bare anyOf set is alphabetical. */
             try
             {
-                matched.Add(JsonSerializer.Deserialize<List<string>>(raw, options)!);
+                AddDistinct(matched, JsonSerializer.Deserialize<List<string>>(raw, options)!);
             }
             catch (JsonException) { }
             try
             {
-                matched.Add(JsonSerializer.Deserialize<bool>(raw, options)!);
+                AddDistinct(matched, JsonSerializer.Deserialize<bool>(raw, options)!);
             }
             catch (JsonException) { }
             if (matched.Count > 0)
@@ -138,12 +159,31 @@ public record WorkspaceChannels
             );
         }
 
+        /// <summary>Keeps a match once when two variants decode to equal values, so a decoded value equals one built by a factory.</summary>
+        private static void AddDistinct(List<object> matched, object candidate)
+        {
+            if (
+                !matched.Any(existing =>
+                    global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)
+                )
+            )
+            {
+                matched.Add(candidate);
+            }
+        }
+
         public override void Write(
             Utf8JsonWriter writer,
             WorkspaceChannels value,
             JsonSerializerOptions options
         )
         {
+            if (!value.HoldsOnlyVariants)
+            {
+                throw new JsonException(
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the WorkspaceChannels union"
+                );
+            }
             /* anyOf is inclusive, so emit the union of every retained variant's
              * fields. Serialize each matched variant to its own JSON object and
              * merge their properties into a single object; the last variant to

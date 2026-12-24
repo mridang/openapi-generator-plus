@@ -144,7 +144,8 @@ public final class SwiftResponseHeader {
         String body = header.isBoolean() ? "Bool($0)" : "";
         final StringBuilder integral = new StringBuilder();
         for (final String type : integralValues()) {
-            integral.append(type).append("($0)");
+            // A plain integer is 32 bits wide in every SDK, so a value outside the range is refused.
+            integral.append(header.isInteger() && "Int".equals(type) ? "Int32($0).map { Int($0) }" : type + "($0)");
         }
         body += integral;
         if (decimalValues()) {

@@ -41,7 +41,7 @@ internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
             {{#members}}
             {{{literal}}} => {{classname}}.{{name}},
             {{/members}}
-            _ => throw new JsonException($"Unknown value '{value}' for enum {{classname}}.")
+            _ => throw new JsonException($"Unexpected value '{value}' for enum {{classname}}")
         };
     }
 
@@ -52,7 +52,7 @@ internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
             {{#members}}
             {{classname}}.{{name}} => {{{literal}}},
             {{/members}}
-            _ => throw new JsonException($"Unknown value '{value}' for enum {{classname}}.")
+            _ => throw new JsonException($"Unexpected value '{value}' for enum {{classname}}")
         });
     }
 }

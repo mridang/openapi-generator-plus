@@ -165,4 +165,19 @@ class PythonModelDescriptorTest {
                 PythonModelDescriptor.DESCRIPTOR.enumClause(io.github.mridang.codegen.generators.model.Literal.Kind.FLOAT64),
                 PythonModelDescriptor.DESCRIPTOR.enumClause(io.github.mridang.codegen.generators.model.Literal.Kind.BOOL)));
     }
+
+    @Test
+    void aFieldWithALeadingUnderscoreLosesItAndAFieldNamedLikeAPydanticMemberIsEscaped() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("_id", string(null));
+        props.put("__typename", string(null));
+        props.put("modelConfig", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Doc", object(props));
+        List<String> names = new ArrayList<>();
+        for (DecidedModel.Field field : render(components, "Doc").fields()) {
+            names.add(field.name());
+        }
+        assertEquals(List.of("id", "typename", "model_config_"), names);
+    }
 }

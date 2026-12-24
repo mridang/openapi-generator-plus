@@ -1143,8 +1143,8 @@ Freeform.static readonly __stringDecimalFields: ReadonlySet<string>
 Freeform.static readonly __uuidFields: ReadonlySet<string>
 Freeform.with(patch: Partial<Freeform>): Freeform
 GatewayTimeoutException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
-GetAdoptionOptions.readonly maxFee?: number | undefined
-GetAdoptionOptions.readonly minFee?: number | undefined
+GetAdoptionOptions.readonly maxFee?: Decimal | undefined [uses decimal.js:Decimal]
+GetAdoptionOptions.readonly minFee?: Decimal | undefined [uses decimal.js:Decimal]
 GetBySwatchOptions.readonly preferredSwatch?: Swatch | undefined
 GetBySwatchOptions.readonly querySwatch?: Swatch | undefined
 GetExternalPetInfoServer.abstract getUrl(): string

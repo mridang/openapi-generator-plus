@@ -31,7 +31,7 @@ class CancellationToken:
         self._listeners: List[Callable[[], None]] = []
 
     @property
-    def cancelled(self) -> bool:
+    def is_cancelled(self) -> bool:
         """Whether :meth:`cancel` has been called."""
         return self._cancelled
 
@@ -46,7 +46,7 @@ class CancellationToken:
         for listener in listeners:
             listener()
 
-    def on_cancel(self, listener: Callable[[], None]) -> Callable[[], None]:
+    def _on_cancel(self, listener: Callable[[], None]) -> Callable[[], None]:
         """Run ``listener`` on cancellation, or at once when already cancelled.
 
         Returns:

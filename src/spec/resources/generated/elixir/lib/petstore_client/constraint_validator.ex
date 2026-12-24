@@ -280,11 +280,30 @@ defmodule PetstoreClient.ConstraintValidator do
   # Whether a schema pattern finds no match in the text. A pattern the regular
   # expression engine cannot compile is not enforced.
   defp mismatch?(source, text) do
-    case Regex.compile(source, "u") do
+    case Regex.compile(end_anchored(source), "u") do
       {:ok, regex} -> not Regex.match?(regex, text)
       {:error, _reason} -> false
     end
   end
+
+  # The `$` of a schema pattern is the end of the whole value. The engine reads it as the end or
+  # the place before a final line feed too, so an unescaped `$` outside a character class is
+  # written `\z`.
+  defp end_anchored(source), do: end_anchored(source, false, "")
+
+  defp end_anchored("", _class?, acc), do: acc
+
+  defp end_anchored(<<"\\", char::utf8, rest::binary>>, class?, acc),
+    do: end_anchored(rest, class?, acc <> "\\" <> <<char::utf8>>)
+
+  defp end_anchored(<<"[", rest::binary>>, false, acc), do: end_anchored(rest, true, acc <> "[")
+  defp end_anchored(<<"]", rest::binary>>, true, acc), do: end_anchored(rest, false, acc <> "]")
+
+  defp end_anchored(<<"$", rest::binary>>, false, acc),
+    do: end_anchored(rest, false, acc <> "\\z")
+
+  defp end_anchored(<<byte, rest::binary>>, class?, acc),
+    do: end_anchored(rest, class?, acc <> <<byte>>)
 
   # Whether the value divided by the limit is a whole number, within 1e-9.
   defp multiple_of?(value, limit) do

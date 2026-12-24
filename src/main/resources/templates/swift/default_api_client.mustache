@@ -343,10 +343,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         timeout: Int?, maxRetries callRetries: Int?, sendDefaultHeaders: Bool
     ) async throws -> ApiHttpResponse {
         /* A line break in a header value would start a header line of its own. */
-        for (name, value) in headers where value.unicodeScalars.contains(where: { $0 == "\r" || $0 == "\n" }) {
-            throw ConfigurationException.invalidArgument(
-                "Header '\(name)' must not contain a carriage return or line feed")
-        }
+        try DefaultApiClient.refuseControlCharacters(in: headers)
         /* One logical request, retries included, counts as one in flight: a
            retry or a refreshed token after close() still finishes. */
         guard lifecycle.enter() else {
@@ -453,10 +450,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         acceptCompression: Bool
     ) async throws -> ApiStreamResponse {
         /* A line break in a header value would start a header line of its own. */
-        for (name, value) in headers where value.unicodeScalars.contains(where: { $0 == "\r" || $0 == "\n" }) {
-            throw ConfigurationException.invalidArgument(
-                "Header '\(name)' must not contain a carriage return or line feed")
-        }
+        try DefaultApiClient.refuseControlCharacters(in: headers)
         /* The wait for the headers, retries included, counts as one request in
            flight; the open stream is tracked on its own and cancelled by close(). */
         guard lifecycle.enter() else {
@@ -704,6 +698,18 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
             if let refresh = refreshHeaders {
                 current = BaseApi.mergeHeaders(current, overriding: try await refresh())
             }
+        }
+    }
+
+    /// Refuses a header value that holds a carriage return, a line feed or a NUL byte, whichever layer it
+    /// came from, so nothing is sent.
+    ///
+    /// - Throws: ``ConfigurationException/invalidArgument(_:)`` naming the header.
+    static func refuseControlCharacters(in headers: [String: String]) throws {
+        for (name, value) in headers
+        where value.unicodeScalars.contains(where: { $0 == "\r" || $0 == "\n" || $0.value == 0 }) {
+            throw ConfigurationException.invalidArgument(
+                "Header '\(name)' must not contain a carriage return, line feed or NUL byte")
         }
     }
 
@@ -1215,6 +1221,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         var merged = BaseApi.mergeHeaders(
             sendDefaultHeaders ? transportOptions.defaultHeaders : [:],
             overriding: headers)
+        /* A default header is a header too: the check covers every layer, as the per-call one does. */
+        try DefaultApiClient.refuseControlCharacters(in: merged)
         /* Header names are case-insensitive (RFC 9110 section 5.1): a caller
          * header in any case wins and nothing is injected beside it. */
         func hasHeader(_ name: String) -> Bool {
@@ -1254,14 +1262,14 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         var uploaded: BodySource?
 
         if let ordered = body as? ValueSerializer.OrderedParts {
-            let boundary = UUID().uuidString
+            let boundary = UUID().uuidString.lowercased()
             let declared = merged.first { $0.key.caseInsensitiveCompare("Content-Type") == .orderedSame }?.value ?? ""
             merged = BaseApi.mergeHeaders(
                 merged,
                 overriding: ["Content-Type": "\(BaseApi.multipartMediaType(declared)); boundary=\(boundary)"])
             uploaded = try BaseApi.buildOrderedMultipartSource(ordered, boundary: boundary)
         } else if let formParts = BaseApi.formFields(body) {
-            let boundary = UUID().uuidString
+            let boundary = UUID().uuidString.lowercased()
             /* A multipart type the caller declared keeps its subtype; anything else is form-data. */
             let declared = merged.first { $0.key.caseInsensitiveCompare("Content-Type") == .orderedSame }?.value ?? ""
             merged = BaseApi.mergeHeaders(

@@ -117,7 +117,7 @@ class GetMemoServerMemos(GetMemoServer):
 
 
 class StoreApiProtocol(Protocol):
-    """The contract of :class:`StoreApi`: every operation of the store API group and its
+    """The contract of :class:`StoreApi`: every operation of the Store API group and its
     ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
@@ -772,7 +772,7 @@ class StoreApiProtocol(Protocol):
 
 
 class StoreApi(BaseApi):
-    r"""StoreApi provides methods for the store API group.
+    r"""StoreApi provides methods for the Store API group.
     Access to Petstore orders
     """
 

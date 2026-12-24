@@ -40,7 +40,7 @@ impl<'de> serde::Deserialize<'de> for DossierMode {
             "default" => Ok(DossierMode::Default),
             "strict" => Ok(DossierMode::Strict),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum DossierMode"
+                "Unexpected value '{value}' for enum DossierMode"
             ))),
         }
     }

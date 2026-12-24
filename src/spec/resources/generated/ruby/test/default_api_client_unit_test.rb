@@ -123,7 +123,7 @@ describe 'DefaultApiClientUnit' do
   # bhv: misc097
   it 'each element of a multipart array field is sent as its own part in order' do
     client = Petstore::Client::DefaultApiClient.new
-    body = multipart_bytes(client.send(:build_multipart_body, { 'tag' => %w[first second] }, 'b'))
+    body = multipart_bytes(client.send(:build_multipart_body, { 'tag' => ['first', nil, 'second'] }, 'b'))
     _(body.scan('name="tag"').size).must_equal 2
     _(body.index('first')).must_be :<, body.index('second')
   end
@@ -2672,8 +2672,7 @@ describe 'DefaultApiClientUnit' do
 
     err = assert_raises(ArgumentError) { Petstore::Client::DefaultApiClient.new(transport) }
     _(err).must_be_instance_of ArgumentError
-    _(err.message).must_include %(failed to parse CA certificate from "#{file.path}")
-    _(err.message).must_include 'no PEM blocks found or unparseable'
+    _(err.message).must_equal %(failed to parse CA certificate from "#{file.path}": no PEM blocks found)
   ensure
     file&.unlink
   end
@@ -3889,10 +3888,13 @@ describe 'DefaultApiClientUnit' do
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    ["a\r\nInjected: b", "a\nb"].each do |value|
+    ["a\r\nInjected: b", "a\nb", "a\rb", "a\0b"].each do |value|
       assert_raises(ArgumentError) do
         client.send_request(:GET, 'http://localhost/echo', { 'X-Trace' => value }, nil)
       end
+      defaults = Petstore::Client::TransportOptions.builder.default_header('X-Trace', value).build
+      with_default = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), defaults))
+      assert_raises(ArgumentError) { with_default.send_request(:GET, 'http://localhost/echo', {}, nil) }
     end
     _(sent).must_equal false
   end
@@ -3922,6 +3924,12 @@ describe 'DefaultApiClientUnit' do
   end
 
   # ── Wire and transport surface (ruby-03) ──
+
+  # bhv: streaming046
+  it 'a negative body length is refused with one text and the argument error' do
+    error = _(-> { Petstore::Client::BodySource.once(StringIO.new('x'), length: -5) }).must_raise ArgumentError
+    _(error.message).must_equal 'The length of a body cannot be negative'
+  end
 
   # bhv: serialization055
   it 'the charset in a response content type is honoured matched by parameter name only' do

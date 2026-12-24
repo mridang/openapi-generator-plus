@@ -49,6 +49,7 @@ enum LinkHeader {
       let target = String(s[(i + 1)..<close])
       i = close + 1
       var relations: [String] = []
+      var seenRel = false
       while i < n {
         while i < n && blank(i) { i += 1 }
         if i >= n || s[i] == "," { break }
@@ -79,8 +80,10 @@ enum LinkHeader {
             }
           }
         }
-        if name == "rel" && relations.isEmpty {
-          relations = value.split(whereSeparator: { $0 == " " || $0 == "\t" })
+        /* RFC 8288 section 3.3: the first rel parameter counts, empty or not; later ones are ignored. */
+        if name == "rel" && !seenRel {
+          seenRel = true
+          relations = value.split(whereSeparator: { $0.isWhitespace })
             .map { $0.lowercased() }
         }
       }

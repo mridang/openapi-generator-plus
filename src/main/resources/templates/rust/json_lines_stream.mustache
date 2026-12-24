@@ -184,7 +184,12 @@ impl<T> JsonLinesStream<T> {
         for segment in segments {
             if let Some((name, value)) = segment.split_once('=') {
                 if name.trim().eq_ignore_ascii_case("boundary") {
-                    self.boundary = value.trim().trim_matches('"').to_string();
+                    let boundary = value.trim();
+                    self.boundary = if boundary.len() >= 2 && boundary.starts_with('"') && boundary.ends_with('"') {
+                        boundary[1..boundary.len() - 1].to_string()
+                    } else {
+                        boundary.to_string()
+                    };
                     return;
                 }
             }
