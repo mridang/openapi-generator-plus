@@ -142,7 +142,7 @@ defmodule PetstoreClient.ByteStream do
 
   defp open!(%__MODULE__{counters: counters, source: source}) do
     if :atomics.get(counters, 2) == 1 do
-      raise RuntimeError, "ByteStream is closed and can no longer be read"
+      raise RuntimeError, "The byte stream is closed"
     end
 
     &Enumerable.reduce(source, &1, fn chunk, _acc -> {:suspend, chunk} end)

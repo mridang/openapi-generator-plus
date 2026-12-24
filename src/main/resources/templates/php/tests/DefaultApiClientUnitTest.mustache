@@ -4832,7 +4832,7 @@ test('closing a stream twice is safe and aborts the connection', function (): vo
     $stream->close();
 
     expect($server->awaitClientGone())->toBeTrue();
-    expect(fn (): string => $stream->read(1))->toThrow(\RuntimeException::class);
+    expect(fn (): string => $stream->read(1))->toThrow(\RuntimeException::class, 'The byte stream is closed');
 })->group('streaming019');
 
 test('the string form of a stream hides credentials the query and the data', function (): void {

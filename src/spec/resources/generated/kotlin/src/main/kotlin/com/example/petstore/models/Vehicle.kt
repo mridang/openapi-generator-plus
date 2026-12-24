@@ -78,7 +78,7 @@ sealed interface Vehicle {
                         as? kotlinx.serialization.json.JsonPrimitive
                 )?.content
                     ?: throw kotlinx.serialization.SerializationException(
-                        "Vehicle is missing the 'vehicleType' discriminator property",
+                        "Missing discriminator property 'vehicleType' in Vehicle",
                     )
             return when (discriminator) {
                 "car" ->
@@ -86,7 +86,7 @@ sealed interface Vehicle {
                 "truck" ->
                     jsonDecoder.json.decodeFromJsonElement(Truck.serializer(), obj)
                 else -> throw kotlinx.serialization.SerializationException(
-                    "Unknown Vehicle discriminator value: '$discriminator'",
+                    "Unknown discriminator value '$discriminator' for Vehicle",
                 )
             }
         }

@@ -283,8 +283,8 @@ fn unknown_discriminator_error_names_the_offending_value() {
     let err = result.expect_err("expected error for unknown discriminator value");
     let msg = err.to_string();
     assert!(
-        msg.contains("raw"),
-        "error should mention unknown discriminator value `raw`, got: {msg}"
+        msg.contains("Unknown discriminator value 'raw' for PetFood"),
+        "error should read the shared text for the value `raw`, got: {msg}"
     );
 }
 
@@ -299,8 +299,8 @@ fn a_missing_discriminator_raises_a_serialization_error() {
     let err = result.expect_err("expected error for missing discriminator field");
     let msg = err.to_string();
     assert!(
-        msg.contains("foodType") || msg.contains("discriminator"),
-        "error should mention missing discriminator field, got: {msg}"
+        msg.contains("Missing discriminator property 'foodType' in PetFood"),
+        "error should read the shared text, got: {msg}"
     );
 }
 
@@ -1737,8 +1737,8 @@ fn a_missing_or_null_discriminator_property_makes_decoding_fail_naming_the_missi
         .expect_err("a missing discriminator must fail");
     let msg = err.to_string();
     assert!(
-        msg.contains("foodType") || msg.contains("discriminator"),
-        "error should name the missing discriminator, got: {msg}"
+        msg.contains("Missing discriminator property 'foodType' in PetFood"),
+        "error should read the shared text, got: {msg}"
     );
 }
 
@@ -1787,13 +1787,13 @@ fn when_a_payload_matches_several_any_of_variants_each_matching_variant_reports_
 #[test]
 /* bhv: unions047 */
 fn a_discriminator_value_that_is_not_a_listed_mapping_name_raises_a_clear_error_not_a_fall_through() {
-    for (value, shown) in [("raw", "`raw`"), ("", "``")] {
+    for (value, shown) in [("raw", "'raw'"), ("", "''")] {
         let json = String::from(r#"{"foodType":""#) + value + r#"","weightKg":2.5}"#;
         let err = serde_json::from_str::<PetFood>(&json)
             .expect_err("a discriminator outside the mapping must be refused");
         let msg = err.to_string();
         assert!(
-            msg.contains("unknown discriminator value") && msg.contains(shown),
+            msg.contains(&format!("Unknown discriminator value {shown} for PetFood")),
             "expected a clear unknown-discriminator error for {shown}, got: {msg}"
         );
     }

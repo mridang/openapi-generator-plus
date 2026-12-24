@@ -44,7 +44,7 @@ impl<'de> serde::Deserialize<'de> for TicketProof {
         let value: serde_json::Value = serde_json::from_str(&text).map_err(D::Error::custom)?;
         let found = value.get("method").and_then(|v| v.as_str());
         let discriminator = found.ok_or_else(|| {
-            D::Error::custom("missing discriminator field `method` for TicketProof".to_string())
+            D::Error::custom("Missing discriminator property 'method' in TicketProof".to_string())
         })?;
         match discriminator {
             "key" => crate::object_serializer::from_json_text::<TicketKeyProof>(&text)
@@ -56,7 +56,7 @@ impl<'de> serde::Deserialize<'de> for TicketProof {
                     .map_err(D::Error::custom)
             }
             other => Err(D::Error::custom(format!(
-                "unknown discriminator value `{}` for TicketProof",
+                "Unknown discriminator value '{}' for TicketProof",
                 other
             ))),
         }

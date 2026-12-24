@@ -33,7 +33,7 @@ public abstract record PetFood
             {
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
-                    throw new JsonException("Missing discriminator property 'foodType'");
+                    throw new JsonException("Missing discriminator property 'foodType' in PetFood");
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {
@@ -53,11 +53,11 @@ public abstract record PetFood
                         options
                     ),
                     _ => throw new JsonException(
-                        $"Unknown discriminator value for PetFood: '{discValue}'"
+                        $"Unknown discriminator value '{discValue}' for PetFood"
                     ),
                 };
             }
-            throw new JsonException("Missing discriminator property 'foodType'");
+            throw new JsonException("Missing discriminator property 'foodType' in PetFood");
         }
 
         public override void Write(

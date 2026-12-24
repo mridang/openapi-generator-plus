@@ -258,8 +258,8 @@ func TestComposedSchema_AMissingDiscriminatorRaisesASerializationError(t *testin
 	if err == nil {
 		t.Fatalf("expected error for missing discriminator field, got nil")
 	}
-	if !strings.Contains(err.Error(), "discriminator") {
-		t.Errorf("expected 'discriminator' in error message, got: %v", err)
+	if err.Error() != "missing discriminator property 'foodType' in PetFood" {
+		t.Errorf("expected the property and the model named in the error message, got: %v", err)
 	}
 }
 

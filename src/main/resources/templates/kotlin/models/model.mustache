@@ -450,7 +450,7 @@ class {{classname}}(
 {{/ktDefaultVariants}}
 {{#ktNoDefaultVariant}}
           ?: throw kotlinx.serialization.SerializationException(
-            "{{classname}} is missing the '{{{vendorExtensions.decided.discriminatorLiteral}}}' discriminator property")
+            "Missing discriminator property '{{{vendorExtensions.decided.discriminatorLiteral}}}' in {{classname}}")
 {{/ktNoDefaultVariant}}
       // Resolve the variant from the discriminator value, then decode the
       // matching concrete type. An unknown value fails loud rather than
@@ -472,7 +472,7 @@ class {{classname}}(
 {{/ktDefaultVariants}}
 {{#ktNoDefaultVariant}}
         else -> throw kotlinx.serialization.SerializationException(
-          "Unknown {{classname}} discriminator value: '$discriminator'")
+          "Unknown discriminator value '$discriminator' for {{classname}}")
 {{/ktNoDefaultVariant}}
       }
       return {{classname}}(instance)
@@ -829,7 +829,7 @@ sealed interface {{classname}} {
 {{/ktDefaultVariants}}
 {{#ktNoDefaultVariant}}
           ?: throw kotlinx.serialization.SerializationException(
-            "{{classname}} is missing the '{{{vendorExtensions.decided.discriminatorLiteral}}}' discriminator property")
+            "Missing discriminator property '{{{vendorExtensions.decided.discriminatorLiteral}}}' in {{classname}}")
 {{/ktNoDefaultVariant}}
       return when (discriminator) {
         {{#ktUnionMappings}}
@@ -848,7 +848,7 @@ sealed interface {{classname}} {
 {{/ktDefaultVariants}}
 {{#ktNoDefaultVariant}}
         else -> throw kotlinx.serialization.SerializationException(
-          "Unknown {{classname}} discriminator value: '$discriminator'")
+          "Unknown discriminator value '$discriminator' for {{classname}}")
 {{/ktNoDefaultVariant}}
       }
     }

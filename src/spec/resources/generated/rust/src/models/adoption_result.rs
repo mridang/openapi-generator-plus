@@ -45,7 +45,7 @@ impl<'de> serde::Deserialize<'de> for AdoptionResult {
         let value: serde_json::Value = serde_json::from_str(&text).map_err(D::Error::custom)?;
         let found = value.get("outcome").and_then(|v| v.as_str());
         let discriminator = found.ok_or_else(|| {
-            D::Error::custom("missing discriminator field `outcome` for AdoptionResult".to_string())
+            D::Error::custom("Missing discriminator property 'outcome' in AdoptionResult".to_string())
         })?;
         match discriminator {
             "approved" => crate::object_serializer::from_json_text::<ApprovedAdoption>(&text)
@@ -55,7 +55,7 @@ impl<'de> serde::Deserialize<'de> for AdoptionResult {
                 .map(AdoptionResult::RejectedAdoption)
                 .map_err(D::Error::custom),
             other => Err(D::Error::custom(format!(
-                "unknown discriminator value `{}` for AdoptionResult",
+                "Unknown discriminator value '{}' for AdoptionResult",
                 other
             ))),
         }
