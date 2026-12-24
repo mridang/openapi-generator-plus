@@ -1005,11 +1005,22 @@ impl BaseApi {
                 }
             }
 
-            if attempt < max_retries && is_retryable_status(response.status_code()) {
+            if attempt < max_retries
+                && should_retry(
+                    response.status_code(),
+                    response.headers().get("x-should-retry").as_deref(),
+                )
+            {
                 let retry_after = response
                     .headers()
-                    .get("retry-after")
-                    .and_then(|value| parse_retry_after(&value, clock.now()));
+                    .get("retry-after-ms")
+                    .and_then(|value| parse_retry_after_ms(&value))
+                    .or_else(|| {
+                        response
+                            .headers()
+                            .get("retry-after")
+                            .and_then(|value| parse_retry_after(&value, clock.now()))
+                    });
                 let delay = retry_delay(
                     attempt,
                     retry_after,
@@ -1458,6 +1469,23 @@ pub(crate) fn is_retryable_status(status: u16) -> bool {
     crate::errors::api_exception::is_retryable_status(status)
 }
 
+/// Whether a response is worth another attempt. An `X-Should-Retry` header (`hint`) of `true`
+/// or `false` decides for a status of 400 or more; without it, or with another value, the
+/// status decides. A status below 400 is never retried.
+pub(crate) fn should_retry(status: u16, hint: Option<&str>) -> bool {
+    if status < 400 {
+        return false;
+    }
+    match hint
+        .map(|value| value.trim().to_ascii_lowercase())
+        .as_deref()
+    {
+        Some("true") => true,
+        Some("false") => false,
+        _ => is_retryable_status(status),
+    }
+}
+
 /// Whether a transport error happened before a response and may be retried: a
 /// [`NetworkException`](crate::errors::NetworkException) whose cause is not a failure
 /// to read a body that had already started to arrive. A timeout has used up
@@ -1507,6 +1535,22 @@ pub(crate) fn is_idempotent_method(method: &str) -> bool {
         method.to_ascii_uppercase().as_str(),
         "GET" | "HEAD" | "OPTIONS" | "TRACE" | "PUT" | "DELETE" | "QUERY"
     )
+}
+
+/// Parses a `Retry-After-Ms` value: milliseconds as digits with an optional fraction, capped at
+/// 60 s; anything else is `None`.
+pub(crate) fn parse_retry_after_ms(value: &str) -> Option<std::time::Duration> {
+    let value = value.trim();
+    let mut parts = value.splitn(2, '.');
+    if !parts.all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit())) {
+        return None;
+    }
+    let millis = value
+        .parse::<f64>()
+        .ok()?
+        .floor()
+        .min(RETRY_AFTER_CAP_MS as f64);
+    Some(std::time::Duration::from_millis(millis as u64))
 }
 
 /// Parses a `Retry-After` value: digits with an optional fraction, or an HTTP
@@ -1578,7 +1622,7 @@ pub(crate) fn jitter_sample(enabled: bool) -> f64 {
 }
 
 /// The wait before retry number `attempt + 1` (`attempt` counts from 0): the
-/// `Retry-After` value capped at 60 s when the server sent one, otherwise 0.5 s
+/// `Retry-After-Ms` value, else the `Retry-After` value, capped at 60 s when the server sent one, otherwise 0.5 s
 /// doubled per attempt up to 8 s and reduced by `jitter` times 25%, where
 /// `jitter` is a sample in [0, 1) (`0.0` gives the exact computed delay).
 pub(crate) fn retry_delay(
@@ -1938,7 +1982,8 @@ mod tests {
 
     use super::{
         build_query_string, fits_budget, is_retryable_error, is_retryable_status, jitter_sample,
-        parse_retry_after, retry_delay, serialize_body, BaseApi, CallOptions, InvokeApiParams,
+        parse_retry_after, parse_retry_after_ms, retry_delay, serialize_body, should_retry,
+        BaseApi, CallOptions, InvokeApiParams,
     };
     use crate::api_client::{ApiClient, RequestBody};
     use crate::clock::Clock;
@@ -2153,6 +2198,47 @@ mod tests {
             Duration::from_millis(8_000),
             retry_delay(12, None, jitter_sample(false))
         );
+    }
+
+    #[test]
+    /* bhv: retries064 */
+    fn an_x_should_retry_header_decides_whether_an_error_response_is_retried() {
+        assert!(should_retry(400, Some("true")));
+        assert!(should_retry(503, Some(" TRUE ")));
+        assert!(!should_retry(503, Some("false")));
+        assert!(!should_retry(429, Some("False")));
+        assert!(should_retry(503, Some("maybe")));
+        assert!(!should_retry(400, Some("maybe")));
+        assert!(!should_retry(200, Some("true")));
+        assert!(should_retry(503, None));
+    }
+
+    #[test]
+    /* bhv: retries065 */
+    fn a_retry_after_ms_header_in_milliseconds_wins_over_retry_after() {
+        use std::time::Duration;
+        assert_eq!(
+            Some(Duration::from_millis(250)),
+            parse_retry_after_ms("250")
+        );
+        assert_eq!(
+            Some(Duration::from_millis(12)),
+            parse_retry_after_ms("12.5")
+        );
+        assert_eq!(
+            Some(Duration::from_secs(60)),
+            parse_retry_after_ms("900000")
+        );
+        assert_eq!(None, parse_retry_after_ms("soon"));
+        assert_eq!(None, parse_retry_after_ms("-5"));
+        assert_eq!(None, parse_retry_after_ms("1e3"));
+        let now = UNIX_EPOCH;
+        let wait = parse_retry_after_ms("250").or_else(|| parse_retry_after("7", now));
+        assert_eq!(Duration::from_millis(250), retry_delay(0, wait, 0.0));
+        let wait = parse_retry_after_ms("soon").or_else(|| parse_retry_after("7", now));
+        assert_eq!(Duration::from_secs(7), retry_delay(0, wait, 0.0));
+        let wait = parse_retry_after_ms("-5").or_else(|| parse_retry_after("", now));
+        assert_eq!(Duration::from_millis(500), retry_delay(0, wait, 0.0));
     }
 
     #[test]
