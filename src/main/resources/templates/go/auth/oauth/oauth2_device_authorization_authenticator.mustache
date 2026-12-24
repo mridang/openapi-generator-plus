@@ -49,7 +49,7 @@ type DeviceAuthorization struct {
 	// ExpiresIn is the lifetime of the codes, in seconds.
 	ExpiresIn int64
 	// Interval is the minimum wait between polls, in seconds (5 when the
-	// server sent none).
+	// server sent none, or a negative or malformed one).
 	Interval int64
 }
 
@@ -225,8 +225,8 @@ func parseDeviceAuthorization(body string) (*DeviceAuthorization, error) {
 	if raw, ok := fields["verification_uri_complete"]; ok && json.Unmarshal(raw, &complete) == nil && complete != "" {
 		authorization.VerificationURIComplete = &complete
 	}
-	if raw, ok := fields["interval"]; ok && string(raw) != "null" {
-		authorization.Interval = parseExpiresIn(raw)
+	if interval, ok := parseSeconds(fields["interval"]); ok {
+		authorization.Interval = interval
 	}
 	return authorization, nil
 }
@@ -259,13 +259,17 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) PollForTokenContext(ctx context
 		if source.Since(started)+wait > lifetime {
 			return errors_pkg.NewOAuth2TokenException("Device authorization expired before the user approved it")
 		}
-		if err := source.Sleep(ctx, wait); err != nil {
+		err := ctx.Err()
+		if err == nil && wait > 0 {
+			err = source.Sleep(ctx, wait)
+		}
+		if err != nil {
 			if errors.Is(err, context.Canceled) {
 				return fmt.Errorf("the call was cancelled: %w", err)
 			}
 			return errors_pkg.NewNetworkTimeoutException("The call timed out while waiting for an access token", err)
 		}
-		err := a.tokenManager.exchange(ctx, a.tokenURL, params, nil)
+		err = a.tokenManager.exchange(ctx, a.tokenURL, params, nil)
 		if err == nil {
 			a.tokenObtained.Store(true)
 			return nil

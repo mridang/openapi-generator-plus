@@ -107,9 +107,9 @@ func (o *Vessel) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 	if discriminator == "" {
-		return fmt.Errorf("missing discriminator property '%s' for Vessel", "vesselType")
+		return fmt.Errorf("missing discriminator property '%s' in Vessel", "vesselType")
 	}
-	return fmt.Errorf("unknown discriminator value for Vessel: '%s'", discriminator)
+	return fmt.Errorf("unknown discriminator value '%s' for Vessel", discriminator)
 }
 
 // ActualInstance returns the matched variant of the union type.

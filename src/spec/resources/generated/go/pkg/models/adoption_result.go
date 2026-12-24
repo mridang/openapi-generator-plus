@@ -107,9 +107,9 @@ func (o *AdoptionResult) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 	if discriminator == "" {
-		return fmt.Errorf("missing discriminator property '%s' for AdoptionResult", "outcome")
+		return fmt.Errorf("missing discriminator property '%s' in AdoptionResult", "outcome")
 	}
-	return fmt.Errorf("unknown discriminator value for AdoptionResult: '%s'", discriminator)
+	return fmt.Errorf("unknown discriminator value '%s' for AdoptionResult", discriminator)
 }
 
 // ActualInstance returns the matched variant of the union type.

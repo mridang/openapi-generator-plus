@@ -2438,7 +2438,9 @@ func TestOAuth2TokenManager_TheGeneratedDeviceSchemeWrapperPassesTheSpecURLsAndS
 func TestOAuth2TokenManager_CancellingTheContextEndsTheDevicePollAndTheDeviceAuthorizationRequest(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
-		client := &recordingTokenClient{responses: []fakeResponse{{body: `{"error":"authorization_pending"}`, statusCode: 400}}}
+		client := &recordingTokenClient{responses: []fakeResponse{
+			{body: `{"error":"authorization_pending"}`, statusCode: 400},
+		}}
 		authObj := newDeviceAuthenticator(client, nil)
 		ctx, cancel := context.WithCancel(context.Background())
 		started := time.Now()
@@ -2460,18 +2462,50 @@ func TestOAuth2TokenManager_CancellingTheContextEndsTheDevicePollAndTheDeviceAut
 }
 
 // bhv: langgo151
-func TestOAuth2TokenManager_ANegativeIntervalOrLifetimeInADeviceResponseReadsAsZero(t *testing.T) {
+func TestOAuth2TokenManager_ANegativeOrMalformedIntervalIsTheDefaultAndSuchALifetimeIsZero(t *testing.T) {
 	t.Parallel()
 	for _, value := range []string{"-1", "-1.5", `"-1"`, `"3600."`, `".5"`} {
-		client := &recordingTokenClient{responses: []fakeResponse{{
-			body: `{"device_code":"d","user_code":"u","verification_uri":"https://auth.example.com","expires_in":` + value + `,"interval":` + value + `}`, statusCode: 200,
-		}}}
+		client := &recordingTokenClient{responses: []fakeResponse{
+			{body: `{"device_code":"d","user_code":"u","verification_uri":"https://auth.example.com","expires_in":` + value + `,"interval":` + value + `}`, statusCode: 200},
+		}}
 		got, err := newDeviceAuthenticator(client, nil).RequestDeviceAuthorization()
 		if err != nil {
 			t.Fatalf("%s: unexpected error: %v", value, err)
 		}
-		if got.Interval != 0 || got.ExpiresIn != 0 {
-			t.Errorf("%s: expected 0 and 0, got %d and %d", value, got.Interval, got.ExpiresIn)
+		if got.Interval != 5 || got.ExpiresIn != 0 {
+			t.Errorf("%s: expected the default interval 5 and no lifetime, got %d and %d", value, got.Interval, got.ExpiresIn)
+		}
+	}
+}
+
+// bhv: langgo161
+func TestOAuth2TokenManager_AnExpiredTokenWithNoRefreshTokenFailsWithoutARequestInBothFlows(t *testing.T) {
+	t.Parallel()
+	const text = "The access token has expired and no refresh token is held"
+	expired := fakeResponse{body: `{"access_token":"a","expires_in":0}`, statusCode: 200}
+
+	codeClient := &recordingTokenClient{responses: []fakeResponse{expired}}
+	code := oauth.NewOAuth2AuthorizationCodeAuthenticator("https://api.example.com", "id", "secret", "https://auth.example.com/authorize", "https://auth.example.com/token", "https://app/cb", nil, "")
+	code.SetApiClient(codeClient)
+	if err := code.ExchangeCode("code"); err != nil {
+		t.Fatal(err)
+	}
+	deviceClient := &recordingTokenClient{responses: []fakeResponse{expired}}
+	device := newDeviceAuthenticator(deviceClient, nil)
+	if err := device.PollForToken(oauth.DeviceAuthorization{DeviceCode: "d", ExpiresIn: 600}); err != nil {
+		t.Fatal(err)
+	}
+	for name, flow := range map[string]struct {
+		headers func() (map[string]string, error)
+		client  *recordingTokenClient
+	}{"code": {code.AuthHeadersOrError, codeClient}, "device": {device.AuthHeadersOrError, deviceClient}} {
+		_, err := flow.headers()
+		var refused *apierrors.OAuth2TokenException
+		if !errors.As(err, &refused) || refused.Error() != text {
+			t.Errorf("%s: expected %q, got %T: %v", name, text, err, err)
+		}
+		if got := flow.client.requestCount(); got != 1 {
+			t.Errorf("%s: expected no refresh request, got %d requests", name, got)
 		}
 	}
 }

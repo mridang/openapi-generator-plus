@@ -107,9 +107,9 @@ func (o *TicketProof) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 	if discriminator == "" {
-		return fmt.Errorf("missing discriminator property '%s' for TicketProof", "method")
+		return fmt.Errorf("missing discriminator property '%s' in TicketProof", "method")
 	}
-	return fmt.Errorf("unknown discriminator value for TicketProof: '%s'", discriminator)
+	return fmt.Errorf("unknown discriminator value '%s' for TicketProof", discriminator)
 }
 
 // ActualInstance returns the matched variant of the union type.

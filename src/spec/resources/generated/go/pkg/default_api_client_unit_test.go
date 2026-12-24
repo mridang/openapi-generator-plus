@@ -5436,7 +5436,7 @@ func TestDefaultApiClientUnit_ClosingAStreamTwiceIsSafeAndAbortsTheConnection(t 
 	}
 
 	server.awaitClientGone(t, "the body was not made to finish")
-	if _, err := stream.Read(make([]byte, 1)); !errors.Is(err, io.ErrClosedPipe) || err.Error() != "ByteStream has been closed and can no longer be read" {
+	if _, err := stream.Read(make([]byte, 1)); !errors.Is(err, io.ErrClosedPipe) || err.Error() != "The byte stream is closed" {
 		t.Errorf("expected a read of a closed stream to fail and name the stream, got %v", err)
 	}
 }

@@ -1232,8 +1232,20 @@ func TestOpenIdConnectAuthenticator_AnOpenIDConnectAuthorizationURLCarriesAnS256
 // bhv: misc070
 func TestOpenIdConnectAuthenticator_ADiscoveryDocumentThatIsNotAJSONObjectRaisesASerializationErrorWithoutTheBody(t *testing.T) {
 	t.Parallel()
+	for body, want := range map[string]string{
+		`<html>not json</html>`: "The discovery document is not valid JSON",
+		`["not an object"]`:     "The discovery document is not a JSON object",
+		`null`:                  "The discovery document is not a JSON object",
+	} {
+		assertDiscoveryRefused(t, body, want)
+	}
+}
+
+// assertDiscoveryRefused checks the error of a discovery document that cannot be used.
+func assertDiscoveryRefused(t *testing.T, body, want string) {
+	t.Helper()
 	client := &fakeOIDCClient{responses: []fakeOIDCResponse{
-		{body: `<html>not json</html>`, statusCode: 200},
+		{body: body, statusCode: 200},
 	}}
 	authObj := createOpenIdConnectAuthenticator()
 	authObj.SetApiClient(client)
@@ -1242,7 +1254,7 @@ func TestOpenIdConnectAuthenticator_ADiscoveryDocumentThatIsNotAJSONObjectRaises
 	if !errors.As(err, &serErr) {
 		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
-	if serErr.Message() != "oidc discovery document is not valid JSON" {
+	if serErr.Message() != want {
 		t.Errorf("expected the canonical message, got %q", serErr.Message())
 	}
 	if serErr.Cause() != nil {

@@ -107,9 +107,9 @@ func (o *PetFood) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 	if discriminator == "" {
-		return fmt.Errorf("missing discriminator property '%s' for PetFood", "foodType")
+		return fmt.Errorf("missing discriminator property '%s' in PetFood", "foodType")
 	}
-	return fmt.Errorf("unknown discriminator value for PetFood: '%s'", discriminator)
+	return fmt.Errorf("unknown discriminator value '%s' for PetFood", discriminator)
 }
 
 // ActualInstance returns the matched variant of the union type.

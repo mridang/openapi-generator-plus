@@ -806,3 +806,19 @@ func TestBaseApi_ANestedMultipartBodyKeepsTheOrderOfTheObjectAndRefusesALineBrea
 		}
 	}
 }
+
+// bhv: langgo162
+func TestBaseApi_AFieldOfAnExplodedObjectAndAParameterOfItsNameAreBothSentInDeclarationOrder(t *testing.T) {
+	t.Parallel()
+	criteria, err := serializeStyledChecked("criteria", map[string]any{"limit": 5}, "query", "object", "", "form", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	values := map[string]any{"limit": "10", "criteria": criteria}
+	if got := buildQueryStringOrdered(values, []string{"criteria", "limit"}); got != "limit=5&limit=10" {
+		t.Errorf("expected both pairs in declaration order, got %q", got)
+	}
+	if got := buildQueryStringOrdered(values, []string{"limit", "criteria"}); got != "limit=10&limit=5" {
+		t.Errorf("expected both pairs in declaration order, got %q", got)
+	}
+}

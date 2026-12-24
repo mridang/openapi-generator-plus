@@ -250,7 +250,7 @@ func TestComposedSchema_AnUnknownDiscriminatorValueRaisesASerializationError(t *
 	if err == nil {
 		t.Fatalf("expected error for unknown discriminator value 'raw', got nil")
 	}
-	if err.Error() != "unknown discriminator value for PetFood: 'raw'" {
+	if err.Error() != "unknown discriminator value 'raw' for PetFood" {
 		t.Errorf("expected the model and the unknown value named in the error message, got: %v", err)
 	}
 }
@@ -363,7 +363,7 @@ func TestComposedSchema_AUnionBodyThatCannotBeDecodedRaisesTheSerializationError
 	t.Parallel()
 	var food models.PetFood
 	err := json.Unmarshal([]byte(`{"FOODTYPE":"dry","weightKg":2.5}`), &food)
-	if err == nil || err.Error() != "missing discriminator property 'foodType' for PetFood" {
+	if err == nil || err.Error() != "missing discriminator property 'foodType' in PetFood" {
 		t.Fatalf("expected the mis-cased discriminator key to be ignored, got %v", err)
 	}
 }

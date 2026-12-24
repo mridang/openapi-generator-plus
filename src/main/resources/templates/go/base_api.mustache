@@ -582,6 +582,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		mergeHeaders(headers, params.headerParams)
 
 		/* Merge auth headers */
+		credentialCookies := ""
 		if effectiveAuth != nil {
 			/* Prefer AuthHeadersOrError when the authenticator exposes it, so a
 			 * token-fetch failure surfaces as the real OAuth error instead of being
@@ -652,12 +653,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 					cookieParts = append(cookieParts, fmt.Sprintf("%s=%s", k, v))
 				}
 				freshAuth["cookie"] = struct{}{}
-				cookieStr := strings.Join(cookieParts, "; ")
-				if existing := headers["Cookie"]; existing != "" {
-					headers["Cookie"] = existing + "; " + cookieStr
-				} else {
-					headers["Cookie"] = cookieStr
-				}
+				credentialCookies = strings.Join(cookieParts, "; ")
 			}
 		}
 
@@ -673,6 +669,17 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 
 		/* Per-call headers replace a header of the same name from any layer. */
 		mergeHeaders(headers, callHeaders)
+
+		/* The cookies of the credentials join whatever Cookie header is there, the
+		 * per-call one included, and come last (D404). */
+		if credentialCookies != "" {
+			for name, value := range headers {
+				if strings.EqualFold(name, "Cookie") && value != "" {
+					credentialCookies = value + "; " + credentialCookies
+				}
+			}
+			mergeHeaders(headers, map[string]string{"Cookie": credentialCookies})
+		}
 
 		/* Inject trace context */
 		InjectTraceContext(ctx, headers)

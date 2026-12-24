@@ -107,9 +107,9 @@ func (o *ParcelSeal) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 	if discriminator == "" {
-		return fmt.Errorf("missing discriminator property '%s' for ParcelSeal", "kind")
+		return fmt.Errorf("missing discriminator property '%s' in ParcelSeal", "kind")
 	}
-	return fmt.Errorf("unknown discriminator value for ParcelSeal: '%s'", discriminator)
+	return fmt.Errorf("unknown discriminator value '%s' for ParcelSeal", discriminator)
 }
 
 // ActualInstance returns the matched variant of the union type.

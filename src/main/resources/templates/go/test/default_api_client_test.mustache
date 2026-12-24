@@ -2513,7 +2513,7 @@ func TestDefaultApiClient_ARequestHeaderValueWithACarriageReturnOrLineFeedIsRefu
 		_, fromCall := NewDefaultApiClient(nil).SendRequest("GET", server.URL+"/items", map[string]string{"X-Injected": value}, nil)
 		_, fromDefault := NewDefaultApiClient(defaults).SendRequest("GET", server.URL+"/items", nil, nil)
 		for source, err := range map[string]error{"call": fromCall, "default": fromDefault} {
-			if err == nil || err.Error() != "invalid request: header 'X-Injected' must not contain CR, LF, or NUL characters" {
+			if !errors.Is(err, ErrInvalidRequest) || err.Error() != "Header 'X-Injected' must not contain CR, LF or NUL characters" {
 				t.Errorf("%s header %q: expected a refusal that names the header, got %v", source, value, err)
 			}
 		}

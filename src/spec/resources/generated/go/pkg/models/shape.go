@@ -107,9 +107,9 @@ func (o *Shape) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 	if discriminator == "" {
-		return fmt.Errorf("missing discriminator property '%s' for Shape", "shapeType")
+		return fmt.Errorf("missing discriminator property '%s' in Shape", "shapeType")
 	}
-	return fmt.Errorf("unknown discriminator value for Shape: '%s'", discriminator)
+	return fmt.Errorf("unknown discriminator value '%s' for Shape", discriminator)
 }
 
 // ActualInstance returns the matched variant of the union type.

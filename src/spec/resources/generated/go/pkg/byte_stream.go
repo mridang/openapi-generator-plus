@@ -49,7 +49,7 @@ var _ io.ReadCloser = (*ByteStream)(nil)
 type closedStreamError struct{}
 
 func (closedStreamError) Error() string {
-	return "ByteStream has been closed and can no longer be read"
+	return "The byte stream is closed"
 }
 
 func (closedStreamError) Unwrap() error { return io.ErrClosedPipe }

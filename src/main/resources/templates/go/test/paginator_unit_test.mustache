@@ -55,15 +55,18 @@ func TestPaginator_AnEmptyOrBlankNextURLInTheBodyEndsTheListAfterOneRequest(t *t
 // bhv: langgo149
 func TestPaginator_APagePrintsItsItemCountAndStatusCodeOnly(t *testing.T) {
 	t.Parallel()
-	cursor := "next-token"
-	page := Page[string, string]{
-		Items:      []string{"secret-item", "other"},
-		NextCursor: &cursor,
-		Result:     NewApiResult[any](200, nil, "secret-body", NewResponseHeaders(nil)),
-	}
-	for _, got := range []string{fmt.Sprintf("%v", page), fmt.Sprintf("%+v", &page), fmt.Sprintf("%#v", page), page.String()} {
-		if got != "Page(items: 2, statusCode: 200)" {
-			t.Errorf("unexpected text %s", got)
+	pages := newLinkPaginator("http://localhost/items", "/items", func(_ *string) (*ApiResult[[]string], error) {
+		data := []string{"secret-item", "other"}
+		return NewApiResult(200, &data, "secret-body", NewResponseHeaders(nil)), nil
+	}, func(body []string) []string { return body })
+	for page, err := range pages.Pages() {
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		for _, got := range []string{fmt.Sprintf("%v", page), fmt.Sprintf("%+v", page), fmt.Sprintf("%#v", page), page.String()} {
+			if got != "Page(items: 2, statusCode: 200)" {
+				t.Errorf("unexpected text %s", got)
+			}
 		}
 	}
 	if got := (Page[string, NoCursor]{}).String(); got != "Page(items: 0, statusCode: 0)" {

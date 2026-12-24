@@ -947,7 +947,7 @@ langgo147 | A call that is cancelled while the token is renewed after a 401 ends
 langgo148 | A nested multipart body keeps the property order of its object, and a line break in a field name is refused at every depth.
 langgo149 | A page prints the number of its items and its status code, never an item, the cursor or the body.
 langgo150 | Cancelling the context ends the wait of the device flow poll at once with the cancellation, and a passed deadline ends it with the timeout error.
-langgo151 | A negative or malformed interval or expires_in in a device authorization response reads as zero.
+langgo151 | A negative or malformed interval of a device authorization response is the default of five seconds, and such an expires_in is zero.
 langgo152 | An event stream exposes the id of the last event it read, or the id it started from.
 langgo153 | The response headers can be copied without some of them and tested for emptiness.
 langgo154 | The Makefile has the target names that every SDK shares.
@@ -956,7 +956,9 @@ langgo156 | A deprecated operation is marked as deprecated on the interface of i
 langgo157 | The first rel parameter of a Link header is used even when it is empty, and its relations are split on any white space.
 langgo158 | A string result is decoded from a JSON body or one with no Content-Type, and a body of only white space is not an empty body.
 langgo159 | A binary result keeps the bytes of a body that is sent as JSON.
-langgo160 | A per-call Cookie header replaces the cookie of the authenticator.
+langgo160 | A per-call Cookie header is joined with the cookie of the authenticator, which comes last.
+langgo161 | An expired access token with no refresh token fails with the OAuth 2 token error and sends no request, in the authorization code flow and the device flow.
+langgo162 | A field of an exploded object query parameter and another parameter of the same name are both sent, in declaration order.
 langjava001 | Closing a client leaves a transport the caller injected open, so another client can reuse it.
 langjava002 | A default header the caller sets wins over the SDK header of the same name, whatever the case of the name.
 langjava003 | The sensitive header names the SDK masks are stored lowercased so that lookups ignore case.

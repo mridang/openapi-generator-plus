@@ -6191,7 +6191,7 @@ func TestBaseApi_ABinaryResultKeepsTheBytesOfAJSONBody(t *testing.T) {
 }
 
 // bhv: langgo160
-func TestBaseApi_APerCallCookieHeaderReplacesTheCookieOfTheAuthenticator(t *testing.T) {
+func TestBaseApi_APerCallCookieHeaderIsJoinedWithTheCookieOfTheAuthenticator(t *testing.T) {
 	t.Parallel()
 	server, seen := answering(t, "application/json", `{"id":1,"name":"Test","photoUrls":[]}`)
 	config := {{packageName}}.NewConfigurationBuilder().BaseURL(server.URL).Build()
@@ -6200,7 +6200,7 @@ func TestBaseApi_APerCallCookieHeaderReplacesTheCookieOfTheAuthenticator(t *test
 	if _, err := api.GetPetById(context.Background(), 1, nil, {{packageName}}.WithHeaders(map[string]string{"cookie": "x=1"})); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if got := (*seen)[0].Values("Cookie"); len(got) != 1 || got[0] != "x=1" {
-		t.Errorf("expected only the cookie of the call, got %q", got)
+	if got := (*seen)[0].Values("Cookie"); len(got) != 1 || got[0] != "x=1; sid=abc" {
+		t.Errorf("expected the cookie of the call and then the credential, got %q", got)
 	}
 }

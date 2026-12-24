@@ -375,12 +375,21 @@ func (c *DefaultApiClient) prepareRequest(method string, headers map[string]stri
 	return merged, bodyReader, source, nil
 }
 
+// invalidHeaderError is the error of a header value that is refused. It satisfies ErrInvalidRequest.
+type invalidHeaderError struct{ name string }
+
+func (e invalidHeaderError) Error() string {
+	return fmt.Sprintf("Header '%s' must not contain CR, LF or NUL characters", e.name)
+}
+
+func (invalidHeaderError) Unwrap() error { return ErrInvalidRequest }
+
 // checkHeaderValues refuses a request header whose value could end the header
 // line, whatever layer it came from. The value is not shown, as it may be a secret.
 func checkHeaderValues(headers map[string]string) error {
 	for name, value := range headers {
 		if strings.ContainsAny(value, "\r\n\x00") {
-			return fmt.Errorf("%w: header '%s' must not contain CR, LF, or NUL characters", ErrInvalidRequest, name)
+			return invalidHeaderError{name}
 		}
 	}
 	return nil
