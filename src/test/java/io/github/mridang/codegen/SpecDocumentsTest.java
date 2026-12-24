@@ -49,6 +49,21 @@ class SpecDocumentsTest {
     }
 
     @Test
+    @DisplayName("a document that is in memory is read under its location until it is withdrawn")
+    void readsADocumentThatIsInMemory() {
+        final String location = "/spec-documents-test/openapi.yaml";
+        final byte[] content = "openapi: 3.1.0\n".getBytes(StandardCharsets.UTF_8);
+        SpecDocuments.give(location, content);
+        SpecDocuments.remember(location, null);
+        assertArrayEquals(content, SpecDocuments.given(location));
+        assertEquals("3.1.0",
+                java.util.Objects.requireNonNull(SpecDocuments.treeAt(location)).get("openapi").asText());
+        SpecDocuments.withdraw(location);
+        assertNull(SpecDocuments.given(location));
+        assertNull(SpecDocuments.treeAt(location));
+    }
+
+    @Test
     @DisplayName("a JSON document gives the tree the YAML parser gives for the same text")
     void aJsonDocumentGivesTheTreeOfTheYamlParser(@TempDir final Path dir) throws IOException {
         final String text = "  {\"openapi\": \"3.1.0\", \"n\": [1, 2.50, 9007199254740993, true, null],"

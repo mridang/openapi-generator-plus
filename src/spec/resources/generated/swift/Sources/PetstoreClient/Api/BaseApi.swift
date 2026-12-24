@@ -689,7 +689,8 @@ public class BaseApi: @unchecked Sendable {
        * pass through raw instead. */
       let cookies = auth.cookieParams()
       if !cookies.isEmpty {
-        let cookieStr = try Self.cookieHeaderValue(cookies)
+        let order = (auth as? AllOfAuthenticator)?.cookieOrder() ?? []
+        let cookieStr = try Self.cookieHeaderValue(cookies, order: order)
         if let existing = headers["Cookie"], !existing.isEmpty {
           headers["Cookie"] = existing + "; " + cookieStr
         } else {
@@ -1741,7 +1742,20 @@ public class BaseApi: @unchecked Sendable {
   /// Joins authenticator cookies into one `Cookie` header value, sorted by
   /// name so the order is the same on every run.
   static func cookieHeaderValue(_ cookies: [String: String]) throws -> String {
-    return try cookies.sorted { $0.key < $1.key }.map { (k, v) -> String in
+    return try cookieHeaderValue(cookies, order: [])
+  }
+
+  /// Joins authenticator cookies into one `Cookie` header value: the cookies
+  /// named in `order` (the schemes of a security requirement in turn) come
+  /// first in that order, any other follows sorted by name, so the order is the
+  /// same on every run.
+  static func cookieHeaderValue(_ cookies: [String: String], order: [String]) throws -> String {
+    let rank = { (name: String) -> Int in order.firstIndex(of: name) ?? order.count }
+    let ordered = cookies.sorted { left, right in
+      let (leftRank, rightRank) = (rank(left.key), rank(right.key))
+      return leftRank != rightRank ? leftRank < rightRank : left.key < right.key
+    }
+    return try ordered.map { (k, v) -> String in
       if !BaseApi.isValidCookieName(k) {
         throw ConfigurationException.invalidArgument(
           "Cookie name '\(k)' contains characters forbidden by RFC 6265"
@@ -1818,6 +1832,12 @@ struct OrderedParams<Value>: ExpressibleByDictionaryLiteral, Sequence {
     set {
       if let value = newValue {
         if storage[key] == nil {
+
+  /// The cookie names of the parts in the order of the security requirement,
+  /// which a dictionary does not keep.
+  func cookieOrder() -> [String] {
+    return parts.flatMap { $0.cookieParams().keys.sorted() }
+  }
           orderedKeys.append(key)
         }
         storage[key] = value

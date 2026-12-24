@@ -63,6 +63,8 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -426,7 +428,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         cliOptions.add(CliOption.newString("sseTerminator",
                 "The data value that ends a server-sent event stream when it arrives and "
                         + "is not delivered, such as [DONE]. Printable ASCII without quotes, "
-                        + "backslashes or braces (default: none).")
+                        + "backslashes, braces, $ or # (default: none).")
                 .defaultValue(""));
 
         cliOptions.add(CliOption.newString("pagination",
@@ -4487,8 +4489,26 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toParamName(String name) {
-        return codeNames().parameterName(name, this::toVarName);
+        return codeNames().parameterName(name, this::toVarName, !isOptionsMember(name));
     }
+
+    /**
+     * Whether the parameter being built is a member of an options type and no argument of the
+     * generated method: an optional parameter that is not in the path, or any form field (D412). Such
+     * a name takes no suffix for a local it cannot clash with.
+     */
+    private boolean isOptionsMember(String name) {
+        return optionsMemberParameter.get() || formFieldNames.get().contains(name);
+    }
+
+    /**
+     * Set while the parent builds a parameter that is optional and not in the path. The operations of
+     * one run are built on several threads, so the flag belongs to the thread.
+     */
+    private final ThreadLocal<Boolean> optionsMemberParameter = ThreadLocal.withInitial(() -> false);
+
+    /** Set while the parent builds the fields of a form body: the names of its fields, on this thread. */
+    private final ThreadLocal<Set<String>> formFieldNames = ThreadLocal.withInitial(Set::of);
 
     /** The model file, named by the shared generator ({@link CodeNames#fileName}). */
     @Override
@@ -6820,7 +6840,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public CodegenParameter fromParameter(Parameter parameter, Set<String> imports) {
-        final CodegenParameter cp = super.fromParameter(parameter, imports);
+        final Parameter named = parameter == null
+                ? null
+                : org.openapitools.codegen.utils.ModelUtils.getReferencedParameter(openAPI, parameter);
+        final boolean previous = optionsMemberParameter.get();
+        optionsMemberParameter.set(named != null && !"path".equals(named.getIn())
+                && !Boolean.TRUE.equals(named.getRequired()));
+        final CodegenParameter cp;
+        try {
+            cp = super.fromParameter(parameter, imports);
+        } finally {
+            optionsMemberParameter.set(previous);
+        }
         if (cp.isPathParam) {
             cp.paramName = codeNames().argumentName(cp.paramName);
         }
@@ -6919,10 +6950,36 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public List<CodegenParameter> fromRequestBodyToFormParameters(
             io.swagger.v3.oas.models.parameters.RequestBody body, Set<String> imports) {
-        final List<CodegenParameter> params = super.fromRequestBodyToFormParameters(body, imports);
+        final Set<String> previous = formFieldNames.get();
+        formFieldNames.set(fieldsOf(body));
+        final List<CodegenParameter> params;
+        try {
+            params = super.fromRequestBodyToFormParameters(body, imports);
+        } finally {
+            formFieldNames.set(previous);
+        }
         FormFieldEncoding.decide(openAPI, body, params);
         addPartOptions(params, imports);
         return params;
+    }
+
+    /**
+     * The names of the fields of a form body. A form field is a member of the options type of its
+     * operation, required or not, never an argument of the generated method.
+     */
+    private Set<String> fieldsOf(io.swagger.v3.oas.models.parameters.RequestBody body) {
+        final Set<String> optional = new HashSet<>();
+        if (body == null || body.getContent() == null) {
+            return optional;
+        }
+        for (final io.swagger.v3.oas.models.media.MediaType media : body.getContent().values()) {
+            Schema<?> schema = media.getSchema() == null ? null : ModelUtils.getReferencedSchema(openAPI, media.getSchema());
+            if (schema == null || schema.getProperties() == null) {
+                continue;
+            }
+            optional.addAll(schema.getProperties().keySet());
+        }
+        return optional;
     }
 
     /**
@@ -9498,7 +9555,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * external file dependencies.
      */
     private void writeTestFixtures() {
-        final Path outputDir = Path.of(getOutputDir());
+        final Path outputDir = outputPath(getOutputDir());
 
         final String inputSpec = getInputSpec();
         if (inputSpec != null) {
@@ -9508,7 +9565,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 if (parent != null) {
                     Files.createDirectories(parent);
                 }
-                Files.copy(Path.of(inputSpec), specTarget, StandardCopyOption.REPLACE_EXISTING);
+                final byte[] given = SpecDocuments.given(inputSpec);
+                if (given == null) {
+                    Files.copy(Path.of(inputSpec), specTarget, StandardCopyOption.REPLACE_EXISTING);
+                } else {
+                    Files.write(specTarget, given);
+                }
             } catch (IOException e) {
                 LOGGER.warn("Failed to copy {} to {}: {}", inputSpec, specTarget, e.getMessage());
             }
@@ -9609,7 +9671,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             justification = "filePath always contains a parent directory")
     protected void writeFile(String filePath, String content) {
         try {
-            final Path path = Path.of(filePath);
+            final Path path = outputPath(filePath);
             Files.createDirectories(path.getParent());
             Files.writeString(path, content, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -10226,7 +10288,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     void enforceMaxLineLength() {
         final int threads = GenerationThreads.resolve(additionalProperties.get(GenerationThreads.OPTION));
         final long start = System.nanoTime();
-        LineLengthGuard.enforce(Path.of(getOutputDir()), maxLineLength(), this::markLongLine, threads);
+        LineLengthGuard.enforce(outputPath(getOutputDir()), maxLineLength(), this::markLongLine, threads);
         LOGGER.info("Line length guard: {} ms on {} thread(s)", (System.nanoTime() - start) / 1_000_000, threads);
     }
 
@@ -10265,7 +10327,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return;
         }
         final Path manifest =
-                Path.of(getOutputDir(), ".openapi-generator", "FILES");
+                outputPath(getOutputDir(), ".openapi-generator", "FILES");
         if (!Files.exists(manifest)) {
             return;
         }
@@ -10308,7 +10370,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public void postProcessFile(File file, String fileType) {
         super.postProcessFile(file, fileType);
-        if (file == null || pendingFiles.holds(file) || !file.exists()) {
+        if (file == null || pendingFiles.holds(file) || !Files.exists(outputPath(file.getPath()))) {
             return;
         }
 
@@ -10357,6 +10419,30 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         return clean;
+    }
+
+    /** Where the files of the generation are: on the disk, unless {@link #writeInto} named another place. */
+    private FileSystem outputFiles = FileSystems.getDefault();
+
+    /**
+     * Writes the files of the generation into a file system of the caller, such as one in memory.
+     *
+     * @param files the file system; the output folder and every path in it are paths of this one
+     */
+    public final void writeInto(final FileSystem files) {
+        outputFiles = files;
+    }
+
+    /**
+     * The path of an output file or folder. Everything that reads or writes the output starts from here, so that
+     * the output can be somewhere other than the disk.
+     *
+     * @param first the path, or its first part
+     * @param more the other parts
+     * @return the path, in the file system the output is in
+     */
+    public final Path outputPath(final String first, final String... more) {
+        return outputFiles.getPath(first, more);
     }
 
     /** The files that are rendered and written while the generation goes on. */
@@ -10421,10 +10507,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /** Cleans a file that something else wrote, such as one copied from the templates as it is. */
     private void cleanInPlace(final File file) {
         try {
-            final String content = Files.readString(file.toPath(), StandardCharsets.UTF_8);
+            final Path path = outputPath(file.getPath());
+            final String content = Files.readString(path, StandardCharsets.UTF_8);
             final String clean = cleanText(file.getName(), content);
             if (!clean.equals(content)) {
-                Files.writeString(file.toPath(), clean, StandardCharsets.UTF_8);
+                Files.writeString(path, clean, StandardCharsets.UTF_8);
             }
         } catch (IOException e) {
             LOGGER.warn("Failed to clean {}", file, e);
@@ -10437,8 +10524,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * {@link WithTypeSignatureSupport#getSignatureDir()}.
      */
     private void moveToSignatureDir(File file, WithTypeSignatureSupport ts) {
-        final Path filePath = file.toPath();
-        final Path outputDir = Path.of(getOutputDir());
+        final Path filePath = outputPath(file.getPath());
+        final Path outputDir = outputPath(getOutputDir());
         final Path relative = outputDir.relativize(filePath);
         final String relStr = relative.toString();
         final String sourcePrefix = ts.getSignatureSourceDir() + File.separator;

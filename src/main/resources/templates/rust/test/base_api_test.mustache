@@ -979,6 +979,72 @@ async fn an_empty_cookie_header_of_the_call_is_no_header_and_leaves_no_leading_s
     );
 }
 
+#[tokio::test]
+/* bhv: langrust113 */
+async fn read_bounded_is_public_and_returns_the_status_the_headers_and_the_text_it_read() {
+    let mut headers = HashMap::new();
+    headers.insert("content-type".to_string(), "text/plain".to_string());
+    let chunks: Vec<Result<bytes::Bytes, Box<dyn std::error::Error + Send + Sync>>> = vec![
+        Ok(bytes::Bytes::from_static(b"abc")),
+        Ok(bytes::Bytes::from_static(b"def")),
+    ];
+    let response = {{packageName}}::ApiStreamResponse::new(
+        503,
+        {{packageName}}::ResponseHeaders::from(headers),
+        futures_util::stream::iter(chunks),
+    );
+    let bounded: {{packageName}}::ApiHttpResponse = response.read_bounded(4).await;
+    assert_eq!(503, bounded.status_code());
+    assert_eq!("abcd", bounded.body());
+    assert_eq!(Some("text/plain".to_string()), bounded.headers().get("content-type"));
+}
+
+struct OrderedCookiesAuthenticator;
+
+impl {{packageName}}::auth::Authenticator for OrderedCookiesAuthenticator {
+    fn host(&self) -> &str {
+        "http://localhost"
+    }
+
+    fn auth_headers<'a>(
+        &'a self,
+    ) -> std::pin::Pin<
+        Box<dyn std::future::Future<Output = HashMap<String, String>> + Send + 'a>,
+    > {
+        Box::pin(async move { HashMap::new() })
+    }
+
+    fn cookie_params(&self) -> HashMap<String, String> {
+        [("zCookie", "v"), ("aCookie", "v")]
+            .iter()
+            .map(|(name, value)| ((*name).to_string(), (*value).to_string()))
+            .collect()
+    }
+
+    fn cookie_order(&self) -> Vec<String> {
+        vec!["zCookie".to_string(), "aCookie".to_string()]
+    }
+}
+
+#[tokio::test]
+/* bhv: langrust111 */
+async fn several_credential_cookies_keep_the_order_the_authenticator_names() {
+    let client = Arc::new(CapturingApiClient::new());
+    let config = ConfigurationBuilder::new()
+        .base_url("http://localhost")
+        .build();
+    let api = PetApi::new(client.clone(), config, Some(Arc::new(OrderedCookiesAuthenticator)));
+    let pet = Pet::new("TestPet".to_string(), HashSet::new());
+    let _ = api
+        .add_pet(pet, Some(&AddPetOptions::new().header("Cookie", "")))
+        .await;
+    let headers = client.captured_headers.lock().unwrap();
+    assert_eq!(
+        Some("zCookie=v; aCookie=v"),
+        headers.get("Cookie").map(|s| s.as_str())
+    );
+}
+
 struct ManyCookiesAuthenticator;
 
 impl {{packageName}}::auth::Authenticator for ManyCookiesAuthenticator {

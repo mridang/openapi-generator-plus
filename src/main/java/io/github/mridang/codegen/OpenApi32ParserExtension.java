@@ -11,6 +11,7 @@ import io.swagger.v3.core.util.Json;
 import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
 import io.github.mridang.codegen.rules.StreamedMediaTypeRule;
 import io.swagger.v3.parser.OpenAPIV3Parser;
+import io.swagger.v3.parser.converter.SwaggerConverter;
 import io.swagger.v3.parser.core.extensions.SwaggerParserExtension;
 import io.swagger.v3.parser.core.models.AuthorizationValue;
 import io.swagger.v3.parser.core.models.ParseOptions;
@@ -186,7 +187,19 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         if (content == null) {
             return null;
         }
-        return read(content, url, localFile(url), auth, options);
+        final SwaggerParseResult result = read(content, url, localFile(url), auth, options);
+        return result == null && SpecDocuments.given(url) != null ? readGiven(content, url, auth, options) : result;
+    }
+
+    /** Reads a document that is in memory, which the stock readers cannot find at its location, as they would. */
+    private static SwaggerParseResult readGiven(
+            final String content, final String location, final List<AuthorizationValue> auth, final ParseOptions options) {
+        final SwaggerParseResult result = new OpenAPIV3Parser().readContents(content, auth, options, location);
+        if (result.getOpenAPI() != null) {
+            return result;
+        }
+        final SwaggerParseResult converted = new SwaggerConverter().readContents(content, auth, options);
+        return converted == null || converted.getOpenAPI() == null ? result : converted;
     }
 
     @Override
@@ -1395,6 +1408,10 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
     @Nullable static String readContent(
             final String location, @Nullable final List<AuthorizationValue> auth) {
         try {
+            final byte[] given = SpecDocuments.given(location);
+            if (given != null) {
+                return new String(given, StandardCharsets.UTF_8);
+            }
             final String lower = location.toLowerCase(Locale.ROOT);
             if (lower.startsWith("http:") || lower.startsWith("https:")) {
                 return RemoteUrl.urlToString(location, auth == null ? List.of() : auth);
