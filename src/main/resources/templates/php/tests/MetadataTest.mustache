@@ -228,6 +228,10 @@ test('a declared property wins over a colliding additional property', function (
 
     expect($json)->toBe('{"createdAt":"2024-01-15T10:30:00.000+00:00","other":"y"}');
     expect(substr_count($json, '"createdAt"'))->toBe(1);
+
+    /* An unset declared property still owns its name, so the extra entry is dropped. */
+    $unset = (new Metadata())->withAdditionalProperties($additionalProperties);
+    expect(ObjectSerializer::serialize($unset))->toBe('{"other":"y"}');
 })->group('models010');
 
 test('once a model is built its properties cannot be reassigned', function (): void {

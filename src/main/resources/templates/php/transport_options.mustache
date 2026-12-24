@@ -232,7 +232,11 @@ final class TransportOptions
         }
         $proxy = $this->proxy === null
             ? null
-            : preg_replace('~^([a-z][a-z0-9+.-]*://[^/?#@:]*:)[^/?#@]*@~i', '$1{{secretPlaceholder}}@', $this->proxy);
+            : preg_replace(
+                '~^([a-z][a-z0-9+.-]*://)(?:([^/?#@:]*:)[^/?#]*|[^/?#@][^/?#]*)@~i',
+                '$1$2{{secretPlaceholder}}@',
+                $this->proxy
+            );
         return [
             'verifySsl' => $this->verifySsl,
             'caCertPath' => $this->caCertPath,

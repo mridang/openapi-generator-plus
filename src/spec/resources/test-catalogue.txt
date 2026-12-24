@@ -1304,6 +1304,14 @@ langphp078 | A format byte list element of a model holding malformed base64 fail
 langphp079 | A format byte model field holding url-safe base64 fails decoding with a serialization error.
 langphp080 | A request signed by a security requirement that names several schemes renews the token of the scheme that caches one when it is refused with 401, and sends the request again
 langphp081 | The native serialisation of a secret is refused, so the value is never written by serialize().
+langphp082 | Serializing a union wrapper that holds nothing is refused with an error that names the union.
+langphp083 | The string form of a union, and of a model that holds one, shows the value the union holds.
+langphp084 | Two union variants of one type have a factory, a test and a reader each, the second set numbered from 2.
+langphp085 | Only the first rel parameter of a Link header entry counts, even when it is empty.
+langphp086 | A discovery document that does not parse and one that is no JSON object each have their own error text, with no parser detail.
+langphp087 | The discovery request is retried under the retry settings of the transport and the token request is sent once.
+langphp088 | A negative or malformed expires_in or interval in a device authorization response is read as zero.
+langphp089 | Cancelling the poll for a device token ends the wait at once with the cancelled error and sends nothing more.
 langpython001 | Operation prose reaches the docstring verbatim.
 langpython002 | Path parameter doc carries the required label.
 langpython003 | Every constructor chains the given cause.

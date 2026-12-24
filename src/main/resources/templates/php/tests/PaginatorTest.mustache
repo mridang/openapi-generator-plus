@@ -762,3 +762,11 @@ test('an operation that is streamed is never also given a paged method', functio
     }
     expect(methodsOf(StoreApi::class))->toContain('exportOrdersStream');
 })->group('pagination032');
+
+test('only the first rel of a link counts even when it is empty', function (string $line, array $relations): void {
+    expect(\{{invokerPackage}}\LinkHeader::parse($line)[0]['relations'])->toBe($relations);
+})->group('langphp085')->with([
+    'an empty first rel' => ['<https://api.example.com/items?page=2>; rel=""; rel="next"', []],
+    'a second rel' => ['<https://api.example.com/items?page=2>; rel="prev"; rel="next"', ['prev']],
+    'one rel with two relations' => ['<https://api.example.com/items?page=2>; rel="next last"', ['next', 'last']],
+]);

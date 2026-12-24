@@ -18,6 +18,7 @@ namespace PetstoreClient\Test;
 
 use PetstoreClient\ResponseHeaders;
 use PetstoreClient\Errors\ApiException;
+use PetstoreClient\Errors\OAuth2ServerException;
 use PetstoreClient\Errors\SerializationException;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator;
@@ -1033,6 +1034,54 @@ test('after the cached discovery document expires later calls use the newly fetc
     expect($authenticator->buildAuthorizationUrl())->toStartWith('https://auth2.example.com/authorize?');
     expect($client->capturedRequests)->toHaveCount(2);
 })->group('auth029');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a discovery document that does not parse or is no object has its own error text without parser detail', function (string $body, string $message): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, $body, new ResponseHeaders(['Content-Type' => 'text/html'])));
+    $authenticator = makeOpenIdConnectAuthenticatorForErrors($client);
+
+    expect(fn (): string => $authenticator->buildAuthorizationUrl())->toThrow(new SerializationException($message));
+})->group('langphp086')->with([
+    'an HTML page' => ['<html></html>', 'OIDC discovery document is not valid JSON'],
+    'an empty body' => ['', 'OIDC discovery document is not valid JSON'],
+    'a list' => ['["issuer"]', 'OIDC discovery document is not a JSON object'],
+    'a number' => ['1', 'OIDC discovery document is not a JSON object'],
+]);
+
+test('a discovery request is retried after a 503 and the token request is sent once', function (): void {
+    $sent = [];
+    $factory = function (string $method, string $url) use (&$sent): MockResponse {
+        $sent[] = $method . ' ' . $url;
+        if ($method === 'POST' || count($sent) === 1) {
+            return new MockResponse('', ['http_code' => 503]);
+        }
+
+        return new MockResponse((string) json_encode([
+            'issuer' => 'https://auth.example.com',
+            'authorization_endpoint' => 'https://auth.example.com/authorize',
+            'token_endpoint' => 'https://auth.example.com/token',
+        ]));
+    };
+    $transport = TransportOptions::builder()->maxRetries(2)->build();
+    $authenticator = new OpenIdConnectAuthenticator(
+        'https://api.example.com',
+        'https://auth.example.com/.well-known/openid-configuration',
+        'my-client-id',
+        'my-client-secret',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient(new StubbedDefaultApiClient(new MockHttpClient($factory), $transport));
+
+    expect($authenticator->buildAuthorizationUrl())->toStartWith('https://auth.example.com/authorize?');
+    expect(fn () => $authenticator->exchangeCode('code'))->toThrow(OAuth2ServerException::class);
+    expect($sent)->toBe([
+        'GET https://auth.example.com/.well-known/openid-configuration',
+        'GET https://auth.example.com/.well-known/openid-configuration',
+        'POST https://auth.example.com/token',
+    ]);
+})->group('langphp087');
 
 test('a discovery document that is not a JSON object raises a serialization error without the body', function (): void {
     $client = new MockTokenApiClient();

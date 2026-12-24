@@ -558,6 +558,7 @@ class ObjectSerializer
             if (method_exists($data, 'getMatchedInstances')) {
                 /** @var array<int, mixed> $instances */
                 $instances = $data->getMatchedInstances();
+                self::assertHoldsVariants($data, $instances);
                 $merged = [];
                 $keyed = false;
                 foreach ($instances as $instance) {
@@ -580,6 +581,7 @@ class ObjectSerializer
             }
 
             if (method_exists($data, 'getActualInstance')) {
+                self::assertHoldsVariants($data, [$data->getActualInstance()]);
                 return self::sanitizeForSerialization(self::encodeByteVariant($data, $data->getActualInstance()));
             }
 
@@ -609,9 +611,9 @@ class ObjectSerializer
      * model or in a list or map as well as for the root. The wire contract
      * requires the entries flattened into the model's object (matching
      * Python's re-flatten and Java's `@JsonAnyGetter`). Each declared property
-     * is matched to its wire key by its SerializedName, a declared property
-     * wins over an extra entry of the same name, and composed wrappers are left
-     * as the normalizer produced them.
+     * is matched to its wire key by its SerializedName, an extra entry with the
+     * name of a declared property is dropped whether that property is set or
+     * not, and composed wrappers are left as the normalizer produced them.
      *
      * @param mixed $value      the value that was normalized
      * @param mixed $normalized the normalizer's output for $value
@@ -697,7 +699,7 @@ class ObjectSerializer
             $extras = $value->additionalProperties->toArray();
             ksort($extras, SORT_STRING);
             foreach ($extras as $extraKey => $extraValue) {
-                if (array_key_exists((string) $extraKey, $normalized)) {
+                if (isset($properties[$extraKey]) || array_key_exists((string) $extraKey, $normalized)) {
                     continue;
                 }
                 $normalized[(string) $extraKey] = self::sanitizeForSerialization(
@@ -2183,6 +2185,53 @@ class ObjectSerializer
     }
 
     /**
+     * Refuses to write a union wrapper that holds nothing, or a value that is not one of its variants.
+     * The wrapper names the types of its variants in its protected VARIANT_TYPES constant; null there
+     * means that a variant has no type that tells it apart, so any value is accepted.
+     *
+     * @param array<int, mixed> $instances the values the wrapper holds
+     *
+     * @throws \InvalidArgumentException when the wrapper is empty or holds another value
+     */
+    private static function assertHoldsVariants(object $wrapper, array $instances): void
+    {
+        $reflection = new \ReflectionClass($wrapper);
+        $constant = $reflection->getReflectionConstant('VARIANT_TYPES');
+        $types = $constant === false ? null : $constant->getValue();
+        $held = $instances !== [];
+        foreach ($instances as $instance) {
+            $held = $held && $instance !== null
+                && (!is_array($types) || self::isOfOneType($instance, $types));
+        }
+        if (!$held) {
+            throw new \InvalidArgumentException(
+                $reflection->getShortName() . ' holds a value that is not one of its variants'
+            );
+        }
+    }
+
+    /**
+     * Whether a value has one of the given types: a class name, or a scalar type as get_debug_type()
+     * names it. A whole number is a number too.
+     *
+     * @param array<array-key, mixed> $types
+     */
+    private static function isOfOneType(mixed $value, array $types): bool
+    {
+        foreach ($types as $type) {
+            if (
+                is_string($type)
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                && ($value instanceof $type || get_debug_type($value) === $type || ($type === 'float' && is_int($value)))
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Base64-encode the raw bytes a oneOf wrapper holds for a `format: byte`
      * variant, so the wire form is the base64 string (or list of strings).
      * The wrapper marks its byte variants in its protected BYTE_VARIANTS
@@ -2717,6 +2766,47 @@ class ObjectSerializer
         }
 
         return '<' . get_debug_type($value) . '>';
+    }
+
+    /**
+     * Renders a union for its string form: its name and each distinct value it holds.
+     *
+     * @param array<int, mixed> $instances the values the union holds
+     * @param bool              $secret    whether a string the union holds is a password, shown as ***
+     */
+    public static function describeUnion(object $union, array $instances, bool $secret = false): string
+    {
+        $parts = array_unique(array_map(
+            static fn (mixed $held): string => $secret && is_string($held)
+                ? '***'
+                : self::describeValue($held),
+            $instances
+        ));
+
+        return (new \ReflectionClass($union))->getShortName() . '(' . implode(', ', $parts) . ')';
+    }
+
+    /**
+     * Whether two anyOf values are equal: they hold equal variants, or they are written as the same
+     * JSON. A decoded value holds every variant that matched and a factory-built one holds one, so two
+     * equal values may hold a different number of variants. Nothing here throws.
+     *
+     * @param array<int, mixed> $left  the variants one value holds
+     * @param array<int, mixed> $right the variants the other value holds
+     */
+    public static function anyOfEqual(object $one, array $left, object $other, array $right): bool
+    {
+        if (self::valuesEqual($left, $right)) {
+            return true;
+        }
+        if ($left === [] || $right === []) {
+            return false;
+        }
+        try {
+            return self::serialize($one) === self::serialize($other);
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**

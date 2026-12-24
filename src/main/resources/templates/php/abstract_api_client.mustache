@@ -698,6 +698,48 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
+     * Sends a GET that an authenticator needs, retried after a transient failure like any other
+     * idempotent request and without the default headers. It may run while the headers of a call are
+     * built, so it stays inside the time budget of that call and leaves its state as it was.
+     *
+     * @internal Not part of the public API; OpenID Connect discovery uses it.
+     *
+     * @param array<string, string> $headers HTTP headers
+     *
+     * @throws ApiException if the last attempt fails at the transport level
+     */
+    public function sendAuxiliaryGet(string $url, array $headers): ApiHttpResponse
+    {
+        if ($this->closed && !$this->inCall) {
+            throw new \LogicException(ClientLifecycle::CLOSED_MESSAGE);
+        }
+        $outerInCall = $this->inCall;
+        $outerDeadline = $this->retryDeadline;
+        $timeout = $this->callTimeoutMs ?? $this->transportOptions->timeout;
+        if ($outerDeadline !== null) {
+            $left = (int) ceil(max(0.0, $outerDeadline - $this->monotonic()) * 1000.0);
+            $timeout = $timeout === null ? $left : min($timeout, $left);
+        }
+        $this->inCall = true;
+        try {
+            $response = $this->attemptLoop(
+                'GET',
+                static fn (): array => $headers,
+                null,
+                $timeout,
+                $this->transportOptions->maxRetries,
+                fn (array $attempt): ApiHttpResponse => $this->sendRequest('GET', $url, $attempt, null, noDefaultHeaders: true)
+            );
+            assert($response instanceof ApiHttpResponse);
+
+            return $response;
+        } finally {
+            $this->inCall = $outerInCall;
+            $this->retryDeadline = $outerDeadline;
+        }
+    }
+
+    /**
      * Send a request and return as soon as the response headers are accepted,
      * with the body not read yet. The retries are those of
      * {@see sendWithRetries()}, the redirects, header rules and credential

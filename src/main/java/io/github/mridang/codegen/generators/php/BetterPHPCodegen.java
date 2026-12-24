@@ -648,7 +648,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             }
             out.append(c);
         }
-        return out.append("/u").toString();
+        return out.append("/uD").toString();
     }
 
     /**
@@ -697,7 +697,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
      * ({@code authors}, {@code homepageUrl}, {@code repositoryUrl}, {@code documentationUrl},
      * {@code issueTrackerUrl}), each one a complete JSON member; empty when
      * none is set. {@code authors} is a comma or semicolon separated list of {@code Name} or
-     * {@code Name <email>}.
+     * {@code Name <email>}; without the option, the contact of the document is the author.
      */
     static List<String> composerExtras(Map<String, Object> options) {
         final List<String> extras = new ArrayList<>();
@@ -718,13 +718,21 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 authorLines.add("{\"name\": " + toDoubleQuotedLiteral(trimmed) + "}");
             }
         }
+        final String contact = optionText(options, "infoContactName");
+        if (authorLines.isEmpty() && contact != null) {
+            final List<String> members = new ArrayList<>();
+            addMember(members, "name", contact);
+            addMember(members, "email", optionText(options, "infoContactEmail"));
+            addMember(members, "homepage", optionText(options, "infoContactUrl"));
+            authorLines.add("{" + String.join(", ", members) + "}");
+        }
         if (!authorLines.isEmpty()) {
             extras.add("\"authors\": [" + String.join(", ", authorLines) + "]");
         }
         final List<String> support = new ArrayList<>();
-        addSupport(support, "source", optionText(options, "repositoryUrl"));
-        addSupport(support, "docs", optionText(options, "documentationUrl"));
-        addSupport(support, "issues", optionText(options, "issueTrackerUrl"));
+        addMember(support, "source", optionText(options, "repositoryUrl"));
+        addMember(support, "docs", optionText(options, "documentationUrl"));
+        addMember(support, "issues", optionText(options, "issueTrackerUrl"));
         if (!support.isEmpty()) {
             extras.add("\"support\": {" + String.join(", ", support) + "}");
         }
@@ -753,9 +761,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return authors;
     }
 
-    private static void addSupport(List<String> support, String key, @Nullable String url) {
-        if (url != null) {
-            support.add("\"" + key + "\": " + toDoubleQuotedLiteral(url));
+    private static void addMember(List<String> members, String key, @Nullable String value) {
+        if (value != null) {
+            members.add("\"" + key + "\": " + toDoubleQuotedLiteral(value));
         }
     }
 
@@ -789,7 +797,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         additionalProperties.remove("bearerScheme");
         additionalProperties.remove("basicScheme");
         additionalProperties.remove("apiKeyScheme");
-        additionalProperties.put("composerExtras", composerExtras(additionalProperties));
         additionalProperties.put(
                 "authorsText", String.join(", ", authorList(additionalProperties.get("authors"))));
 
@@ -2105,6 +2112,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
         data.put("phpSupport", PhpSupportView.of(data, docText()));
         data.put("phpDocs", PhpDocsView.of(data, docText()));
+        data.put("composerExtras", composerExtras(data));
         return data;
     }
 

@@ -2226,8 +2226,8 @@ test('garbage PEM ca Cert Path throws Argument Error at construction', function 
         expect(fn (): mixed => new DefaultApiClient($transport))
             ->toThrow(function (\Exception $e) use ($path): void {
                 expect($e::class)->toBe(\InvalidArgumentException::class);
-                expect($e->getMessage())->toContain('failed to parse CA certificate');
-                expect($e->getMessage())->toContain($path);
+                expect($e->getMessage())
+                    ->toBe('failed to parse CA certificate from "' . $path . '": no PEM blocks found');
             });
     } finally {
         restore_error_handler();
