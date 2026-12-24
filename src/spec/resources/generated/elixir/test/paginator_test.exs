@@ -76,9 +76,7 @@ defmodule PetstoreClient.PaginatorTest do
   test "the first rel parameter of a link names its relations even when it is empty" do
     fetch = fn url ->
       links =
-        if is_nil(url),
-          do: %{"link" => [~s(</items?page=2>; rel=""; rel="next")]},
-          else: %{}
+        if is_nil(url), do: %{"link" => [~s(</items?page=2>; rel=""; rel="next")]}, else: %{}
 
       {:ok,
        %PetstoreClient.ApiResult{
@@ -97,9 +95,7 @@ defmodule PetstoreClient.PaginatorTest do
   test "the relations of a link are split on any white space" do
     fetch = fn url ->
       links =
-        if is_nil(url),
-          do: %{"link" => [~s(</items?page=2>; rel="prev\r\nnext")]},
-          else: %{}
+        if is_nil(url), do: %{"link" => [~s(</items?page=2>; rel="prev\r\nnext")]}, else: %{}
 
       {:ok,
        %PetstoreClient.ApiResult{

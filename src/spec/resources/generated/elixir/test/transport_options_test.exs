@@ -708,6 +708,25 @@ defmodule PetstoreClient.TransportOptionsTest do
     assert opts.req_options == [connect_options: [timeout: 1]]
   end
 
+  @tag bhv: "retries069"
+  test "an idempotency header is off by default and a name that is not a valid header name is refused" do
+    assert PetstoreClient.TransportOptions.new().idempotency_header == nil
+
+    opts = PetstoreClient.TransportOptions.new(idempotency_header: "Idempotency-Key")
+    assert opts.idempotency_header == "Idempotency-Key"
+    assert inspect(opts) =~ ~s(idempotency_header: "Idempotency-Key")
+
+    for name <- ["", "Idempotency Key", "Key:", "Key\r\nX-Evil", "Key\n", "Clé"] do
+      assert_raise ArgumentError,
+                   "Invalid idempotencyHeader: must be a valid HTTP header name (got '#{name}')",
+                   fn -> PetstoreClient.TransportOptions.new(idempotency_header: name) end
+    end
+
+    assert_raise ArgumentError,
+                 "Invalid idempotencyHeader: must be a valid HTTP header name (got '5')",
+                 fn -> PetstoreClient.TransportOptions.new(idempotency_header: 5) end
+  end
+
   @tag bhv: "misc134"
   test "a zero timeout is refused when the configuration is built with an argument error" do
     assert_raise ArgumentError,

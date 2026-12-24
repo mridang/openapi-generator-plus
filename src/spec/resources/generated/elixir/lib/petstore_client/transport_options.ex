@@ -59,6 +59,13 @@ defmodule PetstoreClient.TransportOptions do
     unique UUID on every request. Useful for distributed tracing and log
     correlation. The header is only injected if the caller has not already set
     one.
+  * `idempotency_header` - The name of the header that carries one generated key
+    (a random UUID version 4) on every call whose method is not
+    GET, HEAD, OPTIONS or TRACE, such as `Idempotency-Key`, or `nil` (the default) to
+    add no key. The key is made once per call, before the call hook starts, and
+    every retry, redirect and replay after a 401 sends the same value. A header
+    of that name in the default or the per-call headers, in any case, is kept
+    instead.
   * `max_retries` - How many times a failed call is tried again (default `2`; `0`
     turns retries off). A call is retried after a network error that happened
     before any response, and after a response with status 408, 409, 429 or
@@ -118,6 +125,7 @@ defmodule PetstoreClient.TransportOptions do
           user_agent: String.t() | nil,
           default_headers: %{optional(String.t()) => String.t()},
           inject_request_id: boolean(),
+          idempotency_header: String.t() | nil,
           max_retries: non_neg_integer(),
           idle_timeout: pos_integer() | nil,
           max_response_bytes: pos_integer() | nil,
@@ -144,6 +152,7 @@ defmodule PetstoreClient.TransportOptions do
             user_agent: "petstore_client/2.4.1 (elixir)",
             default_headers: %{},
             inject_request_id: false,
+            idempotency_header: nil,
             max_retries: 2,
             idle_timeout: 60_000,
             max_response_bytes: nil,
@@ -253,6 +262,7 @@ defmodule PetstoreClient.TransportOptions do
     * `:user_agent` - Custom User-Agent header value, or `nil` to omit.
     * `:default_headers` - Transport-level default headers.
     * `:inject_request_id` - Whether to auto-inject an X-Request-ID header.
+    * `:idempotency_header` - The header that carries one generated key per call, or `nil` for none.
     * `:max_retries` - How many times a failed call is retried (`2` by default, `0` for none).
     * `:idle_timeout` - The longest a streamed response body may stay silent, in milliseconds (`60_000` by default; `0` or `nil` disables it).
     * `:max_response_bytes` - The most bytes read of a buffered response body, raw or decompressed, or `nil` for no limit; a body that passes it raises `ResponseTooLargeException`.
@@ -264,7 +274,7 @@ defmodule PetstoreClient.TransportOptions do
 
     `ArgumentError` if `:max_retries` is not a non-negative integer, if `:idle_timeout` is negative or not an integer or `nil`, if the proxy URL is not a valid URL with an http or https scheme and a host,
     if `:timeout` is not a positive integer or `nil`, if `:max_response_bytes` is not a positive integer or `nil`, if a `:content_decoders` name is not an HTTP token or is `identity`, if `:req_options` is not a keyword list, if it carries `redirect: true`
-    (the SDK manages redirects itself), or if it carries `:connect_options` or `:finch` while `proxy`, `ca_cert_path` or `verify_ssl: false` is set, or if `:cancellation_token` is not a `CancellationToken` or `nil`.
+    (the SDK manages redirects itself), or if it carries `:connect_options` or `:finch` while `proxy`, `ca_cert_path` or `verify_ssl: false` is set, if `:cancellation_token` is not a `CancellationToken` or `nil`, or if `:idempotency_header` is not a valid HTTP header name or `nil`.
 
   """
   @spec new(keyword()) :: t()
@@ -275,6 +285,8 @@ defmodule PetstoreClient.TransportOptions do
       raise ArgumentError,
             "Invalid maxRetries: must be a non-negative integer (got #{inspect(result.max_retries)})"
     end
+
+    validate_idempotency_header!(result.idempotency_header)
 
     unless is_atom(result.clock) and not is_nil(result.clock) do
       raise ArgumentError,
@@ -339,6 +351,22 @@ defmodule PetstoreClient.TransportOptions do
     end
 
     %{result | content_decoders: validate_content_decoders!(result.content_decoders)}
+  end
+
+  # The idempotency header is `nil` (no key is added) or an HTTP header name
+  # (RFC 9110 tchar).
+  @spec validate_idempotency_header!(term()) :: :ok
+  defp validate_idempotency_header!(nil), do: :ok
+
+  defp validate_idempotency_header!(name) do
+    unless is_binary(name) and Regex.match?(~r/\A[A-Za-z0-9!#$%&'*+\-.^_`|~]+\z/, name) do
+      shown = if is_binary(name), do: name, else: inspect(name)
+
+      raise ArgumentError,
+            "Invalid idempotencyHeader: must be a valid HTTP header name (got '#{shown}')"
+    end
+
+    :ok
   end
 
   # Checks every content decoder name and keys the decoders by lower-case name,

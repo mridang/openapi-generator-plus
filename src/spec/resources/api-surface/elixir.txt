@@ -367,6 +367,7 @@
 @callback PetstoreClient.Auth.HttpAwareAuthenticator.close(term()) :: :ok
 @callback PetstoreClient.Auth.HttpAwareAuthenticator.set_api_client(term(), term()) :: term()
 @callback PetstoreClient.CallHook.finish(term(), PetstoreClient.CallOutcome.t()) :: any()
+@callback PetstoreClient.CallHook.retry(term(), PetstoreClient.RetryInfo.t()) :: any()
 @callback PetstoreClient.CallHook.start(PetstoreClient.CallInfo.t(), headers()) :: {headers(), term()} | nil
 @callback PetstoreClient.CallHook.start(PetstoreClient.CallInfo.t(), headers(), term()) :: {headers(), term()} | nil
 @callback PetstoreClient.ClientBehaviour.adoptions(client :: term()) :: term()
@@ -864,6 +865,7 @@
 @type PetstoreClient.Page.t() :: %PetstoreClient.Page{items: [term()], next_cursor: String.t() | integer() | nil, result: PetstoreClient.ApiResult.t()}
 @type PetstoreClient.Paginator.t() :: %PetstoreClient.Paginator{base_url: String.t() | nil, fetch: (term() -> {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}), has_more: (term() -> boolean() | nil) | nil, items: (term() -> [term()] | nil), kind: :cursor | :offset | :page | :link, next: (term() -> String.t() | integer() | nil) | nil, path: String.t(), start: String.t() | integer() | nil}
 @type PetstoreClient.ResponseHeaders.t() :: %PetstoreClient.ResponseHeaders{lines: %{optional(String.t()) => [String.t()]}}
+@type PetstoreClient.RetryInfo.t() :: %PetstoreClient.RetryInfo{attempt: pos_integer(), delay: Duration.t(), error: Exception.t() | nil, status_code: non_neg_integer()}
 @type PetstoreClient.SecretString.t() :: %PetstoreClient.SecretString{value: binary()}
 @type PetstoreClient.ServerConfiguration.t() :: %PetstoreClient.ServerConfiguration{description: String.t() | nil, name: String.t() | nil, url_template: String.t(), variables: %{optional(String.t()) => PetstoreClient.ServerVariable.t()}}
 @type PetstoreClient.ServerSentEvent.t() :: %PetstoreClient.ServerSentEvent{data: term(), event: String.t(), id: String.t() | nil, raw: String.t(), retry: non_neg_integer() | nil}
@@ -872,7 +874,7 @@
 @type PetstoreClient.StreamBody.spec() :: %{:req => term(), :options => keyword(), :method => atom(), :idle_timeout => pos_integer() | nil, :owners => term(), optional(:cancellation_token) => [PetstoreClient.CancellationToken.t()]}
 @type PetstoreClient.StreamBody.t() :: %PetstoreClient.StreamBody{owner: pid()}
 @type PetstoreClient.TransportOptions.content_decoder() :: (binary() -> binary())
-@type PetstoreClient.TransportOptions.t() :: %PetstoreClient.TransportOptions{ca_cert_path: String.t() | nil, cancellation_token: PetstoreClient.CancellationToken.t() | nil, clock: module(), content_decoders: [{String.t(), content_decoder()}], default_headers: %{optional(String.t()) => String.t()}, follow_redirects: boolean(), idle_timeout: pos_integer() | nil, inject_request_id: boolean(), jitter: boolean(), max_redirects: non_neg_integer() | nil, max_response_bytes: pos_integer() | nil, max_retries: non_neg_integer(), proxy: String.t() | nil, req_options: keyword(), timeout: non_neg_integer() | nil, user_agent: String.t() | nil, verify_ssl: boolean()}
+@type PetstoreClient.TransportOptions.t() :: %PetstoreClient.TransportOptions{ca_cert_path: String.t() | nil, cancellation_token: PetstoreClient.CancellationToken.t() | nil, clock: module(), content_decoders: [{String.t(), content_decoder()}], default_headers: %{optional(String.t()) => String.t()}, follow_redirects: boolean(), idempotency_header: String.t() | nil, idle_timeout: pos_integer() | nil, inject_request_id: boolean(), jitter: boolean(), max_redirects: non_neg_integer() | nil, max_response_bytes: pos_integer() | nil, max_retries: non_neg_integer(), proxy: String.t() | nil, req_options: keyword(), timeout: non_neg_integer() | nil, user_agent: String.t() | nil, verify_ssl: boolean()}
 def PetstoreClient.AnyOfComposite.get/2 (t(), atom()) :: term()
 def PetstoreClient.Api.AdoptionsApi.create_adoption!/4 (t(), PetstoreClient.Models.Adoption.t(), PetstoreClient.Api.Options.CreateAdoptionOptions.t() | nil, keyword()) :: PetstoreClient.Models.Adoption.t()
 def PetstoreClient.Api.AdoptionsApi.create_adoption/4 (t(), PetstoreClient.Models.Adoption.t(), PetstoreClient.Api.Options.CreateAdoptionOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.Models.Adoption.t()} | {:error, Exception.t()}
@@ -3666,6 +3668,7 @@ defmodule PetstoreClient.ObjectSerializer
 defmodule PetstoreClient.Page
 defmodule PetstoreClient.Paginator
 defmodule PetstoreClient.ResponseHeaders
+defmodule PetstoreClient.RetryInfo
 defmodule PetstoreClient.SecretString
 defmodule PetstoreClient.ServerConfiguration
 defmodule PetstoreClient.ServerSentEvent
@@ -3780,10 +3783,11 @@ defstruct PetstoreClient.Models.Quota [:history, :rate, :roles]
 defstruct PetstoreClient.Page [:items, :next_cursor, :result]
 defstruct PetstoreClient.Paginator [:base_url, :fetch, :has_more, :items, :kind, :next, :path, :start]
 defstruct PetstoreClient.ResponseHeaders [:lines]
+defstruct PetstoreClient.RetryInfo [:attempt, :delay, :error, :status_code]
 defstruct PetstoreClient.SecretString [:value]
 defstruct PetstoreClient.ServerConfiguration [:description, :name, :url_template, :variables]
 defstruct PetstoreClient.ServerSentEvent [:data, :event, :id, :raw, :retry]
 defstruct PetstoreClient.ServerVariable [:default_value, :description, :enum_values]
 defstruct PetstoreClient.SseStream [:cell, :config, :counters, :headers, :status_code]
 defstruct PetstoreClient.StreamBody [:owner]
-defstruct PetstoreClient.TransportOptions [:ca_cert_path, :cancellation_token, :clock, :content_decoders, :default_headers, :follow_redirects, :idle_timeout, :inject_request_id, :jitter, :max_redirects, :max_response_bytes, :max_retries, :proxy, :req_options, :timeout, :user_agent, :verify_ssl]
+defstruct PetstoreClient.TransportOptions [:ca_cert_path, :cancellation_token, :clock, :content_decoders, :default_headers, :follow_redirects, :idempotency_header, :idle_timeout, :inject_request_id, :jitter, :max_redirects, :max_response_bytes, :max_retries, :proxy, :req_options, :timeout, :user_agent, :verify_ssl]

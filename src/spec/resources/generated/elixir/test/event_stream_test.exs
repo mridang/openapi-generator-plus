@@ -303,6 +303,7 @@ defmodule PetstoreClient.EventStreamTest do
 
     assert [%ServerSentEvent{id: "7", event: "tick", data: "one", retry: 250, raw: "one"}] =
              Enum.take(stream, 1)
+
     # An event prints its name and id, never its data.
     shown = inspect(%ServerSentEvent{id: "7", event: "tick", data: "secret", raw: "secret"})
     assert shown == ~s(#PetstoreClient.ServerSentEvent<event: "tick", id: "7">)
@@ -310,7 +311,12 @@ defmodule PetstoreClient.EventStreamTest do
 
   @tag bhv: "langelixir099"
   test "the text form of an event shows its name and id and never its data" do
-    event = %ServerSentEvent{id: "7", event: "tick", data: "secret-payload", raw: "secret-payload"}
+    event = %ServerSentEvent{
+      id: "7",
+      event: "tick",
+      data: "secret-payload",
+      raw: "secret-payload"
+    }
 
     text = inspect(event)
 
@@ -421,11 +427,9 @@ defmodule PetstoreClient.EventStreamTest do
     html = %{html | request_path: "/items/events"}
     {wrong, agent} = sse(["data: a\n\n", html])
 
-    assert_raise(
-      SerializationException,
-      "Unexpected response Content-Type 'text/html' for /items/events: expected text/event-stream",
-      fn -> Enum.to_list(wrong) end
-    )
+    assert_raise SerializationException,
+                 "Unexpected response Content-Type 'text/html' for /items/events: expected text/event-stream",
+                 fn -> Enum.to_list(wrong) end
 
     assert length(ids(agent)) == 2, "asked once more, then refused the answer"
   end

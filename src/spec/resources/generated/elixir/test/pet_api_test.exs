@@ -1240,7 +1240,9 @@ defmodule PetstoreClient.Api.PetApiTest do
   end
 
   @tag bhv: "operations042"
-  test "find pets by status with http info returns the full result with its status code", %{api: api} do
+  test "find pets by status with http info returns the full result with its status code", %{
+    api: api
+  } do
     options = %PetstoreClient.Api.Options.FindPetsByStatusOptions{status: "available"}
 
     assert {:ok, result} =

@@ -43,6 +43,12 @@ defmodule PetstoreClient.CallHook do
   exactly once with it and a `#{inspect(PetstoreClient.CallOutcome)}` on every
   way the call can end.
 
+  A hook can also define `retry/2`. It is called with the state and a
+  `#{inspect(PetstoreClient.RetryInfo)}` once for each retry of the call, before the wait
+  starts, and not for the last attempt, a retry the time budget refuses, the
+  replay after a 401 or a redirect. An error it raises is swallowed. A hook
+  without it is told nothing of a retry.
+
   An error raised by `start` reaches the caller unchanged, nothing is sent and
   `finish` is not called. An error raised by `finish` is swallowed. The hook runs
   above the transport, so it also runs when you supply your own, and it runs
@@ -52,6 +58,7 @@ defmodule PetstoreClient.CallHook do
 
   alias PetstoreClient.CallInfo
   alias PetstoreClient.CallOutcome
+  alias PetstoreClient.RetryInfo
 
   @type headers :: %{optional(String.t()) => String.t()}
   @type t :: module() | {module(), term()}
@@ -65,11 +72,15 @@ defmodule PetstoreClient.CallHook do
   @doc "Called once when the call has ended, with the state `start` returned."
   @callback finish(term(), CallOutcome.t()) :: any()
 
-  @optional_callbacks start: 3
+  @doc "Called before the wait of each retry, with the state `start` returned. Optional."
+  @callback retry(term(), RetryInfo.t()) :: any()
+
+  @optional_callbacks start: 3, retry: 2
 
   @doc """
   Combines hooks into one: they start in the order given and their observers
-  finish in the reverse order. A hook whose `start` returns `nil` adds no
+  finish in the reverse order. A retry is told to the hooks that define `retry/2`
+  in the order given. A hook whose `start` returns `nil` adds no
   observer.
   """
   @spec chain([t()]) :: {module(), [t()]}
@@ -114,6 +125,23 @@ defmodule PetstoreClient.CallHook do
   end
 
   @doc false
+  @spec retry([{t(), term()}], RetryInfo.t()) :: :ok
+  def retry(observers, info) do
+    # The observers are kept in the order they finish, the reverse of the hooks.
+    observers
+    |> Enum.reverse()
+    |> Enum.each(fn {hook, state} ->
+      try do
+        retry_one(hook, state, info)
+      rescue
+        _ -> :ok
+      catch
+        _, _ -> :ok
+      end
+    end)
+  end
+
+  @doc false
   @spec finish([{t(), term()}], CallOutcome.t()) :: :ok
   def finish(observers, outcome) do
     Enum.each(observers, fn {hook, state} ->
@@ -131,6 +159,15 @@ defmodule PetstoreClient.CallHook do
   @spec start_one(t(), CallInfo.t(), headers()) :: {headers(), term()} | nil
   def start_one({module, opts}, info, headers), do: module.start(info, headers, opts)
   def start_one(module, info, headers), do: module.start(info, headers)
+
+  @doc false
+  # The notification is optional: a hook without `retry/2` is passed over.
+  @spec retry_one(t(), term(), RetryInfo.t()) :: any()
+  def retry_one({module, _opts}, state, info), do: retry_one(module, state, info)
+
+  def retry_one(module, state, info) do
+    if function_exported?(module, :retry, 2), do: module.retry(state, info)
+  end
 
   @doc false
   @spec finish_one(t(), term(), CallOutcome.t()) :: any()
