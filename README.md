@@ -18,7 +18,21 @@ A pre-built Docker image is published to the GitHub Container Registry and is th
 docker pull ghcr.io/mridang/openapi-generator-plus:latest
 ```
 
-To run the generator without Docker you need Java 25 or later. Fetch the `codegen-plus` jar and the OpenAPI Generator CLI jar of the version that `openapiGeneratorVersion` names in [build.gradle](build.gradle), and put both on the classpath, `codegen-plus` first so that its generators are found without constructing every stock one. An older CLI jar does not work, because the generator then runs against other classes than the ones it was compiled with:
+The generator is also a single native binary that needs no Java and no Docker, built with GraalVM for Linux (x64 and arm64), macOS (arm64 and, as a best effort, x64) and Windows (x64). Each release that has them carries one archive per platform with a `.sha256` file beside it:
+
+```shell
+version=1.10.0
+name="openapi-generator-plus-${version}-linux-x64"
+base="https://github.com/mridang/openapi-generator-plus/releases/download/v${version}"
+curl -fsSLO "${base}/${name}.tar.gz" -O "${base}/${name}.tar.gz.sha256"
+sha256sum --check "${name}.tar.gz.sha256"
+tar -xzf "${name}.tar.gz"
+"./${name}/openapi-generator-plus" generate --input-spec spec.json --output client --generator-name java-plus
+```
+
+`gh attestation verify "${name}.tar.gz" --repo mridang/openapi-generator-plus` proves which workflow run built it. The same binary is published as a small image without a JVM, `ghcr.io/mridang/openapi-generator-plus:native` or `:<version>-native`, for linux/amd64 and linux/arm64, which takes the same arguments as the image above. Both write exactly the files the JVM writes; what differs in how they are run is in [docs/how-it-works.md](docs/how-it-works.md#the-native-command-line).
+
+To run the generator on a JVM without Docker you need Java 25 or later. Fetch the `codegen-plus` jar and the OpenAPI Generator CLI jar of the version that `openapiGeneratorVersion` names in [build.gradle](build.gradle), and put both on the classpath, `codegen-plus` first so that its generators are found without constructing every stock one. An older CLI jar does not work, because the generator then runs against other classes than the ones it was compiled with:
 
 ```shell
 java -cp "./codegen-plus.jar:./openapi-generator-cli.jar" \
