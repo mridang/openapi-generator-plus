@@ -141,6 +141,7 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -161,7 +162,8 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
         null,
         "searchDocuments",
         "/search/documents",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**

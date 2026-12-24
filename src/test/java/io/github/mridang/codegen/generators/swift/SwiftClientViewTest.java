@@ -88,6 +88,27 @@ class SwiftClientViewTest {
     }
 
     @Test
+    void theUsageExampleNamesTheOptionsStructOfItsOperation() {
+        final org.openapitools.codegen.CodegenOperation operation = new org.openapitools.codegen.CodegenOperation();
+        operation.operationId = "ping";
+        operation.vendorExtensions.put("op", Map.of("optionsClassName", "PingOptions"));
+        data.put("hasExampleOperation", true);
+        data.put("exampleOperation", operation);
+        data.put("exampleOperationGroup", Map.of("clientPropertyName", "health"));
+        assertEquals("PingOptions", view.exampleCalls().get(0).get("optionsClass"));
+    }
+
+    @Test
+    void theUsageExampleHasNoOptionsStructNameWhenTheOperationIsNotDecorated() {
+        final org.openapitools.codegen.CodegenOperation operation = new org.openapitools.codegen.CodegenOperation();
+        operation.operationId = "ping";
+        data.put("hasExampleOperation", true);
+        data.put("exampleOperation", operation);
+        data.put("exampleOperationGroup", Map.of("clientPropertyName", "health"));
+        assertEquals("", view.exampleCalls().get(0).get("optionsClass"));
+    }
+
+    @Test
     void schemesAreSplitByTheirKind() {
         data.put("perSchemeAuthEntries", List.of(
                 Map.of("className", "A", "isBasicScheme", true),

@@ -112,6 +112,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
             rawQuery: $options?->rawQuery,
+            extraBody: $options?->rawBody,
             securityRequirements: [],
             operationId: 'searchDocuments',
             urlTemplate: '/search/documents',

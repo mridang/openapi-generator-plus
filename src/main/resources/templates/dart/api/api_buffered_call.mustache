@@ -122,6 +122,7 @@
       callHeaders: options{{{vendorExtensions.op.optionsSafeAccess}}}.headers,
       maxRetries: options{{{vendorExtensions.op.optionsSafeAccess}}}.maxRetries,
       rawQuery: {{{vendorExtensions.dartOp.rawQueryArgument}}},
+      extraBody: options{{{vendorExtensions.op.optionsSafeAccess}}}.rawBody,
       cancellationToken: options{{{vendorExtensions.op.optionsSafeAccess}}}.cancellationToken,
 {{/vendorExtensions.dartOp.when.optionsArgument}}
 {{#vendorExtensions.dartOp.when.opHasErrorSchemaResponses}}

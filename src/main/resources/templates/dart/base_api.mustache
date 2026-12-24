@@ -29,6 +29,7 @@ import '../event_stream.dart';
 import '../header_selector.dart';
 import '../json_lines_stream.dart';
 import '../object_serializer.dart';
+import '../request_options.dart';
 import '../retry_after.dart';
 import '../secret_string.dart';
 import '../sse_stream.dart';
@@ -182,6 +183,10 @@ class BaseApi {
   ///   - [rawQuery]: query text appended after the encoded query parameters
   ///     exactly as written; a character that is not a URL query character or
   ///     an incomplete percent-encoding is refused
+  ///   - [extraBody]: fields merged into the top level of a JSON object body
+  ///     after its documented properties (a key of a documented property
+  ///     replaces its value), or the whole JSON body of a call with none; a
+  ///     body that is not a JSON object is refused with an [ArgumentError]
   ///   - [errorSchemas]: the error factories of the operation by declared
   ///     status (`404`, `4XX`, `default`), or null when it declares none
   ///   - [operationId]: the operation id as written in the spec, handed to the
@@ -208,6 +213,7 @@ class BaseApi {
     Map<String, String>? callHeaders,
     int? maxRetries,
     String? rawQuery,
+    Map<String, Object?>? extraBody,
     Map<String, ErrorFactory>? errorSchemas,
     String operationId = '',
     String urlTemplate = '',
@@ -231,6 +237,7 @@ class BaseApi {
         callHeaders: callHeaders,
         maxRetries: maxRetries,
         rawQuery: rawQuery,
+        extraBody: extraBody,
         errorSchemas: errorSchemas,
         cancellationToken: cancellationToken,
       ),
@@ -254,6 +261,7 @@ class BaseApi {
     Map<String, String>? callHeaders,
     int? maxRetries,
     String? rawQuery,
+    Map<String, Object?>? extraBody,
     Map<String, ErrorFactory>? errorSchemas,
     bool stream = false,
     int? idleTimeout,
@@ -281,6 +289,11 @@ class BaseApi {
       throw ArgumentError(
           'Invalid raw query: must hold only URL query characters and complete percent-encodings');
     }
+    /* A rawBody is merged once, before anything is built, hooked or sent: a
+     * body that is not a JSON object is refused here. */
+    final mergedBody = extraBody == null || extraBody.isEmpty
+        ? null
+        : _mergeExtraBody(body, contentType, rawBody, extraBody);
     final targetUrl = _urlFor(config.baseUrl, path);
     final multipartType = _multipartTypeOf(contentType);
     /* The path the errors name: the base path prefix and the operation path,
@@ -443,6 +456,8 @@ class BaseApi {
         final boundary = _generateUuid();
         headers['Content-Type'] = '$multipartType; boundary=$boundary';
         serializedBody = _buildOrderedMultipartBody(body, boundary);
+      } else if (mergedBody != null) {
+        serializedBody = Uint8List.fromList(utf8.encode(mergedBody));
       } else {
         serializedBody = _serializeBody(body, contentType, rawBody: rawBody);
       }
@@ -697,6 +712,7 @@ class BaseApi {
     Map<String, String>? callHeaders,
     int? maxRetries,
     String? rawQuery,
+    Map<String, Object?>? extraBody,
     Map<String, ErrorFactory>? errorSchemas,
     String operationId = '',
     String urlTemplate = '',
@@ -721,6 +737,7 @@ class BaseApi {
           callHeaders: callHeaders,
           maxRetries: maxRetries,
           rawQuery: rawQuery,
+          extraBody: extraBody,
           errorSchemas: errorSchemas,
           stream: true,
           idleTimeout: idleTimeout,
@@ -764,6 +781,7 @@ class BaseApi {
     Map<String, String>? callHeaders,
     int? maxRetries,
     String? rawQuery,
+    Map<String, Object?>? extraBody,
     Map<String, ErrorFactory>? errorSchemas,
     String operationId = '',
     String urlTemplate = '',
@@ -789,6 +807,7 @@ class BaseApi {
       callHeaders: callHeaders,
       maxRetries: maxRetries,
       rawQuery: rawQuery,
+      extraBody: extraBody,
       errorSchemas: errorSchemas,
       operationId: operationId,
       urlTemplate: urlTemplate,
@@ -831,6 +850,7 @@ class BaseApi {
     Map<String, String>? callHeaders,
     int? maxRetries,
     String? rawQuery,
+    Map<String, Object?>? extraBody,
     Map<String, ErrorFactory>? errorSchemas,
     String operationId = '',
     String urlTemplate = '',
@@ -873,6 +893,7 @@ class BaseApi {
         callHeaders: callHeaders,
         maxRetries: maxRetries,
         rawQuery: rawQuery,
+        extraBody: extraBody,
         errorSchemas: errorSchemas,
         operationId: operationId,
         urlTemplate: urlTemplate,
@@ -942,6 +963,206 @@ class BaseApi {
   }
 
 {{/dartDigest}}
+  /// The JSON text of the body of a call with the fields of its `rawBody`
+  /// ([extra]) merged into the top-level object.
+  ///
+  /// The documented properties keep the text they were serialized to. A key of
+  /// [extra] equal to one of them replaces its value where it stands; any other
+  /// key is added at the end, in the order of [extra]. A call with no body gets
+  /// [extra] as its whole body. Throws an [ArgumentError] when the body is not
+  /// a JSON object (a form, multipart, binary, array or scalar body).
+  String _mergeExtraBody(
+    Object? body,
+    String contentType,
+    bool binary,
+    Map<String, Object?> extra,
+  ) {
+    const refusal = '{{{undocumented.rawBodyMessage}}}';
+    if (binary ||
+        body is BodySource ||
+        !(contentType.isEmpty || _headerSelector.isJsonMime(contentType))) {
+      throw ArgumentError(refusal);
+    }
+    final json = body == null ? '{}' : serialize(body);
+    if (!json.startsWith('{')) {
+      throw ArgumentError(refusal);
+    }
+    final keys = <String>[];
+    final keyTexts = <String>[];
+    final valueTexts = <String>[];
+    var at = 1;
+    while (at < json.length && json.codeUnitAt(at) != 0x7D) {
+      final keyEnd = _endOfJsonString(json, at);
+      keyTexts.add(json.substring(at, keyEnd));
+      keys.add(jsonDecode(keyTexts.last) as String);
+      final valueEnd = _endOfJsonValue(json, keyEnd + 1);
+      valueTexts.add(json.substring(keyEnd + 1, valueEnd));
+      at = valueEnd < json.length && json.codeUnitAt(valueEnd) == 0x2C
+          ? valueEnd + 1
+          : valueEnd;
+    }
+    for (final entry in extra.entries) {
+      final text = _encodeJsonValue(entry.value);
+      final index = keys.indexOf(entry.key);
+      if (index == -1) {
+        keys.add(entry.key);
+        keyTexts.add(jsonEncode(entry.key));
+        valueTexts.add(text);
+      } else {
+        valueTexts[index] = text;
+      }
+    }
+    final members = <String>[
+      for (var i = 0; i < keys.length; i++) '${keyTexts[i]}:${valueTexts[i]}',
+    ];
+    return '{${members.join(',')}}';
+  }
+
+  /// [value] as JSON text, in the order of its maps.
+  static String _encodeJsonValue(Object? value) {
+    try {
+      return jsonEncode(value);
+    } catch (e) {
+      throw SerializationException('Failed to serialize object to JSON: $e', e);
+    }
+  }
+
+  /// The index after the JSON string literal that starts at [start].
+  static int _endOfJsonString(String json, int start) {
+    var at = start + 1;
+    while (at < json.length) {
+      final unit = json.codeUnitAt(at);
+      if (unit == 0x5C) {
+        at += 2;
+      } else if (unit == 0x22) {
+        return at + 1;
+      } else {
+        at++;
+      }
+    }
+    return json.length;
+  }
+
+  /// The index after the JSON value that starts at [start]: where the `,` or
+  /// the `}` that follows it stands.
+  static int _endOfJsonValue(String json, int start) {
+    var depth = 0;
+    var at = start;
+    while (at < json.length) {
+      final unit = json.codeUnitAt(at);
+      if (unit == 0x22) {
+        at = _endOfJsonString(json, at);
+        continue;
+      }
+      if (unit == 0x7B || unit == 0x5B) {
+        depth++;
+      } else if (unit == 0x7D || unit == 0x5D) {
+        if (depth == 0) {
+          return at;
+        }
+        depth--;
+        if (depth == 0) {
+          return at + 1;
+        }
+      } else if (unit == 0x2C && depth == 0) {
+        return at;
+      }
+      at++;
+    }
+    return at;
+  }
+
+  /// The methods [invokeRequest] accepts.
+  static final List<String> _requestMethods =
+      '{{{undocumented.methodList}}}'.split(', ');
+
+  /// Sends a request to an endpoint the document does not describe.
+  ///
+  /// It goes through the same pipeline as a documented call: the authenticator
+  /// of the client, the default headers, the call hook (which sees the
+  /// operation id `{{{undocumented.hookOperationId}}}` and [path] as the URL template), retries,
+  /// redirects, the end-to-end timeout and cancellation. A failure is the typed
+  /// error of its status, as for a documented operation that declares none.
+  ///
+  /// [method] is one of {{{undocumented.methodList}}}, in
+  /// any case. [path] starts with `/` (it is joined to the base URL) or is an absolute http or https URL,
+  /// and is sent as written. A value of [query] is a string, a number, a
+  /// boolean or a list of those (the key repeats); a null value is left out. [headers]
+  /// win over the default headers. [body] is any JSON value, sent as JSON with
+  /// `Content-Type: application/json` unless [headers] names its own; a null
+  /// body sends none. A method or path that is not accepted is refused with an
+  /// [ArgumentError] before anything is sent.
+  ///
+  /// Returns an [ApiResult] whose data is the decoded JSON of the response when
+  /// its content type is JSON and its body is not empty, else null.
+  Future<ApiResult<Object?>> invokeRequest({
+    required String method,
+    required String path,
+    Map<String, Object?>? query,
+    Map<String, String>? headers,
+    Object? body,
+    RequestOptions? options,
+  }) async {
+    final verb = method.toUpperCase();
+    if (!_requestMethods.contains(verb)) {
+      throw ArgumentError("{{{undocumented.methodMessagePrefix}}}$method'");
+    }
+    final absolute = path.startsWith('http://') || path.startsWith('https://');
+    if (!absolute && !path.startsWith('/')) {
+      throw ArgumentError("{{{undocumented.pathMessage}}}");
+    }
+    final queryParams = <String, Object?>{};
+    query?.forEach((name, value) {
+      if (value is List<Object?>) {
+        queryParams[name] = <String>[
+          for (final item in value)
+            if (item != null) stringify(item),
+        ];
+      } else if (value != null) {
+        queryParams[name] = stringify(value);
+      }
+    });
+    final payload = body == null
+        ? null
+        : Uint8List.fromList(utf8.encode(_encodeJsonValue(body)));
+    final response = await invokeApi(
+      method: verb,
+      path: path,
+      queryParams: queryParams,
+      body: payload,
+      accepts: const ['application/json'],
+      contentType: 'application/json',
+      rawBody: true,
+      timeout: options?.timeout,
+      callHeaders: headers,
+      maxRetries: options?.maxRetries,
+      operationId: '{{{undocumented.hookOperationId}}}',
+      urlTemplate: path,
+      cancellationToken: options?.cancellationToken,
+    );
+    Object? data;
+    if (response.body.isNotEmpty &&
+        _headerSelector.isJsonMime(response.headers.value('content-type'))) {
+      try {
+        data = parseJson(response.body);
+      } on SerializationException catch (e) {
+        throw e.withResponse(
+          statusCode: response.statusCode,
+          responseHeaders: response.headers,
+          responseBody: response.body,
+          requestMethod: verb,
+          requestPath: _requestPathOf(_urlFor(config.baseUrl, path)),
+        );
+      }
+    }
+    return ApiResult<Object?>(
+      statusCode: response.statusCode,
+      data: data,
+      rawBody: response.body,
+      headers: response.headers,
+    );
+  }
+
   /// Waits for [delay] before a retry. Overridable so a test does not have to
   /// wait for real time.
   Future<void> sleepBeforeRetry(Duration delay) => _clock.sleep(delay);
@@ -1003,6 +1224,7 @@ class BaseApi {
     Map<String, String>? callHeaders,
     int? maxRetries,
     String? rawQuery,
+    Map<String, Object?>? extraBody,
     T Function(String body)? deserialize,
     T Function(String body, int statusCode)? deserializeByStatus,
     Map<String, ErrorFactory>? errorSchemas,
@@ -1029,6 +1251,7 @@ class BaseApi {
         callHeaders: callHeaders,
         maxRetries: maxRetries,
         rawQuery: rawQuery,
+        extraBody: extraBody,
         deserialize: deserialize,
         deserializeByStatus: deserializeByStatus,
         errorSchemas: errorSchemas,
@@ -1055,6 +1278,7 @@ class BaseApi {
     Map<String, String>? callHeaders,
     int? maxRetries,
     String? rawQuery,
+    Map<String, Object?>? extraBody,
     T Function(String body)? deserialize,
     T Function(String body, int statusCode)? deserializeByStatus,
     Map<String, ErrorFactory>? errorSchemas,
@@ -1076,6 +1300,7 @@ class BaseApi {
       callHeaders: callHeaders,
       maxRetries: maxRetries,
       rawQuery: rawQuery,
+      extraBody: extraBody,
       errorSchemas: errorSchemas,
       cancellationToken: cancellationToken,
     );

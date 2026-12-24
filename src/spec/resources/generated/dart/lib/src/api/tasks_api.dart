@@ -87,6 +87,7 @@ class TasksApi extends BaseApi implements TasksApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserialize(body, Task.fromJson) as Task,
     );

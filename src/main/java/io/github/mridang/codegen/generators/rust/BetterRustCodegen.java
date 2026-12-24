@@ -441,6 +441,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 filePlan.add(
                         "server_sent_event.mustache", "src", "server_sent_event.rs");
                 filePlan.add("stream_options.mustache", "src", "stream_options.rs");
+                filePlan.add("request_options.mustache", "src", "request_options.rs");
                 filePlan.add(
                         "json_lines_stream.mustache", "src", "json_lines_stream.rs");
                 filePlan.add("sse_stream.mustache", "src", "sse_stream.rs");
@@ -741,6 +742,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .form("exampleNoneServer", "server", "None, ")
                 .form("exampleNoneOptions", "*", "")
                 .form("exampleNoneOptions", "options", "None")
+                .form("exampleNewOptions", "*", "")
+                .form("exampleNewOptions", "options", "%{type}::new()")
+                .form("exampleSomeOptions", "*", "")
+                .form("exampleSomeOptions", "options", "Some(&options)")
                 .form("fakeFormat", "*", "")
                 .form("fakeFormat", "path", "{:?},")
                 .form("fakeFormatOptions", "*", "")

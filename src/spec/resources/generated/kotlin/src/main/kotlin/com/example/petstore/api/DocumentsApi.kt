@@ -42,7 +42,7 @@ class DocumentsApi :
 
     /**
      *
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return DocumentShapes
      * @throws ApiException if fails to make API call
      */
@@ -64,6 +64,7 @@ class DocumentsApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/search/documents"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.contentTypes != null) {
@@ -86,6 +87,7 @@ class DocumentsApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "searchDocuments",
             urlTemplate = "/search/documents",
         )

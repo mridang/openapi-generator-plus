@@ -861,6 +861,236 @@ defmodule {{moduleName}}.ClientTest do
     end
   end
 
+  defmodule HookProbe do
+    @behaviour {{moduleName}}.CallHook
+
+    @impl true
+    def start(info, _headers) do
+      send(self(), {:hook_info, info})
+      nil
+    end
+
+    @impl true
+    def finish(_state, _outcome), do: :ok
+  end
+
+  # A client whose transport answers each request from `script`, a list of `{status, headers, body}`
+  # triples or `{:transport_error, reason}` entries (the last one repeats), and sends every request
+  # it receives to the test process as `{:attempt, request}`.
+  defp request_client(script, transport_options \\ [], call_hook \\ nil) do
+    test_pid = self()
+    {:ok, steps} = Agent.start_link(fn -> script end)
+
+    adapter = fn request ->
+      send(test_pid, {:attempt, request})
+
+      step =
+        Agent.get_and_update(steps, fn
+          [only] -> {only, [only]}
+          [first | rest] -> {first, rest}
+        end)
+
+      {request, request_answer(step)}
+    end
+
+    transport =
+      {{moduleName}}.TransportOptions.new([req_options: [adapter: adapter]] ++ transport_options)
+
+    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("http://request.invalid", "token")
+    {{moduleName}}.{{clientClassName}}.new(authenticator, transport, [], call_hook: call_hook)
+  end
+
+  defp request_answer({:transport_error, reason}), do: %Req.TransportError{reason: reason}
+
+  defp request_answer({status, headers, body}),
+    do: Req.Response.new(status: status, headers: headers, body: body)
+
+  # A client whose transport is the given Req adapter, with no retries.
+  defp adapter_client(adapter) do
+    options = [req_options: [adapter: adapter], max_retries: 0]
+    transport = {{moduleName}}.TransportOptions.new(options)
+    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("http://request.invalid", "token")
+    {{moduleName}}.{{clientClassName}}.new(authenticator, transport)
+  end
+
+  defp slow_request(client, options) do
+    {{moduleName}}.{{clientClassName}}.request(client, :get, "/slow", nil, nil, nil, options)
+  end
+
+  defp attempts(acc \\ []) do
+    receive do
+      {:attempt, request} -> attempts(acc ++ [request])
+    after
+      0 -> acc
+    end
+  end
+
+  @tag bhv: "options806"
+  test "the request method sends the method, the path under the base URL and the headers it was given, and returns the status, the headers, the raw body and the decoded JSON of the response" do
+    json = [{"content-type", "application/json"}, {"x-answer", "yes"}]
+    client = request_client([{201, json, ~s({"id":7,"tags":["a"]})}])
+
+    headers = %{"X-Custom" => "mine"}
+    answer = {{moduleName}}.{{clientClassName}}.request(client, "Get", "/things/7", nil, headers)
+
+    assert {:ok, %{{moduleName}}.ApiResult{} = result} = answer
+    assert [request] = attempts()
+    assert request.method == :get
+    assert to_string(request.url) == "http://request.invalid/things/7"
+    assert Req.Request.get_header(request, "x-custom") == ["mine"]
+
+    assert result.status_code == 201
+    assert {{moduleName}}.ResponseHeaders.get(result.headers, "x-answer") == "yes"
+    assert result.raw_body == ~s({"id":7,"tags":["a"]})
+    assert result.data == %{"id" => 7, "tags" => ["a"]}
+
+    plain = request_client([{200, [{"content-type", "text/plain"}], "pong"}])
+    answer = {{moduleName}}.{{clientClassName}}.request(plain, :get, "/ping")
+    assert {:ok, %{data: nil, raw_body: "pong"}} = answer
+  end
+
+  @tag bhv: "options807"
+  test "the request method sends a body as JSON with the content type application/json, repeats the key of a list query value, leaves out a null query value and sends no body for a null body" do
+    client = request_client([{200, [], ""}])
+    query = %{"tag" => ["a", "b"], "skip" => nil, "page" => 2, "on" => true}
+    body = %{"name" => "x", "n" => [1, 2]}
+
+    result = {{moduleName}}.{{clientClassName}}.request(client, :post, "/things", query, nil, body)
+
+    assert {:ok, _result} = result
+    assert [request] = attempts()
+    assert request.url.query == "on=true&page=2&tag=a&tag=b"
+    assert IO.iodata_to_binary(request.body) == ~s({"n":[1,2],"name":"x"})
+    assert Req.Request.get_header(request, "content-type") == ["application/json"]
+
+    result = {{moduleName}}.{{clientClassName}}.request(client, :post, "/things", nil, nil, nil)
+
+    assert {:ok, _result} = result
+    assert [bodiless] = attempts()
+    assert bodiless.body == ""
+    assert Req.Request.get_header(bodiless, "content-type") == []
+  end
+
+  @tag bhv: "options808"
+  test "the request method applies the authenticator, the default headers and the retries of the client as a documented call does, and a header it is given wins over a default header" do
+    unavailable = {503, [{"retry-after", "0"}], ""}
+    defaults = %{"X-Default" => "d", "X-Both" => "default"}
+    client = request_client([unavailable, {200, [], ""}], default_headers: defaults)
+
+    result = {{moduleName}}.{{clientClassName}}.request(client, :get, "/things", nil, %{"X-Both" => "mine"})
+
+    assert {:ok, %{status_code: 200}} = result
+    assert [first, second] = attempts()
+
+    for request <- [first, second] do
+      assert Req.Request.get_header(request, "authorization") == ["Bearer token"]
+      assert Req.Request.get_header(request, "x-default") == ["d"]
+      assert Req.Request.get_header(request, "x-both") == ["mine"]
+    end
+  end
+
+  @tag bhv: "options809"
+  test "the request method raises the typed error of the status for a non-2xx answer, the same type a documented call raises" do
+    json = [{"content-type", "application/json"}]
+    missing = request_client([{404, json, ~s({"message":"nope"})}])
+    result = {{moduleName}}.{{clientClassName}}.request(missing, :get, "/things/1")
+    assert {:error, %{{moduleName}}.Errors.NotFoundException{status_code: 404}} = result
+
+    refused = request_client([{403, [], ""}])
+    result = {{moduleName}}.{{clientClassName}}.request(refused, :delete, "/things/1")
+    assert {:error, %{{moduleName}}.Errors.ForbiddenException{status_code: 403}} = result
+  end
+
+  @tag bhv: "options810"
+  test "the request method refuses an unknown HTTP method and a path that neither starts with a slash nor is an absolute URL before any request with the canonical message" do
+    client = request_client([{200, [], ""}])
+
+    assert_raise ArgumentError, "{{{undocumented.methodMessagePrefix}}}CONNECT'", fn ->
+      {{moduleName}}.{{clientClassName}}.request(client, "CONNECT", "/things")
+    end
+
+    for path <- ["things", "ftp://example.com/things", ""] do
+      assert_raise ArgumentError, "{{{undocumented.pathMessage}}}", fn ->
+        {{moduleName}}.{{clientClassName}}.request(client, :get, path)
+      end
+    end
+
+    assert attempts() == []
+  end
+
+  @tag bhv: "options811"
+  test "the request method reports the call to the call hook with the operation id request and the path as the URL template" do
+    client = request_client([{200, [], ""}], [], {{moduleName}}.{{clientClassName}}Test.HookProbe)
+
+    result = {{moduleName}}.{{clientClassName}}.request(client, :post, "/things/7", %{"a" => "1"})
+
+    assert {:ok, _result} = result
+    assert_received {:hook_info, info}
+    assert info.operation_id == "{{{undocumented.hookOperationId}}}"
+    assert info.url_template == "/things/7"
+    assert info.method == "POST"
+    assert info.url == "http://request.invalid/things/7"
+  end
+
+  @tag bhv: "options812"
+  test "the request method ends a call that was cancelled before or during the request with the cancellation error of the language, and a per-call timeout shorter than the answer raises the network timeout error" do
+    cancelled = {{moduleName}}.CancellationToken.new()
+    :ok = {{moduleName}}.CancellationToken.cancel(cancelled)
+    client = request_client([{200, [], ""}])
+    options = %{{moduleName}}.RequestOptions{cancellation_token: cancelled}
+
+    result = {{moduleName}}.{{clientClassName}}.request(client, :get, "/things", nil, nil, nil, options)
+
+    assert {:error, %{{moduleName}}.Errors.CancelledException{}} = result
+    assert attempts() == []
+
+    test_pid = self()
+
+    waiting = fn request ->
+      send(test_pid, {:waiting, self()})
+
+      receive do
+        :proceed -> {request, Req.Response.new(status: 200, body: "")}
+      end
+    end
+
+    token = {{moduleName}}.CancellationToken.new()
+    pending = adapter_client(waiting)
+    options = [cancellation_token: token]
+
+    task = Task.async(fn -> slow_request(pending, options) end)
+
+    assert_receive {:waiting, _pid}, 5_000
+    :ok = {{moduleName}}.CancellationToken.cancel(token)
+    assert {:error, %{{moduleName}}.Errors.CancelledException{}} = Task.await(task, 5_000)
+
+    slow = fn request ->
+      Process.sleep(5_000)
+      {request, Req.Response.new(status: 200, body: "")}
+    end
+
+    options = %{{moduleName}}.RequestOptions{timeout: 100}
+    result = slow_request(adapter_client(slow), options)
+
+    assert {:error, %{{moduleName}}.Errors.NetworkTimeoutException{}} = result
+  end
+
+  @tag bhv: "options813"
+  test "the request method sends an absolute URL as it is, and a path with a query keeps it and appends the query it was given with an ampersand" do
+    client = request_client([{200, [], ""}])
+    absolute = "https://other.example.com/v2/x?a=1"
+
+    first = {{moduleName}}.{{clientClassName}}.request(client, :get, absolute, %{"b" => "2"})
+    second = {{moduleName}}.{{clientClassName}}.request(client, :get, "/things?x=1", %{"y" => "2"})
+
+    assert {:ok, _result} = first
+    assert {:ok, _result} = second
+
+    assert [absolute_request, relative_request] = attempts()
+    assert to_string(absolute_request.url) == "https://other.example.com/v2/x?a=1&b=2"
+    assert to_string(relative_request.url) == "http://request.invalid/things?x=1&y=2"
+  end
+
   describe "Servers.all/0" do
     @tag bhv: "misc156"
     test "the list of all generated servers keeps the order in which they are declared" do

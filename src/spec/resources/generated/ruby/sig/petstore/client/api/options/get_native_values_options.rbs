@@ -16,7 +16,8 @@ module Petstore::Client
         attr_reader headers: Hash[String, String]?
         attr_reader max_retries: Integer?
         attr_reader raw_query: String?
-        def initialize: (?address4: IPAddr?, ?delay: ISO8601::Duration?, ?amount: BigDecimal?, ?wait: bool?, ?to_string: bool?, ?x_address6: IPAddr?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?) -> void
+        attr_reader raw_body: Hash[String, untyped]?
+        def initialize: (?address4: IPAddr?, ?delay: ISO8601::Duration?, ?amount: BigDecimal?, ?wait: bool?, ?to_string: bool?, ?x_address6: IPAddr?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?, ?raw_body: Hash[String, untyped]?) -> void
       end
     end
   end

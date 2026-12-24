@@ -428,7 +428,7 @@ Ruby's native mechanisms (`Timeout`, raising into or killing the thread) cancel 
 
 ### Per-call options
 
-Every operation takes an optional Options object whose `timeout` (milliseconds), `headers`, `max_retries` and `raw_query` apply to that call alone; a member left `nil` keeps the client's value. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An operation with no query, header, form or cookie parameter and no security still has one, carrying only these four members.
+Every operation takes an optional Options object whose `timeout` (milliseconds), `headers`, `max_retries`, `raw_query` and `raw_body` apply to that call alone; a member left `nil` keeps the client's value. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An operation with no query, header, form or cookie parameter and no security still has one, carrying only these five members.
 
 ```ruby file
 require 'petstore_client'
@@ -437,6 +437,28 @@ def search_documents_within_two_seconds(client)
   options = Petstore::Client::Api::Options::SearchDocumentsOptions.new(timeout: 2_000, max_retries: 0)
   client.documents.search_documents(options)
 end
+```
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+```ruby file
+require 'petstore_client'
+
+def search_documents_with_raw_body(client)
+  options = Petstore::Client::Api::Options::SearchDocumentsOptions.new(raw_body: { 'nickname' => 'Rex' })
+  client.documents.search_documents(options)
+end
+```
+
+```ruby statements
+require 'petstore_client'
+
+client = Petstore::Client::Petstore.with_token('https://api.example.com', 'token')
+options = Petstore::Client::RequestOptions.new(timeout: 5_000, max_retries: 1)
+result = client.request('POST', '/items', { 'dry_run' => true }, { 'X-Tenant' => 'a' }, { 'name' => 'Rex' }, options)
+puts result.data
 ```
 
 ### Raw responses, timeouts and the request id

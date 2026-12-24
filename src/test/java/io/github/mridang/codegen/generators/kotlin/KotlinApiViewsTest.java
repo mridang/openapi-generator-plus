@@ -396,10 +396,10 @@ class KotlinApiViewsTest {
     @Test
     void theOptionsDocLineNamesTheOptionsOnlyWhenThereAreSome() {
         assertEquals(
-                "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery",
+                "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody",
                 KotlinApiViews.optionsDocLine(true));
         assertEquals(
-                "the per-call timeout, headers, maxRetries and rawQuery", KotlinApiViews.optionsDocLine(false));
+                "the per-call timeout, headers, maxRetries, rawQuery and rawBody", KotlinApiViews.optionsDocLine(false));
     }
 
     @Test

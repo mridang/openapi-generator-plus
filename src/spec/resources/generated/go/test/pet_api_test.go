@@ -331,6 +331,147 @@ func TestPetApi_ARawQueryOnACallWithNoQueryParametersStartsTheQueryAndAnEmptyOne
 	}
 }
 
+// petRecordedRequest is what one request of a recording test server carried.
+type petRecordedRequest struct {
+	method      string
+	path        string
+	contentType string
+	body        string
+}
+
+// newPetApiRecordingRequests answers every request with 200 and the given JSON
+// text, keeps what each one sent, and returns the address of the server.
+func newPetApiRecordingRequests(t *testing.T, answer string) (*petstore.PetApi, func() []petRecordedRequest, string) {
+	t.Helper()
+	var mu sync.Mutex
+	var requests []petRecordedRequest
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		payload, _ := io.ReadAll(r.Body)
+		mu.Lock()
+		requests = append(requests, petRecordedRequest{method: r.Method, path: r.URL.Path, contentType: r.Header.Get("Content-Type"), body: string(payload)})
+		mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(answer))
+	}))
+	t.Cleanup(server.Close)
+	recorded := func() []petRecordedRequest {
+		mu.Lock()
+		defer mu.Unlock()
+		return append([]petRecordedRequest(nil), requests...)
+	}
+	return newPetApiForMock(t, server), recorded, server.URL
+}
+
+// A rawBody on a call with a JSON object body is merged after the documented properties in the order of the map, and a key named like a documented property replaces its value in place.
+// bhv: options802
+func TestPetApi_ARawBodyOnACallWithAJSONObjectBodyIsMergedAfterTheDocumentedPropertiesInTheOrderOfTheMapAndAKeyNamedLikeADocumentedPropertyReplacesItsValueInPlace(t *testing.T) {
+	t.Parallel()
+	api, requests, _ := newPetApiRecordingRequests(t, `{}`)
+
+	if err := api.AddPetLabel(context.Background(), 7, models.PetLabel{Label: "vaccinated"}, petstore.WithRawBody(map[string]any{"zeta": true, "label": "replaced", "alpha": 1})); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if err := api.AddPetLabel(context.Background(), 7, models.PetLabel{Label: "vaccinated"}, petstore.WithRawBody(map[string]any{"note": "x"})); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if err := api.AddPetLabel(context.Background(), 7, models.PetLabel{Label: "vaccinated"}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	got := requests()
+	if len(got) != 3 {
+		t.Fatalf("expected three requests, got %d", len(got))
+	}
+	for index, want := range []string{`{"label":"replaced","alpha":1,"zeta":true}`, `{"label":"vaccinated","note":"x"}`, `{"label":"vaccinated"}`} {
+		if got[index].body != want {
+			t.Errorf("request %d: expected the body %s, got %s", index, want, got[index].body)
+		}
+		if got[index].path != "/pet/7/label" || got[index].contentType != "application/json" {
+			t.Errorf("request %d: unexpected path %q or content type %q", index, got[index].path, got[index].contentType)
+		}
+	}
+}
+
+// A rawBody on a call with no request body is the whole JSON body with the content type application/json, and an empty rawBody adds nothing and creates no body.
+// bhv: options803
+func TestPetApi_ARawBodyOnACallWithNoRequestBodyIsTheWholeJSONBodyWithTheContentTypeApplicationJsonAndAnEmptyRawBodyAddsNothingAndCreatesNoBody(t *testing.T) {
+	t.Parallel()
+	api, requests, _ := newPetApiRecordingRequests(t, `[]`)
+
+	if _, err := api.FindPetsByStatus(context.Background(), nil, petstore.WithRawBody(map[string]any{"limit": 3})); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if _, err := api.FindPetsByStatus(context.Background(), nil, petstore.WithRawBody(map[string]any{})); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if _, err := api.FindPetsByStatus(context.Background(), nil, petstore.WithRawBody(nil)); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	got := requests()
+	if len(got) != 3 {
+		t.Fatalf("expected three requests, got %d", len(got))
+	}
+	if got[0].body != `{"limit":3}` || got[0].contentType != "application/json" {
+		t.Errorf("expected the map as the whole body with the content type application/json, got %q and %q", got[0].body, got[0].contentType)
+	}
+	for _, empty := range got[1:] {
+		if empty.body != "" || empty.contentType != "" {
+			t.Errorf("expected no body and no content type for an empty rawBody, got %q and %q", empty.body, empty.contentType)
+		}
+	}
+}
+
+// A rawBody on a call whose request body is not a JSON object is refused before any request with the canonical message.
+// bhv: options804
+func TestPetApi_ARawBodyOnACallWhoseRequestBodyIsNotAJSONObjectIsRefusedBeforeAnyRequestWithTheCanonicalMessage(t *testing.T) {
+	t.Parallel()
+	api, requests, address := newPetApiRecordingRequests(t, `{}`)
+	const message = "rawBody can only be added to a JSON object body"
+
+	err := api.AddPetLabelForm(context.Background(), 7, &options.AddPetLabelFormOptions{Label: "x"}, petstore.WithRawBody(map[string]any{"a": 1}))
+	if !errors.Is(err, petstore.ErrInvalidRawBody) || err.Error() != message {
+		t.Errorf("expected the refusal %q for a form body, got %v", message, err)
+	}
+	client := petstore.NewClient(mustBearer(t, address, "test-token"), nil)
+	defer func() { _ = client.Close() }()
+	for _, body := range []any{[]any{1, 2}, "text", 5} {
+		_, err = client.Request(context.Background(), "POST", "/anything", nil, nil, body, petstore.WithRawBody(map[string]any{"a": 1}))
+		if !errors.Is(err, petstore.ErrInvalidRawBody) || err.Error() != message {
+			t.Errorf("expected the refusal %q for the body %v, got %v", message, body, err)
+		}
+	}
+	if got := requests(); len(got) != 0 {
+		t.Errorf("expected no request, got %d", len(got))
+	}
+}
+
+// A rawBody value of null is sent as JSON null, nested maps and lists keep their shape, and a rawBody given to one call does not change the next call of the client.
+// bhv: options805
+func TestPetApi_ARawBodyValueOfNullIsSentAsJSONNullNestedMapsAndListsKeepTheirShapeAndARawBodyGivenToOneCallDoesNotChangeTheNextCallOfTheClient(t *testing.T) {
+	t.Parallel()
+	api, requests, _ := newPetApiRecordingRequests(t, `{}`)
+
+	extra := map[string]any{"nested": map[string]any{"b": []any{1, map[string]any{"c": 2}}}, "n": nil}
+	if err := api.AddPetLabel(context.Background(), 7, models.PetLabel{Label: "x"}, petstore.WithRawBody(extra)); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if err := api.AddPetLabel(context.Background(), 7, models.PetLabel{Label: "x"}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	got := requests()
+	if len(got) != 2 {
+		t.Fatalf("expected two requests, got %d", len(got))
+	}
+	if want := `{"label":"x","n":null,"nested":{"b":[1,{"c":2}]}}`; got[0].body != want {
+		t.Errorf("expected the body %s, got %s", want, got[0].body)
+	}
+	if want := `{"label":"x"}`; got[1].body != want {
+		t.Errorf("expected the next call to send %s, got %s", want, got[1].body)
+	}
+}
+
 // bhv: operations039
 func TestPetApi_FindingPetsByStatusReturnsTheMatchingPets(t *testing.T) {
 	t.Parallel()

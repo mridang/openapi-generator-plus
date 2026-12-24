@@ -20,6 +20,14 @@ class OptionsMemoOptions {
   /// percent-encodings.
   final String? rawQuery;
 
+  /// Fields the specification does not declare, merged into the top level of a
+  /// JSON object body after the documented properties, in the order of the map.
+  /// A key named like a documented property replaces its value where it stands.
+  /// An operation with no request body sends the map as its whole JSON body; an
+  /// empty or null map adds nothing. A body that is not a JSON object is refused
+  /// with an `ArgumentError`.
+  final Map<String, Object?>? rawBody;
+
   /// Cancels this call: a token that is already cancelled sends nothing, and
   /// one cancelled while the call runs aborts its request (and the token
   /// request it started). Either way the call raises `CancelledException`
@@ -32,6 +40,7 @@ class OptionsMemoOptions {
     this.headers,
     this.maxRetries,
     this.rawQuery,
+    this.rawBody,
     this.cancellationToken,
   });
 }

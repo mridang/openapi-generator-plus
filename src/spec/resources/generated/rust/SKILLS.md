@@ -501,7 +501,41 @@ Drop the future to cancel a call, or wrap it in `tokio::time::timeout` or `tokio
 
 ### Per-call options
 
-Every operation takes `options: Option<&...Options>`, including one with no parameters and no security. Besides the operation's own optional parameters it carries `timeout(Duration)`, `max_retries(u32)`, `header(name, value)` and `raw_query(&str)` for that one call; they replace the client's timeout and retry budget and win over its default headers. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+Every operation takes `options: Option<&...Options>`, including one with no parameters and no security. Besides the operation's own optional parameters it carries `timeout(Duration)`, `max_retries(u32)`, `header(name, value)`, `raw_query(&str)` and `raw_body(Vec<(String, JsonValue)>)` for that one call; they replace the client's timeout and retry budget and win over its default headers. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+```rust statements
+use petstore::api::options::*;
+use petstore::{JsonValue, Client};
+
+let host = std::env::var("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")?;
+let token = std::env::var("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")?;
+let client = Client::with_token(Some(&host), Some(&token), None)?;
+let options = SearchDocumentsOptions::new()
+    .raw_body(vec![("source".to_string(), JsonValue::from_json_str(r#""import""#)?)]);
+let result = client.documents.search_documents(Some(&options)).await;
+let value = result?;
+println!("{value:?}");
+client.close();
+```
+
+```rust statements
+use petstore::{JsonValue, Client, RequestOptions};
+
+let host = std::env::var("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")?;
+let token = std::env::var("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")?;
+let client = Client::with_token(Some(&host), Some(&token), None)?;
+let query = vec![("limit".to_string(), JsonValue::from_json_str("10")?)];
+let body = JsonValue::from_json_str(r#"{"name":"Rex"}"#)?;
+let result = client
+    .request("POST", "/v1/undocumented", Some(&query), None, Some(&body), Some(RequestOptions::new().max_retries(1)))
+    .await?;
+println!("{} {:?}", result.status_code(), result.data());
+client.close();
+```
 
 ### Raw responses, timeouts and the request id
 
