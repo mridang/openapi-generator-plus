@@ -105,16 +105,14 @@ public struct FormatDefaults: Codable, Sendable, Equatable, Hashable {
     /* The default is already a value of the property's type; only a present value is decoded. */
     self.alarm =
       container.contains(.alarm)
-      ? try container.decodeIfPresent(String.self, forKey: .alarm).map {
-        try ObjectSerializer.decodeTime($0)
-      }
+      ? try container.decodeIfPresent(
+        String.self, forKey: .alarm, through: ObjectSerializer.decodeTime)
       : DateComponents(hour: 8, minute: 30, second: 15)
     /* The default is already a value of the property's type; only a present value is decoded. */
     self.interval =
       container.contains(.interval)
-      ? try container.decodeIfPresent(String.self, forKey: .interval).map {
-        try ObjectSerializer.decodeDuration($0)
-      }
+      ? try container.decodeIfPresent(
+        String.self, forKey: .interval, through: ObjectSerializer.decodeDuration)
       : Duration(secondsComponent: 5400, attosecondsComponent: 0)
     /* An absent key takes the schema default; an explicit null stays nil. */
     self.token =
@@ -138,25 +136,23 @@ public struct FormatDefaults: Codable, Sendable, Equatable, Hashable {
       : ExactDecimal(string: "12.5") ?? 0
     self.total =
       container.contains(.total)
-      ? try container.decodeIfPresent(String.self, forKey: .total).map {
-        try ObjectSerializer.decodeDecimalString($0)
-      }
+      ? try container.decodeIfPresent(
+        String.self, forKey: .total, through: ObjectSerializer.decodeDecimalString)
       : ExactDecimal(string: "7.25") ?? 0
     /* The default is already a value of the property's type; only a present value is decoded. */
     self.createdOn =
       container.contains(.createdOn)
-      ? try container.decodeIfPresent(String.self, forKey: .createdOn).map {
-        try ObjectSerializer.decodeDate($0)
-      }
+      ? try container.decodeIfPresent(
+        String.self, forKey: .createdOn, through: ObjectSerializer.decodeDate)
       : DateComponents(year: 2024, month: 1, day: 2)
     /* An absent key takes the schema default; an explicit null stays nil. */
     self.createdAt =
       container.contains(.createdAt)
       ? try container.decodeIfPresent(Date.self, forKey: .createdAt)
       : Date(timeIntervalSince1970: 1_704_164_645)
-    try ObjectSerializer.requireAbsoluteUri(self.homepage, property: "homepage")
-    try ObjectSerializer.requireIpAddress(self.gateway, format: "ipv4", property: "gateway")
-    try ObjectSerializer.requireIpAddress(self.relay, format: "ipv6", property: "relay")
+    try container.requireAbsoluteUri(self.homepage, forKey: .homepage)
+    try container.requireIpAddress(self.gateway, format: "ipv4", forKey: .gateway)
+    try container.requireIpAddress(self.relay, format: "ipv6", forKey: .relay)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.

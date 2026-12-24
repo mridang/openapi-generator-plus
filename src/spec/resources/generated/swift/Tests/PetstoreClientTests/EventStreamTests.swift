@@ -196,8 +196,13 @@ import Testing
 
   /* A null item is refused in a JSON Lines line and in a JSON sequence record, whatever the item schema says. */
   // bhv: streaming801
-  @Test("a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record")
-  func testANullItemOfAJSONLinesOrJSONSequenceStreamRaisesTheSerializationErrorNamingItsLineOrRecord() async throws {
+  @Test(
+    "a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record"
+  )
+  func
+    testANullItemOfAJSONLinesOrJSONSequenceStreamRaisesTheSerializationErrorNamingItsLineOrRecord()
+    async throws
+  {
     let lines = JsonLinesStream<Int>(
       source: bytes("1\nnull\n"), decode: { [self] in try number($0) }, maxLineBytes: 1024,
       method: "GET", path: "/items")
@@ -206,16 +211,19 @@ import Testing
       _ = try await nextElement(of: lines)
     }
     #expect(
-      lineFailure?.message.contains("Line 2 of the JSON Lines response does not decode: the item is null") == true)
+      lineFailure?.message.contains(
+        "Line 2 of the JSON Lines response does not decode: the item is null") == true)
     let sequence = JsonLinesStream<Int>(
-      source: bytes("\u{1E}1\n\u{1E}null\n"), decode: { [self] in try number($0) }, maxLineBytes: 1024,
+      source: bytes("\u{1E}1\n\u{1E}null\n"), decode: { [self] in try number($0) },
+      maxLineBytes: 1024,
       method: "GET", path: "/items", recordSeparated: true)
     #expect(try await nextElement(of: sequence) == 1)
     let recordFailure = await #expect(throws: SerializationException.self) {
       _ = try await nextElement(of: sequence)
     }
     #expect(
-      recordFailure?.message.contains("Record 2 of the JSON sequence response does not decode: the item is null")
+      recordFailure?.message.contains(
+        "Record 2 of the JSON sequence response does not decode: the item is null")
         == true)
   }
 
@@ -248,7 +256,9 @@ import Testing
     #expect(failure?.message.contains("Record 1") == true)
   }
 
-  private func parts(_ text: String, contentType: String = "multipart/mixed; boundary=XYZ") async throws -> [String] {
+  private func parts(_ text: String, contentType: String = "multipart/mixed; boundary=XYZ")
+    async throws -> [String]
+  {
     let stream = JsonLinesStream<String>(
       source: multipartBytes(contentType, text),
       decode: { (line: String) -> String in line }, maxLineBytes: 1024, method: "GET",
@@ -288,10 +298,13 @@ import Testing
   func testTheFirstBoundaryParameterIsUsedAndALoneQuoteStaysInTheBoundary() async throws {
     #expect(
       try await parts(
-        "--A\n\na\n--A--\n--B\n\nb\n--B--\n", contentType: "multipart/mixed; boundary=A; boundary=B")
+        "--A\n\na\n--A--\n--B\n\nb\n--B--\n", contentType: "multipart/mixed; boundary=A; boundary=B"
+      )
         == ["a"])
     #expect(
-      try await parts("--\"A\n\na\n--\"A--\n", contentType: "multipart/mixed; boundary=\"A") == ["a"])
+      try await parts("--\"A\n\na\n--\"A--\n", contentType: "multipart/mixed; boundary=\"A") == [
+        "a"
+      ])
   }
 
   /* An empty multipart part is skipped. */
@@ -475,7 +488,8 @@ import Testing
   /* An SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure. */
   // bhv: sse009
   @Test(
-    "an SSEGET stream stops after five failed reconnects by default and raises the last failure")
+    "an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure"
+  )
   func testAnSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure()
     async throws
   {
@@ -506,7 +520,9 @@ import Testing
 
   /* An SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream. */
   // bhv: sse011
-  @Test("an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream")
+  @Test(
+    "an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream"
+  )
   func testAnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse() async throws {
     let none = Script([.stream(noContent())])
     #expect(try await data(of: try await sse(none)).isEmpty)

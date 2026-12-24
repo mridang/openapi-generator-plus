@@ -435,6 +435,7 @@ PetstoreClient.ApiClient: func sendRequest(method: String, url: String, headers:
 PetstoreClient.ApiClient: func sendRequest(method: String, url: String, headers: [String: String], body: Any?, noRedirect: Bool) async throws -> ApiHttpResponse
 PetstoreClient.ApiClient: func sendStreaming(method: String, url: String, headers: [String: String], body: Any?, timeout: Int?, maxRetries: Int?, idleTimeout: Int?) async throws -> ApiStreamResponse
 PetstoreClient.ApiClient: var clock: any SDKClock { get }
+PetstoreClient.ApiClient: var idempotencyHeader: String? { get }
 PetstoreClient.ApiClient: var jitter: Bool { get }
 PetstoreClient.ApiException: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.ApiException: conforms to PetstoreClient.OpenAPIException
@@ -873,6 +874,7 @@ PetstoreClient.CallInfo: let urlTemplate: String
 PetstoreClient.CallObserver: conforms to Swift.Sendable
 PetstoreClient.CallObserver: conforms to Swift.SendableMetatype
 PetstoreClient.CallObserver: func finish(_: CallOutcome) throws
+PetstoreClient.CallObserver: func retry(_: RetryInfo) throws
 PetstoreClient.CallOutcome: conforms to Swift.Sendable
 PetstoreClient.CallOutcome: conforms to Swift.SendableMetatype
 PetstoreClient.CallOutcome: init(statusCode: Int, headers: ResponseHeaders?, error: (any Error)?, duration: Duration = .zero)
@@ -1055,6 +1057,7 @@ PetstoreClient.ConfigurationBuilder: init()
 PetstoreClient.ConfigurationException: case invalidArgument(String)
 PetstoreClient.ConfigurationException: case invalidCACertificate(String)
 PetstoreClient.ConfigurationException: case invalidContentDecoderName(String)
+PetstoreClient.ConfigurationException: case invalidIdempotencyHeader(String)
 PetstoreClient.ConfigurationException: case invalidIdleTimeout(Int)
 PetstoreClient.ConfigurationException: case invalidMaxRedirects(Int)
 PetstoreClient.ConfigurationException: case invalidMaxResponseBytes(Int)
@@ -1272,6 +1275,7 @@ PetstoreClient.DefaultApiClient: func sendStreaming(method: String, url: String,
 PetstoreClient.DefaultApiClient: func sendStreaming(method: String, url: String, headers: [String: String], body: Any?, timeout: Int?, maxRetries: Int?, idleTimeout: Int?, refreshHeaders: (() async throws -> [String: String])?) async throws -> ApiStreamResponse
 PetstoreClient.DefaultApiClient: init(transportOptions: TransportOptions?) throws
 PetstoreClient.DefaultApiClient: var clock: any SDKClock { get }
+PetstoreClient.DefaultApiClient: var idempotencyHeader: String? { get }
 PetstoreClient.DefaultApiClient: var jitter: Bool { get }
 PetstoreClient.DefaultedUnionHolder: conforms to Swift.Decodable
 PetstoreClient.DefaultedUnionHolder: conforms to Swift.Encodable
@@ -5014,6 +5018,13 @@ PetstoreClient.RetentionLength: var asString2: String? { get }
 PetstoreClient.RetentionLength: var asString: String? { get }
 PetstoreClient.RetentionLength: var isString2: Bool { get }
 PetstoreClient.RetentionLength: var isString: Bool { get }
+PetstoreClient.RetryInfo: conforms to Swift.Sendable
+PetstoreClient.RetryInfo: conforms to Swift.SendableMetatype
+PetstoreClient.RetryInfo: init(attempt: Int, delay: Duration, statusCode: Int, error: (any Error)?)
+PetstoreClient.RetryInfo: let attempt: Int
+PetstoreClient.RetryInfo: let delay: Duration
+PetstoreClient.RetryInfo: let error: (any Error)?
+PetstoreClient.RetryInfo: let statusCode: Int
 PetstoreClient.Roster: conforms to Swift.Decodable
 PetstoreClient.Roster: conforms to Swift.Encodable
 PetstoreClient.Roster: conforms to Swift.Equatable
@@ -6399,6 +6410,7 @@ PetstoreClient.TransportOptions: let cancellationToken: CancellationToken?
 PetstoreClient.TransportOptions: let clock: any SDKClock
 PetstoreClient.TransportOptions: let contentDecoders: [String: TransportOptions.ContentDecoder]
 PetstoreClient.TransportOptions: let followRedirects: Bool
+PetstoreClient.TransportOptions: let idempotencyHeader: String?
 PetstoreClient.TransportOptions: let idleTimeout: Int?
 PetstoreClient.TransportOptions: let injectRequestID: Bool
 PetstoreClient.TransportOptions: let jitter: Bool
@@ -6422,6 +6434,7 @@ PetstoreClient.TransportOptionsBuilder: @discardableResult func contentDecoder(_
 PetstoreClient.TransportOptionsBuilder: @discardableResult func defaultHeader(name: String, value: String) -> TransportOptionsBuilder
 PetstoreClient.TransportOptionsBuilder: @discardableResult func defaultHeaders(_: [String: String]) -> TransportOptionsBuilder
 PetstoreClient.TransportOptionsBuilder: @discardableResult func followRedirects(_: Bool) -> TransportOptionsBuilder
+PetstoreClient.TransportOptionsBuilder: @discardableResult func idempotencyHeader(_: String?) -> TransportOptionsBuilder
 PetstoreClient.TransportOptionsBuilder: @discardableResult func idleTimeout(_: Int?) -> TransportOptionsBuilder
 PetstoreClient.TransportOptionsBuilder: @discardableResult func injectRequestID(_: Bool) -> TransportOptionsBuilder
 PetstoreClient.TransportOptionsBuilder: @discardableResult func jitter(_: Bool) -> TransportOptionsBuilder
@@ -7353,6 +7366,7 @@ PetstoreClient: struct ReservedWordRequired
 PetstoreClient: struct ResponseHeaders
 PetstoreClient: struct ResponseTooLarge
 PetstoreClient: struct RetentionLength
+PetstoreClient: struct RetryInfo
 PetstoreClient: struct Roster
 PetstoreClient: struct Runtime
 PetstoreClient: struct SchedulePetReminderOptions

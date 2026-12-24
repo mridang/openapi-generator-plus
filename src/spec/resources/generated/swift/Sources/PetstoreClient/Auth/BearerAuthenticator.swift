@@ -74,7 +74,8 @@ public class BearerAuthenticator: BaseAuthenticator, @unchecked Sendable {
     -> BearerAuthenticator
   {
     let resolved = try BaseAuthenticator.credential(
-      token, name: "token", variable: "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", environment: environment)
+      token, name: "token", variable: "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN",
+      environment: environment)
     return try BearerAuthenticator(host: host, token: resolved)
   }
 

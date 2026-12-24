@@ -1355,7 +1355,8 @@ import Testing
 
   /* A cookie carrying a JSON model percent-encodes its colons and dots, so none is sent literally. */
   // bhv: misc233
-  @Test("a cookie parameter carrying a JSON model is fully percent encoded colons and dots included")
+  @Test(
+    "a cookie parameter carrying a JSON model is fully percent encoded colons and dots included")
   func testACookieParameterCarryingAJSONModelIsFullyPercentEncodedColonsAndDotsIncluded() throws {
     let cookie = ValueSerializer.encodeCookieValue("{\"label\":\"a.b:c\"}")
     #expect(!cookie.contains(":"))

@@ -147,9 +147,8 @@ public struct EdgeCases: Codable, Sendable, Equatable, Hashable {
     self.not = try container.decodeIfPresent(Bool.self, forKey: .not)
     self._class = try container.decodeIfPresent(String.self, forKey: ._class)
     self._return = try container.decodeIfPresent(String.self, forKey: ._return)
-    self.retryAfter = try container.decodeIfPresent(String.self, forKey: .retryAfter).map {
-      try ObjectSerializer.decodeDuration($0)
-    }
+    self.retryAfter = try container.decodeIfPresent(
+      String.self, forKey: .retryAfter, through: ObjectSerializer.decodeDuration)
     self.expiresAt = try container.decodeIfPresent(Date.self, forKey: .expiresAt)
     self.n2fa = try container.decodeIfPresent(Bool.self, forKey: .n2fa)
     self.separator = try container.decodeIfPresent(Separator.self, forKey: .separator)
@@ -158,9 +157,8 @@ public struct EdgeCases: Codable, Sendable, Equatable, Hashable {
     self._false = try container.decodeIfPresent(Bool.self, forKey: ._false)
     self.lastError = try container.decodeIfPresent(ModelError.self, forKey: .lastError)
     self.outcome = try container.decodeIfPresent(ModelResult.self, forKey: .outcome)
-    self.cutoff = try container.decodeIfPresent(String.self, forKey: .cutoff).map {
-      try ObjectSerializer.decodeTime($0)
-    }
+    self.cutoff = try container.decodeIfPresent(
+      String.self, forKey: .cutoff, through: ObjectSerializer.decodeTime)
     self.phase = try container.decodeIfPresent(EdgeCasesPhaseEnum.self, forKey: .phase)
     self.slug = try container.decodeIfPresent(String.self, forKey: .slug)
   }

@@ -47,7 +47,7 @@ public struct PetNextUrlPage: Codable, Sendable, Equatable, Hashable {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     self.items = try container.decodeIfPresent([Pet].self, forKey: .items)
     self.nextUrl = try container.decodeIfPresent(String.self, forKey: .nextUrl)
-    try ObjectSerializer.requireAbsoluteUri(self.nextUrl, property: "next_url")
+    try container.requireAbsoluteUri(self.nextUrl, forKey: .nextUrl)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.

@@ -12,11 +12,13 @@ import NIOCore
 import NIOHTTP1
 import NIOPosix
 import NIOSSL
-import TestcontainersCore
 import Testing
 
 @testable import PetstoreClient
 
+#if canImport(TestcontainersCore)
+  import TestcontainersCore
+#endif
 #if canImport(FoundationNetworking)
   import FoundationNetworking
 #endif
@@ -64,185 +66,185 @@ nonisolated(unsafe) var caCertPath: String = ""
  * suites that start containers carry `.enabled(if: containersSupported)`: where it is false they
  * are skipped, not removed, and the library target and the other tests still build and run. */
 #if canImport(TestcontainersCore)
-let containersSupported = true
+  let containersSupported = true
 #else
-let containersSupported = false
+  let containersSupported = false
 #endif
 
 #if canImport(TestcontainersCore)
-nonisolated(unsafe) private var squidContainer: DockerContainer?
-nonisolated(unsafe) private var chasmContainer: DockerContainer?
-nonisolated(unsafe) private var sharedNetwork: TestcontainersCore.Network?
+  nonisolated(unsafe) private var squidContainer: DockerContainer?
+  nonisolated(unsafe) private var chasmContainer: DockerContainer?
+  nonisolated(unsafe) private var sharedNetwork: TestcontainersCore.Network?
 
-/// Serialization guard so multiple parallel @Suite inits race-free.
-/// First caller runs `_setUpContainers()`; later callers wait, then see globals already set.
-private actor ContainerSetupGuard {
-  static let shared = ContainerSetupGuard()
-  private var ready = false
+  /// Serialization guard so multiple parallel @Suite inits race-free.
+  /// First caller runs `_setUpContainers()`; later callers wait, then see globals already set.
+  private actor ContainerSetupGuard {
+    static let shared = ContainerSetupGuard()
+    private var ready = false
 
-  func ensureReady() async throws {
-    if ready { return }
-    try await _setUpContainers()
-    ready = true
-  }
-}
-
-func setUpContainers() async throws {
-  try await ContainerSetupGuard.shared.ensureReady()
-}
-
-/// Fails the run when a dependency the generated tests import is missing from
-/// `Package.swift`.
-///
-/// `.openapi-generator/DEV-DEPENDENCIES` is generator-owned; the manifest is
-/// not, because it carries the package's own metadata and every real client
-/// keep-lists it. Reading both here turns a drift between them into a message
-/// naming the file instead of an opaque build failure.
-private func checkDevDependencies() throws {
-  let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-  let listing = try String(
-    contentsOf: root.appendingPathComponent(".openapi-generator/DEV-DEPENDENCIES"),
-    encoding: .utf8
-  )
-  let manifest = try String(
-    contentsOf: root.appendingPathComponent("Package.swift"),
-    encoding: .utf8
-  )
-  for line in listing.split(separator: "\n") {
-    let entry = line.trimmingCharacters(in: .whitespaces)
-    if entry.isEmpty || entry.hasPrefix("#") {
-      continue
-    }
-    guard let name = entry.split(separator: " ").first.map(String.init) else {
-      continue
-    }
-    if !manifest.contains(name) {
-      fatalError(
-        "\(name) is required by the generated tests but is not declared in "
-          + "Package.swift; every entry in .openapi-generator/DEV-DEPENDENCIES "
-          + "must be declared there"
-      )
+    func ensureReady() async throws {
+      if ready { return }
+      try await _setUpContainers()
+      ready = true
     }
   }
-}
 
-private func _setUpContainers() async throws {
-  try checkDevDependencies()
+  func setUpContainers() async throws {
+    try await ContainerSetupGuard.shared.ensureReady()
+  }
 
-  let fixturesPath = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-    .appendingPathComponent("Tests/Fixtures")
+  /// Fails the run when a dependency the generated tests import is missing from
+  /// `Package.swift`.
+  ///
+  /// `.openapi-generator/DEV-DEPENDENCIES` is generator-owned; the manifest is
+  /// not, because it carries the package's own metadata and every real client
+  /// keep-lists it. Reading both here turns a drift between them into a message
+  /// naming the file instead of an opaque build failure.
+  private func checkDevDependencies() throws {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+    let listing = try String(
+      contentsOf: root.appendingPathComponent(".openapi-generator/DEV-DEPENDENCIES"),
+      encoding: .utf8
+    )
+    let manifest = try String(
+      contentsOf: root.appendingPathComponent("Package.swift"),
+      encoding: .utf8
+    )
+    for line in listing.split(separator: "\n") {
+      let entry = line.trimmingCharacters(in: .whitespaces)
+      if entry.isEmpty || entry.hasPrefix("#") {
+        continue
+      }
+      guard let name = entry.split(separator: " ").first.map(String.init) else {
+        continue
+      }
+      if !manifest.contains(name) {
+        fatalError(
+          "\(name) is required by the generated tests but is not declared in "
+            + "Package.swift; every entry in .openapi-generator/DEV-DEPENDENCIES "
+            + "must be declared there"
+        )
+      }
+    }
+  }
 
-  /* CHASM_HTTP_URL and PROXY_URL point at instances that are already running. */
-  let environment = ProcessInfo.processInfo.environment
-  if let sharedChasm = environment["CHASM_HTTP_URL"], let sharedProxy = environment["PROXY_URL"] {
+  private func _setUpContainers() async throws {
+    try checkDevDependencies()
+
+    let fixturesPath = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+      .appendingPathComponent("Tests/Fixtures")
+
+    /* CHASM_HTTP_URL and PROXY_URL point at instances that are already running. */
+    let environment = ProcessInfo.processInfo.environment
+    if let sharedChasm = environment["CHASM_HTTP_URL"], let sharedProxy = environment["PROXY_URL"] {
+      caCertPath = fixturesPath.appendingPathComponent("certs/ca.pem").path
+      proxyUrl = sharedProxy
+      proxyAuthHostPort = environment["PROXY_AUTH_HOST_PORT"] ?? ""
+      chasmUrl = sharedChasm
+      chasmHttpUrl = sharedChasm
+      chasmHttpsUrl = environment["CHASM_HTTPS_URL"] ?? ""
+      chasmInternalHttpUrl = environment["CHASM_INTERNAL_HTTP_URL"] ?? ""
+      chasmInternalHttpsUrl = environment["CHASM_INTERNAL_HTTPS_URL"] ?? ""
+      setenv("CA_CERT_PATH", caCertPath, 1)
+      return
+    }
+
+    let network = TestcontainersCore.Network()
+    try await network.create()
+    sharedNetwork = network
+
     caCertPath = fixturesPath.appendingPathComponent("certs/ca.pem").path
-    proxyUrl = sharedProxy
-    proxyAuthHostPort = environment["PROXY_AUTH_HOST_PORT"] ?? ""
-    chasmUrl = sharedChasm
-    chasmHttpUrl = sharedChasm
-    chasmHttpsUrl = environment["CHASM_HTTPS_URL"] ?? ""
-    chasmInternalHttpUrl = environment["CHASM_INTERNAL_HTTP_URL"] ?? ""
-    chasmInternalHttpsUrl = environment["CHASM_INTERNAL_HTTPS_URL"] ?? ""
+
+    let squidConfPath = fixturesPath.appendingPathComponent("proxy/squid.conf")
+
+    let squid = DockerContainer("ubuntu/squid:6.10-24.10_beta")
+      .withExposedPorts([3128, 3129])
+      .withCopyIntoContainer(
+        .path(squidConfPath),
+        "/etc/squid/squid.conf"
+      )
+      /* ubuntu/squid declares VOLUME /var/log/squid and /var/spool/squid, so
+       * every proxy container would otherwise leave two anonymous volumes
+       * behind. tmpfs mounts satisfy the VOLUME declarations without any
+       * volume being created. mode=1777 is required: a tmpfs inherits the
+       * mode of the directory it covers (0755 here) but is owned by root,
+       * and squid drops to the unprivileged `proxy` user before opening
+       * /var/log/squid/access.log. */
+    .withTmpfsMount("/var/log/squid", size: "rw,mode=1777")
+      .withTmpfsMount("/var/spool/squid", size: "rw,mode=1777")
+      .withNetwork(network)
+
+    try await squid.start()
+    squidContainer = squid
+    try await _Concurrency.Task.sleep(for: .seconds(3))
+
+    let squidHost = try await squid.containerHostIp()
+    let squidPort = try await squid.exposedPort(3128)
+    proxyUrl = "http://\(squidHost):\(squidPort)"
+    let squidAuthPort = try await squid.exposedPort(3129)
+    proxyAuthHostPort = "\(squidHost):\(squidAuthPort)"
+
+    let specPath = fixturesPath.appendingPathComponent("openapi.yaml")
+    let chasmCertPath = fixturesPath.appendingPathComponent("certs/server.pem")
+    let chasmKeyPath = fixturesPath.appendingPathComponent("certs/server-key.pem")
+
+    let chasm = DockerContainer("mridang/chasm:1.3.0")
+      .withExposedPorts([4010, 8443])
+      .withCopyIntoContainer(
+        .path(specPath),
+        "/tmp/openapi.yaml"
+      )
+      .withCopyIntoContainer(
+        .path(chasmCertPath),
+        "/certs/cert.pem"
+      )
+      .withCopyIntoContainer(
+        .path(chasmKeyPath),
+        "/certs/key.pem"
+      )
+      .withCommand([
+        "mock", "/tmp/openapi.yaml", "--host", "0.0.0.0",
+        "--tls-cert", "/certs/cert.pem",
+        "--tls-key", "/certs/key.pem",
+        "--tls-port", "8443",
+      ])
+      .withNetwork(network)
+      .withNetworkAliases(["chasm"])
+      .waitingFor(LogMessageWaitStrategy("Listening on"))
+
+    try await chasm.start()
+    chasmContainer = chasm
+
+    let chasmHost = try await chasm.containerHostIp()
+    let chasmPort = try await chasm.exposedPort(4010)
+    let chasmHttpsPort = try await chasm.exposedPort(8443)
+    chasmUrl = "http://\(chasmHost):\(chasmPort)"
+    chasmHttpUrl = "http://\(chasmHost):\(chasmPort)"
+    chasmHttpsUrl = "https://\(chasmHost):\(chasmHttpsPort)"
+    chasmInternalHttpUrl = "http://chasm:4010"
+    chasmInternalHttpsUrl = "https://chasm:8443"
+
+    setenv("API_BASE_URL", chasmUrl, 1)
     setenv("CA_CERT_PATH", caCertPath, 1)
-    return
+    setenv("PROXY_URL", proxyUrl, 1)
   }
 
-  let network = TestcontainersCore.Network()
-  try await network.create()
-  sharedNetwork = network
-
-  caCertPath = fixturesPath.appendingPathComponent("certs/ca.pem").path
-
-  let squidConfPath = fixturesPath.appendingPathComponent("proxy/squid.conf")
-
-  let squid = DockerContainer("ubuntu/squid:6.10-24.10_beta")
-    .withExposedPorts([3128, 3129])
-    .withCopyIntoContainer(
-      .path(squidConfPath),
-      "/etc/squid/squid.conf"
-    )
-    /* ubuntu/squid declares VOLUME /var/log/squid and /var/spool/squid, so
-     * every proxy container would otherwise leave two anonymous volumes
-     * behind. tmpfs mounts satisfy the VOLUME declarations without any
-     * volume being created. mode=1777 is required: a tmpfs inherits the
-     * mode of the directory it covers (0755 here) but is owned by root,
-     * and squid drops to the unprivileged `proxy` user before opening
-     * /var/log/squid/access.log. */
-  .withTmpfsMount("/var/log/squid", size: "rw,mode=1777")
-    .withTmpfsMount("/var/spool/squid", size: "rw,mode=1777")
-    .withNetwork(network)
-
-  try await squid.start()
-  squidContainer = squid
-  try await _Concurrency.Task.sleep(for: .seconds(3))
-
-  let squidHost = try await squid.containerHostIp()
-  let squidPort = try await squid.exposedPort(3128)
-  proxyUrl = "http://\(squidHost):\(squidPort)"
-  let squidAuthPort = try await squid.exposedPort(3129)
-  proxyAuthHostPort = "\(squidHost):\(squidAuthPort)"
-
-  let specPath = fixturesPath.appendingPathComponent("openapi.yaml")
-  let chasmCertPath = fixturesPath.appendingPathComponent("certs/server.pem")
-  let chasmKeyPath = fixturesPath.appendingPathComponent("certs/server-key.pem")
-
-  let chasm = DockerContainer("mridang/chasm:1.3.0")
-    .withExposedPorts([4010, 8443])
-    .withCopyIntoContainer(
-      .path(specPath),
-      "/tmp/openapi.yaml"
-    )
-    .withCopyIntoContainer(
-      .path(chasmCertPath),
-      "/certs/cert.pem"
-    )
-    .withCopyIntoContainer(
-      .path(chasmKeyPath),
-      "/certs/key.pem"
-    )
-    .withCommand([
-      "mock", "/tmp/openapi.yaml", "--host", "0.0.0.0",
-      "--tls-cert", "/certs/cert.pem",
-      "--tls-key", "/certs/key.pem",
-      "--tls-port", "8443",
-    ])
-    .withNetwork(network)
-    .withNetworkAliases(["chasm"])
-    .waitingFor(LogMessageWaitStrategy("Listening on"))
-
-  try await chasm.start()
-  chasmContainer = chasm
-
-  let chasmHost = try await chasm.containerHostIp()
-  let chasmPort = try await chasm.exposedPort(4010)
-  let chasmHttpsPort = try await chasm.exposedPort(8443)
-  chasmUrl = "http://\(chasmHost):\(chasmPort)"
-  chasmHttpUrl = "http://\(chasmHost):\(chasmPort)"
-  chasmHttpsUrl = "https://\(chasmHost):\(chasmHttpsPort)"
-  chasmInternalHttpUrl = "http://chasm:4010"
-  chasmInternalHttpsUrl = "https://chasm:8443"
-
-  setenv("API_BASE_URL", chasmUrl, 1)
-  setenv("CA_CERT_PATH", caCertPath, 1)
-  setenv("PROXY_URL", proxyUrl, 1)
-}
-
-func tearDownContainers() async throws {
-  if let chasm = chasmContainer {
-    try await chasm.stop()
+  func tearDownContainers() async throws {
+    if let chasm = chasmContainer {
+      try await chasm.stop()
+    }
+    if let squid = squidContainer {
+      try await squid.stop()
+    }
+    if let network = sharedNetwork {
+      try await network.remove()
+    }
   }
-  if let squid = squidContainer {
-    try await squid.stop()
-  }
-  if let network = sharedNetwork {
-    try await network.remove()
-  }
-}
 #else
-/* No Docker on this platform: the suites that need it are disabled by `containersSupported`. */
-private func _setUpContainers() async throws {}
+  /* No Docker on this platform: the suites that need it are disabled by `containersSupported`. */
+  private func _setUpContainers() async throws {}
 
-func tearDownContainers() async throws {}
+  func tearDownContainers() async throws {}
 #endif
 
 /// A loopback HTTPS server: it serves TLS with the fixture certificate and key

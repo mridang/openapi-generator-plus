@@ -68,20 +68,22 @@ public struct Parcel: Codable, @unchecked Sendable {
       }
     }
     let rawData = try ObjectSerializer.encodeToData(data)
-    let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
+    let disc = try ObjectSerializer.decodeDiscriminator(
+      rawData, as: DiscriminatorHelper.self, at: decoder.codingPath)
 
     switch disc.value ?? "" {
     case "letter":
-      let v = try ObjectSerializer.decodeFromData(rawData, as: Letter.self)
+      let v = try ObjectSerializer.decodeVariant(rawData, as: Letter.self, at: decoder.codingPath)
       self._value = v
       return
     case "packet":
-      let v = try ObjectSerializer.decodeFromData(rawData, as: Packet.self)
+      let v = try ObjectSerializer.decodeVariant(rawData, as: Packet.self, at: decoder.codingPath)
       self._value = v
       return
     default:
       /* defaultMapping (D187): a missing or unlisted value is the default variant. */
-      self._value = try ObjectSerializer.decodeFromData(rawData, as: Letter.self)
+      self._value = try ObjectSerializer.decodeVariant(
+        rawData, as: Letter.self, at: decoder.codingPath)
     }
   }
 

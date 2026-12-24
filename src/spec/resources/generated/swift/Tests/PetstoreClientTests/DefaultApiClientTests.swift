@@ -970,7 +970,7 @@ import Testing
   /* The proxy and TLS trust options against the shared mock server and proxy.
      swift-corelibs-foundation has no connectionProxyDictionary and never surfaces
      a server-trust challenge, so these run on the Apple platforms. */
-  @Suite(.serialized) final class DefaultApiClientAppleTests {
+  @Suite(.serialized, .enabled(if: containersSupported)) final class DefaultApiClientAppleTests {
 
     init() async throws {
       if chasmUrl.isEmpty {
@@ -1214,7 +1214,7 @@ private final class HopCounter: @unchecked Sendable {
   /* A text/plain response is returned as the raw text and never decoded, even when it looks like base64. */
   // bhv: operations161
   @Test(
-    "a text plain response is returned as raw text and never decoded even if it looks like base 64")
+    "a text plain response is returned as raw text and never decoded even if it looks like base64")
   func testATextPlainResponseIsReturnedAsRawTextAndNeverDecodedEvenIfItLooksLikeBase64()
     async throws
   {
@@ -2238,7 +2238,7 @@ private final class HopCounter: @unchecked Sendable {
   /* A redirect past the limit raises a too-many-redirects error carrying the 3xx status and the canonical message. */
   // bhv: redirects046
   @Test(
-    "a redirect chain past the configured limit raises a too many redirects error with the 3 xx status"
+    "a redirect chain past the configured limit raises a too many redirects error with the 3xx status"
   )
   func testARedirectChainPastTheConfiguredLimitRaisesATooManyRedirectsErrorWithThe3xxStatus()
     async throws

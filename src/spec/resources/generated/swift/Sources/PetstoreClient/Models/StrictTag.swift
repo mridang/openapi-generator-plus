@@ -65,7 +65,7 @@ public struct StrictTag: Codable, Sendable, Equatable, Hashable {
          also lets oneOf/anyOf `try?` fallthrough work correctly. */
       throw DecodingError.dataCorrupted(
         DecodingError.Context(
-          codingPath: extras.codingPath + [key],
+          codingPath: extras.codingPath,
           debugDescription:
             "Unknown property '\(key.stringValue)' on StrictTag (unevaluatedProperties:false)"))
     }

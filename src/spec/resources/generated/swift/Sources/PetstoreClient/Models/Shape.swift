@@ -68,15 +68,16 @@ public struct Shape: Codable, @unchecked Sendable {
       }
     }
     let rawData = try ObjectSerializer.encodeToData(data)
-    let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
+    let disc = try ObjectSerializer.decodeDiscriminator(
+      rawData, as: DiscriminatorHelper.self, at: decoder.codingPath)
 
     switch disc.value {
     case "Circle":
-      let v = try ObjectSerializer.decodeFromData(rawData, as: Circle.self)
+      let v = try ObjectSerializer.decodeVariant(rawData, as: Circle.self, at: decoder.codingPath)
       self._value = v
       return
     case "Square":
-      let v = try ObjectSerializer.decodeFromData(rawData, as: Square.self)
+      let v = try ObjectSerializer.decodeVariant(rawData, as: Square.self, at: decoder.codingPath)
       self._value = v
       return
     default:

@@ -42,10 +42,12 @@ import Testing
     #expect(try await explicit.authHeaders() == ["Authorization": "Bearer explicit-token"])
     #expect(
       throws: ConfigurationException.invalidArgument(
-        "Missing the credential 'token': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN environment variable")
+        "Missing the credential 'token': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN environment variable"
+      )
     ) {
       _ = try BearerAuthenticator.fromEnvironment(
-        host: "https://api.example.com", token: nil, environment: ["SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN": ""])
+        host: "https://api.example.com", token: nil,
+        environment: ["SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN": ""])
     }
   }
 
