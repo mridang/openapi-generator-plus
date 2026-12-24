@@ -16,6 +16,13 @@
     "allPublicMethods": true
   }{{/nestedClasses}},
 {{/javaFiles.reflected}}
+{{#threeStateSections}}
+  {
+    "name": "{{invokerPackage}}.{{threeStateType}}$Serializer",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true
+  },
+{{/threeStateSections}}
   {
     "name": "org.brotli.dec.BrotliInputStream",
     "allPublicConstructors": true,

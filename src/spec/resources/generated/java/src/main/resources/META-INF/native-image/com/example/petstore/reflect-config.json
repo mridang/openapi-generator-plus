@@ -4053,6 +4053,11 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.PatchValue$Serializer",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true
+  },
+  {
     "name": "org.brotli.dec.BrotliInputStream",
     "allPublicConstructors": true,
     "allPublicMethods": true
