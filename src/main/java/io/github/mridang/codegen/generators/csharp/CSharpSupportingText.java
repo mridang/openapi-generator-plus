@@ -53,7 +53,6 @@ final class CSharpSupportingText {
         out.put("digestCheckText", digests ? " || AcceptsChallenge(effectiveAuth, response.Headers)" : "");
         out.put("csTests", when("generateTests"));
         out.put("csExamples", when("generateExamples"));
-        out.put("csModels", models());
         putPackage(out);
         putServers(out);
         out.put("csTupleTypes", tupleTypes());

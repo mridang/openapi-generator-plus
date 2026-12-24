@@ -581,7 +581,6 @@ internal partial class ObjectSerializer
         if (ReflectionEnabled)
         {
             options.Converters.Add(new HashSetJsonConverterFactory());
-            options.Converters.Add(new PatchValueConverterFactory());
         }
         options.Converters.Add(new GeoPointTupleConverter());
         options.Converters.Add(new LetterRouteTupleConverter());

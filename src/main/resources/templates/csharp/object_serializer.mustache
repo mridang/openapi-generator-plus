@@ -529,9 +529,6 @@ internal partial class ObjectSerializer
         if (ReflectionEnabled)
         {
             options.Converters.Add(new HashSetJsonConverterFactory());
-{{#threeStateOptional}}
-            options.Converters.Add(new {{threeStateType}}ConverterFactory());
-{{/threeStateOptional}}
         }
         {{#csTupleTypes}}
         options.Converters.Add(new {{typeName}}TupleConverter());

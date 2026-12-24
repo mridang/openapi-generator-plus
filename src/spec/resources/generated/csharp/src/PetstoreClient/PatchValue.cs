@@ -77,32 +77,6 @@ public readonly struct PatchValue<T> : IEquatable<PatchValue<T>>
     public override string ToString() => _present ? ObjectSerializer.Describe(Value) : "absent";
 }
 
-/// <summary>
-/// Makes the converter of a <see cref="PatchValue{T}"/> the document does not declare, where the
-/// application lets the serializer use reflection.
-/// </summary>
-[System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Makes a converter for a value of any type.")]
-[System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-    "Makes a converter for a value of any type."
-)]
-internal sealed class PatchValueConverterFactory : JsonConverterFactory
-{
-    public override bool CanConvert(global::System.Type typeToConvert) =>
-        typeToConvert.IsGenericType
-        && typeToConvert.GetGenericTypeDefinition() == typeof(PatchValue<>);
-
-    public override JsonConverter? CreateConverter(
-        global::System.Type typeToConvert,
-        JsonSerializerOptions options
-    ) =>
-        (JsonConverter?)
-            Activator.CreateInstance(
-                typeof(PatchValueConverter<>).MakeGenericType(
-                    typeToConvert.GetGenericArguments()[0]
-                )
-            );
-}
-
 /// <summary>Reads and writes the value, or <c>null</c>; an absent property never reaches it.</summary>
 internal sealed class PatchValueConverter<T> : JsonConverter<PatchValue<T>>
 {
