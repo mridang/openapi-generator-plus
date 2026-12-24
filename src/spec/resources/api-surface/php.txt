@@ -32,8 +32,8 @@ PetstoreClient\AbstractApiClient::protected static function withoutQuery(string 
 PetstoreClient\AbstractApiClient::public function __construct(?PetstoreClient\TransportOptions $transportOptions = NULL) [doc $transportOptions: PetstoreClient\TransportOptions|null]
 PetstoreClient\AbstractApiClient::public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): PetstoreClient\ApiHttpResponse [doc $method: string; $url: string; $headers: array<string,string>; $body: mixed; $noRedirect: bool; $noDefaultHeaders: bool; return PetstoreClient\ApiHttpResponse; throws PetstoreClient\Errors\ApiException]
 PetstoreClient\AbstractApiClient::public function sendStreaming(string $method, string $url, array $headers, mixed $body, ?int $timeoutMs = NULL, ?int $maxRetries = NULL, ?int $idleTimeoutMs = NULL): PetstoreClient\ByteStream [doc $method: string; $url: string; $headers: array<string,string>; $body: mixed; $timeoutMs: int|null; $maxRetries: int|null; $idleTimeoutMs: int|null; throws PetstoreClient\Errors\ApiException]
-PetstoreClient\AbstractApiClient::public function sendStreamingWithRetries(string $method, string $url, callable $headers, mixed $body, ?int $timeoutMs = NULL, ?int $maxRetries = NULL, ?int $idleTimeoutMs = NULL): PetstoreClient\ByteStream [doc $headers: callable; throws PetstoreClient\Errors\ApiException]
-PetstoreClient\AbstractApiClient::public function sendWithRetries(string $method, string $url, callable $headers, mixed $body, ?int $timeoutMs = NULL, ?int $maxRetries = NULL): PetstoreClient\ApiHttpResponse [doc $method: string; $url: string; $headers: callable; $body: mixed; $timeoutMs: int|null; $maxRetries: int|null; return PetstoreClient\ApiHttpResponse; throws PetstoreClient\Errors\ApiException]
+PetstoreClient\AbstractApiClient::public function sendStreamingWithRetries(string $method, string $url, callable $headers, mixed $body, ?int $timeoutMs = NULL, ?int $maxRetries = NULL, ?int $idleTimeoutMs = NULL, ?PetstoreClient\CallObserver $observer = NULL): PetstoreClient\ByteStream [doc $headers: callable; $observer: PetstoreClient\CallObserver|null; throws PetstoreClient\Errors\ApiException]
+PetstoreClient\AbstractApiClient::public function sendWithRetries(string $method, string $url, callable $headers, mixed $body, ?int $timeoutMs = NULL, ?int $maxRetries = NULL, ?PetstoreClient\CallObserver $observer = NULL): PetstoreClient\ApiHttpResponse [doc $method: string; $url: string; $headers: callable; $body: mixed; $timeoutMs: int|null; $maxRetries: int|null; $observer: PetstoreClient\CallObserver|null; return PetstoreClient\ApiHttpResponse; throws PetstoreClient\Errors\ApiException]
 PetstoreClient\ApiClient::abstract public function close(): void
 PetstoreClient\ApiClient::abstract public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): PetstoreClient\ApiHttpResponse [doc $method: string; $url: string; $headers: array<string,string>; $body: mixed; $noRedirect: bool; $noDefaultHeaders: bool]
 PetstoreClient\ApiHttpResponse::public function __construct(promoted int $statusCode, promoted string $body, promoted PetstoreClient\ResponseHeaders $headers) [doc $statusCode: int; $body: string; $headers: PetstoreClient\ResponseHeaders]
@@ -4523,6 +4523,12 @@ PetstoreClient\ResponseHeaders::public function getFirstHeader(string $name): ?s
 PetstoreClient\ResponseHeaders::public function getHeader(string $name): array [doc return list<string>]
 PetstoreClient\ResponseHeaders::public function lines(): array [doc return array<string,list<string>>]
 PetstoreClient\ResponseHeaders::public function without(string ...$names): PetstoreClient\ResponseHeaders
+PetstoreClient\RetryInfo::public function __construct(promoted int $attempt, promoted DateInterval $delay, promoted int $statusCode, promoted ?Throwable $error) [doc $attempt: int; $delay: DateInterval; $statusCode: int; $error: Throwable|null]
+PetstoreClient\RetryInfo::public readonly ?Throwable $error
+PetstoreClient\RetryInfo::public readonly DateInterval $delay
+PetstoreClient\RetryInfo::public readonly int $attempt
+PetstoreClient\RetryInfo::public readonly int $statusCode
+PetstoreClient\RetryObserver::abstract public function retry(PetstoreClient\RetryInfo $info): void [doc $info: PetstoreClient\RetryInfo]
 PetstoreClient\SecretString::public function __construct(string $value)
 PetstoreClient\SecretString::public function __debugInfo(): array [doc return array<string,string>]
 PetstoreClient\SecretString::public function __serialize(): array [doc return array<string,string>]
@@ -4570,7 +4576,7 @@ PetstoreClient\StreamingApiClient::abstract public function sendStreaming(string
 PetstoreClient\SystemClock::public function now(): DateTimeImmutable
 PetstoreClient\SystemClock::public static function of(object $apiClient): Psr\Clock\ClockInterface
 PetstoreClient\SystemSleeper::public function sleep(float $seconds): void
-PetstoreClient\TransportOptions::public function __construct(promoted bool $verifySsl = true, promoted ?string $caCertPath = NULL, promoted ?string $proxy = NULL, promoted ?int $timeout = 60000, promoted bool $followRedirects = true, promoted ?int $maxRedirects = NULL, promoted ?string $userAgent = 'petstoreclient/2.4.1 (php)', promoted array $defaultHeaders = [), promoted bool $injectRequestId = false, promoted int $maxRetries = 2, ?int $idleTimeout = 60000, promoted ?int $maxResponseBytes = NULL, array $contentDecoders = [), promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL, promoted ?Psr\Clock\ClockInterface $clock = NULL, promoted ?PetstoreClient\Sleeper $sleeper = NULL, promoted bool $jitter = true) [doc $verifySsl: bool; $caCertPath: string|null; $proxy: string|null; $timeout: int|null; $followRedirects: bool; $maxRedirects: int|null; $userAgent: string|null; $defaultHeaders: array<string,string>; $injectRequestId: bool; $maxRetries: int; $idleTimeout: int|null; $maxResponseBytes: int|null; $contentDecoders: array<string,callable>; $cancellationToken: PetstoreClient\CancellationToken|null]
+PetstoreClient\TransportOptions::public function __construct(promoted bool $verifySsl = true, promoted ?string $caCertPath = NULL, promoted ?string $proxy = NULL, promoted ?int $timeout = 60000, promoted bool $followRedirects = true, promoted ?int $maxRedirects = NULL, promoted ?string $userAgent = 'petstoreclient/2.4.1 (php)', promoted array $defaultHeaders = [), promoted bool $injectRequestId = false, promoted int $maxRetries = 2, ?int $idleTimeout = 60000, promoted ?int $maxResponseBytes = NULL, array $contentDecoders = [), promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL, promoted ?Psr\Clock\ClockInterface $clock = NULL, promoted ?PetstoreClient\Sleeper $sleeper = NULL, promoted bool $jitter = true, promoted ?string $idempotencyHeader = NULL) [doc $verifySsl: bool; $caCertPath: string|null; $proxy: string|null; $timeout: int|null; $followRedirects: bool; $maxRedirects: int|null; $userAgent: string|null; $defaultHeaders: array<string,string>; $injectRequestId: bool; $maxRetries: int; $idleTimeout: int|null; $maxResponseBytes: int|null; $contentDecoders: array<string,callable>; $cancellationToken: PetstoreClient\CancellationToken|null; $idempotencyHeader: string|null]
 PetstoreClient\TransportOptions::public function __debugInfo(): array [doc return array<string,mixed>]
 PetstoreClient\TransportOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\TransportOptions::public readonly ?PetstoreClient\Sleeper $sleeper
@@ -4580,6 +4586,7 @@ PetstoreClient\TransportOptions::public readonly ?int $maxRedirects
 PetstoreClient\TransportOptions::public readonly ?int $maxResponseBytes
 PetstoreClient\TransportOptions::public readonly ?int $timeout
 PetstoreClient\TransportOptions::public readonly ?string $caCertPath
+PetstoreClient\TransportOptions::public readonly ?string $idempotencyHeader
 PetstoreClient\TransportOptions::public readonly ?string $proxy
 PetstoreClient\TransportOptions::public readonly ?string $userAgent
 PetstoreClient\TransportOptions::public readonly array $contentDecoders [doc array<string,callable>]
@@ -4598,6 +4605,7 @@ PetstoreClient\TransportOptionsBuilder::public function contentDecoder(string $e
 PetstoreClient\TransportOptionsBuilder::public function defaultHeader(string $name, string $value): PetstoreClient\TransportOptionsBuilder [doc $name: string; $value: string; return self]
 PetstoreClient\TransportOptionsBuilder::public function defaultHeaders(array $headers): PetstoreClient\TransportOptionsBuilder [doc $headers: array<string,string>; return self]
 PetstoreClient\TransportOptionsBuilder::public function followRedirects(bool $followRedirects): PetstoreClient\TransportOptionsBuilder [doc $followRedirects: bool; return self]
+PetstoreClient\TransportOptionsBuilder::public function idempotencyHeader(?string $idempotencyHeader): PetstoreClient\TransportOptionsBuilder [doc $idempotencyHeader: string|null; return self]
 PetstoreClient\TransportOptionsBuilder::public function idleTimeout(?int $idleTimeout): PetstoreClient\TransportOptionsBuilder [doc $idleTimeout: int|null; return self]
 PetstoreClient\TransportOptionsBuilder::public function injectRequestId(bool $injectRequestId): PetstoreClient\TransportOptionsBuilder [doc $injectRequestId: bool; return self]
 PetstoreClient\TransportOptionsBuilder::public function jitter(bool $jitter): PetstoreClient\TransportOptionsBuilder [doc $jitter: bool; return self]
@@ -5148,6 +5156,7 @@ final readonly class PetstoreClient\CallOutcome
 final readonly class PetstoreClient\Models\GeoPoint implements Ds\Hashable
 final readonly class PetstoreClient\Models\LetterRoute implements Ds\Hashable
 final readonly class PetstoreClient\ResponseHeaders
+final readonly class PetstoreClient\RetryInfo
 final readonly class PetstoreClient\WireFormat
 interface PetstoreClient\ApiClient
 interface PetstoreClient\Api\AdoptionsApiInterface
@@ -5163,5 +5172,6 @@ interface PetstoreClient\Auth\HttpAwareAuthenticator extends PetstoreClient\Auth
 interface PetstoreClient\CallHook
 interface PetstoreClient\CallObserver
 interface PetstoreClient\ClientInterface
+interface PetstoreClient\RetryObserver extends PetstoreClient\CallObserver
 interface PetstoreClient\Sleeper
 interface PetstoreClient\StreamingApiClient

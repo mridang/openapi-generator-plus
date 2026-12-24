@@ -18,7 +18,8 @@ namespace PetstoreClient;
 
 /**
  * Told how one operation call ended. It is called exactly once for every call
- * whose {@see CallHook::start()} returned it.
+ * whose {@see CallHook::start()} returned it. An observer that also wants to
+ * be told of each retry implements {@see RetryObserver}.
  *
  * @category Interface
  * @package  PetstoreClient
