@@ -315,6 +315,7 @@ final class CSharpSupportingText {
         out.put("csJsonLists", types.listItems());
         out.put("csJsonMaps", types.mapValues());
         out.put("csJsonSets", types.setItems());
+        out.put("csJsonPatchValues", types.patchValues());
         out.put("csJsonShapes", shapes);
     }
 

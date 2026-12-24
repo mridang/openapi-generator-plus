@@ -59,7 +59,7 @@ public record PetWithOwner : global::System.Text.Json.Serialization.IJsonOnDeser
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class StatusEnumConverter : JsonConverter<StatusEnum>
+    internal sealed class StatusEnumConverter : JsonConverter<StatusEnum>
     {
         public override StatusEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -67,7 +67,7 @@ public record PetWithOwner : global::System.Text.Json.Serialization.IJsonOnDeser
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
                 ref reader,
                 options
             );
@@ -88,7 +88,7 @@ public record PetWithOwner : global::System.Text.Json.Serialization.IJsonOnDeser
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {

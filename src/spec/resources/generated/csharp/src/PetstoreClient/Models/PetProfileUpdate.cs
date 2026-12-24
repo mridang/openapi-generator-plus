@@ -27,7 +27,7 @@ public record PetProfileUpdate
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class TemperamentEnumConverter : JsonConverter<TemperamentEnum>
+    internal sealed class TemperamentEnumConverter : JsonConverter<TemperamentEnum>
     {
         public override TemperamentEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -35,7 +35,7 @@ public record PetProfileUpdate
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
                 ref reader,
                 options
             );
@@ -55,7 +55,7 @@ public record PetProfileUpdate
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {

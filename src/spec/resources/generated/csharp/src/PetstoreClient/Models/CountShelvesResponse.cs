@@ -96,7 +96,7 @@ public class CountShelvesResponse(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class CountShelvesResponseConverter : JsonConverter<CountShelvesResponse>
+    internal sealed class CountShelvesResponseConverter : JsonConverter<CountShelvesResponse>
     {
         public override CountShelvesResponse? Read(
             ref Utf8JsonReader reader,
@@ -111,14 +111,17 @@ public class CountShelvesResponse(object value)
             try
             {
                 return new CountShelvesResponse(
-                    JsonSerializer.Deserialize<ShelfCounts>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<ShelfCounts>(raw, options)!
                 );
             }
             catch (JsonException) { }
             try
             {
                 return new CountShelvesResponse(
-                    JsonSerializer.Deserialize<Dictionary<string, ShelfSlot>>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<Dictionary<string, ShelfSlot>>(
+                        raw,
+                        options
+                    )!
                 );
             }
             catch (JsonException) { }
@@ -144,7 +147,11 @@ public class CountShelvesResponse(object value)
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the CountShelvesResponse union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

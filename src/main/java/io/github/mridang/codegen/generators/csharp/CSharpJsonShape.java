@@ -170,6 +170,10 @@ public final class CSharpJsonShape {
         final Map<String, String> taken = new HashMap<>();
         for (CodegenModel at = model; at != null; at = parent(at, byName)) {
             final DecidedModel owner = decided(at);
+            /* A union is a base with no member of its own: each variant declares every property it has. */
+            if (!owner.object()) {
+                continue;
+            }
             final Map<String, String> nested = nestedEnums(at, byName);
             for (final DecidedModel.Field field : owner.fields()) {
                 if (!field.inherited() && taken.putIfAbsent(field.wireName(), field.name()) == null) {

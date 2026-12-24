@@ -16,7 +16,7 @@ namespace PetstoreClient.Models;
 [JsonConverter(typeof(ConstUnionConverter))]
 public abstract record ConstUnion
 {
-    private sealed class ConstUnionConverter : JsonConverter<ConstUnion>
+    internal sealed class ConstUnionConverter : JsonConverter<ConstUnion>
     {
         public override ConstUnion? Read(
             ref Utf8JsonReader reader,
@@ -41,8 +41,14 @@ public abstract record ConstUnion
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "thread_item" => JsonSerializer.Deserialize<ConstChildA>(raw, options),
-                    "other_item" => JsonSerializer.Deserialize<ConstChildB>(raw, options),
+                    "thread_item" => global::PetstoreClient.ObjectSerializer.ReadJson<ConstChildA>(
+                        raw,
+                        options
+                    ),
+                    "other_item" => global::PetstoreClient.ObjectSerializer.ReadJson<ConstChildB>(
+                        raw,
+                        options
+                    ),
                     _ => throw new JsonException(
                         $"Unknown discriminator value for ConstUnion: '{discValue}'"
                     ),
@@ -57,7 +63,12 @@ public abstract record ConstUnion
             JsonSerializerOptions options
         )
         {
-            JsonSerializer.Serialize(writer, value, value.GetType(), options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value,
+                value.GetType(),
+                options
+            );
         }
     }
 }

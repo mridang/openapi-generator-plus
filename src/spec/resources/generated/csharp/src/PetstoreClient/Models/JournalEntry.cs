@@ -100,7 +100,10 @@ public record JournalEntry
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public TextEntry? AsTextEntry()
     {
-        return MatchedInstances.OfType<TextEntry>().Select(instance => (TextEntry?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<TextEntry>()
+            .Select(instance => (TextEntry?)instance)
+            .FirstOrDefault();
     }
 
     /// <summary>Wraps a <c>LinesEntry</c> value as this union.</summary>
@@ -122,10 +125,13 @@ public record JournalEntry
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public LinesEntry? AsLinesEntry()
     {
-        return MatchedInstances.OfType<LinesEntry>().Select(instance => (LinesEntry?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<LinesEntry>()
+            .Select(instance => (LinesEntry?)instance)
+            .FirstOrDefault();
     }
 
-    private sealed class JournalEntryConverter : JsonConverter<JournalEntry>
+    internal sealed class JournalEntryConverter : JsonConverter<JournalEntry>
     {
         public override JournalEntry? Read(
             ref Utf8JsonReader reader,
@@ -139,12 +145,18 @@ public record JournalEntry
             /* Declaration order: the bare anyOf set is alphabetical. */
             try
             {
-                AddDistinct(matched, JsonSerializer.Deserialize<TextEntry>(raw, options)!);
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<TextEntry>(raw, options)!
+                );
             }
             catch (JsonException) { }
             try
             {
-                AddDistinct(matched, JsonSerializer.Deserialize<LinesEntry>(raw, options)!);
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<LinesEntry>(raw, options)!
+                );
             }
             catch (JsonException) { }
             if (matched.Count > 0)
@@ -194,7 +206,11 @@ public record JournalEntry
              * losslessly. Each key is emitted exactly once (no duplicate). */
             if (value.MatchedInstances.Count == 1)
             {
-                JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);
+                global::PetstoreClient.ObjectSerializer.WriteJson(
+                    writer,
+                    value.MatchedInstances[0],
+                    options
+                );
                 return;
             }
             List<string> order = new List<string>();
@@ -204,13 +220,17 @@ public record JournalEntry
             foreach (object instance in value.MatchedInstances)
             {
                 using JsonDocument part = JsonDocument.Parse(
-                    JsonSerializer.Serialize(instance, options)
+                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options)
                 );
                 if (part.RootElement.ValueKind != JsonValueKind.Object)
                 {
                     /* A value that is not an object cannot be merged with another variant: it is
                      * the whole value, so the first retained variant is written. */
-                    JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);
+                    global::PetstoreClient.ObjectSerializer.WriteJson(
+                        writer,
+                        value.MatchedInstances[0],
+                        options
+                    );
                     return;
                 }
                 foreach (JsonProperty property in part.RootElement.EnumerateObject())

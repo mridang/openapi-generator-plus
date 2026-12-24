@@ -12,6 +12,6 @@ namespace {{packageName}};
 /// </summary>
 [JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]
 {{#csJsonTypes}}
-[JsonSerializable(typeof({{{typeText}}}), TypeInfoPropertyName = "{{propertyName}}")]
+[JsonSerializable(typeof({{{typeText}}}){{#propertyNames}}, TypeInfoPropertyName = "{{.}}"{{/propertyNames}})]
 {{/csJsonTypes}}
 internal sealed partial class ModelJsonContext : JsonSerializerContext { }

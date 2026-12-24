@@ -29,7 +29,7 @@ public record Defaults
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class ModeEnumConverter : JsonConverter<ModeEnum>
+    internal sealed class ModeEnumConverter : JsonConverter<ModeEnum>
     {
         public override ModeEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -37,7 +37,7 @@ public record Defaults
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
                 ref reader,
                 options
             );
@@ -58,7 +58,7 @@ public record Defaults
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {
@@ -89,7 +89,7 @@ public record Defaults
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class ModesEnumConverter : JsonConverter<ModesEnum>
+    internal sealed class ModesEnumConverter : JsonConverter<ModesEnum>
     {
         public override ModesEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -97,7 +97,7 @@ public record Defaults
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
                 ref reader,
                 options
             );
@@ -118,7 +118,7 @@ public record Defaults
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {

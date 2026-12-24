@@ -44,7 +44,7 @@ internal sealed class StageConverter : JsonConverter<Stage>
         JsonSerializerOptions options
     )
     {
-        string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+        string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
             ref reader,
             options
         );
@@ -59,7 +59,7 @@ internal sealed class StageConverter : JsonConverter<Stage>
 
     public override void Write(Utf8JsonWriter writer, Stage value, JsonSerializerOptions options)
     {
-        global::System.Text.Json.JsonSerializer.Serialize(
+        global::PetstoreClient.ObjectSerializer.WriteJson(
             writer,
             value switch
             {

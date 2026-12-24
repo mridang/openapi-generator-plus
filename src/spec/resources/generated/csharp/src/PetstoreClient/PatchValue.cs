@@ -20,7 +20,6 @@ namespace PetstoreClient;
 /// <c>null</c> converts to it, so an initializer assigns either one.
 /// </summary>
 /// <typeparam name="T">The nullable type of the value.</typeparam>
-[JsonConverter(typeof(PatchValueConverterFactory))]
 public readonly struct PatchValue<T> : IEquatable<PatchValue<T>>
 {
     private readonly bool _present;
@@ -73,7 +72,14 @@ public readonly struct PatchValue<T> : IEquatable<PatchValue<T>>
     public override string ToString() => _present ? ObjectSerializer.Describe(Value) : "absent";
 }
 
-/// <summary>Makes the converter of a <see cref="PatchValue{T}"/> from the converter of its value.</summary>
+/// <summary>
+/// Makes the converter of a <see cref="PatchValue{T}"/> the document does not declare, where the
+/// application lets the serializer use reflection.
+/// </summary>
+[System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Makes a converter for a value of any type.")]
+[System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
+    "Makes a converter for a value of any type."
+)]
 internal sealed class PatchValueConverterFactory : JsonConverterFactory
 {
     public override bool CanConvert(global::System.Type typeToConvert) =>
@@ -83,32 +89,38 @@ internal sealed class PatchValueConverterFactory : JsonConverterFactory
     public override JsonConverter? CreateConverter(
         global::System.Type typeToConvert,
         JsonSerializerOptions options
-    ) => Create(typeToConvert, null);
-
-    internal static JsonConverter? Create(global::System.Type typeToConvert, JsonConverter? held) =>
+    ) =>
         (JsonConverter?)
             Activator.CreateInstance(
                 typeof(PatchValueConverter<>).MakeGenericType(
                     typeToConvert.GetGenericArguments()[0]
-                ),
-                held
+                )
             );
 }
 
-/// <summary>Reads and writes the value of a property with a converter of its own.</summary>
-[AttributeUsage(AttributeTargets.Property)]
-internal sealed class PatchValueConverterAttribute(global::System.Type held)
-    : JsonConverterAttribute
+/// <summary>Reads and writes the value, or <c>null</c>; an absent property never reaches it.</summary>
+internal sealed class PatchValueConverter<T> : JsonConverter<PatchValue<T>>
 {
-    public override JsonConverter? CreateConverter(global::System.Type typeToConvert) =>
-        PatchValueConverterFactory.Create(
-            typeToConvert,
-            (JsonConverter?)Activator.CreateInstance(held)
-        );
+    public override bool HandleNull => true;
+
+    public override PatchValue<T> Read(
+        ref Utf8JsonReader reader,
+        global::System.Type typeToConvert,
+        JsonSerializerOptions options
+    ) => new(ObjectSerializer.ReadJson<T>(ref reader, options));
+
+    public override void Write(
+        Utf8JsonWriter writer,
+        PatchValue<T> value,
+        JsonSerializerOptions options
+    ) => ObjectSerializer.WriteJson(writer, value.Value, options);
 }
 
-/// <summary>Reads and writes the value, or <c>null</c>; an absent property never reaches it.</summary>
-internal sealed class PatchValueConverter<T>(JsonConverter? held) : JsonConverter<PatchValue<T>>
+/// <summary>Reads and writes the value of a property with a converter of its own.</summary>
+/// <typeparam name="T">The nullable type of the value.</typeparam>
+/// <typeparam name="THeld">The converter of the value.</typeparam>
+internal sealed class PatchValueConverter<T, THeld> : JsonConverter<PatchValue<T>>
+    where THeld : JsonConverter, new()
 {
     private JsonSerializerOptions? _source;
     private JsonSerializerOptions? _withHeld;
@@ -119,26 +131,22 @@ internal sealed class PatchValueConverter<T>(JsonConverter? held) : JsonConverte
         ref Utf8JsonReader reader,
         global::System.Type typeToConvert,
         JsonSerializerOptions options
-    ) => new(JsonSerializer.Deserialize<T>(ref reader, Options(options)));
+    ) => new(ObjectSerializer.ReadJson<T>(ref reader, Options(options)));
 
     public override void Write(
         Utf8JsonWriter writer,
         PatchValue<T> value,
         JsonSerializerOptions options
-    ) => JsonSerializer.Serialize(writer, value.Value, Options(options));
+    ) => ObjectSerializer.WriteJson(writer, value.Value, Options(options));
 
-    /// <summary>The options with the converter of the value first, when the property declares one.</summary>
+    /// <summary>The options with the converter of the value first.</summary>
     private JsonSerializerOptions Options(JsonSerializerOptions options)
     {
-        if (held is null)
-        {
-            return options;
-        }
-
         if (!ReferenceEquals(_source, options) || _withHeld is null)
         {
             JsonSerializerOptions copy = new(options);
-            copy.Converters.Insert(0, held);
+            copy.Converters.Insert(0, new THeld());
+            copy.MakeReadOnly();
             _withHeld = copy;
             _source = options;
         }

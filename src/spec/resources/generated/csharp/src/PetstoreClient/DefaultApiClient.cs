@@ -468,7 +468,9 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         {
             return false;
         }
-        string hint = (ResponseHeaders.FirstOf(responseHeaders.GetValues("X-Should-Retry")) ?? "").Trim();
+        string hint = (
+            ResponseHeaders.FirstOf(responseHeaders.GetValues("X-Should-Retry")) ?? ""
+        ).Trim();
         if (string.Equals(hint, "true", StringComparison.OrdinalIgnoreCase))
         {
             return true;
@@ -495,11 +497,18 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         double jitter
     )
     {
-        string retryAfterMs = (ResponseHeaders.FirstOf(responseHeaders.GetValues("Retry-After-Ms")) ?? "").Trim();
+        string retryAfterMs = (
+            ResponseHeaders.FirstOf(responseHeaders.GetValues("Retry-After-Ms")) ?? ""
+        ).Trim();
         if (RetryAfterSeconds().IsMatch(retryAfterMs))
         {
-            double millis = double.Parse(retryAfterMs, System.Globalization.CultureInfo.InvariantCulture);
-            return TimeSpan.FromMilliseconds(Math.Min(Math.Floor(millis), MaxRetryAfterSeconds * 1000));
+            double millis = double.Parse(
+                retryAfterMs,
+                System.Globalization.CultureInfo.InvariantCulture
+            );
+            return TimeSpan.FromMilliseconds(
+                Math.Min(Math.Floor(millis), MaxRetryAfterSeconds * 1000)
+            );
         }
         string? retryAfter = ResponseHeaders.FirstOf(responseHeaders.GetValues("Retry-After"));
         if (retryAfter is not null && ParseRetryAfter(retryAfter, now) is { } waited)
@@ -2179,8 +2188,8 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
     /// </summary>
     private static void UnquoteBoundary(MultipartContent multipart)
     {
-        System.Net.Http.Headers.NameValueHeaderValue? parameter = multipart
-            .Headers.ContentType?.Parameters.FirstOrDefault(candidate =>
+        System.Net.Http.Headers.NameValueHeaderValue? parameter =
+            multipart.Headers.ContentType?.Parameters.FirstOrDefault(candidate =>
                 string.Equals(candidate.Name, "boundary", StringComparison.OrdinalIgnoreCase)
             );
         if (parameter?.Value is { Length: > 1 } value && value[0] == '"' && value[^1] == '"')

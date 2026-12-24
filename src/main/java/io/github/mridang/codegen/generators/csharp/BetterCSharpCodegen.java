@@ -1411,11 +1411,17 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
         public List<String> annotationLines() {
-            // The converter of a value is applied inside the three states of a PATCH body property (D460).
-            return decided().threeState()
-                    ? decided().annotationLines().stream()
-                            .map(line -> line.replace("[JsonConverter(", "[PatchValueConverter(")).toList()
-                    : decided().annotationLines();
+            if (!decided().threeState()) {
+                return decided().annotationLines();
+            }
+            /* The converter of a value is applied inside the three states of a PATCH body property (D460), by a
+             * converter that names both types, because the source generator reads no attribute of ours (D470). */
+            final String state = typeText();
+            final String held = state.substring(state.indexOf('<') + 1, state.length() - 1);
+            return decided().annotationLines().stream()
+                    .map(line -> line.replace("[JsonConverter(typeof(", "[JsonConverter(typeof("
+                            + ModelDescriptor.THREE_STATE_TYPE + "Converter<" + held + ", ").replace("))]", ">))]"))
+                    .toList();
         }
 
         public boolean jsonRequireds() {

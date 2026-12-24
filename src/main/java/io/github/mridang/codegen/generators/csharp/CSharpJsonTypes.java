@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.csharp;
 
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -7,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 
@@ -66,8 +68,14 @@ final class CSharpJsonTypes {
     record Resolved(String text, String label, boolean valueType) {
     }
 
-    /** One row of the context: a type and the name of its property. */
-    public record Entry(String typeText, String propertyName) {
+    /**
+     * One row of the context.
+     *
+     * @param typeText the qualified type
+     * @param propertyNames the name of its property, or none for a scalar, whose converter the source
+     *     generator finds by the name it gives the property itself
+     */
+    public record Entry(String typeText, List<String> propertyNames) {
     }
 
     /** One item type of a list, set or map the serializer rebuilds or converts. */
@@ -79,9 +87,10 @@ final class CSharpJsonTypes {
     private final Set<String> models;
     private final Predicate<String> valueModel;
     private final Map<String, Resolved> found = new TreeMap<>();
-    private final Set<String> lists = new java.util.TreeSet<>();
-    private final Set<String> maps = new java.util.TreeSet<>();
-    private final Set<String> sets = new java.util.TreeSet<>();
+    private final Set<String> lists = new TreeSet<>();
+    private final Set<String> maps = new TreeSet<>();
+    private final Set<String> sets = new TreeSet<>();
+    private final Set<String> patchValues = new TreeSet<>();
 
     /**
      * Starts the set with the free-form values.
@@ -138,8 +147,16 @@ final class CSharpJsonTypes {
     @Nullable
     private Resolved container(String generic, List<String> arguments, Map<String, String> nested) {
         final List<Resolved> resolved = resolve(arguments, nested);
+        if (resolved == null) {
+            return null;
+        }
+        if (ModelDescriptor.THREE_STATE_TYPE.equals(generic)) {
+            patchValues.add(texts(resolved));
+            return keep(new Resolved("global::" + rootNamespace + "." + generic + "<" + texts(resolved) + ">",
+                    generic + labels(resolved), true));
+        }
         final String qualified = CONTAINERS.get(generic);
-        if (qualified == null || resolved == null) {
+        if (qualified == null) {
             return null;
         }
         final String item = resolved.getLast().text();
@@ -222,16 +239,20 @@ final class CSharpJsonTypes {
         return type;
     }
 
-    /** The types of the context in the order of their text, each with a property name no other one has. */
+    /** The types of the context in the order of their text, each compound one with a property name no other one has. */
     List<Entry> entries() {
         final List<Entry> out = new ArrayList<>();
         final Set<String> taken = new HashSet<>();
         for (final Resolved type : found.values()) {
+            if (VALUE_SCALARS.containsValue(type.text()) || REFERENCE_SCALARS.containsValue(type.text())) {
+                out.add(new Entry(type.text(), List.of()));
+                continue;
+            }
             String name = type.label() + "Json";
             for (int next = 2; !taken.add(name); next++) {
                 name = type.label() + "Json" + next;
             }
-            out.add(new Entry(type.text(), name));
+            out.add(new Entry(type.text(), List.of(name)));
         }
         return out;
     }
@@ -249,6 +270,11 @@ final class CSharpJsonTypes {
     /** The item types of every set. */
     List<Item> setItems() {
         return sets.stream().map(Item::new).toList();
+    }
+
+    /** The value types of every property that keeps absent, null and a value apart. */
+    List<Item> patchValues() {
+        return patchValues.stream().map(Item::new).toList();
     }
 
     private static String texts(List<Resolved> types) {

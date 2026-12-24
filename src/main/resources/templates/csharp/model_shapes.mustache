@@ -102,7 +102,7 @@ internal static class ModelShapes
         ObjectSerializer.TypedAdditionalProperties<{{{valueText}}}>(
             typeInfo,
             {{nullableText}},
-            model => (({{typeText}})model).AdditionalProperties,
+            model => (({{typeText}})model).AdditionalProperties!,
             model => (({{typeText}})model).AdditionalPropertiesWire,
             (model, value) => SetAdditionalPropertiesWire(({{typeText}})model, value));
         {{/typed}}

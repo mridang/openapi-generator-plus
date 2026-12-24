@@ -523,9 +523,15 @@ internal partial class ObjectSerializer
         {{#csJsonSets}}
         options.Converters.Add(new HashSetJsonConverter<{{{typeText}}}>());
         {{/csJsonSets}}
+        {{#csJsonPatchValues}}
+        options.Converters.Add(new {{threeStateType}}Converter<{{{typeText}}}>());
+        {{/csJsonPatchValues}}
         if (ReflectionEnabled)
         {
             options.Converters.Add(new HashSetJsonConverterFactory());
+{{#threeStateOptional}}
+            options.Converters.Add(new {{threeStateType}}ConverterFactory());
+{{/threeStateOptional}}
         }
         {{#csTupleTypes}}
         options.Converters.Add(new {{typeName}}TupleConverter());
