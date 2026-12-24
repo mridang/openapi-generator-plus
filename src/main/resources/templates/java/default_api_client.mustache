@@ -531,6 +531,9 @@ public final class DefaultApiClient implements ApiClient {
                 retryHeaders));
     }
 
+    @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(
+        value = "RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE",
+        justification = "only the header phase times out, and the call is prepared by then")
     private ApiStreamResponse sendStreamingAdmitted(
             String method,
             String url,

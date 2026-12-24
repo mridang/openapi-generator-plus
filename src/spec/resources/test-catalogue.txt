@@ -1836,6 +1836,7 @@ langrust106 | The package manifest lists the contact of the specification as its
 langrust107 | An anyOf wrapper that holds no variant is refused when it is written, not written as an empty object
 langrust108 | The OpenTelemetry adapter writes the trace headers through the propagator the application installed, and writes W3C headers only when none is installed
 langrust109 | A key provider that fails or returns a key its header cannot carry fails the request with an error and never sends the key
+langrust110 | A token supplied through a provider function is obtained again for each request.
 langswift001 | An API error conforms to the platform error protocol and reports a non-empty description
 langswift002 | An OAuth2 token error's localized description is exactly its message
 langswift003 | A refused loopback connection with no response raises a network error with status zero that keeps the transport error
