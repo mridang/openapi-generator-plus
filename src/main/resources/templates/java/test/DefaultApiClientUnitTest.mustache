@@ -3845,7 +3845,7 @@ class DefaultApiClientUnitTest {
   @Test
   @Tag("retries065")
   @DisplayName("a Retry-After-Ms header in milliseconds wins over Retry-After")
-  void aRetryAfterMsHeaderInMillisecondsWinsOverRetryAfter() {
+  void retryAfterMsHeaderInMillisecondsWinsOverRetryAfter() {
     java.time.Instant now = java.time.Instant.parse("2026-01-01T00:00:00Z");
     java.net.http.HttpHeaders both =
         java.net.http.HttpHeaders.of(
