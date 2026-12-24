@@ -222,6 +222,7 @@ template csharp/docfx.mustache
 template csharp/docfx_index.mustache
 template csharp/csproj.mustache
 loop csAuthors
+loop csManifestAuthors
 loop csHomepages
 loop csRepositories
 loop csGitHubRepositories
