@@ -946,6 +946,8 @@ class ObjectSerializer
      *
      * @param mixed $value the value to convert
      * @return string the string representation
+     *
+     * @throws SerializationException when the value is NaN or infinite
      */
     public static function stringify(mixed $value): string
     {
@@ -984,10 +986,10 @@ class ObjectSerializer
 
         if (is_float($value)) {
             /* A whole-number float keeps its ".0" (1.0, not 1), like the
-             * other SDKs; (string) drops the fraction. Non-finite values and
-             * exponent forms already carry their own marker. */
+             * other SDKs; (string) drops the fraction. NaN and the infinities
+             * have no text a server reads, so they are refused as in a JSON body. */
             if (!is_finite($value)) {
-                return (string) $value;
+                throw new SerializationException('A number that is not finite cannot be sent: ' . $value);
             }
             /* (string) honours the precision ini (default 14) and would cut
              * 0.1234567890123456 to 14 digits; json_encode writes the

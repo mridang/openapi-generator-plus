@@ -1776,7 +1776,7 @@ test('get Pet By Name percent-encodes a path value once', function (): void {
     }
 
     expect($captured->url)->toContain('/pet/byName/a%20b%2Fc?');
-})->group('serializationparam073');
+})->group('langphp091');
 
 test('get Pet By Name sends the required query param on the wire', function (): void {
     // With both required params populated the guard passes and the request is

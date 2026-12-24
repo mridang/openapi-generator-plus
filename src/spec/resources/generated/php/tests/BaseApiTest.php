@@ -2427,6 +2427,69 @@ test('a failed re authentication leaves the 401 as it is', function (): void {
     expect($apiCalls)->toHaveCount(1);
 })->group('authintegration001');
 
+test('a 401 is replayed only for an authenticator that can drop its access token', function (): void {
+    /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
+    $requests = new \ArrayObject();
+    $dropping = new class extends \PetstoreClient\Auth\BaseAuthenticator {
+        private int $generation = 1;
+
+        public function getHost(): string
+        {
+            return 'http://localhost';
+        }
+
+        /** @return array<string, string> */
+        public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
+        {
+            return ['Authorization' => 'Bearer t' . $this->generation];
+        }
+
+        public function invalidateAccessToken(): void
+        {
+            $this->generation++;
+        }
+    };
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $holdingNone = new class extends \PetstoreClient\Auth\BaseAuthenticator implements \PetstoreClient\Auth\HttpAwareAuthenticator {
+        public function getHost(): string
+        {
+            return 'http://localhost';
+        }
+
+        public function setApiClient(ApiClient $apiClient): void
+        {
+        }
+
+        /** @return array<string, string> */
+        public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
+        {
+            return ['Authorization' => 'Bearer fixed'];
+        }
+    };
+
+    foreach ([$dropping, $holdingNone] as $auth) {
+        $api = new TestableApi(alwaysUnauthorizedApiClient($requests, 2), new Configuration('http://localhost'), $auth);
+        expect(fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object'))
+            ->toThrow(UnauthorizedException::class);
+    }
+
+    expect(array_map(static fn (array $r): string => $r['headers']['Authorization'], $requests->getArrayCopy()))
+        ->toBe(['Bearer t1', 'Bearer t2', 'Bearer fixed']);
+})->group('langphp094');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('several cookie credentials keep the order of the requirement and an empty Cookie header counts as absent', function (): void {
+    $cookie = static fn (string $name): ApiKeyAuthenticator =>
+        new ApiKeyAuthenticator('http://localhost', $name, 'v', ApiKeyLocation::COOKIE);
+    $client = new CapturingApiClient();
+    $api = new TestableApi($client, new Configuration('http://localhost'));
+    $auth = new \PetstoreClient\Auth\CompositeAuthenticator([$cookie('zCookie'), $cookie('aCookie')]);
+
+    $api->call('GET', '/items', [], ['Cookie' => ''], null, ['application/json'], null, 'object', $auth);
+
+    expect($client->capturedHeaders['Cookie'])->toBe('zCookie=v; aCookie=v');
+})->group('langphp095');
+
 test('reports a second 401 as Unauthorized after exactly one replay', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();

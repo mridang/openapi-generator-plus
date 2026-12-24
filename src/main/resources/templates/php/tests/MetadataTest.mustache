@@ -285,9 +285,14 @@ test('a copy clears an optional field only when null is passed explicitly else k
 })->group('models016');
 
 test('models whose decimal fields are numerically equal compare equal whatever their trailing zeros', function (): void {
-    expect(new DryFood(weightKg: 1.50))->toEqual(new DryFood(weightKg: 1.5));
-    expect(ObjectSerializer::deserialize('{"weightKg":1.50}', DryFood::class))
-        ->toEqual(ObjectSerializer::deserialize('{"weightKg":1.5}', DryFood::class));
+    $priced = static fn (string $price): DryFood => new DryFood(weightKg: 1.0, pricePerKg: \Brick\Math\BigDecimal::of($price));
+    expect($priced('1.50')->equals($priced('1.5')))->toBeTrue();
+    expect($priced('1.50')->equals($priced('1.51')))->toBeFalse();
+
+    $long = ObjectSerializer::deserialize('{"weightKg":1,"pricePerKg":1.50}', DryFood::class);
+    $short = ObjectSerializer::deserialize('{"weightKg":1,"pricePerKg":1.5}', DryFood::class);
+    \assert($long instanceof DryFood && $short instanceof DryFood);
+    expect($long->equals($short))->toBeTrue();
 })->group('models018');
 
 test('equality includes additional properties', function (): void {

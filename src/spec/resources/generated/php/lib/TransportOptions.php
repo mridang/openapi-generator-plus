@@ -113,7 +113,7 @@ final class TransportOptions
         public readonly ?int $timeout = 60000,
         public readonly bool $followRedirects = true,
         public readonly ?int $maxRedirects = null,
-        public readonly ?string $userAgent = 'petstoreclient/2.4.1 (php)',
+        public readonly ?string $userAgent = 'petstoreclient/' . Client::VERSION . ' (php)',
         public readonly array $defaultHeaders = [],
         public readonly bool $injectRequestId = false,
         public readonly int $maxRetries = 2,

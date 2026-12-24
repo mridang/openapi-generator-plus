@@ -98,7 +98,7 @@ final class TransportOptions
         public readonly ?int $timeout = {{transportDefaults.timeoutMillis}},
         public readonly bool $followRedirects = true,
         public readonly ?int $maxRedirects = null,
-        public readonly ?string $userAgent = '{{userAgentDefault}}',
+        public readonly ?string $userAgent = '{{userAgentProduct}}/' . {{clientClassName}}::VERSION . ' (php)',
         public readonly array $defaultHeaders = [],
         public readonly bool $injectRequestId = false,
         public readonly int $maxRetries = {{transportDefaults.maxRetries}},

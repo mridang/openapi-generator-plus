@@ -1185,3 +1185,9 @@ test('the generated server list and its variables cannot be changed after creati
         (new \ReflectionProperty(ServerConfiguration::class, 'variables'))->setValue($server, $variables);
     })->toThrow(\Error::class);
 })->group('servers028');
+
+test('the SDK version is one public constant that the default user agent carries', function (): void {
+    expect(Client::VERSION)->toMatch('/^\d+\.\d+/');
+    expect((string) TransportOptions::builder()->build()->userAgent)->toContain('/' . Client::VERSION . ' ');
+    expect((string) (new TransportOptions())->userAgent)->toContain('/' . Client::VERSION . ' ');
+})->group('langphp093');

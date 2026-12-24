@@ -1312,6 +1312,12 @@ langphp086 | A discovery document that does not parse and one that is no JSON ob
 langphp087 | The discovery request is retried under the retry settings of the transport and the token request is sent once.
 langphp088 | A negative or malformed expires_in or interval in a device authorization response is read as zero.
 langphp089 | Cancelling the poll for a device token ends the wait at once with the cancelled error and sends nothing more.
+langphp090 | A NaN or infinite number is refused with the serialization error in a path, query, header and cookie parameter.
+langphp091 | An operation sends a path value percent-encoded exactly once.
+langphp092 | An event stream reports the id of the last event read, so a caller can resume from it later.
+langphp093 | The SDK version is one public constant, which the default user agent carries.
+langphp094 | A 401 is replayed for a custom authenticator that can drop its access token, and not for one that holds none.
+langphp095 | Several cookie credentials are written in the order of the security requirement, and an empty Cookie header counts as absent.
 langpython001 | Operation prose reaches the docstring verbatim.
 langpython002 | Path parameter doc carries the required label.
 langpython003 | Every constructor chains the given cause.

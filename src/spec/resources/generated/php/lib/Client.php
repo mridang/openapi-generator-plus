@@ -57,6 +57,9 @@ use PetstoreClient\Api\TasksApi;
  */
 class Client implements \PetstoreClient\ClientInterface
 {
+    /** The version of this SDK, which the default User-Agent and the telemetry scope carry. */
+    public const string VERSION = '2.4.1';
+
     /** @var ApiClient The transport every API group sends through. */
     private readonly ApiClient $sdkTransport;
 

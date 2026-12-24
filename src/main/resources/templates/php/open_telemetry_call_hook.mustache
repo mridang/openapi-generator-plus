@@ -46,7 +46,7 @@ final class OpenTelemetryCallHook implements CallHook
 {
     private const SCOPE_NAME = '{{composerPackageName}}';
 
-    private const SCOPE_VERSION = '{{packageVersion}}';
+    private const SCOPE_VERSION = {{clientClassName}}::VERSION;
 
     private function __construct(
         private readonly ?TracerProviderInterface $tracerProvider,
