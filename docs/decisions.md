@@ -1649,7 +1649,7 @@ No text carries parser detail or the name of a class of the platform.
 **Decision.**
 
 - The names that two or more SDKs declare as a local or argument of a generated operation are reserved in all twelve (`CodeNames.SHARED_LOCALS`: `path`, `url`, `options`, `server`, `timeout`, `headers`, `auth`, `result` and the other names listed there). A parameter with one of those names takes the suffix of the language in every SDK, so its public name is `pathParam` or `path_param` everywhere. A name that only one language needs stays in that language's own list, which is a forced divergence of that language.
-- Only a parameter that is an argument of the generated method takes the suffix: a path parameter, a required parameter and the body. An optional query, header, cookie or form parameter is a member of the Options type, cannot clash with a local, and keeps its name in every SDK (`url` and `Url`, never `urlParam`).
+- Only a parameter that is an argument of the generated method takes the suffix: a path parameter, a required query, header or cookie parameter, and the body. An optional query, header or cookie parameter and every form field are members of the Options type, cannot clash with a local, and keep their name in every SDK (`url` and `Url`, never `urlParam`).
 
 **Consequences.** The public names of a few parameters change in PHP, Python and Swift (`path`) and in the SDKs that did not reserve a shared name; the goldens and the API surface snapshots move with them.
 

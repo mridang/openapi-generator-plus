@@ -4488,8 +4488,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /**
      * Whether the parameter being built is a member of an options type and no argument of the
-     * generated method: an optional parameter that is not in the path, or an optional form field
-     * (D412). Such a name takes no suffix for a local it cannot clash with.
+     * generated method: an optional parameter that is not in the path, or any form field (D412). Such
+     * a name takes no suffix for a local it cannot clash with.
      */
     private boolean isOptionsMember(String name) {
         return optionalNonPathParameter || (optionalFormFields != null && optionalFormFields.contains(name));
@@ -4498,7 +4498,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /** Set while the parent builds a parameter that is optional and not in the path. */
     private boolean optionalNonPathParameter;
 
-    /** Set while the parent builds the fields of a form body: the names of its optional fields. */
+    /** Set while the parent builds the fields of a form body: the names of its fields. */
     private @Nullable Set<String> optionalFormFields;
 
     /** The model file, named by the shared generator ({@link CodeNames#fileName}). */
@@ -6940,7 +6940,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public List<CodegenParameter> fromRequestBodyToFormParameters(
             io.swagger.v3.oas.models.parameters.RequestBody body, Set<String> imports) {
-        optionalFormFields = optionalFieldsOf(body);
+        optionalFormFields = fieldsOf(body);
         final List<CodegenParameter> params;
         try {
             params = super.fromRequestBodyToFormParameters(body, imports);
@@ -6953,10 +6953,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * The names of the optional fields of a form body, so a field that is only a member of the options
-     * type is told from one that is an argument.
+     * The names of the fields of a form body. A form field is a member of the options type of its
+     * operation, required or not, never an argument of the generated method.
      */
-    private Set<String> optionalFieldsOf(io.swagger.v3.oas.models.parameters.RequestBody body) {
+    private Set<String> fieldsOf(io.swagger.v3.oas.models.parameters.RequestBody body) {
         final Set<String> optional = new HashSet<>();
         if (body == null || body.getContent() == null) {
             return optional;
@@ -6966,12 +6966,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (schema == null || schema.getProperties() == null) {
                 continue;
             }
-            final List<String> required = schema.getRequired() == null ? List.of() : schema.getRequired();
-            for (final String field : schema.getProperties().keySet()) {
-                if (!required.contains(field)) {
-                    optional.add(field);
-                }
-            }
+            optional.addAll(schema.getProperties().keySet());
         }
         return optional;
     }
