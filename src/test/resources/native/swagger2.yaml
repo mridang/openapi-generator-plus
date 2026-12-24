@@ -1,0 +1,109 @@
+swagger: '2.0'
+info:
+  title: Shelf
+  version: 1.0.0
+host: example.com
+basePath: /v1
+schemes: [https]
+consumes: [application/json]
+produces: [application/json]
+securityDefinitions:
+  key:
+    type: apiKey
+    name: X-Key
+    in: header
+  sign_in:
+    type: oauth2
+    flow: accessCode
+    authorizationUrl: https://example.com/authorize
+    tokenUrl: https://example.com/token
+    scopes:
+      read: Read the shelf
+security:
+  - key: []
+paths:
+  /books/{id}:
+    parameters:
+      - $ref: '#/parameters/Id'
+    get:
+      operationId: getBook
+      tags: [books]
+      responses:
+        '200':
+          description: The book
+          schema:
+            $ref: '#/definitions/Book'
+        default:
+          $ref: '#/responses/Problem'
+    put:
+      operationId: putBook
+      tags: [books]
+      parameters:
+        - name: body
+          in: body
+          required: true
+          schema:
+            $ref: '#/definitions/Book'
+      responses:
+        '204':
+          description: Stored
+  /covers:
+    post:
+      operationId: addCover
+      tags: [books]
+      consumes: [multipart/form-data]
+      parameters:
+        - name: file
+          in: formData
+          type: file
+        - name: labels
+          in: formData
+          type: array
+          items:
+            type: string
+      responses:
+        '201':
+          description: Stored
+parameters:
+  Id:
+    name: id
+    in: path
+    required: true
+    type: integer
+    format: int64
+responses:
+  Problem:
+    description: A problem
+    schema:
+      type: object
+      properties:
+        message:
+          type: string
+definitions:
+  Book:
+    type: object
+    required: [title]
+    properties:
+      title:
+        type: string
+      pages:
+        type: integer
+      published:
+        type: string
+        format: date
+      tags:
+        type: array
+        items:
+          type: string
+      extra:
+        type: object
+        additionalProperties:
+          type: number
+  Novel:
+    allOf:
+      - $ref: '#/definitions/Book'
+      - type: object
+        properties:
+          genre:
+            type: string
+            enum: [crime, romance]
