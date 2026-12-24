@@ -60,58 +60,95 @@ class AliasContainers {
     }
     try {
       return AliasContainers(
-        ids: json['ids'] != null
-            ? deserializeArray(json['ids'] as List, (Object? e) => e as String)
-            : null,
-        uniqueIds: json['uniqueIds'] != null
-            ? deserializeArray(
-                json['uniqueIds'] as List,
-                (Object? e) => e as String,
-              ).toSet()
-            : null,
-        idsByName: (json['idsByName'] as Map<String, dynamic>?)
-            ?.cast<String, String>(),
-        sessions: json['sessions'] != null
-            ? deserializeArray(
-                json['sessions'] as List,
-                (Object? e) => UuidValue.fromString(e as String),
-              )
-            : null,
-        bags: json['bags'] != null
-            ? deserializeArray(
-                json['bags'] as List,
-                (Object? e) => deserializeMap(e, (Object? e) => e as Object),
-              )
-            : null,
-        bagsByName: json['bagsByName'] != null
-            ? deserializeMap(
-                json['bagsByName'] as Map<String, dynamic>,
-                (Object? e) => deserializeMap(e, (Object? e) => e as Object),
-              )
-            : null,
-        describedBag: (json['describedBag'] as Map<String, dynamic>?)
-            ?.cast<String, Object>(),
-        describedBags: json['describedBags'] != null
-            ? deserializeArray(
-                json['describedBags'] as List,
-                (Object? e) => deserializeMap(e, (Object? e) => e as Object),
-              )
-            : null,
-        wrappedNotes: json['wrappedNotes'] != null
-            ? deserializeArray(
-                json['wrappedNotes'] as List,
-                (Object? e) => Note.fromJson(e as Map<String, dynamic>),
-              )
-            : null,
-        bagsOrNone: json['bagsOrNone'] != null
-            ? deserializeArray(
-                json['bagsOrNone'] as List,
-                (Object? e) => deserializeMap(e, (Object? e) => e as Object),
-              )
-            : null,
+        ids: decodeAt(
+          'ids',
+          () => json['ids'] != null
+              ? deserializeArray(
+                  json['ids'] as List,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
+        uniqueIds: decodeAt(
+          'uniqueIds',
+          () => json['uniqueIds'] != null
+              ? deserializeArray(
+                  json['uniqueIds'] as List,
+                  (Object? e) => e as String,
+                ).toSet()
+              : null,
+        ),
+        idsByName: decodeAt(
+          'idsByName',
+          () => json['idsByName'] != null
+              ? deserializeMap(
+                  json['idsByName'] as Map<String, dynamic>,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
+        sessions: decodeAt(
+          'sessions',
+          () => json['sessions'] != null
+              ? deserializeArray(
+                  json['sessions'] as List,
+                  (Object? e) => UuidValue.fromString(e as String),
+                )
+              : null,
+        ),
+        bags: decodeAt(
+          'bags',
+          () => json['bags'] != null
+              ? deserializeArray(
+                  json['bags'] as List,
+                  (Object? e) => deserializeMap(e, (Object? e) => e as Object),
+                )
+              : null,
+        ),
+        bagsByName: decodeAt(
+          'bagsByName',
+          () => json['bagsByName'] != null
+              ? deserializeMap(
+                  json['bagsByName'] as Map<String, dynamic>,
+                  (Object? e) => deserializeMap(e, (Object? e) => e as Object),
+                )
+              : null,
+        ),
+        describedBag: decodeAt(
+          'describedBag',
+          () => (json['describedBag'] as Map<String, dynamic>?)
+              ?.cast<String, Object>(),
+        ),
+        describedBags: decodeAt(
+          'describedBags',
+          () => json['describedBags'] != null
+              ? deserializeArray(
+                  json['describedBags'] as List,
+                  (Object? e) => deserializeMap(e, (Object? e) => e as Object),
+                )
+              : null,
+        ),
+        wrappedNotes: decodeAt(
+          'wrappedNotes',
+          () => json['wrappedNotes'] != null
+              ? deserializeArray(
+                  json['wrappedNotes'] as List,
+                  (Object? e) => Note.fromJson(e as Map<String, dynamic>),
+                )
+              : null,
+        ),
+        bagsOrNone: decodeAt(
+          'bagsOrNone',
+          () => json['bagsOrNone'] != null
+              ? deserializeArray(
+                  json['bagsOrNone'] as List,
+                  (Object? e) => deserializeMap(e, (Object? e) => e as Object),
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for AliasContainers: $e', e);
+      throw invalidValue('AliasContainers', e);
     }
   }
 

@@ -27,26 +27,33 @@ class Quota {
   factory Quota.fromJson(Map<String, dynamic> json) {
     try {
       return Quota(
-        rate: readDoubleOrNull(json['rate']),
+        rate: decodeAt('rate', () => readDoubleOrNull(json['rate'])),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         history: json.containsKey('history')
-            ? (json['history'] != null
-                  ? deserializeArray(
-                      json['history'] as List,
-                      (Object? e) => Quota.fromJson(e as Map<String, dynamic>),
-                    )
-                  : null)
-            : const <Quota>[],
-        roles: json['roles'] != null
-            ? deserializeMap(
-                json['roles'] as Map<String, dynamic>,
-                (Object? e) => QuotaRolesValue.fromJson(e as String),
+            ? decodeAt(
+                'history',
+                () => json['history'] != null
+                    ? deserializeArray(
+                        json['history'] as List,
+                        (Object? e) =>
+                            Quota.fromJson(e as Map<String, dynamic>),
+                      )
+                    : null,
               )
-            : null,
+            : const <Quota>[],
+        roles: decodeAt(
+          'roles',
+          () => json['roles'] != null
+              ? deserializeMap(
+                  json['roles'] as Map<String, dynamic>,
+                  (Object? e) => QuotaRolesValue.fromJson(e as String),
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Quota: $e', e);
+      throw invalidValue('Quota', e);
     }
   }
 

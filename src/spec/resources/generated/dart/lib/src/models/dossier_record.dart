@@ -47,25 +47,34 @@ class DossierRecord {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['window'] == null) {
-      throw SerializationException(
-        "Missing required field 'window' for DossierRecord",
-      );
+      throw missingField(json, 'window', 'DossierRecord');
     }
     try {
       return DossierRecord(
-        value: readDoubleOrNull(json['value']),
-        window: readDouble(json['window']),
-        annotations: (json['annotations'] as Map<String, dynamic>?)
-            ?.cast<String, String>(),
-        steps: json['steps'] != null
-            ? deserializeArray(
-                json['steps'] as List,
-                (Object? e) => DossierStep.fromJson(e as Map<String, dynamic>),
-              )
-            : null,
+        value: decodeAt('value', () => readDoubleOrNull(json['value'])),
+        window: decodeAt('window', () => readDouble(json['window'])),
+        annotations: decodeAt(
+          'annotations',
+          () => json['annotations'] != null
+              ? deserializeMap(
+                  json['annotations'] as Map<String, dynamic>,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
+        steps: decodeAt(
+          'steps',
+          () => json['steps'] != null
+              ? deserializeArray(
+                  json['steps'] as List,
+                  (Object? e) =>
+                      DossierStep.fromJson(e as Map<String, dynamic>),
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for DossierRecord: $e', e);
+      throw invalidValue('DossierRecord', e);
     }
   }
 

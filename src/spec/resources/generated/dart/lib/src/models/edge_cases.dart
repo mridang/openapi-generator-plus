@@ -118,43 +118,70 @@ class EdgeCases {
   factory EdgeCases.fromJson(Map<String, dynamic> json) {
     try {
       return EdgeCases(
-        freeFormAny: json['freeFormAny'] as Object?,
-        favoriteColor: json['favoriteColor'] != null
-            ? Color.fromJson(json['favoriteColor'] as String)
-            : null,
-        permissionsNote: json['permissionsNote'] as String?,
-        and: json['and'] as bool?,
-        or: json['or'] as bool?,
-        not: json['not'] as bool?,
-        class_: json['class'] as String?,
-        return_: json['return'] as String?,
-        retryAfter: json['retryAfter'] != null
-            ? parseProtobufDuration(json['retryAfter'] as String)
-            : null,
-        expiresAt: json['expiresAt'] != null
-            ? parseDateTime(json['expiresAt'] as String)
-            : null,
-        n2fa: json['2fa'] as bool?,
-        separator: json['separator'] != null
-            ? Separator.fromJson(json['separator'] as String)
-            : null,
-        null_: json['null'] as String?,
-        true_: json['true'] as bool?,
-        false_: json['false'] as bool?,
-        lastError: json['lastError'] != null
-            ? ModelError.fromJson(json['lastError'] as Map<String, dynamic>)
-            : null,
-        outcome: json['outcome'] != null
-            ? Result.fromJson(json['outcome'] as Map<String, dynamic>)
-            : null,
-        cutoff: json['cutoff'] as String?,
-        phase: json['phase'] != null
-            ? EdgeCasesPhaseEnum.fromJson(json['phase'] as String)
-            : null,
-        slug: json['slug'] as String?,
+        freeFormAny: decodeAt(
+          'freeFormAny',
+          () => json['freeFormAny'] as Object?,
+        ),
+        favoriteColor: decodeAt(
+          'favoriteColor',
+          () => json['favoriteColor'] != null
+              ? Color.fromJson(json['favoriteColor'] as String)
+              : null,
+        ),
+        permissionsNote: decodeAt(
+          'permissionsNote',
+          () => json['permissionsNote'] as String?,
+        ),
+        and: decodeAt('and', () => json['and'] as bool?),
+        or: decodeAt('or', () => json['or'] as bool?),
+        not: decodeAt('not', () => json['not'] as bool?),
+        class_: decodeAt('class', () => json['class'] as String?),
+        return_: decodeAt('return', () => json['return'] as String?),
+        retryAfter: decodeAt(
+          'retryAfter',
+          () => json['retryAfter'] != null
+              ? parseProtobufDuration(json['retryAfter'] as String)
+              : null,
+        ),
+        expiresAt: decodeAt(
+          'expiresAt',
+          () => json['expiresAt'] != null
+              ? parseDateTime(json['expiresAt'] as String)
+              : null,
+        ),
+        n2fa: decodeAt('2fa', () => json['2fa'] as bool?),
+        separator: decodeAt(
+          'separator',
+          () => json['separator'] != null
+              ? Separator.fromJson(json['separator'] as String)
+              : null,
+        ),
+        null_: decodeAt('null', () => json['null'] as String?),
+        true_: decodeAt('true', () => json['true'] as bool?),
+        false_: decodeAt('false', () => json['false'] as bool?),
+        lastError: decodeAt(
+          'lastError',
+          () => json['lastError'] != null
+              ? ModelError.fromJson(json['lastError'] as Map<String, dynamic>)
+              : null,
+        ),
+        outcome: decodeAt(
+          'outcome',
+          () => json['outcome'] != null
+              ? Result.fromJson(json['outcome'] as Map<String, dynamic>)
+              : null,
+        ),
+        cutoff: decodeAt('cutoff', () => json['cutoff'] as String?),
+        phase: decodeAt(
+          'phase',
+          () => json['phase'] != null
+              ? EdgeCasesPhaseEnum.fromJson(json['phase'] as String)
+              : null,
+        ),
+        slug: decodeAt('slug', () => json['slug'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for EdgeCases: $e', e);
+      throw invalidValue('EdgeCases', e);
     }
   }
 

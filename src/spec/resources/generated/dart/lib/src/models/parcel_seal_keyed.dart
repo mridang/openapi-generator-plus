@@ -32,9 +32,7 @@ class ParcelSealKeyed {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['kind'] == null) {
-      throw SerializationException(
-        "Missing required field 'kind' for ParcelSealKeyed",
-      );
+      throw missingField(json, 'kind', 'ParcelSealKeyed');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -42,17 +40,15 @@ class ParcelSealKeyed {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['key'] == null) {
-      throw SerializationException(
-        "Missing required field 'key' for ParcelSealKeyed",
-      );
+      throw missingField(json, 'key', 'ParcelSealKeyed');
     }
     try {
       return ParcelSealKeyed(
-        kind: json['kind'] as String,
-        key: json['key'] as String,
+        kind: decodeAt('kind', () => json['kind'] as String),
+        key: decodeAt('key', () => json['key'] as String),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for ParcelSealKeyed: $e', e);
+      throw invalidValue('ParcelSealKeyed', e);
     }
   }
 

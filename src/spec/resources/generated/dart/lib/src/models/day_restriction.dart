@@ -19,10 +19,13 @@ class DayRestriction {
   factory DayRestriction.fromJson(Map<String, dynamic> json) {
     try {
       return DayRestriction(
-        startDayOfWeek: readInt64OrNull(json['start_day_of_week']),
+        startDayOfWeek: decodeAt(
+          'start_day_of_week',
+          () => readInt64OrNull(json['start_day_of_week']),
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for DayRestriction: $e', e);
+      throw invalidValue('DayRestriction', e);
     }
   }
 

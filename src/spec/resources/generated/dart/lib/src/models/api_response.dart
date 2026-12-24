@@ -23,12 +23,12 @@ class ApiResponse {
   factory ApiResponse.fromJson(Map<String, dynamic> json) {
     try {
       return ApiResponse(
-        code: readInt32OrNull(json['code']),
-        type: json['type'] as String?,
-        message: json['message'] as String?,
+        code: decodeAt('code', () => readInt32OrNull(json['code'])),
+        type: decodeAt('type', () => json['type'] as String?),
+        message: decodeAt('message', () => json['message'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for ApiResponse: $e', e);
+      throw invalidValue('ApiResponse', e);
     }
   }
 

@@ -38,9 +38,7 @@ class RejectedAdoption {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['outcome'] == null) {
-      throw SerializationException(
-        "Missing required field 'outcome' for RejectedAdoption",
-      );
+      throw missingField(json, 'outcome', 'RejectedAdoption');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -48,9 +46,7 @@ class RejectedAdoption {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['adoptionId'] == null) {
-      throw SerializationException(
-        "Missing required field 'adoptionId' for RejectedAdoption",
-      );
+      throw missingField(json, 'adoptionId', 'RejectedAdoption');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -58,18 +54,19 @@ class RejectedAdoption {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['reason'] == null) {
-      throw SerializationException(
-        "Missing required field 'reason' for RejectedAdoption",
-      );
+      throw missingField(json, 'reason', 'RejectedAdoption');
     }
     try {
       return RejectedAdoption(
-        outcome: json['outcome'] as String,
-        adoptionId: UuidValue.fromString(json['adoptionId'] as String),
-        reason: json['reason'] as String,
+        outcome: decodeAt('outcome', () => json['outcome'] as String),
+        adoptionId: decodeAt(
+          'adoptionId',
+          () => UuidValue.fromString(json['adoptionId'] as String),
+        ),
+        reason: decodeAt('reason', () => json['reason'] as String),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for RejectedAdoption: $e', e);
+      throw invalidValue('RejectedAdoption', e);
     }
   }
 

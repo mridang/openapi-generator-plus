@@ -21,11 +21,11 @@ class MemberNotFound {
   factory MemberNotFound.fromJson(Map<String, dynamic> json) {
     try {
       return MemberNotFound(
-        code: readInt32OrNull(json['code']),
-        detail: json['detail'] as String?,
+        code: decodeAt('code', () => readInt32OrNull(json['code'])),
+        detail: decodeAt('detail', () => json['detail'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for MemberNotFound: $e', e);
+      throw invalidValue('MemberNotFound', e);
     }
   }
 

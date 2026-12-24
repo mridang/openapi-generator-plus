@@ -25,18 +25,19 @@ class AccessRefusal {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['error'] == null) {
-      throw SerializationException(
-        "Missing required field 'error' for AccessRefusal",
-      );
+      throw missingField(json, 'error', 'AccessRefusal');
     }
     try {
       return AccessRefusal(
-        error: AccessRefusalError.fromJson(
-          json['error'] as Map<String, dynamic>,
+        error: decodeAt(
+          'error',
+          () => AccessRefusalError.fromJson(
+            json['error'] as Map<String, dynamic>,
+          ),
         ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for AccessRefusal: $e', e);
+      throw invalidValue('AccessRefusal', e);
     }
   }
 

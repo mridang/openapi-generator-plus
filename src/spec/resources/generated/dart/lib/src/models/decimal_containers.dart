@@ -29,30 +29,36 @@ class DecimalContainers {
   factory DecimalContainers.fromJson(Map<String, dynamic> json) {
     try {
       return DecimalContainers(
-        amounts: json['amounts'] != null
-            ? deserializeArray(
-                json['amounts'] as List,
-                (Object? e) => readDecimalValue(e),
-              )
-            : null,
-        uniqueAmounts: json['uniqueAmounts'] != null
-            ? deserializeArray(
-                json['uniqueAmounts'] as List,
-                (Object? e) => readDecimalValue(e),
-              ).toSet()
-            : null,
-        amountsByName: json['amountsByName'] != null
-            ? deserializeMap(
-                json['amountsByName'] as Map<String, dynamic>,
-                (Object? e) => readDecimalValue(e),
-              )
-            : null,
+        amounts: decodeAt(
+          'amounts',
+          () => json['amounts'] != null
+              ? deserializeArray(
+                  json['amounts'] as List,
+                  (Object? e) => readDecimalValue(e),
+                )
+              : null,
+        ),
+        uniqueAmounts: decodeAt(
+          'uniqueAmounts',
+          () => json['uniqueAmounts'] != null
+              ? deserializeArray(
+                  json['uniqueAmounts'] as List,
+                  (Object? e) => readDecimalValue(e),
+                ).toSet()
+              : null,
+        ),
+        amountsByName: decodeAt(
+          'amountsByName',
+          () => json['amountsByName'] != null
+              ? deserializeMap(
+                  json['amountsByName'] as Map<String, dynamic>,
+                  (Object? e) => readDecimalValue(e),
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for DecimalContainers: $e',
-        e,
-      );
+      throw invalidValue('DecimalContainers', e);
     }
   }
 

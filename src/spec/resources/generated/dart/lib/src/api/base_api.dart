@@ -36,6 +36,7 @@ import '../header_selector.dart';
 import '../json_lines_stream.dart';
 import '../object_serializer.dart';
 import '../retry_after.dart';
+import '../retry_info.dart';
 import '../secret_string.dart';
 import '../sse_stream.dart';
 import '../stream_options.dart';
@@ -357,6 +358,11 @@ class BaseApi {
         : true;
     final started = timeSource.elapsed();
     int elapsedMs() => (timeSource.elapsed() - started).inMilliseconds;
+    /* Made once for the call, so the call hook sees it and every attempt sends
+     * the same key (D405). */
+    final idempotencyHeaders = client is AbstractApiClient
+        ? client.idempotencyHeaders(method)
+        : const <String, String>{};
     /* The headers of the last attempt, which name the token a 401 refused. */
     var sentHeaders = const <String, String>{};
     /* One attempt: everything that depends on the credentials (query
@@ -470,6 +476,13 @@ class BaseApi {
         }
       }
 
+      idempotencyHeaders.forEach((name, value) {
+        if (!headers.keys.any(
+          (key) => key.toLowerCase() == name.toLowerCase(),
+        )) {
+          headers[name] = value;
+        }
+      });
       TraceContextUtil.injectTraceContext(headers);
       run.beforeSend(method, targetUrl, headers, authNames);
       sentHeaders = headers;
@@ -530,6 +543,8 @@ class BaseApi {
      * of its file parts is single use. */
     final replayable = _bodyIsReplayable(body);
     var retries = 0;
+    /* The number of the attempt being made; the replay after a 401 counts from 1 again. */
+    var attempt = 1;
     var reauthenticated = false;
     /* A 401 to the caller's own Authorization says nothing about the
      * authenticator's credential, so nothing is renewed and nothing is sent again. */
@@ -600,6 +615,7 @@ class BaseApi {
               replayable &&
               invalidating != null) {
             reauthenticated = true;
+            attempt = 1;
             _dropRefusedToken(invalidating, sentHeaders);
             try {
               await raceCancellation(
@@ -624,6 +640,7 @@ class BaseApi {
              * A Digest challenge the authenticator accepts is answered and the
              * request replayed once; anything else leaves the 401 as it is. */
             reauthenticated = true;
+            attempt = 1;
             /* A server may send one line per scheme, so every line is read, joined as one value. */
             final challenge = response.headers
                 .values('www-authenticate')
@@ -642,6 +659,7 @@ class BaseApi {
             );
             if (_withinBudget(delay, budgetMs, elapsedMs)) {
               retries++;
+              run.beforeRetry(attempt++, delay, response.statusCode, null);
               await raceCancellation(sleepBeforeRetry(delay), tokens);
               continue;
             }
@@ -681,6 +699,7 @@ class BaseApi {
           );
           if (_withinBudget(delay, budgetMs, elapsedMs)) {
             retries++;
+            run.beforeRetry(attempt++, delay, 0, failure);
             await raceCancellation(sleepBeforeRetry(delay), tokens);
             continue;
           }
@@ -1905,6 +1924,28 @@ class _CallRun {
       if (!headers.containsKey(name)) {
         _edits[name] = null;
       }
+    }
+  }
+
+  /// Tells the observer, if it takes retry notifications, that attempt number
+  /// [attempt] failed with [statusCode] or [error] and is made again after
+  /// [delay]. An error of the observer is swallowed: the call goes on.
+  void beforeRetry(int attempt, Duration delay, int statusCode, Object? error) {
+    final observer = _observer;
+    if (observer is! RetryObserver) {
+      return;
+    }
+    try {
+      observer.retry(
+        RetryInfo(
+          attempt: attempt,
+          delay: delay,
+          statusCode: statusCode,
+          error: error,
+        ),
+      );
+    } catch (_) {
+      /* The retry is made whatever the observer does. */
     }
   }
 

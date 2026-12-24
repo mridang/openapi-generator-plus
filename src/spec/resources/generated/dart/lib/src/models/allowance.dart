@@ -192,94 +192,133 @@ class Allowance {
   factory Allowance.fromJson(Map<String, dynamic> json) {
     try {
       return Allowance(
-        label: json['label'] as String?,
-        count: readInt32OrNull(json['count']),
-        ratio: readDoubleOrNull(json['ratio']),
-        grade: json['grade'] != null
-            ? AllowanceGradeEnum.fromJson(json['grade'] as int)
-            : null,
-        offset: json['offset'] != null
-            ? AllowanceOffsetEnum.fromJson(json['offset'] as int)
-            : null,
+        label: decodeAt('label', () => json['label'] as String?),
+        count: decodeAt('count', () => readInt32OrNull(json['count'])),
+        ratio: decodeAt('ratio', () => readDoubleOrNull(json['ratio'])),
+        grade: decodeAt(
+          'grade',
+          () => json['grade'] != null
+              ? AllowanceGradeEnum.fromJson(json['grade'] as int)
+              : null,
+        ),
+        offset: decodeAt(
+          'offset',
+          () => json['offset'] != null
+              ? AllowanceOffsetEnum.fromJson(json['offset'] as int)
+              : null,
+        ),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         weight: json.containsKey('weight')
-            ? (json['weight'] != null
-                  ? AllowanceWeightEnum.fromJson(
-                      (json['weight'] as num).toDouble(),
-                    )
-                  : null)
+            ? decodeAt(
+                'weight',
+                () => json['weight'] != null
+                    ? AllowanceWeightEnum.fromJson(
+                        (json['weight'] as num).toDouble(),
+                      )
+                    : null,
+              )
             : AllowanceWeightEnum.number1_dot_0,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         confirmed: json.containsKey('confirmed')
-            ? (json['confirmed'] != null
-                  ? AllowanceConfirmedEnum.fromJson(json['confirmed'] as bool)
-                  : null)
+            ? decodeAt(
+                'confirmed',
+                () => json['confirmed'] != null
+                    ? AllowanceConfirmedEnum.fromJson(json['confirmed'] as bool)
+                    : null,
+              )
             : AllowanceConfirmedEnum.true_,
-        step: readInt32OrNull(json['step']),
-        fee: readDoubleOrNull(json['fee']),
-        codes: json['codes'] != null
-            ? deserializeArray(
-                json['codes'] as List,
-                (Object? e) => e as String,
-              )
-            : null,
-        limits: json['limits'] != null
-            ? deserializeMap(
-                json['limits'] as Map<String, dynamic>,
-                (Object? e) => readInt32(e),
-              )
-            : null,
-        tier: json['tier'] != null
-            ? AllowanceTier.fromJson(json['tier'] as Map<String, dynamic>)
-            : null,
-        parts: json['parts'] != null
-            ? deserializeArray(
-                json['parts'] as List,
-                (Object? e) =>
-                    AllowanceTier.fromJson(e as Map<String, dynamic>),
-              )
-            : null,
-        rows: json['rows'] != null
-            ? deserializeArray(
-                json['rows'] as List,
-                (Object? e) => deserializeArray(
-                  e,
+        step: decodeAt('step', () => readInt32OrNull(json['step'])),
+        fee: decodeAt('fee', () => readDoubleOrNull(json['fee'])),
+        codes: decodeAt(
+          'codes',
+          () => json['codes'] != null
+              ? deserializeArray(
+                  json['codes'] as List,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
+        limits: decodeAt(
+          'limits',
+          () => json['limits'] != null
+              ? deserializeMap(
+                  json['limits'] as Map<String, dynamic>,
+                  (Object? e) => readInt32(e),
+                )
+              : null,
+        ),
+        tier: decodeAt(
+          'tier',
+          () => json['tier'] != null
+              ? AllowanceTier.fromJson(json['tier'] as Map<String, dynamic>)
+              : null,
+        ),
+        parts: decodeAt(
+          'parts',
+          () => json['parts'] != null
+              ? deserializeArray(
+                  json['parts'] as List,
                   (Object? e) =>
                       AllowanceTier.fromJson(e as Map<String, dynamic>),
-                ),
-              )
-            : null,
-        byGroup: json['byGroup'] != null
-            ? deserializeMap(
-                json['byGroup'] as Map<String, dynamic>,
-                (Object? e) => deserializeArray(
-                  e,
+                )
+              : null,
+        ),
+        rows: decodeAt(
+          'rows',
+          () => json['rows'] != null
+              ? deserializeArray(
+                  json['rows'] as List,
+                  (Object? e) => deserializeArray(
+                    e,
+                    (Object? e) =>
+                        AllowanceTier.fromJson(e as Map<String, dynamic>),
+                  ),
+                )
+              : null,
+        ),
+        byGroup: decodeAt(
+          'byGroup',
+          () => json['byGroup'] != null
+              ? deserializeMap(
+                  json['byGroup'] as Map<String, dynamic>,
+                  (Object? e) => deserializeArray(
+                    e,
+                    (Object? e) =>
+                        AllowanceTier.fromJson(e as Map<String, dynamic>),
+                  ),
+                )
+              : null,
+        ),
+        reference: decodeAt(
+          'reference',
+          () => json['reference'] != null
+              ? Reference.fromJson(json['reference'])
+              : null,
+        ),
+        referencesByName: decodeAt(
+          'referencesByName',
+          () => json['referencesByName'] != null
+              ? deserializeMap(
+                  json['referencesByName'] as Map<String, dynamic>,
+                  (Object? e) => Reference.fromJson(e),
+                )
+              : null,
+        ),
+        badges: decodeAt(
+          'badges',
+          () => json['badges'] != null
+              ? deserializeArray(
+                  json['badges'] as List,
                   (Object? e) =>
-                      AllowanceTier.fromJson(e as Map<String, dynamic>),
-                ),
-              )
-            : null,
-        reference: json['reference'] != null
-            ? Reference.fromJson(json['reference'])
-            : null,
-        referencesByName: json['referencesByName'] != null
-            ? deserializeMap(
-                json['referencesByName'] as Map<String, dynamic>,
-                (Object? e) => Reference.fromJson(e),
-              )
-            : null,
-        badges: json['badges'] != null
-            ? deserializeArray(
-                json['badges'] as List,
-                (Object? e) =>
-                    AllowanceBadge.fromJson(e as Map<String, dynamic>),
-              ).toSet()
-            : null,
+                      AllowanceBadge.fromJson(e as Map<String, dynamic>),
+                ).toSet()
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Allowance: $e', e);
+      throw invalidValue('Allowance', e);
     }
   }
 

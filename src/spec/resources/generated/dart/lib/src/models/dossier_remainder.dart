@@ -30,16 +30,22 @@ class DossierRemainder {
   factory DossierRemainder.fromJson(Map<String, dynamic> json) {
     try {
       return DossierRemainder(
-        other: json['other'] as String?,
-        form: json['form'] != null
-            ? DossierFormType.fromJson(json['form'] as String)
-            : null,
-        seal: json['seal'] != null
-            ? decodeBase64(json['seal'] as String)
-            : null,
+        other: decodeAt('other', () => json['other'] as String?),
+        form: decodeAt(
+          'form',
+          () => json['form'] != null
+              ? DossierFormType.fromJson(json['form'] as String)
+              : null,
+        ),
+        seal: decodeAt(
+          'seal',
+          () => json['seal'] != null
+              ? decodeBase64(json['seal'] as String)
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for DossierRemainder: $e', e);
+      throw invalidValue('DossierRemainder', e);
     }
   }
 

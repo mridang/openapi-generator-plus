@@ -18,9 +18,9 @@ class Platform {
   /// Creates a [Platform] from a JSON map.
   factory Platform.fromJson(Map<String, dynamic> json) {
     try {
-      return Platform(name: json['name'] as String?);
+      return Platform(name: decodeAt('name', () => json['name'] as String?));
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Platform: $e', e);
+      throw invalidValue('Platform', e);
     }
   }
 

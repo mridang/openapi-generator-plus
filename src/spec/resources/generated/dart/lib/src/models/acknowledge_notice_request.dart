@@ -18,12 +18,11 @@ class AcknowledgeNoticeRequest {
   /// Creates a [AcknowledgeNoticeRequest] from a JSON map.
   factory AcknowledgeNoticeRequest.fromJson(Map<String, dynamic> json) {
     try {
-      return AcknowledgeNoticeRequest(reference: json['reference'] as String?);
-    } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for AcknowledgeNoticeRequest: $e',
-        e,
+      return AcknowledgeNoticeRequest(
+        reference: decodeAt('reference', () => json['reference'] as String?),
       );
+    } on TypeError catch (e) {
+      throw invalidValue('AcknowledgeNoticeRequest', e);
     }
   }
 

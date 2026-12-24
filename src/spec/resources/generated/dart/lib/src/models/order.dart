@@ -74,26 +74,35 @@ class Order {
   factory Order.fromJson(Map<String, dynamic> json) {
     try {
       return Order(
-        id: readInt64OrNull(json['id']),
-        petId: readInt64OrNull(json['petId']),
-        quantity: readInt32OrNull(json['quantity']),
-        trackingId: json['trackingId'] != null
-            ? UuidValue.fromString(json['trackingId'] as String)
-            : null,
-        shipDate: json['shipDate'] != null
-            ? parseDateTime(json['shipDate'] as String)
-            : null,
+        id: decodeAt('id', () => readInt64OrNull(json['id'])),
+        petId: decodeAt('petId', () => readInt64OrNull(json['petId'])),
+        quantity: decodeAt('quantity', () => readInt32OrNull(json['quantity'])),
+        trackingId: decodeAt(
+          'trackingId',
+          () => json['trackingId'] != null
+              ? UuidValue.fromString(json['trackingId'] as String)
+              : null,
+        ),
+        shipDate: decodeAt(
+          'shipDate',
+          () => json['shipDate'] != null
+              ? parseDateTime(json['shipDate'] as String)
+              : null,
+        ),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         status: json.containsKey('status')
-            ? (json['status'] != null
-                  ? OrderStatusEnum.fromJson(json['status'] as String)
-                  : null)
+            ? decodeAt(
+                'status',
+                () => json['status'] != null
+                    ? OrderStatusEnum.fromJson(json['status'] as String)
+                    : null,
+              )
             : OrderStatusEnum.placed,
-        complete: json['complete'] as bool?,
+        complete: decodeAt('complete', () => json['complete'] as bool?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Order: $e', e);
+      throw invalidValue('Order', e);
     }
   }
 

@@ -50,16 +50,19 @@ class WrapperInner {
   factory WrapperInner.fromJson(Map<String, dynamic> json) {
     try {
       return WrapperInner(
-        modes: json['modes'] != null
-            ? deserializeArray(
-                json['modes'] as List,
-                (Object? e) => WrapperInnerModesEnum.fromJson(e as String),
-              )
-            : null,
-        extra: json['extra'] as String?,
+        modes: decodeAt(
+          'modes',
+          () => json['modes'] != null
+              ? deserializeArray(
+                  json['modes'] as List,
+                  (Object? e) => WrapperInnerModesEnum.fromJson(e as String),
+                )
+              : null,
+        ),
+        extra: decodeAt('extra', () => json['extra'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for WrapperInner: $e', e);
+      throw invalidValue('WrapperInner', e);
     }
   }
 

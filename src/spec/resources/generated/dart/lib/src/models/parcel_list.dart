@@ -25,17 +25,23 @@ class ParcelList {
   factory ParcelList.fromJson(Map<String, dynamic> json) {
     try {
       return ParcelList(
-        pageSize: readInt64OrNull(json['page_size']),
-        parcels: json['parcels'] != null
-            ? deserializeArray(
-                json['parcels'] as List,
-                (Object? e) =>
-                    ParcelListParcelsItem.fromJson(e as Map<String, dynamic>),
-              )
-            : null,
+        pageSize: decodeAt(
+          'page_size',
+          () => readInt64OrNull(json['page_size']),
+        ),
+        parcels: decodeAt(
+          'parcels',
+          () => json['parcels'] != null
+              ? deserializeArray(
+                  json['parcels'] as List,
+                  (Object? e) =>
+                      ParcelListParcelsItem.fromJson(e as Map<String, dynamic>),
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for ParcelList: $e', e);
+      throw invalidValue('ParcelList', e);
     }
   }
 

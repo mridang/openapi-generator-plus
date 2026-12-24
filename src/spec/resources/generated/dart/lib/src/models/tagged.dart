@@ -48,15 +48,18 @@ class Tagged {
   factory Tagged.fromJson(Map<String, dynamic> json) {
     try {
       return Tagged(
-        modes: json['modes'] != null
-            ? deserializeArray(
-                json['modes'] as List,
-                (Object? e) => TaggedModesEnum.fromJson(e as String),
-              )
-            : null,
+        modes: decodeAt(
+          'modes',
+          () => json['modes'] != null
+              ? deserializeArray(
+                  json['modes'] as List,
+                  (Object? e) => TaggedModesEnum.fromJson(e as String),
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Tagged: $e', e);
+      throw invalidValue('Tagged', e);
     }
   }
 

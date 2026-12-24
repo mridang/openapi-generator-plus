@@ -27,22 +27,31 @@ class PetMatchPage {
   factory PetMatchPage.fromJson(Map<String, dynamic> json) {
     try {
       return PetMatchPage(
-        pets: json['pets'] != null
-            ? deserializeArray(
-                json['pets'] as List,
-                (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
-              )
-            : null,
-        owners: json['owners'] != null
-            ? deserializeArray(
-                json['owners'] as List,
-                (Object? e) => e as String,
-              )
-            : null,
-        nextCursor: json['next_cursor'] as String?,
+        pets: decodeAt(
+          'pets',
+          () => json['pets'] != null
+              ? deserializeArray(
+                  json['pets'] as List,
+                  (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
+                )
+              : null,
+        ),
+        owners: decodeAt(
+          'owners',
+          () => json['owners'] != null
+              ? deserializeArray(
+                  json['owners'] as List,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
+        nextCursor: decodeAt(
+          'next_cursor',
+          () => json['next_cursor'] as String?,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for PetMatchPage: $e', e);
+      throw invalidValue('PetMatchPage', e);
     }
   }
 

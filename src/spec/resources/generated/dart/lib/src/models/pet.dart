@@ -119,7 +119,7 @@ class Pet {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['name'] == null) {
-      throw SerializationException("Missing required field 'name' for Pet");
+      throw missingField(json, 'name', 'Pet');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -127,45 +127,73 @@ class Pet {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['photoUrls'] == null) {
-      throw SerializationException(
-        "Missing required field 'photoUrls' for Pet",
-      );
+      throw missingField(json, 'photoUrls', 'Pet');
     }
     try {
       return Pet(
-        id: readInt64OrNull(json['id']),
-        microchipId: readInt64OrNull(json['microchipId']),
-        name: json['name'] as String,
-        category: json['category'] != null
-            ? Category.fromJson(json['category'] as Map<String, dynamic>)
-            : null,
-        photoUrls: deserializeArray(
-          json['photoUrls'] as List,
-          (Object? e) => e as String,
-        ).toSet(),
-        tags: json['tags'] != null
-            ? deserializeArray(
-                json['tags'] as List,
-                (Object? e) => Tag.fromJson(e as Map<String, dynamic>),
-              )
-            : null,
-        status: json['status'] != null
-            ? PetStatusEnum.fromJson(json['status'] as String)
-            : null,
-        location: json['location'] != null
-            ? geoPointFromJson(json['location'])
-            : null,
-        homepageUrl: json['homepageUrl'] != null
-            ? parseUri(json['homepageUrl'] as String)
-            : null,
-        thumbnailRef: json['thumbnailRef'] as String?,
-        linkTemplate: json['linkTemplate'] as String?,
-        ownerEmail: json['ownerEmail'] as String?,
-        weightKg: readDoubleOrNull(json['weightKg']),
-        nickname: json['nickname'] as String?,
+        id: decodeAt('id', () => readInt64OrNull(json['id'])),
+        microchipId: decodeAt(
+          'microchipId',
+          () => readInt64OrNull(json['microchipId']),
+        ),
+        name: decodeAt('name', () => json['name'] as String),
+        category: decodeAt(
+          'category',
+          () => json['category'] != null
+              ? Category.fromJson(json['category'] as Map<String, dynamic>)
+              : null,
+        ),
+        photoUrls: decodeAt(
+          'photoUrls',
+          () => deserializeArray(
+            json['photoUrls'] as List,
+            (Object? e) => e as String,
+          ).toSet(),
+        ),
+        tags: decodeAt(
+          'tags',
+          () => json['tags'] != null
+              ? deserializeArray(
+                  json['tags'] as List,
+                  (Object? e) => Tag.fromJson(e as Map<String, dynamic>),
+                )
+              : null,
+        ),
+        status: decodeAt(
+          'status',
+          () => json['status'] != null
+              ? PetStatusEnum.fromJson(json['status'] as String)
+              : null,
+        ),
+        location: decodeAt(
+          'location',
+          () => json['location'] != null
+              ? geoPointFromJson(json['location'])
+              : null,
+        ),
+        homepageUrl: decodeAt(
+          'homepageUrl',
+          () => json['homepageUrl'] != null
+              ? parseUri(json['homepageUrl'] as String)
+              : null,
+        ),
+        thumbnailRef: decodeAt(
+          'thumbnailRef',
+          () => json['thumbnailRef'] as String?,
+        ),
+        linkTemplate: decodeAt(
+          'linkTemplate',
+          () => json['linkTemplate'] as String?,
+        ),
+        ownerEmail: decodeAt('ownerEmail', () => json['ownerEmail'] as String?),
+        weightKg: decodeAt(
+          'weightKg',
+          () => readDoubleOrNull(json['weightKg']),
+        ),
+        nickname: decodeAt('nickname', () => json['nickname'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Pet: $e', e);
+      throw invalidValue('Pet', e);
     }
   }
 

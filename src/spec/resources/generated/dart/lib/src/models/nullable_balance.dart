@@ -26,10 +26,13 @@ class NullableBalance {
     }
     try {
       return NullableBalance(
-        balance: parseDecimalStringOrNull(json['balance']),
+        balance: decodeAt(
+          'balance',
+          () => parseDecimalStringOrNull(json['balance']),
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for NullableBalance: $e', e);
+      throw invalidValue('NullableBalance', e);
     }
   }
 

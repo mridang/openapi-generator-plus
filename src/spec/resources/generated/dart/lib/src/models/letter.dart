@@ -36,18 +36,20 @@ class Letter {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['kind'] == null) {
-      throw SerializationException("Missing required field 'kind' for Letter");
+      throw missingField(json, 'kind', 'Letter');
     }
     try {
       return Letter(
-        kind: json['kind'] as String,
-        pages: readInt32OrNull(json['pages']),
-        route: json['route'] != null
-            ? letterRouteFromJson(json['route'])
-            : null,
+        kind: decodeAt('kind', () => json['kind'] as String),
+        pages: decodeAt('pages', () => readInt32OrNull(json['pages'])),
+        route: decodeAt(
+          'route',
+          () =>
+              json['route'] != null ? letterRouteFromJson(json['route']) : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Letter: $e', e);
+      throw invalidValue('Letter', e);
     }
   }
 

@@ -18,9 +18,9 @@ class Label {
   /// Creates a [Label] from a JSON map.
   factory Label.fromJson(Map<String, dynamic> json) {
     try {
-      return Label(text: json['text'] as String?);
+      return Label(text: decodeAt('text', () => json['text'] as String?));
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Label: $e', e);
+      throw invalidValue('Label', e);
     }
   }
 

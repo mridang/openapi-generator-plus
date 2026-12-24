@@ -21,11 +21,11 @@ class ProjectNotFound {
   factory ProjectNotFound.fromJson(Map<String, dynamic> json) {
     try {
       return ProjectNotFound(
-        code: readInt32OrNull(json['code']),
-        message: json['message'] as String?,
+        code: decodeAt('code', () => readInt32OrNull(json['code'])),
+        message: decodeAt('message', () => json['message'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for ProjectNotFound: $e', e);
+      throw invalidValue('ProjectNotFound', e);
     }
   }
 

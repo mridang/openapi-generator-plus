@@ -18,12 +18,11 @@ class WarehouseStockEntryCafe {
   /// Creates a [WarehouseStockEntryCafe] from a JSON map.
   factory WarehouseStockEntryCafe.fromJson(Map<String, dynamic> json) {
     try {
-      return WarehouseStockEntryCafe(label: json['label'] as String?);
-    } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for WarehouseStockEntryCafe: $e',
-        e,
+      return WarehouseStockEntryCafe(
+        label: decodeAt('label', () => json['label'] as String?),
       );
+    } on TypeError catch (e) {
+      throw invalidValue('WarehouseStockEntryCafe', e);
     }
   }
 

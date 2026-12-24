@@ -18,9 +18,9 @@ typedef GeoPoint = (double, double, String);
 GeoPoint geoPointFromJson(Object? json) {
   final items = readTupleItems(json, 3, 'GeoPoint');
   return (
-    ((Object? e) => readDouble(e))(items[0]),
-    ((Object? e) => readDouble(e))(items[1]),
-    ((Object? e) => e as String)(items[2]),
+    decodeAt(0, () => ((Object? e) => readDouble(e))(items[0])),
+    decodeAt(1, () => ((Object? e) => readDouble(e))(items[1])),
+    decodeAt(2, () => ((Object? e) => e as String)(items[2])),
   );
 }
 

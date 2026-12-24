@@ -19,12 +19,11 @@ class AccessRefusalError {
   /// Creates a [AccessRefusalError] from a JSON map.
   factory AccessRefusalError.fromJson(Map<String, dynamic> json) {
     try {
-      return AccessRefusalError(code: json['code'] as String?);
-    } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for AccessRefusalError: $e',
-        e,
+      return AccessRefusalError(
+        code: decodeAt('code', () => json['code'] as String?),
       );
+    } on TypeError catch (e) {
+      throw invalidValue('AccessRefusalError', e);
     }
   }
 

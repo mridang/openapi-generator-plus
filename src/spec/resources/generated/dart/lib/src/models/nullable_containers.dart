@@ -43,29 +43,47 @@ class NullableContainers {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['counters'] == null) {
-      throw SerializationException(
-        "Missing required field 'counters' for NullableContainers",
-      );
+      throw missingField(json, 'counters', 'NullableContainers');
     }
     try {
       return NullableContainers(
-        labels: (json['labels'] as Map<String, dynamic>?)
-            ?.cast<String, String>(),
-        tags: json['tags'] != null
-            ? deserializeArray(json['tags'] as List, (Object? e) => e as String)
-            : null,
-        aliases: (json['aliases'] as Map<String, dynamic>?)
-            ?.cast<String, String>(),
-        counters: deserializeMap(
-          json['counters'] as Map<String, dynamic>,
-          (Object? e) => readInt64(e),
+        labels: decodeAt(
+          'labels',
+          () => json['labels'] != null
+              ? deserializeMap(
+                  json['labels'] as Map<String, dynamic>,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
+        tags: decodeAt(
+          'tags',
+          () => json['tags'] != null
+              ? deserializeArray(
+                  json['tags'] as List,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
+        aliases: decodeAt(
+          'aliases',
+          () => json['aliases'] != null
+              ? deserializeMap(
+                  json['aliases'] as Map<String, dynamic>,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
+        counters: decodeAt(
+          'counters',
+          () => deserializeMap(
+            json['counters'] as Map<String, dynamic>,
+            (Object? e) => readInt64(e),
+          ),
         ),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for NullableContainers: $e',
-        e,
-      );
+      throw invalidValue('NullableContainers', e);
     }
   }
 

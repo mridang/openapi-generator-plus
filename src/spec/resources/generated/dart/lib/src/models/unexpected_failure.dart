@@ -21,14 +21,11 @@ class UnexpectedFailure {
   factory UnexpectedFailure.fromJson(Map<String, dynamic> json) {
     try {
       return UnexpectedFailure(
-        code: readInt32OrNull(json['code']),
-        message: json['message'] as String?,
+        code: decodeAt('code', () => readInt32OrNull(json['code'])),
+        message: decodeAt('message', () => json['message'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for UnexpectedFailure: $e',
-        e,
-      );
+      throw invalidValue('UnexpectedFailure', e);
     }
   }
 

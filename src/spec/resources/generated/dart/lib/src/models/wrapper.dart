@@ -21,12 +21,15 @@ class Wrapper {
   factory Wrapper.fromJson(Map<String, dynamic> json) {
     try {
       return Wrapper(
-        inner: json['inner'] != null
-            ? WrapperInner.fromJson(json['inner'] as Map<String, dynamic>)
-            : null,
+        inner: decodeAt(
+          'inner',
+          () => json['inner'] != null
+              ? WrapperInner.fromJson(json['inner'] as Map<String, dynamic>)
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Wrapper: $e', e);
+      throw invalidValue('Wrapper', e);
     }
   }
 

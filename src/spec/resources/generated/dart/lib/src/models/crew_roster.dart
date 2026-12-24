@@ -25,19 +25,20 @@ class CrewRoster {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['names'] == null) {
-      throw SerializationException(
-        "Missing required field 'names' for CrewRoster",
-      );
+      throw missingField(json, 'names', 'CrewRoster');
     }
     try {
       return CrewRoster(
-        names: deserializeArray(
-          json['names'] as List,
-          (Object? e) => e as String,
+        names: decodeAt(
+          'names',
+          () => deserializeArray(
+            json['names'] as List,
+            (Object? e) => e as String,
+          ),
         ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for CrewRoster: $e', e);
+      throw invalidValue('CrewRoster', e);
     }
   }
 

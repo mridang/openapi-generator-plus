@@ -25,19 +25,20 @@ class TreeNode {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['value'] == null) {
-      throw SerializationException(
-        "Missing required field 'value' for TreeNode",
-      );
+      throw missingField(json, 'value', 'TreeNode');
     }
     try {
       return TreeNode(
-        value: json['value'] as String,
-        child: json['child'] != null
-            ? TreeNode.fromJson(json['child'] as Map<String, dynamic>)
-            : null,
+        value: decodeAt('value', () => json['value'] as String),
+        child: decodeAt(
+          'child',
+          () => json['child'] != null
+              ? TreeNode.fromJson(json['child'] as Map<String, dynamic>)
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for TreeNode: $e', e);
+      throw invalidValue('TreeNode', e);
     }
   }
 

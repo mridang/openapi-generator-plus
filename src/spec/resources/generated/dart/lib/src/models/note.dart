@@ -18,9 +18,9 @@ class Note {
   /// Creates a [Note] from a JSON map.
   factory Note.fromJson(Map<String, dynamic> json) {
     try {
-      return Note(text: json['text'] as String?);
+      return Note(text: decodeAt('text', () => json['text'] as String?));
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Note: $e', e);
+      throw invalidValue('Note', e);
     }
   }
 

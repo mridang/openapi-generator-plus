@@ -1411,6 +1411,9 @@ tags:
   unions303:
   unions304:
   errors205:
+  errors206:
+  errors207:
+  errors208:
   serializationobject403:
   serializationobject404:
   serializationobject405:
@@ -1472,6 +1475,9 @@ tags:
   hooks023:
   hooks024:
   hooks025:
+  hooks026:
+  hooks027:
+  hooks028:
   readme001:
   examples001:
   examples002:
@@ -1874,6 +1880,10 @@ tags:
   retries062:
   retries064:
   retries065:
+  retries066:
+  retries067:
+  retries068:
+  retries069:
   serialization067:
   serialization068:
   serialization069:

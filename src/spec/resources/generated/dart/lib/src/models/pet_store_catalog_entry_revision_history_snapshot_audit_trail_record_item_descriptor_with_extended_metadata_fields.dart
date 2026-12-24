@@ -26,12 +26,12 @@ class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorW
   ) {
     try {
       return PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
-        label: json['label'] as String?,
-        note: json['note'] as String?,
+        label: decodeAt('label', () => json['label'] as String?),
+        note: decodeAt('note', () => json['note'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: $e',
+      throw invalidValue(
+        'PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields',
         e,
       );
     }

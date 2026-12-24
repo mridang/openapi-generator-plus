@@ -12,6 +12,7 @@ AbstractApiClient::Future<ApiHttpResponse> sendAdmittedRequest(String method, St
 AbstractApiClient::Future<ApiHttpResponse> sendRequest(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false, CancellationToken? cancellationToken})
 AbstractApiClient::Future<ApiStreamResponse> sendAdmittedStreaming(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false, int? idleTimeout, CancellationToken? cancellationToken})
 AbstractApiClient::Future<ApiStreamResponse> sendStreaming(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false, int? idleTimeout, CancellationToken? cancellationToken})
+AbstractApiClient::Map<String, String> idempotencyHeaders(String method)
 AbstractApiClient::Set<String> get runtimeDecodedEncodings
 AbstractApiClient::Stream<List<int>> decompressStream(Stream<List<int>> body, String contentEncoding)
 AbstractApiClient::String? get proxyAuthHeader
@@ -3356,6 +3357,13 @@ RetentionLength::bool ==(Object other)
 RetentionLength::bool get isString
 RetentionLength::bool get isString2
 RetentionLength::int get hashCode
+RetryInfo::RetryInfo({required int attempt, required Duration delay, required int statusCode, required Object? error})
+RetryInfo::final Duration delay
+RetryInfo::final Object? error
+RetryInfo::final int attempt
+RetryInfo::final int statusCode
+RetryObserver::RetryObserver()
+RetryObserver::void retry(RetryInfo info)
 RetryingApiClient::RetryingApiClient()
 RetryingApiClient::int get maxRetries
 RetryingApiClient::int? get timeoutMillis
@@ -4260,6 +4268,7 @@ TransportOptions::final CancellationToken? cancellationToken
 TransportOptions::final Client? httpClient [uses http:Client]
 TransportOptions::final Map<String, List<int> Function(List<int>)> contentDecoders
 TransportOptions::final String? caCertPath
+TransportOptions::final String? idempotencyHeader
 TransportOptions::final String? userAgent
 TransportOptions::final Uri? proxy
 TransportOptions::final bool followRedirects
@@ -4280,6 +4289,7 @@ TransportOptionsBuilder::TransportOptionsBuilder defaultHeader(String name, Stri
 TransportOptionsBuilder::TransportOptionsBuilder defaultHeaders(Map<String, String> headers)
 TransportOptionsBuilder::TransportOptionsBuilder followRedirects(bool val)
 TransportOptionsBuilder::TransportOptionsBuilder httpClient(Client? val) [uses http:Client]
+TransportOptionsBuilder::TransportOptionsBuilder idempotencyHeader(String? val)
 TransportOptionsBuilder::TransportOptionsBuilder idleTimeout(int? val)
 TransportOptionsBuilder::TransportOptionsBuilder injectRequestId(bool val)
 TransportOptionsBuilder::TransportOptionsBuilder jitter(bool val)
@@ -4626,6 +4636,7 @@ abstract interface class HealthApiInterface
 abstract interface class NoticesApiInterface
 abstract interface class PetApiInterface
 abstract interface class ProblemsApiInterface
+abstract interface class RetryObserver implements CallObserver
 abstract interface class StoreApiInterface
 abstract interface class TasksApiInterface
 class AUDITR153Options
@@ -4963,6 +4974,7 @@ class ResponseTooLargeException extends ApiException
 class ResponseTooLargeModelException extends ServiceUnavailableException
 class Result
 class RetentionLength
+class RetryInfo
 class Roster
 class Runtime
 class SchedulePetReminderOptions

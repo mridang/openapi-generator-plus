@@ -38,9 +38,7 @@ class DryFood {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['foodType'] == null) {
-      throw SerializationException(
-        "Missing required field 'foodType' for DryFood",
-      );
+      throw missingField(json, 'foodType', 'DryFood');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -48,18 +46,19 @@ class DryFood {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['weightKg'] == null) {
-      throw SerializationException(
-        "Missing required field 'weightKg' for DryFood",
-      );
+      throw missingField(json, 'weightKg', 'DryFood');
     }
     try {
       return DryFood(
-        foodType: json['foodType'] as String,
-        weightKg: readDouble(json['weightKg']),
-        pricePerKg: readDecimalOrNull(json, 'pricePerKg'),
+        foodType: decodeAt('foodType', () => json['foodType'] as String),
+        weightKg: decodeAt('weightKg', () => readDouble(json['weightKg'])),
+        pricePerKg: decodeAt(
+          'pricePerKg',
+          () => readDecimalOrNull(json, 'pricePerKg'),
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for DryFood: $e', e);
+      throw invalidValue('DryFood', e);
     }
   }
 

@@ -28,19 +28,22 @@ class PetStoreCatalogEntryBatchOfRevisionHistoryEntries {
   ) {
     try {
       return PetStoreCatalogEntryBatchOfRevisionHistoryEntries(
-        entries: json['entries'] != null
-            ? deserializeArray(
-                json['entries'] as List,
-                (Object? e) =>
-                    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.fromJson(
-                      e as Map<String, dynamic>,
-                    ),
-              )
-            : null,
+        entries: decodeAt(
+          'entries',
+          () => json['entries'] != null
+              ? deserializeArray(
+                  json['entries'] as List,
+                  (Object? e) =>
+                      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.fromJson(
+                        e as Map<String, dynamic>,
+                      ),
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for PetStoreCatalogEntryBatchOfRevisionHistoryEntries: $e',
+      throw invalidValue(
+        'PetStoreCatalogEntryBatchOfRevisionHistoryEntries',
         e,
       );
     }

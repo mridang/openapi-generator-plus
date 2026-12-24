@@ -32,21 +32,27 @@ class Memo {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['memoId'] == null) {
-      throw SerializationException("Missing required field 'memoId' for Memo");
+      throw missingField(json, 'memoId', 'Memo');
     }
     try {
       return Memo(
-        memoId: json['memoId'] as String,
-        text: json['text'] as String?,
-        roots: json['roots'] != null
-            ? PackageRoots.fromJson(json['roots'] as Map<String, dynamic>)
-            : null,
-        quota: json['quota'] != null
-            ? Quota.fromJson(json['quota'] as Map<String, dynamic>)
-            : null,
+        memoId: decodeAt('memoId', () => json['memoId'] as String),
+        text: decodeAt('text', () => json['text'] as String?),
+        roots: decodeAt(
+          'roots',
+          () => json['roots'] != null
+              ? PackageRoots.fromJson(json['roots'] as Map<String, dynamic>)
+              : null,
+        ),
+        quota: decodeAt(
+          'quota',
+          () => json['quota'] != null
+              ? Quota.fromJson(json['quota'] as Map<String, dynamic>)
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Memo: $e', e);
+      throw invalidValue('Memo', e);
     }
   }
 

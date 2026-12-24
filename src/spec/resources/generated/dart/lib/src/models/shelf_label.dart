@@ -18,9 +18,9 @@ class ShelfLabel {
   /// Creates a [ShelfLabel] from a JSON map.
   factory ShelfLabel.fromJson(Map<String, dynamic> json) {
     try {
-      return ShelfLabel(text: json['text'] as String?);
+      return ShelfLabel(text: decodeAt('text', () => json['text'] as String?));
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for ShelfLabel: $e', e);
+      throw invalidValue('ShelfLabel', e);
     }
   }
 

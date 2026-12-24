@@ -18,9 +18,9 @@ class File {
   /// Creates a [File] from a JSON map.
   factory File.fromJson(Map<String, dynamic> json) {
     try {
-      return File(size: readInt64OrNull(json['size']));
+      return File(size: decodeAt('size', () => readInt64OrNull(json['size'])));
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for File: $e', e);
+      throw invalidValue('File', e);
     }
   }
 

@@ -18,8 +18,8 @@ typedef LetterRoute = (String, int);
 LetterRoute letterRouteFromJson(Object? json) {
   final items = readTupleItems(json, 2, 'LetterRoute');
   return (
-    ((Object? e) => e as String)(items[0]),
-    ((Object? e) => readInt32(e))(items[1]),
+    decodeAt(0, () => ((Object? e) => e as String)(items[0])),
+    decodeAt(1, () => ((Object? e) => readInt32(e))(items[1])),
   );
 }
 

@@ -23,17 +23,23 @@ class PortExposure {
   factory PortExposure.fromJson(Map<String, dynamic> json) {
     try {
       return PortExposure(
-        exposedPorts: json['exposedPorts'] != null
-            ? deserializeMap(
-                json['exposedPorts'] as Map<String, dynamic>,
-                (Object? e) => deserializeMap(e, (Object? e) => e as Object),
-              )
-            : null,
-        marker: (json['marker'] as Map<String, dynamic>?)
-            ?.cast<String, Object>(),
+        exposedPorts: decodeAt(
+          'exposedPorts',
+          () => json['exposedPorts'] != null
+              ? deserializeMap(
+                  json['exposedPorts'] as Map<String, dynamic>,
+                  (Object? e) => deserializeMap(e, (Object? e) => e as Object),
+                )
+              : null,
+        ),
+        marker: decodeAt(
+          'marker',
+          () =>
+              (json['marker'] as Map<String, dynamic>?)?.cast<String, Object>(),
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for PortExposure: $e', e);
+      throw invalidValue('PortExposure', e);
     }
   }
 

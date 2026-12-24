@@ -29,20 +29,15 @@ class AttachPetFilesRequest {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['file'] == null) {
-      throw SerializationException(
-        "Missing required field 'file' for AttachPetFilesRequest",
-      );
+      throw missingField(json, 'file', 'AttachPetFilesRequest');
     }
     try {
       return AttachPetFilesRequest(
-        file: json['file'] as Uint8List,
-        caption: json['caption'] as String?,
+        file: decodeAt('file', () => json['file'] as Uint8List),
+        caption: decodeAt('caption', () => json['caption'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for AttachPetFilesRequest: $e',
-        e,
-      );
+      throw invalidValue('AttachPetFilesRequest', e);
     }
   }
 

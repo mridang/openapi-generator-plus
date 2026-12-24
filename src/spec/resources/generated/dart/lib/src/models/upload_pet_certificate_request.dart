@@ -27,17 +27,14 @@ class UploadPetCertificateRequest {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['file'] == null) {
-      throw SerializationException(
-        "Missing required field 'file' for UploadPetCertificateRequest",
-      );
+      throw missingField(json, 'file', 'UploadPetCertificateRequest');
     }
     try {
-      return UploadPetCertificateRequest(file: json['file'] as Uint8List);
-    } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for UploadPetCertificateRequest: $e',
-        e,
+      return UploadPetCertificateRequest(
+        file: decodeAt('file', () => json['file'] as Uint8List),
       );
+    } on TypeError catch (e) {
+      throw invalidValue('UploadPetCertificateRequest', e);
     }
   }
 

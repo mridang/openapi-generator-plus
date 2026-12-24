@@ -18,9 +18,9 @@ class Network {
   /// Creates a [Network] from a JSON map.
   factory Network.fromJson(Map<String, dynamic> json) {
     try {
-      return Network(name: json['name'] as String?);
+      return Network(name: decodeAt('name', () => json['name'] as String?));
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Network: $e', e);
+      throw invalidValue('Network', e);
     }
   }
 

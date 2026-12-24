@@ -18,12 +18,11 @@ class GetStagingPetInfoServerModel {
   /// Creates a [GetStagingPetInfoServerModel] from a JSON map.
   factory GetStagingPetInfoServerModel.fromJson(Map<String, dynamic> json) {
     try {
-      return GetStagingPetInfoServerModel(region: json['region'] as String?);
-    } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for GetStagingPetInfoServerModel: $e',
-        e,
+      return GetStagingPetInfoServerModel(
+        region: decodeAt('region', () => json['region'] as String?),
       );
+    } on TypeError catch (e) {
+      throw invalidValue('GetStagingPetInfoServerModel', e);
     }
   }
 

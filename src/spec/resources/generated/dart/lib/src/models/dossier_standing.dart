@@ -23,14 +23,14 @@ class DossierStanding {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['credit'] == null) {
-      throw SerializationException(
-        "Missing required field 'credit' for DossierStanding",
-      );
+      throw missingField(json, 'credit', 'DossierStanding');
     }
     try {
-      return DossierStanding(credit: json['credit'] as String);
+      return DossierStanding(
+        credit: decodeAt('credit', () => json['credit'] as String),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for DossierStanding: $e', e);
+      throw invalidValue('DossierStanding', e);
     }
   }
 

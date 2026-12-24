@@ -18,9 +18,11 @@ class AllowanceBadge {
   /// Creates a [AllowanceBadge] from a JSON map.
   factory AllowanceBadge.fromJson(Map<String, dynamic> json) {
     try {
-      return AllowanceBadge(code: json['code'] as String?);
+      return AllowanceBadge(
+        code: decodeAt('code', () => json['code'] as String?),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for AllowanceBadge: $e', e);
+      throw invalidValue('AllowanceBadge', e);
     }
   }
 

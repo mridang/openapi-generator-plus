@@ -25,9 +25,7 @@ class ReservedWordRequired {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['type'] == null) {
-      throw SerializationException(
-        "Missing required field 'type' for ReservedWordRequired",
-      );
+      throw missingField(json, 'type', 'ReservedWordRequired');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -35,20 +33,15 @@ class ReservedWordRequired {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['event'] == null) {
-      throw SerializationException(
-        "Missing required field 'event' for ReservedWordRequired",
-      );
+      throw missingField(json, 'event', 'ReservedWordRequired');
     }
     try {
       return ReservedWordRequired(
-        type: json['type'] as String,
-        event: json['event'] as String,
+        type: decodeAt('type', () => json['type'] as String),
+        event: decodeAt('event', () => json['event'] as String),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for ReservedWordRequired: $e',
-        e,
-      );
+      throw invalidValue('ReservedWordRequired', e);
     }
   }
 

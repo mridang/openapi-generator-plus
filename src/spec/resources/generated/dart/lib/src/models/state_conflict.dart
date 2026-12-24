@@ -21,11 +21,11 @@ class StateConflict {
   factory StateConflict.fromJson(Map<String, dynamic> json) {
     try {
       return StateConflict(
-        code: readInt32OrNull(json['code']),
-        message: json['message'] as String?,
+        code: decodeAt('code', () => readInt32OrNull(json['code'])),
+        message: decodeAt('message', () => json['message'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for StateConflict: $e', e);
+      throw invalidValue('StateConflict', e);
     }
   }
 

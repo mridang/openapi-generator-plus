@@ -14,6 +14,8 @@ import 'cancellation_token.dart';
 /// The version of this package, as the default `User-Agent` names it.
 const String sdkVersion = '2.4.1';
 
+final _headerName = RegExp(r"^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$");
+
 final _proxyUserInfo = RegExp(r'^([A-Za-z][A-Za-z0-9+.\-]*://)?[^/?#]*@');
 
 /// [proxy] for an error message, its `user:password@` shown as `***@`.
@@ -175,6 +177,16 @@ class TransportOptions {
   /// `NetworkTimeoutException`. It is not part of [toString].
   final CancellationToken? cancellationToken;
 
+  /// The name of the header that carries a generated idempotency key, or null
+  /// for none (the default).
+  ///
+  /// When set, such as to `Idempotency-Key`, every call whose method is not
+  /// GET, HEAD, OPTIONS or TRACE is sent with one generated key, a random UUID
+  /// version 4. The key is made once per call and every retry, redirect and
+  /// replay sends the same value. A header of that name you send yourself, in
+  /// the default or the per-call headers, is kept.
+  final String? idempotencyHeader;
+
   TransportOptions._({
     required this.verifySsl,
     required this.caCertPath,
@@ -192,6 +204,7 @@ class TransportOptions {
     required this.maxResponseBytes,
     required Map<String, ContentDecoder> contentDecoders,
     required this.cancellationToken,
+    required this.idempotencyHeader,
   }) : _defaultHeaders = Map.unmodifiable(defaultHeaders),
        contentDecoders = Map.unmodifiable(contentDecoders);
 
@@ -214,7 +227,8 @@ class TransportOptions {
         'userAgent: $userAgent, defaultHeaders: $shownHeaders, '
         'injectRequestId: $injectRequestId, maxRetries: $maxRetries, '
         'idleTimeout: $idleTimeout, maxResponseBytes: $maxResponseBytes, '
-        'contentDecoders: ${contentDecoders.keys.toList()})';
+        'contentDecoders: ${contentDecoders.keys.toList()}, '
+        'idempotencyHeader: $idempotencyHeader)';
   }
 
   String? _redactedProxy() {
@@ -255,6 +269,7 @@ class TransportOptions {
 /// - `idleTimeout` -- 60000 (60 seconds)
 /// - `maxResponseBytes` -- null (no limit)
 /// - `contentDecoders` -- none
+/// - `idempotencyHeader` -- null (no key is added)
 /// - `userAgent` -- a package-specific default string
 /// - All other fields -- null or empty
 ///
@@ -284,6 +299,7 @@ class TransportOptionsBuilder {
   int? _maxResponseBytes;
   final Map<String, ContentDecoder> _contentDecoders = {};
   CancellationToken? _cancellationToken;
+  String? _idempotencyHeader;
 
   /// Enable or disable TLS certificate verification.
   ///
@@ -456,7 +472,7 @@ class TransportOptionsBuilder {
     String encoding,
     ContentDecoder decoder,
   ) {
-    if (!RegExp(r"^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$").hasMatch(encoding) ||
+    if (!_headerName.hasMatch(encoding) ||
         encoding.toLowerCase() == 'identity') {
       throw ArgumentError(
         "Invalid content decoder name: must be an HTTP token other than identity (got '$encoding')",
@@ -471,6 +487,21 @@ class TransportOptionsBuilder {
   /// See [TransportOptions.cancellationToken].
   TransportOptionsBuilder cancellationToken(CancellationToken? val) {
     _cancellationToken = val;
+    return this;
+  }
+
+  /// Name the header that carries a generated idempotency key.
+  ///
+  /// Pass a header name such as `Idempotency-Key`, or null to add no key (the
+  /// default). Throws [ArgumentError] if the name is not a valid header name.
+  /// See [TransportOptions.idempotencyHeader] for the calls that get a key.
+  TransportOptionsBuilder idempotencyHeader(String? val) {
+    if (val != null && !_headerName.hasMatch(val)) {
+      throw ArgumentError(
+        "Invalid idempotencyHeader: must be a valid HTTP header name (got '$val')",
+      );
+    }
+    _idempotencyHeader = val;
     return this;
   }
 
@@ -522,6 +553,7 @@ class TransportOptionsBuilder {
       maxResponseBytes: _maxResponseBytes,
       contentDecoders: Map<String, ContentDecoder>.of(_contentDecoders),
       cancellationToken: _cancellationToken,
+      idempotencyHeader: _idempotencyHeader,
     );
   }
 }

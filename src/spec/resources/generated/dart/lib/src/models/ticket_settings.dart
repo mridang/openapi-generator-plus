@@ -30,25 +30,37 @@ class TicketSettings {
   factory TicketSettings.fromJson(Map<String, dynamic> json) {
     try {
       return TicketSettings(
-        options: json['options'] != null
-            ? SubmitTicketOptionsModel.fromJson(
-                json['options'] as Map<String, dynamic>,
-              )
-            : null,
-        server: json['server'] != null
-            ? GetStagingPetInfoServerModel.fromJson(
-                json['server'] as Map<String, dynamic>,
-              )
-            : null,
-        pace: json['pace'] != null
-            ? TicketSettingsPace.fromJson(json['pace'])
-            : null,
-        proof: json['proof'] != null
-            ? TicketProof.fromJson(json['proof'])
-            : null,
+        options: decodeAt(
+          'options',
+          () => json['options'] != null
+              ? SubmitTicketOptionsModel.fromJson(
+                  json['options'] as Map<String, dynamic>,
+                )
+              : null,
+        ),
+        server: decodeAt(
+          'server',
+          () => json['server'] != null
+              ? GetStagingPetInfoServerModel.fromJson(
+                  json['server'] as Map<String, dynamic>,
+                )
+              : null,
+        ),
+        pace: decodeAt(
+          'pace',
+          () => json['pace'] != null
+              ? TicketSettingsPace.fromJson(json['pace'])
+              : null,
+        ),
+        proof: decodeAt(
+          'proof',
+          () => json['proof'] != null
+              ? TicketProof.fromJson(json['proof'])
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for TicketSettings: $e', e);
+      throw invalidValue('TicketSettings', e);
     }
   }
 

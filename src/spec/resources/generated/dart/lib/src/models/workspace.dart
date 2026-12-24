@@ -100,47 +100,86 @@ class Workspace {
   factory Workspace.fromJson(Map<String, dynamic> json) {
     try {
       return Workspace(
-        accept: json['accept'] as String?,
-        attachment: json['attachment'] != null
-            ? File.fromJson(json['attachment'] as Map<String, dynamic>)
-            : null,
-        worker: json['worker'] != null
-            ? Thread.fromJson(json['worker'] as Map<String, dynamic>)
-            : null,
-        stage: json['stage'] != null
-            ? Environment.fromJson(json['stage'] as Map<String, dynamic>)
-            : null,
-        fallback: json['fallback'] != null
-            ? ModelDefault.fromJson(json['fallback'] as Map<String, dynamic>)
-            : null,
-        channels: json['channels'] != null
-            ? WorkspaceChannels.fromJson(json['channels'])
-            : null,
-        span: json['span'] != null
-            ? Range.fromJson(json['span'] as Map<String, dynamic>)
-            : null,
-        route: json['route'] != null
-            ? Network.fromJson(json['route'] as Map<String, dynamic>)
-            : null,
-        parcels: json['parcels'] != null
-            ? ParcelList.fromJson(json['parcels'] as Map<String, dynamic>)
-            : null,
-        seal: json['seal'] != null ? ParcelSeal.fromJson(json['seal']) : null,
-        engine: json['engine'] != null
-            ? Runtime.fromJson(json['engine'] as Map<String, dynamic>)
-            : null,
-        host: json['host'] != null
-            ? Platform.fromJson(json['host'] as Map<String, dynamic>)
-            : null,
-        ipam: json['IPAM'] != null
-            ? IPAM.fromJson(json['IPAM'] as Map<String, dynamic>)
-            : null,
-        outcome: json['outcome'] != null
-            ? WorkspaceOutcomeEnum.fromJson(json['outcome'] as String)
-            : null,
+        accept: decodeAt('accept', () => json['accept'] as String?),
+        attachment: decodeAt(
+          'attachment',
+          () => json['attachment'] != null
+              ? File.fromJson(json['attachment'] as Map<String, dynamic>)
+              : null,
+        ),
+        worker: decodeAt(
+          'worker',
+          () => json['worker'] != null
+              ? Thread.fromJson(json['worker'] as Map<String, dynamic>)
+              : null,
+        ),
+        stage: decodeAt(
+          'stage',
+          () => json['stage'] != null
+              ? Environment.fromJson(json['stage'] as Map<String, dynamic>)
+              : null,
+        ),
+        fallback: decodeAt(
+          'fallback',
+          () => json['fallback'] != null
+              ? ModelDefault.fromJson(json['fallback'] as Map<String, dynamic>)
+              : null,
+        ),
+        channels: decodeAt(
+          'channels',
+          () => json['channels'] != null
+              ? WorkspaceChannels.fromJson(json['channels'])
+              : null,
+        ),
+        span: decodeAt(
+          'span',
+          () => json['span'] != null
+              ? Range.fromJson(json['span'] as Map<String, dynamic>)
+              : null,
+        ),
+        route: decodeAt(
+          'route',
+          () => json['route'] != null
+              ? Network.fromJson(json['route'] as Map<String, dynamic>)
+              : null,
+        ),
+        parcels: decodeAt(
+          'parcels',
+          () => json['parcels'] != null
+              ? ParcelList.fromJson(json['parcels'] as Map<String, dynamic>)
+              : null,
+        ),
+        seal: decodeAt(
+          'seal',
+          () => json['seal'] != null ? ParcelSeal.fromJson(json['seal']) : null,
+        ),
+        engine: decodeAt(
+          'engine',
+          () => json['engine'] != null
+              ? Runtime.fromJson(json['engine'] as Map<String, dynamic>)
+              : null,
+        ),
+        host: decodeAt(
+          'host',
+          () => json['host'] != null
+              ? Platform.fromJson(json['host'] as Map<String, dynamic>)
+              : null,
+        ),
+        ipam: decodeAt(
+          'IPAM',
+          () => json['IPAM'] != null
+              ? IPAM.fromJson(json['IPAM'] as Map<String, dynamic>)
+              : null,
+        ),
+        outcome: decodeAt(
+          'outcome',
+          () => json['outcome'] != null
+              ? WorkspaceOutcomeEnum.fromJson(json['outcome'] as String)
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Workspace: $e', e);
+      throw invalidValue('Workspace', e);
     }
   }
 
