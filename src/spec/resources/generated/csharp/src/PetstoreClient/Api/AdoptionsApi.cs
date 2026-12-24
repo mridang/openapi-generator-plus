@@ -133,6 +133,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -286,6 +287,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -423,6 +425,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -504,6 +507,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);

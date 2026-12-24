@@ -60,8 +60,23 @@ public sealed class SearchPetsByOwnerOptions
     public string? RawQuery { get; init; }
 
     /// <summary>
+    /// Extra fields for the JSON request body of this call only, for a field the specification
+    /// does not declare. They are merged into the top level of a JSON object body after the
+    /// documented properties, in the order of the map, and a key named like a documented
+    /// property replaces its value. A call with no request body sends the map as its whole
+    /// JSON body; an empty map adds nothing. A body that is not a JSON object is refused.
+    /// </summary>
+    public IReadOnlyDictionary<string, object?>? RawBody
+    {
+        get => _rawBody;
+        init => _rawBody = value is null ? null : new Dictionary<string, object?>(value);
+    }
+
+    private readonly IReadOnlyDictionary<string, object?>? _rawBody;
+
+    /// <summary>
     /// Returns a copy of these options that starts at another cursor: the same value for every
-    /// other parameter, the same timeout, retry count, headers and raw query. A paged list uses it
+    /// other parameter, the same timeout, retry count, headers, raw query and raw body. A paged list uses it
     /// to send each page with its own cursor.
     /// </summary>
     /// <param name="cursor">The cursor of the copy.</param>
@@ -78,6 +93,7 @@ public sealed class SearchPetsByOwnerOptions
             Headers = this.Headers,
             MaxRetries = this.MaxRetries,
             RawQuery = this.RawQuery,
+            RawBody = this.RawBody,
         };
     }
 }

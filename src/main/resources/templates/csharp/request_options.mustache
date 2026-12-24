@@ -1,0 +1,25 @@
+{{>api_info}}
+
+namespace {{packageName}};
+
+/// <summary>
+/// Settings of one <see cref="{{clientClassName}}.RequestAsync"/> call. Every value that is left
+/// null keeps the setting of the transport; the cancellation of the call is the cancellation token
+/// of the method.
+/// </summary>
+public sealed class RequestOptions
+{
+    /// <summary>
+    /// End-to-end timeout in milliseconds for this call only: it replaces
+    /// <see cref="TransportOptions.Timeout"/> and must be greater than zero.
+    /// When null the transport's timeout applies.
+    /// </summary>
+    public int? Timeout { get; init; }
+
+    /// <summary>
+    /// Maximum number of retries for this call only: it replaces
+    /// <see cref="TransportOptions.MaxRetries"/>, and 0 turns retries off.
+    /// When null the transport's setting applies.
+    /// </summary>
+    public int? MaxRetries { get; init; }
+}
