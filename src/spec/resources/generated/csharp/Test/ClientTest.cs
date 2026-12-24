@@ -2219,7 +2219,7 @@ public sealed class ClientTest : IDisposable
     public async global::System.Threading.Tasks.Task TheRequestMethodAppliesTheAuthenticatorTheDefaultHeadersAndTheRetriesOfTheClientAsADocumentedCallDoesAndAHeaderItIsGivenWinsOverADefaultHeader()
     {
         using RawServer server = RawServer.Serve(
-            async (_, socket, hit, head) =>
+            async (self, socket, hit, head) =>
             {
                 _ = await RawServer.ReadUploadAsync(socket, head);
                 await RawServer.HeadAsync(
@@ -2339,7 +2339,7 @@ public sealed class ClientTest : IDisposable
     public async global::System.Threading.Tasks.Task TheRequestMethodEndsACallThatWasCancelledBeforeOrDuringTheRequestWithTheCancellationErrorOfTheLanguageAndAPerCallTimeoutShorterThanTheAnswerRaisesTheNetworkTimeoutError()
     {
         using RawServer server = RawServer.Serve(
-            async (self, socket, _, head) =>
+            async (self, socket, hit, head) =>
             {
                 _ = await RawServer.ReadUploadAsync(socket, head);
                 _ = await self.AwaitReleaseAsync();
