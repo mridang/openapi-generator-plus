@@ -13,11 +13,13 @@ import decimal
 import json
 import math
 import re
+import types
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import timezone
 from enum import Enum
 from typing import (
+    Annotated,
     Any,
     ClassVar,
     Optional,
@@ -301,7 +303,13 @@ def _decode_failure_message(error: Exception) -> str:
     message = f"Failed to deserialize JSON: {error}"
     if not isinstance(error, ValidationError):
         return message
-    owner = getattr(petstore_client.models, error.title, None)
+    # The title of a list or map adapter is its type, such as ``list[Model]``: the class is its last name.
+    named = re.search(r"\w+(?=\]*$)", error.title)
+    owner = (
+        getattr(petstore_client.models, named.group(), None)
+        if named is not None
+        else None
+    )
     notes: list[str] = []
     for detail in error.errors():
         if detail.get("type") != "enum":
@@ -312,6 +320,134 @@ def _decode_failure_message(error: Exception) -> str:
                 f"{json.dumps(detail.get('input'))} is not a value of enum {enum_class.__name__}"
             )
     return message if not notes else f"{message} ({'; '.join(notes)})"
+
+
+# The place of a value inside a decoded body: a property name or map key, or a list index.
+_Path = list[Union[str, int]]
+
+# A name that is written in a path as it is; any other is written as a quoted key.
+_PLAIN_PATH_NAME = re.compile(r"[A-Za-z0-9_-]+")
+
+
+def _path_note(path: _Path) -> str:
+    """The end of a decode error's text, which names the place of the failing value.
+
+    Empty for a failure of the whole body.
+    """
+    if not path:
+        return ""
+    text = ""
+    for segment in path:
+        if isinstance(segment, int):
+            text += f"[{segment}]"
+        elif _PLAIN_PATH_NAME.fullmatch(segment):
+            text += f".{segment}" if text else segment
+        else:
+            escaped = segment.replace("\\", "\\\\").replace('"', '\\"')
+            text += f'["{escaped}"]'
+    return f" (at {text})"
+
+
+def _is_union(klass: Any) -> bool:
+    """Whether a class is the wrapper of a oneOf or anyOf schema."""
+    return hasattr(klass, "any_of_schemas") or hasattr(klass, "one_of_schemas")
+
+
+def _decoded_type(annotation: Any, value: Any) -> Any:
+    """The type that decodes ``value`` where ``annotation`` is declared.
+
+    ``Optional`` and ``Annotated`` are unwrapped, and a type with a discriminator
+    is the one its discriminator names for this value.
+    """
+    current = annotation
+    while True:
+        origin = get_origin(current)
+        if origin is Annotated:
+            current = get_args(current)[0]
+        elif origin is Union or origin is types.UnionType:
+            options = [
+                option for option in get_args(current) if option is not type(None)
+            ]
+            if len(options) != 1:
+                return None
+            current = options[0]
+        elif isinstance(value, dict) and "get_discriminator_value" in getattr(
+            current, "__dict__", {}
+        ):
+            try:
+                named = getattr(
+                    petstore_client.models, current.get_discriminator_value(value), None
+                )
+            except ValueError:
+                return current
+            if named is None or named is current:
+                return current
+            current = named
+        else:
+            return current
+
+
+def _failure_path(error: ValidationError, owner: Any, value: Any) -> _Path:
+    """The path of the first failure pydantic reports for ``value`` decoded as ``owner``.
+
+    Pydantic's own location also names the variants of a union and the attribute
+    that holds the additional properties, which are not on the wire, so it is
+    followed through ``value``. A missing or refused extra property is a failure
+    of the model that should hold it, and a union none of whose variants accept
+    the value is a failure of the union.
+    """
+    detail = error.errors(include_url=False)[0]
+    location = (
+        detail["loc"][:-1] if detail["type"] == "extra_forbidden" else detail["loc"]
+    )
+    path: _Path = []
+    for segment in location:
+        owner = _decoded_type(owner, value)
+        arguments = get_args(owner)
+        if isinstance(value, dict):
+            if _is_union(owner):
+                break
+            fields = getattr(owner, "model_fields", {})
+            bucket = fields.get("additional_properties")
+            if (
+                segment == "additional_properties"
+                and bucket is not None
+                and bucket.alias is None
+            ):
+                owner = bucket.annotation
+                continue
+            if segment not in value:
+                break
+            declared = next(
+                (
+                    field.annotation
+                    for field in fields.values()
+                    if field.alias == segment
+                ),
+                None,
+            )
+            owner = arguments[-1] if arguments else declared
+        elif (
+            isinstance(value, list)
+            and isinstance(segment, int)
+            and segment < len(value)
+        ):
+            by_position = get_origin(owner) is tuple and segment < len(arguments)
+            owner = arguments[segment if by_position else 0] if arguments else None
+        else:
+            break
+        path.append(segment)
+        value = value[segment]
+    return path
+
+
+def _validated(validate: Callable[[], Any], owner: Any, data: Any, trail: _Path) -> Any:
+    """Run a pydantic decode of ``data`` as ``owner``; a failure leaves its path in ``trail``."""
+    try:
+        return validate()
+    except ValidationError as error:
+        trail[:] = _failure_path(error, owner, data)
+        raise
 
 
 class ObjectSerializer:
@@ -482,7 +618,12 @@ class ObjectSerializer:
         ``Dict[...]`` of one) cannot be typed statically, so that form
         returns ``Any``; a class target
         returns an instance of that class, or ``None`` for an empty body.
+
+        :raises SerializationException: if the body cannot be decoded. When the
+            failure is inside a nested value, the text ends with the path of
+            that value, such as `` (at items[2].price)``.
         """
+        trail: _Path = []
         try:
             if json_string is None or json_string == "":
                 return None
@@ -490,11 +631,13 @@ class ObjectSerializer:
             data = ObjectSerializer.parse_json(json_string)
             # _deserialize is dynamically typed (returns Any); narrow it back
             # to the declared Optional[T] for callers without an inline override.
-            return cast(Optional[T], self._deserialize(data, target_type))
+            return cast(Optional[T], self._deserialize(data, target_type, trail))
         except SerializationException:
             raise
         except Exception as e:
-            raise SerializationException(_decode_failure_message(e), e)
+            raise SerializationException(
+                _decode_failure_message(e) + _path_note(trail), e
+            )
 
     @classmethod
     def _sanitize_for_serialization(
@@ -638,25 +781,35 @@ class ObjectSerializer:
             return resolved
         return None
 
-    def _deserialize_element(self, item: Any, klass: str) -> Any:
+    def _deserialize_element(
+        self, item: Any, klass: str, segment: Union[str, int], trail: _Path
+    ) -> Any:
         """Deserialize one element of a list or map; a ``null`` element is an error.
 
         The typed-adapter path already rejects a ``null`` element, so the
         element-wise path of a nested container (``List[List[Int32]]``)
         must too, instead of letting ``null`` through untouched.
         A timestamp keeps its null, as a text element does (serialization065).
+        A failure leaves its path in ``trail``, which starts with ``segment``.
         """
-        if item is None:
-            if klass in ("datetime", "AwareDatetime"):
-                return None
-            raise ValueError(f"a null element is not allowed in {klass}")
-        return self._deserialize(item, klass)
+        try:
+            if item is None:
+                if klass in ("datetime", "AwareDatetime"):
+                    return None
+                raise ValueError(f"a null element is not allowed in {klass}")
+            return self._deserialize(item, klass, trail)
+        except Exception:
+            trail.insert(0, segment)
+            raise
 
-    def _deserialize(self, data: Any, klass: Any) -> Any:
+    def _deserialize(self, data: Any, klass: Any, trail: Optional[_Path] = None) -> Any:
         """Deserialize parsed data to the target type.
 
-        For Pydantic models, delegates to model_validate().
+        For Pydantic models, delegates to model_validate(). A failure leaves the
+        path of the failing value in ``trail``, which stays empty when the value
+        is ``data`` itself.
         """
+        trail = [] if trail is None else trail
         if data is None:
             return None
 
@@ -671,12 +824,17 @@ class ObjectSerializer:
                 # Falls back to the element-wise recursion only for inner
                 # types the adapter can't express (e.g. nested 'List[X]').
                 if inner is not None:
-                    element = _leaf_element(inner)
-                    return _list_adapter(element).validate_python(
+                    item_type: Any = _leaf_element(inner)
+                    return _validated(
+                        lambda: _list_adapter(item_type).validate_python(
+                            data,
+                            by_alias=True,
+                            by_name=False,
+                            context=_WIRE_DECODE_CONTEXT,
+                        ),
+                        list[item_type],
                         data,
-                        by_alias=True,
-                        by_name=False,
-                        context=_WIRE_DECODE_CONTEXT,
+                        trail,
                     )
                 # A ``str``/``bytes`` scalar is iterable, so an un-guarded
                 # comprehension would silently walk it character-by-character —
@@ -690,7 +848,10 @@ class ObjectSerializer:
                     raise ValueError(
                         f"Expected a list for {klass}, got {type(data).__name__}"
                     )
-                return [self._deserialize_element(item, sub_kls) for item in data]
+                return [
+                    self._deserialize_element(item, sub_kls, index, trail)
+                    for index, item in enumerate(data)
+                ]
 
             if klass.startswith("Dict["):
                 m = re.match(r"Dict\[([^,]*), (.*)]", klass)
@@ -698,14 +859,21 @@ class ObjectSerializer:
                 sub_kls = m.group(2)
                 inner = self._resolve_klass_name(sub_kls)
                 if inner is not None:
-                    return _dict_adapter(_leaf_element(inner)).validate_python(
+                    value_type: Any = _leaf_element(inner)
+                    return _validated(
+                        lambda: _dict_adapter(value_type).validate_python(
+                            data,
+                            by_alias=True,
+                            by_name=False,
+                            context=_WIRE_DECODE_CONTEXT,
+                        ),
+                        dict[str, value_type],
                         data,
-                        by_alias=True,
-                        by_name=False,
-                        context=_WIRE_DECODE_CONTEXT,
+                        trail,
                     )
                 return {
-                    k: self._deserialize_element(v, sub_kls) for k, v in data.items()
+                    k: self._deserialize_element(v, sub_kls, k, trail)
+                    for k, v in data.items()
                 }
 
             if klass in _STRICT_LEAF_TYPES:
@@ -720,19 +888,29 @@ class ObjectSerializer:
         # raises a ValidationError that the caller reports as a SerializationException.
         # It is checked before the class test because a tuple alias is not a class.
         if get_origin(klass) is tuple:
-            return _tuple_adapter(klass).validate_python(
-                data, context=_WIRE_DECODE_CONTEXT
+            return _validated(
+                lambda: _tuple_adapter(klass).validate_python(
+                    data, context=_WIRE_DECODE_CONTEXT
+                ),
+                klass,
+                data,
+                trail,
             )
 
         if isinstance(klass, type) and issubclass(klass, BaseModel):
-            if hasattr(klass, "any_of_schemas") or hasattr(klass, "one_of_schemas"):
-                return self._deserialize_composed(data, klass)
+            if _is_union(klass):
+                return self._deserialize_composed(data, klass, trail)
             # The wire carries only the declared property names. Models also
             # accept the snake_case attribute name (populate_by_name, for
             # constructors), so a decode must opt out of that to keep a payload
             # key such as ``snake_case_name`` from populating ``snakeCaseName``.
-            return klass.model_validate(
-                data, by_alias=True, by_name=False, context=_WIRE_DECODE_CONTEXT
+            return _validated(
+                lambda: klass.model_validate(
+                    data, by_alias=True, by_name=False, context=_WIRE_DECODE_CONTEXT
+                ),
+                klass,
+                data,
+                trail,
             )
         elif klass is bytes:
             if isinstance(data, bytes):
@@ -796,7 +974,9 @@ class ObjectSerializer:
         else:
             return data
 
-    def _deserialize_composed(self, data: Any, klass: type[BaseModel]) -> Any:
+    def _deserialize_composed(
+        self, data: Any, klass: type[BaseModel], trail: Optional[_Path] = None
+    ) -> Any:
         """Deserialize data for oneOf/anyOf composed schemas.
 
         oneOf and a discriminated union keep FIRST-match semantics: the first
@@ -814,6 +994,8 @@ class ObjectSerializer:
         through `get_discriminator_value` so missing / empty / unknown
         discriminator values raise ValueError (matches the other SDKs)
         instead of silently wrapping the raw dict in `actual_instance`.
+        A failure inside the variant the discriminator names leaves its path in
+        ``trail``; a payload no variant accepts is a failure of the union itself.
         """
         # The model emits any_of_schemas / one_of_schemas as a declared-order
         # tuple so that trialling candidates below honours declaration order.
@@ -825,7 +1007,7 @@ class ObjectSerializer:
         if get_discriminator_value is not None and isinstance(data, dict):
             mapped = get_discriminator_value(data)
             if mapped:
-                instance = self._deserialize(data, mapped)
+                instance = self._deserialize(data, mapped, trail)
                 return klass.model_validate({"actual_instance": instance})
 
         if any_of_schemas:

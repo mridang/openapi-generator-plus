@@ -335,9 +335,7 @@ class TestPetApi:
         assert captured.get("content_type") == "image/jpeg"
 
     @pytest.mark.bhv("operations150")
-    async def test_set_pet_avatar_as_png_sends_the_image_png_variant(
-        self,
-    ) -> None:
+    async def test_set_pet_avatar_as_png_sends_the_image_png_variant(self) -> None:
         # setPetAvatarPng is the image/png variant of setPetAvatar (D261): it takes the same raw
         # body source and sends the declared image/png Content-Type, not the plain method's JSON.
         payload = b"\x89PNG\r\n\x1a\n"  # PNG signature

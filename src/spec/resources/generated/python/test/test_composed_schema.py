@@ -649,9 +649,7 @@ class TestOneOfNonDiscriminatorValidator:
         assert not isinstance(restored.actual_instance, list)
 
     @pytest.mark.bhv("unions023")
-    def test_a_byte_variant_of_a_one_of_round_trips_through_base64(
-        self,
-    ) -> None:
+    def test_a_byte_variant_of_a_one_of_round_trips_through_base64(self) -> None:
         raw = b"\x01\x02\x03\x04"
         wire = ObjectSerializer().serialize(SetPetAvatarThumbnailRequest(raw))
         restored = ObjectSerializer().deserialize(wire, SetPetAvatarThumbnailRequest)

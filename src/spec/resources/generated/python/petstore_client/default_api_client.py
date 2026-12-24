@@ -291,6 +291,16 @@ _IDEMPOTENT_METHODS = frozenset(
     {"GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE", "QUERY"}
 )
 
+# The methods that never get an idempotency key, because they are safe to repeat (D405).
+_SAFE_METHODS = frozenset(
+    [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "TRACE",
+    ]
+)
+
 
 def _is_retryable_status(status: int) -> bool:
     """Statuses worth retrying: 408, 409, 429 and 500 to 599 except 501."""
@@ -943,6 +953,9 @@ class DefaultApiClient:
        defaults, auth, operation headers)
     3. :attr:`TransportOptions.user_agent` -- injected if not already set
     4. :attr:`TransportOptions.inject_request_id` -- injected if not already set
+
+    The idempotency key (:attr:`TransportOptions.idempotency_header`) belongs to the
+    call and not to an attempt, so :class:`BaseApi` adds it once.
     """
 
     def __init__(
@@ -1069,6 +1082,23 @@ class DefaultApiClient:
                 "http": _CancellableHTTPConnectionPool,
                 "https": _CancellableHTTPSConnectionPool,
             }
+
+    def _idempotency_headers(self, method: str) -> Dict[str, str]:
+        """The generated idempotency key of one new call, as a header map (D405).
+
+        Empty when the options name no idempotency header, the method is safe to
+        repeat, or a default header of the transport or of the pool manager has
+        that name. The key belongs to the call and not to an attempt, so
+        :class:`BaseApi` asks for it once and sends it on every attempt.
+        """
+        name = self._transport_options.idempotency_header
+        if name is None or method.upper() in _SAFE_METHODS:
+            return {}
+        defaults = {
+            **dict(self._pool_manager.headers or {}),
+            **self._transport_options.default_headers,
+        }
+        return {} if _has_header(defaults, name) else {name: str(uuid.uuid4())}
 
     @property
     def transport_options(self) -> TransportOptions:
@@ -2011,6 +2041,9 @@ class DefaultApiClient:
 
             next_headers: Dict[str, str] = dict(current_headers)
             if not same_origin:
+                idempotency_name = (
+                    self._transport_options.idempotency_header or ""
+                ).lower()
                 # Guard 2: strip Authorization / Cookie /
                 # Proxy-Authorization on cross-origin hops, including
                 # the HTTPS -> HTTP downgrade case.
@@ -2018,8 +2051,10 @@ class DefaultApiClient:
                     # Besides the fixed list, any header whose name looks like a
                     # credential (key, token, secret: the S15 rule) is dropped, so
                     # a default header or a custom authenticator header cannot leak.
-                    if key.lower() in self._SENSITIVE_HEADERS or _is_sensitive_header(
-                        key
+                    # The idempotency key belongs to the call, so every hop sends it.
+                    lowered = key.lower()
+                    if lowered in self._SENSITIVE_HEADERS or (
+                        lowered != idempotency_name and _is_sensitive_header(key)
                     ):
                         del next_headers[key]
 
