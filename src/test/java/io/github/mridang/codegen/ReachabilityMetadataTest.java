@@ -40,9 +40,6 @@ class ReachabilityMetadataTest {
     /** The folders whose files are all included. */
     private static final Set<String> FOLDERS = new TreeSet<>();
 
-    @TempDir
-    private Path work;
-
     @BeforeAll
     static void readTheMetadata() throws IOException {
         final JsonNode metadata = JSON.readTree(METADATA.toFile());
@@ -109,7 +106,7 @@ class ReachabilityMetadataTest {
     }
 
     @Test
-    void aFolderThatHoldsAClassIsNoResourceFolder() throws IOException {
+    void aFolderThatHoldsAClassIsNoResourceFolder(@TempDir Path work) throws IOException {
         Files.createDirectories(work.resolve("templates/go"));
         Files.createDirectories(work.resolve("com/example"));
         Files.createDirectories(work.resolve("META-INF"));

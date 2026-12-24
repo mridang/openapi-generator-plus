@@ -46,6 +46,9 @@ done
 
 generate native "${native[@]}"
 grep -rq '/scripted/' "$work/native/script" || { echo "the normaliser script changed nothing" >&2; exit 1; }
+# Without Docker a formatter is skipped, and the log must say so.
+grep -q 'Skipping golang[^ ]* formatting' "$work/native.log" \
+  || { echo "the log does not say that the Go formatter was skipped" >&2; exit 1; }
 echo "native: $(find "$work/native" -type f | wc -l | tr -d ' ') files"
 
 if [ "$1" != docker ]; then
