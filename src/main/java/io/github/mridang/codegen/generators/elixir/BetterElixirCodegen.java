@@ -599,12 +599,13 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 || !(relativePath.endsWith(".ex") || relativePath.endsWith(".exs"))) {
             return null;
         }
-        final List<String> marked = new ArrayList<>(lines);
-        if (insideHeredoc(lines, index)
-                || withoutStringsOrSigils(lines.get(index)).length() <= maxLineLength()
-                || (index > 0 && lines.get(index - 1).trim().equals(CREDO_MAX_LINE_LENGTH_DISABLE))) {
-            return marked;
+        // The heredoc check reads the file from its first line, so it comes last.
+        if (withoutStringsOrSigils(lines.get(index)).length() <= maxLineLength()
+                || (index > 0 && lines.get(index - 1).trim().equals(CREDO_MAX_LINE_LENGTH_DISABLE))
+                || insideHeredoc(lines, index)) {
+            return lines;
         }
+        final List<String> marked = new ArrayList<>(lines);
         if (index > 0 && KEYWORD_ONLY.matcher(lines.get(index - 1)).matches()) {
             /* mix format moves a comment out from between a keyword (do:, else:) and its value, so the
              * mark goes above the keyword and covers both lines. */
@@ -676,15 +677,26 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     private static boolean insideHeredoc(List<String> lines, int index) {
         boolean inside = false;
         for (int line = 0; line < index; line++) {
-            final String text = lines.get(line).trim();
+            final String text = lines.get(line);
+            // The bounds of the trimmed line, without making it: every line above every long line is read here.
+            int start = 0;
+            int end = text.length();
+            while (end > start && text.charAt(end - 1) <= ' ') {
+                end--;
+            }
+            while (start < end && text.charAt(start) <= ' ') {
+                start++;
+            }
             if (inside) {
-                inside = !text.startsWith("\"\"\"");
-            } else if (text.endsWith("\"\"\"") && !text.equals("\"\"\"")) {
-                inside = true;
+                inside = !(end - start >= HEREDOC.length() && text.startsWith(HEREDOC, start));
+            } else {
+                inside = end - start > HEREDOC.length() && text.startsWith(HEREDOC, end - HEREDOC.length());
             }
         }
         return inside;
     }
+
+    private static final String HEREDOC = "\"\"\"";
 
     private static final String CREDO_MAX_LINE_LENGTH_DISABLE_TWO =
             "# credo:disable-for-lines:2 Credo.Check.Readability.MaxLineLength";

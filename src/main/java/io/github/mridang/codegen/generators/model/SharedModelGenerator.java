@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.model;
 
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -31,6 +32,8 @@ public final class SharedModelGenerator {
         private volatile ModelDecisions decisions;
         @Nullable
         private volatile Map<ModelId, DecidedModel> models;
+        @Nullable
+        private volatile Map<String, DecidedModel> modelsByTypeName;
         @Nullable
         private volatile Map<String, DecidedTuple> tuples;
         @Nullable
@@ -95,6 +98,28 @@ public final class SharedModelGenerator {
                 models = rendered;
             }
             return rendered;
+        }
+
+        /**
+         * The models by the name of their type, collected on the first call. A generator asks for a model by name for
+         * every operation, and a document has thousands of both.
+         *
+         * @return the models by type name; of two models with one name, the later one in the order of {@link #models}
+         */
+        public Map<String, DecidedModel> modelsByTypeName() {
+            final Map<String, DecidedModel> collected = modelsByTypeName;
+            return collected == null ? collectModelsByTypeName() : collected;
+        }
+
+        private synchronized Map<String, DecidedModel> collectModelsByTypeName() {
+            Map<String, DecidedModel> collected = modelsByTypeName;
+            if (collected == null) {
+                final Map<String, DecidedModel> byName = new HashMap<>();
+                models().values().forEach(model -> byName.put(model.typeName(), model));
+                collected = Collections.unmodifiableMap(byName);
+                modelsByTypeName = collected;
+            }
+            return collected;
         }
 
         /**

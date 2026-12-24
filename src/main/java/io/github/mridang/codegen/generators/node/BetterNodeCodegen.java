@@ -696,7 +696,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             final List<CodegenOperation> ops =
                     (List<CodegenOperation>) operations.get("operation");
             if (ops != null) {
-                markWrappedSuccessResponses(ops, allModels);
+                if (wrapperSource != allModels || wrapperSourceSize != allModels.size()) {
+                    wrapperNames = wrapperNamesOf(allModels);
+                    wrapperSource = allModels;
+                    wrapperSourceSize = allModels.size();
+                }
+                markWrappedSuccessResponses(ops, wrapperNames);
                 printSuccessMemberDecoders(ops, sharedModels());
                 boolean hasEnums = false;
                 boolean hasBinaryStream = false;
@@ -829,13 +834,15 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return stream.binary();
     }
 
-    /**
-     * A multi-2xx operation whose return type is a oneOf wrapper class builds each success row through
-     * that wrapper, so the declared return type holds the wrapper and never a bare variant (TS2740).
-     * Each row carries {@code wrapsReturn} and, when it wraps, {@code wrapClass}; the template reads them.
-     */
-    static void markWrappedSuccessResponses(
-            final List<CodegenOperation> ops, final List<ModelMap> allModels) {
+    /** The list {@link #wrapperNames} was read from, compared by identity: upstream hands it over for every tag. */
+    @Nullable private List<ModelMap> wrapperSource;
+
+    private int wrapperSourceSize = -1;
+
+    private Set<String> wrapperNames = Set.of();
+
+    /** The class names of the models that are written as a oneOf wrapper class. */
+    private static Set<String> wrapperNamesOf(final List<ModelMap> allModels) {
         final Set<String> wrapperNames = new HashSet<>();
         for (final ModelMap modelMap : allModels) {
             final CodegenModel candidate = modelMap.getModel();
@@ -846,6 +853,16 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 wrapperNames.add(modelMap.getModel().classname);
             }
         }
+        return wrapperNames;
+    }
+
+    /**
+     * A multi-2xx operation whose return type is a oneOf wrapper class builds each success row through
+     * that wrapper, so the declared return type holds the wrapper and never a bare variant (TS2740).
+     * Each row carries {@code wrapsReturn} and, when it wraps, {@code wrapClass}; the template reads them.
+     */
+    private static void markWrappedSuccessResponses(
+            final List<CodegenOperation> ops, final Set<String> wrapperNames) {
         for (final CodegenOperation op : ops) {
             final Object marked = op.vendorExtensions.get("op");
             if (!(marked instanceof Map) || op.returnType == null) {

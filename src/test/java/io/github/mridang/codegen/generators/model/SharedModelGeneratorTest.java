@@ -10,6 +10,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.swagger.v3.oas.models.OpenAPI;
@@ -70,6 +71,14 @@ class SharedModelGeneratorTest {
         assertEquals("Pet", resolved.typeName(ModelId.of("Pet")));
         assertNull(resolved.typeName(ModelId.of("Missing")));
         resolved.models().forEach((id, model) -> assertEquals(model.typeName(), resolved.typeName(id)));
+    }
+
+    @Test
+    void aModelIsFoundByTheNameOfItsType() {
+        SharedModelGenerator.Result r = SharedModelGenerator.resolve(petComponents(), java(), PipelineInput.DEFAULT);
+        assertEquals(r.models().size(), r.modelsByTypeName().size());
+        r.models().values().forEach(model -> assertSame(model, r.modelsByTypeName().get(model.typeName())));
+        assertSame(r.modelsByTypeName(), r.modelsByTypeName());
     }
 
     @Test
