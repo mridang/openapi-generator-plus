@@ -92,13 +92,22 @@ class ObjectSerializer
      */
     private static ?array $unionPath = null;
 
+    /** How many {@see deserialize()} calls are running inside each other. */
+    private static int $decodeCalls = 0;
+
+    /**
+     * @var \WeakMap<\Throwable, list<int|string>>|null the path of the value each decode failure is
+     *                                                 about, from where it was last caught
+     */
+    private static ?\WeakMap $failurePaths = null;
+
     /** Whether the payload a union's build() is deciding on is the JSON text `[]`, which no model reads. */
     private static bool $emptyList = false;
 
     /** @var string|null the per-process marker of a number-shaped decimal on its way to json_encode */
     private static ?string $decimalMarker = null;
 
-    /** @var array<class-string, array<string, array{0: string, 1: string, 2: bool}>> the decimal and model properties of each class */
+    /** @var array<class-string, array<string, array{0: string, 1: string, 2: bool, 3: bool}>> the decimal and model properties of each class */
     private static array $decimalPlans = [];
 
     /**
@@ -713,8 +722,10 @@ class ObjectSerializer
 
     /**
      * The wire name of a model property: its SerializedName, or its PHP name.
+     *
+     * @internal
      */
-    private static function wireNameOf(\ReflectionProperty $property): string
+    public static function wireNameOf(\ReflectionProperty $property): string
     {
         $wireName = $property->getName();
         foreach (
@@ -1099,6 +1110,7 @@ class ObjectSerializer
             self::$numberTexts = null;
             self::$numberTextsBuilt = false;
         }
+        self::$decodeCalls++;
         try {
             if (is_string($data)) {
                 self::assertJsonDepth($data);
@@ -1108,7 +1120,7 @@ class ObjectSerializer
 
             return $decoded;
         } catch (SerializationException $e) {
-            throw $e;
+            throw self::withFailurePath($e);
         } catch (
             \InvalidArgumentException
             | \RuntimeException
@@ -1116,17 +1128,105 @@ class ObjectSerializer
             | \JsonException
             | \DateException $e
         ) {
-            throw new SerializationException(
-                'Failed to deserialize JSON: ' . $e->getMessage(),
-                0,
-                $e
-            );
+            throw self::withFailurePath(self::asDecodeFailure('Failed to deserialize JSON: ' . $e->getMessage(), $e));
         } finally {
+            self::$decodeCalls--;
             self::$sourceText = $outerText;
             self::$numberTexts = $outerNumbers;
             self::$numberTextsBuilt = $outerBuilt;
             self::$unionPath = $outerUnionPath;
         }
+    }
+
+    /**
+     * Records that a decode failure is about a value held under $segment, which goes in front of the
+     * path recorded further in, and returns the failure to throw on. A list index is an int, and the
+     * wire name of a property or a map key is a string.
+     *
+     * @internal
+     */
+    public static function failedAt(\Throwable $failure, int|string $segment): \Throwable
+    {
+        self::rememberFailurePath($failure, [$segment, ...self::failurePath($failure)]);
+
+        return $failure;
+    }
+
+    /**
+     * The path recorded for a decode failure, empty when it is about the whole value.
+     *
+     * @return list<int|string>
+     */
+    private static function failurePath(\Throwable $failure): array
+    {
+        return self::$failurePaths !== null && isset(self::$failurePaths[$failure])
+            ? self::$failurePaths[$failure]
+            : [];
+    }
+
+    /**
+     * @param list<int|string> $path
+     */
+    private static function rememberFailurePath(\Throwable $failure, array $path): void
+    {
+        if (self::$failurePaths === null) {
+            /** @var \WeakMap<\Throwable, list<int|string>> $created */
+            $created = new \WeakMap();
+            self::$failurePaths = $created;
+        }
+        self::$failurePaths[$failure] = $path;
+    }
+
+    /**
+     * The serialization error raised for a native failure, which keeps the path recorded for it.
+     */
+    private static function asDecodeFailure(string $message, \Throwable $cause): SerializationException
+    {
+        $failure = new SerializationException($message, 0, $cause);
+        self::rememberFailurePath($failure, self::failurePath($cause));
+
+        return $failure;
+    }
+
+    /**
+     * The error the caller of the outermost {@see deserialize()} receives (D407): its text ends with
+     * the path of the value that failed. A failure of the whole value, or one still inside another
+     * decode, is returned unchanged.
+     */
+    private static function withFailurePath(SerializationException $failure): SerializationException
+    {
+        $path = self::failurePath($failure);
+        if (self::$decodeCalls > 1 || $path === []) {
+            return $failure;
+        }
+
+        return new SerializationException(
+            $failure->getMessage() . '{{{decodePath.open}}}' . self::failurePathText($path) . '{{{decodePath.close}}}',
+            $failure->getCode(),
+            $failure->getPrevious()
+        );
+    }
+
+    /**
+     * Writes a path: names joined by a separator, a list index in brackets, and a name with any
+     * other character as a quoted key in brackets.
+     *
+     * @param list<int|string> $path
+     */
+    private static function failurePathText(array $path): string
+    {
+        $text = '';
+        foreach ($path as $segment) {
+            if (is_int($segment)) {
+                $text .= '[' . $segment . ']';
+            } elseif (preg_match('/\A[{{{decodePath.plainNameClass}}}]+\z/', $segment) === 1) {
+                $text .= ($text === '' ? '' : '{{{decodePath.separator}}}') . $segment;
+            } else {
+                $text .= '["' . addcslashes($segment, '"\\') . '"]';
+            }
+        }
+
+        return $text;
     }
 
     /** @var array<class-string, array<string, string>> the wire format of each marked property, by class */
@@ -1145,8 +1245,13 @@ class ObjectSerializer
             return;
         }
         if (is_array($value) || $value instanceof \Ds\Collection) {
-            foreach ($value as $item) {
-                self::assertWireFormats($item, $depth + 1);
+            foreach ($value as $key => $item) {
+                try {
+                    self::assertWireFormats($item, $depth + 1);
+                } catch (\InvalidArgumentException $e) {
+                    /** @var int|string $key */
+                    throw self::failedAt($e, $value instanceof \Ds\Map ? (string) $key : $key);
+                }
             }
 
             return;
@@ -1167,12 +1272,25 @@ class ObjectSerializer
         }
         foreach (get_object_vars($value) as $name => $item) {
             $format = self::$wireFormatsByClass[$class][$name] ?? null;
-            if ($format !== null && is_string($item) && !self::isWireFormat($format, $item)) {
-                throw new \InvalidArgumentException(
-                    "Value for $name is not a valid $format: " . self::describeValue($item)
+            try {
+                if ($format !== null && is_string($item) && !self::isWireFormat($format, $item)) {
+                    throw new \InvalidArgumentException(
+                        "Value for $name is not a valid $format: " . self::describeValue($item)
+                    );
+                }
+                self::assertWireFormats($item, $depth + 1);
+            } catch (\InvalidArgumentException $e) {
+                if ($name === 'additionalProperties') {
+                    /* The entries of the open map sit in the model's own JSON object. */
+                    throw $e;
+                }
+                throw self::failedAt(
+                    $e,
+                    self::isTupleValue($value)
+                        ? (int) array_search($name, array_keys(get_object_vars($value)), true)
+                        : self::wireNameOf(new \ReflectionProperty($value, $name))
                 );
             }
-            self::assertWireFormats($item, $depth + 1);
         }
     }
 
@@ -1266,6 +1384,23 @@ class ObjectSerializer
     }
 
     /**
+     * Decodes one element of a list or map, or one position of a tuple, that is already a decoded
+     * JSON value. A failure in it is recorded under its index or key.
+     *
+     * @param list<int|string>|null $path where the container sits in the JSON text being decoded
+     */
+    private static function deserializeElement(mixed $value, string $class, int|string $segment, ?array $path): mixed
+    {
+        try {
+            self::assertModelElementPresent($value, self::qualifySchemaName($class));
+
+            return self::deserializeInternal($value, $class, null, true, $path === null ? null : [...$path, $segment]);
+        } catch (\Throwable $e) {
+            throw self::failedAt($e, $segment);
+        }
+    }
+
+    /**
      * Internal recursive deserialization implementation.
      *
      * Native serializer exceptions raised here are caught and wrapped by the
@@ -1340,14 +1475,7 @@ class ObjectSerializer
                 $mapItems = [];
                 /** @var array<array-key, mixed> $data */
                 foreach ($data as $key => $value) {
-                    self::assertModelElementPresent($value, $inner);
-                    $mapItems[(string) $key] = self::deserializeInternal(
-                        $value,
-                        $inner,
-                        null,
-                        true,
-                        $path === null ? null : [...$path, $key]
-                    );
+                    $mapItems[(string) $key] = self::deserializeElement($value, $inner, (string) $key, $path);
                 }
                 return new \Ds\Map($mapItems);
             }
@@ -1355,14 +1483,7 @@ class ObjectSerializer
             $listItems = [];
             /** @var array<array-key, mixed> $data */
             foreach ($data as $index => $value) {
-                self::assertModelElementPresent($value, $inner);
-                $listItems[] = self::deserializeInternal(
-                    $value,
-                    $inner,
-                    null,
-                    true,
-                    $path === null ? null : [...$path, $index]
-                );
+                $listItems[] = self::deserializeElement($value, $inner, $index, $path);
             }
             return $container === 'Set' ? new \Ds\Set($listItems) : new \Ds\Vector($listItems);
         }
@@ -1377,14 +1498,8 @@ class ObjectSerializer
             $subClass = substr($class, 0, -2);
             $values = [];
             foreach ($data as $index => $value) {
-                self::assertModelElementPresent($value, self::qualifySchemaName($subClass));
-                $values[] = self::deserializeInternal(
-                    $value,
-                    $subClass,
-                    null,
-                    true,
-                    $path === null ? null : [...$path, $index]
-                );
+                /** @var int|string $index */
+                $values[] = self::deserializeElement($value, $subClass, $index, $path);
             }
             return $values;
         }
@@ -1405,14 +1520,7 @@ class ObjectSerializer
                 $subClass = self::qualifySchemaName(trim($subClassArray[1]));
                 /** @var array<string, mixed> $data */
                 foreach ($data as $key => $value) {
-                    self::assertModelElementPresent($value, $subClass);
-                    $deserialized[$key] = self::deserializeInternal(
-                        $value,
-                        $subClass,
-                        null,
-                        true,
-                        $path === null ? null : [...$path, $key]
-                    );
+                    $deserialized[$key] = self::deserializeElement($value, $subClass, (string) $key, $path);
                 }
             }
             return $deserialized;
@@ -1686,15 +1794,14 @@ class ObjectSerializer
                 $type = $types[$index];
                 $nullable = str_starts_with($type, '?');
                 if ($value === null && !$nullable) {
-                    throw new \InvalidArgumentException("Null is not a valid element $index of '$class'");
+                    throw self::failedAt(
+                        new \InvalidArgumentException("Null is not a valid element $index of '$class'"),
+                        $index
+                    );
                 }
-                $elements[] = self::deserializeInternal(
-                    $value,
-                    self::qualifySchemaName(ltrim($type, '?')),
-                    null,
-                    true,
-                    $path === null ? null : [...$path, $index]
-                );
+                $elements[] = $value === null
+                    ? null
+                    : self::deserializeElement($value, self::qualifySchemaName(ltrim($type, '?')), $index, $path);
             }
 
             return $class::fromArray($elements);
@@ -1772,7 +1879,7 @@ class ObjectSerializer
             } catch (SerializationException $e) {
                 throw $e;
             } catch (\Throwable $e) {
-                throw new SerializationException(self::decodeFailureMessage($e, $payload), 0, $e);
+                throw self::asDecodeFailure(self::decodeFailureMessage($e, $payload), $e);
             }
         }
 
@@ -1805,7 +1912,7 @@ class ObjectSerializer
         } catch (SerializationException $e) {
             throw $e;
         } catch (\Throwable $e) {
-            throw new SerializationException(self::decodeFailureMessage($e, $data), 0, $e);
+            throw self::asDecodeFailure(self::decodeFailureMessage($e, $data), $e);
         }
     }
 
@@ -1853,9 +1960,9 @@ class ObjectSerializer
 
     /**
      * The message of a decode failure. The Symfony enum and type errors name the expected
-     * type but not the value that was refused, so when the failure carries the path of the
-     * property it came from, the wire value found at that path in the decoded payload is
-     * added, as a JSON literal.
+     * type but not the value that was refused, so when the failure was recorded under a property
+     * ({@see failedAt()}), the wire value found at that path in the decoded payload is added, as a
+     * JSON literal. The path itself is added once, by {@see withFailurePath()}.
      */
     private static function decodeFailureMessage(\Throwable $e, mixed $payload): string
     {
@@ -1863,12 +1970,12 @@ class ObjectSerializer
         if (!($e instanceof NotNormalizableValueException) || !is_array($payload)) {
             return $message;
         }
-        $path = $e->getPath();
-        if ($path === null || $path === '') {
+        $path = self::failurePath($e);
+        if ($path === []) {
             return $message;
         }
         $value = $payload;
-        foreach (explode('.', $path) as $segment) {
+        foreach ($path as $segment) {
             if (!is_array($value) || !array_key_exists($segment, $value)) {
                 return $message;
             }
@@ -1877,7 +1984,7 @@ class ObjectSerializer
         if (!is_scalar($value)) {
             return $message;
         }
-        return $message . sprintf(' (got %s at "%s")', json_encode($value, JSON_UNESCAPED_SLASHES), $path);
+        return $message . sprintf(' (got %s)', json_encode($value, JSON_UNESCAPED_SLASHES));
     }
 
     /**
@@ -1956,11 +2063,11 @@ class ObjectSerializer
                 && $paramType !== null
                 && !$paramType->allowsNull()
             ) {
-                throw new \InvalidArgumentException(sprintf(
+                throw self::failedAt(new \InvalidArgumentException(sprintf(
                     "Required property '%s' on %s must not be null",
                     $wireName,
                     $class
-                ));
+                )), $wireName);
             }
         }
     }
@@ -2009,11 +2116,11 @@ class ObjectSerializer
             }
             if ($typeName === 'float' && is_float($value) && !is_finite($value)) {
                 /* 1e400 overflows to INF in json_decode; a decoded number must be finite. */
-                throw new \InvalidArgumentException(sprintf(
+                throw self::failedAt(new \InvalidArgumentException(sprintf(
                     "Expected a finite number for property '%s' on %s but got a non-finite value",
                     $serializedName,
                     $class
-                ));
+                )), $serializedName);
             }
             $valid = match ($typeName) {
                 'int' => is_int($value),
@@ -2024,13 +2131,13 @@ class ObjectSerializer
                 default => true,
             };
             if (!$valid) {
-                throw new \InvalidArgumentException(sprintf(
+                throw self::failedAt(new \InvalidArgumentException(sprintf(
                     "Gap S: property '%s' on %s expects %s, got %s",
                     $serializedName,
                     $class,
                     $typeName,
                     get_debug_type($value)
-                ));
+                )), $serializedName);
             }
         }
     }
@@ -2261,14 +2368,19 @@ class ObjectSerializer
                 continue;
             }
             $value = $data[$wireName];
+            $isMap = $byteProperties[$property->getName()] === 'map';
             $elements = is_array($value) ? $value : [$value];
-            foreach ($elements as $element) {
+            foreach ($elements as $key => $element) {
                 if (is_string($element) && !self::isStrictBase64($element)) {
-                    throw new \InvalidArgumentException(sprintf(
+                    $failure = new \InvalidArgumentException(sprintf(
                         "Invalid base64 for format: byte property '%s' on %s",
                         $wireName,
                         $class
                     ));
+                    if (is_array($value)) {
+                        self::failedAt($failure, $isMap ? (string) $key : $key);
+                    }
+                    throw self::failedAt($failure, $wireName);
                 }
             }
         }
@@ -2325,14 +2437,17 @@ class ObjectSerializer
             $value = $data[$wireName];
             if (is_array($value) && array_is_list($value)) {
                 /* An array of `format: date` reads each element as a calendar day, as a \DateTime. */
-                $data[$wireName] = array_map(
-                    static fn (mixed $each): mixed => is_string($each)
-                        ? self::parseRfc3339(self::readDay($each))
-                        : $each,
-                    $value
+                $data[$wireName] = self::readDateItems(
+                    $value,
+                    $wireName,
+                    static fn (string $day): \DateTime => self::parseRfc3339(self::readDay($day))
                 );
             } elseif (is_string($value)) {
-                $data[$wireName] = self::readDay($value);
+                try {
+                    $data[$wireName] = self::readDay($value);
+                } catch (\InvalidArgumentException $e) {
+                    throw self::failedAt($e, $wireName);
+                }
             }
         }
         /* An array of `format: date-time` reads each element as a \DateTime, so the elements are
@@ -2340,14 +2455,34 @@ class ObjectSerializer
         foreach (self::dateProperties($class, 'DATE_TIME_ITEM_PROPERTIES') as $wireName) {
             $value = $data[$wireName] ?? null;
             if (is_array($value) && array_is_list($value)) {
-                $data[$wireName] = array_map(
-                    static fn (mixed $each): mixed => is_string($each) ? self::parseRfc3339($each) : $each,
-                    $value
-                );
+                $data[$wireName] = self::readDateItems($value, $wireName, self::parseRfc3339(...));
             }
         }
 
         return $data;
+    }
+
+    /**
+     * Reads each text of a list property with $read; an element that is not a text is kept.
+     *
+     * @param list<mixed>                  $items
+     * @param \Closure(string): \DateTime $read
+     * @return list<mixed>
+     */
+    private static function readDateItems(array $items, string $wireName, \Closure $read): array
+    {
+        foreach ($items as $index => $item) {
+            if (!is_string($item)) {
+                continue;
+            }
+            try {
+                $items[$index] = $read($item);
+            } catch (\InvalidArgumentException $e) {
+                throw self::failedAt(self::failedAt($e, $index), $wireName);
+            }
+        }
+
+        return $items;
     }
 
     /**
@@ -2394,8 +2529,11 @@ class ObjectSerializer
                         }
                         $value = $data[$wireName];
                         if (is_int($value) && ($value < -2147483648 || $value > 2147483647)) {
-                            throw new \InvalidArgumentException(
-                                sprintf("Property '%s' is outside the int32 range", $wireName)
+                            throw self::failedAt(
+                                new \InvalidArgumentException(
+                                    sprintf("Property '%s' is outside the int32 range", $wireName)
+                                ),
+                                $wireName
                             );
                         }
                     }
@@ -2425,7 +2563,11 @@ class ObjectSerializer
     {
         foreach (self::publicModelProperties($result) as $wireName => $property) {
             if (array_key_exists($wireName, $data)) {
-                self::captureNestedAdditionalProperties($property->getValue($result), $data[$wireName]);
+                try {
+                    self::captureNestedAdditionalProperties($property->getValue($result), $data[$wireName]);
+                } catch (\Throwable $e) {
+                    throw self::failedAt($e, $wireName);
+                }
             }
         }
         if (!property_exists($result, 'additionalProperties')) {
@@ -2458,16 +2600,20 @@ class ObjectSerializer
                 /* A typed bucket decodes each extra like the element of a map of the
                  * same type: a wrong JSON type fails and a null is rejected unless the
                  * value schema is nullable. */
-                if ($value === null && !$nullable) {
-                    throw new \InvalidArgumentException(
-                        sprintf("Null is not a valid additional property value for '%s'", (string) $key)
-                    );
-                }
-                $value = self::deserializeInternal($value, self::qualifySchemaName($valueType), null, true);
-                if ($int32 && is_int($value) && ($value < -2147483648 || $value > 2147483647)) {
-                    throw new \InvalidArgumentException(
-                        sprintf("Additional property '%s' is outside the int32 range", (string) $key)
-                    );
+                try {
+                    if ($value === null && !$nullable) {
+                        throw new \InvalidArgumentException(
+                            sprintf("Null is not a valid additional property value for '%s'", (string) $key)
+                        );
+                    }
+                    $value = self::deserializeInternal($value, self::qualifySchemaName($valueType), null, true);
+                    if ($int32 && is_int($value) && ($value < -2147483648 || $value > 2147483647)) {
+                        throw new \InvalidArgumentException(
+                            sprintf("Additional property '%s' is outside the int32 range", (string) $key)
+                        );
+                    }
+                } catch (\Throwable $e) {
+                    throw self::failedAt($e, (string) $key);
                 }
             }
             $extra[(string) $key] = $value;
@@ -2504,7 +2650,11 @@ class ObjectSerializer
         if ($value instanceof \Ds\Map) {
             foreach ($value as $key => $item) {
                 if ((is_int($key) || is_string($key)) && array_key_exists($key, $raw)) {
-                    self::captureNestedAdditionalProperties($item, $raw[$key]);
+                    try {
+                        self::captureNestedAdditionalProperties($item, $raw[$key]);
+                    } catch (\Throwable $e) {
+                        throw self::failedAt($e, (string) $key);
+                    }
                 }
             }
             return;
@@ -2516,7 +2666,11 @@ class ObjectSerializer
             }
             foreach ($items as $key => $item) {
                 if (array_key_exists($key, $raw)) {
-                    self::captureNestedAdditionalProperties($item, $raw[$key]);
+                    try {
+                        self::captureNestedAdditionalProperties($item, $raw[$key]);
+                    } catch (\Throwable $e) {
+                        throw self::failedAt($e, $key);
+                    }
                 }
             }
             return;
@@ -3123,26 +3277,34 @@ class ObjectSerializer
         if ($depth > self::MAX_JSON_DEPTH) {
             return $data;
         }
-        foreach (self::decimalPlan($class) as $wireName => [$kind, $target, $stringShaped]) {
+        foreach (self::decimalPlan($class) as $wireName => [$kind, $target, $stringShaped, $isMap]) {
             if (!array_key_exists($wireName, $data) || $data[$wireName] === null) {
                 continue;
             }
             $value = $data[$wireName];
             $at = $path === null ? null : [...$path, $wireName];
-            if ($kind === 'decimal') {
-                $data[$wireName] = self::readDecimal($value, $stringShaped, $at, $wireName);
-            } elseif ($kind === 'model' && is_array($value)) {
-                $data[$wireName] = self::liftDecimals($value, self::concreteClass($target, $value), $at, $depth + 1);
-            } elseif (is_array($value)) {
-                foreach ($value as $key => $item) {
-                    $itemAt = $at === null ? null : [...$at, $key];
-                    if ($kind === 'decimals') {
-                        $value[$key] = self::readDecimal($item, $stringShaped, $itemAt, $wireName);
-                    } elseif (is_array($item)) {
-                        $value[$key] = self::liftDecimals($item, self::concreteClass($target, $item), $itemAt, $depth + 1);
+            try {
+                if ($kind === 'decimal') {
+                    $data[$wireName] = self::readDecimal($value, $stringShaped, $at, $wireName);
+                } elseif ($kind === 'model' && is_array($value)) {
+                    $data[$wireName] = self::liftDecimals($value, self::concreteClass($target, $value), $at, $depth + 1);
+                } elseif (is_array($value)) {
+                    foreach ($value as $key => $item) {
+                        $itemAt = $at === null ? null : [...$at, $key];
+                        try {
+                            if ($kind === 'decimals') {
+                                $value[$key] = self::readDecimal($item, $stringShaped, $itemAt, $wireName);
+                            } elseif (is_array($item)) {
+                                $value[$key] = self::liftDecimals($item, self::concreteClass($target, $item), $itemAt, $depth + 1);
+                            }
+                        } catch (\InvalidArgumentException $e) {
+                            throw self::failedAt($e, $isMap ? (string) $key : $key);
+                        }
                     }
+                    $data[$wireName] = $value;
                 }
-                $data[$wireName] = $value;
+            } catch (\InvalidArgumentException $e) {
+                throw self::failedAt($e, $wireName);
             }
         }
 
@@ -3188,7 +3350,7 @@ class ObjectSerializer
      * (`decimal`, `decimals` for a list or map of them, `model`, `models`), the model class, and
      * whether a decimal travels as a JSON string.
      *
-     * @return array<string, array{0: string, 1: string, 2: bool}>
+     * @return array<string, array{0: string, 1: string, 2: bool, 3: bool}>
      */
     private static function decimalPlan(string $class): array
     {
@@ -3207,7 +3369,7 @@ class ObjectSerializer
             $typeName = ltrim($type->getName(), '\\');
             $stringShaped = self::isDecimalString($property);
             if ($typeName === BigDecimal::class) {
-                $plan[self::wireNameOf($property)] = ['decimal', '', $stringShaped];
+                $plan[self::wireNameOf($property)] = ['decimal', '', $stringShaped, false];
                 continue;
             }
             if (str_starts_with($typeName, 'Ds\\')) {
@@ -3216,15 +3378,16 @@ class ObjectSerializer
                     continue;
                 }
                 $element = ltrim($inner[1], '\\');
+                $isMap = $typeName === \Ds\Map::class;
                 if ($element === BigDecimal::class) {
-                    $plan[self::wireNameOf($property)] = ['decimals', '', $stringShaped];
+                    $plan[self::wireNameOf($property)] = ['decimals', '', $stringShaped, $isMap];
                 } elseif (str_starts_with($element, '{{modelPackage}}\\') && class_exists($element)) {
-                    $plan[self::wireNameOf($property)] = ['models', $element, false];
+                    $plan[self::wireNameOf($property)] = ['models', $element, false, $isMap];
                 }
                 continue;
             }
             if (str_starts_with($typeName, '{{modelPackage}}\\') && !enum_exists($typeName)) {
-                $plan[self::wireNameOf($property)] = ['model', $typeName, false];
+                $plan[self::wireNameOf($property)] = ['model', $typeName, false, false];
             }
         }
         self::$decimalPlans[$class] = $plan;

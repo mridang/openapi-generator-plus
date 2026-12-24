@@ -56,4 +56,16 @@ final class PreciseDuration extends \DateInterval
     public function __construct()
     {
     }
+
+    /**
+     * A duration of whole microseconds, as its seconds and their fraction.
+     */
+    public static function ofMicroseconds(int $microseconds): self
+    {
+        $duration = new self();
+        $duration->s = intdiv($microseconds, 1000000);
+        $duration->f = ($microseconds % 1000000) / 1000000.0;
+
+        return $duration;
+    }
 }

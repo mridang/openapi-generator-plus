@@ -173,26 +173,30 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
      */
     private static function decodeBytes(mixed $wire, string $shape, string $class, string $property): mixed
     {
-        $decode = static function (mixed $encoded) use ($class, $property): mixed {
+        $decode = static function (mixed $encoded, int|string|null $segment = null) use ($class, $property): mixed {
             if (!is_string($encoded)) {
                 return $encoded;
             }
             $raw = \{{invokerPackage}}\ObjectSerializer::isStrictBase64($encoded) ? base64_decode($encoded, true) : false;
             if ($raw === false) {
-                throw new \InvalidArgumentException(sprintf(
+                $failure = new \InvalidArgumentException(sprintf(
                     "Invalid base64 for format: byte property '%s' on %s",
                     $property,
                     $class
                 ));
+                throw $segment === null ? $failure : \{{invokerPackage}}\ObjectSerializer::failedAt($failure, $segment);
             }
 
             return $raw;
         };
-        if ($shape === 'scalar') {
-            return $decode($wire);
+        if ($shape === 'scalar' || !is_array($wire)) {
+            return $shape === 'scalar' ? $decode($wire) : $wire;
+        }
+        foreach ($wire as $key => $encoded) {
+            $wire[$key] = $decode($encoded, $shape === 'map' ? (string) $key : $key);
         }
 
-        return is_array($wire) ? array_map($decode, $wire) : $wire;
+        return $wire;
     }
 
     /**
@@ -234,6 +238,33 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
     }
 
     /**
+     * Decodes one constructor argument with {@see denormalizeArgument()}; a failure in it is
+     * recorded under the wire name of its property.
+     *
+     * @param \ReflectionClass<object> $class
+     * @param array<string, mixed> $context
+     */
+    protected function denormalizeParameter(
+        \ReflectionClass $class,
+        \ReflectionParameter $parameter,
+        string $parameterName,
+        mixed $parameterData,
+        array $context,
+        ?string $format = null,
+    ): mixed {
+        try {
+            return $this->denormalizeArgument($class, $parameter, $parameterName, $parameterData, $context, $format);
+        } catch (\Throwable $e) {
+            throw \{{invokerPackage}}\ObjectSerializer::failedAt(
+                $e,
+                $class->hasProperty($parameter->getName())
+                    ? \{{invokerPackage}}\ObjectSerializer::wireNameOf($class->getProperty($parameter->getName()))
+                    : $parameter->getName()
+            );
+        }
+    }
+
+    /**
      * Pre-empt Symfony's validateAndDenormalize for parameters whose
      * declared type is one of the three Ds containers. Read the inner
      * element type from the constructor's PHPDoc generic, denormalize
@@ -244,7 +275,7 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
      * @param \ReflectionClass<object> $class
      * @param array<string, mixed> $context
      */
-    protected function denormalizeParameter(
+    private function denormalizeArgument(
         \ReflectionClass $class,
         \ReflectionParameter $parameter,
         string $parameterName,
@@ -286,67 +317,13 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
                 }
 
                 $innerType = $this->readPhpDocInnerType($parameter);
-                /* A nested Ds container inner type (e.g. `Ds\Vector<int>`)
-                 * is not a class but a typed-container string. Reconstruct
-                 * each element through ObjectSerializer::deserialize, which
-                 * descends one container level per recursion and rebuilds
-                 * the innermost leaves into their declared \Ds\Vector /
-                 * \Ds\Set / \Ds\Map — matching the encode path
-                 * (DsVectorNormalizer recurses on normalize) so a
-                 * nested-container model field round-trips. Without this,
-                 * the class_exists guard below is false for the nested
-                 * generic and each inner element would be left as a raw
-                 * PHP array, violating the declared container contract. */
-                $innerIsContainer = $innerType !== null
-                    && preg_match('/^Ds\\\\(?:Vector|Set|Map)<.+>$/', $innerType) === 1;
+                $isMap = $className === \Ds\Map::class;
                 $items = [];
                 foreach ($parameterData as $itemKey => $item) {
-                    if ($innerIsContainer && is_array($item)) {
-                        /** @var string $innerType */
-                        $items[$itemKey] = \{{invokerPackage}}\ObjectSerializer::deserialize($item, $innerType);
-                    } elseif (
-                        $innerType !== null
-                        && class_exists($innerType)
-                        && method_exists($innerType, 'build')
-                        && method_exists($innerType, 'getActualInstance')
-                    ) {
-                        /* A oneOf or anyOf element may be a scalar, which the model branch below
-                         * would leave raw: it is resolved through the union's own build() rules, as a
-                         * property of that union type is (D235). */
-                        $items[$itemKey] = $innerType::build($item);
-                    } elseif (
-                        $innerType !== null
-                        && ((is_array($item) && class_exists($innerType)) || enum_exists($innerType))
-                    ) {
-                        /* AbstractObjectNormalizer's parent stores the chain
-                         * Serializer on a nullable property — Symfony's
-                         * Serializer constructor calls setSerializer on every
-                         * normalizer that implements SerializerAwareInterface,
-                         * which we do, so by the time this code path runs the
-                         * chain reference is always populated. Narrow it for
-                         * PHPStan and fail loudly if the wiring ever changes
-                         * upstream so the bug stays visible rather than turning
-                         * into a NullPointerException at runtime. */
-                        $serializer = $this->serializer;
-                        if (!$serializer instanceof \Symfony\Component\Serializer\Normalizer\DenormalizerInterface) {
-                            throw new \LogicException(
-                                'DsAwareObjectNormalizer dispatched before the Symfony Serializer chain initialised it.',
-                            );
-                        }
-                        $items[$itemKey] = $serializer->denormalize($item, $innerType, $format, $context);
-                    } elseif ($innerType === 'object' && is_array($item)) {
-                        $items[$itemKey] = \{{invokerPackage}}\ObjectSerializer::toFreeFormObject($item);
-                    } else {
-                        /* PHP reads an integer beyond 64 bits as a float, and nothing below this
-                         * point checks an element, so a value that is not an integer stops here. */
-                        if ($innerType === 'int' && $item !== null && !is_int($item)) {
-                            throw new \InvalidArgumentException(sprintf(
-                                "Element '%s' of '%s' is not a 64-bit integer",
-                                (string) $itemKey,
-                                $parameter->getName()
-                            ));
-                        }
-                        $items[$itemKey] = $item;
+                    try {
+                        $items[$itemKey] = $this->denormalizeItem($item, $innerType, $itemKey, $parameter->getName(), $format, $context);
+                    } catch (\Throwable $e) {
+                        throw \{{invokerPackage}}\ObjectSerializer::failedAt($e, $isMap ? (string) $itemKey : $itemKey);
                     }
                 }
 
@@ -356,6 +333,85 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
         }
 
         return parent::denormalizeParameter($class, $parameter, $parameterName, $parameterData, $context, $format);
+    }
+
+    /**
+     * Decodes one element of a Ds container held by a model property.
+     *
+     * @param array<string, mixed> $context
+     */
+    private function denormalizeItem(
+        mixed $item,
+        ?string $innerType,
+        int|string $itemKey,
+        string $property,
+        ?string $format,
+        array $context,
+    ): mixed {
+        /* A nested Ds container inner type (e.g. `Ds\Vector<int>`)
+         * is not a class but a typed-container string. Reconstruct
+         * each element through ObjectSerializer::deserialize, which
+         * descends one container level per recursion and rebuilds
+         * the innermost leaves into their declared \Ds\Vector /
+         * \Ds\Set / \Ds\Map — matching the encode path
+         * (DsVectorNormalizer recurses on normalize) so a
+         * nested-container model field round-trips. Without this,
+         * the class_exists guard below is false for the nested
+         * generic and each inner element would be left as a raw
+         * PHP array, violating the declared container contract. */
+        $innerIsContainer = $innerType !== null
+            && preg_match('/^Ds\\\\(?:Vector|Set|Map)<.+>$/', $innerType) === 1;
+        if ($innerIsContainer && is_array($item)) {
+            /** @var string $innerType */
+            return \{{invokerPackage}}\ObjectSerializer::deserialize($item, $innerType);
+        }
+        if (
+            $innerType !== null
+            && class_exists($innerType)
+            && method_exists($innerType, 'build')
+            && method_exists($innerType, 'getActualInstance')
+        ) {
+            /* A oneOf or anyOf element may be a scalar, which the model branch below
+             * would leave raw: it is resolved through the union's own build() rules, as a
+             * property of that union type is (D235). */
+            return $innerType::build($item);
+        }
+        if (
+            $innerType !== null
+            && ((is_array($item) && class_exists($innerType)) || enum_exists($innerType))
+        ) {
+            /* AbstractObjectNormalizer's parent stores the chain
+             * Serializer on a nullable property — Symfony's
+             * Serializer constructor calls setSerializer on every
+             * normalizer that implements SerializerAwareInterface,
+             * which we do, so by the time this code path runs the
+             * chain reference is always populated. Narrow it for
+             * PHPStan and fail loudly if the wiring ever changes
+             * upstream so the bug stays visible rather than turning
+             * into a NullPointerException at runtime. */
+            $serializer = $this->serializer;
+            if (!$serializer instanceof \Symfony\Component\Serializer\Normalizer\DenormalizerInterface) {
+                throw new \LogicException(
+                    'DsAwareObjectNormalizer dispatched before the Symfony Serializer chain initialised it.',
+                );
+            }
+
+            return $serializer->denormalize($item, $innerType, $format, $context);
+        }
+        if ($innerType === 'object' && is_array($item)) {
+            return \{{invokerPackage}}\ObjectSerializer::toFreeFormObject($item);
+        }
+        /* PHP reads an integer beyond 64 bits as a float, and nothing below this
+         * point checks an element, so a value that is not an integer stops here. */
+        if ($innerType === 'int' && $item !== null && !is_int($item)) {
+            throw new \InvalidArgumentException(sprintf(
+                "Element '%s' of '%s' is not a 64-bit integer",
+                (string) $itemKey,
+                $property
+            ));
+        }
+
+        return $item;
     }
 
     /**

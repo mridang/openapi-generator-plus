@@ -452,6 +452,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             filePlan.add("call_observer.mustache", invokerFolder, "CallObserver.php");
             filePlan.add("call_info.mustache", invokerFolder, "CallInfo.php");
             filePlan.add("call_outcome.mustache", invokerFolder, "CallOutcome.php");
+            filePlan.add("retry_observer.mustache", invokerFolder, "RetryObserver.php");
+            filePlan.add("retry_info.mustache", invokerFolder, "RetryInfo.php");
             filePlan.add("wire_format.mustache", invokerFolder, "WireFormat.php");
             filePlan.add("call_hook_chain.mustache", invokerFolder, "CallHookChain.php");
             filePlan.add(
