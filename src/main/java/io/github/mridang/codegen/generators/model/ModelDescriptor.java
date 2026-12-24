@@ -1649,12 +1649,19 @@ public final class ModelDescriptor {
         return kind != null && (!kind.optional() || declaresScalar(kind)) ? scalarText(kind) : null;
     }
 
+    /** The type keys in their order, so that the first extra type of a kind is the same one in every run. */
+    private static final Map<String, TypeNode.ScalarKind> SORTED_SCALAR_TYPE_KEYS =
+            Collections.unmodifiableMap(new java.util.TreeMap<>(SCALAR_TYPE_KEYS));
+
     /**
      * The text an operation prints for a scalar kind: what the type mapping gives the keys of the kind (an
      * extra type such as Python's {@code AwareDatetime} for a date-time wins over the kind's text).
      */
     public String operationScalarText(TypeNode.ScalarKind kind) {
-        for (Map.Entry<String, TypeNode.ScalarKind> key : new java.util.TreeMap<>(SCALAR_TYPE_KEYS).entrySet()) {
+        if (extraTypes.isEmpty()) {
+            return scalarText(kind);
+        }
+        for (Map.Entry<String, TypeNode.ScalarKind> key : SORTED_SCALAR_TYPE_KEYS.entrySet()) {
             // A binary schema has the type key "file" (its "binary" key is the in-model spelling).
             boolean skip = kind == TypeNode.ScalarKind.BINARY && !"file".equals(key.getKey());
             String over = key.getValue() == kind && !skip ? extraTypes.get(key.getKey()) : null;
@@ -2429,8 +2436,24 @@ public final class ModelDescriptor {
         return grouped.toString();
     }
 
+    /** Whether a text holds only characters no rule escapes, as nearly every name on the wire does. */
+    private static boolean isPlain(String text) {
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            boolean plain = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+                    || c == '_' || c == '-' || c == '.' || c == ' ';
+            if (!plain) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Escapes a string for a literal quoted with {@code quote} by the descriptor's rule. */
     public String escapeString(String text, char quote) {
+        if (stringReplacements.isEmpty() && isPlain(text)) {
+            return text;
+        }
         StringBuilder out = new StringBuilder(text.length());
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);

@@ -202,6 +202,9 @@ public final class DocText {
 
         /** The escaped text as it reads. */
         public String apply(String text) {
+            if (text.indexOf('\\') < 0) {
+                return text;
+            }
             StringBuilder sb = new StringBuilder(text.length());
             for (int i = 0; i < text.length(); i++) {
                 char c = text.charAt(i);

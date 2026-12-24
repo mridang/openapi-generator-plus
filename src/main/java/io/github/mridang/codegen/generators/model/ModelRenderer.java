@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -105,10 +106,13 @@ public final class ModelRenderer {
     public static Map<ModelId, DecidedModel> render(ModelGraph graph, ModelDecisions decisions,
             ModelDescriptor descriptor, Map<String, String> tokens, Map<String, String> discriminatorDefaults) {
         Map<ModelId, DecidedModel> out = new LinkedHashMap<>();
-        // A renderer remembers what it derived from the graph, so each part of the models has one of its own.
+        Derived derived = new Derived();
+        // A renderer remembers what it derived from the graph, so each part of the models has one of its own. What
+        // takes a walk over every model is derived once for them all.
         for (List<DecidedModel> part : GenerationPool.shared().map(partsOf(graph), models -> {
             ModelRenderer own = new ModelRenderer(graph, decisions, descriptor, tokens);
             own.discriminatorDefaults = discriminatorDefaults;
+            own.derived = derived;
             List<DecidedModel> views = new ArrayList<>(models.size());
             for (Map.Entry<ModelId, Model> e : models) {
                 views.add(own.model(e.getKey(), e.getValue()));
@@ -121,6 +125,7 @@ public final class ModelRenderer {
         }
         ModelRenderer r = new ModelRenderer(graph, decisions, descriptor, tokens);
         r.discriminatorDefaults = discriminatorDefaults;
+        r.derived = derived;
         for (Map.Entry<ModelId, DecidedModel> e : out.entrySet()) {
             String raw = e.getValue().rawType();
             e.getValue().rawPrimitive(raw != null && descriptor.comparedByIdentity().contains(raw));
@@ -1278,6 +1283,32 @@ public final class ModelRenderer {
                 .backedBy(raw);
     }
 
+    /** What the renderers of one graph share: each value is derived by the first that asks, and only read after that. */
+    private static final class Derived {
+
+        @Nullable
+        private Set<ModelId> classes;
+
+        @Nullable
+        private Map<String, String> filesByType;
+
+        synchronized Set<ModelId> classes(Supplier<Set<ModelId>> made) {
+            if (classes == null) {
+                classes = made.get();
+            }
+            return classes;
+        }
+
+        synchronized Map<String, String> filesByType(Supplier<Map<String, String>> made) {
+            if (filesByType == null) {
+                filesByType = made.get();
+            }
+            return filesByType;
+        }
+    }
+
+    private Derived derived = new Derived();
+
     @Nullable
     private Set<ModelId> classes;
 
@@ -1287,19 +1318,28 @@ public final class ModelRenderer {
      * variant is itself a class, which is settled by growing the set until no further union joins it.
      */
     private boolean positional(ModelId target) {
-        Model model = graph.models().get(target);
+        return positional(graph.models().get(target));
+    }
+
+    private static boolean positional(@Nullable Model model) {
         return model instanceof ObjectModel objectModel && objectModel.positional();
     }
 
     private Set<ModelId> classBacked() {
-        if (classes != null) {
-            return classes;
+        Set<ModelId> known = classes;
+        if (known == null) {
+            known = derived.classes(this::collectClassBacked);
+            classes = known;
         }
+        return known;
+    }
+
+    private Set<ModelId> collectClassBacked() {
         Set<ModelId> found = new java.util.HashSet<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             Model m = e.getValue();
             // A tuple the language writes as a type alias is not a class, so a union holding one is not either.
-            boolean aliasedTuple = positional(e.getKey()) && descriptor.aliasesUnionsOfValues();
+            boolean aliasedTuple = descriptor.aliasesUnionsOfValues() && positional(m);
             if ((m instanceof ObjectModel && !aliasedTuple) || (m instanceof UnionModel unionModel
                     && (unionModel.inclusive() || !descriptor.aliasesUnionsOfValues()
                             || unionModel.discriminator() != null))) {
@@ -1318,7 +1358,6 @@ public final class ModelRenderer {
                 }
             }
         }
-        classes = found;
         return found;
     }
 
@@ -1370,11 +1409,16 @@ public final class ModelRenderer {
     private Map<String, String> filesByType() {
         Map<String, String> files = filesByType;
         if (files == null) {
-            files = new java.util.HashMap<>();
-            for (ModelId model : graph.models().keySet()) {
-                files.put(decisions.typeName(model), decisions.fileName(model));
-            }
+            files = derived.filesByType(this::collectFilesByType);
             filesByType = files;
+        }
+        return files;
+    }
+
+    private Map<String, String> collectFilesByType() {
+        Map<String, String> files = new java.util.HashMap<>();
+        for (ModelId model : graph.models().keySet()) {
+            files.put(decisions.typeName(model), decisions.fileName(model));
         }
         return files;
     }

@@ -44,7 +44,7 @@ public final class TypeRef {
     public static TypeRef of(String text, Collection<ModelId> models, Collection<String> modelNames) {
         Set<String> identifiers = new LinkedHashSet<>();
         // The words inside a string literal are text, not identifiers.
-        Matcher m = PATH.matcher(STRING_LITERAL.matcher(text).replaceAll("\"\""));
+        Matcher m = PATH.matcher(text.indexOf('"') < 0 ? text : STRING_LITERAL.matcher(text).replaceAll("\"\""));
         while (m.find()) {
             if (!namesModel(m.group(), modelNames)) {
                 identifiers.add(m.group());
@@ -90,6 +90,9 @@ public final class TypeRef {
     }
 
     private static boolean namesModel(String path, Collection<String> modelNames) {
+        if (path.indexOf('.') < 0) {
+            return modelNames.contains(path);
+        }
         for (String segment : path.split("\\.", -1)) {
             if (modelNames.contains(segment)) {
                 return true;

@@ -11010,6 +11010,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map.Entry<ModelId, DecidedModel> entry : decided.entrySet()) {
             idByTypeName.putIfAbsent(entry.getValue().typeName(), entry.getKey());
         }
+        // Most models declare no inline enum, and then no property of them is asked for one.
+        final Set<String> enumOwners = ownersOfInlineEnums(decided);
         final Set<ModelMap> aliases = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
@@ -11103,7 +11105,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             if (descriptor.decidedDefaults() && field.defaultText() != null) {
                                 prop.defaultValue = field.defaultText();
                             }
-                            final DecidedModel inlineEnum = inlineEnumOf(decided, owner, prop.baseName);
+                            final DecidedModel inlineEnum = enumOwners.contains(owner.key())
+                                    ? inlineEnumOf(decided, owner, prop.baseName) : null;
                             if (inlineEnum != null) {
                                 prop.vendorExtensions.put("decidedEnum", inlineEnum);
                             }
@@ -11121,6 +11124,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             models.values().removeIf(modelsMap -> modelsMap.getModels().isEmpty());
         }
+    }
+
+    /** The keys below which an enum is declared: each part of the key of an inline enum that ends before a location. */
+    private static Set<String> ownersOfInlineEnums(final Map<ModelId, DecidedModel> decided) {
+        final Set<String> owners = new HashSet<>();
+        for (final Map.Entry<ModelId, DecidedModel> entry : decided.entrySet()) {
+            if (entry.getValue().kind() == DecidedModel.Kind.ENUM) {
+                final String key = entry.getKey().key();
+                for (int at = key.indexOf('#'); at >= 0; at = key.indexOf('#', at + 1)) {
+                    owners.add(key.substring(0, at));
+                }
+            }
+        }
+        return owners;
     }
 
     /**

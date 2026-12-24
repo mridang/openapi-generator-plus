@@ -1,6 +1,9 @@
 package io.github.mridang.codegen.generators;
 
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.UnaryOperator;
 import org.openapitools.codegen.utils.StringUtils;
 
 /**
@@ -42,7 +45,7 @@ public enum NamingConvention {
     CAMEL_CASE {
         @Override
         public String apply(String input) {
-            return lowercaseLeadingAcronym(StringUtils.camelize(input));
+            return remember(CAMEL, input, name -> lowercaseLeadingAcronym(StringUtils.camelize(name)));
         }
     },
 
@@ -50,7 +53,7 @@ public enum NamingConvention {
     PASCAL_CASE {
         @Override
         public String apply(String input) {
-            return StringUtils.camelize(input);
+            return remember(PASCAL, input, StringUtils::camelize);
         }
     },
 
@@ -58,7 +61,7 @@ public enum NamingConvention {
     SNAKE_CASE {
         @Override
         public String apply(String input) {
-            return StringUtils.underscore(input);
+            return snake(input);
         }
     },
 
@@ -66,7 +69,7 @@ public enum NamingConvention {
     KEBAB_CASE {
         @Override
         public String apply(String input) {
-            return StringUtils.underscore(input).replace('_', '-');
+            return snake(input).replace('_', '-');
         }
     },
 
@@ -74,7 +77,7 @@ public enum NamingConvention {
     UPPER_SNAKE_CASE {
         @Override
         public String apply(String input) {
-            return StringUtils.underscore(input).toUpperCase(Locale.ROOT);
+            return snake(input).toUpperCase(Locale.ROOT);
         }
     },
 
@@ -85,6 +88,38 @@ public enum NamingConvention {
             return input;
         }
     };
+
+    /**
+     * How many names each convention remembers. The upstream functions remember names as well, but reading one of their
+     * caches also records the read, for an eviction that never comes, and that is dearer than the name.
+     */
+    private static final int REMEMBERED = 200_000;
+
+    private static final Map<String, String> CAMEL = new ConcurrentHashMap<>();
+
+    private static final Map<String, String> PASCAL = new ConcurrentHashMap<>();
+
+    private static final Map<String, String> SNAKE = new ConcurrentHashMap<>();
+
+    private static String snake(String input) {
+        return remember(SNAKE, input, StringUtils::underscore);
+    }
+
+    /** The name a pure function gives an input, remembered while there is room. */
+    private static String remember(Map<String, String> names, String input, UnaryOperator<String> function) {
+        if (input == null) {
+            return function.apply(input);
+        }
+        final String known = names.get(input);
+        if (known != null) {
+            return known;
+        }
+        final String made = function.apply(input);
+        if (made != null && names.size() < REMEMBERED) {
+            names.put(input, made);
+        }
+        return made;
+    }
 
     /**
      * Applies this naming convention to the given input string.
