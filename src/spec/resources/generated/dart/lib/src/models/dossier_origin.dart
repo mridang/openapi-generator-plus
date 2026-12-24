@@ -25,8 +25,9 @@ enum DossierOriginSystemEnum {
   static DossierOriginSystemEnum fromJson(String value) {
     return DossierOriginSystemEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown DossierOriginSystemEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum DossierOriginSystemEnum",
+      ),
     );
   }
 

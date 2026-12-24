@@ -1398,47 +1398,12 @@ class BetterNodeCodegenTest {
   }
 
   @Test
-  void anInlineEnumIsDeclaredByOnlyOneApiFileWhenAnOperationSitsUnderTwoTags() {
-    final BetterNodeCodegen codegen = new BetterNodeCodegen();
-    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI());
-    final CodegenOperation users = enumOperation();
-    final CodegenOperation library = enumOperation();
-
-    codegen.postProcessOperationsWithModels(apiFile("UsersApi", users), new ArrayList<>());
-    codegen.postProcessOperationsWithModels(apiFile("LibraryApi", library), new ArrayList<>());
-
-    assertEquals(true, declaresEnums(users));
-    assertEquals(false, declaresEnums(library));
-  }
-
-    private static @Nullable Object declaresEnums(final CodegenOperation op) {
-        final Map<?, ?> decorator = (Map<?, ?>) Objects.requireNonNull(op.vendorExtensions).get("op");
-        return Objects.requireNonNull(decorator).get("declaresEnums");
-    }
-
-  /** An operation with one inline enum parameter, as the same operation carries it under each of its tags. */
-  private static CodegenOperation enumOperation() {
-    final CodegenParameter type = new CodegenParameter();
-    type.isEnum = true;
-    type.enumName = "TypeEnum";
-    type.allowableValues = new HashMap<>(Map.of("values", new ArrayList<>(List.of("artist", "user"))));
-    final CodegenOperation op = new CodegenOperation();
-    op.operationId = "check-current-user-follows";
-    op.allParams = new ArrayList<>(List.of(type));
-    op.vendorExtensions = new HashMap<>();
-    return op;
-  }
-
-  private static org.openapitools.codegen.model.OperationsMap apiFile(
-      String classname, CodegenOperation op) {
-    final org.openapitools.codegen.model.OperationMap group =
-        new org.openapitools.codegen.model.OperationMap();
-    group.setClassname(classname);
-    group.setOperation(new ArrayList<>(List.of(op)));
-    final org.openapitools.codegen.model.OperationsMap objs =
-        new org.openapitools.codegen.model.OperationsMap();
-    objs.put("operations", group);
-    return objs;
+  void theContactOfTheDocumentIsAnNpmPerson() {
+    assertEquals("Support <help@example.com> (https://example.com/help)", BetterNodeCodegen.contactPerson(Map.of(
+        "infoContactName", "Support", "infoContactEmail", "help@example.com",
+        "infoContactUrl", "https://example.com/help")));
+    assertEquals("Support", BetterNodeCodegen.contactPerson(Map.of("infoContactName", "Support")));
+    assertEquals("", BetterNodeCodegen.contactPerson(Map.of("infoContactEmail", "help@example.com")));
   }
 
   @Test

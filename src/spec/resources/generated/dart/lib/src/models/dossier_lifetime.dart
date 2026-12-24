@@ -33,7 +33,7 @@ enum DossierLifetimeChannelsEnum {
     return DossierLifetimeChannelsEnum.values.firstWhere(
       (e) => e.value == value,
       orElse: () => throw ArgumentError(
-        'Unknown DossierLifetimeChannelsEnum value: $value',
+        "Unexpected value '$value' for enum DossierLifetimeChannelsEnum",
       ),
     );
   }

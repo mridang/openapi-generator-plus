@@ -51,7 +51,7 @@ template node/deep_input.mustache
 template node/default_api_client.mustache
 template node/dev_dependencies.mustache
 template node/editorconfig.mustache
-template node/errors/api-error.mustache
+template node/errors/api-exception.mustache
 template node/errors/bad-gateway-error.mustache
 template node/errors/bad-request-error.mustache
 template node/errors/client-error.mustache
@@ -110,7 +110,7 @@ template node/servers.mustache
 template node/skills.mustache
 template node/sse_stream.mustache
 template node/stream_options.mustache
-template node/test/api-error.test.mustache
+template node/test/api-exception.test.mustache
 template node/test/api-key-authenticator.test.mustache
 template node/test/api-result.test.mustache
 template node/test/api/pet-api.test.mustache
@@ -152,6 +152,7 @@ template node/tsconfig_jest.mustache
 template node/typedoc.mustache
 template node/usage_statements.mustache
 template node/value_serializer.mustache
+template node/version.mustache
 template node/web_api_client.mustache
 loop anonymousAuthBlocks
 loop closeOnlyLines
@@ -274,9 +275,6 @@ loop vendorExtensions.nodeView.offsetBlocks
 loop vendorExtensions.nodeView.pageBlocks
 loop vendorExtensions.nodeView.linkBlocks
 loop vendorExtensions.nodeView.nextUrlBlocks
-loop enumLeadBlocks
-loop enumDeclarations
-loop members
 loop docLines
 loop modelImports
 loop temporalBlocks
@@ -535,6 +533,7 @@ loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 loop vendorExtensions.nodeView.secretBlocks
 template node/secret_string.mustache
+template node/test/paginator.test.mustache
 template node/test/secret-string.test.mustache
 loop vendorExtensions.nodeView.openKeyScopes
 loop vendorExtensions.decided.queryStrings

@@ -22,8 +22,9 @@ enum ConstChildAObjectEnum {
   static ConstChildAObjectEnum fromJson(String value) {
     return ConstChildAObjectEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown ConstChildAObjectEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum ConstChildAObjectEnum",
+      ),
     );
   }
 

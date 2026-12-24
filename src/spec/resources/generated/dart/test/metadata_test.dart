@@ -413,6 +413,31 @@ void main() {
     );
   });
 
+  group('Makefile', () {
+    test(
+      'the Makefile has the shared install build and analyze targets',
+      tags: ['langdart112'],
+      () {
+        final makefile = io.File(
+          '${Directory.current.path}/Makefile',
+        ).readAsStringSync();
+
+        for (final target in [
+          'install',
+          'build',
+          'test',
+          'lint',
+          'format',
+          'analyze',
+          'docs',
+          'clean',
+        ]) {
+          expect(makefile, contains('\n$target:'));
+        }
+      },
+    );
+  });
+
   group('Metadata model', () {
     test(
       'a declared property wins over a colliding additional property',
@@ -429,6 +454,9 @@ void main() {
           json,
           equals('{"createdAt":"2024-01-15T10:30:00.000+00:00","extra":"y"}'),
         );
+
+        const unset = Metadata(additionalProperties: {'createdAt': 'x'});
+        expect(jsonEncode(unset.toJson()), equals('{}'));
       },
     );
 

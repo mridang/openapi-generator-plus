@@ -532,3 +532,11 @@ func (otelBearer) Host() string                    { return "" }
 func (otelBearer) AuthHeaders() map[string]string  { return map[string]string{"Authorization": "Bearer secret-credential"} }
 func (otelBearer) QueryParams() map[string]string  { return nil }
 func (otelBearer) CookieParams() map[string]string { return nil }
+
+// bhv: langgo155
+func TestOtelHook_TheTelemetryScopeCarriesTheVersionThePackageExposes(t *testing.T) {
+	t.Parallel()
+	if {{packageName}}.Version != "{{packageVersion}}" || otelhook.ScopeVersion != {{packageName}}.Version {
+		t.Errorf("expected both to be {{packageVersion}}, got %q and %q", {{packageName}}.Version, otelhook.ScopeVersion)
+	}
+}

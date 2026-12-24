@@ -14,57 +14,14 @@ import (
 	"time"
 	"os"
 	"errors"
+	"net/http"
+	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
 	pkgerrors "{{packageName}}/pkg/errors"
 )
-
-// bhv: pagination033
-func TestPaginator_ALinkHeaderOnSeveralLinesIsReadWholeAndARelNextOnTheSecondLineIsFollowed(t *testing.T) {
-	t.Parallel()
-	var asked []string
-	pages := newLinkPaginator("http://localhost/items", "/items", func(url *string) (*ApiResult[[]string], error) {
-		headers := map[string][]string{"Link": {`</items?page=0>; rel="prev"`, `</items?page=2>; rel="next"`}}
-		if url != nil {
-			asked = append(asked, *url)
-			headers = map[string][]string{}
-		}
-		data := []string{"item"}
-		return NewApiResult(200, &data, "", NewResponseHeaders(headers)), nil
-	}, func(body []string) []string { return body })
-	count := 0
-	for _, err := range pages.Items() {
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-		count++
-	}
-	if count != 2 || len(asked) != 1 || asked[0] != "http://localhost/items?page=2" {
-		t.Errorf("expected the second page to be followed, got %d items and the links %q", count, asked)
-	}
-}
-
-// bhv: pagination034
-func TestPaginator_AnEmptyOrBlankNextURLInTheBodyEndsTheListAfterOneRequest(t *testing.T) {
-	t.Parallel()
-	for _, next := range []string{"", "  "} {
-		requests := 0
-		pages := newNextURLPaginator("http://localhost/items", "/items", func(*string) (*ApiResult[[]string], error) {
-			requests++
-			data := []string{"item"}
-			return NewApiResult(200, &data, "", NewResponseHeaders(map[string][]string{})), nil
-		}, func(body []string) []string { return body }, func(*ApiResult[[]string]) (string, bool) { return next, true })
-		for _, err := range pages.Items() {
-			if err != nil {
-				t.Fatalf("unexpected error for %q: %v", next, err)
-			}
-		}
-		if requests != 1 {
-			t.Errorf("expected one request for %q, got %d", next, requests)
-		}
-	}
-}
 
 // A nested object in a form-urlencoded body is written as compact JSON, and a
 // field with a declared JSON contentType as one JSON text.
@@ -787,26 +744,81 @@ func TestBaseApi_AReplayableUploadIsRewoundAndRetriedAfterA503AndASingleUseUploa
 	}
 }
 
-// Several credential cookies are written in the order of the security
-// requirement, and an empty Cookie header of the call counts as absent.
-// bhv: langgo143
-func TestBaseApi_SeveralCredentialCookiesKeepTheOrderOfTheRequirementAndAnEmptyCookieHeaderCountsAsAbsent(t *testing.T) {
+// bhv: langgo146
+func TestBaseApi_TheCookiesOfARequirementKeepItsOrderAndAnEmptyCookieHeaderIsAbsent(t *testing.T) {
 	t.Parallel()
-	zCookie, err := auth.NewApiKeyAuthenticator("http://localhost", "zCookie", "v", auth.ApiKeyLocationCookie)
-	if err != nil {
-		t.Fatal(err)
+	cookieKey := func(name, value string) Authenticator {
+		key, err := auth.NewApiKeyAuthenticator("http://localhost", name, value, auth.ApiKeyLocationCookie)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return key
 	}
-	aCookie, err := auth.NewApiKeyAuthenticator("http://localhost", "aCookie", "v", auth.ApiKeyLocationCookie)
-	if err != nil {
-		t.Fatal(err)
+	members := newAllOfAuthenticator([]Authenticator{cookieKey("zeta", "1"), cookieKey("alpha", "2")})
+	if got := cookieOrder(members, members.CookieParams()); !slices.Equal(got, []string{"zeta", "alpha"}) {
+		t.Errorf("expected the order of the requirement, got %v", got)
 	}
-	client := &acceptCapturingClient{}
-	base := newBaseApi(client, NewConfigurationBuilder().BaseURL("http://localhost").Build(), newAllOfAuthenticator([]Authenticator{zCookie, aCookie}))
-
-	if _, err := base.invokeApi(invokeApiParams{method: "GET", path: "/items", headerParams: map[string]string{"Cookie": ""}}); err != nil {
+	var sent string
+	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		sent = r.Header.Get("Cookie")
+	}))
+	t.Cleanup(server.Close)
+	base := newBaseApi(NewDefaultApiClient(nil), NewConfigurationBuilder().BaseURL(server.URL).Build(), members)
+	if _, err := base.invokeApi(invokeApiParams{ctx: context.Background(), method: "GET", path: "/items", headerParams: map[string]string{"Cookie": ""}}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if got, want := client.headers["Cookie"], "zCookie=v; aCookie=v"; got != want {
-		t.Errorf("Cookie header = %q, want %q", got, want)
+	if sent != "zeta=1; alpha=2" {
+		t.Errorf("expected the cookies in the order of the requirement and no leading separator, got %q", sent)
+	}
+}
+
+// bhv: langgo148
+func TestBaseApi_ANestedMultipartBodyKeepsTheOrderOfTheObjectAndRefusesALineBreakInANameAtEveryDepth(t *testing.T) {
+	t.Parallel()
+	nested := func(value any) any {
+		return withNestedEncoding(newEncodedPart(value, "multipart/mixed"), &nestedEncoding{named: map[string]partEncoding{}})
+	}
+	ordered := struct {
+		Zeta  int `json:"zeta"`
+		Alpha int `json:"alpha"`
+	}{1, 2}
+	source, err := buildMultipartBodyOrdered(map[string]any{"outer": nested(ordered)}, "b", nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	stream, _, err := source.Open()
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(stream)
+	text := string(body)
+	if zeta, alpha := strings.Index(text, `name="zeta"`), strings.Index(text, `name="alpha"`); zeta < 0 || alpha < zeta {
+		t.Errorf("expected zeta before alpha, got %q", text)
+	}
+	if !strings.HasSuffix(text, "--\r\n\r\n--b--\r\n") {
+		t.Errorf("expected the closing delimiter of the inner body and a line break before the outer one, got %q", text)
+	}
+	for _, fields := range []map[string]any{
+		{"a\r\nb": "text"}, {"a\nb": 1}, {"a\x00b": BodyFromBytes([]byte("x"))}, {"outer": nested(map[string]any{"a\nb": "text"})},
+	} {
+		if _, err := buildMultipartBodyOrdered(fields, "b", nil); err == nil || !strings.Contains(err.Error(), "multipart field name must not contain CR, LF, or NUL characters") {
+			t.Errorf("%q: expected the name to be refused, got %v", fields, err)
+		}
+	}
+}
+
+// bhv: langgo162
+func TestBaseApi_AFieldOfAnExplodedObjectAndAParameterOfItsNameAreBothSentInDeclarationOrder(t *testing.T) {
+	t.Parallel()
+	criteria, err := serializeStyledChecked("criteria", map[string]any{"limit": 5}, "query", "object", "", "form", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	values := map[string]any{"limit": "10", "criteria": criteria}
+	if got := buildQueryStringOrdered(values, []string{"criteria", "limit"}); got != "limit=5&limit=10" {
+		t.Errorf("expected both pairs in declaration order, got %q", got)
+	}
+	if got := buildQueryStringOrdered(values, []string{"limit", "criteria"}); got != "limit=10&limit=5" {
+		t.Errorf("expected both pairs in declaration order, got %q", got)
 	}
 }

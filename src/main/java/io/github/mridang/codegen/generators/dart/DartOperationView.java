@@ -263,11 +263,16 @@ public final class DartOperationView {
         }
     }
 
-    /** The named examples of the parameters, with their texts as documentation lines. */
+    /**
+     * The named examples of the parameters the signature takes, with their texts as documentation lines. A
+     * parameter of the Options class documents its examples there.
+     */
     public List<Map<String, String>> namedExampleDocs() {
         final List<Map<String, String>> out = new ArrayList<>();
+        final List<String> signature = leadingArgumentNames();
         for (final CodegenParameter p : op.allParams) {
-            if (!(p.vendorExtensions.get("decided") instanceof DecidedParameter decidedParameter)) {
+            if (!(p.vendorExtensions.get("decided") instanceof DecidedParameter decidedParameter)
+                    || !signature.contains(p.paramName)) {
                 continue;
             }
             final Object examples = decidedParameter.namedExamples();
@@ -438,9 +443,16 @@ public final class DartOperationView {
         return OptionalBlock.isSet(decided().opHasMultipleConsumes()) ? ", requestContentType" : "";
     }
 
-    /** The doc line of the options argument, empty when the signature has none. */
+    /** The doc lines of the server and the options argument, without the one the signature does not have. */
     public List<String> optionsDocLines() {
-        return optionsArgument() ? List.of("`options` " + optionsDoc()) : List.of();
+        final List<String> out = new ArrayList<>();
+        if (serverSelection()) {
+            out.add("`server` the server to send the request to, or null for the default");
+        }
+        if (optionsArgument()) {
+            out.add("`options` " + optionsDoc());
+        }
+        return out;
     }
 
     /** The expression that holds the options of a page fetch, empty when the signature has no options argument. */
@@ -455,11 +467,12 @@ public final class DartOperationView {
         return List.of(expression.toString());
     }
 
-    /** The doc text of the options argument: what it carries depends on whether the operation takes query, header and cookie options. */
+    /** The doc text of the options argument: the per-call settings, and the parameters when the operation has optional ones. */
     public String optionsDoc() {
-        return OptionalBlock.isSet(decided().opHasOptionsParam())
-                ? "options for query, header, form, and cookie parameters"
-                : "options carrying the per-call timeout, headers and retry budget";
+        return "options carrying "
+                + (OptionalBlock.isSet(decided().opHasOptionsParam())
+                        ? "the query, header, form and cookie parameters and " : "")
+                + "the per-call timeout, retry count, headers and raw query";
     }
 
     /** The base-class call that performs a non-stream operation: the binary stream helper, or the typed result helper. */

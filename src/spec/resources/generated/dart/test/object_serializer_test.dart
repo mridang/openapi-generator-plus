@@ -128,6 +128,21 @@ void main() {
             ),
           ),
         );
+        for (final (name, write) in <(String, Object? Function())>[
+          ('PetTreatment', const PetTreatment.ofValues(['kibble']).toJson),
+          ('ReadingLevel', const ReadingLevel(true).toJson),
+        ]) {
+          expect(
+            write,
+            throwsA(
+              isA<SerializationException>().having(
+                (e) => e.message,
+                'message',
+                contains(name),
+              ),
+            ),
+          );
+        }
       },
     );
 
@@ -2171,10 +2186,9 @@ void main() {
           throwsA(isA<SerializationException>()),
         );
         expect(
-          () => deserializeArray<List<int>>(
-            <Object?>[<Object?>[1, null]],
-            (e) => deserializeArray<int>(e, readInt32),
-          ),
+          () => deserializeArray<List<int>>(<Object?>[
+            <Object?>[1, null],
+          ], (e) => deserializeArray<int>(e, readInt32)),
           throwsA(isA<SerializationException>()),
         );
         expect(
@@ -4952,10 +4966,11 @@ void main() {
       'models whose decimal fields are numerically equal compare equal whatever their trailing zeros',
       tags: ['models018'],
       () {
-        const first = Defaults(ratio: 1.0);
-        const second = Defaults(ratio: 1.00);
+        final first = DryFood(weightKg: 1, pricePerKg: Decimal.parse('1.5'));
+        final second = DryFood(weightKg: 1, pricePerKg: Decimal.parse('1.50'));
 
         expect(first, equals(second));
+        expect(first.hashCode, equals(second.hashCode));
       },
     );
 
@@ -5920,8 +5935,11 @@ void main() {
           password: SecretString('p-secret-value'),
         );
         expect(account.toString(), isNot(contains('p-secret-value')));
-      expect(account.toString(), contains('password: ***'));
-      expect(const Account(username: 'u').toString(), contains('password: null'));
+        expect(account.toString(), contains('password: ***'));
+        expect(
+          const Account(username: 'u').toString(),
+          contains('password: null'),
+        );
         expect(serialize(account), contains('"password":"p-secret-value"'));
       },
     );

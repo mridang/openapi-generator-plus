@@ -22,8 +22,9 @@ enum EpisodeEntryTypeEnum {
   static EpisodeEntryTypeEnum fromJson(String value) {
     return EpisodeEntryTypeEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown EpisodeEntryTypeEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum EpisodeEntryTypeEnum",
+      ),
     );
   }
 

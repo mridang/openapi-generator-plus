@@ -159,8 +159,8 @@ class GoModelDescriptorTest {
     }
 
     @Test
-    void anObjectWithNoRequiredFieldNeedsOnlyTheJsonPackage() {
-        assertEquals(java.util.List.of("json.Marshal"),
+    void anObjectWithNoRequiredFieldNeedsNoFixedPackage() {
+        assertEquals(java.util.List.of(),
                 usesOf(Map.of("Pet", object(Map.of("name", string(null)))), "Pet"));
     }
 
@@ -172,7 +172,7 @@ class GoModelDescriptorTest {
 
     @Test
     void anEnumFormatsItsErrorsAndReadsItsJson() {
-        assertEquals(java.util.List.of("json.Marshal", "fmt.Errorf"),
+        assertEquals(java.util.List.of("json.Unmarshal", "fmt.Errorf"),
                 usesOf(Map.of("Color", enumOf("red", "green")), "Color"));
     }
 

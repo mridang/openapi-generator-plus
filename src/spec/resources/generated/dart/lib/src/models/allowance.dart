@@ -34,8 +34,9 @@ enum AllowanceGradeEnum {
   static AllowanceGradeEnum fromJson(int value) {
     return AllowanceGradeEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown AllowanceGradeEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum AllowanceGradeEnum",
+      ),
     );
   }
 
@@ -63,8 +64,9 @@ enum AllowanceOffsetEnum {
   static AllowanceOffsetEnum fromJson(int value) {
     return AllowanceOffsetEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown AllowanceOffsetEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum AllowanceOffsetEnum",
+      ),
     );
   }
 
@@ -92,8 +94,9 @@ enum AllowanceWeightEnum {
   static AllowanceWeightEnum fromJson(double value) {
     return AllowanceWeightEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown AllowanceWeightEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum AllowanceWeightEnum",
+      ),
     );
   }
 
@@ -115,8 +118,9 @@ enum AllowanceConfirmedEnum {
   static AllowanceConfirmedEnum fromJson(bool value) {
     return AllowanceConfirmedEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown AllowanceConfirmedEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum AllowanceConfirmedEnum",
+      ),
     );
   }
 
@@ -201,7 +205,9 @@ class Allowance {
          `null` is a provided value and is kept. */
         weight: json.containsKey('weight')
             ? (json['weight'] != null
-                  ? AllowanceWeightEnum.fromJson((json['weight'] as num).toDouble())
+                  ? AllowanceWeightEnum.fromJson(
+                      (json['weight'] as num).toDouble(),
+                    )
                   : null)
             : AllowanceWeightEnum.number1_dot_0,
         /* A schema `default` fills in only when the key is OMITTED; an explicit

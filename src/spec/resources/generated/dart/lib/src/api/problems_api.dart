@@ -80,7 +80,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   });
 
   /// Read a fallback, declaring a default response
-  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `options` options carrying the per-call timeout, retry count, headers and raw query
   /// Throws `UnexpectedFailureException` on HTTP default with a `UnexpectedFailure` body.
   @override
   Future<Result> getFallback(
@@ -173,7 +173,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read a member, declaring a 404 with a different schema
-  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `options` options carrying the per-call timeout, retry count, headers and raw query
   /// Throws `MemberNotFoundException` on HTTP 404 with a `MemberNotFound` body.
   @override
   Future<Result> getMember(String memberId, GetMemberOptions? options) async {
@@ -261,7 +261,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read a project, declaring a 404 with its own schema
-  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `options` options carrying the per-call timeout, retry count, headers and raw query
   /// Throws `ProjectNotFoundException` on HTTP 404 with a `ProjectNotFound` body.
   @override
   Future<Result> getProject(
@@ -352,7 +352,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read a range, declaring one schema for every 4XX status
-  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `options` options carrying the per-call timeout, retry count, headers and raw query
   /// Throws `RejectedRequestException` on HTTP 4XX with a `RejectedRequest` body.
   @override
   Future<Result> getRange(String rangeId, GetRangeOptions? options) async {
@@ -440,7 +440,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read an upstream, declaring one schema for every 5XX status
-  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `options` options carrying the per-call timeout, retry count, headers and raw query
   /// Throws `UpstreamFailureException` on HTTP 5XX with a `UpstreamFailure` body.
   @override
   Future<Result> getUpstream(
@@ -531,7 +531,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Take a lock, declaring one schema under two statuses
-  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `options` options carrying the per-call timeout, retry count, headers and raw query
   /// Throws `StateConflictException` on HTTP 409 with a `StateConflict` body.
   /// Throws `StateConflictException` on HTTP 423 with a `StateConflict` body.
   @override

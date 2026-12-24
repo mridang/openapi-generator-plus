@@ -67,7 +67,7 @@ func (v *AdoptionStatusEnum) UnmarshalJSON(data []byte) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("unexpected value %v for enum AdoptionStatusEnum", raw)
+	return fmt.Errorf("unexpected value '%v' for enum AdoptionStatusEnum", raw)
 }
 
 // MarshalJSON enforces the same membership on the way out, so a value outside
@@ -78,7 +78,7 @@ func (v AdoptionStatusEnum) MarshalJSON() ([]byte, error) {
 			return marshalJSON(string(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum AdoptionStatusEnum", string(v))
+	return nil, fmt.Errorf("unexpected value '%v' for enum AdoptionStatusEnum", string(v))
 }
 
 // AdoptionClassEnum is the typed enum for Adoption.Class.
@@ -127,7 +127,7 @@ func (v *AdoptionClassEnum) UnmarshalJSON(data []byte) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("unexpected value %v for enum AdoptionClassEnum", raw)
+	return fmt.Errorf("unexpected value '%v' for enum AdoptionClassEnum", raw)
 }
 
 // MarshalJSON enforces the same membership on the way out, so a value outside
@@ -138,7 +138,7 @@ func (v AdoptionClassEnum) MarshalJSON() ([]byte, error) {
 			return marshalJSON(string(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum AdoptionClassEnum", string(v))
+	return nil, fmt.Errorf("unexpected value '%v' for enum AdoptionClassEnum", string(v))
 }
 
 type Adoption struct {
@@ -159,27 +159,18 @@ type Adoption struct {
 // Models may carry map / slice fields (e.g. additionalProperties), so the
 // built-in `==` operator panics at runtime on such values. Comparing the
 // canonical JSON encodings gives a value-equality contract that works for every
-// field shape, matching the equality semantics of the other SDKs.
+// field shape, matching the equality semantics of the other SDKs. Decimals that
+// differ only in trailing zeros are equal.
 func (o *Adoption) Equal(other *Adoption) bool {
-	if o == nil || other == nil {
-		return o == other
-	}
-	a, errA := json.Marshal(o)
-	b, errB := json.Marshal(other)
-	if errA != nil || errB != nil {
-		return false
-	}
-	return string(a) == string(b)
+	return equalValues(o, other)
 }
 
 // String returns the model as JSON, so a list, map or byte field shows its contents
-// rather than the address fmt prints for a pointer.
+// rather than the address fmt prints for a pointer. A secret at any depth is printed
+// as its placeholder, so a logged value never shows it; the receiver is unchanged, and
+// MarshalJSON (the wire form) still sends the real value.
 func (o Adoption) String() string {
-	data, err := json.Marshal(o)
-	if err != nil {
-		return "Adoption{<unprintable>}"
-	}
-	return string(data)
+	return printed("Adoption", o)
 }
 
 // WithId returns a copy of the model with Id replaced; the receiver is unchanged.

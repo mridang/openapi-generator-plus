@@ -172,8 +172,7 @@ export class UploadPetDocumentRequest {
         !(documentTypeValues as readonly unknown[]).includes(this.documentType)
       ) {
         throw new TypeError(
-          `Unknown enum value for documentType (UploadPetDocumentRequestDocumentTypeEnum): ${JSON.stringify(this.documentType)}. ` +
-            `Expected one of [${documentTypeValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.documentType)}' for enum UploadPetDocumentRequestDocumentTypeEnum`,
         );
       }
     }
@@ -181,8 +180,7 @@ export class UploadPetDocumentRequest {
       const swatchValues = Object.values(Swatch);
       if (!(swatchValues as readonly unknown[]).includes(this.swatch)) {
         throw new TypeError(
-          `Unknown enum value for swatch (Swatch): ${JSON.stringify(this.swatch)}. ` +
-            `Expected one of [${swatchValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.swatch)}' for enum Swatch`,
         );
       }
     }

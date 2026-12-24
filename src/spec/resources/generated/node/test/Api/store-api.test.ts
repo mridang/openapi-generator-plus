@@ -74,7 +74,7 @@ describe("StoreApi", () => {
     }
   });
 
-  // bhv: langnode185
+  // bhv: langnode213
   test("a plain number query parameter is an exact Decimal", () => {
     const options: GetAdoptionOptions = {
       maxFee: new Decimal("10.12345678901234567890123"),
@@ -106,8 +106,9 @@ describe("StoreApi", () => {
     ]);
     /* A list header arriving on two lines is read from both, and a trailing comma keeps its empty item. */
     expect(
-      GetMemoResponseHeaders.from(new ResponseHeaders({ "x-labels": ["a", "b"] }))
-        .xLabels,
+      GetMemoResponseHeaders.from(
+        new ResponseHeaders({ "x-labels": ["a", "b"] }),
+      ).xLabels,
     ).toEqual(["a", "b"]);
     expect(
       GetMemoResponseHeaders.from(new ResponseHeaders({ "x-labels": "a,b," }))
@@ -115,7 +116,7 @@ describe("StoreApi", () => {
     ).toEqual(["a", "b", ""]);
   });
 
-  // bhv: langnode184
+  // bhv: langnode212
   test("a declared list header reads every line of a repeated header", () => {
     const headers = GetMemoResponseHeaders.from(
       new ResponseHeaders({ "X-Labels": ["a", "b, c", ""] }),

@@ -22,8 +22,9 @@ enum QuotaRolesValue {
   static QuotaRolesValue fromJson(String value) {
     return QuotaRolesValue.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown QuotaRolesValue value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum QuotaRolesValue",
+      ),
     );
   }
 

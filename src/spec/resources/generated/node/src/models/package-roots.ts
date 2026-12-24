@@ -118,8 +118,7 @@ export class PackageRoots {
       const kindValues = Object.values(PackageRootsKindEnum);
       if (!(kindValues as readonly unknown[]).includes(this.kind)) {
         throw new TypeError(
-          `Unknown enum value for kind (PackageRootsKindEnum): ${JSON.stringify(this.kind)}. ` +
-            `Expected one of [${kindValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.kind)}' for enum PackageRootsKindEnum`,
         );
       }
     }
@@ -127,8 +126,7 @@ export class PackageRoots {
       const ui_controlValues = Object.values(PackageRootsUiControlEnum);
       if (!(ui_controlValues as readonly unknown[]).includes(this.ui_control)) {
         throw new TypeError(
-          `Unknown enum value for ui_control (PackageRootsUiControlEnum): ${JSON.stringify(this.ui_control)}. ` +
-            `Expected one of [${ui_controlValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.ui_control)}' for enum PackageRootsUiControlEnum`,
         );
       }
     }

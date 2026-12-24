@@ -80,8 +80,7 @@ export class ConstChildA {
       const objectValues = Object.values(ConstChildAObjectEnum);
       if (!(objectValues as readonly unknown[]).includes(this.object)) {
         throw new TypeError(
-          `Unknown enum value for object (ConstChildAObjectEnum): ${JSON.stringify(this.object)}. ` +
-            `Expected one of [${objectValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.object)}' for enum ConstChildAObjectEnum`,
         );
       }
     }

@@ -69,7 +69,7 @@ func (v *TicketTempo) UnmarshalJSON(data []byte) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("unexpected value %v for enum TicketTempo", raw)
+	return fmt.Errorf("unexpected value '%v' for enum TicketTempo", raw)
 }
 
 // MarshalJSON enforces the same membership on the way out, so a value outside
@@ -80,5 +80,5 @@ func (v TicketTempo) MarshalJSON() ([]byte, error) {
 			return marshalJSON(int(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum TicketTempo", int(v))
+	return nil, fmt.Errorf("unexpected value '%v' for enum TicketTempo", int(v))
 }

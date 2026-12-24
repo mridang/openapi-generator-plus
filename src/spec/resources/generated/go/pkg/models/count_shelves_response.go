@@ -12,7 +12,6 @@
 package models
 
 import (
-	"encoding/json"
 	"fmt"
 )
 
@@ -107,15 +106,19 @@ func (o CountShelvesResponse) ActualInstance() any {
 
 // Equal reports whether this CountShelvesResponse is value-equal to other, comparing
 // the canonical JSON encodings so a union holding a slice variant compares
-// without the panic the built-in `==` raises on such values.
+// without the panic the built-in `==` raises on such values. Decimals that differ
+// only in trailing zeros are equal.
 func (o *CountShelvesResponse) Equal(other *CountShelvesResponse) bool {
-	if o == nil || other == nil {
-		return o == other
-	}
-	a, errA := json.Marshal(o)
-	b, errB := json.Marshal(other)
-	if errA != nil || errB != nil {
-		return false
-	}
-	return string(a) == string(b)
+	return equalValues(o, other)
+}
+
+// String returns the held value as JSON, so a logged union, alone or inside a model,
+// shows its content. A secret at any depth is printed as its placeholder.
+func (o CountShelvesResponse) String() string {
+	return printed("CountShelvesResponse", o)
+}
+
+// withLeaves returns a copy of the union whose held value went through rewriteLeaves.
+func (o CountShelvesResponse) withLeaves(leaf leafRewrite) any {
+	return CountShelvesResponse{value: rewriteHeld(o.value, leaf)}
 }

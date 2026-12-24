@@ -514,8 +514,7 @@ export class Defaults {
       const modeValues = Object.values(DefaultsModeEnum);
       if (!(modeValues as readonly unknown[]).includes(this.mode)) {
         throw new TypeError(
-          `Unknown enum value for mode (DefaultsModeEnum): ${JSON.stringify(this.mode)}. ` +
-            `Expected one of [${modeValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.mode)}' for enum DefaultsModeEnum`,
         );
       }
     }
@@ -523,8 +522,7 @@ export class Defaults {
       const swatchValues = Object.values(Swatch);
       if (!(swatchValues as readonly unknown[]).includes(this.swatch)) {
         throw new TypeError(
-          `Unknown enum value for swatch (Swatch): ${JSON.stringify(this.swatch)}. ` +
-            `Expected one of [${swatchValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.swatch)}' for enum Swatch`,
         );
       }
     }
@@ -536,8 +534,7 @@ export class Defaults {
           !(swatchesValues as readonly unknown[]).includes(__v)
         ) {
           throw new TypeError(
-            `Unknown enum value for swatches (Swatch): ${JSON.stringify(__v)}. ` +
-              `Expected one of [${swatchesValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+            `Unexpected value '${String(__v)}' for enum Swatch`,
           );
         }
       }
@@ -547,8 +544,7 @@ export class Defaults {
       for (const __v of this.modes as Iterable<unknown>) {
         if (__v != null && !(modesValues as readonly unknown[]).includes(__v)) {
           throw new TypeError(
-            `Unknown enum value for modes (DefaultsModesEnum): ${JSON.stringify(__v)}. ` +
-              `Expected one of [${modesValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+            `Unexpected value '${String(__v)}' for enum DefaultsModesEnum`,
           );
         }
       }

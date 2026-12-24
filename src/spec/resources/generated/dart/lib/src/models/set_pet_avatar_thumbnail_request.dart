@@ -29,8 +29,24 @@ class SetPetAvatarThumbnailRequest {
   /// Returns the resolved variant of the union.
   Object? get actualInstance => _value;
 
-  /// Converts this union type back to its JSON wire value.
-  Object? toJson() => _encodeValue(_value);
+  /// Converts this union type back to its JSON wire value. A union that holds
+  /// nothing, or a value that is not one of its variants, fails with a
+  /// [SerializationException] naming the union.
+  Object? toJson() {
+    final v = _value;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize SetPetAvatarThumbnailRequest: it holds no variant',
+      );
+    }
+    if (v is Map) return wireValue(v);
+    if (!(v is Uint8List || v is List<Uint8List> || false)) {
+      throw SerializationException(
+        'Cannot serialize SetPetAvatarThumbnailRequest: ${v.runtimeType} is not a variant of SetPetAvatarThumbnailRequest',
+      );
+    }
+    return _encodeValue(v);
+  }
 
   /// Creates a [SetPetAvatarThumbnailRequest] from a decoded JSON value.
   ///

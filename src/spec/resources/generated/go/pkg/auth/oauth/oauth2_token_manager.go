@@ -215,6 +215,9 @@ func (m *OAuth2TokenManager) GetAccessTokenWithRefreshContext(ctx context.Contex
 	}
 
 	if params["grant_type"] == "refresh_token" {
+		if params["refresh_token"] == "" {
+			return "", errors_pkg.NewOAuth2TokenException("The access token has expired and no refresh token is held")
+		}
 		return m.fetchAndKeep(ctx, refreshURL, params, extraHeaders)
 	}
 
@@ -624,18 +627,25 @@ var decimalExpiresInPattern = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?$`)
 // digit strings (e.g. "3600" from Salesforce). A value above one year is
 // clamped to maxExpiresInSeconds.
 func parseExpiresIn(raw json.RawMessage) int64 {
-	if len(raw) == 0 {
-		return 0
+	seconds, _ := parseSeconds(raw)
+	return seconds
+}
+
+// parseSeconds is parseExpiresIn that also reports false for a value that is
+// missing, malformed or negative.
+func parseSeconds(raw json.RawMessage) (int64, bool) {
+	if len(raw) == 0 || string(raw) == "null" {
+		return 0, false
 	}
 	// Try integer first.
 	var asInt int64
 	if err := json.Unmarshal(raw, &asInt); err == nil {
-		return min(asInt, maxExpiresInSeconds)
+		return max(0, min(asInt, maxExpiresInSeconds)), asInt >= 0
 	}
 	// Try float (handles 3600.5, and 1e20 which no int64 holds).
 	var asFloat float64
 	if err := json.Unmarshal(raw, &asFloat); err == nil {
-		return clampExpiresIn(asFloat)
+		return clampExpiresIn(asFloat), asFloat >= 0
 	}
 	// Try string (handles "3600").
 	var asStr string
@@ -646,11 +656,11 @@ func parseExpiresIn(raw json.RawMessage) int64 {
 		trimmed := strings.Trim(asStr, " \t\n\r\f\v")
 		if decimalExpiresInPattern.MatchString(trimmed) {
 			if v, err := strconv.ParseFloat(trimmed, 64); err == nil {
-				return clampExpiresIn(v)
+				return clampExpiresIn(v), true
 			}
 		}
 	}
-	return 0
+	return 0, false
 }
 
 // clampExpiresIn floors a float expires_in and caps it at maxExpiresInSeconds
@@ -663,7 +673,7 @@ func clampExpiresIn(v float64) int64 {
 	if v >= float64(maxExpiresInSeconds) {
 		return maxExpiresInSeconds
 	}
-	return int64(math.Floor(v))
+	return int64(math.Floor(max(0, v)))
 }
 
 // ForScopes returns the manager that caches the token of one scope set. The

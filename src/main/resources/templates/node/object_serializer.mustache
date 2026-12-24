@@ -203,6 +203,11 @@ export function encodeBase64(bytes: Uint8Array): string {
  */
 const JSON_NUMBER_PATTERN = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
 
+/** Whether a value is a number or a Decimal that is NaN or an infinity, which no text form can carry. */
+export function isNonFinite(value: unknown): boolean {
+  return typeof value === 'number' ? !Number.isFinite(value) : isDecimal(value) && !value.isFinite();
+}
+
 /**
  * 2.5 — Emit a `type: number` (no-format) Decimal field as an unquoted JSON
  * number while preserving its full textual precision.
@@ -803,6 +808,42 @@ function decodePlainVariant(json: unknown, schemaName: string): unknown {
   return NO_VARIANT_MATCH;
 }
 
+/**
+ * Whether a value a union wrapper holds is one of its variants: a model by its class, any other
+ * variant by its kind. A variant of a type with no runtime test here (a date type, a binary type)
+ * is taken as given.
+ */
+function isVariantValue(value: unknown, schemaName: string): boolean {
+  const name = schemaName.trim();
+  if (value === null || value === undefined) {
+    return false;
+  }
+  if (name === 'string' || name === 'boolean') {
+    return typeof value === name;
+  }
+  if (name === 'number' || name === 'bigint' || name === 'Decimal') {
+    return typeof value === 'number' || typeof value === 'bigint' || isDecimal(value);
+  }
+  if (name.startsWith('Array<')) {
+    return Array.isArray(value);
+  }
+  if (name.startsWith('{ [key') || name === 'object') {
+    return typeof value === 'object' && !Array.isArray(value);
+  }
+  const variants = (models as Record<string, unknown>)[`${name}Variants`] as readonly string[] | undefined;
+  if (variants) {
+    return variants.some((variant) => isVariantValue(value, variant));
+  }
+  const model = (models as Record<string, unknown>)[name];
+  if (typeof model === 'function') {
+    return value instanceof model;
+  }
+  if (model !== null && typeof model === 'object') {
+    return 'TUPLE_ITEMS' in model ? Array.isArray(value) : Object.values(model).includes(value);
+  }
+  return true;
+}
+
 const MAX_JSON_DEPTH = 1000;
 
 /**
@@ -1292,20 +1333,17 @@ export class ObjectSerializer {
   }
 
   /**
-   * Refuse a oneOf wrapper whose held value is none of its declared variants,
-   * so a foreign value is never serialized silently.
+   * Refuse a union wrapper that holds a value that is none of its declared
+   * variants, or no value at all, so a foreign value is never serialized silently.
    *
-   * @param wrapper the oneOf wrapper instance
-   * @throws SerializationException if the held value matches no variant
+   * @param wrapper the oneOf or anyOf wrapper instance
+   * @param held the values the wrapper holds
+   * @throws SerializationException if a held value matches no variant, or there is none
    */
-  private static assertOneOfVariant(wrapper: object): void {
-    const union = wrapper.constructor as { name: string; ONE_OF_SCHEMAS?: string[] };
-    const names = union.ONE_OF_SCHEMAS ?? [];
-    const isVariant = names.some((name) => {
-      const probe = (wrapper as Record<string, unknown>)[`is${name}`];
-      return typeof probe === 'function' && (probe as () => unknown).call(wrapper) === true;
-    });
-    if (!isVariant) {
+  private static assertVariants(wrapper: object, held: readonly unknown[]): void {
+    const union = wrapper.constructor as { name: string; ONE_OF_SCHEMAS?: string[]; ANY_OF_SCHEMAS?: string[] };
+    const names = union.ONE_OF_SCHEMAS ?? union.ANY_OF_SCHEMAS ?? [];
+    if (held.length === 0 || !held.every((value) => names.some((name) => isVariantValue(value, name)))) {
       throw new SerializationException(`value is not a variant of ${union.name}`);
     }
   }
@@ -1382,6 +1420,16 @@ export class ObjectSerializer {
     const underModel = new WeakSet<object>();
     try {
       return JSON.stringify(obj, function (_key, value) {
+        /* JSON.stringify has already replaced an anyOf composite by its merged value, so the
+         * composite itself is read from its holder. */
+        const held = this[_key] as unknown;
+        const merged = held !== null && typeof held === 'object' && '__isAnyOfComposite' in held;
+        if (merged) {
+          ObjectSerializer.assertVariants(
+            held,
+            (held as unknown as { getMatchedInstances(): readonly unknown[] }).getMatchedInstances()
+          );
+        }
         /**
          * Unwrap a `oneOf` wrapper to its single inner instance, at every depth,
          * the root included, so a union held by a model (AdoptionOutcome.result)
@@ -1399,14 +1447,14 @@ export class ObjectSerializer {
           'actualInstance' in (value as Record<string, unknown>) &&
           !('__isAnyOfComposite' in (value as Record<string, unknown>))
         ) {
-          ObjectSerializer.assertOneOfVariant(value as object);
+          ObjectSerializer.assertVariants(value as object, [(value as Record<string, unknown>).actualInstance]);
           value = (value as Record<string, unknown>).actualInstance;
         }
         /**
          * A Decimal that an anyOf composite hands over whole (its toJSON cannot merge a number with
          * another variant) is written as a bare JSON number of its plain digits.
          */
-        if (isDecimal(value)) {
+        if (isDecimal(value) && !isNonFinite(value)) {
           return rawDecimal(decimalText(value));
         }
         if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
@@ -1428,8 +1476,6 @@ export class ObjectSerializer {
          * keeps its order, unless a model holds it: there it is a map. The merged
          * fields of an anyOf keep their order everywhere.
          */
-        const held = this[_key] as unknown;
-        const merged = held !== null && typeof held === 'object' && '__isAnyOfComposite' in held;
         if (
           isPlainObject(value) &&
           !merged &&
@@ -1450,7 +1496,7 @@ export class ObjectSerializer {
          * its place — corrupting the wire value. Fail loudly instead, matching
          * the other SDKs (python allow_nan=False, go, rust, …).
          */
-        if (typeof value === 'number' && !Number.isFinite(value)) {
+        if (isNonFinite(value)) {
           throw new SerializationException(
             `Non-finite number ${String(value)} is not permitted by RFC 8259 ` +
               `(JSON has no NaN or Infinity).`
@@ -1676,9 +1722,9 @@ export class ObjectSerializer {
         !Array.isArray(json)
       ) {
         const record = json as Record<string, unknown>;
-        if (!(discProp in record) && discDefault === undefined) {
+        if (record[discProp] == null && discDefault === undefined) {
           throw new SerializationException(
-            `Missing discriminator property '${discProp}' in payload.`
+            `Missing discriminator property '${discProp}' in ${cls.name}`
           );
         }
         const discValue = record[discProp] as string;
@@ -1690,8 +1736,7 @@ export class ObjectSerializer {
           : undefined;
         if (!targetCls) {
           throw new SerializationException(
-            `Discriminator value '${discValue}' on '${discProp}' is not listed in ` +
-              `the schema mapping (allowed: ${Object.keys(discMapping).join(', ') || '<empty>'}).`
+            `Unknown discriminator value '${String(discValue)}' for ${cls.name}`
           );
         }
         return ObjectSerializer.deserialize(json, targetCls);
@@ -1729,7 +1774,7 @@ export class ObjectSerializer {
         if (
           discProp &&
           discMapping &&
-          (discProp in (json as Record<string, unknown>) || discDefault !== undefined)
+          ((json as Record<string, unknown>)[discProp] != null || discDefault !== undefined)
         ) {
           const discValue = (json as Record<string, unknown>)[discProp] as string;
           const targetName = Object.prototype.hasOwnProperty.call(discMapping, discValue)
@@ -1776,8 +1821,7 @@ export class ObjectSerializer {
            * doesn't match any declared variant.
            */
           throw new SerializationException(
-            `Discriminator value '${discValue}' on '${discProp}' is not listed in ` +
-              `the schema mapping (allowed: ${Object.keys(discMapping).join(', ') || '<empty>'}).`
+            `Unknown discriminator value '${String(discValue)}' for ${cls.name}`
           );
         } else if (discProp && discMapping) {
           /**
@@ -1787,7 +1831,7 @@ export class ObjectSerializer {
            * and could silently mis-route to the wrong variant. Throw to match.
            */
           throw new SerializationException(
-            `Missing discriminator property '${discProp}' in payload.`
+            `Missing discriminator property '${discProp}' in ${cls.name}`
           );
         }
       }
@@ -2041,10 +2085,8 @@ export class ObjectSerializer {
      * Object.values() is exactly the set of wire values. */
     const members = Object.values(enumObj);
     if (!(members as readonly unknown[]).includes(value)) {
-      throw new SerializationException(
-        `Unknown enum value: ${JSON.stringify(value)}. ` +
-          `Expected one of [${members.map((v) => JSON.stringify(v)).join(', ')}].`,
-      );
+      const name = Object.entries(models).find(([, model]) => (model as unknown) === enumObj)?.[0] ?? 'value';
+      throw new SerializationException(`Unexpected value '${String(value)}' for enum ${name}`);
     }
     return value as T;
   }
@@ -2224,6 +2266,9 @@ export class ObjectSerializer {
     }
     /* A Decimal is written in plain notation with every digit, never with
      * the exponent its toString switches to. */
+    if (isNonFinite(value)) {
+      throw new SerializationException(`${String(value)} is not a finite number`);
+    }
     if (isDecimal(value)) {
       return decimalText(value);
     }
