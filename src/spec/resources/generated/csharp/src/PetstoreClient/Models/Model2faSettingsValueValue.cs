@@ -120,7 +120,10 @@ public record Model2faSettingsValueValue
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Tagged? AsTagged()
     {
-        return MatchedInstances.OfType<Tagged>().Select(instance => (Tagged?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<Tagged>()
+            .Select(instance => (Tagged?)instance)
+            .FirstOrDefault();
     }
 
     private sealed class Model2faSettingsValueValueConverter

@@ -230,7 +230,9 @@ public class EventStreamTest
         Assert.False(await stream.MoveNextAsync(default), "the stream ended at the bad line");
     }
 
-    [Fact(DisplayName = "a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record")]
+    [Fact(
+        DisplayName = "a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record"
+    )]
     [Trait("bhv", "streaming801")]
     public async global::System.Threading.Tasks.Task ANullItemOfAJSONLinesOrJSONSequenceStreamRaisesTheSerializationErrorNamingItsLineOrRecord()
     {
@@ -239,16 +241,22 @@ public class EventStreamTest
             line => line == "null" ? null : line,
             1024,
             "GET",
-            "/items");
+            "/items"
+        );
         Assert.True(await lines.MoveNextAsync(default));
         Assert.Equal("{\"a\":1}", lines.Current);
 
-        SerializationException lineFailure = await Assert.ThrowsAsync<SerializationException>(async () =>
-        {
-            _ = await lines.MoveNextAsync(default);
-        });
+        SerializationException lineFailure = await Assert.ThrowsAsync<SerializationException>(
+            async () =>
+            {
+                _ = await lines.MoveNextAsync(default);
+            }
+        );
 
-        Assert.Equal("Line 2 of the JSON Lines response does not decode: the item is null", lineFailure.Message);
+        Assert.Equal(
+            "Line 2 of the JSON Lines response does not decode: the item is null",
+            lineFailure.Message
+        );
         Assert.False(await lines.MoveNextAsync(default), "the stream ended at the null item");
 
         using JsonLinesStream<string> records = new(
@@ -257,16 +265,22 @@ public class EventStreamTest
             1024,
             "GET",
             "/items",
-            true);
+            true
+        );
         Assert.True(await records.MoveNextAsync(default));
         Assert.Equal("{\"a\":1}", records.Current);
 
-        SerializationException recordFailure = await Assert.ThrowsAsync<SerializationException>(async () =>
-        {
-            _ = await records.MoveNextAsync(default);
-        });
+        SerializationException recordFailure = await Assert.ThrowsAsync<SerializationException>(
+            async () =>
+            {
+                _ = await records.MoveNextAsync(default);
+            }
+        );
 
-        Assert.Equal("Record 2 of the JSON sequence response does not decode: the item is null", recordFailure.Message);
+        Assert.Equal(
+            "Record 2 of the JSON sequence response does not decode: the item is null",
+            recordFailure.Message
+        );
     }
 
     [Fact(DisplayName = "a JSON sequence stream yields one decoded item per record")]
@@ -374,14 +388,23 @@ public class EventStreamTest
         );
     }
 
-    [Fact(DisplayName = "the first boundary parameter is used and a lone quote stays in the boundary")]
+    [Fact(
+        DisplayName = "the first boundary parameter is used and a lone quote stays in the boundary"
+    )]
     [Trait("bhv", "langcsharp078")]
     public async global::System.Threading.Tasks.Task TheFirstBoundaryParameterIsUsedAndALoneQuoteStaysInTheBoundary()
     {
         Assert.Equal(
             ["a"],
-            await PartsAsync("--A\n\na\n--A--\n--B\n\nb\n--B--\n", "multipart/mixed; boundary=A; boundary=B"));
-        Assert.Equal(["a"], await PartsAsync("--\"A\n\na\n--\"A--\n", "multipart/mixed; boundary=\"A"));
+            await PartsAsync(
+                "--A\n\na\n--A--\n--B\n\nb\n--B--\n",
+                "multipart/mixed; boundary=A; boundary=B"
+            )
+        );
+        Assert.Equal(
+            ["a"],
+            await PartsAsync("--\"A\n\na\n--\"A--\n", "multipart/mixed; boundary=\"A")
+        );
     }
 
     [Fact(DisplayName = "an SSE stream exposes the id of the last event it read")]

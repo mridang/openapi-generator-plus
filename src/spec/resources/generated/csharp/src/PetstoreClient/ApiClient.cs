@@ -187,17 +187,18 @@ public interface IApiClient : IDisposable
         int? timeout,
         int? maxRetries,
         CancellationToken cancellationToken
-    ) => SendRequestAsync(
-        method,
-        url,
-        headers,
-        body,
-        noRedirect,
-        refreshHeaders,
-        timeout,
-        maxRetries,
-        cancellationToken
-    );
+    ) =>
+        SendRequestAsync(
+            method,
+            url,
+            headers,
+            body,
+            noRedirect,
+            refreshHeaders,
+            timeout,
+            maxRetries,
+            cancellationToken
+        );
 
     /// <summary>
     /// Send an HTTP request and return as soon as the response headers are

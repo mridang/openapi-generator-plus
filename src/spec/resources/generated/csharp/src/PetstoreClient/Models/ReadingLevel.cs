@@ -98,7 +98,10 @@ public record ReadingLevel
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public string? AsString()
     {
-        return MatchedInstances.OfType<string>().Select(instance => (string?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<string>()
+            .Select(instance => (string?)instance)
+            .FirstOrDefault();
     }
 
     /// <summary>Wraps a <c>long</c> value as this union.</summary>

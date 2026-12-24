@@ -100,7 +100,10 @@ public record JournalEntry
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public TextEntry? AsTextEntry()
     {
-        return MatchedInstances.OfType<TextEntry>().Select(instance => (TextEntry?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<TextEntry>()
+            .Select(instance => (TextEntry?)instance)
+            .FirstOrDefault();
     }
 
     /// <summary>Wraps a <c>LinesEntry</c> value as this union.</summary>
@@ -122,7 +125,10 @@ public record JournalEntry
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public LinesEntry? AsLinesEntry()
     {
-        return MatchedInstances.OfType<LinesEntry>().Select(instance => (LinesEntry?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<LinesEntry>()
+            .Select(instance => (LinesEntry?)instance)
+            .FirstOrDefault();
     }
 
     private sealed class JournalEntryConverter : JsonConverter<JournalEntry>

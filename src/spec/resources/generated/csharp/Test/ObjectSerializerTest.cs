@@ -6971,7 +6971,9 @@ public static class ObjectSerializerTest
             Assert.Contains("\"measure\":7", json, StringComparison.Ordinal);
         }
 
-        [Fact(DisplayName = "a nullable property with a default that is null is written as null and reads back as null")]
+        [Fact(
+            DisplayName = "a nullable property with a default that is null is written as null and reads back as null"
+        )]
         [Trait("bhv", "serialization851")]
         public void ANullablePropertyWithADefaultThatIsNullIsWrittenAsNull()
         {

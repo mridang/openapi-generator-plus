@@ -98,7 +98,10 @@ public record WorkspaceChannels
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public List<string>? AsListString()
     {
-        return MatchedInstances.OfType<List<string>>().Select(instance => (List<string>?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<List<string>>()
+            .Select(instance => (List<string>?)instance)
+            .FirstOrDefault();
     }
 
     /// <summary>Wraps a <c>bool</c> value as this union.</summary>
