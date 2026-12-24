@@ -528,6 +528,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             filePlan.add("call_info.mustache", invokerFolder, "CallInfo.java");
             filePlan.add("call_observer.mustache", invokerFolder, "CallObserver.java");
             filePlan.add("call_outcome.mustache", invokerFolder, "CallOutcome.java");
+            filePlan.add("retry_info.mustache", invokerFolder, "RetryInfo.java");
             filePlan.add(
                 "open_telemetry_call_hook.mustache", invokerFolder, "OpenTelemetryCallHook.java");
             filePlan.add("pom.mustache", "", "pom.xml");

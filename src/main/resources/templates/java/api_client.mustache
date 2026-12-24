@@ -148,6 +148,36 @@ public interface ApiClient extends AutoCloseable {
     }
 
     /**
+     * Send an HTTP request like the 7-argument overload, and tell a listener of each retry.
+     *
+     * <p>The listener is called on the calling thread before the wait of each retry, and never for a
+     * retry that is not sent because the timeout leaves no time for it. The default implementation
+     * ignores the listener and delegates to the 7-argument overload.
+     *
+     * @param method        HTTP method
+     * @param url           Fully qualified URL
+     * @param headers       HTTP headers
+     * @param body          Request body (may be null)
+     * @param timeoutMillis end-to-end timeout in milliseconds for this call, or {@code null}
+     * @param maxRetries    retry count for this call (0 disables retries), or {@code null}
+     * @param retryHeaders  supplier of the renewed headers for a retry, or {@code null}
+     * @param retryListener told of each retry before its wait, or {@code null}
+     * @return ApiHttpResponse containing status code, body, and headers
+     * @throws ApiException if the request fails
+     */
+    default ApiHttpResponse sendRequest(
+            String method,
+            String url,
+            Map<String, String> headers,
+            @Nullable Object body,
+            @Nullable Integer timeoutMillis,
+            @Nullable Integer maxRetries,
+            @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
+            @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
+        return sendRequest(method, url, headers, body, timeoutMillis, maxRetries, retryHeaders);
+    }
+
+    /**
      * Send an OAuth2 token-endpoint request. It never follows a redirect, so the
      * credentials in the body are not replayed to another origin, and it is sent
      * once and never retried. The default implementation delegates to
@@ -242,6 +272,41 @@ public interface ApiClient extends AutoCloseable {
     }
 
     /**
+     * Send a streaming request like the 8-argument overload, and tell a listener of each retry, as
+     * {@link #sendRequest(String, String, Map, Object, Integer, Integer,
+     * java.util.function.Supplier, java.util.function.Consumer)} does.
+     *
+     * <p>The default implementation delegates to the 8-argument overload and ignores the listener.
+     *
+     * @param method HTTP method
+     * @param url Fully qualified URL
+     * @param headers HTTP headers
+     * @param body Request body (may be null)
+     * @param timeoutMillis timeout in milliseconds up to the response headers, or {@code null}
+     * @param maxRetries retry count for this call (0 disables retries), or {@code null}
+     * @param idleTimeoutMillis the longest silence in the body in milliseconds, or {@code null}
+     * @param retryHeaders supplier of the renewed headers for a retry, or {@code null}
+     * @param retryListener told of each retry before its wait, or {@code null}
+     * @return the status, the lower-cased headers and the open body
+     * @throws UnsupportedOperationException if this transport cannot stream
+     * @throws ApiException if the request fails
+     */
+    default ApiStreamResponse sendStreaming(
+            String method,
+            String url,
+            Map<String, String> headers,
+            @Nullable Object body,
+            @Nullable Integer timeoutMillis,
+            @Nullable Integer maxRetries,
+            @Nullable Integer idleTimeoutMillis,
+            @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
+            @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
+        return sendStreaming(
+                method, url, headers, body, timeoutMillis, maxRetries, idleTimeoutMillis,
+                retryHeaders);
+    }
+
+    /**
      * Releases any resources held by this client (connection pool, executor
      * threads, sockets). Default implementation is a no-op; implementations
      * that own a pooled HTTP client should override and dispose of it. A
@@ -278,5 +343,18 @@ public interface ApiClient extends AutoCloseable {
      */
     default boolean jitter() {
         return true;
+    }
+
+    /**
+     * The name of the header an API call puts a generated idempotency key in. The default is
+     * {@code null}, no key; {@link DefaultApiClient} returns
+     * {@link TransportOptions#getIdempotencyHeader()}, or {@code null} when its own default headers
+     * already carry a header of that name.
+     *
+     * @return the header name, or {@code null} when no key is to be generated
+     */
+    @Nullable
+    default String idempotencyHeader() {
+        return null;
     }
 }

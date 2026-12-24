@@ -108,6 +108,7 @@ template java/paginator.mustache
 template java/pom.mustache
 template java/readme.mustache
 template java/reflect_config.mustache
+template java/retry_info.mustache
 template java/root_exception.mustache
 template java/server_configuration.mustache
 template java/server_sent_event.mustache
@@ -397,6 +398,7 @@ loop secretOverloads
 loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
+loop idempotency.safeMethods
 template java/secret_string.mustache
 template java/test/SecretStringTest.mustache
 template java/api/api_buffered_call.mustache

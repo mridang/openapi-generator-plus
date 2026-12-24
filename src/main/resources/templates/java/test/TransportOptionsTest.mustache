@@ -792,4 +792,23 @@ class TransportOptionsTest {
                 () -> TransportOptions.builder().maxResponseBytes(-1L));
         assertEquals("Invalid maxResponseBytes: must be a positive number of bytes (got -1)", negative.getMessage());
     }
+
+    @Test
+    @Tag("retries069")
+    @DisplayName("an idempotency header name that is not a valid header name is refused")
+    void anIdempotencyHeaderNameThatIsNotAValidHeaderNameIsRefused() {
+        assertNull(TransportOptions.builder().build().getIdempotencyHeader());
+        assertNull(TransportOptions.builder().idempotencyHeader(null).build().getIdempotencyHeader());
+        TransportOptions named = TransportOptions.builder().idempotencyHeader("{{{idempotency.exampleHeader}}}").build();
+        assertEquals("{{{idempotency.exampleHeader}}}", named.getIdempotencyHeader());
+        assertTrue(named.toString().contains("idempotencyHeader={{{idempotency.exampleHeader}}}"), named.toString());
+        for (String invalid : java.util.List.of("", "Idempotency Key", "Key:", "Key\r\nX-Other", "Schlüssel")) {
+            IllegalArgumentException refused = assertThrowsExactly(
+                    IllegalArgumentException.class,
+                    () -> TransportOptions.builder().idempotencyHeader(invalid));
+            assertEquals(
+                    "Invalid idempotencyHeader: must be a valid HTTP header name (got '" + invalid + "')",
+                    refused.getMessage());
+        }
+    }
 }
