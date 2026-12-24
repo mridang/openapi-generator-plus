@@ -781,6 +781,18 @@ public class MetadataTest
         Assert.Equal(2, metadata.AdditionalProperties!.Count);
     }
 
+    [Fact(DisplayName = "an additional property named like an unset declared property is not written")]
+    [Trait("bhv", "langcsharp097")]
+    public void AnAdditionalPropertyNamedLikeAnUnsetDeclaredPropertyIsNotWritten()
+    {
+        var metadata = new Metadata
+        {
+            AdditionalProperties = new Dictionary<string, string> { ["createdAt"] = "x" },
+        };
+
+        Assert.Equal("{}", _serializer.Serialize(metadata));
+    }
+
     [Fact(
         DisplayName = "a newly built models additional properties start as an empty collection never null"
     )]

@@ -286,6 +286,15 @@ public class ComposedSchemaTest
         Assert.Contains("\"durationMinutes\":45", serialized, StringComparison.Ordinal);
     }
 
+    [Fact(DisplayName = "an any of value that matches two object variants is written in the order of the variants and their properties")]
+    [Trait("bhv", "langcsharp096")]
+    public void AnAnyOfValueThatMatchesTwoObjectVariantsIsWrittenInTheOrderOfTheVariantsAndTheirProperties()
+    {
+        var json = "{\"drugName\":\"a\",\"dosage\":\"d\",\"procedureName\":\"p\",\"durationMinutes\":5}";
+
+        Assert.Equal(json, _serializer.Serialize(_serializer.Deserialize<PetTreatment>(json)));
+    }
+
     [Fact(DisplayName = "any of shared property collision keeps the last variant emitted once")]
     [Trait("bhv", "unions010")]
     public void AnyOfSharedPropertyCollisionKeepsTheLastVariantEmittedOnce()
