@@ -229,7 +229,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    * {{{.}}}
 {{/vendorExtensions.nodeView.responseSummaryLines}}
 {{>api/operation_doc_examples}}
-{{>api/operation_param_docs}}   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+{{>api/operation_param_docs}}   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
 {{#vendorExtensions.nodeView.returnTypeLines}}
    * @return {{{.}}}
 {{/vendorExtensions.nodeView.returnTypeLines}}
@@ -266,7 +266,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 
   /**
    * {{&summary}} (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @throws {ApiException} if fails to make API call
 {{>api/operation_throws_docs}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
@@ -378,7 +378,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    * property, followed only within the origin of the client.
 {{/vendorExtensions.nodeView.nextUrlBlocks}}
    *
-{{>api/operation_page_param_docs}}   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to each page
+{{>api/operation_page_param_docs}}   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
    * @returns the paginator over the items
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
    * @deprecated This operation is deprecated.

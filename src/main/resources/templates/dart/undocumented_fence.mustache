@@ -1,0 +1,27 @@
+{{#dartExampleCalls}}
+```dart file
+import 'package:{{packageName}}/{{packageName}}.dart';
+
+Future<void> {{operationId}}WithAnExtraField({{clientClassName}} client) async {
+  await client.{{property}}.{{operationId}}({{#arguments}}{{{placeholderLiteral}}}{{#optionsTypes}}
+    const {{{.}}}(
+      rawBody: {'x_source': 'import-job'},
+    ),
+  {{/optionsTypes}}{{/arguments}});
+}
+```
+
+{{/dartExampleCalls}}
+```dart file
+import 'package:{{packageName}}/{{packageName}}.dart';
+
+Future<Object?> fetchStatus({{clientClassName}} client) async {
+  final result = await client.request(
+    'GET',
+    '/status',
+    query: {'verbose': true},
+    options: const RequestOptions(timeout: 2000),
+  );
+  return result.data;
+}
+```

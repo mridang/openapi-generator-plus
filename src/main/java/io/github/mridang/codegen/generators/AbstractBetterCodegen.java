@@ -874,6 +874,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put("sensitiveHeaderNames", SensitiveValues.headerNameRows());
         additionalProperties.put("sensitiveHeaderWords", SensitiveValues.headerWordRows());
         additionalProperties.put("fileMediaTypes", FileMediaTypes.rows());
+        additionalProperties.put(UndocumentedRequests.KEY, UndocumentedRequests.templateValues());
         dropNameCaches();
         operationTypeNames = Set.of();
         // A schema used only by a multipart or form request body is a model the shared graph declares and

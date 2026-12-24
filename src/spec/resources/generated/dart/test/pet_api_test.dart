@@ -3801,6 +3801,142 @@ void main() {
     );
   });
 
+  group('per-call raw body', () {
+    final pet = Pet(id: 7, name: 'Fido', photoUrls: <String>{'u'});
+    const petJson = '{"name":"Fido","photoUrls":["u"]}';
+
+    test(
+      'a rawBody on a call with a JSON object body is merged after the documented properties in the order of the map, and a key named like a documented property replaces its value in place',
+      tags: ['options802'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(seen, body: petJson);
+        try {
+          await _wireApi(server).addPet(
+            pet,
+            AddPetOptions(
+              rawBody: {
+                'z': 1,
+                'name': 'Rex',
+                'a': [1, 2],
+              },
+            ),
+          );
+
+          expect(
+            seen.single.body,
+            equals('{"id":7,"name":"Rex","photoUrls":["u"],"z":1,"a":[1,2]}'),
+          );
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'a rawBody on a call with no request body is the whole JSON body with the content type application/json, and an empty rawBody adds nothing and creates no body',
+      tags: ['options803'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(seen, body: '[]');
+        try {
+          final api = _wireApi(server);
+
+          await api.findPetsByStatus(
+            const FindPetsByStatusOptions(rawBody: {'a': 1, 'b': null}),
+          );
+          await api.findPetsByStatus(
+            const FindPetsByStatusOptions(rawBody: {}),
+          );
+          await api.findPetsByStatus(const FindPetsByStatusOptions());
+
+          expect(seen[0].body, equals('{"a":1,"b":null}'));
+          expect(seen[0].header('content-type'), startsWith('application/json'));
+          expect(seen[1].body, isEmpty);
+          expect(seen[1].header('content-type'), isNull);
+          expect(seen[2].body, isEmpty);
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'a rawBody on a call whose request body is not a JSON object is refused before any request with the canonical message',
+      tags: ['options804'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(seen);
+        try {
+          final api = _wireApi(server);
+          final refusal = throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              'rawBody can only be added to a JSON object body',
+            ),
+          );
+
+          await expectLater(
+            api.addPetLabelForm(
+              1,
+              const AddPetLabelFormOptions(label: 'x', rawBody: {'a': 1}),
+            ),
+            refusal,
+          );
+          await expectLater(
+            api.setPetAvatarJpeg(
+              1,
+              BodySource.of([1, 2, 3]),
+              const SetPetAvatarJpegOptions(rawBody: {'a': 1}),
+            ),
+            refusal,
+          );
+          expect(seen, isEmpty);
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'a rawBody value of null is sent as JSON null, nested maps and lists keep their shape, and a rawBody given to one call does not change the next call of the client',
+      tags: ['options805'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(seen, body: petJson);
+        try {
+          final api = _wireApi(server);
+          final extra = <String, Object?>{
+            'gone': null,
+            'nested': {
+              'list': [
+                1,
+                {'deep': true},
+              ],
+            },
+          };
+
+          await api.addPet(pet, AddPetOptions(rawBody: extra));
+          await api.addPet(pet, null);
+
+          expect(
+            seen[0].body,
+            equals(
+              '{"id":7,"name":"Fido","photoUrls":["u"],"gone":null,"nested":{"list":[1,{"deep":true}]}}',
+            ),
+          );
+          expect(
+            seen[1].body,
+            equals('{"id":7,"name":"Fido","photoUrls":["u"]}'),
+          );
+        } finally {
+          await server.close();
+        }
+      },
+    );
+  });
+
   group('binary uploads', () {
     test(
       'a binary upload accepts in memory bytes and a stream without writing a temporary file',

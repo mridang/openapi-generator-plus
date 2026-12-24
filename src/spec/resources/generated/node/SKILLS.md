@@ -509,7 +509,30 @@ async function searchDocumentsCancelled(
 
 ### Per-call options
 
-Every operation takes a trailing `RequestOptions` object: `{ signal?, timeout?, maxRetries?, headers?, rawQuery? }`. `timeout` (positive milliseconds, or `null` to wait indefinitely) and `maxRetries` (a non-negative integer) replace the transport's values for that call; `headers` are extra request headers that replace a client default or operation header of the same name but never the authentication headers. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An invalid value throws a `TypeError` before the request is sent.
+Every operation takes a trailing `RequestOptions` object: `{ signal?, timeout?, maxRetries?, headers?, rawQuery?, rawBody? }`. `timeout` (positive milliseconds, or `null` to wait indefinitely) and `maxRetries` (a non-negative integer) replace the transport's values for that call; `headers` are extra request headers that replace a client default or operation header of the same name but never the authentication headers. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An invalid value throws a `TypeError` before the request is sent.
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+```typescript file
+import { Client } from "petstore-client";
+
+async function searchDocumentsWithAnExtraField(client: Client): Promise<void> {
+  await client.documents.searchDocuments(undefined, {
+    rawBody: { "x-experimental": true },
+  });
+}
+```
+
+```typescript file
+import { Client } from "petstore-client";
+
+async function readBetaStatus(client: Client): Promise<unknown> {
+  const result = await client.request("GET", "/beta/status", { verbose: true });
+  return result.data;
+}
+```
 
 ### Raw responses, timeouts and the request id
 

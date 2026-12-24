@@ -738,6 +738,26 @@ module Petstore::Client
     def to_s; end
   end
 
+  class RequestOptions
+    sig { returns(T.nilable(Numeric)) }
+    attr_reader :timeout
+
+    sig { returns(T.nilable(Integer)) }
+    attr_reader :max_retries
+
+    sig { returns(T.nilable(CancellationToken)) }
+    attr_reader :cancellation_token
+
+    sig do
+      params(
+        timeout: T.nilable(Numeric),
+        max_retries: T.nilable(Integer),
+        cancellation_token: T.nilable(CancellationToken)
+      ).void
+    end
+    def initialize(timeout: T.unsafe(nil), max_retries: T.unsafe(nil), cancellation_token: T.unsafe(nil)); end
+  end
+
   module EventStream
     class TooLongError < StandardError
     end
@@ -1817,10 +1837,11 @@ module Petstore::Client
         retry_headers: T.nilable(T.proc.returns(T::Hash[String, String])),
         no_default_headers: T::Boolean,
         timeout: T.nilable(T.any(Numeric, FalseClass)),
-        max_retries: T.nilable(Integer)
+        max_retries: T.nilable(Integer),
+        cancellation_token: T.nilable(CancellationToken)
       ).returns(ApiHttpResponse)
     end
-    def send_request(arg0, arg1, arg2, arg3, no_redirect: T.unsafe(nil), retry_headers: T.unsafe(nil), no_default_headers: T.unsafe(nil), timeout: T.unsafe(nil), max_retries: T.unsafe(nil)); end
+    def send_request(arg0, arg1, arg2, arg3, no_redirect: T.unsafe(nil), retry_headers: T.unsafe(nil), no_default_headers: T.unsafe(nil), timeout: T.unsafe(nil), max_retries: T.unsafe(nil), cancellation_token: T.unsafe(nil)); end
 
     sig do
       params(
@@ -1838,8 +1859,13 @@ module Petstore::Client
     end
     def send_streaming(arg0, arg1, arg2, arg3, no_redirect: T.unsafe(nil), retry_headers: T.unsafe(nil), no_default_headers: T.unsafe(nil), timeout: T.unsafe(nil), max_retries: T.unsafe(nil), idle_timeout: T.unsafe(nil)); end
 
-    sig { type_parameters(:T).params(blk: T.proc.returns(T.type_parameter(:T))).returns(T.type_parameter(:T)) }
-    def with_client_cancellation(&blk); end
+    sig do
+      type_parameters(:T).params(
+        arg0: T.nilable(CancellationToken),
+        blk: T.proc.returns(T.type_parameter(:T))
+      ).returns(T.type_parameter(:T))
+    end
+    def with_client_cancellation(arg0 = T.unsafe(nil), &blk); end
 
     sig { params(arg0: T::Hash[Symbol, T.untyped], arg1: Float, arg2: Integer).returns(T::Hash[Symbol, T.untyped]) }
     def remaining_call_options(arg0, arg1, arg2); end
@@ -2082,8 +2108,11 @@ module Petstore::Client
     sig { params(arg0: T.nilable(String)).returns(T.nilable(String)) }
     def self.encode_base64_param(arg0); end
 
+    sig { params(arg0: T.untyped, arg1: T.nilable(T::Hash[String, T.untyped])).returns(String) }
+    def self.serialize(arg0, arg1 = T.unsafe(nil)); end
+
     sig { params(arg0: T.untyped).returns(String) }
-    def self.serialize(arg0); end
+    def self.serialize_json_value(arg0); end
 
     sig { params(arg0: T.untyped, arg1: String).returns(T.untyped) }
     def self.encode_oneof_body(arg0, arg1); end
@@ -2718,6 +2747,18 @@ module Petstore::Client
 
     sig do
       params(
+        arg0: T.any(String, Symbol),
+        arg1: String,
+        arg2: T.nilable(T::Hash[String, T.untyped]),
+        arg3: T.nilable(T::Hash[String, String]),
+        arg4: T.untyped,
+        arg5: T.nilable(RequestOptions)
+      ).returns(ApiResult[T.untyped])
+    end
+    def request(arg0, arg1, arg2 = T.unsafe(nil), arg3 = T.unsafe(nil), arg4 = T.unsafe(nil), arg5 = T.unsafe(nil)); end
+
+    sig do
+      params(
         arg0: String,
         arg1: T.nilable(String),
         arg2: T.nilable(TransportOptions),
@@ -2762,7 +2803,20 @@ module Petstore::Client
       end
       def initialize(arg0 = T.unsafe(nil), arg1 = T.unsafe(nil), arg2 = T.unsafe(nil), arg3 = T.unsafe(nil)); end
 
+      sig do
+        params(
+          arg0: T.any(String, Symbol),
+          arg1: String,
+          arg2: T.nilable(T::Hash[String, T.untyped]),
+          arg3: T.nilable(T::Hash[String, String]),
+          arg4: T.untyped,
+          arg5: T.nilable(RequestOptions)
+        ).returns(ApiResult[T.untyped])
+      end
+      def request(arg0, arg1, arg2 = T.unsafe(nil), arg3 = T.unsafe(nil), arg4 = T.unsafe(nil), arg5 = T.unsafe(nil)); end
+
       RAW_QUERY_PATTERN = T.let(T.unsafe(nil), Regexp)
+      REQUEST_METHODS = T.let(T.unsafe(nil), T::Array[String])
     end
   end
 end

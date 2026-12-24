@@ -14,7 +14,7 @@ import '../patch_value.dart';
 class PetKeeperUpdate {
   final PatchValue<String> phone;
 
-  const PetKeeperUpdate({this.phone = PatchValue.absent()});
+  const PetKeeperUpdate({this.phone = const PatchValue.absent()});
 
   /// Creates a [PetKeeperUpdate] from a JSON map.
   factory PetKeeperUpdate.fromJson(Map<String, dynamic> json) {

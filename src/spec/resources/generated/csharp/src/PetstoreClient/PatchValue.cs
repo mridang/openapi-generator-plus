@@ -43,6 +43,11 @@ public readonly struct PatchValue<T> : IEquatable<PatchValue<T>>
 
     /// <summary>Sets a property to a value, or to <c>null</c>.</summary>
     /// <param name="value">The value.</param>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Usage",
+        "CA2225:Operator overloads have named alternates",
+        Justification = "The constructor is the named alternate."
+    )]
     public static implicit operator PatchValue<T>(T? value) => new(value);
 
     /// <summary>Whether two properties are equal.</summary>
@@ -70,32 +75,6 @@ public readonly struct PatchValue<T> : IEquatable<PatchValue<T>>
 
     /// <summary>The value as text, <c>null</c> or <c>absent</c>.</summary>
     public override string ToString() => _present ? ObjectSerializer.Describe(Value) : "absent";
-}
-
-/// <summary>
-/// Makes the converter of a <see cref="PatchValue{T}"/> the document does not declare, where the
-/// application lets the serializer use reflection.
-/// </summary>
-[System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Makes a converter for a value of any type.")]
-[System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-    "Makes a converter for a value of any type."
-)]
-internal sealed class PatchValueConverterFactory : JsonConverterFactory
-{
-    public override bool CanConvert(global::System.Type typeToConvert) =>
-        typeToConvert.IsGenericType
-        && typeToConvert.GetGenericTypeDefinition() == typeof(PatchValue<>);
-
-    public override JsonConverter? CreateConverter(
-        global::System.Type typeToConvert,
-        JsonSerializerOptions options
-    ) =>
-        (JsonConverter?)
-            Activator.CreateInstance(
-                typeof(PatchValueConverter<>).MakeGenericType(
-                    typeToConvert.GetGenericArguments()[0]
-                )
-            );
 }
 
 /// <summary>Reads and writes the value, or <c>null</c>; an absent property never reaches it.</summary>

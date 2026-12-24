@@ -58,6 +58,10 @@ defmodule PetstoreClient.Models.PetProfileUpdate do
           temperament: TemperamentEnum.t() | nil | PetstoreClient.PatchValue.absent(),
           aliases: [String.t()] | nil | PetstoreClient.PatchValue.absent(),
           access_code: SecretString.t() | nil | PetstoreClient.PatchValue.absent(),
+          tracker_id: String.t() | nil | PetstoreClient.PatchValue.absent(),
+          insured_for: Decimal.t() | nil | PetstoreClient.PatchValue.absent(),
+          walk_time: Duration.t() | nil | PetstoreClient.PatchValue.absent(),
+          paw_print: binary() | nil | PetstoreClient.PatchValue.absent(),
           motto: String.t() | nil | PetstoreClient.PatchValue.absent(),
           keeper:
             PetstoreClient.Models.PetKeeperUpdate.t() | nil | PetstoreClient.PatchValue.absent(),
@@ -74,6 +78,10 @@ defmodule PetstoreClient.Models.PetProfileUpdate do
             temperament: PetstoreClient.PatchValue.absent(),
             aliases: PetstoreClient.PatchValue.absent(),
             access_code: PetstoreClient.PatchValue.absent(),
+            tracker_id: PetstoreClient.PatchValue.absent(),
+            insured_for: PetstoreClient.PatchValue.absent(),
+            walk_time: PetstoreClient.PatchValue.absent(),
+            paw_print: PetstoreClient.PatchValue.absent(),
             motto: PetstoreClient.PatchValue.absent(),
             keeper: PetstoreClient.PatchValue.absent(),
             listed: nil
@@ -89,6 +97,10 @@ defmodule PetstoreClient.Models.PetProfileUpdate do
       temperament: "temperament",
       aliases: "aliases",
       access_code: "accessCode",
+      tracker_id: "trackerId",
+      insured_for: "insuredFor",
+      walk_time: "walkTime",
+      paw_print: "pawPrint",
       motto: "motto",
       keeper: "keeper",
       listed: "listed"
@@ -112,6 +124,10 @@ defmodule PetstoreClient.Models.PetProfileUpdate do
       "temperament",
       "aliases",
       "accessCode",
+      "trackerId",
+      "insuredFor",
+      "walkTime",
+      "pawPrint",
       "motto",
       "keeper",
       "listed"
@@ -166,6 +182,10 @@ defmodule PetstoreClient.Models.PetProfileUpdate do
     |> List.insert_at(-1, "temperament")
     |> List.insert_at(-1, "aliases")
     |> List.insert_at(-1, "accessCode")
+    |> List.insert_at(-1, "trackerId")
+    |> List.insert_at(-1, "insuredFor")
+    |> List.insert_at(-1, "walkTime")
+    |> List.insert_at(-1, "pawPrint")
     |> List.insert_at(-1, "motto")
     |> List.insert_at(-1, "keeper")
   end
@@ -181,6 +201,10 @@ defmodule PetstoreClient.Models.PetProfileUpdate do
       temperament: "Enum<calm=calm,playful=playful>",
       aliases: "[String.t()]",
       access_code: "SecretString",
+      tracker_id: "UUID",
+      insured_for: "DecimalString",
+      walk_time: "Duration.t()",
+      paw_print: "ByteArray",
       motto: "String.t()",
       keeper: "PetKeeperUpdate",
       listed: "boolean()"

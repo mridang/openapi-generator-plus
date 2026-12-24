@@ -267,7 +267,7 @@ A new operation in the API adds a method to the interface, so a fake that implem
 
 ### Per-call options
 
-Every operation takes any number of `RequestOption` values as its last arguments, including an operation with no parameters and no security, which has no options struct of its own: `WithTimeout` (one end-to-end budget of at least one millisecond, retries included), `WithHeaders` (they replace a default header of the same name) and `WithMaxRetries` (at least 0; `0` turns retrying off for the call). `WithRawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An operation that declares several request content types also takes `WithRequestContentType`. An option you leave out keeps the client's setting.
+Every operation takes any number of `RequestOption` values as its last arguments, including an operation with no parameters and no security, which has no options struct of its own: `WithTimeout` (one end-to-end budget of at least one millisecond, retries included), `WithHeaders` (they replace a default header of the same name) and `WithMaxRetries` (at least 0; `0` turns retrying off for the call). `WithRawBody` adds fields the specification does not declare to a JSON object body (see below). `WithRawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An operation that declares several request content types also takes `WithRequestContentType`. An option you leave out keeps the client's setting.
 
 ```go file
 import (
@@ -287,6 +287,33 @@ func newCallOptions() []petstore.RequestOption {
 ```
 
 Pass them with `callOptions...` after the other arguments of any operation. A client built around your own `ApiClient` never retries, and that client owns its timeout, so for it a per-call timeout only bounds the call's context.
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `WithRawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `Request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+```go file
+import (
+	"context"
+
+	"petstore/pkg"
+)
+
+func newExtraFields() petstore.RequestOption {
+	return petstore.WithRawBody(map[string]any{"experimental": true, "tags": []string{"beta"}})
+}
+
+func callUndocumented(ctx context.Context, client *petstore.Client) (any, error) {
+	result, err := client.Request(ctx, "POST", "/v1/experimental", map[string]any{"verbose": true}, nil, map[string]any{"name": "rex"})
+	if err != nil {
+		return nil, err
+	}
+	if result.Data == nil {
+		return nil, nil
+	}
+	return *result.Data, nil
+}
+```
 
 ### Hooks and telemetry
 

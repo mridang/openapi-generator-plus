@@ -26,4 +26,11 @@ class GetTimestampGroupsOptions(
      * percent-encodings.
      */
     val rawQuery: String? = null,
+    /**
+     * A field the specification does not declare, sent in the JSON object body of this call: it is
+     * merged into the top level after the documented properties, in the order of the map, and a key
+     * named like a documented property replaces its value. An operation with no request body sends it
+     * as the whole body; a body that is not a JSON object refuses the call.
+     */
+    val rawBody: Map<String, Any?>? = null,
 )

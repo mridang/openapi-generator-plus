@@ -191,6 +191,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -301,6 +302,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -411,6 +413,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -494,6 +497,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -575,6 +579,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -617,6 +622,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -659,6 +665,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -701,6 +708,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -744,6 +752,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -825,6 +834,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -866,6 +876,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -947,6 +958,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -1072,6 +1084,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -1151,6 +1164,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -1230,6 +1244,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -1311,6 +1326,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -1390,6 +1406,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -1536,6 +1553,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -1615,6 +1633,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -1755,6 +1774,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -1834,6 +1854,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -2001,6 +2022,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -2105,6 +2127,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -2258,6 +2281,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -2352,6 +2376,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -2431,6 +2456,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -2512,6 +2538,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -2596,6 +2623,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -2675,6 +2703,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -2827,6 +2856,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -2912,6 +2942,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -2991,6 +3022,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -3114,6 +3146,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -3201,6 +3234,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -3348,6 +3382,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -3434,6 +3469,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -3538,6 +3574,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -3652,6 +3689,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -3772,6 +3810,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -3832,6 +3871,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -3946,6 +3986,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
@@ -4008,6 +4049,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -4112,6 +4154,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -4197,6 +4240,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -4239,6 +4283,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -4282,6 +4327,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
@@ -4338,6 +4384,7 @@ public class StoreApi : BaseApi, IStoreApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);

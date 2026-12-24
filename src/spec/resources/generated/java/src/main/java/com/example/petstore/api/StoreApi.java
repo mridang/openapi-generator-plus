@@ -338,6 +338,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -373,7 +374,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "auditShelves",
         "/store/shelf-audit",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -432,6 +434,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -452,7 +455,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "AUDIT_r153",
         "/store/tickets/audits",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -514,6 +518,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -549,7 +554,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "countShelves",
         "/store/shelf-count",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -619,6 +625,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -639,7 +646,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "createAccount",
         "/store/account",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -721,6 +729,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -741,7 +750,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "deleteOrder",
         "/store/order/{orderId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -762,6 +772,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -781,6 +792,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "exportOrderLines",
         "/store/orders/lines",
         callRawQuery,
+        callRawBody,
         exportOrderLinesItemType,
         streamOptions,
         false);
@@ -804,6 +816,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -823,6 +836,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "exportOrderParts",
         "/store/orders/parts",
         callRawQuery,
+        callRawBody,
         exportOrderPartsItemType,
         streamOptions,
         false);
@@ -846,6 +860,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -865,6 +880,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "exportOrders",
         "/store/orders/export",
         callRawQuery,
+        callRawBody,
         exportOrdersItemType,
         streamOptions,
         false);
@@ -888,6 +904,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -907,6 +924,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "exportOrdersSequence",
         "/store/orders/sequence",
         callRawQuery,
+        callRawBody,
         exportOrdersSequenceItemType,
         streamOptions,
         true);
@@ -970,6 +988,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -990,7 +1009,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "followOrders",
         "/store/orders/feed",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1011,6 +1031,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1030,6 +1051,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "followOrders",
         "/store/orders/feed",
         callRawQuery,
+        callRawBody,
         followOrdersItemType,
         null,
         streamOptions);
@@ -1095,6 +1117,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1115,7 +1138,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getAuditTrail",
         "/store/audit",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1212,6 +1236,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1232,7 +1257,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getBySwatch",
         "/store/by-swatch/{pathSwatch}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1293,6 +1319,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1313,7 +1340,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getDefaults",
         "/store/defaults",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1374,6 +1402,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1394,7 +1423,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getDepartment",
         "/store/department",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1457,6 +1487,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1477,7 +1508,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getGroupedCategories",
         "/store/grouped-categories",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1539,6 +1571,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1559,7 +1592,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getInventory",
         "/store/inventory",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1659,6 +1693,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1679,7 +1714,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getLedgerEntry",
         "/store/ledgers/{accountId}/{path}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1740,6 +1776,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1760,7 +1797,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getMatrix",
         "/store/matrix",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1899,6 +1937,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1919,7 +1958,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getMemo",
         "/store/memos/{memoId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1981,6 +2021,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2001,7 +2042,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getNativeAmount",
         "/store/native-values/amount",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2110,6 +2152,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2130,7 +2173,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getNativeValues",
         "/store/native-values",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2214,6 +2258,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2234,7 +2279,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getOrderById",
         "/store/order/{orderId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2303,6 +2349,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2323,7 +2370,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getOrderByTrackingId",
         "/store/order/by-tracking/{trackingId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2392,6 +2440,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2412,7 +2461,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getStockItem",
         "/store/stock-item",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2473,6 +2523,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2493,7 +2544,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getSwatch",
         "/store/swatch",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2555,6 +2607,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2575,7 +2628,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getSwatchGroups",
         "/store/swatch-groups",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2638,6 +2692,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2658,7 +2713,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getTimestampGroups",
         "/store/timestamp-groups",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2719,6 +2775,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2739,7 +2796,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getTree",
         "/store/tree",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2796,6 +2854,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2816,7 +2875,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getWorkspace",
         "/store/workspaces/{quote}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2895,6 +2955,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2915,7 +2976,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "headMemo",
         "/store/memos/{memoId}/revisions",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2977,6 +3039,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2997,7 +3060,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "listNativeAmounts",
         "/store/native-values/amounts",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3053,6 +3117,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3073,7 +3138,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "lookupAccount",
         "/store/account/lookup",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3153,6 +3219,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3173,7 +3240,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "optionsMemo",
         "/store/memos/{memoId}/revisions",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3275,6 +3343,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3295,7 +3364,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "patchMemo",
         "/store/memos/{memoId}/revisions",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3393,6 +3463,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3413,7 +3484,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "placeOrder",
         "/store/order",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3454,6 +3526,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3474,7 +3547,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "planShelves",
         "/store/shelf-plan",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3544,6 +3618,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3579,7 +3654,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "reserveStock",
         "/store/reservation",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3661,6 +3737,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3681,7 +3758,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "searchStore",
         "/store/search",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3749,6 +3827,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3769,7 +3848,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "submitAllowance",
         "/store/allowance",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3883,6 +3963,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3915,7 +3996,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                     com.example.petstore.errors.ResponseTooLargeModelException::fromErrorResponse)),
         "submitTicket",
         "/store/tickets",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3974,6 +4056,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3994,7 +4077,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "SubmitTicket",
         "/store/tickets/resubmissions",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -4071,6 +4155,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4091,7 +4176,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "tickets/settings",
         "/store/tickets/settings/{ticketCode}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -4170,6 +4256,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4190,7 +4277,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "traceMemo",
         "/store/memos/{memoId}/revisions",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -4211,6 +4299,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4230,6 +4319,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "watchNotices",
         "/store/notices",
         callRawQuery,
+        callRawBody,
         null,
         null,
         streamOptions);
@@ -4253,6 +4343,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4272,6 +4363,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "watchOrderEnvelopes",
         "/store/orders/envelopes",
         callRawQuery,
+        callRawBody,
         watchOrderEnvelopesItemType,
         null,
         streamOptions);
@@ -4303,6 +4395,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4322,6 +4415,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "watchOrders",
         "/store/orders/events",
         callRawQuery,
+        callRawBody,
         watchOrdersItemType,
         null,
         streamOptions);

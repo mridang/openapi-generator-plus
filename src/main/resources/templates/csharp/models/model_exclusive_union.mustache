@@ -148,8 +148,11 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
                 {{#entries}}
                 "{{value}}" => global::{{packageName}}.ObjectSerializer.ReadJson<{{{variantType}}}>(raw, options),
                 {{/entries}}
-                {{{fallback}}}
+                {{#fallbackTypes}}
+                _ => global::{{packageName}}.ObjectSerializer.ReadJson<{{{.}}}>(raw, options),
+                {{/fallbackTypes}}
                 {{#refusals}}
+                null => throw new JsonException("Missing discriminator property '{{property}}'"),
                 _ => throw new JsonException($"Unknown discriminator value for {{classname}}: '{found}'"),
                 {{/refusals}}
             };

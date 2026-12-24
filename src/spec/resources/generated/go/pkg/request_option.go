@@ -12,8 +12,11 @@
 package petstore
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 )
@@ -27,6 +30,19 @@ var ErrInvalidStreamOption = errors.New("invalid stream option")
 // value that holds a character not allowed in a URL query or an incomplete
 // percent-encoding. Match it with errors.Is.
 var ErrInvalidRawQuery = errors.New("invalid raw query")
+
+// ErrInvalidRawBody is returned by an operation called with a WithRawBody whose
+// request body is not a JSON object (a form, multipart, binary, array or
+// scalar body). Match it with errors.Is.
+var ErrInvalidRawBody = errors.New("rawBody can only be added to a JSON object body")
+
+// ErrUnsupportedMethod is returned by Request for a method that is not one of
+// GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE. Match it with errors.Is.
+var ErrUnsupportedMethod = errors.New("unsupported HTTP method")
+
+// ErrInvalidRequestPath is returned by Request for a path that neither starts
+// with "/" nor is an absolute http or https URL. Match it with errors.Is.
+var ErrInvalidRequestPath = errors.New("the path must start with '/' or be an absolute URL")
 
 // RequestOption changes the behaviour of one operation call. Every operation
 // takes any number of them as its last argument; none given means the client's
@@ -51,6 +67,7 @@ type callSettings struct {
 	maxRetries  *int
 	contentType *string
 	rawQuery    string
+	rawBody     map[string]any
 	err         error
 
 	/* The stream settings: they apply to an operation that returns a stream and
@@ -127,6 +144,114 @@ func WithRawQuery(rawQuery string) RequestOption {
 		}
 		s.rawQuery = rawQuery
 	}
+}
+
+// WithRawBody sets fields the specification does not declare. They are merged
+// into the top level of a JSON object body after the documented properties,
+// and a key with the wire name of a documented property replaces its value
+// where it stands. A Go map has no order, so the other keys follow in sorted
+// order. An operation with no request body sends the map as the whole body
+// with the content type application/json; an empty map adds nothing and creates
+// no body. A request body that is not a JSON object makes the call return
+// ErrInvalidRawBody before any request is sent. The values are written as JSON
+// by the SDK, and the map is not checked against the specification. The map is
+// copied when the option is built.
+func WithRawBody(rawBody map[string]any) RequestOption {
+	copied := make(map[string]any, len(rawBody))
+	for key, value := range rawBody {
+		copied[key] = value
+	}
+	return func(s *callSettings) {
+		s.rawBody = copied
+	}
+}
+
+/* requestArgumentException is a refused argument of Request: its text is the
+ * canonical message alone, and errors.Is finds the sentinel through it. */
+type requestArgumentException struct {
+	text string
+	kind error
+}
+
+func (e *requestArgumentException) Error() string { return e.text }
+
+func (e *requestArgumentException) Unwrap() error { return e.kind }
+
+/* mergeRawBody writes the members of extra into the JSON object body: a key the
+ * object already has keeps its place and takes the value of extra, any other key
+ * follows in key order. The members the body already has are copied byte for
+ * byte. A body that is not a JSON object is refused. */
+func mergeRawBody(body []byte, extra map[string]any) ([]byte, error) {
+	decoder := json.NewDecoder(bytes.NewReader(body))
+	if opening, err := decoder.Token(); err != nil || opening != json.Delim('{') {
+		return nil, ErrInvalidRawBody
+	}
+	type member struct {
+		key   string
+		value []byte
+	}
+	var members []member
+	for decoder.More() {
+		keyToken, err := decoder.Token()
+		key, isKey := keyToken.(string)
+		if err != nil || !isKey {
+			return nil, ErrInvalidRawBody
+		}
+		var value json.RawMessage
+		if err := decoder.Decode(&value); err != nil {
+			return nil, ErrInvalidRawBody
+		}
+		members = append(members, member{key: key, value: value})
+	}
+	extraKeys := make([]string, 0, len(extra))
+	for key := range extra {
+		extraKeys = append(extraKeys, key)
+	}
+	sort.Strings(extraKeys)
+	encoded := make(map[string][]byte, len(extra))
+	for _, key := range extraKeys {
+		value, err := serialize(extra[key])
+		if err != nil {
+			return nil, err
+		}
+		encoded[key] = value
+	}
+	var out bytes.Buffer
+	out.WriteByte('{')
+	write := func(key string, value []byte) error {
+		keyJSON, err := serialize(key)
+		if err != nil {
+			return err
+		}
+		if out.Len() > 1 {
+			out.WriteByte(',')
+		}
+		out.Write(keyJSON)
+		out.WriteByte(':')
+		out.Write(value)
+		return nil
+	}
+	replaced := make(map[string]bool, len(extra))
+	for _, m := range members {
+		value := m.value
+		if extraValue, ok := encoded[m.key]; ok {
+			value = extraValue
+			replaced[m.key] = true
+		}
+		if err := write(m.key, value); err != nil {
+			return nil, err
+		}
+	}
+	for _, key := range extraKeys {
+		if replaced[key] {
+			continue
+		}
+		if err := write(key, encoded[key]); err != nil {
+			return nil, err
+		}
+	}
+	out.WriteByte('}')
+	return out.Bytes(), nil
 }
 
 /* isRawQuery reports whether every character of text is an RFC 3986 query

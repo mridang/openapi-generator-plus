@@ -1,6 +1,7 @@
 """Integration tests for the Pet API endpoints."""
 
 import datetime
+import json
 
 import pytest
 import threading
@@ -22,6 +23,7 @@ from {{packageName}}.api.pet_api import (
     GetStagingPetInfoServerVersion,
     PetApi,
 )
+from {{packageName}}.api.options.add_pet_label_form_options import AddPetLabelFormOptions
 from {{packageName}}.api.options.add_pet_options import AddPetOptions
 from {{packageName}}.api.options.attach_pet_files_options import AttachPetFilesOptions
 from {{packageName}}.api.options.add_pet_photos_options import AddPetPhotosOptions
@@ -549,6 +551,84 @@ class TestPetApi:
 
         await api.find_pets_by_status(FindPetsByStatusOptions(status='sold', raw_query=''))
         assert client.url.partition('?')[2] == 'status=sold'
+
+    @pytest.mark.bhv("options802")
+    async def test_a_raw_body_on_a_call_with_a_json_object_body_is_merged_after_the_documented_properties_in_the_order_of_the_map_and_a_key_named_like_a_documented_property_replaces_its_value_in_place(
+        self,
+    ) -> None:
+        client = _RecordingApiClient()
+        client.reply = '{"id":1,"name":"x","photoUrls":[]}'
+        api = PetApi(api_client=client, config=Configuration(base_url='http://localhost'))
+        pet = Pet(id=1, name='Rex', photoUrls={'a'})
+
+        await api.add_pet(pet)
+        plain_text = client.body
+        await api.add_pet(pet, AddPetOptions(raw_body={'zeta': 1, 'name': 'Max', 'alpha': {'b': 2, 'a': 1}}))
+
+        assert list(json.loads(client.body)) == [*json.loads(plain_text), 'zeta', 'alpha']
+        assert client.body == plain_text[:-1].replace('"name":"Rex"', '"name":"Max"') + ',"zeta":1,"alpha":{"b":2,"a":1}}'
+
+    @pytest.mark.bhv("options803")
+    async def test_a_raw_body_on_a_call_with_no_request_body_is_the_whole_json_body_with_the_content_type_application_json_and_an_empty_raw_body_adds_nothing_and_creates_no_body(
+        self,
+    ) -> None:
+        client = _RecordingApiClient()
+        client.reply = '[]'
+        api = PetApi(api_client=client, config=Configuration(base_url='http://localhost'))
+
+        await api.find_pets_by_status(FindPetsByStatusOptions(raw_body={'b': 1, 'a': 'x'}))
+        assert client.body == '{"b":1,"a":"x"}'
+        assert {name.lower(): value for name, value in client.headers.items()}['content-type'] == 'application/json'
+
+        await api.find_pets_by_status(FindPetsByStatusOptions(raw_body={}))
+        assert client.body is None
+        assert 'content-type' not in {name.lower() for name in client.headers}
+
+        await api.find_pets_by_status(FindPetsByStatusOptions(raw_body=None))
+        assert client.body is None
+
+    @pytest.mark.bhv("options804")
+    async def test_a_raw_body_on_a_call_whose_request_body_is_not_a_json_object_is_refused_before_any_request_with_the_canonical_message(
+        self,
+    ) -> None:
+        client = _RecordingApiClient()
+        api = PetApi(api_client=client, config=Configuration(base_url='http://localhost'))
+        message = 'rawBody can only be added to a JSON object body'
+
+        with pytest.raises(ValueError) as multipart:
+            await api.attach_pet_files(1, AttachPetFilesOptions(file=BodySource.of(b'x'), raw_body={'a': 1}))
+        with pytest.raises(ValueError) as form:
+            await api.add_pet_label_form(1, AddPetLabelFormOptions(label='x', raw_body={'a': 1}))
+        with pytest.raises(ValueError) as array:
+            await api._invoke_api_for_result(
+                'POST', '/x', {}, {}, [1, 2], ['application/json'], 'application/json', None,
+                request_options=AddPetOptions(raw_body={'a': 1}),
+            )
+        with pytest.raises(ValueError) as scalar:
+            await api._invoke_api_for_result(
+                'POST', '/x', {}, {}, 'text', ['application/json'], 'application/json', None,
+                request_options=AddPetOptions(raw_body={'a': 1}),
+            )
+
+        assert [str(error.value) for error in (multipart, form, array, scalar)] == [message] * 4
+        assert client.calls == 0
+
+    @pytest.mark.bhv("options805")
+    async def test_a_raw_body_value_of_null_is_sent_as_json_null_nested_maps_and_lists_keep_their_shape_and_a_raw_body_given_to_one_call_does_not_change_the_next_call_of_the_client(
+        self,
+    ) -> None:
+        client = _RecordingApiClient()
+        client.reply = '[]'
+        api = PetApi(api_client=client, config=Configuration(base_url='http://localhost'))
+        options = FindPetsByStatusOptions(raw_body={'gone': None, 'm': {'z': [1, {'y': None}], 'a': True}})
+
+        await api.find_pets_by_status(options)
+        assert client.body == '{"gone":null,"m":{"z":[1,{"y":null}],"a":true}}'
+
+        await api.find_pets_by_status()
+        assert client.body is None
+        await api.find_pets_by_status(options)
+        assert client.body == '{"gone":null,"m":{"z":[1,{"y":null}],"a":true}}'
 
     @pytest.mark.bhv("operations023")
     async def test_adding_pet_photos_sends_the_photos_and_returns_the_pet(self) -> None:

@@ -20,8 +20,11 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
+import java.math.BigDecimal
+import java.time.Duration
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
@@ -78,6 +81,37 @@ data class PetProfileUpdate(
     @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
     @com.example.petstore.WritesNull
     val accessCode: PatchValue<@Contextual SecretString> = PatchValue.absent(),
+    /**
+     * The `trackerId` property.
+     */
+    @SerialName("trackerId")
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    @com.example.petstore.WritesNull
+    val trackerId: PatchValue<@Contextual Uuid> = PatchValue.absent(),
+    /**
+     * The `insuredFor` property.
+     */
+    @SerialName("insuredFor")
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    @com.example.petstore.WritesNull
+    val insuredFor: PatchValue<
+        @Serializable(with = com.example.petstore.StringDecimalSerializer::class)
+        BigDecimal,
+    > = PatchValue.absent(),
+    /**
+     * The `walkTime` property.
+     */
+    @SerialName("walkTime")
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    @com.example.petstore.WritesNull
+    val walkTime: PatchValue<@Contextual Duration> = PatchValue.absent(),
+    /**
+     * The `pawPrint` property.
+     */
+    @SerialName("pawPrint")
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    @com.example.petstore.WritesNull
+    val pawPrint: PatchValue<ByteArray> = PatchValue.absent(),
     /**
      * The `motto` property.
      */
@@ -139,6 +173,10 @@ data class PetProfileUpdate(
         if (temperament != other.temperament) return false
         if (aliases != other.aliases) return false
         if (accessCode != other.accessCode) return false
+        if (trackerId != other.trackerId) return false
+        if (insuredFor != other.insuredFor) return false
+        if (walkTime != other.walkTime) return false
+        if (pawPrint != other.pawPrint) return false
         if (motto != other.motto) return false
         if (keeper != other.keeper) return false
         if (listed != other.listed) return false
@@ -154,6 +192,10 @@ data class PetProfileUpdate(
         result = 31 * result + temperament.hashCode()
         result = 31 * result + aliases.hashCode()
         result = 31 * result + accessCode.hashCode()
+        result = 31 * result + trackerId.hashCode()
+        result = 31 * result + insuredFor.hashCode()
+        result = 31 * result + walkTime.hashCode()
+        result = 31 * result + pawPrint.hashCode()
         result = 31 * result + motto.hashCode()
         result = 31 * result + keeper.hashCode()
         result = 31 * result + (listed?.hashCode() ?: 0)
@@ -175,6 +217,10 @@ data class PetProfileUpdate(
             "temperament=" + renderForToString(temperament),
             "aliases=" + renderForToString(aliases),
             "accessCode=" + renderForToString(accessCode),
+            "trackerId=" + renderForToString(trackerId),
+            "insuredFor=" + renderForToString(insuredFor),
+            "walkTime=" + renderForToString(walkTime),
+            "pawPrint=" + renderForToString(pawPrint),
             "motto=" + renderForToString(motto),
             "keeper=" + renderForToString(keeper),
             "listed=" + renderForToString(listed),

@@ -12,6 +12,7 @@ package com.example.petstore;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -1319,5 +1320,332 @@ class ClientTest {
 
     assertEquals("https://o'neil.example.com/api", server.getUrl());
     assertEquals("https://a&b.example.com/api", server.getUrl(java.util.Map.of("tenant", "a&b")));
+  }
+
+  /** A local server that records the last request it got and answers as it was told to. */
+  private static final class RequestServer implements AutoCloseable {
+    volatile String method = "";
+    volatile String target = "";
+    volatile String body = "";
+    volatile java.util.Map<String, String> headers = java.util.Map.of();
+    final java.util.concurrent.atomic.AtomicInteger count =
+        new java.util.concurrent.atomic.AtomicInteger();
+    volatile int firstStatus = 200;
+    volatile int status = 200;
+    volatile String contentType = "application/json";
+    volatile String reply = "{\"ok\":true}";
+    volatile long delayMillis = 0;
+    private final HttpServer server;
+    @javax.annotation.Nullable private Client shared;
+
+    RequestServer() throws java.io.IOException {
+      server = HttpServer.create(new InetSocketAddress(0), 0);
+      server.setExecutor(java.util.concurrent.Executors.newCachedThreadPool());
+      server.createContext(
+          "/",
+          exchange -> {
+            method = exchange.getRequestMethod();
+            target = exchange.getRequestURI().toString();
+            body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            java.util.Map<String, String> seen = new java.util.HashMap<>();
+            exchange
+                .getRequestHeaders()
+                .forEach(
+                    (name, values) ->
+                        seen.put(
+                            name.toLowerCase(java.util.Locale.ROOT), String.join(", ", values)));
+            headers = seen;
+            int number = count.incrementAndGet();
+            if (delayMillis > 0) {
+              try {
+                Thread.sleep(delayMillis);
+              } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+              }
+            }
+            byte[] bytes = reply.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", contentType);
+            exchange.getResponseHeaders().set("X-Reply", "yes");
+            int code = number == 1 ? firstStatus : status;
+            if (code == 503) {
+              exchange.getResponseHeaders().set("Retry-After", "0");
+            }
+            try {
+              exchange.sendResponseHeaders(code, bytes.length == 0 ? -1 : bytes.length);
+              if (bytes.length > 0) {
+                exchange.getResponseBody().write(bytes);
+              }
+            } catch (java.io.IOException gone) {
+              /* the client gave up on this request */
+            } finally {
+              exchange.close();
+            }
+          });
+      server.start();
+    }
+
+    String url() {
+      return "http://127.0.0.1:" + server.getAddress().getPort();
+    }
+
+    synchronized Client client() {
+      if (shared == null) {
+        shared = new Client(new BearerAuthenticator(url(), "test-token"));
+      }
+      return shared;
+    }
+
+    @Override
+    public void close() {
+      if (shared != null) {
+        shared.close();
+      }
+      server.stop(0);
+    }
+  }
+
+  @Test
+  @Tag("options806")
+  @DisplayName(
+      "the request method sends the method, the path under the base URL and the headers it was"
+          + " given, and returns the status, the headers, the raw body and the decoded JSON of the"
+          + " response")
+  void theRequestMethodSendsTheMethodThePathAndTheHeadersAndReturnsTheResponse() throws Exception {
+    try (RequestServer server = new RequestServer()) {
+      server.reply = "{\"ok\":true,\"items\":[1,2.5,null]}";
+
+      ApiResult<Object> result =
+          server
+              .client()
+              .request("get", "/things/42", null, java.util.Map.of("X-Trace", "t1"), null, null);
+
+      assertEquals("GET", server.method);
+      assertEquals("/things/42", server.target);
+      assertEquals("t1", server.headers.get("x-trace"));
+      assertEquals(200, result.statusCode());
+      assertEquals("yes", result.headers().firstValue("x-reply").orElse(""));
+      assertEquals("{\"ok\":true,\"items\":[1,2.5,null]}", result.rawBody());
+      java.util.Map<?, ?> data = assertInstanceOf(java.util.Map.class, result.data());
+      assertEquals(true, data.get("ok"));
+      List<?> items = assertInstanceOf(List.class, data.get("items"));
+      assertEquals(3, items.size());
+      assertEquals(1, ((Number) items.get(0)).intValue());
+      assertEquals(2.5, ((Number) items.get(1)).doubleValue());
+      assertTrue(items.get(2) == null);
+    }
+  }
+
+  @Test
+  @Tag("options807")
+  @DisplayName(
+      "the request method sends a body as JSON with the content type application/json, repeats the"
+          + " key of a list query value, leaves out a null query value and sends no body for a null"
+          + " body")
+  void theRequestMethodSendsABodyAsJsonRepeatsListQueryKeysAndSendsNoBodyForNull()
+      throws Exception {
+    try (RequestServer server = new RequestServer()) {
+      java.util.Map<String, Object> query = new java.util.LinkedHashMap<>();
+      query.put("tag", List.of("a", "b"));
+      query.put("skip", null);
+      query.put("limit", 3);
+      query.put("flag", true);
+
+      server
+          .client()
+          .request("POST", "/items", query, null, java.util.Map.of("name", "widget"), null);
+
+      assertEquals("POST", server.method);
+      assertEquals("/items?tag=a&tag=b&limit=3&flag=true", server.target);
+      assertEquals("{\"name\":\"widget\"}", server.body);
+      assertEquals("application/json", server.headers.get("content-type"));
+
+      server.client().request("PUT", "/items", null, null, null, null);
+
+      assertEquals("", server.body);
+      assertFalse(server.headers.containsKey("content-type"));
+    }
+  }
+
+  @Test
+  @Tag("options808")
+  @DisplayName(
+      "the request method applies the authenticator, the default headers and the retries of the"
+          + " client as a documented call does, and a header it is given wins over a default"
+          + " header")
+  void theRequestMethodAppliesTheAuthenticatorTheDefaultHeadersAndTheRetriesOfTheClient()
+      throws Exception {
+    try (RequestServer server = new RequestServer()) {
+      server.firstStatus = 503;
+      Client client = server.client();
+
+      client.request("GET", "/retry", null, null, null, null);
+
+      assertEquals(2, server.count.get());
+      assertEquals("Bearer test-token", server.headers.get("authorization"));
+      String defaultAgent = server.headers.get("user-agent");
+      assertNotNull(defaultAgent);
+      assertFalse(defaultAgent.isEmpty());
+
+      client.request("GET", "/retry", null, java.util.Map.of("User-Agent", "mine/1"), null, null);
+
+      assertEquals("mine/1", server.headers.get("user-agent"));
+    }
+  }
+
+  @Test
+  @Tag("options809")
+  @DisplayName(
+      "the request method raises the typed error of the status for a non 2xx answer, the same type"
+          + " a documented call raises")
+  void theRequestMethodRaisesTheTypedErrorOfTheStatusForANon2xxAnswer() throws Exception {
+    try (RequestServer server = new RequestServer()) {
+      server.status = 404;
+      server.firstStatus = 404;
+      server.reply = "{\"message\":\"gone\"}";
+      RequestOptions once = new RequestOptions().maxRetries(0);
+
+      ApiException notFound =
+          assertThrows(
+              ApiException.class,
+              () -> server.client().request("GET", "/missing", null, null, null, once));
+      assertEquals(com.example.petstore.errors.NotFoundException.class, notFound.getClass());
+      assertEquals(404, notFound.getStatusCode());
+
+      server.status = 429;
+      server.firstStatus = 429;
+      ApiException limited =
+          assertThrows(
+              ApiException.class,
+              () -> server.client().request("GET", "/busy", null, null, null, once));
+      assertEquals(com.example.petstore.errors.TooManyRequestsException.class, limited.getClass());
+    }
+  }
+
+  @Test
+  @Tag("options810")
+  @DisplayName(
+      "the request method refuses an unknown HTTP method and a path that neither starts with a"
+          + " slash nor is an absolute URL before any request with the canonical message")
+  void theRequestMethodRefusesAnUnknownMethodAndARelativePathBeforeAnyRequest() throws Exception {
+    try (RequestServer server = new RequestServer()) {
+      Client client = server.client();
+
+      IllegalArgumentException method =
+          assertThrowsExactly(
+              IllegalArgumentException.class,
+              () -> client.request("FETCH", "/x", null, null, null, null));
+      assertEquals("Unsupported HTTP method 'FETCH'", method.getMessage());
+
+      IllegalArgumentException path =
+          assertThrowsExactly(
+              IllegalArgumentException.class,
+              () -> client.request("GET", "x/y", null, null, null, null));
+      assertEquals("The path must start with '/' or be an absolute URL", path.getMessage());
+
+      assertEquals(0, server.count.get());
+    }
+  }
+
+  @Test
+  @Tag("options811")
+  @DisplayName(
+      "the request method reports the call to the call hook with the operation id request and the"
+          + " path as the URL template")
+  void theRequestMethodReportsTheCallToTheCallHookWithTheOperationIdRequest() throws Exception {
+    try (RequestServer server = new RequestServer()) {
+      List<String> seen = new java.util.ArrayList<>();
+      CallHook hook =
+          (info, headers) -> {
+            seen.add(info.operationId() + " " + info.method() + " " + info.urlTemplate());
+            return null;
+          };
+      try (Client client = Client.builder(server.url()).callHook(hook).build()) {
+        client.request("delete", "/things/42", null, null, null, null);
+      }
+
+      assertEquals(List.of("request DELETE /things/42"), seen);
+    }
+  }
+
+  @Test
+  @Tag("options812")
+  @DisplayName(
+      "the request method ends a call that was cancelled before or during the request with the"
+          + " cancellation error of the language, and a per call timeout shorter than the answer"
+          + " raises the network timeout error")
+  void theRequestMethodEndsACancelledCallWithTheCancellationErrorAndATimeoutWithTheTimeoutError()
+      throws Exception {
+    try (RequestServer server = new RequestServer()) {
+      CancellationToken token = new CancellationToken();
+      try (Client client =
+          new Client(
+              new BearerAuthenticator(server.url(), "test-token"),
+              TransportOptions.builder().cancellationToken(token).build())) {
+        token.cancel();
+        assertThrows(
+            java.util.concurrent.CancellationException.class,
+            () -> client.request("GET", "/never", null, null, null, null));
+        assertEquals(0, server.count.get());
+      }
+
+      server.delayMillis = 5000;
+      java.util.concurrent.atomic.AtomicReference<Throwable> failure =
+          new java.util.concurrent.atomic.AtomicReference<>();
+      Client client = server.client();
+      Thread caller =
+          new Thread(
+              () -> {
+                try {
+                  client.request("GET", "/slow", null, null, null, null);
+                } catch (Throwable thrown) {
+                  failure.set(thrown);
+                }
+              });
+      caller.start();
+      long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10);
+      while (server.count.get() == 0 && System.nanoTime() < deadline) {
+        Thread.sleep(10);
+      }
+      caller.interrupt();
+      caller.join(10_000);
+      assertFalse(caller.isAlive(), "the interrupted call ended");
+      assertTrue(
+          failure.get() instanceof java.util.concurrent.CancellationException,
+          String.valueOf(failure.get()));
+
+      server.delayMillis = 3000;
+      assertThrows(
+          com.example.petstore.errors.NetworkTimeoutException.class,
+          () ->
+              client.request(
+                  "GET",
+                  "/slow",
+                  null,
+                  null,
+                  null,
+                  new RequestOptions().timeout(300).maxRetries(0)));
+      client.close();
+    }
+  }
+
+  @Test
+  @Tag("options813")
+  @DisplayName(
+      "the request method sends an absolute URL as it is, and a path with a query keeps it and"
+          + " appends the query it was given with an ampersand")
+  void theRequestMethodSendsAnAbsoluteUrlAsItIsAndAppendsTheQueryToAPathWithAQuery()
+      throws Exception {
+    try (RequestServer server = new RequestServer()) {
+      try (Client client =
+          new Client(new BearerAuthenticator("http://127.0.0.1:1", "test-token"))) {
+        client.request("GET", server.url() + "/absolute/path?x=1", null, null, null, null);
+        assertEquals("/absolute/path?x=1", server.target);
+      }
+
+      server
+          .client()
+          .request("GET", "/search?q=a%20b", java.util.Map.of("page", 2), null, null, null);
+      assertEquals("/search?q=a%20b&page=2", server.target);
+    }
   }
 }

@@ -53,6 +53,18 @@ module Petstore::Client::Models
     attr_reader :access_code
 
     sig { returns(T.nilable(String)) }
+    attr_reader :tracker_id
+
+    sig { returns(T.nilable(BigDecimal)) }
+    attr_reader :insured_for
+
+    sig { returns(T.nilable(ISO8601::Duration)) }
+    attr_reader :walk_time
+
+    sig { returns(T.nilable(String)) }
+    attr_reader :paw_print
+
+    sig { returns(T.nilable(String)) }
     attr_reader :motto
 
     sig { returns(T.nilable(PetKeeperUpdate)) }

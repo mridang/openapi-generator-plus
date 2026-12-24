@@ -57,6 +57,11 @@ public enum ConfigurationException: Error, LocalizedError, Equatable {
   /// parameter, a malformed URL, or a header, cookie or multipart value
   /// holding characters that would corrupt the HTTP message.
   case invalidArgument(String)
+  /// A call is refused before it is sent: a `rawBody` given to an operation whose
+  /// body is not a JSON object, or an unknown method or a path that is not
+  /// allowed given to the client's `request` method. The value is the complete
+  /// message.
+  case invalidRequest(String)
   /// A request body breaks a validation keyword of its schema while
   /// ``Configuration/validateConstraints`` is on. The value is the complete
   /// message, `Invalid request body: <path> <rule>`.
@@ -97,6 +102,8 @@ public enum ConfigurationException: Error, LocalizedError, Equatable {
         "Invalid content decoder name: must be an HTTP token other than identity (got '\(name)')"
     case .invalidArgument(let reason):
       return "Invalid argument: \(reason)"
+    case .invalidRequest(let message):
+      return message
     case .invalidRequestBody(let message):
       return message
     case .invalidState(let reason):

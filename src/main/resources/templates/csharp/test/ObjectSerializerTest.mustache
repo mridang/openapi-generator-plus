@@ -4927,6 +4927,71 @@ public static class ObjectSerializerTest
             Assert.Contains("\"measure\":7", json, StringComparison.Ordinal);
         }
 
+        [Fact(DisplayName = "a PATCH body property that is left out is not written and takes no schema default")]
+        [Trait("bhv", "threestate001")]
+        public void APatchBodyPropertyThatIsLeftOutIsNotWrittenAndTakesNoSchemaDefault()
+        {
+            Assert.Equal("{}", _serializer.Serialize(new PetProfileUpdate()));
+        }
+
+        [Fact(DisplayName = "a PATCH body property set to null is written as null")]
+        [Trait("bhv", "threestate002")]
+        public void APatchBodyPropertySetToNullIsWrittenAsNull()
+        {
+            var update = new PetProfileUpdate { Nickname = null, Motto = null };
+            Assert.Equal("{\"nickname\":null,\"motto\":null}", _serializer.Serialize(update));
+        }
+
+        [Fact(DisplayName = "a PATCH body property set to a value is written as that value")]
+        [Trait("bhv", "threestate003")]
+        public void APatchBodyPropertySetToAValueIsWrittenAsThatValue()
+        {
+            var update = new PetProfileUpdate
+            {
+                Nickname = "Rex",
+                Birthday = new DateOnly(2024, 2, 29),
+                Aliases = new List<string> { "Rexy" },
+                AccessCode = new {{secretTypeName}}("1234"),
+                Keeper = new PetKeeperUpdate { Phone = null },
+            };
+            Assert.Equal(
+                "{\"nickname\":\"Rex\",\"birthday\":\"2024-02-29\",\"aliases\":[\"Rexy\"],\"accessCode\":\"1234\",\"keeper\":{\"phone\":null}}",
+                _serializer.Serialize(update));
+            Assert.DoesNotContain("1234", update.ToString(), StringComparison.Ordinal);
+        }
+
+        [Fact(DisplayName = "a PATCH body reads an absent key, a null and a value as three states and writes each back")]
+        [Trait("bhv", "threestate004")]
+        public void APatchBodyReadsAnAbsentKeyANullAndAValueAsThreeStatesAndWritesEachBack()
+        {
+            const string json = "{\"nickname\":null,\"weight\":4.5,\"temperament\":\"calm\",\"keeper\":{\"phone\":null}}";
+            var update = _serializer.Deserialize<PetProfileUpdate>(json)!;
+            Assert.True(update.Nickname.IsNull);
+            Assert.Equal(4.5, update.Weight.Value);
+            Assert.True(update.Motto.IsAbsent);
+            Assert.True(update.Keeper.Value!.Phone.IsNull);
+            Assert.Equal(json, _serializer.Serialize(update));
+        }
+
+        [Fact(DisplayName = "a PATCH body with a null property is not equal to one with that property absent")]
+        [Trait("bhv", "threestate005")]
+        public void APatchBodyWithANullPropertyIsNotEqualToOneWithThatPropertyAbsent()
+        {
+            var cleared = new PetProfileUpdate { Nickname = null };
+            Assert.NotEqual(new PetProfileUpdate(), cleared);
+            Assert.Equal(new PetProfileUpdate { Nickname = null }, cleared);
+        }
+
+        [Fact(DisplayName = "a copy of a PATCH body can clear one property and keeps the absent ones absent")]
+        [Trait("bhv", "threestate006")]
+        public void ACopyOfAPatchBodyCanClearOnePropertyAndKeepsTheAbsentOnesAbsent()
+        {
+            var update = new PetProfileUpdate { Nickname = "Rex" };
+            var cleared = update with { Nickname = null };
+            Assert.Equal("{\"nickname\":null}", _serializer.Serialize(cleared));
+            Assert.Equal("{\"nickname\":\"Rex\"}", _serializer.Serialize(update));
+        }
+
         [Fact(DisplayName = "a nullable property with a default that is null is written as null and reads back as null")]
         [Trait("bhv", "serialization851")]
         public void ANullablePropertyWithADefaultThatIsNullIsWrittenAsNull()
@@ -5189,5 +5254,95 @@ public static class ObjectSerializerTest
             return result;
         }
 
+    }
+
+    /* The Native AOT publish of the SDK has no reflection, which a test run on the JIT hides: the
+     * serializer would read a type the context leaves out by reflection there. */
+    public class CompiledMetadataTests
+    {
+        /// <summary>The metadata a Native AOT application has: that of the context and nothing else.</summary>
+        private static System.Text.Json.JsonSerializerOptions CompiledOnly() =>
+            new()
+            {
+                TypeInfoResolver = System.Text.Json.Serialization.Metadata.JsonTypeInfoResolver.WithAddedModifier(
+                    ModelJsonContext.Default,
+                    ModelShapes.Apply
+                ),
+            };
+
+        [Fact(DisplayName = "every model and every enum inside one has metadata made at compile time")]
+        [Trait("bhv", "serializationobject852")]
+        public void EveryModelAndEveryEnumInsideOneHasMetadataMadeAtCompileTime()
+        {
+            Type[] models = typeof(ModelJsonContext)
+                .Assembly.GetTypes()
+                .Where(type => type.IsVisible && type.Namespace == "{{packageName}}.Models")
+                .ToArray();
+
+            var options = CompiledOnly();
+            Assert.NotEmpty(models);
+            foreach (Type model in models)
+            {
+                Assert.True(options.TryGetTypeInfo(model, out _), $"{model} has no metadata");
+            }
+        }
+
+        [Fact(DisplayName = "the decoder sets each property of a model through its own accessor")]
+        [Trait("bhv", "serializationobject853")]
+        public void TheDecoderSetsEachPropertyOfAModelThroughItsOwnAccessor()
+        {
+            var options = CompiledOnly();
+            foreach (Type model in typeof(ModelJsonContext).Assembly.GetTypes())
+            {
+                if (!model.IsVisible || model.IsAbstract || model.Namespace != "{{packageName}}.Models")
+                {
+                    continue;
+                }
+                var typeInfo = options.GetTypeInfo(model);
+                if (typeInfo.Kind != System.Text.Json.Serialization.Metadata.JsonTypeInfoKind.Object)
+                {
+                    continue;
+                }
+                object instance = typeInfo.CreateObject!();
+                foreach (var property in typeInfo.Properties)
+                {
+                    if (property.Get is null || property.Set is null)
+                    {
+                        continue;
+                    }
+                    object? value = property.Get(instance);
+                    property.Set(instance, value);
+                    Assert.Equal(value, property.Get(instance));
+                }
+            }
+        }
+
+        [Fact(DisplayName = "a map key is written and read by the converter of the SDK")]
+        [Trait("bhv", "serializationobject854")]
+        public void AMapKeyIsWrittenAndReadByTheConverterOfTheSdk()
+        {
+            var converter = new LiteralStringConverter();
+            using var stream = new MemoryStream();
+            using (var writer = new System.Text.Json.Utf8JsonWriter(stream))
+            {
+                writer.WriteStartObject();
+                converter.WriteAsPropertyName(writer, "a key", System.Text.Json.JsonSerializerOptions.Default);
+                writer.WriteNumberValue(1);
+                writer.WriteEndObject();
+            }
+
+            var reader = new System.Text.Json.Utf8JsonReader(stream.ToArray());
+            Assert.True(reader.Read());
+            Assert.True(reader.Read());
+
+            Assert.Equal(
+                "a key",
+                converter.ReadAsPropertyName(
+                    ref reader,
+                    typeof(string),
+                    System.Text.Json.JsonSerializerOptions.Default
+                )
+            );
+        }
     }
 }

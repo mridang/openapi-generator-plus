@@ -100,6 +100,7 @@ class TasksApi extends BaseApi implements TasksApiInterface
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
             rawQuery: $options?->rawQuery,
+            extraBody: $options?->rawBody,
             securityRequirements: [],
             operationId: 'getCurrentTask',
             urlTemplate: '/tasks/current',

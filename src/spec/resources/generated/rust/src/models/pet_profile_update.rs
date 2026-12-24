@@ -74,6 +74,104 @@ fn write_birthday<S: serde::Serializer>(
     serde::Serialize::serialize(&held, serializer)
 }
 
+/// The `tracker_id` field as one JSON value, `null` or a value, in the wire
+/// form of its type.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(transparent)]
+struct HeldTrackerId(
+    #[serde(deserialize_with = "crate::object_serializer::canonical_uuid::option")]
+    Option<uuid::Uuid>,
+);
+
+/// Reads the `trackerId` key when it is present, so a `null` stays apart
+/// from an absent key, which never reaches this function.
+fn read_tracker_id<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<Option<uuid::Uuid>>, D::Error> {
+    <HeldTrackerId as serde::Deserialize>::deserialize(deserializer).map(|held| Some(held.0))
+}
+
+/// Writes the `trackerId` key when it is set, as `null` when it holds `None`.
+fn write_tracker_id<S: serde::Serializer>(
+    value: &Option<Option<uuid::Uuid>>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    let held = HeldTrackerId(value.as_ref().and_then(Clone::clone));
+    serde::Serialize::serialize(&held, serializer)
+}
+
+/// The `insured_for` field as one JSON value, `null` or a value, in the wire
+/// form of its type.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(transparent)]
+struct HeldInsuredFor(
+    #[serde(with = "crate::object_serializer::decimal_string::option")]
+    Option<rust_decimal::Decimal>,
+);
+
+/// Reads the `insuredFor` key when it is present, so a `null` stays apart
+/// from an absent key, which never reaches this function.
+fn read_insured_for<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<Option<rust_decimal::Decimal>>, D::Error> {
+    <HeldInsuredFor as serde::Deserialize>::deserialize(deserializer).map(|held| Some(held.0))
+}
+
+/// Writes the `insuredFor` key when it is set, as `null` when it holds `None`.
+fn write_insured_for<S: serde::Serializer>(
+    value: &Option<Option<rust_decimal::Decimal>>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    let held = HeldInsuredFor(value.as_ref().and_then(Clone::clone));
+    serde::Serialize::serialize(&held, serializer)
+}
+
+/// The `walk_time` field as one JSON value, `null` or a value, in the wire
+/// form of its type.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(transparent)]
+struct HeldWalkTime(#[serde(with = "crate::proto_duration::option")] Option<chrono::TimeDelta>);
+
+/// Reads the `walkTime` key when it is present, so a `null` stays apart
+/// from an absent key, which never reaches this function.
+fn read_walk_time<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<Option<chrono::TimeDelta>>, D::Error> {
+    <HeldWalkTime as serde::Deserialize>::deserialize(deserializer).map(|held| Some(held.0))
+}
+
+/// Writes the `walkTime` key when it is set, as `null` when it holds `None`.
+fn write_walk_time<S: serde::Serializer>(
+    value: &Option<Option<chrono::TimeDelta>>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    let held = HeldWalkTime(value.as_ref().and_then(Clone::clone));
+    serde::Serialize::serialize(&held, serializer)
+}
+
+/// The `paw_print` field as one JSON value, `null` or a value, in the wire
+/// form of its type.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(transparent)]
+struct HeldPawPrint(#[serde(with = "super::base64_serde::option")] Option<Vec<u8>>);
+
+/// Reads the `pawPrint` key when it is present, so a `null` stays apart
+/// from an absent key, which never reaches this function.
+fn read_paw_print<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<Option<Vec<u8>>>, D::Error> {
+    <HeldPawPrint as serde::Deserialize>::deserialize(deserializer).map(|held| Some(held.0))
+}
+
+/// Writes the `pawPrint` key when it is set, as `null` when it holds `None`.
+fn write_paw_print<S: serde::Serializer>(
+    value: &Option<Option<Vec<u8>>>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    let held = HeldPawPrint(value.as_ref().and_then(Clone::clone));
+    serde::Serialize::serialize(&held, serializer)
+}
+
 /// PetProfileUpdate is a model class generated from the OpenAPI schema.
 #[derive(Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct PetProfileUpdate {
@@ -128,6 +226,38 @@ pub struct PetProfileUpdate {
     )]
     pub access_code: Option<Option<crate::secret_string::SecretString>>,
     #[serde(
+        rename = "trackerId",
+        default,
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "write_tracker_id",
+        deserialize_with = "read_tracker_id"
+    )]
+    pub tracker_id: Option<Option<uuid::Uuid>>,
+    #[serde(
+        rename = "insuredFor",
+        default,
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "write_insured_for",
+        deserialize_with = "read_insured_for"
+    )]
+    pub insured_for: Option<Option<rust_decimal::Decimal>>,
+    #[serde(
+        rename = "walkTime",
+        default,
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "write_walk_time",
+        deserialize_with = "read_walk_time"
+    )]
+    pub walk_time: Option<Option<chrono::TimeDelta>>,
+    #[serde(
+        rename = "pawPrint",
+        default,
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "write_paw_print",
+        deserialize_with = "read_paw_print"
+    )]
+    pub paw_print: Option<Option<Vec<u8>>>,
+    #[serde(
         rename = "motto",
         default,
         skip_serializing_if = "Option::is_none",
@@ -163,6 +293,10 @@ impl std::fmt::Debug for PetProfileUpdate {
                     .as_ref()
                     .map(|held| held.as_ref().map(|_| "***")),
             )
+            .field("tracker_id", &self.tracker_id)
+            .field("insured_for", &self.insured_for)
+            .field("walk_time", &self.walk_time)
+            .field("paw_print", &self.paw_print)
             .field("motto", &self.motto)
             .field("keeper", &self.keeper)
             .field("listed", &self.listed)
@@ -181,6 +315,10 @@ impl PetProfileUpdate {
             temperament: None,
             aliases: None,
             access_code: None,
+            tracker_id: None,
+            insured_for: None,
+            walk_time: None,
+            paw_print: None,
             motto: None,
             keeper: None,
             listed: None,
@@ -246,6 +384,38 @@ impl PetProfileUpdate {
         access_code: Option<crate::secret_string::SecretString>,
     ) -> Self {
         self.access_code = Some(access_code);
+        self
+    }
+
+    /// Returns this value with `tracker_id` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_tracker_id(mut self, tracker_id: Option<uuid::Uuid>) -> Self {
+        self.tracker_id = Some(tracker_id);
+        self
+    }
+
+    /// Returns this value with `insured_for` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_insured_for(mut self, insured_for: Option<rust_decimal::Decimal>) -> Self {
+        self.insured_for = Some(insured_for);
+        self
+    }
+
+    /// Returns this value with `walk_time` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_walk_time(mut self, walk_time: Option<chrono::TimeDelta>) -> Self {
+        self.walk_time = Some(walk_time);
+        self
+    }
+
+    /// Returns this value with `paw_print` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_paw_print(mut self, paw_print: Option<Vec<u8>>) -> Self {
+        self.paw_print = Some(paw_print);
         self
     }
 

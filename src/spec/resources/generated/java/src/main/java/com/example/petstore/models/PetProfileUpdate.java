@@ -15,9 +15,12 @@ import com.example.petstore.SecretString;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
+import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.UUID;
 import javax.annotation.Nullable;
 
 /** PetProfileUpdate. */
@@ -118,6 +121,32 @@ public class PetProfileUpdate {
       com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)
   public final PatchValue<SecretString> accessCode;
 
+  /** The {@code trackerId} property. */
+  @JsonProperty("trackerId")
+  @com.fasterxml.jackson.annotation.JsonInclude(
+      com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)
+  public final PatchValue<UUID> trackerId;
+
+  /** The {@code insuredFor} property. */
+  @JsonProperty("insuredFor")
+  @com.fasterxml.jackson.databind.annotation.JsonSerialize(
+      contentUsing = com.example.petstore.ObjectSerializer.StringDecimalSerializer.class)
+  @com.fasterxml.jackson.annotation.JsonInclude(
+      com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)
+  public final PatchValue<BigDecimal> insuredFor;
+
+  /** The {@code walkTime} property. */
+  @JsonProperty("walkTime")
+  @com.fasterxml.jackson.annotation.JsonInclude(
+      com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)
+  public final PatchValue<Duration> walkTime;
+
+  /** The {@code pawPrint} property. */
+  @JsonProperty("pawPrint")
+  @com.fasterxml.jackson.annotation.JsonInclude(
+      com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)
+  public final PatchValue<byte[]> pawPrint;
+
   /** The {@code motto} property. */
   @JsonProperty("motto")
   @com.fasterxml.jackson.annotation.JsonInclude(
@@ -177,6 +206,23 @@ public class PetProfileUpdate {
         builder.accessCodeIsSet
             ? com.example.petstore.PatchValue.of(builder.accessCode)
             : com.example.petstore.PatchValue.absent();
+    this.trackerId =
+        builder.trackerIdIsSet
+            ? com.example.petstore.PatchValue.of(builder.trackerId)
+            : com.example.petstore.PatchValue.absent();
+    this.insuredFor =
+        builder.insuredForIsSet
+            ? com.example.petstore.PatchValue.of(builder.insuredFor)
+            : com.example.petstore.PatchValue.absent();
+    this.walkTime =
+        builder.walkTimeIsSet
+            ? com.example.petstore.PatchValue.of(builder.walkTime)
+            : com.example.petstore.PatchValue.absent();
+    this.pawPrint =
+        builder.pawPrintIsSet
+            ? com.example.petstore.PatchValue.of(
+                builder.pawPrint == null ? null : builder.pawPrint.clone())
+            : com.example.petstore.PatchValue.absent();
     this.motto =
         builder.mottoIsSet
             ? com.example.petstore.PatchValue.of(builder.motto)
@@ -219,6 +265,14 @@ public class PetProfileUpdate {
     builder.aliasesIsSet = !this.aliases.isAbsent();
     builder.accessCode = this.accessCode.value();
     builder.accessCodeIsSet = !this.accessCode.isAbsent();
+    builder.trackerId = this.trackerId.value();
+    builder.trackerIdIsSet = !this.trackerId.isAbsent();
+    builder.insuredFor = this.insuredFor.value();
+    builder.insuredForIsSet = !this.insuredFor.isAbsent();
+    builder.walkTime = this.walkTime.value();
+    builder.walkTimeIsSet = !this.walkTime.isAbsent();
+    builder.pawPrint = this.pawPrint.value();
+    builder.pawPrintIsSet = !this.pawPrint.isAbsent();
     builder.motto = this.motto.value();
     builder.mottoIsSet = !this.motto.isAbsent();
     builder.keeper = this.keeper.value();
@@ -250,6 +304,14 @@ public class PetProfileUpdate {
     private boolean aliasesIsSet;
     @Nullable private SecretString accessCode;
     private boolean accessCodeIsSet;
+    @Nullable private UUID trackerId;
+    private boolean trackerIdIsSet;
+    @Nullable private BigDecimal insuredFor;
+    private boolean insuredForIsSet;
+    @Nullable private Duration walkTime;
+    private boolean walkTimeIsSet;
+    @Nullable private byte[] pawPrint;
+    private boolean pawPrintIsSet;
     @Nullable private String motto;
     private boolean mottoIsSet;
     @Nullable private PetKeeperUpdate keeper;
@@ -363,6 +425,60 @@ public class PetProfileUpdate {
     }
 
     /**
+     * Sets the "trackerId" property.
+     *
+     * @param trackerId the new value
+     * @return this builder
+     */
+    @JsonProperty("trackerId")
+    public Builder trackerId(@Nullable UUID trackerId) {
+      this.trackerId = trackerId;
+      this.trackerIdIsSet = true;
+      return this;
+    }
+
+    /**
+     * Sets the "insuredFor" property.
+     *
+     * @param insuredFor the new value
+     * @return this builder
+     */
+    @JsonProperty("insuredFor")
+    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
+        using = com.example.petstore.ObjectSerializer.StringDecimalDeserializer.class)
+    public Builder insuredFor(@Nullable BigDecimal insuredFor) {
+      this.insuredFor = insuredFor;
+      this.insuredForIsSet = true;
+      return this;
+    }
+
+    /**
+     * Sets the "walkTime" property.
+     *
+     * @param walkTime the new value
+     * @return this builder
+     */
+    @JsonProperty("walkTime")
+    public Builder walkTime(@Nullable Duration walkTime) {
+      this.walkTime = walkTime;
+      this.walkTimeIsSet = true;
+      return this;
+    }
+
+    /**
+     * Sets the "pawPrint" property.
+     *
+     * @param pawPrint the new value
+     * @return this builder
+     */
+    @JsonProperty("pawPrint")
+    public Builder pawPrint(@Nullable byte[] pawPrint) {
+      this.pawPrint = pawPrint == null ? null : pawPrint.clone();
+      this.pawPrintIsSet = true;
+      return this;
+    }
+
+    /**
      * Sets the "motto" property.
      *
      * @param motto the new value
@@ -435,6 +551,10 @@ public class PetProfileUpdate {
         && java.util.Objects.equals(this.temperament, other.temperament)
         && java.util.Objects.equals(this.aliases, other.aliases)
         && java.util.Objects.equals(this.accessCode, other.accessCode)
+        && java.util.Objects.equals(this.trackerId, other.trackerId)
+        && java.util.Objects.equals(this.insuredFor, other.insuredFor)
+        && java.util.Objects.equals(this.walkTime, other.walkTime)
+        && java.util.Objects.equals(this.pawPrint, other.pawPrint)
         && java.util.Objects.equals(this.motto, other.motto)
         && java.util.Objects.equals(this.keeper, other.keeper)
         && java.util.Objects.equals(this.listed, other.listed);
@@ -450,6 +570,10 @@ public class PetProfileUpdate {
         temperament,
         aliases,
         accessCode,
+        trackerId,
+        insuredFor,
+        walkTime,
+        pawPrint,
         motto,
         keeper,
         listed);
@@ -466,6 +590,10 @@ public class PetProfileUpdate {
     sb.append(", temperament=").append(temperament);
     sb.append(", aliases=").append(aliases);
     sb.append(", accessCode=").append(accessCode);
+    sb.append(", trackerId=").append(trackerId);
+    sb.append(", insuredFor=").append(insuredFor);
+    sb.append(", walkTime=").append(walkTime);
+    sb.append(", pawPrint=").append(pawPrint);
     sb.append(", motto=").append(motto);
     sb.append(", keeper=").append(keeper);
     sb.append(", listed=").append(listed);

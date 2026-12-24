@@ -1426,7 +1426,7 @@ class AbstractBetterCodegenTest {
     try (java.util.stream.Stream<Path> files = Files.walk(out)) {
       final String model = Files.readString(
           files.filter(f -> f.endsWith("Seconds.cs")).findFirst().orElseThrow());
-      assertTrue(model.contains("JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);"
+      assertTrue(model.contains("ObjectSerializer.WriteJson(writer, value.MatchedInstances[0], options);"
           + "\n                    return;"), model);
       assertTrue(!model.contains("continue;"), model);
     }

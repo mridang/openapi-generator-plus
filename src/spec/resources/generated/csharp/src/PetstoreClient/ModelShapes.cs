@@ -5182,6 +5182,30 @@ internal static class ModelShapes
         global::PetstoreClient.PatchValue<global::PetstoreClient.SecretString> value
     );
 
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_TrackerId")]
+    private static extern void SetTrackerId(
+        global::PetstoreClient.Models.PetProfileUpdate model,
+        global::PetstoreClient.PatchValue<global::System.Guid?> value
+    );
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_InsuredFor")]
+    private static extern void SetInsuredFor(
+        global::PetstoreClient.Models.PetProfileUpdate model,
+        global::PetstoreClient.PatchValue<decimal?> value
+    );
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_WalkTime")]
+    private static extern void SetWalkTime(
+        global::PetstoreClient.Models.PetProfileUpdate model,
+        global::PetstoreClient.PatchValue<global::System.TimeSpan?> value
+    );
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_PawPrint")]
+    private static extern void SetPawPrint(
+        global::PetstoreClient.Models.PetProfileUpdate model,
+        global::PetstoreClient.PatchValue<byte[]> value
+    );
+
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Motto")]
     private static extern void SetMotto(
         global::PetstoreClient.Models.PetProfileUpdate model,
@@ -5244,6 +5268,26 @@ internal static class ModelShapes
                         (global::PetstoreClient.Models.PetProfileUpdate)model,
                         (global::PetstoreClient.PatchValue<global::PetstoreClient.SecretString>)
                             value!
+                    ),
+                "trackerId" => (model, value) =>
+                    SetTrackerId(
+                        (global::PetstoreClient.Models.PetProfileUpdate)model,
+                        (global::PetstoreClient.PatchValue<global::System.Guid?>)value!
+                    ),
+                "insuredFor" => (model, value) =>
+                    SetInsuredFor(
+                        (global::PetstoreClient.Models.PetProfileUpdate)model,
+                        (global::PetstoreClient.PatchValue<decimal?>)value!
+                    ),
+                "walkTime" => (model, value) =>
+                    SetWalkTime(
+                        (global::PetstoreClient.Models.PetProfileUpdate)model,
+                        (global::PetstoreClient.PatchValue<global::System.TimeSpan?>)value!
+                    ),
+                "pawPrint" => (model, value) =>
+                    SetPawPrint(
+                        (global::PetstoreClient.Models.PetProfileUpdate)model,
+                        (global::PetstoreClient.PatchValue<byte[]>)value!
                     ),
                 "motto" => (model, value) =>
                     SetMotto(

@@ -158,6 +158,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -179,7 +180,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         null,
         "createAdoption",
         "/adoptions",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -287,6 +289,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -307,7 +310,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         null,
         "findPetsByStatus",
         "/pet/findByStatus",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -404,6 +408,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -426,7 +431,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         null,
         "getAdoption",
         "/adoptions/{adoptionId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -514,6 +520,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -534,7 +541,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         null,
         "uploadAdoptionContract",
         "/adoptions/{adoptionId}/contract",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**

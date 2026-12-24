@@ -10,6 +10,13 @@ use {{invokerPackage}}\Auth\ApiKeyAuthenticator;
 use {{invokerPackage}}\Auth\ApiKeyLocation;
 use {{invokerPackage}}\Auth\BearerAuthenticator;
 use {{invokerPackage}}\Auth\HttpAwareAuthenticator;
+use {{invokerPackage}}\CancellationScope;
+use {{invokerPackage}}\CancellationToken;
+use {{invokerPackage}}\Errors\ApiException;
+use {{invokerPackage}}\Errors\CancelledException;
+use {{invokerPackage}}\Errors\NetworkTimeoutException;
+use {{invokerPackage}}\Errors\NotFoundException;
+use {{invokerPackage}}\RequestOptions;
 use {{invokerPackage}}\Psr18ApiClient;
 use {{invokerPackage}}\ServerConfiguration;
 use {{invokerPackage}}\Servers;
@@ -936,3 +943,158 @@ test('the SDK version is one public constant that the default user agent carries
     expect((string) TransportOptions::builder()->build()->userAgent)->toContain('/' . {{clientClassName}}::VERSION . ' ');
     expect((string) (new TransportOptions())->userAgent)->toContain('/' . {{clientClassName}}::VERSION . ' ');
 })->group('langphp093');
+
+/** A raw server that reads the body of every request and answers it with a JSON object. */
+function requestEchoServer(): RawServer
+{
+    return RawServer::serve(<<<'PHP'
+        recordBody($socket, $head, $hit);
+        replyJson($socket, 200, '{}');
+        PHP);
+}
+
+/** A raw server that takes every request and never answers it, until the client drops the connection. */
+function requestSilentServer(): RawServer
+{
+    return RawServer::serve(<<<'PHP'
+        holdUntilGone($socket);
+        gone();
+        PHP);
+}
+
+test('the request method sends the method the path under the base URL and the headers it was given and returns the status the headers the raw body and the decoded JSON of the response', function (): void {
+    $server = RawServer::serve(<<<'PHP'
+        replyJson($socket, 201, '{"id":7,"tags":["a","b"],"owner":null}', 'X-Revision: r9');
+        PHP);
+    $client = new {{clientClassName}}(new BearerAuthenticator($server->url(''), 'test-token'));
+
+    $result = $client->request('patch', '/preview/items/7', null, ['X-Tenant' => 'acme']);
+
+    expect(explode(' ', $server->heads()[0])[0])->toBe('PATCH');
+    expect($server->path())->toBe('/preview/items/7');
+    expect($server->header('X-Tenant'))->toBe('acme');
+    expect($result->statusCode)->toBe(201);
+    expect($result->headers->getFirstHeader('x-revision'))->toBe('r9');
+    expect($result->rawBody)->toBe('{"id":7,"tags":["a","b"],"owner":null}');
+    expect($result->data)->toBe(['id' => 7, 'tags' => ['a', 'b'], 'owner' => null]);
+})->group('options806');
+
+test('the request method sends a body as JSON with the content type application json repeats the key of a list query value leaves out a null query value and sends no body for a null body', function (): void {
+    $server = requestEchoServer();
+    $client = new {{clientClassName}}(new BearerAuthenticator($server->url(''), 'test-token'));
+
+    $client->request('POST', '/items', ['tag' => ['a', 'b'], 'skip' => null, 'n' => 3, 'flag' => true], null, ['name' => 'x', 'none' => null, 'list' => [1, 2]]);
+    $client->request('GET', '/items');
+
+    expect(explode(' ', $server->heads()[0])[1])->toBe('/items?tag=a&tag=b&n=3&flag=true');
+    expect($server->header('Content-Type'))->toBe('application/json');
+    expect($server->body(1))->toBe('{"name":"x","none":null,"list":[1,2]}');
+    expect($server->header('Content-Type', 1))->toBeNull();
+    expect($server->body(2))->toBe('');
+})->group('options807');
+
+test('the request method applies the authenticator the default headers and the retries of the client as a documented call does and a header it is given wins over a default header', function (): void {
+    $server = RawServer::serve(<<<'PHP'
+        if ($hit === 1) {
+            reply($socket, 503, 'Retry-After-Ms: 10', 'Content-Length: 0');
+
+            return;
+        }
+        replyJson($socket, 200, '{"ok":true}');
+        PHP);
+    $transport = TransportOptions::builder()
+        ->defaultHeader('X-Default', 'kept')
+        ->defaultHeader('X-Wins', 'default')
+        ->maxRetries(1)
+        ->build();
+    $client = new {{clientClassName}}(new BearerAuthenticator($server->url(''), 'test-token'), $transport);
+
+    $result = $client->request('GET', '/items', null, ['X-Wins' => 'call']);
+
+    expect($server->hits())->toBe(2);
+    expect($result->data)->toBe(['ok' => true]);
+    foreach ([0, 1] as $attempt) {
+        expect($server->header('Authorization', $attempt))->toBe('Bearer test-token');
+        expect($server->header('X-Default', $attempt))->toBe('kept');
+        expect($server->header('X-Wins', $attempt))->toBe('call');
+    }
+})->group('options808');
+
+test('the request method raises the typed error of the status for a non 2xx answer the same type a documented call raises', function (): void {
+    $server = RawServer::serve(<<<'PHP'
+        replyJson($socket, 404, '{"message":"missing"}');
+        PHP);
+    $client = new {{clientClassName}}(new BearerAuthenticator($server->url(''), 'test-token'));
+
+    $caught = null;
+    try {
+        $client->request('GET', '/items/9');
+    } catch (ApiException $error) {
+        $caught = $error;
+    }
+
+    expect($caught)->toBeInstanceOf(NotFoundException::class);
+    expect($caught?->getStatusCode())->toBe(404);
+    expect($caught?->getRequestPath())->toBe('/items/9');
+})->group('options809');
+
+test('the request method refuses an unknown HTTP method and a path that neither starts with a slash nor is an absolute URL before any request with the canonical message', function (): void {
+    $transport = new CapturingApiClient();
+    $client = new {{clientClassName}}($this->authenticator, null, $transport);
+
+    expect(fn () => $client->request('FETCH', '/items'))
+        ->toThrow(\InvalidArgumentException::class, "{{{undocumented.methodMessagePrefix}}}FETCH'");
+    expect(fn () => $client->request('GET', 'items'))
+        ->toThrow(\InvalidArgumentException::class, "{{{undocumented.pathMessage}}}");
+    expect(fn () => $client->request('GET', 'ftp://example.com/items'))
+        ->toThrow(\InvalidArgumentException::class, "{{{undocumented.pathMessage}}}");
+    expect($transport->capturedUrl)->toBe('');
+})->group('options810');
+
+test('the request method reports the call to the call hook with the operation id request and the path as the URL template', function (): void {
+    $hook = new RecordingCallHook();
+    $client = new {{clientClassName}}($this->authenticator, null, new CapturingApiClient(), callHook: $hook);
+
+    $client->request('GET', '/preview/items/7');
+
+    expect($hook->infos)->toHaveCount(1);
+    expect($hook->infos[0]->operationId)->toBe('{{{undocumented.hookOperationId}}}');
+    expect($hook->infos[0]->urlTemplate)->toBe('/preview/items/7');
+    expect($hook->infos[0]->method)->toBe('GET');
+})->group('options811');
+
+test('the request method ends a call that was cancelled before or during the request with the cancellation error of the language and a per call timeout shorter than the answer raises the network timeout error', function (): void {
+    $transport = new CapturingApiClient();
+    $client = new {{clientClassName}}($this->authenticator, null, $transport);
+    $cancelled = new CancellationToken();
+    $cancelled->cancel();
+
+    expect(fn () => $client->request('GET', '/items', null, null, null, new RequestOptions(cancellationToken: $cancelled)))
+        ->toThrow(CancelledException::class);
+    expect($transport->capturedUrl)->toBe('');
+
+    $server = requestSilentServer();
+    $client = new {{clientClassName}}(new BearerAuthenticator($server->url(''), 'test-token'));
+    $token = new CancellationToken();
+    CancellationScope::cancelAfter($token, 300);
+    expect(fn () => $client->request('GET', '/items', null, null, null, new RequestOptions(maxRetries: 0, cancellationToken: $token)))
+        ->toThrow(CancelledException::class);
+    expect($server->awaitClientGone())->toBeTrue();
+
+    $slow = requestSilentServer();
+    $client = new {{clientClassName}}(new BearerAuthenticator($slow->url(''), 'test-token'));
+    expect(fn () => $client->request('GET', '/items', null, null, null, new RequestOptions(timeout: 300, maxRetries: 0)))
+        ->toThrow(NetworkTimeoutException::class);
+})->group('options812');
+
+test('the request method sends an absolute URL as it is and a path with a query keeps it and appends the query it was given with an ampersand', function (): void {
+    $server = requestEchoServer();
+    $client = new {{clientClassName}}(new BearerAuthenticator('http://127.0.0.1:1', 'test-token'));
+
+    $client->request('GET', $server->url('/other?a=1'), ['b' => 2]);
+    $client = new {{clientClassName}}(new BearerAuthenticator($server->url(''), 'test-token'));
+    $client->request('GET', '/p?a=1', ['b' => 2]);
+
+    expect(explode(' ', $server->heads()[0])[1])->toBe('/other?a=1&b=2');
+    expect(explode(' ', $server->heads()[1])[1])->toBe('/p?a=1&b=2');
+})->group('options813');

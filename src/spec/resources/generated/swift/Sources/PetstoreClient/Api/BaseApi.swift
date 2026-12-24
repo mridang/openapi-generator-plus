@@ -184,6 +184,10 @@ public class BaseApi: @unchecked Sendable {
     /// Per-call raw query, from the operation's options: appended verbatim
     /// after the encoded query; nil or empty adds nothing.
     var rawQuery: String? = nil
+    /// Per-call raw body, from the operation's options: merged into the top
+    /// level of a JSON object body after the documented properties; nil or
+    /// empty adds nothing.
+    var rawBodyFields: [String: AnyCodable]? = nil
     /// The error factories of the error schemas the operation declares, by
     /// declared status (`404`, `4XX`, `default`); nil for an operation that
     /// declares none, which then gets the plain status error.
@@ -364,6 +368,143 @@ public class BaseApi: @unchecked Sendable {
       return url + "?" + rawQuery
     }
     return url.index(after: mark) == url.endIndex ? url + rawQuery : url + "&" + rawQuery
+  }
+
+  /// The HTTP methods ``Client/request(method:path:query:headers:body:options:)``
+  /// accepts, upper-case.
+  private static let requestMethods: Set<String> = Set(
+    "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE".components(separatedBy: ", "))
+
+  /// Sends the call of the client's `request` method: a request to an endpoint
+  /// the document does not describe, through the pipeline of a documented call
+  /// (the client's authenticator, default headers, call hook, retries,
+  /// redirects, timeout, header checks and cancellation). The method and the
+  /// path are checked before anything is sent.
+  ///
+  /// - Returns: The status, headers and raw body of the response, and as `data`
+  ///   its decoded JSON when it is JSON with a body.
+  /// - Throws: ``ConfigurationException`` for a method or path that is refused,
+  ///   ``ApiException`` for a status that is not 2xx.
+  func invokeRequest(
+    method: String, path: String, query: [String: AnyCodable]?, headers: [String: String]?,
+    body: AnyCodable?, options: RequestOptions?
+  ) async throws -> ApiResult<AnyCodable> {
+    guard Self.requestMethods.contains(method.uppercased()) else {
+      throw ConfigurationException.invalidRequest("Unsupported HTTP method '\(method)'")
+    }
+    guard path.hasPrefix("/") || path.hasPrefix("http://") || path.hasPrefix("https://") else {
+      throw ConfigurationException.invalidRequest(
+        "The path must start with '/' or be an absolute URL")
+    }
+    var queryParams = OrderedParams<Any?>()
+    for key in (query ?? [:]).keys.sorted() {
+      if let value = Self.requestQueryValue(query?[key]) {
+        queryParams[key] = value
+      }
+    }
+    var requestBody: Any?
+    if let body = body, !(body.value is NSNull) {
+      requestBody = body
+    }
+    let params = InvokeAPIParams(
+      method: method.uppercased(), path: path, queryParams: queryParams, headerParams: [:],
+      body: requestBody, accepts: ["application/json"], contentType: "application/json",
+      returnType: "AnyCodable", auth: nil, operation: "Client.request",
+      operationId: "request", urlTemplate: path,
+      timeout: options?.timeout, requestHeaders: headers, maxRetries: options?.maxRetries)
+    let run = CallRun(hook: config.callHook, clock: apiClient.clock)
+    return try await run.observe(
+      { try await decodeUntyped(params, run: run) },
+      describe: { ($0.statusCode, $0.headers) })
+  }
+
+  /// A query value of ``invokeRequest(method:path:query:headers:body:options:)`` as the query
+  /// builder takes it: the text of a string, number or boolean, a list of those
+  /// (the key repeats), or nil for a null value, which is left out.
+  private static func requestQueryValue(_ raw: AnyCodable?) -> Any? {
+    guard let raw = raw, !(raw.value is NSNull) else { return nil }
+    if let items = raw.value as? [Any] {
+      return items.compactMap { item -> String? in
+        let inner = (item as? AnyCodable)?.value ?? item
+        return inner is NSNull ? nil : ObjectSerializer.stringify(inner)
+      }
+    }
+    return ObjectSerializer.stringify(raw.value)
+  }
+
+  /// The response of a call with no declared response schema: `data` is the
+  /// decoded JSON when the response content type is JSON and the body is not
+  /// empty, and nil otherwise.
+  private func decodeUntyped(
+    _ params: InvokeAPIParams, run: CallRun
+  ) async throws -> ApiResult<AnyCodable> {
+    let (response, requestPath) = try await invokeAPIWithPath(params, run: run)
+    var data: AnyCodable?
+    let contentType = response.headers.value(forName: "content-type") ?? ""
+    if !response.body.isEmpty, headerSelector.isJsonMime(contentType) {
+      do {
+        data = try ObjectSerializer.deserialize(response.body, as: AnyCodable.self)
+      } catch let error as SerializationException {
+        throw error.withResponse(
+          statusCode: response.statusCode, headers: response.headers, body: response.body,
+          requestMethod: params.method, requestPath: requestPath)
+      }
+    }
+    return ApiResult<AnyCodable>(
+      statusCode: response.statusCode, data: data, rawBody: response.body,
+      headers: response.headers)
+  }
+
+  /// The JSON text of a body with the per-call raw body merged into its top
+  /// level. A call with no body gets the raw body as the whole object. A body
+  /// that is not a JSON object (a form, multipart, binary, array or scalar
+  /// body) is refused.
+  static func bodyWithRawFields(
+    _ body: Any?, contentType: String, rawBody: Bool, _ extra: [String: AnyCodable]
+  ) throws -> Data {
+    guard let body = body else {
+      return try mergeRawFields(into: Data("{}".utf8), extra)
+    }
+    let media = contentType.lowercased()
+    let notJson = rawBody || body is BodySource || media.hasPrefix("multipart/")
+      || media.hasPrefix("image/") || media == "application/octet-stream"
+      || media == "text/plain" || media == "application/x-www-form-urlencoded"
+    guard !notJson, let data = try serializeBody(body, contentType: contentType) else {
+      throw ConfigurationException.invalidRequest("rawBody can only be added to a JSON object body")
+    }
+    return try mergeRawFields(into: data, extra)
+  }
+
+  /// Merges the raw body into the top level of a JSON object, after the
+  /// documented members and in key order. A key equal to a member replaces its
+  /// value where it stands; every other member keeps the bytes it was written
+  /// with.
+  static func mergeRawFields(into body: Data, _ extra: [String: AnyCodable]) throws -> Data {
+    var scanner = JsonObjectScanner([UInt8](body))
+    guard var members = scanner.members() else {
+      throw ConfigurationException.invalidRequest("rawBody can only be added to a JSON object body")
+    }
+    for key in extra.keys.sorted() {
+      guard let value = extra[key] else { continue }
+      let valueText = Array(try ObjectSerializer.serialize(value).utf8)
+      if let at = members.firstIndex(where: { $0.key == key }) {
+        members[at].valueText = valueText
+      } else {
+        let keyText = Array(try ObjectSerializer.serialize(key).utf8)
+        members.append(JsonObjectScanner.Member(key: key, keyText: keyText, valueText: valueText))
+      }
+    }
+    var merged: [UInt8] = [UInt8(ascii: "{")]
+    for (position, member) in members.enumerated() {
+      if position > 0 {
+        merged.append(UInt8(ascii: ","))
+      }
+      merged += member.keyText
+      merged.append(UInt8(ascii: ":"))
+      merged += member.valueText
+    }
+    merged.append(UInt8(ascii: "}"))
+    return Data(merged)
   }
 
   /// Invoke an API operation and return the raw response, handling URL
@@ -587,6 +728,13 @@ public class BaseApi: @unchecked Sendable {
     if config.validateConstraints, let body = params.body {
       try ConstraintValidator.validateRequestBody(body)
     }
+    /* A per-call raw body is merged first, so a body it cannot be added to is
+     * refused before the hook, the credential or any request. */
+    var mergedBody: Data?
+    if let extra = params.rawBodyFields, !extra.isEmpty {
+      mergedBody = try Self.bodyWithRawFields(
+        params.body, contentType: params.contentType, rawBody: params.rawBody, extra)
+    }
     var requestURL = resolveURL(params.path)
 
     /* Resolve authentication into three distinct states (the sentinel
@@ -645,6 +793,10 @@ public class BaseApi: @unchecked Sendable {
     let isMultipart = params.contentType.lowercased().hasPrefix("multipart/")
     var headers = headerSelector.selectHeaders(
       accept: params.accepts, contentType: params.contentType, isMultipart: isMultipart)
+    /* A call with no body of its own sends the raw body as its whole JSON body. */
+    if mergedBody != nil, params.body == nil {
+      headers["Content-Type"] = "application/json"
+    }
 
     /* Merge config default headers, then operation-specific headers, then
      * auth headers. Names are case-insensitive (RFC 9110 section 5.1), so
@@ -693,7 +845,9 @@ public class BaseApi: @unchecked Sendable {
     /* Serialize body -- multipart/form-data is handled separately so that
      * the boundary can be injected into the Content-Type header. */
     let serializedBody: Any?
-    if let source = params.body as? BodySource {
+    if let merged = mergedBody {
+      serializedBody = merged
+    } else if let source = params.body as? BodySource {
       /* A body source is sent as it is read, never serialized or buffered. */
       serializedBody = source
     } else if params.contentType.lowercased().hasPrefix("multipart/"),
@@ -1910,5 +2064,145 @@ final class AllOfInvalidatingAuthenticator: AllOfAuthenticator, HttpAwareAuthent
     for part in parts {
       (part as? AccessTokenInvalidating)?.invalidateRefusedToken(refusedToken)
     }
+  }
+}
+
+/// Reads the top-level members of the text of a JSON object without changing a
+/// byte of them, so a per-call raw body can replace or add a member while every
+/// other member is sent exactly as the serializer wrote it.
+struct JsonObjectScanner {
+  /// One member: its key as written (quotes included), the decoded key and the
+  /// text of its value.
+  struct Member {
+    let key: String
+    let keyText: [UInt8]
+    var valueText: [UInt8]
+  }
+
+  private static let quote = UInt8(ascii: "\"")
+  private static let backslash = UInt8(ascii: "\\")
+  private static let colon = UInt8(ascii: ":")
+  private static let comma = UInt8(ascii: ",")
+  private static let openBrace = UInt8(ascii: "{")
+  private static let closeBrace = UInt8(ascii: "}")
+  private static let openBracket = UInt8(ascii: "[")
+  private static let closeBracket = UInt8(ascii: "]")
+
+  private let bytes: [UInt8]
+  private var index = 0
+
+  init(_ bytes: [UInt8]) {
+    self.bytes = bytes
+  }
+
+  /// The members in order, or nil when the text is not exactly one JSON object.
+  mutating func members() -> [Member]? {
+    skipSpace()
+    guard take(Self.openBrace) else { return nil }
+    var found: [Member] = []
+    skipSpace()
+    if !take(Self.closeBrace) {
+      repeat {
+        guard let member = readMember() else { return nil }
+        found.append(member)
+        skipSpace()
+      } while take(Self.comma)
+      guard take(Self.closeBrace) else { return nil }
+    }
+    skipSpace()
+    return index == bytes.count ? found : nil
+  }
+
+  private mutating func readMember() -> Member? {
+    skipSpace()
+    let keyStart = index
+    guard skipString() else { return nil }
+    let keyText = Array(bytes[keyStart..<index])
+    guard let key = Self.decodeKey(keyText) else { return nil }
+    skipSpace()
+    guard take(Self.colon) else { return nil }
+    skipSpace()
+    let valueStart = index
+    guard skipValue() else { return nil }
+    return Member(key: key, keyText: keyText, valueText: Array(bytes[valueStart..<index]))
+  }
+
+  private static func decodeKey(_ text: [UInt8]) -> String? {
+    let wrapped = Data([openBracket] + text + [closeBracket])
+    return (try? JSONDecoder().decode([String].self, from: wrapped))?.first
+  }
+
+  private static func isSpace(_ byte: UInt8) -> Bool {
+    return byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0D
+  }
+
+  private mutating func skipSpace() {
+    while index < bytes.count, Self.isSpace(bytes[index]) {
+      index += 1
+    }
+  }
+
+  private mutating func take(_ byte: UInt8) -> Bool {
+    guard index < bytes.count, bytes[index] == byte else { return false }
+    index += 1
+    return true
+  }
+
+  private mutating func skipString() -> Bool {
+    guard take(Self.quote) else { return false }
+    while index < bytes.count {
+      let byte = bytes[index]
+      index += 1
+      if byte == Self.quote {
+        return true
+      }
+      if byte == Self.backslash {
+        index += 1
+      }
+    }
+    return false
+  }
+
+  private mutating func skipValue() -> Bool {
+    guard index < bytes.count else { return false }
+    switch bytes[index] {
+    case Self.quote:
+      return skipString()
+    case Self.openBrace, Self.openBracket:
+      return skipContainer()
+    default:
+      let start = index
+      while index < bytes.count, !isEndOfScalar(bytes[index]) {
+        index += 1
+      }
+      return index > start
+    }
+  }
+
+  private func isEndOfScalar(_ byte: UInt8) -> Bool {
+    return byte == Self.comma || byte == Self.closeBrace || byte == Self.closeBracket
+      || Self.isSpace(byte)
+  }
+
+  private mutating func skipContainer() -> Bool {
+    var depth = 0
+    while index < bytes.count {
+      switch bytes[index] {
+      case Self.quote:
+        guard skipString() else { return false }
+        continue
+      case Self.openBrace, Self.openBracket:
+        depth += 1
+      case Self.closeBrace, Self.closeBracket:
+        depth -= 1
+      default:
+        break
+      }
+      index += 1
+      if depth == 0 {
+        return true
+      }
+    }
+    return false
   }
 }

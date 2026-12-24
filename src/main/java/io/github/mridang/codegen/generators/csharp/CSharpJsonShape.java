@@ -52,7 +52,7 @@ public final class CSharpJsonShape {
     public record Typed(String valueText, String nullableText) {
     }
 
-    private final String classname;
+    private final String modelName;
     private final String typeText;
     private final boolean built;
     private final List<Property> properties;
@@ -62,20 +62,21 @@ public final class CSharpJsonShape {
     private final List<Typed> typed;
 
     private CSharpJsonShape(Builder from, DecidedModel view) {
-        this.classname = from.model.classname;
-        this.typeText = from.types.modelText(classname);
+        this.modelName = from.model.classname;
+        this.typeText = from.types.modelText(modelName);
         this.built = !view.discriminatedBase();
-        this.properties = from.properties;
-        this.declared = from.properties.stream().filter(property -> property.ownerText().equals(typeText)).toList();
-        this.extensions = from.extensions;
-        this.declaredExtensions = from.extensions.stream()
-                .filter(extension -> extension.ownerText().equals(typeText)).toList();
-        this.typed = from.typed;
+        this.properties = List.copyOf(from.properties);
+        this.declared = List.copyOf(
+                from.properties.stream().filter(property -> property.ownerText().equals(typeText)).toList());
+        this.extensions = List.copyOf(from.extensions);
+        this.declaredExtensions = List.copyOf(
+                from.extensions.stream().filter(extension -> extension.ownerText().equals(typeText)).toList());
+        this.typed = List.copyOf(from.typed);
     }
 
     /** The class name of the model, which the methods of its shape are named after. */
-    public String classname() {
-        return classname;
+    public String modelName() {
+        return modelName;
     }
 
     /** The qualified name of the model. */
