@@ -28,6 +28,7 @@ import javax.annotation.Nullable;
 import org.openapitools.codegen.ClientOptInput;
 import org.openapitools.codegen.DefaultGenerator;
 import org.openapitools.codegen.OnceWritingGenerator;
+import org.openapitools.codegen.PreparedDocuments;
 import org.openapitools.codegen.auth.AuthParser;
 import org.openapitools.codegen.config.CodegenConfigurator;
 import org.slf4j.Logger;
@@ -177,8 +178,9 @@ public final class GenerationRun {
         private boolean parseOnce = !"false".equals(System.getProperty("codegen.parseOnce"));
 
         /**
-         * Sets whether the document is read one time for the whole run, each language then starting from its own
-         * exact copy, or from the document itself when no other language needs it any more. It is on by default, and {@code -Dcodegen.parseOnce=false} turns it off. A document that is not
+         * Sets whether the document is read one time for the whole run. A language that runs alone starts from the
+         * document itself; several start from copies of it that the normaliser and the resolver of inline schemas went
+         * over once for them all ({@link PreparedDocuments}). It is on by default, and {@code -Dcodegen.parseOnce=false} turns it off. A document that is not
          * a local file, or that the parser has something to say about while validation is on, is always read by each
          * language, as a run of one language reads it.
          *
@@ -273,12 +275,11 @@ public final class GenerationRun {
         Path stub = null;
         try {
             final OpenAPI document = options.parseOnce ? parseOnce(spec, options) : null;
-            final Master master = document == null ? null : new Master(document, jobs.size());
-            if (master != null) {
+            if (document != null) {
                 stub = Files.createTempFile("codegen-stub-", ".yaml");
                 Files.writeString(stub, STUB_DOCUMENT);
             }
-            final Shared shared = new Shared(spec, master, stub == null ? null : stub.toString());
+            final Shared shared = new Shared(spec, document, jobs.size() > 1, stub == null ? null : stub.toString());
             return finish(jobs, GenerationPool.shared().mapSettledAtMost(jobs,
                     GenerationThreads.languagesAtOnce(), job -> GenerationPool.isolated(job.name(), () -> generate(shared, job, options))));
         } catch (IOException e) {
@@ -342,69 +343,24 @@ public final class GenerationRun {
         }
     }
 
-    /** What every language of a run reads: the document, and the master copy when it was read one time. */
+    /** What every language of a run reads: the document, parsed when it was read one time. */
     private static final class Shared {
 
         private final String spec;
 
-        @Nullable private final Master master;
+        /** The document of the only language of the run, or null. */
+        @Nullable private final OpenAPI document;
+
+        /** The documents of a run of several languages, or null. */
+        @Nullable private final PreparedDocuments prepared;
 
         @Nullable private final String stub;
 
-        Shared(String spec, @Nullable Master master, @Nullable String stub) {
+        Shared(String spec, @Nullable OpenAPI document, boolean several, @Nullable String stub) {
             this.spec = spec;
-            this.master = master;
+            this.document = several ? null : document;
+            this.prepared = several && document != null ? new PreparedDocuments(document) : null;
             this.stub = stub;
-        }
-    }
-
-    /**
-     * The document that was read one time for a run. Every language gets a copy of it, except the last one to ask:
-     * no other language reads the document after that, so the last one gets the document itself and this class lets
-     * go of it. A run of one language therefore copies nothing and holds one document.
-     */
-    static final class Master {
-
-        @Nullable private OpenAPI document;
-
-        private int left;
-
-        /**
-         * The document of a run.
-         *
-         * @param document the document
-         * @param languages how many languages will ask for it
-         */
-        Master(OpenAPI document, int languages) {
-            this.document = document;
-            this.left = languages;
-        }
-
-        /**
-         * The document for the next language, which may change it. A language counts as served only when its copy is
-         * complete, so nobody gets the document itself while another language still copies it, and languages that ask
-         * at the same time copy at the same time. A language that fails before it asks is never counted; then the
-         * others all get copies.
-         *
-         * @return a document no other language has
-         */
-        OpenAPI next() {
-            final OpenAPI current;
-            synchronized (this) {
-                current = document;
-                if (current == null) {
-                    throw new IllegalStateException("Every language of the run already has its document");
-                }
-                if (left == 1) {
-                    document = null;
-                    return current;
-                }
-            }
-            final OpenAPI copy = DocumentCopier.copy(current);
-            synchronized (this) {
-                left--;
-            }
-            return copy;
         }
     }
 
@@ -433,11 +389,17 @@ public final class GenerationRun {
         return result.getOpenAPI();
     }
 
-    /** Hands the language a document of its own and points it at the real file, which it never parsed. */
+    /**
+     * Points the language at the real file, which it never parsed, and hands it the document. One of several languages
+     * keeps the stub until the generator takes its prepared document.
+     */
     @SuppressWarnings("deprecation")
-    private static void startFromMaster(ClientOptInput input, String spec, Master master) {
-        input.getConfig().setInputSpec(spec);
-        input.openAPI(master.next());
+    private static void startFromParsed(ClientOptInput input, Shared shared) {
+        input.getConfig().setInputSpec(shared.spec);
+        final OpenAPI document = shared.document;
+        if (document != null) {
+            input.openAPI(document);
+        }
     }
 
     private static LanguageOutcome generate(Shared shared, Job job, Options options) {
@@ -451,11 +413,10 @@ public final class GenerationRun {
                     return configurator.toClientOptInput();
                 }
             });
-            final Master master = shared.master;
-            if (master != null) {
-                startFromMaster(input, shared.spec, master);
+            if (shared.stub != null) {
+                startFromParsed(input, shared);
             }
-            final DefaultGenerator generator = new OnceWritingGenerator(options.dryRun);
+            final DefaultGenerator generator = new OnceWritingGenerator(options.dryRun, shared.prepared);
             generator.setGenerateMetadata(options.generateMetadata);
             final List<File> written = generator.opts(input).generate();
             return LanguageOutcome.success(job.name, seconds(start), written.size());

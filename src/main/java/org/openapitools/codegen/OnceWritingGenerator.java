@@ -45,13 +45,59 @@ public class OnceWritingGenerator extends DefaultGenerator {
     @Nullable
     private OpenAPI hidden;
 
+    /** The documents this language shares its first stages with other languages through, null when it runs alone. */
+    @Nullable
+    private final PreparedDocuments shared;
+
     /**
      * A generator.
      *
      * @param dryRun whether nothing is written
      */
     public OnceWritingGenerator(boolean dryRun) {
+        this(dryRun, null);
+    }
+
+    /**
+     * A generator of a run of several languages.
+     *
+     * @param dryRun whether nothing is written
+     * @param shared the documents of the run; the generator then leaves the document it was given for one the
+     *     normaliser and the resolver of inline schemas have been over
+     */
+    public OnceWritingGenerator(boolean dryRun, @Nullable PreparedDocuments shared) {
         super(dryRun);
+        this.shared = shared;
+    }
+
+    /**
+     * Upstream processes the options and then runs the normaliser and the resolver, if the generator says so. When the
+     * languages share the two stages the generator says no, and hands over the finished document when it is asked.
+     */
+    @Override
+    void configureGeneratorProperties() {
+        if (shared == null) {
+            super.configureGeneratorProperties();
+            return;
+        }
+        final CodegenConfig own = config;
+        config = ConfigView.answering(own, Map.of(
+                "getUseOpenapiNormalizer", arguments -> false,
+                // Asked after the normaliser. Upstream logs a failure of the normaliser and goes on, so the document
+                // is made here, where a failure ends the language.
+                "getUseInlineModelResolver", arguments -> {
+                    openAPI = shared.preparedFor(own);
+                    // The generator reads its own document while it preprocesses the one it is given: one object.
+                    own.setOpenAPI(openAPI);
+                    return false;
+                }));
+        try {
+            super.configureGeneratorProperties();
+        } finally {
+            config = own;
+        }
+        // Upstream notes the class of the generator it sees, which was the view.
+        config.additionalProperties().put("generatorClass", config.getClass().getName());
     }
 
     @Override
