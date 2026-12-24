@@ -1724,6 +1724,23 @@ No text carries parser detail or the name of a class of the platform.
 - **Package metadata options ([#864](https://github.com/mridang/openapi-generator-plus/issues/864)).** `repositoryUrl`, `homepageUrl`, `authors`, `documentationUrl`, `issueTrackerUrl` and `licenseId` are registered once in `AbstractBetterCodegen` and read once. `homepageUrl` falls back to `repositoryUrl`, `authors` is split on a comma, and an empty value counts as absent. The language pages list the same shared options.
 - **Operation documentation ([#828](https://github.com/mridang/openapi-generator-plus/issues/828), [#831](https://github.com/mridang/openapi-generator-plus/issues/831)).** The sentence for the `server` argument, the options argument (it names the per-call timeout, retry count, headers and raw query), the `WithHttpInfo` variant (the summary of the operation followed by its status code, headers and body), the parameter examples and the read-only and write-only notes is decided once in the shared Java code and printed by every template. The `WithHttpInfo` variant keeps the external documentation link of the operation.
 
+## D480: Ruby ships Sorbet RBI files that are written from the finished RBS files
+
+**Context.** Ruby shipped RBS only, so a Sorbet user had no types for the SDK ([#899](https://github.com/mridang/openapi-generator-plus/issues/899)). The Stainless Ruby SDKs ship an `rbi/` tree with no `sorbet-runtime` dependency, and Tapioca imports the `rbi/` folder of a gem.
+
+**Options considered.** (1) A second set of templates for the RBI files, next to the RBS ones. (2) A Java step that reads each finished RBS file and writes the RBI file of the same declarations.
+
+**Decision.** Option 2.
+
+- `RubyRbiTypes` reads an RBS type or method form and spells it for Sorbet, and `RubyRbiFile` does the same for a file. `sig/<path>.rbs` gives `rbi/<path>.rbi`. The RBS text already states every decided type, so the two trees cannot differ, and a new signature needs no second edit. A declaration the step cannot read stops the generation with its text.
+- An RBI file states what a caller can use. Private methods, instance variables and RBS interfaces are left out, and so are the stubs of other gems (`sig/vendor.rbs`, `sig/faraday.rbs`), because a caller has the RBI files of those gems from Tapioca.
+- Sorbet has no structural type, so a value typed by an RBS interface (a call hook, a content decoder) is `T.untyped`. A nominal interface would refuse a correct object, because the gem has no such module at run time.
+- Sorbet cannot tell a keyword form of a method from a positional one, so of two forms that take other parameters the first is kept, which is the keyword form of a `Data` class.
+- A type parameter `T` is the type member `Elem`, and a model named `T` takes the `Model` suffix, because `T` is the module of every Sorbet type.
+- The gem depends on neither `sorbet` nor `sorbet-runtime`.
+
+**Consequences.** Ruby only: the other 11 languages state their types in one form that every checker of the language reads. `RubySorbetSpec` runs Sorbet over the shipped tree, over the shipped example and over a caller with mistakes, and `mocking010` compares the RBI files with the classes. This replaces the design that numbers itself D432 on another branch.
+
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D412 and D413, which are those of the final review (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D412 and D413, which are those of the final review (the language completions use D500, D600, D700 and D800 onward), and D480, which is the Sorbet definitions of Ruby (D481 to D489 are held for the same work). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

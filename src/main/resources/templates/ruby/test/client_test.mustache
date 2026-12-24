@@ -490,6 +490,12 @@ describe 'Client' do
     body.to_s.scan(/^\s*def (\w+[?!]?):/).flatten.sort
   end
 
+  def sorbet_methods(source, name)
+    body = source[/^    class #{Regexp.escape(name)} < BaseApi\n(.*?)^    end\n/m, 1]
+    _(body).wont_be_nil
+    body.to_s.scan(/^\s*def (\w+[?!]?)/).flatten.sort - ['initialize']
+  end
+
   # bhv: mocking001
   it 'every API group has an interface listing its operations and the with http info variants' do
 {{#rubyGroups}}
@@ -522,6 +528,16 @@ describe 'Client' do
 {{#rubyGroups}}
     source = File.read(Dir.glob(File.join(signature_dir, '**', '{{classFilename}}.rbs')).fetch(0))
     _(interface_methods(source, '{{apiInterfaceName}}'))
+      .must_equal {{moduleName}}::Api::{{classname}}.public_instance_methods(false).map(&:to_s).sort
+{{/rubyGroups}}
+  end
+
+  # bhv: mocking010
+  it 'the Sorbet definitions declare exactly the public operations of every group class' do
+    rbi_dir = File.expand_path('../rbi', File.dirname(__FILE__))
+{{#rubyGroups}}
+    source = File.read(Dir.glob(File.join(rbi_dir, '**', '{{classFilename}}.rbi')).fetch(0))
+    _(sorbet_methods(source, '{{classname}}'))
       .must_equal {{moduleName}}::Api::{{classname}}.public_instance_methods(false).map(&:to_s).sort
 {{/rubyGroups}}
   end

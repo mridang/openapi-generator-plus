@@ -501,6 +501,12 @@ describe 'Client' do
     body.to_s.scan(/^\s*def (\w+[?!]?):/).flatten.sort
   end
 
+  def sorbet_methods(source, name)
+    body = source[/^    class #{Regexp.escape(name)} < BaseApi\n(.*?)^    end\n/m, 1]
+    _(body).wont_be_nil
+    body.to_s.scan(/^\s*def (\w+[?!]?)/).flatten.sort - ['initialize']
+  end
+
   # bhv: mocking001
   it 'every API group has an interface listing its operations and the with http info variants' do
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'adoptions_api.rbs')).fetch(0))
@@ -1010,6 +1016,35 @@ describe 'Client' do
       .must_equal Petstore::Client::Api::StoreApi.public_instance_methods(false).map(&:to_s).sort
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'tasks_api.rbs')).fetch(0))
     _(interface_methods(source, '_TasksApiInterface'))
+      .must_equal Petstore::Client::Api::TasksApi.public_instance_methods(false).map(&:to_s).sort
+  end
+
+  # bhv: mocking010
+  it 'the Sorbet definitions declare exactly the public operations of every group class' do
+    rbi_dir = File.expand_path('../rbi', File.dirname(__FILE__))
+    source = File.read(Dir.glob(File.join(rbi_dir, '**', 'adoptions_api.rbi')).fetch(0))
+    _(sorbet_methods(source, 'AdoptionsApi'))
+      .must_equal Petstore::Client::Api::AdoptionsApi.public_instance_methods(false).map(&:to_s).sort
+    source = File.read(Dir.glob(File.join(rbi_dir, '**', 'documents_api.rbi')).fetch(0))
+    _(sorbet_methods(source, 'DocumentsApi'))
+      .must_equal Petstore::Client::Api::DocumentsApi.public_instance_methods(false).map(&:to_s).sort
+    source = File.read(Dir.glob(File.join(rbi_dir, '**', 'health_api.rbi')).fetch(0))
+    _(sorbet_methods(source, 'HealthApi'))
+      .must_equal Petstore::Client::Api::HealthApi.public_instance_methods(false).map(&:to_s).sort
+    source = File.read(Dir.glob(File.join(rbi_dir, '**', 'notices_api.rbi')).fetch(0))
+    _(sorbet_methods(source, 'NoticesApi'))
+      .must_equal Petstore::Client::Api::NoticesApi.public_instance_methods(false).map(&:to_s).sort
+    source = File.read(Dir.glob(File.join(rbi_dir, '**', 'pet_api.rbi')).fetch(0))
+    _(sorbet_methods(source, 'PetApi'))
+      .must_equal Petstore::Client::Api::PetApi.public_instance_methods(false).map(&:to_s).sort
+    source = File.read(Dir.glob(File.join(rbi_dir, '**', 'problems_api.rbi')).fetch(0))
+    _(sorbet_methods(source, 'ProblemsApi'))
+      .must_equal Petstore::Client::Api::ProblemsApi.public_instance_methods(false).map(&:to_s).sort
+    source = File.read(Dir.glob(File.join(rbi_dir, '**', 'store_api.rbi')).fetch(0))
+    _(sorbet_methods(source, 'StoreApi'))
+      .must_equal Petstore::Client::Api::StoreApi.public_instance_methods(false).map(&:to_s).sort
+    source = File.read(Dir.glob(File.join(rbi_dir, '**', 'tasks_api.rbi')).fetch(0))
+    _(sorbet_methods(source, 'TasksApi'))
       .must_equal Petstore::Client::Api::TasksApi.public_instance_methods(false).map(&:to_s).sort
   end
 

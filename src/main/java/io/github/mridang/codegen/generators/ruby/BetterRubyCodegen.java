@@ -151,6 +151,17 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return "Generates a minimal Ruby client with Faraday.";
     }
 
+    /**
+     * The Sorbet RBI file of an RBS file (D480), at the same place under {@code rbi/}. The stubs of other gems
+     * get none, since a caller has the RBI files of those gems from Tapioca.
+     */
+    @Override
+    public Map<String, String> signatureCompanions(final String signaturePath, final String signature) {
+        final String rbi = RubyRbiFile.of(moduleName, signature);
+        final String name = signaturePath.substring(0, signaturePath.length() - getSignatureFileExtension().length());
+        return rbi.isEmpty() ? Map.of() : Map.of("rbi/" + name + ".rbi", rbi);
+    }
+
     @Override
     public GeneratorLanguage generatorLanguage() {
         return GeneratorLanguage.RUBY;
@@ -1579,13 +1590,14 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     /**
      * A model named like a Ruby class the Steep signatures use takes the Model suffix: in the models
      * module the constant shadowed the built-in, so Array[String] resolved to the non-generic model
-     * and the type check failed. File is not listed; it is a plain model name in the petstore.
+     * and the type check failed. File is not listed; it is a plain model name in the petstore. T is the
+     * module the RBI files spell every Sorbet type with.
      */
     @Override
     protected Set<String> sdkOwnTypeNames() {
         return Set.of(
                 "Array", "Hash", "Set", "Object", "String", "Integer", "Float", "Boolean",
-                "BigDecimal", "Date", "Time", "IPAddr");
+                "BigDecimal", "Date", "Time", "IPAddr", "T");
     }
 
     @Override

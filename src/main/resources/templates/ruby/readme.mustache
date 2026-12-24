@@ -418,6 +418,18 @@ the deserialize and serialize paths. Invalid values raise
 `SerializationException`. Use `SecureRandom.uuid` to generate new
 identifiers.
 
+**Sorbet.** The gem ships RBI definitions in `rbi/`, made from the same
+types as the RBS signatures in `sig/`, and it does not depend on
+`sorbet-runtime`. Tapioca imports them:
+
+```bash
+bundle exec tapioca gem {{gemName}}
+```
+
+Sorbet has no type for an object that only has to respond to some
+methods, so a call hook and a content decoder are `T.untyped` there.
+Steep checks both through the RBS interfaces.
+
 ## Caveats
 
 ### Decimal precision
