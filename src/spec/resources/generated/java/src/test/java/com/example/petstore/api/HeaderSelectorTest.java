@@ -159,7 +159,7 @@ class HeaderSelectorTest {
 
     @Test
     @Tag("headers025")
-    @DisplayName("sets Content Type header when not multipart")
+    @DisplayName("sets Content-Type header when not multipart")
     void setsContentTypeHeaderWhenNotMultipart() {
       Map<String, String> headers =
           headerSelector.selectHeaders(
@@ -169,7 +169,7 @@ class HeaderSelectorTest {
 
     @Test
     @Tag("headers007")
-    @DisplayName("does not set Content Type header when multipart")
+    @DisplayName("does not set Content-Type header when multipart")
     void doesNotSetContentTypeHeaderWhenMultipart() {
       Map<String, String> headers =
           headerSelector.selectHeaders(new String[] {"application/json"}, "application/json", true);
@@ -178,7 +178,7 @@ class HeaderSelectorTest {
 
     @Test
     @Tag("headers001")
-    @DisplayName("defaults Content Type to application json when empty")
+    @DisplayName("defaults Content-Type to application json when empty")
     void defaultsContentTypeToApplicationJsonWhenEmpty() {
       Map<String, String> headers =
           headerSelector.selectHeaders(new String[] {"application/json"}, "", false);

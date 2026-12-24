@@ -91,7 +91,7 @@ describe("Client", () => {
   });
 
   // bhv: lifecycle010
-  test("a client can be built with an authenticator and no transport options", () => {
+  test("a client can be built with an authenticator and null transport options", () => {
     const client = new Client(authenticator, undefined, {});
 
     expect(client).toBeDefined();
@@ -174,7 +174,7 @@ describe("Client", () => {
     });
 
     // bhv: lifecycle017
-    test("with Token takes a token provider instead of a token", async () => {
+    test("a client built with a token provider asks it for the token", async () => {
       const tokens = ["one", "two"];
       const seen: Array<string | undefined> = [];
       const stub = (async (
@@ -815,7 +815,7 @@ describe("Client", () => {
   });
 
   // bhv: lifecycle006
-  test("the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230", () => {
+  test("the bearer authenticator rejects CRLF and non ASCII characters per RFC 7230", () => {
     expect(
       () => new BearerAuthenticator("/api/v3", "tok\r\nInjected: yes"),
     ).toThrow(TypeError);
@@ -823,7 +823,7 @@ describe("Client", () => {
   });
 
   // bhv: lifecycle005
-  test("bearer rejects empty token", () => {
+  test("a bearer authenticator refuses an empty token", () => {
     // bearer-no-empty-token-guard: an empty/whitespace token would emit a
     // bare "Authorization: Bearer " header that silently fails auth.
     expect(() => new BearerAuthenticator("/api/v3", "")).toThrow(TypeError);
@@ -831,7 +831,7 @@ describe("Client", () => {
   });
 
   // bhv: lifecycle002
-  test("api key header rejects crlf and non ascii", () => {
+  test("an API key in header mode rejects CRLF and non-ASCII characters", () => {
     expect(
       () => new ApiKeyHeaderAuthenticator("/api/v3", "abc\r\nInjected: yes"),
     ).toThrow(TypeError);
@@ -879,7 +879,7 @@ describe("Client", () => {
   });
 
   // bhv: lifecycle001
-  test("api groups are accessible", () => {
+  test("the client exposes every API group", () => {
     const client = new Client(authenticator);
 
     expect(client.adoptions).toBeDefined();
@@ -1501,7 +1501,7 @@ describe("generated documentation", () => {
   });
 
   // bhv: examples006
-  test("the SDK Makefile has an examples target that builds every file under examples", () => {
+  test("the SDK makefile has an examples target that builds every file under examples", () => {
     const makefile = rootFile("Makefile");
 
     expect(makefile).toContain("\nexamples: build\n");

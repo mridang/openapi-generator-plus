@@ -87,7 +87,7 @@ test('returns empty string for empty accept array', function (): void {
     expect($headers)->not->toHaveKey('Accept');
 })->group('headers027');
 
-test('sets Content Type header when not multipart', function (): void {
+test('sets Content-Type header when not multipart', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['application/json'],
         'application/json',
@@ -96,7 +96,7 @@ test('sets Content Type header when not multipart', function (): void {
     expect($headers['Content-Type'])->toEqual('application/json');
 })->group('headers025');
 
-test('does not set Content Type header when multipart', function (): void {
+test('does not set Content-Type header when multipart', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['application/json'],
         'application/json',
@@ -123,7 +123,7 @@ test('a single accept value is used as the Accept header', function (): void {
     expect($headers['Accept'])->toEqual('application/json');
 })->group('headers023');
 
-test('defaults Content Type to application json when empty', function (): void {
+test('defaults Content-Type to application json when empty', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['application/json'],
         '',

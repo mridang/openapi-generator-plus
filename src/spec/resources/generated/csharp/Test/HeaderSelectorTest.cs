@@ -31,7 +31,7 @@ public static class HeaderSelectorTest
             Assert.True(HeaderSelector.IsJsonMime("application/json; charset=UTF-8"));
         }
 
-        [Fact(DisplayName = "returns true for APPLICATIONJSON in any case")]
+        [Fact(DisplayName = "returns true for application/json in any case")]
         [Trait("bhv", "headers021")]
         public void ReturnsTrueForAPPLICATIONJSONInAnyCase()
         {

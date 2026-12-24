@@ -37,7 +37,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
     end
 
     @tag bhv: "authbasic011"
-    test "valid credentials produce a Basic Authorization header" do
+    test "valid credentials produce basic header" do
       auth = BasicAuthenticator.new("https://api.example.com", "alice", "s3cret")
       headers = BasicAuthenticator.auth_headers(auth)
       assert headers["Authorization"] == "Basic YWxpY2U6czNjcmV0"
@@ -226,7 +226,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
   # appear in the authenticator's default Inspect representation.
   describe "secret redaction in default inspect" do
     @tag bhv: "authbasic005"
-    test "password is not leaked in default to string" do
+    test "the string form of a basic authenticator never contains the password" do
       auth =
         BasicAuthenticator.new("https://api.example.com", "alice", "super-secret-pw")
 
@@ -347,7 +347,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
     end
 
     @tag bhv: "authdigest701"
-    test "the SHA-256 answer to the RFC 7616 example challenge has the expected response" do
+    test "the SHA 256 digest answer to the RFC 7616 example challenge has the expected response" do
       auth = rfc_digest()
       assert DigestAuthenticator.accept_challenge(auth, rfc_challenge("SHA-256"))
 

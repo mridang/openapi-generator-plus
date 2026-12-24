@@ -51,7 +51,7 @@ class TestConfigurationDefaults:
 
 class TestConfigurationBuilder:
     @pytest.mark.bhv("config011")
-    def test_builder_sets_base_url(self) -> None:
+    def test_the_base_url_that_is_set_is_read_back(self) -> None:
         config = Configuration.builder().base_url('https://custom.example.com').build()
 
         assert config.base_url == 'https://custom.example.com'
@@ -146,7 +146,7 @@ class TestConfigurationBuilder:
         assert config.default_headers['X-Custom'] == 'value'
 
     @pytest.mark.bhv("config003")
-    def test_each_configuration_builder_setter_returns_the_same_builder(self) -> None:
+    def test_every_builder_setter_returns_the_same_builder_so_calls_chain(self) -> None:
         builder = Configuration.builder()
 
         assert builder is builder.base_url('https://example.com')
@@ -204,7 +204,7 @@ class TestConfigurationServerResolution:
         assert config.base_url == 'https://staging.example.com/api/v2'
 
     @pytest.mark.bhv("config016")
-    def test_invalid_server_variable_enum_value_raises(self) -> None:
+    def test_a_server_variable_value_outside_its_enum_is_refused(self) -> None:
         server = ServerConfiguration(
             url_template='https://{env}.example.com/api',
             variables={
@@ -241,7 +241,7 @@ class TestConfigurationServerResolution:
         assert config.base_url == 'https://api.example.com/api/v3'
 
     @pytest.mark.bhv("config001")
-    def test_base_url_overrides_server(self) -> None:
+    def test_a_base_url_set_on_the_builder_takes_precedence_over_a_chosen_server(self) -> None:
         server = ServerConfiguration(url_template='https://api.example.com')
 
         config = (

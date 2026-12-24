@@ -360,7 +360,7 @@ class TestNonAsciiSerialization:
         assert "日本" in result
 
     @pytest.mark.bhv("serializationobject160")
-    def test_tab_character_escaped_properly_in_json(self) -> None:
+    def test_a_tab_character_is_escaped_in_json(self) -> None:
         result = ObjectSerializer().serialize("a\tb")
         assert r"\t" in result
 
@@ -373,7 +373,7 @@ class TestNonAsciiSerialization:
 
     @pytest.mark.parametrize("char", ["\u2028", "\u2029", "\x7f", "/", "<", ">", "&"])
     @pytest.mark.bhv("serializationobject124")
-    def test_request_json_writes_the_line_and_paragraph_separators_and_del_literally_and_escapes_only_quote_and_backslash(
+    def test_request_json_writes_u_2028_u_2029_and_del_literally_and_escapes_only_quote_and_backslash(
         self, char: str
     ) -> None:
         result = ObjectSerializer().serialize(Category(id=1, name=f"a{char}b"))
@@ -429,7 +429,7 @@ class TestDeserializationErrorWrapping:
         assert isinstance(exc_info.value, OpenAPIException)
 
     @pytest.mark.bhv("serializationobject170")
-    def test_truncated_json_raises_serialization_error(self) -> None:
+    def test_truncated_json_raises_a_serialization_error(self) -> None:
         with pytest.raises(SerializationException):
             ObjectSerializer().deserialize("{", "Category")
 
@@ -439,12 +439,12 @@ class TestDeserializationErrorWrapping:
             ObjectSerializer().deserialize("not json", "Category")
 
     @pytest.mark.bhv("serializationobject095")
-    def test_invalid_json_structure_raises_serialization_exception(self) -> None:
+    def test_invalid_json_structure_raises_a_serialization_error(self) -> None:
         with pytest.raises(SerializationException):
             ObjectSerializer().deserialize('"hello"', "int")
 
     @pytest.mark.bhv("serializationobject162")
-    def test_thrown_serialization_error_has_a_cause_referencing_original_error(
+    def test_a_serialization_error_keeps_the_original_error_as_its_cause(
         self,
     ) -> None:
         with pytest.raises(SerializationException) as exc_info:
@@ -1604,7 +1604,7 @@ class TestUuidRoundtrip:
         assert result == "550e8400-e29b-41d4-a716-446655440000"
 
     @pytest.mark.bhv("serializationobject065")
-    def test_deserialize_uuid_from_string(self) -> None:
+    def test_a_uuid_string_decodes_to_a_uuid(self) -> None:
         import uuid
 
         result = ObjectSerializer()._deserialize(
@@ -1661,7 +1661,9 @@ class TestExtraFieldsOnDeserialize:
         assert category.name == "Dogs"
 
     @pytest.mark.bhv("serializationobject082")
-    def test_from_json_silently_ignores_unknown_extra_fields(self) -> None:
+    def test_a_model_decoded_from_json_silently_ignores_unknown_extra_fields(
+        self,
+    ) -> None:
         json_str = '{"id":1,"name":"Dogs","unknown_field":"extra"}'
         category = ObjectSerializer().deserialize(json_str, "Category")
         assert isinstance(category, Category)
@@ -1720,7 +1722,7 @@ class TestUnevaluatedPropertiesFalseRejectsExtraKeys:
             )
 
     @pytest.mark.bhv("serializationobject047")
-    def test_declared_keys_decode_into_their_model_fields(self) -> None:
+    def test_the_declared_keys_of_a_strict_model_decode_into_their_fields(self) -> None:
         from petstore_client.models.strict_tag import StrictTag
 
         tag = ObjectSerializer().deserialize('{"id":1,"name":"x"}', "StrictTag")
@@ -2183,7 +2185,7 @@ class TestRequiredNullableOnTheWire:
     keeps an explicit null, and is written as null when unset."""
 
     @pytest.mark.bhv("serializationobject049")
-    def test_an_explicit_json_null_decodes_to_none(self) -> None:
+    def test_an_explicit_json_null_decodes_to_null(self) -> None:
         from petstore_client.models.required_nullable import RequiredNullable
 
         decoded = ObjectSerializer().deserialize('{"note":null}', "RequiredNullable")
@@ -2644,7 +2646,7 @@ class TestUnknownEnumRejection:
         assert result == OrderStatusEnum.PLACED
 
     @pytest.mark.bhv("serializationobject172")
-    def test_unknown_enum_value_raises_serialization_error(self) -> None:
+    def test_an_unknown_enum_value_raises_a_serialization_error(self) -> None:
         # The enum field lives on a model; an out-of-schema value must fail the
         # whole deserialize rather than coerce to the field default.
         json_str = '{"id": 1, "petId": 1, "quantity": 1, "status": "teleported"}'
@@ -2704,7 +2706,7 @@ class TestNanInfinityRejection:
 
     @pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
     @pytest.mark.bhv("serializationobject153")
-    def test_serializing_a_non_finite_double_raises_serialization_exception(
+    def test_serializing_a_non_finite_double_raises_a_serialization_error(
         self, value: float
     ) -> None:
         from petstore_client.models.photo_metadata_location import PhotoMetadataLocation
@@ -2849,7 +2851,9 @@ class TestDecodeValidates:
     """F316: a document is validated when it is decoded, and an unknown enum value fails loudly."""
 
     @pytest.mark.bhv("serializationobject180")
-    def test_wrong_primitive_type_raises_serialization_exception(self) -> None:
+    def test_a_json_value_of_the_wrong_primitive_type_raises_a_serialization_error(
+        self,
+    ) -> None:
         with pytest.raises(SerializationException):
             ObjectSerializer().deserialize('{"name":123,"photoUrls":[]}', "Pet")
 
@@ -3108,7 +3112,7 @@ class TestTimeFormat:
         assert '"cutoff":"10:30:00.123"' in fractional
 
     @pytest.mark.bhv("serializationobject147")
-    def test_serialize_map_to_json(self) -> None:
+    def test_a_map_is_written_as_a_json_object(self) -> None:
         t = datetime.time(9, 0, 0)
         result = ObjectSerializer().serialize({"opens_at": t})
         assert "09:00:00" in result
@@ -3197,7 +3201,7 @@ class TestDurationFormat:
         assert out == "273600s"
 
     @pytest.mark.bhv("serializationobject181")
-    def test_zero_duration_stringifies_as_0s(self) -> None:
+    def test_a_zero_duration_is_written_as_0s(self) -> None:
         td = datetime.timedelta(0)
         out = ObjectSerializer.stringify(td)
         # "0s" is the canonical zero-duration representation.
@@ -3240,7 +3244,7 @@ class TestDurationFormat:
         assert result == datetime.timedelta(seconds=3600)
 
     @pytest.mark.bhv("serializationobject113")
-    def test_parses_negative_durations(self) -> None:
+    def test_a_negative_duration_is_parsed(self) -> None:
         result = ObjectSerializer()._deserialize("-5400.5s", "datetime.timedelta")
         assert result == datetime.timedelta(seconds=-5400.5)
 
@@ -3298,7 +3302,7 @@ class TestDurationFormat:
             ObjectSerializer().deserialize(text, klass)
 
     @pytest.mark.bhv("serializationobject184")
-    def test_iso8601_duration_string_rejected(self) -> None:
+    def test_an_iso_8601_duration_string_is_refused(self) -> None:
         # ISO-8601 durations are not valid protobuf-JSON and a protobuf-JSON
         # API rejects them with 400; surface the mismatch as a ValueError.
         with pytest.raises(ValueError):
@@ -3371,7 +3375,7 @@ class TestModelDurationField:
         assert '"retryAfter":"300s"' in out.replace(" ", "")
 
     @pytest.mark.bhv("serializationobject112")
-    def test_parse_protobuf_duration_parses_whole_seconds(self) -> None:
+    def test_a_whole_second_duration_string_is_parsed_to_a_duration(self) -> None:
         from petstore_client.models.edge_cases import EdgeCases
 
         model = EdgeCases.model_validate({"retryAfter": "3600s"})
@@ -3437,7 +3441,9 @@ class TestDiscriminatorAutoInjection:
         assert result.actual_instance.weight_kg == 2.5
 
     @pytest.mark.bhv("serializationobject085")
-    def test_from_json_raises_when_the_discriminator_property_is_missing(self) -> None:
+    def test_a_model_decoded_from_json_without_its_discriminator_property_raises_a_serialization_error(
+        self,
+    ) -> None:
         # Gap AU-residual — a PetFood payload missing the `foodType`
         # discriminator must raise, not wrap the raw dict in the union
         # container's `actual_instance`. get_discriminator_value raises a
@@ -3739,7 +3745,7 @@ class TestByteModelFieldHoldsRawBytes:
 
     @pytest.mark.parametrize("malformed", ["!!!!", "dG!VzdA==", "dGVz dA=="])
     @pytest.mark.bhv("serializationobject102")
-    def test_malformed_date_time_raises_serialization_exception(
+    def test_a_malformed_date_time_string_raises_a_serialization_error(
         self, malformed: str
     ) -> None:
         with pytest.raises(SerializationException):
@@ -3864,7 +3870,7 @@ class TestSetPetAvatarThumbnailByteOneOfRoundTrip:
         assert json.loads(wire) == ["AQIDBA==", "BQYHCA=="]
 
     @pytest.mark.bhv("unions022")
-    def test_set_pet_avatar_thumbnail_array_byte_one_of_round_trips_through_base64(
+    def test_an_array_of_byte_variant_of_a_one_of_round_trips_through_base64(
         self,
     ) -> None:
         model = self._model()
@@ -3998,7 +4004,9 @@ class TestResponseLeavesAreStrict:
 
     @pytest.mark.parametrize("leaf", ['"5"', "7.0", "true"])
     @pytest.mark.bhv("serializationobject089")
-    def test_incomplete_json_object_raises_serialization_error(self, leaf: str) -> None:
+    def test_an_incomplete_json_object_raises_a_serialization_error(
+        self, leaf: str
+    ) -> None:
         with pytest.raises(SerializationException):
             ObjectSerializer().deserialize('{"a":%s}' % leaf, "Dict[str, Int32]")
 
@@ -4071,7 +4079,7 @@ class TestResponseLeavesAreStrict:
             ObjectSerializer().deserialize(wrong, klass)
 
     @pytest.mark.bhv("serialization022")
-    def test_a_top_level_body_that_is_a_json_scalar_decodes_to_a_value_of_that_scalar_type(
+    def test_a_top_level_body_that_is_a_json_scalar_decodes_to_a_value_of_its_own_scalar_type(
         self,
     ) -> None:
         assert ObjectSerializer().deserialize("5", "Int32") == 5
@@ -4141,7 +4149,7 @@ class TestSubMilliDurationNoScientificNotation:
     float repr would otherwise switch to exponent form, for both signs."""
 
     @pytest.mark.bhv("serializationobject212")
-    def test_a_duration_shorter_than_a_hundred_microseconds_or_negative_is_written_without_scientific_notation(
+    def test_a_sub_0_0001_second_or_negative_duration_is_written_without_scientific_notation(
         self,
     ) -> None:
         out = ObjectSerializer.stringify(datetime.timedelta(microseconds=1))
@@ -5143,7 +5151,7 @@ class TestModelRequiredCopyAndEquality:
 
 class TestNullWrittenAsNull:
     @pytest.mark.bhv("serialization851")
-    def test_a_nullable_property_with_a_default_that_is_null_is_written_as_null(
+    def test_a_nullable_property_with_a_default_that_is_null_is_written_as_null_and_reads_back_as_null(
         self,
     ) -> None:
         decoded = ObjectSerializer().deserialize('{"label":null}', "Defaults")
@@ -6505,7 +6513,7 @@ def _round_trip_object(
 
 
 @pytest.mark.bhv("serialization852")
-def test_a_union_value_inside_a_list_and_a_union_default_serialise_to_the_branchs_wire_value() -> (
+def test_a_union_value_in_a_list_and_a_union_default_serialise_to_the_branch_wire_value() -> (
     None
 ):
     wire = json.loads(

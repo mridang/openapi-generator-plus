@@ -102,6 +102,9 @@ class _SpanObserver implements CallObserver {
     if (error is SerializationException) {
       return 'serialization_error';
     }
+    if (error is CancelledException) {
+      return 'cancelled';
+    }
     return '_OTHER';
   }
 }

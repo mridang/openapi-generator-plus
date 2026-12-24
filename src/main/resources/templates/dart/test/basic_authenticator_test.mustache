@@ -224,7 +224,7 @@ void main() {
       expect(error.toString(), isNot(contains('ali:ce')));
     });
 
-    test('password is not leaked in default to string', tags: ['authbasic005'], () {
+    test('the string form of a basic authenticator never contains the password', tags: ['authbasic005'], () {
       // authenticator-secret-in-default-string-repr: the default toString()
       // must never expose the stored password.
       final auth = BasicAuthenticator(
@@ -318,7 +318,7 @@ void main() {
       });
     });
 
-    test('an empty environment variable for the Admin Basic scheme counts as unset', tags: ['authscheme004'], () {
+    test('an empty environment variable for the admin basic scheme counts as unset', tags: ['authscheme004'], () {
       expect(
         () => AdminBasicAuthenticator(
           host: 'https://api.example.com',

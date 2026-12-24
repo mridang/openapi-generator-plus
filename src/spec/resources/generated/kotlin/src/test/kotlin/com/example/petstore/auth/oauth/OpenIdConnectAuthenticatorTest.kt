@@ -144,7 +144,7 @@ class OpenIdConnectAuthenticatorTest {
 
     @Test
     @Tag("authoidc010")
-    @DisplayName("fetches discovery document")
+    @DisplayName("the OpenID Connect authenticator fetches the discovery document")
     fun fetchesDiscoveryDocument() {
         val client = FakeApiClient()
         client.enqueue(
@@ -431,7 +431,7 @@ class OpenIdConnectAuthenticatorTest {
 
     @Test
     @Tag("authoidc025")
-    @DisplayName("throws when discovery missing authorization endpoint")
+    @DisplayName("a discovery document without an authorization endpoint is refused")
     fun throwsWhenDiscoveryMissingAuthorizationEndpoint() {
         val client = FakeApiClient()
         client.enqueue("""{"token_endpoint":"https://auth.example.com/token"}""")
@@ -450,7 +450,7 @@ class OpenIdConnectAuthenticatorTest {
 
     @Test
     @Tag("authoidc026")
-    @DisplayName("throws when discovery missing token endpoint")
+    @DisplayName("a discovery document without a token endpoint is refused")
     fun throwsWhenDiscoveryMissingTokenEndpoint() {
         val client = FakeApiClient()
         client.enqueue("""{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize"}""")
@@ -465,7 +465,7 @@ class OpenIdConnectAuthenticatorTest {
 
     @Test
     @Tag("authoauthtwotokenmgr030")
-    @DisplayName("throws when no api client injected")
+    @DisplayName("raises when no api client injected")
     fun throwsWhenNoApiClientInjected() {
         val auth = createAuthenticator()
 
@@ -530,7 +530,7 @@ class OpenIdConnectAuthenticatorTest {
 
     @Test
     @Tag("authoidc024")
-    @DisplayName("throws when discovery issuer does not match the discovery url")
+    @DisplayName("a discovery issuer that does not match the discovery URL is refused")
     fun throwsWhenDiscoveryIssuerDoesNotMatchTheDiscoveryUrl() {
         // F859: a document served under one issuer must not name another.
         for (doc in listOf(

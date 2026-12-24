@@ -120,7 +120,7 @@ class _FakeClient implements ClientInterface {
 void main() {
   group('Client', () {
     test(
-      'with Token takes a token provider instead of a token',
+      'a client built with a token provider asks it for the token',
       tags: ['lifecycle017'],
       () async {
         final tokens = ['one', 'two'];
@@ -209,7 +209,7 @@ void main() {
     });
 
     test(
-      'a client can be built with an authenticator and no transport options',
+      'a client can be built with an authenticator and null transport options',
       tags: ['lifecycle010'],
       () {
         final authenticator = BearerAuthenticator(
@@ -359,7 +359,7 @@ void main() {
     );
 
     test(
-      'the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230',
+      'the bearer authenticator rejects CRLF and non ASCII characters per RFC 7230',
       tags: ['lifecycle006'],
       () {
         expect(
@@ -428,7 +428,7 @@ void main() {
     );
 
     test(
-      'api key header rejects crlf and non ascii',
+      'an API key in header mode rejects CRLF and non-ASCII characters',
       tags: ['lifecycle002'],
       () {
         expect(
@@ -616,7 +616,7 @@ void main() {
       },
     );
 
-    test('api groups are accessible', tags: ['lifecycle001'], () {
+    test('the client exposes every API group', tags: ['lifecycle001'], () {
       final authenticator = BearerAuthenticator(
         host: '/api/v3',
         token: 'test-token',

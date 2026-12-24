@@ -130,7 +130,7 @@ void main() {
       expect(headers['X-Api-Key'], equals('abc123'));
     });
 
-    test('valid query key is exposed in query params', tags: ['authapikey015'], () {
+    test('a valid query API key is exposed in the query parameters and not in the headers', tags: ['authapikey015'], () {
       final auth = ApiKeyAuthenticator(
         host: '{{{basePathLiteral}}}',
         keyParamName: 'api_key',
@@ -227,7 +227,7 @@ void main() {
       }
     });
 
-    test('crlf in cookie key throws at construction', tags: ['authapikey002'], () {
+    test('a CR or LF in a cookie API key is refused at construction', tags: ['authapikey002'], () {
       for (final location in ApiKeyLocation.values) {
         for (final key in ['a\rb', 'a\nb', 'a\x00b']) {
           expect(
@@ -336,13 +336,13 @@ void main() {
       }
     });
 
-    test('crlf in query key throws at construction', tags: ['authapikey003'], () {
+    test('a CR or LF in a query API key is refused at construction', tags: ['authapikey003'], () {
       for (final key in ['a\rb', 'a\nb', 'a\x00b']) {
         expect(() => build(key, ApiKeyLocation.query), throwsA(isA<ArgumentError>()));
       }
     });
 
-    test('empty key cookie throws at construction', tags: ['authapikey004'], () {
+    test('an empty cookie API key is refused at construction', tags: ['authapikey004'], () {
       expect(() => build('', ApiKeyLocation.cookie), throwsA(isA<ArgumentError>()));
     });
 
@@ -351,15 +351,15 @@ void main() {
       expect(() => build('\v', ApiKeyLocation.cookie), throwsA(isA<ArgumentError>()));
     });
 
-    test('a valid cookie API key is accepted at construction', tags: ['authapikey013'], () {
+    test('a valid cookie API key is added to the request cookies', tags: ['authapikey013'], () {
       expect(build('abc', ApiKeyLocation.cookie).cookieParams(), equals({'k': 'abc'}));
     });
 
-    test('a valid query API key is accepted at construction', tags: ['authapikey016'], () {
+    test('a valid query API key is added to the query parameters', tags: ['authapikey016'], () {
       expect(build('abc', ApiKeyLocation.query).queryParams(), equals({'k': 'abc'}));
     });
 
-    test('whitespace only key throws at construction', tags: ['authapikey017'], () {
+    test('an API key made only of whitespace is refused at construction', tags: ['authapikey017'], () {
       expect(() => build('   ', ApiKeyLocation.header), throwsA(isA<ArgumentError>()));
     });
 
@@ -422,7 +422,7 @@ void main() {
       expect(auth.cookieParams(), isEmpty);
     });
 
-    test('empty key query throws at construction', tags: ['authapikey006'], () {
+    test('empty key query raises at construction', tags: ['authapikey006'], () {
       final auth = builders['ApiKeyQueryAuthenticator']!('k1');
 
       expect(auth.queryParams(), equals({'api_key': 'k1'}));
@@ -438,7 +438,7 @@ void main() {
       expect(auth.queryParams(), isEmpty);
     });
 
-    test('an empty environment variable for the Api Key Header scheme counts as unset', tags: ['authscheme005'], () {
+    test('an empty environment variable for the API key header scheme counts as unset', tags: ['authscheme005'], () {
       expect(
         () => ApiKeyHeaderAuthenticator(
           host: 'https://api.example.com',
@@ -449,7 +449,7 @@ void main() {
       );
     });
 
-    test('an empty environment variable for the Api Key Query scheme counts as unset', tags: ['authscheme006'], () {
+    test('an empty environment variable for the API key query scheme counts as unset', tags: ['authscheme006'], () {
       expect(
         () => ApiKeyQueryAuthenticator(
           host: 'https://api.example.com',
@@ -460,7 +460,7 @@ void main() {
       );
     });
 
-    test('an empty environment variable for the Session Cookie scheme counts as unset', tags: ['authscheme007'], () {
+    test('an empty environment variable for the session cookie scheme counts as unset', tags: ['authscheme007'], () {
       expect(
         () => SessionCookieAuthenticator(
           host: 'https://api.example.com',
@@ -496,7 +496,7 @@ void main() {
       }
     });
 
-    test('empty key header throws at construction', tags: ['authapikey005'], () {
+    test('an empty header API key is refused at construction', tags: ['authapikey005'], () {
       builders.forEach((name, build) {
         expect(() => build(''), throwsArgumentError, reason: name);
       });

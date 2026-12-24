@@ -125,7 +125,7 @@ class OpenTelemetryCallHookTest {
 
     @Test
     @Tag("telemetry002")
-    @DisplayName("a 2xx response sets the method, URL template, server address and status code and leaves the span status unset")
+    @DisplayName("a 2xx response sets the method, URL template, server address and status code on the span and leaves the span status unset")
     void a2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeSpanUnset() {
         run(OpenTelemetryCallHook.create(otel), INFO, new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
 
@@ -310,7 +310,7 @@ class OpenTelemetryCallHookTest {
 
     @Test
     @Tag("telemetry013")
-    @DisplayName("the span ends exactly once also when the call throws")
+    @DisplayName("the span ends exactly once, also when the call fails")
     void theSpanEndsExactlyOnceAlsoWhenTheCallThrows() {
         BaseApiTest.RecordingHook inner = new BaseApiTest.RecordingHook();
         CallHook hook = CallHook.chain(OpenTelemetryCallHook.create(otel), inner);

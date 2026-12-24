@@ -59,7 +59,7 @@ public class PetApiTest
         Assert.NotNull(result.Name);
     }
 
-    [Fact(DisplayName = "add pet sends the configured credentials")]
+    [Fact(DisplayName = "adding a pet with a client level authenticator sends its credential")]
     [Trait("bhv", "operations081")]
     public async global::System.Threading.Tasks.Task TestAddPetUsingConfiguredCredentials()
     {
@@ -112,7 +112,7 @@ public class PetApiTest
         Assert.DoesNotContain("status=", url, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "null options omit an allowEmptyValue query parameter")]
+    [Fact(DisplayName = "options with no value leave out the allowEmptyValue parameter")]
     [Trait("bhv", "options002")]
     public async global::System.Threading.Tasks.Task NullOptionsOmitsAllowEmptyValueParam()
     {
@@ -211,7 +211,7 @@ public class PetApiTest
     }
 
     [Fact(
-        DisplayName = "an operation whose parameters are all optional runs with no arguments and does not throw"
+        DisplayName = "an operation whose parameters are all optional runs with no arguments and does not raise"
     )]
     [Trait("bhv", "langcsharp021")]
     public async global::System.Threading.Tasks.Task AnOperationWhoseParametersAreAllOptionalRunsWithNoArgumentsAndDoesNotThrow()
@@ -259,7 +259,7 @@ public class PetApiTest
     }
 
     [Fact(
-        DisplayName = "a nil required query parameter raises the languages argument error naming the parameter"
+        DisplayName = "a null required query parameter raises the languages argument error naming the parameter"
     )]
     [Trait("bhv", "operations125")]
     public async global::System.Threading.Tasks.Task ANilRequiredQueryParameterRaisesTheLanguagesArgumentErrorNamingTheParameter()
@@ -282,7 +282,7 @@ public class PetApiTest
         );
     }
 
-    [Fact(DisplayName = "get pet by name throws when required path param is empty")]
+    [Fact(DisplayName = "an empty required path parameter is refused")]
     [Trait("bhv", "operations052")]
     public async global::System.Threading.Tasks.Task GetPetByNameThrowsWhenRequiredPathParamIsEmpty()
     {
@@ -332,7 +332,7 @@ public class PetApiTest
         );
     }
 
-    [Fact(DisplayName = "get pet by name empty required string query param throws")]
+    [Fact(DisplayName = "get pet by name empty required string query param raises")]
     [Trait("bhv", "operations049")]
     public async global::System.Threading.Tasks.Task GetPetByNameEmptyRequiredStringQueryParamThrows()
     {
@@ -599,7 +599,7 @@ public class PetApiTest
     }
 
     [Fact(
-        DisplayName = "set pet avatar thumbnail still sends a byte body as a base 64 json string"
+        DisplayName = "set pet avatar thumbnail still sends a byte body as a base64 json string"
     )]
     [Trait("bhv", "operations077")]
     public async global::System.Threading.Tasks.Task SetPetAvatarThumbnailStillSendsAByteBodyAsABase64JsonString()
@@ -781,7 +781,7 @@ public class PetApiTest
     }
 
     [Fact(
-        DisplayName = "a photo operation without a per call accept header sends every declared media type in order"
+        DisplayName = "a call without a per call Accept sends every declared media type in order"
     )]
     [Trait("bhv", "operations503")]
     public async global::System.Threading.Tasks.Task APhotoOperationWithoutAPerCallAcceptHeaderSendsEveryDeclaredMediaTypeInOrder()
@@ -847,7 +847,7 @@ public class PetApiTest
         Assert.IsType<PetPassport>(result);
     }
 
-    [Fact(DisplayName = "get pet by id with http info")]
+    [Fact(DisplayName = "get pet by id with http info returns the full result with its status code")]
     [Trait("bhv", "operations048")]
     public async global::System.Threading.Tasks.Task GetPetByIdWithHttpInfo()
     {
@@ -859,7 +859,7 @@ public class PetApiTest
         Assert.NotNull(result.RawBody);
     }
 
-    [Fact(DisplayName = "add pet with http info")]
+    [Fact(DisplayName = "add pet with http info returns the full result with its status code")]
     [Trait("bhv", "operations025")]
     public async global::System.Threading.Tasks.Task AddPetWithHttpInfo()
     {
@@ -876,7 +876,7 @@ public class PetApiTest
         Assert.NotNull(result.Data);
     }
 
-    [Fact(DisplayName = "update pet with http info")]
+    [Fact(DisplayName = "update pet with http info returns the full result with its status code")]
     [Trait("bhv", "operations088")]
     public async global::System.Threading.Tasks.Task UpdatePetWithHttpInfo()
     {
@@ -892,7 +892,7 @@ public class PetApiTest
         Assert.True(result.StatusCode >= 200 && result.StatusCode < 300);
     }
 
-    [Fact(DisplayName = "delete pet with http info")]
+    [Fact(DisplayName = "delete pet with http info returns the full result with its status code")]
     [Trait("bhv", "operations031")]
     public async global::System.Threading.Tasks.Task DeletePetWithHttpInfo()
     {
@@ -902,7 +902,7 @@ public class PetApiTest
         Assert.True(result.StatusCode >= 200 && result.StatusCode < 300);
     }
 
-    [Fact(DisplayName = "find pets by status with http info")]
+    [Fact(DisplayName = "find pets by status with http info returns the full result with its status code")]
     [Trait("bhv", "operations042")]
     public async global::System.Threading.Tasks.Task FindPetsByStatusWithHttpInfo()
     {
@@ -914,7 +914,7 @@ public class PetApiTest
         Assert.Equal(200, result.StatusCode);
     }
 
-    [Fact(DisplayName = "get pet passport with http info")]
+    [Fact(DisplayName = "get pet passport with http info returns the full result with its status code")]
     [Trait("bhv", "operations054")]
     public async global::System.Threading.Tasks.Task GetPetPassportWithHttpInfo()
     {
@@ -1129,7 +1129,7 @@ public class PetApiTest
     }
 
     [Fact(
-        DisplayName = "get pet avatar thumbnail rejects malformed base 64 with a serialization error"
+        DisplayName = "get pet avatar thumbnail rejects malformed base64 with a serialization error"
     )]
     [Trait("bhv", "operations063")]
     public async global::System.Threading.Tasks.Task GetPetAvatarThumbnailRejectsMalformedBase64WithASerializationError()
@@ -1700,7 +1700,7 @@ public class PetApiTest
     }
 
     [Fact(
-        DisplayName = "a call with a missing or nil required parameter raises an argument error and sends nothing"
+        DisplayName = "a call with a missing or null required parameter raises an argument error and sends nothing"
     )]
     [Trait("bhv", "operations164")]
     public async global::System.Threading.Tasks.Task ACallWithAMissingOrNilRequiredParameterRaisesAnArgumentErrorAndSendsNothing()
@@ -1743,7 +1743,7 @@ public class PetApiTest
     }
 
     [Fact(
-        DisplayName = "a request with no body sends no Content-Type header, whatever the case of a default header name"
+        DisplayName = "a request with no body sends no Content-Type header whatever the default headers case"
     )]
     [Trait("bhv", "operations163")]
     public async global::System.Threading.Tasks.Task ARequestWithNoBodySendsNoContentTypeHeaderWhateverTheDefaultHeadersCase()
@@ -1765,7 +1765,7 @@ public class PetApiTest
         );
     }
 
-    [Fact(DisplayName = "add pet uses configured credentials when no scheme credential is held")]
+    [Fact(DisplayName = "add pet uses the client credentials when no scheme credential is held")]
     [Trait("bhv", "operations078")]
     public async global::System.Threading.Tasks.Task TestAddPetUsesConfiguredCredentialsWhenNoSchemeCredentialIsHeld()
     {
@@ -1873,7 +1873,7 @@ public class PetApiTest
         }
     }
 
-    [Fact(DisplayName = "no operation options class offers a per-call authenticator")]
+    [Fact(DisplayName = "no operation options object offers a per call authenticator")]
     [Trait("bhv", "operations082")]
     public void TestNoOperationOptionsOffersAPerCallAuthenticator()
     {
@@ -1964,7 +1964,7 @@ public class PetApiTest
         Assert.DoesNotContain("List%601", url, StringComparison.Ordinal);
     }
 
-    [Theory(DisplayName = "get pet tag sends byte parameters as standard padded base 64")]
+    [Theory(DisplayName = "get pet tag sends byte parameters as standard padded base64")]
     [Trait("bhv", "operations059")]
     [InlineData("6869", "aGk%3D", "aGk=")]
     [InlineData("FBFF", "%2B%2F8%3D", "+/8=")]
@@ -2235,7 +2235,7 @@ public class PetApiTest
     }
 
     [Theory(
-        DisplayName = "a raw query with a character not allowed in a query is refused before any request"
+        DisplayName = "a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message"
     )]
     [Trait("bhv", "options800")]
     [InlineData("a b")]
@@ -2428,7 +2428,7 @@ public class PetApiTest
         );
     }
 
-    [Fact(DisplayName = "empty body on a body returning op throws api error")]
+    [Fact(DisplayName = "an empty body on an operation that returns a value raises an API error")]
     [Trait("bhv", "operations036")]
     public async global::System.Threading.Tasks.Task EmptyBodyOnABodyReturningOpThrowsApiError()
     {
@@ -2471,7 +2471,7 @@ public class PetApiTest
     }
 
     [Fact(
-        DisplayName = "AJSON null body from an operation returning a collection raises the API error"
+        DisplayName = "a JSON null body from an operation returning a collection raises the API error"
     )]
     [Trait("bhv", "langcsharp026")]
     public async global::System.Threading.Tasks.Task AJSONNullBodyFromAnOperationReturningACollectionRaisesTheAPIError()
@@ -2803,7 +2803,7 @@ public class PetApiTest
     }
 
     [Fact(
-        DisplayName = "a multipart part whose encoding lists several content types is sent with the default type when none is picked"
+        DisplayName = "a multipart part whose encoding lists several content types sends the SDK default when none is picked"
     )]
     [Trait("bhv", "serializationwire505")]
     public async global::System.Threading.Tasks.Task AMultipartPartWhoseEncodingListsSeveralContentTypesIsSentWithTheDefaultWhenNoneIsPicked()
@@ -2825,7 +2825,7 @@ public class PetApiTest
     }
 
     [Fact(
-        DisplayName = "a multipart part content type outside the declared list is refused and nothing is sent"
+        DisplayName = "a chosen content type outside the declared list is refused and nothing is sent"
     )]
     [Trait("bhv", "serializationwire506")]
     public async global::System.Threading.Tasks.Task AMultipartPartContentTypeOutsideTheDeclaredListIsRefusedAndNothingIsSent()
@@ -2854,7 +2854,7 @@ public class PetApiTest
     }
 
     [Fact(
-        DisplayName = "a supplied part header with no fixed value is sent after the fixed headers"
+        DisplayName = "a supplied part header with no fixed value is sent on its part after the fixed headers"
     )]
     [Trait("bhv", "serializationwire507")]
     public async global::System.Threading.Tasks.Task ASuppliedPartHeaderWithNoFixedValueIsSentAfterTheFixedHeaders()
@@ -2885,7 +2885,7 @@ public class PetApiTest
     }
 
     [Fact(
-        DisplayName = "a supplied part header value holding a line break is refused and nothing is sent"
+        DisplayName = "a part header value holding a line break is refused and nothing is sent"
     )]
     [Trait("bhv", "serializationwire508")]
     public async global::System.Threading.Tasks.Task ASuppliedPartHeaderValueHoldingALineBreakIsRefusedAndNothingIsSent()
@@ -2919,7 +2919,7 @@ public class PetApiTest
     }
 
     [Fact(
-        DisplayName = "a part header with no fixed value that is not supplied is left out and the fixed headers are still sent"
+        DisplayName = "a part header the caller does not supply is not sent and the fixed one still is"
     )]
     [Trait("bhv", "serializationwire509")]
     public async global::System.Threading.Tasks.Task APartHeaderWithNoFixedValueThatIsNotSuppliedIsLeftOutAndTheFixedHeadersStillSent()

@@ -87,7 +87,7 @@ public class StoreApiTest
         }
     }
 
-    [Fact(DisplayName = "get inventory with http info")]
+    [Fact(DisplayName = "get inventory with http info returns the full result with its status code")]
     [Trait("bhv", "operations103")]
     public async {{builtin.Task}} GetInventoryWithHttpInfo()
     {
@@ -98,7 +98,7 @@ public class StoreApiTest
         Assert.NotNull(result.Data);
     }
 
-    [Fact(DisplayName = "place order with http info")]
+    [Fact(DisplayName = "place order with http info returns the full result with its status code")]
     [Trait("bhv", "operations119")]
     public async {{builtin.Task}} PlaceOrderWithHttpInfo()
     {
@@ -129,7 +129,7 @@ public class StoreApiTest
         Assert.NotNull(result.Id);
     }
 
-    [Fact(DisplayName = "get order by id with http info")]
+    [Fact(DisplayName = "get order by id with http info returns the full result with its status code")]
     [Trait("bhv", "operations105")]
     public async {{builtin.Task}} GetOrderByIdWithHttpInfo()
     {
@@ -917,7 +917,7 @@ public class StoreApiTest
         Assert.Equal("Response header 'X-Expires-At' is not a valid date-time: 'soon'", error.Message);
     }
 
-    [Fact(DisplayName = "a 404 error response header is read into its declared types leaving absent ones empty")]
+    [Fact(DisplayName = "a header declared on a 404 response is read in its declared type whatever the case of its name, and an absent one stays empty")]
     [Trait("bhv", "headers802")]
     public void A404ErrorResponseHeaderIsReadIntoItsDeclaredTypesLeavingAbsentOnesEmpty()
     {
@@ -934,7 +934,7 @@ public class StoreApiTest
         Assert.Null(absent.RetryAfter);
     }
 
-    [Fact(DisplayName = "a 5XX error response header is read into its declared type leaving an absent one empty")]
+    [Fact(DisplayName = "a header declared on a 5XX response is read in its declared type, and an absent one stays empty")]
     [Trait("bhv", "headers803")]
     public void A5XXErrorResponseHeaderIsReadIntoItsDeclaredTypeLeavingAnAbsentOneEmpty()
     {

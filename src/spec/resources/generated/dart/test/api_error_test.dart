@@ -41,7 +41,7 @@ void main() {
     );
 
     test(
-      'null headers and body mark transport no response',
+      'an error with no headers and no body marks a transport failure with no response',
       tags: ['errors021'],
       () {
         // apierror-responsebody-headers-nullable-split: null is distinct from an
@@ -60,7 +60,7 @@ void main() {
     );
 
     test(
-      'is an Exception subclass with status in its string form',
+      'an API error carries its status in its string form',
       tags: ['errors019'],
       () {
         const err = ApiException(statusCode: 500, message: 'boom');
@@ -114,7 +114,7 @@ void main() {
     );
 
     test(
-      'getTypedErrorBody returns null for an empty response body',
+      'the typed error body is null for an empty response body',
       tags: ['errors016'],
       () {
         const err = ApiException(
@@ -142,7 +142,7 @@ void main() {
     );
 
     test(
-      'getTypedErrorBody throws SerializationException for malformed JSON',
+      'the typed error body of a malformed JSON body raises a serialization error',
       tags: ['errors017'],
       () {
         const err = ApiException(
@@ -482,7 +482,7 @@ void main() {
     );
 
     test(
-      'network exceptions extend api exception with status zero',
+      'a network error is an API error with status zero',
       tags: ['errors020'],
       () {
         const err = NetworkTimeoutException(message: 'timed out');
@@ -499,7 +499,7 @@ void main() {
     );
 
     test(
-      'a serialization exception is an SDK root error',
+      'a serialization error is a root error of the SDK',
       tags: ['errors025'],
       () {
         const err = SerializationException('nope');
@@ -604,7 +604,7 @@ void main() {
 
   group('request context', () {
     test(
-      'fromResponse names the request in the message and the fields',
+      'an error built from a response names the request in its message and fields',
       tags: ['errors011'],
       () {
         final err = ApiException.fromResponse(
@@ -629,7 +629,7 @@ void main() {
     );
 
     test(
-      'fromResponse without a request keeps the plain message',
+      'an error built from a response with no request keeps the plain message',
       tags: ['errors012'],
       () {
         final err = ApiException.fromResponse(500, ResponseHeaders.empty, null);
@@ -703,7 +703,7 @@ void main() {
     );
 
     test(
-      'a response status maps to the exception class declared for that status',
+      'a response status raises the exception class declared for that status',
       tags: ['errors037'],
       () {
         expect(
@@ -1053,7 +1053,7 @@ void main() {
     });
 
     test(
-      'sensitive header names includes static triple',
+      'the sensitive header names include Authorization, Cookie and Proxy-Authorization',
       tags: ['transport057'],
       () {
         final err = ApiException(
@@ -1152,7 +1152,7 @@ void main() {
     );
 
     test(
-      'fromResponse keeps a scalar json body as the error body',
+      'an error built from a response keeps a scalar JSON body as its error body',
       tags: ['errors010'],
       () {
         final err = ApiException.fromResponse(

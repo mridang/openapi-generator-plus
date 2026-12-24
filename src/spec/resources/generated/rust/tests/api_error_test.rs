@@ -271,7 +271,7 @@ fn the_error_text_cuts_a_long_response_body_at_1_kib_and_counts_the_bytes_left_o
 /// OAuth error code was parsed, the code alone, or the code with its description.
 #[test]
 /* bhv: errors046 */
-fn oauth2_server_exception_message_has_three_forms() {
+fn an_oauth2_server_exception_message_takes_one_of_three_forms_by_which_fields_the_response_carries() {
     let raw = OAuth2ServerException::new(503, None, None, None, "upstream down".to_string());
     assert_eq!(
         "Token request failed with status 503: upstream down",
@@ -323,7 +323,7 @@ fn an_oauth2_server_error_message_names_the_status_and_the_error_code() {
 /// A JSON body that is a scalar rather than an object is still a parsed body.
 #[test]
 /* bhv: errors010 */
-fn from_response_keeps_a_scalar_json_body_as_the_error_body() {
+fn an_error_built_from_a_response_keeps_a_scalar_json_body_as_its_error_body() {
     let text = ApiException::new(
         500,
         "boom".to_string(),
@@ -385,7 +385,7 @@ fn get_typed_error_body_ignores_extraneous_fields_not_on_the_model() {
 
 #[test]
 /* bhv: errors016 */
-fn the_typed_error_body_of_an_empty_response_body_is_nothing() {
+fn the_typed_error_body_is_null_for_an_empty_response_body() {
     let err = ApiException::new(500, "oops".to_string(), None, Some(String::new()));
 
     let typed: Option<Category> = err
@@ -639,7 +639,7 @@ fn server_chain(status: u16, message: &str) -> ServerException {
 
 #[test]
 /* bhv: errors018 */
-fn open_api_a_typed_error_is_an_api_error_and_the_branded_root_of_the_sdk_error_family() {
+fn a_typed_error_is_an_api_error_and_the_branded_root_of_the_sdk_error_family() {
     let err = ApiException::new(404, "not found".to_string(), None, None);
     let branded = assert_is_open_api_error(&err);
     // Supertrait gives Display and source() for free.
@@ -650,7 +650,7 @@ fn open_api_a_typed_error_is_an_api_error_and_the_branded_root_of_the_sdk_error_
 
 #[test]
 /* bhv: langrust062 */
-fn open_api_an_api_error_reports_its_kind_as_the_open_api_error_variant() {
+fn an_api_error_reports_its_kind_as_the_open_api_error_variant() {
     // ApiErrorKind is the pattern-matching enum view of an ApiException.
     let kind = petstore::ApiErrorKind::from(ApiException::new(400, "bad".to_string(), None, None));
     let branded = assert_is_open_api_error(&kind);
@@ -660,7 +660,7 @@ fn open_api_an_api_error_reports_its_kind_as_the_open_api_error_variant() {
 
 #[test]
 /* bhv: errors052 */
-fn open_api_a_typed_client_error_is_caught_by_a_base_api_error_handler_and_chains_to_the_root() {
+fn a_typed_client_error_is_caught_by_a_base_api_error_handler_and_chains_to_the_root() {
     let err = client_chain(400, "bad request");
     let branded = assert_is_open_api_error(&err);
     // source() must walk down to the wrapped ApiException.
@@ -672,7 +672,7 @@ fn open_api_a_typed_client_error_is_caught_by_a_base_api_error_handler_and_chain
 
 #[test]
 /* bhv: langrust063 */
-fn open_api_a_server_error_is_an_api_error_and_chains_to_it() {
+fn a_server_error_is_an_api_error_and_chains_to_it() {
     let err = server_chain(503, "unavailable");
     let branded = assert_is_open_api_error(&err);
     let source =
@@ -683,7 +683,7 @@ fn open_api_a_server_error_is_an_api_error_and_chains_to_it() {
 
 #[test]
 /* bhv: errors061 */
-fn open_api_a_bad_request_error_is_a_client_error_an_api_error_and_an_open_api_error() {
+fn a_bad_request_error_is_a_client_error_an_api_error_and_an_open_api_error() {
     let err = BadRequestException::try_from(client_chain(400, "bad request"))
         .expect("the status matches");
     let branded = assert_is_open_api_error(&err);
@@ -696,7 +696,7 @@ fn open_api_a_bad_request_error_is_a_client_error_an_api_error_and_an_open_api_e
 
 #[test]
 /* bhv: langrust064 */
-fn open_api_an_unauthorized_error_is_an_api_error_and_chains_to_it() {
+fn an_unauthorized_error_is_an_api_error_and_chains_to_it() {
     let err =
         UnauthorizedException::try_from(client_chain(401, "nope")).expect("the status matches");
     let branded = assert_is_open_api_error(&err);
@@ -708,7 +708,7 @@ fn open_api_an_unauthorized_error_is_an_api_error_and_chains_to_it() {
 
 #[test]
 /* bhv: langrust065 */
-fn open_api_a_forbidden_error_is_an_api_error_and_chains_to_it() {
+fn a_forbidden_error_is_an_api_error_and_chains_to_it() {
     let err =
         ForbiddenException::try_from(client_chain(403, "denied")).expect("the status matches");
     let branded = assert_is_open_api_error(&err);
@@ -720,7 +720,7 @@ fn open_api_a_forbidden_error_is_an_api_error_and_chains_to_it() {
 
 #[test]
 /* bhv: langrust066 */
-fn open_api_a_not_found_error_is_an_api_error_and_chains_to_it() {
+fn a_not_found_error_is_an_api_error_and_chains_to_it() {
     let err =
         NotFoundException::try_from(client_chain(404, "missing")).expect("the status matches");
     let branded = assert_is_open_api_error(&err);
@@ -732,7 +732,7 @@ fn open_api_a_not_found_error_is_an_api_error_and_chains_to_it() {
 
 #[test]
 /* bhv: langrust067 */
-fn open_api_a_conflict_error_is_an_api_error_and_chains_to_it() {
+fn a_conflict_error_is_an_api_error_and_chains_to_it() {
     let err =
         ConflictException::try_from(client_chain(409, "conflict")).expect("the status matches");
     let branded = assert_is_open_api_error(&err);
@@ -744,7 +744,7 @@ fn open_api_a_conflict_error_is_an_api_error_and_chains_to_it() {
 
 #[test]
 /* bhv: langrust068 */
-fn open_api_an_unprocessable_entity_error_is_an_api_error_and_chains_to_it() {
+fn an_unprocessable_entity_error_is_an_api_error_and_chains_to_it() {
     let err = UnprocessableEntityException::try_from(client_chain(422, "unprocessable"))
         .expect("the status matches");
     let branded = assert_is_open_api_error(&err);
@@ -756,7 +756,7 @@ fn open_api_an_unprocessable_entity_error_is_an_api_error_and_chains_to_it() {
 
 #[test]
 /* bhv: errors066 */
-fn open_api_a_429_response_becomes_a_too_many_requests_error_that_is_a_client_error() {
+fn a_429_response_becomes_a_too_many_requests_error_that_is_a_client_error() {
     let err = TooManyRequestsException::try_from(client_chain(429, "slow down"))
         .expect("the status matches");
     let branded = assert_is_open_api_error(&err);
@@ -768,7 +768,7 @@ fn open_api_a_429_response_becomes_a_too_many_requests_error_that_is_a_client_er
 
 #[test]
 /* bhv: errors047 */
-fn open_api_a_typed_internal_server_error_is_an_api_error_a_server_error_and_the_branded_root() {
+fn a_typed_internal_server_error_is_an_api_error_a_server_error_and_the_branded_root() {
     let err = InternalServerErrorException::try_from(server_chain(500, "boom"))
         .expect("the status matches");
     let branded = assert_is_open_api_error(&err);
@@ -837,7 +837,7 @@ fn each_named_error_pins_its_own_http_status_code() {
 
 #[test]
 /* bhv: errors025 */
-fn open_api_serialization_exception_is_a_open_apiexception() {
+fn serialization_exception_is_a_open_apiexception() {
     // The (de)serialization branch of the hierarchy is equally a OpenAPIException.
     let err = SerializationException::new("failed to parse".to_string(), None);
     let branded = assert_is_open_api_error(&err);
@@ -847,7 +847,7 @@ fn open_api_serialization_exception_is_a_open_apiexception() {
 
 #[test]
 /* bhv: langrust069 */
-fn open_api_heterogeneous_errors_collect_as_api_error_trait_objects() {
+fn heterogeneous_errors_collect_as_api_error_trait_objects() {
     // The whole point of the branded root: one container can hold any
     // SDK-thrown error behind a single `Box<dyn OpenAPIException>`, and each still
     // behaves as a std::error::Error. The mix below deliberately spans the
@@ -901,7 +901,7 @@ fn an_oauth2_authorization_code_error_is_a_plain_error() {
 
 #[test]
 /* bhv: langrust071 */
-fn open_api_network_errors_are_api_errors() {
+fn network_errors_are_api_errors() {
     assert_type_is_open_api_error::<NetworkException>();
     assert_type_is_open_api_error::<NetworkTimeoutException>();
     assert_type_is_open_api_error::<petstore::StreamException>();
@@ -927,7 +927,7 @@ fn a_network_error_is_an_api_error_with_status_zero() {
 
 #[test]
 /* bhv: langrust072 */
-fn open_api_oauth2_token_and_server_errors_are_api_errors() {
+fn oauth2_token_and_server_errors_are_api_errors() {
     let token = OAuth2TokenException::new("token response missing".to_string());
     let server = OAuth2ServerException::new(
         400,
@@ -1245,7 +1245,7 @@ fn from_response_records_the_request_method_and_path_without_the_query_string() 
 
 #[test]
 /* bhv: errors012 */
-fn an_error_built_from_a_response_without_a_request_keeps_the_plain_message() {
+fn an_error_built_from_a_response_with_no_request_keeps_the_plain_message() {
     let err =
         ApiException::from_response(404, &petstore::ResponseHeaders::default(), "", None, None);
     let api_error = std::iter::successors(Some(&*err as &(dyn std::error::Error + 'static)), |e| {
@@ -1931,7 +1931,7 @@ fn a_control_character_in_an_error_body_appears_escaped_in_the_rendered_message(
 
 #[test]
 /* bhv: errors086 */
-fn a_message_truncates_a_body_only_above_1_ki_b_and_the_full_body_stays_on_the_error() {
+fn a_message_truncates_a_body_only_above_1_kib_and_the_full_body_stays_on_the_error() {
     let body = "a".repeat(1024);
     let err = ApiException::new(500, "boom".to_string(), None, Some(body.clone()));
     assert_eq!(

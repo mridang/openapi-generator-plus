@@ -241,7 +241,7 @@ void main() {
     );
 
     test(
-      'caches token across calls',
+      'a fetched token is reused across calls',
       tags: ['authoauthtwoclientcred003'],
       () async {
         // The token manager caches the access token until expiry, so two

@@ -181,7 +181,7 @@ void main() {
     );
 
     test(
-      'valid query key is exposed in query params',
+      'a valid query API key is exposed in the query parameters and not in the headers',
       tags: ['authapikey015'],
       () {
         final auth = ApiKeyAuthenticator(
@@ -295,7 +295,7 @@ void main() {
     );
 
     test(
-      'crlf in cookie key throws at construction',
+      'a CR or LF in a cookie API key is refused at construction',
       tags: ['authapikey002'],
       () {
         for (final location in ApiKeyLocation.values) {
@@ -440,7 +440,7 @@ void main() {
     );
 
     test(
-      'crlf in query key throws at construction',
+      'a CR or LF in a query API key is refused at construction',
       tags: ['authapikey003'],
       () {
         for (final key in ['a\rb', 'a\nb', 'a\x00b']) {
@@ -453,7 +453,7 @@ void main() {
     );
 
     test(
-      'empty key cookie throws at construction',
+      'an empty cookie API key is refused at construction',
       tags: ['authapikey004'],
       () {
         expect(
@@ -479,7 +479,7 @@ void main() {
     );
 
     test(
-      'a valid cookie API key is accepted at construction',
+      'a valid cookie API key is added to the request cookies',
       tags: ['authapikey013'],
       () {
         expect(
@@ -490,7 +490,7 @@ void main() {
     );
 
     test(
-      'a valid query API key is accepted at construction',
+      'a valid query API key is added to the query parameters',
       tags: ['authapikey016'],
       () {
         expect(
@@ -501,7 +501,7 @@ void main() {
     );
 
     test(
-      'whitespace only key throws at construction',
+      'an API key made only of whitespace is refused at construction',
       tags: ['authapikey017'],
       () {
         expect(
@@ -590,7 +590,7 @@ void main() {
       },
     );
 
-    test('empty key query throws at construction', tags: ['authapikey006'], () {
+    test('empty key query raises at construction', tags: ['authapikey006'], () {
       final auth = builders['ApiKeyQueryAuthenticator']!('k1');
 
       expect(auth.queryParams(), equals({'api_key': 'k1'}));
@@ -611,7 +611,7 @@ void main() {
     );
 
     test(
-      'an empty environment variable for the Api Key Header scheme counts as unset',
+      'an empty environment variable for the API key header scheme counts as unset',
       tags: ['authscheme005'],
       () {
         expect(
@@ -633,7 +633,7 @@ void main() {
     );
 
     test(
-      'an empty environment variable for the Api Key Query scheme counts as unset',
+      'an empty environment variable for the API key query scheme counts as unset',
       tags: ['authscheme006'],
       () {
         expect(
@@ -655,7 +655,7 @@ void main() {
     );
 
     test(
-      'an empty environment variable for the Session Cookie scheme counts as unset',
+      'an empty environment variable for the session cookie scheme counts as unset',
       tags: ['authscheme007'],
       () {
         expect(
@@ -726,7 +726,7 @@ void main() {
     );
 
     test(
-      'empty key header throws at construction',
+      'an empty header API key is refused at construction',
       tags: ['authapikey005'],
       () {
         builders.forEach((name, build) {

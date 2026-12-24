@@ -145,7 +145,7 @@ async fn a_request_fails_when_the_access_token_is_not_set() {
 /// `ConfigurationException::InvalidArgument`, never a panic, and is not stored.
 #[tokio::test]
 /* bhv: authoauthtwoimplicit013 */
-async fn throws_when_access_token_set_to_empty() {
+async fn an_empty_access_token_is_refused() {
     let auth = create_authenticator();
     for token in ["tok\r\nInjected: yes", "ñoño", "tok\0"] {
         assert!(
@@ -304,7 +304,7 @@ async fn replacing_the_access_token_while_others_read_headers_is_race_free_and_e
 /// The implicit flow's authorize URL is exact: response_type token, the client id, and the scopes with a space written as %20.
 #[test]
 /* bhv: auth049 */
-fn the_implicit_flow_builds_an_exact_authorize_url_with_response_type_token_and_20_scopes() {
+fn the_implicit_flow_builds_an_exact_authorize_url_with_response_type_token_and_scopes_separated_by_percent_20() {
     let url = create_authenticator().build_authorization_url("");
     assert_eq!(
         url,

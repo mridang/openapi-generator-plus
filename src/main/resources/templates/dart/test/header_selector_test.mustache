@@ -24,7 +24,7 @@ void main() {
       expect(hs.isJsonMime('APPLICATION/JSON'), isTrue);
     });
 
-    test('a single accept type is sent as the Accept header', tags: ['headers023'], () {
+    test('a single accept value is used as the Accept header', tags: ['headers023'], () {
       final hs = HeaderSelector();
 
       final headers = hs.selectHeaders(
@@ -75,7 +75,7 @@ void main() {
       expect(headers.containsKey('Accept'), isFalse);
     });
 
-    test('defaults Content-Type to application json when null', tags: ['headers002'], () {
+    test('the Content-Type defaults to application/json when none is given', tags: ['headers002'], () {
       final hs = HeaderSelector();
 
       final headers = hs.selectHeaders(['application/json'], null, false);

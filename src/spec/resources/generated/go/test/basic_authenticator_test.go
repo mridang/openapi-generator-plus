@@ -36,7 +36,7 @@ func mustBasic(t *testing.T, host, username, password string) *auth.BasicAuthent
 }
 
 // bhv: authbasic011
-func TestBasicAuthenticator_ValidCredentialsProduceABasicAuthorizationHeader(t *testing.T) {
+func TestBasicAuthenticator_ValidCredentialsProduceBasicHeader(t *testing.T) {
 	t.Parallel()
 	a := mustBasic(t, "https://api.example.com", "alice", "s3cret")
 	headers := a.AuthHeaders()
@@ -108,7 +108,7 @@ func TestBasicAuthenticator_NonASCIICredentialsAreEncodedAsUTF8(t *testing.T) {
 
 // The password is masked in every default string form, including the value form.
 // bhv: authbasic005
-func TestBasicAuthenticator_PasswordIsNotLeakedInDefaultToString(t *testing.T) {
+func TestBasicAuthenticator_TheStringFormOfABasicAuthenticatorNeverContainsThePassword(t *testing.T) {
 	t.Parallel()
 	a := mustBasic(t, "https://api.example.com", "alice", "s3cret")
 
@@ -264,7 +264,7 @@ func TestBasicAuthenticator_TheMD5AnswerToTheRFC7616ExampleChallengeHasTheExpect
 // The SHA-256 answer to the RFC 7616 example has the published response, and
 // the -sess variants hash the first value again with the nonce and the cnonce.
 // bhv: authdigest701
-func TestBasicAuthenticator_TheSHA256AnswerToTheRFC7616ExampleChallengeHasTheExpectedResponse(t *testing.T) {
+func TestBasicAuthenticator_TheSHA256DigestAnswerToTheRFC7616ExampleChallengeHasTheExpectedResponse(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		algorithm string

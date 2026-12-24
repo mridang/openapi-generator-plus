@@ -80,7 +80,7 @@ test('the span is named with the spec operation id and has kind client', functio
     expect($exported[0]->getKind())->toBe(SpanKind::KIND_CLIENT);
 })->group('telemetry001');
 
-test('a 2xx response sets the method, URL template, server address and status code and leaves the span status unset', function (): void {
+test('a 2xx response sets the method, URL template, server address and status code on the span and leaves the span status unset', function (): void {
     [$tracer, $spans, $meter] = HookTelemetry::providers();
     $headers = [];
 
@@ -281,7 +281,7 @@ test('with no provider configured the adapter does nothing and the call is uncha
     expect($headers)->toBe(['X-Keep' => 'k']);
 })->group('telemetry012');
 
-test('the span ends exactly once also when the call throws', function (): void {
+test('the span ends exactly once, also when the call fails', function (): void {
     [$tracer, $spans, $meter, $reader, $metrics] = HookTelemetry::providers();
     $headers = [];
     $observer = OpenTelemetryCallHook::create($tracer, $meter)->start(hookTelemetryInfo(), $headers);

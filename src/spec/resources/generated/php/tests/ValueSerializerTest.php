@@ -96,7 +96,7 @@ namespace {
         expect(ValueSerializer::serializeStyled('d', $dt, 'path', 'date', null, 'simple', false))->toBe('2024-01-15');
     })->group('serializationparam054');
 
-    test('dot segment path values raise Argument Error', function (string $segment): void {
+    test('dot segment path values raise argument error', function (string $segment): void {
         expect(fn () => ValueSerializer::serializeStyled('id', $segment, 'path', 'string', null, 'simple', false))
         ->toThrow(\InvalidArgumentException::class, "Path parameter 'id' must not be '.' or '..'");
     })->group('serializationparam029')->with(['.', '..']);
@@ -351,7 +351,7 @@ namespace {
         expect(ValueSerializer::serializeStyled('color', ['blue'], 'query', 'array', null, 'form', true))->toBe(['blue']);
     })->group('serializationparam042');
 
-    test('form null returns nil for query location', function (): void {
+    test('form null returns null for query location', function (): void {
         expect(ValueSerializer::serializeStyled('color', null, 'query', 'string', null, 'form', true))->toBeNull();
     })->group('serializationparam040');
 
@@ -532,7 +532,7 @@ namespace {
         expect(ValueSerializer::serialize('a+b', 'path', 'string'))->toBe('a+b');
     })->group('serializationparam077');
 
-    test('unicode encoded as UTF 8 percent', function (): void {
+    test('unicode encoded as UTF-8 percent', function (): void {
         expect(ValueSerializer::serialize('日本', 'path', 'string'))->toBe('%E6%97%A5%E6%9C%AC');
     })->group('serializationparam103');
 
@@ -540,7 +540,7 @@ namespace {
         expect(ValueSerializer::serialize('', 'path', 'string'))->toBe('');
     })->group('serializationparam034');
 
-    test('path encoding parity null returns empty', function (): void {
+    test('a null path value is written as an empty string', function (): void {
         expect(ValueSerializer::serialize(null, 'path', 'string'))->toBe('');
     })->group('serializationparam070');
 
@@ -616,7 +616,7 @@ namespace {
         expect(ValueSerializer::serializeStyled('color', 'a b', 'query', 'string', null, 'form', false))->toBe('a b');
     })->group('serializationparam078');
 
-    test('empty string path param throws', function (): void {
+    test('an empty string path parameter is refused', function (): void {
         // Gap W — empty-string path values silently produce malformed
         // URLs like `/resource//details`; reject at serialization time so
         // callers see the real error rather than a downstream 404.

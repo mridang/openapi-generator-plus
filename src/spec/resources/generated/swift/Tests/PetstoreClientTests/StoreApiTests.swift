@@ -12,7 +12,7 @@ import Testing
 
 @testable import PetstoreClient
 
-@Suite(.serialized) final class StoreApiTests {
+@Suite(.serialized, .enabled(if: containersSupported)) final class StoreApiTests {
 
   init() async throws {
     if chasmUrl.isEmpty {
@@ -45,7 +45,7 @@ import Testing
   }
 
   // bhv: operations119
-  @Test("place order with http info")
+  @Test("place order with http info returns the full result with its status code")
   func testPlaceOrderWithHttpInfo() async throws {
     let api = storeApiForIntegration()
 
@@ -67,7 +67,7 @@ import Testing
   }
 
   // bhv: operations105
-  @Test("get order by id with http info")
+  @Test("get order by id with http info returns the full result with its status code")
   func testGetOrderByIdWithHttpInfo() async throws {
     let api = storeApiForIntegration()
 
@@ -94,7 +94,7 @@ import Testing
   }
 
   // bhv: operations103
-  @Test("get inventory with http info")
+  @Test("get inventory with http info returns the full result with its status code")
   func testGetInventoryWithHttpInfo() async throws {
     let api = storeApiForIntegration()
 
@@ -275,7 +275,7 @@ import Testing
 
   /* A malformed 2xx JSON body is not returned raw: the decoding error propagates. */
   // bhv: operations130
-  @Test("a malformed 2 xx JSON body propagates the deserialization error")
+  @Test("a malformed 2xx JSON body propagates the deserialization error")
   func testAMalformed2xxJSONBodyPropagatesTheDeserializationError() async throws {
     let mockApi = storeApiForMock(statusCode: 200, body: "{ this is not valid json ::: }")
     await #expect(throws: SerializationException.self) {
@@ -355,7 +355,7 @@ import Testing
   /* A named enum travels as its wire value in the path, the query and a
    * header, never as the case name or a type-qualified description. */
   // bhv: operations122
-  @Test("test get by swatch sends the enum wire value in path query and header")
+  @Test("get by swatch sends the enum wire value in the path, query and header")
   func testTestGetBySwatchSendsTheEnumWireValueInPathQueryAndHeader() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1}"
@@ -452,7 +452,7 @@ import Testing
 
   /* A 404 response that declares headers reads each one into its own typed headers type, leaving an absent one nil. */
   // bhv: headers802
-  @Test("a 404 response header is read into the 404 headers type leaving absent ones empty")
+  @Test("a header declared on a 404 response is read in its declared type whatever the case of its name, and an absent one stays empty")
   func testA404ResponseHeaderIsReadIntoThe404HeadersTypeLeavingAbsentOnesEmpty() throws {
     let headers = try GetMemo404ResponseHeaders.from(["x-request-id": "r1", "RETRY-AFTER": "7"])
 
@@ -466,7 +466,7 @@ import Testing
 
   /* A 5XX response that declares headers reads each one into its own typed headers type, leaving an absent one nil. */
   // bhv: headers803
-  @Test("a 5XX response header is read into the server headers type leaving absent ones empty")
+  @Test("a header declared on a 5XX response is read in its declared type, and an absent one stays empty")
   func testA5XXResponseHeaderIsReadIntoTheServerHeadersTypeLeavingAbsentOnesEmpty() throws {
     let headers = try GetMemoServerResponseHeaders.from(["x-trace-id": "t1"])
 
@@ -479,7 +479,7 @@ import Testing
 
   /* A PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method. */
   // bhv: operations166
-  @Test("APATCHHEADOPTIONS or TRACE operation is sent with its own HTTP method")
+  @Test("a PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method")
   func testAPATCHHEADOPTIONSOrTRACEOperationIsSentWithItsOwnHTTPMethod() async throws {
     let mockClient = MockApiClient()
     let config = ConfigurationBuilder().baseURL("https://example.com").build()

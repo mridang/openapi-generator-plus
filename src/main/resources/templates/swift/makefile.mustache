@@ -1,4 +1,4 @@
-.PHONY: all build test format lint analyse docs clean{{{swiftProject.phonyExamples}}}
+.PHONY: all build test format lint analyse docs clean build-ios{{{swiftProject.phonyExamples}}}
 
 # Warnings are errors in this package's own debug builds; see Package.swift.
 export SWIFT_SDK_STRICT_WARNINGS = 1
@@ -19,6 +19,9 @@ format:
 lint:
 	swift format lint --recursive --strict Sources Tests{{{swiftProject.examplesOperand}}}
 	swiftlint lint --strict --config .swiftlint.yml
+
+build-ios:
+	xcodebuild build -scheme {{packageName}} -destination "generic/platform=iOS Simulator" -quiet
 
 analyse:
 	swift build -Xswiftc -warnings-as-errors -Xswiftc -strict-concurrency=complete

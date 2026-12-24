@@ -157,7 +157,7 @@ describe('OAuth2TokenManager', () => {
   });
 
   // bhv: authoauthtwotokenmgr021
-  test('refetches token when expired', async () => {
+  test('an expired token is fetched again on the next call', async () => {
     mockClient.responseBody = JSON.stringify({
       access_token: 'token-1',
       expires_in: 0
@@ -195,7 +195,7 @@ describe('OAuth2TokenManager', () => {
   });
 
   // bhv: authoauthtwotokenmgr030
-  test('throws when no api client injected', async () => {
+  test('raises when no api client injected', async () => {
     // A wrong call order is a programming error: the invalid-state built-in
     // Error, not an SDK error.
     const manager = new OAuth2TokenManager();
@@ -361,7 +361,7 @@ describe('OAuth2TokenManager', () => {
   });
 
   // bhv: authoauthtwotokenmgr011
-  test('expires in negative skips caching', async () => {
+  test('a token response with a negative lifetime is not cached', async () => {
     // D1: a negative expires_in (e.g. -1) must mark the token as
     // immediately stale so the very next call refetches.
     let n = 0;
@@ -484,7 +484,7 @@ describe('OAuth2TokenManager', () => {
   });
 
   // bhv: authoauthtwotokenmgr031
-  test('throws when token request fails', async () => {
+  test('a failed token request raises an error', async () => {
     mockClient.responseStatus = 401;
     mockClient.responseBody = JSON.stringify({ error: 'invalid_client' });
 
@@ -658,7 +658,7 @@ describe('OAuth2TokenManager', () => {
   });
 
   // bhv: authoauthtwotokenmgr036
-  test('token response missing access token throws typed error', async () => {
+  test('a token response without an access token raises the typed token error', async () => {
     // A 2xx response whose body omits access_token must surface as the typed
     // OAuth2TokenException, not silently cache an empty token.
     mockClient.responseStatus = 200;
@@ -954,7 +954,7 @@ describe('OAuth2TokenManager', () => {
   });
 
   // bhv: authoauthtwotokenmgr037
-  test('token transport failure propagates network exception', async () => {
+  test('a transport failure during the token request surfaces as a network error', async () => {
     const failure = new NetworkException('connection refused');
     const failing: ApiClient = {
       async sendRequest(): Promise<ApiHttpResponse> {
@@ -970,7 +970,7 @@ describe('OAuth2TokenManager', () => {
   });
 
   // bhv: authoauthtwotokenmgr013
-  test('expires in short lived token does not storm', async () => {
+  test('a token with a very short expires_in is not refetched on every call', async () => {
     // Gap CM: short-lived token (expires_in < buffer) must produce exactly
     // one network call from a single getAccessToken invocation.
     mockClient.responseBody = JSON.stringify({

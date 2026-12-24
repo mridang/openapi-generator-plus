@@ -183,7 +183,7 @@ func TestOAuth2ImplicitAuthenticator_RejectsANonASCIIAccessTokenWithTheRFC7230Me
 // F-A5-04: a token that would inject a header is rejected with
 // ErrInvalidAccessToken, never a panic, and the previous token is kept.
 // bhv: authoauthtwoimplicit013
-func TestOAuth2ImplicitAuthenticator_ThrowsWhenAccessTokenSetToEmpty(t *testing.T) {
+func TestOAuth2ImplicitAuthenticator_AnEmptyAccessTokenIsRefused(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 	for _, bad := range []string{"tok\r\nInjected: yes", "ñoño", "tok\x00"} {
@@ -307,7 +307,7 @@ func TestOAuth2ImplicitAuthenticator_TheAuthorizationURLAndTokenRequestBodiesKee
 
 // The implicit flow builds an exact authorize URL with response_type token and the scopes percent-encoded as %20.
 // bhv: auth049
-func TestOAuth2ImplicitAuthenticator_TheImplicitFlowBuildsAnExactAuthorizeURLWithResponseTypeTokenAnd20Scopes(t *testing.T) {
+func TestOAuth2ImplicitAuthenticator_TheImplicitFlowBuildsAnExactAuthorizeURLWithResponseTypeTokenAndScopesSeparatedByPercent20(t *testing.T) {
 	t.Parallel()
 	a := createImplicitAuthenticator()
 

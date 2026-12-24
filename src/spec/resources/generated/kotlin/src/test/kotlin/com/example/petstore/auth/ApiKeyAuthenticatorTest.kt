@@ -65,7 +65,7 @@ class ApiKeyAuthenticatorTest {
 
     @Test
     @Tag("authapikey005")
-    @DisplayName("empty key header throws at construction")
+    @DisplayName("an empty header API key is refused at construction")
     fun emptyKeyHeaderThrowsAtConstruction() {
         val ex =
             assertThrows(IllegalArgumentException::class.java) {
@@ -81,7 +81,7 @@ class ApiKeyAuthenticatorTest {
 
     @Test
     @Tag("authapikey006")
-    @DisplayName("empty key query throws at construction")
+    @DisplayName("an empty query API key is refused at construction")
     fun emptyKeyQueryThrowsAtConstruction() {
         assertThrows(IllegalArgumentException::class.java) {
             ApiKeyAuthenticator(
@@ -95,7 +95,7 @@ class ApiKeyAuthenticatorTest {
 
     @Test
     @Tag("authapikey004")
-    @DisplayName("empty key cookie throws at construction")
+    @DisplayName("an empty cookie API key is refused at construction")
     fun emptyKeyCookieThrowsAtConstruction() {
         assertThrows(IllegalArgumentException::class.java) {
             ApiKeyAuthenticator(
@@ -109,7 +109,7 @@ class ApiKeyAuthenticatorTest {
 
     @Test
     @Tag("authapikey017")
-    @DisplayName("whitespace only key throws at construction")
+    @DisplayName("an API key made only of whitespace is refused at construction")
     fun whitespaceOnlyKeyThrowsAtConstruction() {
         assertThrows(IllegalArgumentException::class.java) {
             ApiKeyAuthenticator(
@@ -150,7 +150,7 @@ class ApiKeyAuthenticatorTest {
 
     @Test
     @Tag("authapikey003")
-    @DisplayName("crlf in query key throws at construction")
+    @DisplayName("a CR or LF in a query API key is refused at construction")
     fun crlfInQueryKeyThrowsAtConstruction() {
         val ex =
             assertThrows(IllegalArgumentException::class.java) {
@@ -166,7 +166,7 @@ class ApiKeyAuthenticatorTest {
 
     @Test
     @Tag("authapikey002")
-    @DisplayName("crlf in cookie key throws at construction")
+    @DisplayName("a CR or LF in a cookie API key is refused at construction")
     fun crlfInCookieKeyThrowsAtConstruction() {
         assertThrows(IllegalArgumentException::class.java) {
             ApiKeyAuthenticator(
@@ -194,7 +194,7 @@ class ApiKeyAuthenticatorTest {
 
     @Test
     @Tag("authapikey009")
-    @DisplayName("QUERY location accepts a non ASCII key")
+    @DisplayName("the query location accepts a non-ASCII API key")
     fun apiKeyQueryAcceptsNonAscii() {
         // The QUERY location is URL-encoded downstream, so it must accept a
         // non-ASCII key value verbatim and surface it through getQueryParams.

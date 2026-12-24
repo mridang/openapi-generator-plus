@@ -46,7 +46,7 @@ defmodule PetstoreClient.HeaderSelectorTest do
     end
 
     @tag bhv: "headers015"
-    test "returns false for nil" do
+    test "returns false for null" do
       assert PetstoreClient.HeaderSelector.json_mime?(nil) == false
     end
 
@@ -113,7 +113,7 @@ defmodule PetstoreClient.HeaderSelectorTest do
     end
 
     @tag bhv: "headers025"
-    test "sets Content Type header when not multipart" do
+    test "sets Content-Type header when not multipart" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["application/json"],
@@ -125,7 +125,7 @@ defmodule PetstoreClient.HeaderSelectorTest do
     end
 
     @tag bhv: "headers007"
-    test "does not set Content Type header when multipart" do
+    test "does not set Content-Type header when multipart" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["application/json"],
@@ -137,13 +137,13 @@ defmodule PetstoreClient.HeaderSelectorTest do
     end
 
     @tag bhv: "headers001"
-    test "defaults Content Type to application json when empty" do
+    test "defaults Content-Type to application json when empty" do
       headers = PetstoreClient.HeaderSelector.select_headers(["application/json"], "", false)
       assert headers["Content-Type"] == "application/json"
     end
 
     @tag bhv: "headers002"
-    test "defaults Content Type to application json when nil" do
+    test "the Content-Type defaults to application/json when none is given" do
       headers = PetstoreClient.HeaderSelector.select_headers(["application/json"], nil, false)
       assert headers["Content-Type"] == "application/json"
     end
@@ -161,7 +161,7 @@ defmodule PetstoreClient.HeaderSelectorTest do
     end
 
     @tag bhv: "headers023"
-    test "select Headers with single accept" do
+    test "a single accept value is used as the Accept header" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["application/json"],
@@ -217,7 +217,7 @@ defmodule PetstoreClient.HeaderSelectorTest do
     end
 
     @tag bhv: "headers010"
-    test "empty entries are dropped" do
+    test "filters out empty entries" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["", "image/png", nil, "application/json"],
@@ -229,7 +229,7 @@ defmodule PetstoreClient.HeaderSelectorTest do
     end
 
     @tag bhv: "headers008"
-    test "whitespace-only entries are dropped" do
+    test "drops whitespace only entries" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["   ", "application/json"],

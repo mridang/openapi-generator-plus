@@ -55,7 +55,7 @@ fn deserializes_additional_string_properties() {
 
 #[test]
 /* bhv: models011 */
-fn a_round_trip_preserves_additional_properties() {
+fn a_round_trip_preserves_the_additional_properties_of_a_model() {
     let original = Metadata::new().with_additional_properties(
         [("customField", "hello"), ("anotherField", "world")]
             .map(|(name, value)| (name.to_string(), value.to_string()))
@@ -269,7 +269,7 @@ fn equality_includes_additional_properties() {
 
 #[test]
 /* bhv: models012 */
-fn to_string_dumps_the_fields_and_the_additional_properties_map() {
+fn the_string_form_shows_the_fields_and_the_additional_properties_map() {
     let metadata: Metadata = serde_json::from_str(r#"{"extra":"shown"}"#)
         .expect("failed to deserialize Metadata");
 
@@ -282,7 +282,7 @@ fn to_string_dumps_the_fields_and_the_additional_properties_map() {
 
 #[test]
 /* bhv: misc249 */
-fn a_tuple_field_keeps_its_elements_in_order_through_a_json_round_trip() {
+fn a_free_form_object_field_keeps_its_object_and_integer_entries_through_a_json_round_trip() {
     /* FIX 3: Pet.location is Option<(f64, f64, String)>, a typed tuple of the
      * prefixItems [number, number, string]. It must deserialize by position and
      * re-serialize as the same JSON array. */

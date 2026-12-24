@@ -42,7 +42,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
   parallelize_me!
 
   # bhv: authoauthtwopassword014
-  it 'sends password grant type' do
+  it 'the token request uses the password grant type' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'expires_in' => 3600 } }
                                     ])
@@ -62,7 +62,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
   end
 
   # bhv: authoauthtwopassword016
-  it 'sends username and password' do
+  it 'the token request carries the username and password' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'expires_in' => 3600 } }
                                     ])

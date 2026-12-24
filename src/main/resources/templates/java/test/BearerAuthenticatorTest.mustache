@@ -36,7 +36,7 @@ class BearerAuthenticatorTest {
 
     @Test
     @Tag("authbearer007")
-    @DisplayName("lowercase bearer prefix is stripped")
+    @DisplayName("a lowercase bearer prefix on the token is stripped")
     void lowercaseBearerPrefixIsStripped() {
         BearerAuthenticator auth = new BearerAuthenticator("https://api.example.com", "bearer xyz");
         Map<String, String> headers = auth.getAuthHeaders();

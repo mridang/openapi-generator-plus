@@ -391,7 +391,7 @@ fn the_skills_guide_documents_every_server() {
 /// description is empty and the URL still resolves.
 #[test]
 /* bhv: servers015 */
-fn allows_a_null_description() {
+fn a_null_description_is_allowed() {
     let server = ServerConfiguration::new(
         "https://api.example.com/v1".to_string(),
         String::new(),
@@ -616,7 +616,7 @@ fn a_placeholder_with_no_declared_variable_stays_in_the_url_exactly_as_written()
 /// fail with an error and never be substituted into the URL.
 #[test]
 /* bhv: misc260 */
-fn passing_nil_for_an_enum_variable_is_rejected_with_an_error_instead_of_being_substituted() {
+fn passing_null_for_an_enum_variable_is_rejected_with_an_error_instead_of_being_substituted() {
     let server = server_from_template(
         "https://{env}.example.com",
         vec![(

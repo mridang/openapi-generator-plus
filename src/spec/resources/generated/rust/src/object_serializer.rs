@@ -2142,7 +2142,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject067 */
-    fn deserializes_a_literal_null_body_to_nil() {
+    fn deserializes_a_literal_null_body_to_null() {
         let model: Option<std::collections::HashMap<String, String>> =
             object_serializer::deserialize(b"null").expect("null must not be an error");
         assert!(model.is_none());
@@ -2346,7 +2346,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject082 */
-    fn from_json_silently_ignores_unknown_extra_fields() {
+    fn a_model_decoded_from_json_silently_ignores_unknown_extra_fields() {
         /* By default the SDK accepts and ignores additional fields the server
          * includes that are not declared in the schema. Without this,
          * server-side additions break clients. */
@@ -2384,7 +2384,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject063 */
-    fn deserialize_throws_when_a_required_field_is_missing() {
+    fn deserialize_raises_when_a_required_field_is_missing() {
         /* `photoUrls` is present but the required `name` is absent. serde must
          * report the missing field rather than build a partial Pet. */
         let payload = br#"{"id":7,"photoUrls":["http://example.com/a.jpg"]}"#;
@@ -2398,7 +2398,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject084 */
-    fn from_json_throws_when_a_required_field_is_explicitly_null() {
+    fn from_json_raises_when_a_required_field_is_explicitly_null() {
         /* The required `name` is present on the wire but explicitly null.
          * Because the field is a plain `String` (not `Option<String>`), serde
          * rejects the null value instead of treating it as absent. */
@@ -2487,7 +2487,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject167 */
-    fn a_string_query_value_is_returned_as_is() {
+    fn a_string_is_written_as_itself_in_a_query_value() {
         let result = object_serializer::to_query_value(&"hello".to_string(), "");
         match result {
             QueryValue::Single(s) => assert_eq!(s, "hello"),
@@ -2591,7 +2591,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationparam083 */
-    fn serialize_value_expands_a_set_like_a_list() {
+    fn a_set_parameter_is_expanded_like_a_list() {
         use std::collections::BTreeSet;
 
         let set: BTreeSet<String> = ["a".to_string(), "b".to_string()].into_iter().collect();
@@ -2699,21 +2699,21 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject130 */
-    fn returns_empty_string_for_nil_for_a_header_value() {
+    fn returns_empty_string_for_null_for_a_header_value() {
         let result = object_serializer::to_header_value(&Option::<String>::None);
         assert_eq!(result, "");
     }
 
     #[test]
     /* bhv: serializationobject130 */
-    fn returns_empty_string_for_nil_for_a_path_value() {
+    fn returns_empty_string_for_null_for_a_path_value() {
         let result = object_serializer::to_path_value(&Option::<String>::None);
         assert_eq!(result, "");
     }
 
     #[test]
     /* bhv: serializationobject137 */
-    fn returns_nil_for_nil() {
+    fn returns_null_for_null() {
         let result = object_serializer::to_query_value(&Option::<String>::None, "");
         match result {
             QueryValue::Single(s) => assert_eq!(s, ""),
@@ -2730,7 +2730,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject130 */
-    fn returns_empty_string_for_nil_for_a_cookie_value() {
+    fn returns_empty_string_for_null_for_a_cookie_value() {
         let result = object_serializer::to_cookie_value(&Option::<String>::None);
         assert_eq!(result, "");
     }
@@ -2744,7 +2744,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject159 */
-    fn a_string_is_stringified_as_itself() {
+    fn a_string_is_written_as_itself() {
         let result = object_serializer::stringify(&"hello".to_string());
         assert_eq!(result, "hello");
     }
@@ -2888,7 +2888,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject095 */
-    fn invalid_json_structure_throws_serialization_exception() {
+    fn invalid_json_structure_raises_a_serialization_error() {
         let result: Result<Option<serde_json::Value>, SerializationException> =
             object_serializer::deserialize(b"not valid json {{{");
         assert!(result.is_err(), "expected error for invalid JSON");
@@ -2896,7 +2896,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject162 */
-    fn thrown_serialization_error_has_a_cause_referencing_original_error() {
+    fn a_serialization_error_keeps_the_original_error_as_its_cause() {
         let result: Result<Option<serde_json::Value>, SerializationException> =
             object_serializer::deserialize(b"{");
         let err = result.unwrap_err();
@@ -2976,7 +2976,7 @@ mod tests {
      * pre-flight walk surfaces it, at the top level and nested in a struct. */
     #[test]
     /* bhv: serializationobject153 */
-    fn serializing_a_non_finite_double_throws_serialization_exception() {
+    fn serializing_a_non_finite_double_raises_a_serialization_error() {
         #[derive(serde::Serialize)]
         struct Holder {
             weight: f64,
@@ -2996,7 +2996,7 @@ mod tests {
      * and encoding always writes the key, as null when the value is None. */
     #[test]
     /* bhv: serializationobject049 */
-    fn decodes_an_explicit_null_to_nil() {
+    fn an_explicit_json_null_decodes_to_null() {
         let decoded: Option<RequiredNullable> =
             object_serializer::deserialize(br#"{"note":null}"#).expect("null is a legal value");
         assert_eq!(decoded, Some(RequiredNullable::new(None)));
@@ -3027,7 +3027,7 @@ mod tests {
     /* serialize of a None option emits the literal JSON null. */
     #[test]
     /* bhv: serializationobject087 */
-    fn handles_nil() {
+    fn serializing_null_writes_the_json_literal_null() {
         let json =
             object_serializer::serialize(&Option::<i32>::None).expect("serialize must succeed");
         assert_eq!(json, "null");
@@ -3177,7 +3177,7 @@ mod tests {
      * constructing a Pet with an empty/partial `name`. */
     #[test]
     /* bhv: serializationobject062 */
-    fn deserialize_throws_when_a_required_container_field_is_explicitly_null() {
+    fn deserialize_raises_when_a_required_container_field_is_explicitly_null() {
         let payload = br#"{"name":null,"photoUrls":["u"]}"#;
         let result: Result<Option<Pet>, SerializationException> =
             object_serializer::deserialize(payload);
@@ -3198,7 +3198,7 @@ mod tests {
      * (rather than serde-untagged's "try every variant" fall-through). */
     #[test]
     /* bhv: serializationobject085 */
-    fn from_json_throws_when_the_discriminator_property_is_missing() {
+    fn a_model_decoded_from_json_without_its_discriminator_property_raises_a_serialization_error() {
         let payload = br#"{"weightKg":5.0}"#;
         let result: Result<Option<PetFood>, SerializationException> =
             object_serializer::deserialize(payload);
@@ -3367,7 +3367,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject128 */
-    fn resolve_one_of_returns_first_matching_variant() {
+    fn a_one_of_value_decodes_to_the_first_matching_variant() {
         let decoded: Option<crate::models::SetPetAvatarThumbnailRequest> =
             object_serializer::deserialize(br#""AQID""#).expect("a base64 string decodes");
         assert_eq!(
@@ -3380,7 +3380,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject129 */
-    fn resolve_one_of_throws_when_no_variant_matches() {
+    fn a_one_of_value_with_no_matching_variant_raises_a_serialization_error() {
         assert!(
             object_serializer::deserialize::<crate::models::SetPetAvatarThumbnailRequest>(b"42")
                 .is_err(),
@@ -3390,7 +3390,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject136 */
-    fn returns_nil_for_empty_input() {
+    fn returns_null_for_empty_input() {
         let decoded: Option<crate::models::Tag> =
             object_serializer::deserialize(b"").expect("empty input is not an error");
         assert!(decoded.is_none());
@@ -3398,7 +3398,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject138 */
-    fn returns_nil_for_nil_input() {
+    fn returns_null_for_null_input() {
         let decoded: Option<crate::models::Tag> =
             object_serializer::deserialize(b"null").expect("null is not an error");
         assert!(decoded.is_none());
@@ -3457,7 +3457,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject182 */
-    fn decoding_an_unknown_enum_value_fails() {
+    fn deserializing_an_unknown_enum_value_fails_with_a_serialization_error() {
         let err: crate::errors::SerializationException =
             object_serializer::deserialize::<crate::models::Separator>(br#""banana""#)
                 .expect_err("an enum value outside the schema must be refused");
@@ -3488,7 +3488,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject180 */
-    fn wrong_primitive_type_throws_serialization_exception() {
+    fn a_json_value_of_the_wrong_primitive_type_raises_a_serialization_error() {
         assert!(
             object_serializer::deserialize::<crate::models::Order>(br#"{"quantity":"five"}"#)
                 .is_err(),
@@ -3498,7 +3498,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject181 */
-    fn a_zero_duration_is_stringified_as_0s() {
+    fn a_zero_duration_is_written_as_0s() {
         assert_eq!(
             object_serializer::stringify(&chrono::TimeDelta::zero()),
             "0s"
@@ -3514,7 +3514,7 @@ mod tests {
 
     #[test]
     /* bhv: serialization022 */
-    fn a_top_level_body_that_is_a_json_scalar_decodes_to_a_value_of_that_scalars_own_type() {
+    fn a_top_level_body_that_is_a_json_scalar_decodes_to_a_value_of_its_own_scalar_type() {
         let number: Option<i32> = deserialize(b"42").expect("a number decodes");
         assert_eq!(number, Some(42));
         let text: Option<String> = deserialize(br#""hi""#).expect("a string decodes");
