@@ -1662,7 +1662,7 @@ No text carries parser detail or the name of a class of the platform.
 
 **Context.** Ruby ships RBS only; Sorbet users have no `.rbi` files ([#899](https://github.com/mridang/openapi-generator-plus/issues/899)).
 
-**Decision.** The generator writes an `rbi/` tree beside `sig/`, with one file per model, API class and options class, and one for the shared classes. Both trees are written from the same decided types in Java (`RbsSpelling` gains the RBI spelling), the RBI uses `T.nilable`, `T::Array`, `T::Hash` and `sig` blocks from `sorbet-runtime` signatures written as RBI comments only, and the gem takes no `sorbet-runtime` dependency. The test checks that each RBS signature has an RBI signature of the same shape.
+**Decision.** The generator writes an `rbi/` tree beside `sig/`, with one file per model, API class and options class, and one for the shared classes. Both trees are written from the same decided types in Java (`RbsSpelling` gains the RBI spelling), the RBI files use `sig` blocks with `T.nilable`, `T::Array` and `T::Hash`, and the gem takes no `sorbet-runtime` dependency because RBI files are never loaded at run time. The test checks that each RBS signature has an RBI signature of the same shape.
 
 **Status.** Not built. The golden holds 397 RBS files, and the RBI goldens must be written by the generator.
 
