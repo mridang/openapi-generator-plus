@@ -54,6 +54,10 @@ Every model in the specification is round-tripped by the generated test suite (D
 
 Decision D222: a nullable property that has a schema default is written as an explicit `null` when it holds null, so the server and the SDK itself read it back as null rather than as the default. A nullable property with no default is still left out when it is null.
 
+## How do I clear a field with a PATCH request?
+
+Decision D460: generate the SDK with `threeStateOptional` set to `true`. An optional nullable property of a JSON PATCH body is then left out until you set it, written as `null` when you set it to null, and written as its value otherwise, so a partial update can clear one field and leave the others alone. The option is off by default, because it changes the type of those properties in most languages.
+
 ## Does a property missing from a response get its schema default?
 
 Decision D225: yes, in all twelve SDKs and for every type. An optional property that has a schema `default` and is absent from the payload decodes to that default, whether it is a string, a number, a boolean, an array or an object; a `null` present on the wire stays null. An array or object default applies when its elements are strings, numbers, booleans, members of a referenced enum, dates, date-times or referenced models; Dart applies a date default on decode only, because its constructor defaults must be constants. A union default applies when its value matches exactly one branch of the union (D235); a value that matches none or several leaves the property unset.

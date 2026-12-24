@@ -114,19 +114,19 @@ class SwiftFieldViewTest {
     void aTemporalPropertyIsReadAndWrittenThroughItsCodec() {
         assertEquals(
                 List.of("self.link = try ObjectSerializer.decodeDate(try container.decode(String.self, forKey: .link))"),
-                view(string("date-time"), true).readLines());
+                view(string("date"), true).readLines());
         assertEquals(
                 List.of("self.link = try container.decodeIfPresent(String.self, forKey: .link)"
                         + ".map { try ObjectSerializer.decodeDate($0) }"),
-                view(string("date-time"), false).readLines());
+                view(string("date"), false).readLines());
         assertEquals(List.of("try container.encode(try ObjectSerializer.encodeDate(self.link), forKey: .link)"),
-                view(string("date-time"), true).writeLines());
+                view(string("date"), true).writeLines());
         assertEquals(
                 List.of("try container.encodeIfPresent(try self.link.map { try ObjectSerializer.encodeDate($0) },"
                         + " forKey: .link)"),
-                view(string("date-time"), false).writeLines());
-        assertEquals(List.of(), view(array(string("date-time")), true).readLines());
-        assertEquals(List.of(), view(array(string("date-time")), true).writeLines());
+                view(string("date"), false).writeLines());
+        assertEquals(List.of(), view(array(string("date")), true).readLines());
+        assertEquals(List.of(), view(array(string("date")), true).writeLines());
     }
 
     @Test

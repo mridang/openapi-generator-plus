@@ -718,7 +718,7 @@ The value schema of a pattern is read like any other schema of the model, so a t
 
 **Context.** The round trip of D220 found that a nullable property with a schema default, such as `label` in the petstore `Defaults`, did not read back: an explicit `null` decodes as null (`serialization095`), but every SDK dropped the null when encoding, so the next decode gave the default instead.
 
-**Decision.** In all twelve SDKs a nullable property that has a schema default and holds null is written as an explicit JSON `null`, as a required nullable property already is (S5). Unset, such a property holds its default, so a null there was set by the caller or read from the wire, and it reads back as null. A nullable property with no default is still omitted when it is null, because null and unset are the same value (D112). The generator marks these properties once (`writesNull`, `AbstractBetterCodegen.markWritesNull`) and each SDK's encoder keeps their null: a Jackson `JsonInclude.ALWAYS` (Java), a `WritesNull` serial-info annotation (Kotlin), `JsonIgnoreCondition.Never` (C#), the model's always-written list (PHP, Ruby, Node.js, Elixir), the model serializer (Python), the `toJson` branch (Dart), no `omitempty` (Go), no `skip_serializing_if` (Rust) and `encode` instead of `encodeIfPresent` (Swift).
+**Decision.** In all twelve SDKs a nullable property that has a schema default and holds null is written as an explicit JSON `null`, as a required nullable property already is (S5). Unset, such a property holds its default, so a null there was set by the caller or read from the wire, and it reads back as null. A nullable property with no default is still omitted when it is null, because null and unset are the same value (D112), except in a PATCH body under `threeStateOptional` (D460). The generator marks these properties once (`writesNull`, `AbstractBetterCodegen.markWritesNull`) and each SDK's encoder keeps their null: a Jackson `JsonInclude.ALWAYS` (Java), a `WritesNull` serial-info annotation (Kotlin), `JsonIgnoreCondition.Never` (C#), the model's always-written list (PHP, Ruby, Node.js, Elixir), the model serializer (Python), the `toJson` branch (Dart), no `omitempty` (Go), no `skip_serializing_if` (Rust) and `encode` instead of `encodeIfPresent` (Swift).
 
 **Consequences.** Node.js types an optional nullable property as `T | null`, like every other nullable, so a caller sets null without a cast. In Go an optional nullable property with a default is a `Nullable[T]` whose zero value is unset (D289), so a struct literal that leaves it unset writes the default, and only a field set to null writes null. A required nullable property has a nil pointer as its null. Test: `serialization851` in all twelve.
 
@@ -1718,7 +1718,6 @@ No text carries parser detail or the name of a class of the platform.
 
 **Consequences.** The per-call options of every operation and the client entry point gain a public member, so the API snapshots of all twelve change once. A sixth option is never added for the extra headers and the extra query: `headers` and `rawQuery` already are those. Tests: `options802` to `options813` in all twelve languages.
 
-||||||| 0688e50377
 ## D412: A parameter has one public name in every SDK, and an Options member is never renamed
 
 **Context.** A parameter whose name equals a local of the generated method is renamed with a suffix, and each language listed its own locals, so the path parameter `path` was `pathParam` in nine SDKs and `path` in three, and the optional form parameter `url` was `urlParam` in Kotlin and C# only ([#857](https://github.com/mridang/openapi-generator-plus/issues/857)).
@@ -1741,6 +1740,39 @@ No text carries parser detail or the name of a class of the platform.
 - **The replay after a 401 ([#822](https://github.com/mridang/openapi-generator-plus/issues/822)).** The replay is part of the call: it runs under the end-to-end deadline of the call (D137) and under the retries the first send left, in every SDK, and PHP sends it through the retrying path with the per-call timeout.
 - **Package metadata options ([#864](https://github.com/mridang/openapi-generator-plus/issues/864)).** `repositoryUrl`, `homepageUrl`, `authors`, `documentationUrl`, `issueTrackerUrl` and `licenseId` are registered once in `AbstractBetterCodegen` and read once. `homepageUrl` falls back to `repositoryUrl`, `authors` is split on a comma, and an empty value counts as absent. The language pages list the same shared options.
 - **Operation documentation ([#828](https://github.com/mridang/openapi-generator-plus/issues/828), [#831](https://github.com/mridang/openapi-generator-plus/issues/831)).** The sentence for the `server` argument, the options argument (it names the per-call timeout, retry count, headers and raw query), the `WithHttpInfo` variant (the summary of the operation followed by its status code, headers and body), the parameter examples and the read-only and write-only notes is decided once in the shared Java code and printed by every template. The `WithHttpInfo` variant keeps the external documentation link of the operation.
+
+## D460: Three states of an optional nullable property in a PATCH body are an opt-in
+
+**Context.** An optional and nullable property keeps the language's own optional type, so an absent key and an explicit `null` read the same and neither is written (F834, D112). In a PATCH body the two mean different things to the server (RFC 7396): an absent key leaves the field as it is and a `null` clears it, so a caller could not clear a field ([#902](https://github.com/mridang/openapi-generator-plus/issues/902)). D112 left a three-state value out until one rule fits all twelve languages. This is that rule.
+
+**Decision.** The generator option `threeStateOptional` is off by default, and without it no SDK changes. With it, in all twelve:
+
+- A property qualifies when it is optional and nullable and its schema is carried by a JSON request body of a `PATCH` operation, directly or through a property, an item, a composition or a discriminator mapping. JSON is `application/json` or any `+json` type, because no other body has a `null`. A schema that a PATCH body shares with a response or another body is one model, so it holds three states there too.
+- Absent is the state a property has until the caller sets it, and its key is not written. Null is written as `null`. A value is written in the wire form of its type. Decoding keeps the three apart, so a decoded body is written back as it was. A null and an absent property are not equal.
+- No schema default is sent for the caller. An optional property of such a body has no default, nullable or not, because a default the caller did not set would overwrite the server's value. A `const` keeps its value.
+- An optional property that is not nullable, and a required one, keep their two states and their type: a `null` is not a legal value of the first, and an absent key is not a legal state of the second.
+- The opt-in constraint validation (D189) checks the value a property holds and skips an absent or null one.
+
+No language is left out. What differs is what each one already has to tell absent from null, and a type is added only where it has nothing:
+
+| Language | Absent | Null | A value |
+|---|---|---|---|
+| Dart, Kotlin | `PatchValue.absent()`, the default | `PatchValue.ofNull()` | `PatchValue.of(value)` |
+| Swift | `.absent`, the default | `.null` | `.value(value)` |
+| Java | the builder method is not called | `null` | the value; the model reads a `PatchValue<T>` |
+| C# | the initializer does not name it | `null` | the value; the property is a `PatchValue<T>` |
+| Go | the zero value of `models.Nullable[T]` | `models.NewNull[T]()` | `models.NewNullable(value)` |
+| Rust | `None` | `Some(None)` | `Some(Some(value))` |
+| Node | `undefined` | `null` | the value |
+| Python | not passed (not in `model_fields_set`) | `None` | the value |
+| Ruby | not passed (`attributes.key?` is false) | `nil` | the value |
+| PHP | `PatchValue::Absent`, the default (`isAbsent()`) | `null` | the value |
+| Elixir | `PatchValue.absent()`, the default | `nil` | the value |
+
+- Go already had the type (D289), and `Option<Option<T>>` is how serde users write a merge patch field, so neither takes a new one. Node, Python and Ruby record what the caller gave, so the SDK reads that.
+- Dart, Kotlin, Swift, Java and C# have one null and no record of an argument that was left out, so the property needs a type. It has one name in all five, `PatchValue`, which no language's standard library uses (`Optional` and `Nullable` are taken in Java and C#). PHP and Elixir have no generic type to wrap a value in, so there `PatchValue` is the absent state alone and the value stays bare.
+
+**Consequences.** `RequestBodyReach.patchSchemaNames` finds the schemas, the model pipeline marks the fields (`DecidedModel.Field.threeState` and `undefaulted`), and each descriptor declares its cell once (`threeStateFieldCell`), so the templates decide nothing. `PatchValue` is generated, and its name is reserved, only with the option on. The petstore goldens are generated with the option, and its one PATCH body with a schema is `PetProfileUpdate`. Tests: `threestate001` to `threestate006` in all twelve languages, `serialization850`, `AbstractBetterCodegenTest`, `SharedModelGeneratorTest`, `RequestBodyReachTest`, `PresenceSyntaxTest` and `ModelDescriptorTest`.
 
 ## D470: C# reads and writes JSON through a source-generated context
 
@@ -1791,4 +1823,4 @@ No text carries parser detail or the name of a class of the platform.
 
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D412 and D413, which are those of the final review, D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work; the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D412 and D413, which are those of the final review and D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work) (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

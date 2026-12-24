@@ -68,6 +68,7 @@ Response bodies are decoded by `URLSession`, with a bundled inflater for gzip an
 | `documentationUrl` | none | Documentation URL, listed in the README Package section. |
 | `issueTrackerUrl` | none | Issue tracker URL, listed in the README Package section. |
 | `envVarPrefix` | the API title without a trailing `SDK`, in upper snake case | Prefix of the environment variables the client and the security scheme authenticators read credentials from. The same option and the same default in every language. |
+| `threeStateOptional` | `false` | keep an absent key, a null and a value apart in the optional nullable properties of a JSON PATCH body ([D460](../decisions.md)) |
 
 ## Idiom notes
 
@@ -108,6 +109,7 @@ Response bodies are decoded by `URLSession`, with a bundled inflater for gzip an
 - OpenTelemetry is a recipe, not a shipped adapter: a Swift package cannot declare an optional dependency, and the metrics API of opentelemetry-swift cannot name a unit. The generated README holds the recipe, `OpenTelemetryCallHook`, which records one span per call and hands the request count and the duration in seconds to two closures you supply; the generated test suite compiles and runs that same text.
 - With `generateExamples` on, the package declares `examples/` as the executable target `Quickstart`: `examples/quickstart.swift` is an `@main` struct that reads `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN` (a missing variable throws `ConfigurationException.invalidArgument`), builds a client with `Client.withToken`, calls the example operation and closes the client with `defer`. `make examples` builds that target under the strict flags and `make examples-run` runs it. `make format` and `make lint` run swift-format on `examples/` too.
 - `OAuth2TokenManager.stop()` ends the manager: a later token request throws `OAuth2TokenException.stopped` ("The token manager has been stopped.") and sends nothing. Stopping twice does nothing.
+- **Three states in a PATCH body (D460).** With `threeStateOptional` on, an optional nullable property of a JSON `PATCH` body is a `PatchValue<T>`: `.absent` (the default), `.null` or `.value(value)`. An absent one is not written, a null one is written as `null`, and no optional property of such a body takes its schema default.
 
 Ordered multipart bodies (OpenAPI 3.2, D287). A multipart request body whose schema is an array, or that declares `itemSchema`, takes one ordered `Array` argument typed by the item schema, with no wrapper type. Part `i` is sent with the Content-Type and headers of `prefixEncoding[i]`, and every later part with `itemEncoding`. A part has no `name` in its Content-Disposition. An encoding one level inside a part is supported: the part is sent as a multipart body of its own, a named body as its JSON form with each property under its declared encoding and a positional body as an ordered list, and a binary property of a named nested body is sent as base64 text in that JSON form.
 

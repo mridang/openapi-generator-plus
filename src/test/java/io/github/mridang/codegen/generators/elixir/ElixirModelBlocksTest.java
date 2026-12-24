@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.PipelineInput;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import io.swagger.v3.oas.models.media.IntegerSchema;
@@ -14,6 +15,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenProperty;
@@ -211,11 +214,19 @@ class ElixirModelBlocksTest {
 
     @Test
     void aThreeStateFieldStartsAbsentAndGivesEveryFieldAValue() {
-        final StringSchema patched = new StringSchema();
-        patched.setNullable(true);
-        final List<Map<String, Object>> rows = owner(patched, false).exStructFields();
-        assertThat(rows).extracting(row -> row.get("structEntry"))
-                .containsExactly("field: Acme.PatchValue.absent()");
+        final ObjectSchema patch = new ObjectSchema();
+        final StringSchema cleared = new StringSchema();
+        cleared.setNullable(true);
+        patch.addProperty("cleared", cleared);
+        patch.addProperty("plain", new StringSchema());
+        final PipelineInput input = new PipelineInput(UnaryOperator.identity(), Map.of(), Set.of(), Map.of(),
+                UnaryOperator.identity(), Map.of(), Set.of("Patch"));
+        model.vendorExtensions.put("decided", Objects.requireNonNull(SharedModelGenerator
+                .generate(Map.<String, Schema<?>>of("Patch", patch), ElixirModelDescriptor.DESCRIPTOR, input)
+                .models().get(ModelId.of("Patch"))));
+        assertThat(new ElixirModelBlocks(model, "Acme", text -> text).exStructFields())
+                .extracting(row -> row.get("structEntry"))
+                .containsExactly("cleared: Acme.PatchValue.absent()", "plain: nil");
     }
 
     @Test
@@ -223,9 +234,10 @@ class ElixirModelBlocksTest {
         final Map<String, Schema<?>> components = new LinkedHashMap<>();
         final ObjectSchema old = new ObjectSchema();
         old.addProperty("name", new StringSchema());
-        old.setDeprecated(true);
         components.put("Old", old);
-        assertThat(of(components, "Old").exDeprecations())
+        final ElixirModelBlocks blocks = of(components, "Old");
+        ((DecidedModel) Objects.requireNonNull(model.vendorExtensions.get("decided"))).note(true, List.of());
+        assertThat(blocks.exDeprecations())
                 .containsExactly("@moduledoc deprecated: \"This schema is deprecated.\"");
         assertThat(blocks("Owner").exDeprecations()).isEmpty();
     }

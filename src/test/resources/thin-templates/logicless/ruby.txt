@@ -169,6 +169,14 @@ template ruby/value_serializer.mustache
 template ruby/vendor_rbs.mustache
 template ruby/version.mustache
 template ruby/yardopts.mustache
+loop rbiDeclarations
+loop rbiGaps
+loop rbiComments
+loop rbiDepth
+loop rbiSignatures
+loop rbiLines
+loop rbiWrapped
+loop rbiParameters
 loop rubyHeaderNames
 loop rubyHeaderDescriptions
 loop rubyHeaderVersions

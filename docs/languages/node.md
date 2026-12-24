@@ -62,6 +62,7 @@ Pass options with `--additional-properties` or a config file. Options that apply
 | `authors` | Written to the manifest and README. |
 | `repositoryUrl`, `homepageUrl`, `issueTrackerUrl` | Written to the manifest and README only when given. |
 | `documentationUrl` | Written to the README only when given. |
+| `threeStateOptional` | Off by default; on, it keeps an absent key, a null and a value apart in the optional nullable properties of a JSON PATCH body ([D460](../decisions.md)). |
 
 ## Idiom notes
 
@@ -101,6 +102,7 @@ Pass options with `--additional-properties` or a config file. Options that apply
 - Testing your code: `<Group>ApiInterface` in each group file and `ClientInterface` in `client.ts`, both exported from the entry point. The classes have protected members, so TypeScript treats them nominally and an object literal cannot stand in for them; the interface is what a fake satisfies.
 - A call hook runs around every operation call. `CallHook` has one method, `start(info, headers)`, that may edit the request headers and returns a `CallObserver` (one method, `finish(outcome)`) or nothing; `CallInfo` carries `operationId`, `method`, `urlTemplate`, `url`, `serverAddress` and `clock` (the clock the client was built with), and `CallOutcome` carries `statusCode`, `headers`, `error` and `duration` (the time on the client's clock from the moment `start` returns to the moment the outcome is known, read before `finish` runs; the hook's own time is left out). `chain(...hooks)` combines hooks. Set it with `Configuration.builder().callHook(hook)` or the `callHook` client option. It lives in `BaseApi`, above the transport, so it also runs with a supplied `fetch`. The OpenTelemetry adapter is the `./opentelemetry` subpath of the package: `createOpenTelemetryCallHook({ tracerProvider, meterProvider, propagator })`. It is the only file that imports `@opentelemetry/api` statically, and the package root never loads it. Its scope is the package name and version.
 - With `generateExamples` on, the package ships `examples/quickstart.ts`, an `async main` that imports the package by its own name, builds a client with `Client.withToken` from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN` (a missing variable throws an `Error`), calls the example operation and closes the client in a `finally` block. `make examples` builds the package and compiles the example with `tsconfig.examples.json` into `.out/examples` (the package is CommonJS, so there is no top-level `await`), and `make examples-run` runs it with `node`. The README quick start is now the `Installation` and `Usage` sections, whose Usage fence is the quickstart's statements.
+- **Three states in a PATCH body (D460).** With `threeStateOptional` on, an optional nullable property of a JSON `PATCH` body is an optional field: `undefined` is absent and `null` is null. An absent one is not written, a null one is written as `null`, and no optional property of such a body takes its schema default.
 
 ### Clock
 

@@ -58,6 +58,7 @@ Pass options with `--additional-properties` or a config file. Options that apply
 | `authors` | Comma-separated authors for the gemspec. Defaults to the API title. |
 | `repositoryUrl`, `homepageUrl`, `documentationUrl`, `issueTrackerUrl` | Written to the gemspec as `source_code_uri`, `homepage`, `documentation_uri` and `bug_tracker_uri`, only when given. |
 | `apiErrorParent` | A fully qualified class to use as the root of the SDK's error tree, so one `rescue` of your own base class catches every SDK error. Defaults to a generated `<moduleName>::<errorPrefix>Exception`. |
+| `threeStateOptional` | Off by default; on, it keeps an absent key, a null and a value apart in the optional nullable properties of a JSON PATCH body ([D460](../decisions.md)). |
 
 ## Idiom notes
 
@@ -95,6 +96,7 @@ Pass options with `--additional-properties` or a config file. Options that apply
 - A property that is a `$ref` with a `default` written beside it (an OpenAPI 3.1 sibling keyword) starts at that default: a referenced enum becomes the matching constant, so `StockItem.new(priority: 1).availability` is `Availability::ON_HOLD`, and a decoded body that leaves the property out gets it too.
 - Testing your code: `interface _<Group>ApiInterface` in each group's `.rbs` and `interface _<Client>Interface` in `sig/infrastructure.rbs`; no runtime module (duck typing needs none, and Steep's `:test` target has core diagnostics off). The tests read the signature files and compare the interface members with `public_instance_methods(false)`.
 - With `generateExamples` on, the gem ships `examples/quickstart.rb`, a script that requires the gem, builds a client with `Client.with_token` from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN` (`ENV.fetch`, so a missing variable raises `KeyError`), calls the example operation and closes the client in an `ensure` block. `make examples` checks its syntax with `ruby -wc` and type-checks it with the Steepfile's `examples` target (default diagnostics), and `make examples-run` runs it with `-Ilib`. The README and SKILLS install line is `bundle add`.
+- **Three states in a PATCH body (D460).** With `threeStateOptional` on, an optional nullable property of a JSON `PATCH` body is an attribute: one that is not passed is absent, `nil` is null, and `attributes.key?` tells them apart. An absent one is not written, a null one is written as `null`, and no optional property of such a body takes its schema default.
 
 A prefixItems tuple (OpenAPI 3.1) is a `Data` value (`Data.define`, so the Ruby 3.2 floor applies), named after its schema, with one reader per element: the element's title when it is a plain identifier unique in the tuple, otherwise `item0`, `item1` and so on. Each reader is typed by that element's normal mapping. A tuple is immutable and is built positionally or by name. On the wire it is a JSON array of exactly as many elements as the tuple declares: encoding writes them in index order, and decoding a shorter or longer array raises `Errors::SerializationException`, the error every malformed body raises.
 
