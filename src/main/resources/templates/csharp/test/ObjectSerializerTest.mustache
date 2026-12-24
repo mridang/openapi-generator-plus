@@ -700,6 +700,82 @@ public static class ObjectSerializerTest
             Assert.NotNull(ex.InnerException);
         }
 
+        private string FailureOf(string json, Type type)
+        {
+            var decode = typeof(ObjectSerializer).GetMethod("Deserialize")!.MakeGenericMethod(type);
+            var raised = Assert.Throws<System.Reflection.TargetInvocationException>(
+                () => decode.Invoke(_serializer, [json]));
+            return Assert.IsType<SerializationException>(raised.InnerException).Message;
+        }
+
+        [Theory(DisplayName = "a decode failure inside a nested value ends with the path of the property")]
+        [Trait("bhv", "errors206")]
+        [InlineData(typeof(Pet), "{\"name\":\"a\",\"photoUrls\":[],\"tags\":[{\"id\":1},{\"id\":2},{\"id\":\"x\"}]}", "tags[2].id")]
+        [InlineData(typeof(List<Pet>), "[{\"name\":\"a\",\"photoUrls\":[],\"category\":{\"id\":\"x\"}}]", "[0].category.id")]
+        [InlineData(typeof(List<Pet>), "[{\"name\":\"a\",\"photoUrls\":[],\"status\":\"lost\"}]", "[0].status")]
+        [InlineData(typeof(List<Pet>), "[{\"name\":\"a\",\"photoUrls\":[],\"status\":5}]", "[0].status")]
+        [InlineData(typeof(List<Pet>), "[{\"name\":null,\"photoUrls\":[]}]", "[0].name")]
+        [InlineData(typeof(List<Pet>), "[{\"photoUrls\":[]}]", "[0]")]
+        [InlineData(typeof(Pet), "{\"name\":\"a\",\"photoUrls\":[],\"location\":[1,\"x\",\"y\"]}", "location[1]")]
+        [InlineData(typeof(NestedMapHolder), "{\"scopes\":{\"a\":{\"b\":{\"id\":\"x\"}}}}", "scopes.a.b.id")]
+        [InlineData(typeof(NestedMapHolder), "{\"scopes\":{\"0\":{\"7\":{\"id\":\"x\"}}}}", "scopes.0.7.id")]
+        [InlineData(typeof(Roster), "{\"label\":\"l\",\"crew\":{\"id\":\"x\"}}", "crew.id")]
+        [InlineData(typeof(List<PetFood>), "[{\"foodType\":\"dry\",\"weightKg\":\"x\"}]", "[0].weightKg")]
+        [InlineData(typeof(List<PetFood>), "[{\"foodType\":\"raw\"}]", "[0]")]
+        [InlineData(typeof(List<Vehicle>), "[{\"plate\":\"B-1\"}]", "[0]")]
+        [InlineData(typeof(List<HashSet<int>>), "[[1],[2,\"x\"]]", "[1][1]")]
+        [InlineData(typeof(List<Category>), "[{\"id\":1},null]", "[1]")]
+        [InlineData(typeof(Dictionary<string, Category>), "{\"a\":null}", "a")]
+        [InlineData(typeof(List<int>), "[1,99999999999]", "[1]")]
+        public void ADecodeFailureInsideANestedValueEndsWithThePathOfTheProperty(Type type, string json, string path)
+        {
+            string message = FailureOf(json, type);
+
+            Assert.StartsWith("Failed to deserialize JSON: ", message, StringComparison.Ordinal);
+            Assert.EndsWith("{{decodePath.open}}" + path + "{{decodePath.close}}", message, StringComparison.Ordinal);
+        }
+
+        [Theory(DisplayName = "a name outside the plain characters is written as a quoted key in the path")]
+        [Trait("bhv", "errors207")]
+        [InlineData("a.b", "[\"a.b\"].id")]
+        [InlineData("a b", "[\"a b\"].id")]
+        [InlineData("", "[\"\"].id")]
+        [InlineData("\u00e9", "[\"\u00e9\"].id")]
+        [InlineData("q\"\\", "[\"q\\\"\\\\\"].id")]
+        [InlineData("a'].x['b", "[\"a'].x['b\"].id")]
+        [InlineData("pet-name_1", "pet-name_1.id")]
+        public void ANameOutsideThePlainCharactersIsWrittenAsAQuotedKeyInThePath(string key, string path)
+        {
+            string inner = new System.Text.Json.Nodes.JsonObject
+            {
+                [key] = new System.Text.Json.Nodes.JsonObject { ["id"] = "x" },
+            }.ToJsonString();
+
+            Assert.EndsWith(
+                "{{decodePath.open}}" + path + "{{decodePath.close}}",
+                FailureOf(inner, typeof(Dictionary<string, Category>)),
+                StringComparison.Ordinal);
+            Assert.EndsWith(
+                "{{decodePath.open}}scopes.s" + (path[0] == '[' ? "" : "{{decodePath.separator}}") + path + "{{decodePath.close}}",
+                FailureOf("{\"scopes\":{\"s\":" + inner + "}}", typeof(NestedMapHolder)),
+                StringComparison.Ordinal);
+        }
+
+        [Theory(DisplayName = "a decode failure of the whole body carries no path and keeps its text")]
+        [Trait("bhv", "errors208")]
+        [InlineData(typeof(Category), "[]")]
+        [InlineData(typeof(List<Category>), "{}")]
+        [InlineData(typeof(PetFood), "{\"foodType\":\"raw\"}")]
+        [InlineData(typeof(Pet), "{\"name\":\"a\",\"tags\":[{\"id\":")]
+        public void ADecodeFailureOfTheWholeBodyCarriesNoPathAndKeepsItsText(Type type, string json)
+        {
+            var options = new System.Text.Json.JsonSerializerOptions();
+            var native = Assert.ThrowsAny<System.Text.Json.JsonException>(
+                () => System.Text.Json.JsonSerializer.Deserialize(json, type, options));
+
+            Assert.Equal("Failed to deserialize JSON: " + native.Message, FailureOf(json, type));
+        }
+
         [Fact(DisplayName = "a serialize failure carries the canonical prefix and names the detail")]
         [Trait("bhv", "serializationobject200")]
         public void ASerializeFailureCarriesTheCanonicalPrefixAndNamesTheDetail()

@@ -41,7 +41,7 @@ public abstract record {{classname}}
             };
             if (!listed)
             {
-                return JsonSerializer.Deserialize<{{vendorExtensions.discriminatorDefault}}>(raw, options);
+                return global::{{packageName}}.DecodePath.Read<{{vendorExtensions.discriminatorDefault}}>(raw, options);
             }
             {{/vendorExtensions.cs.discriminatorDefaults}}
             if (doc.RootElement.TryGetProperty("{{{vendorExtensions.decided.discriminatorLiteral}}}", out JsonElement disc))
@@ -60,7 +60,7 @@ public abstract record {{classname}}
                 return discValue switch
                 {
                     {{#vendorExtensions.cs.derivedVariants}}
-                    "{{{discriminatorValueLiteral}}}" => JsonSerializer.Deserialize<{{{typeText}}}>(raw, options),
+                    "{{{discriminatorValueLiteral}}}" => global::{{packageName}}.DecodePath.Read<{{{typeText}}}>(raw, options),
                     {{/vendorExtensions.cs.derivedVariants}}
                     _ => throw new JsonException(
                         $"Unknown discriminator value for {{classname}}: '{discValue}'")
@@ -146,7 +146,7 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
             object? variant = found switch
             {
                 {{#entries}}
-                "{{value}}" => JsonSerializer.Deserialize<{{{variantType}}}>(raw, options),
+                "{{value}}" => global::{{packageName}}.DecodePath.Read<{{{variantType}}}>(raw, options),
                 {{/entries}}
                 {{{fallback}}}
                 {{#refusals}}

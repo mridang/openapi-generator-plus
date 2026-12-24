@@ -125,6 +125,7 @@ template csharp/call_hook.mustache
 template csharp/call_info.mustache
 template csharp/call_observer.mustache
 template csharp/call_outcome.mustache
+template csharp/retry_info.mustache
 template csharp/chained_call_hook.mustache
 template csharp/configuration.mustache
 template csharp/dev_dependencies.mustache
@@ -214,6 +215,7 @@ loop csApiGroups
 loop csClientSchemes
 template csharp/client_interface.mustache
 template csharp/base_api.mustache
+loop idempotency.safeMethods
 loop csDigests
 template csharp/editorconfig.mustache
 loop csTests

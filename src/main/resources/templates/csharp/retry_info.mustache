@@ -1,0 +1,18 @@
+{{>api_info}}
+
+namespace {{packageName}};
+
+/// <summary>
+/// One retry the client is about to make, handed to <see cref="ICallObserver.Retry"/>
+/// before the wait.
+/// </summary>
+/// <param name="Attempt">The number of the attempt that failed; the first send is 1.</param>
+/// <param name="Delay">The wait before the next attempt.</param>
+/// <param name="StatusCode">The HTTP status code of the failed attempt, or 0 when no response arrived.</param>
+/// <param name="Error">The error that caused the retry, or null when a status did.</param>
+public sealed record RetryInfo(
+    int Attempt,
+    TimeSpan Delay,
+    int StatusCode,
+    Exception? Error
+);

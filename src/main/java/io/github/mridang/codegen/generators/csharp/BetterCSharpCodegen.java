@@ -333,6 +333,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add("call_observer.mustache", invokerFolder, "ICallObserver.cs");
             filePlan.add("call_info.mustache", invokerFolder, "CallInfo.cs");
             filePlan.add("call_outcome.mustache", invokerFolder, "CallOutcome.cs");
+            filePlan.add("retry_info.mustache", invokerFolder, "RetryInfo.cs");
             filePlan.add("chained_call_hook.mustache", invokerFolder, "ChainedCallHook.cs");
             filePlan.add(
                 "open_telemetry_call_hook.mustache", invokerFolder, "OpenTelemetryCallHook.cs");
@@ -1008,7 +1009,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             for (final ModelMap entry : models.getModels()) {
                 final CodegenModel model = entry.getModel();
                 entry.put("csModel", List.of(model));
-                model.vendorExtensions.put("cs", new ModelText(model, docText()::singleLine));
+                model.vendorExtensions.put("cs", new ModelText(model, docText()::singleLine, packageName));
                 for (final CodegenProperty property : model.vars) {
                     property.vendorExtensions.put("cs", new PropertyText(model, property, packageName));
                 }
@@ -1021,10 +1022,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     public static final class ModelText {
         private final CodegenModel model;
         private final UnaryOperator<String> singleLine;
+        private final String rootNamespace;
 
-        ModelText(CodegenModel model, UnaryOperator<String> singleLine) {
+        ModelText(CodegenModel model, UnaryOperator<String> singleLine, String rootNamespace) {
             this.model = model;
             this.singleLine = singleLine;
+            this.rootNamespace = rootNamespace;
         }
 
         private DecidedModel decided() {
@@ -1161,7 +1164,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 final String property = dispatch.property();
                 final String other = dispatch.defaultType() == null
                         ? "null => throw new JsonException(\"Missing discriminator property '" + property + "'\"),"
-                        : "_ => JsonSerializer.Deserialize<" + dispatch.defaultType() + ">(raw, options),";
+                        : "_ => global::" + rootNamespace + ".DecodePath.Read<" + dispatch.defaultType()
+                                + ">(raw, options),";
                 out.add(Map.of("property", property, "entries", dispatch.mapping(), "fallback", other,
                         "refusals", OptionalBlock.when(dispatch.defaultType() == null)));
             }
