@@ -20,6 +20,8 @@ version = project.findProperty("version") ?: "0.0.0"
 // The one place that sets the OpenAPI Generator version: the Dockerfile gets its CLI jar from here too.
 ext {
     openapiGeneratorVersion = '7.28.0'
+    // native-image refuses a polyglot library of another release than its own, so this one follows GraalVM 25.
+    nativePolyglotVersion = '25.0.4'
 }
 
 repositories {
@@ -284,7 +286,143 @@ tasks.register('copyOpenapiGeneratorCli', Copy) {
 	rename { 'openapi-generator-cli.jar' }
 }
 
+// The native command line runs the classes the JVM image runs, in the same order, so the two write the same
+// bytes. It adds the JavaScript engine for the RUN_SCRIPT rule, without the optimising runtime of Truffle.
+configurations {
+	nativeScripting {
+		canBeConsumed = false
+	}
+}
+
+interface NativeExec {
+	@javax.inject.Inject
+	ExecOperations getOperations()
+}
+
+// native-image and its agent come from GRAALVM_HOME, or from JAVA_HOME when that is a GraalVM.
+def graalvmTool = { String name ->
+	def windows = System.getProperty('os.name').startsWith('Windows')
+	def file = name == 'native-image' && windows ? 'native-image.cmd' : windows ? "${name}.exe" : name
+	def homes = [System.getenv('GRAALVM_HOME'), System.getenv('JAVA_HOME')].findAll { it }
+	def home = homes.find { new File(it, windows ? 'bin/native-image.cmd' : 'bin/native-image').exists() }
+	if (home == null) {
+		throw new GradleException('No native-image found: set GRAALVM_HOME to a GraalVM for JDK 25.')
+	}
+	return new File(home, "bin/${file}").path
+}
+
+def nativeMetadataTool = file('src/test/java/io/github/mridang/codegen/ReachabilityMetadata.java').path
+def nativeMetadata = file('src/main/resources/META-INF/native-image/io.github.mridang/codegen-plus/reachability-metadata.json')
+def openapiCli = layout.buildDirectory.file('cli/openapi-generator-cli.jar')
+// The class roots ReachabilityMetadata lists.
+def nativeRoots = files(sourceSets.main.output.classesDirs, sourceSets.main.output.resourcesDir, openapiCli)
+
+def nativeClasspath = files(tasks.named('jar'), openapiCli,
+	configurations.nativeScripting)
+
+// In these packages, and in the jar of this project, a member that the metadata does not list stops the run with
+// its name. Otherwise a lookup answers that there is no such member, and an SDK would be written without it.
+def exactPackages = ['com.samskivert.mustache', 'org.openapitools.codegen', 'org.openapitools.codegen.config',
+	'org.openapitools.codegen.languages', 'org.openapitools.codegen.model', 'org.openapitools.codegen.templating',
+	'org.openapitools.codegen.templating.handlebars', 'org.openapitools.codegen.templating.mustache',
+	'org.openapitools.codegen.utils']
+
+// -PnativeLinkage=musl builds a static binary (Linux x64 only), mostly-static leaves only glibc dynamic, and the
+// default is what the platform does. -PnativeImageArgs="..." adds options, for example -Ob for a quick build.
+tasks.register('nativeCompile') {
+	group = 'build'
+	description = 'Builds the command line as a GraalVM native binary in build/native.'
+	dependsOn 'jar', 'copyOpenapiGeneratorCli'
+	def linkage = [musl: ['--static', '--libc=musl'], 'mostly-static': ['--static-nolibc'], dynamic: []]
+	def chosen = providers.gradleProperty('nativeLinkage').getOrElse('dynamic')
+	def extra = providers.gradleProperty('nativeImageArgs').getOrElse('').tokenize()
+	def folder = layout.buildDirectory.dir('native')
+	def projectJar = tasks.named('jar').flatMap { it.archiveFile }
+	def exec = objects.newInstance(NativeExec)
+	inputs.files(nativeClasspath, nativeRoots, nativeMetadataTool)
+	inputs.property('linkage', chosen)
+	inputs.property('extra', extra)
+	outputs.dir(folder)
+	doLast {
+		if (!linkage.containsKey(chosen)) {
+			throw new GradleException("nativeLinkage is one of ${linkage.keySet()}, not ${chosen}")
+		}
+		// The committed metadata, with the classes and the template folders of this moment, so that a class added
+		// after the last refresh is never missing from the binary. The JDK runs the source file as it is.
+		def listed = new File(temporaryDir, 'META-INF/native-image/io.github.mridang/listed/reachability-metadata.json')
+		exec.operations.exec {
+			commandLine([graalvmTool('java'), '-cp', openapiCli.get().asFile.path, nativeMetadataTool,
+				nativeMetadata.parent, listed.path, *nativeRoots.files*.path])
+		}
+		// For etc/native-smoke.sh, which runs the same jars on the JVM.
+		new File(folder.get().asFile.tap { it.mkdirs() }, 'classpath.txt').text = nativeClasspath.files*.path.join('\n') + '\n'
+		// compatibility: the binary is downloaded, so it must start on any processor of the architecture.
+		exec.operations.exec {
+			commandLine([graalvmTool('native-image'), '-march=compatibility', *linkage[chosen], *extra,
+				"--exact-reachability-metadata=${exactPackages.join(',')}",
+				"--exact-reachability-metadata-path=${projectJar.get().asFile.path}",
+				'-cp', temporaryDir.path + File.pathSeparator + nativeClasspath.asPath,
+				'-o', new File(folder.get().asFile, 'openapi-generator-plus').path,
+				'io.github.mridang.codegen.Main'])
+		}
+	}
+}
+
+// Runs the commands below under the tracing agent, one JVM each, and merges what it saw with the lists that
+// ReachabilityMetadata makes from the class path. The document is a small one, because the agent stops the JVM at
+// every reflective call: what a larger document reaches is in the lists.
+tasks.register('refreshNativeMetadata') {
+	group = 'build'
+	description = 'Writes the reachability metadata of the native binary again, with the GraalVM tracing agent.'
+	dependsOn 'jar', 'copyOpenapiGeneratorCli'
+	def work = layout.buildDirectory.dir('native-agent')
+	def small = file('src/spec/resources/specs/oas32/openapi.yaml').path
+	def probe = file('src/spec/resources/specs/probe/openapi.yaml').path
+	def swagger2 = file('src/test/resources/native/swagger2.yaml').path
+	def stock = file('src/test/resources/petstore3.openapi.json').path
+	def script = file('src/test/resources/native/prefix-paths.mjs').path
+	def config = file('src/test/resources/native/config.yaml').path
+	def languages = 'java-plus,kotlin-plus,csharp-plus,php-plus,python-plus,ruby-plus,node-plus,dart-plus,' +
+		'go-plus,rust-plus,swift-plus,elixir-plus'
+	def exec = objects.newInstance(NativeExec)
+	doLast {
+		def folder = work.get().asFile
+		project.delete(folder)
+		def out = { String name -> new File(folder, "out/${name}").path }
+		def runs = [
+			all      : ['generate', '-i', small, '-g', languages, '-o', out('all'), '--skip-validate-spec'],
+			script   : ['generate', '-i', small, '-g', 'go-plus', '-o', out('script'), '-c', config,
+				'--skip-validate-spec', '--openapi-normalizer',
+				"NORMALIZER_CLASS=io.github.mridang.codegen.AdvancedOpenAPINormalizer,RUN_SCRIPT=${script}"],
+			probe    : ['generate', '-i', probe, '-g', 'ruby-plus,python-plus', '-o', out('probe'), '--skip-validate-spec'],
+			swagger2 : ['generate', '-i', swagger2, '-g', 'java-plus,go-plus', '-o', out('swagger2'), '--skip-validate-spec'],
+			stock    : ['generate', '-i', stock, '-g', 'java', '-o', out('stock'), '-c', config],
+			handlebars : ['generate', '-i', stock, '-g', 'gdscript', '-o', out('handlebars')],
+			list     : ['list'],
+			help     : ['help', 'generate'],
+			version  : ['version'],
+			validate : ['validate', '-i', stock],
+			options  : ['config-help', '-g', 'java'],
+			meta     : ['meta', '-n', 'sample', '-p', 'com.example', '-o', out('meta')]]
+		runs.each { name, arguments ->
+			exec.operations.exec {
+				environment 'SKIP_DOCKER_FORMAT', 'true'
+				commandLine([graalvmTool('java'), '-Duser.language=en', '-Duser.country=US',
+					"-agentlib:native-image-agent=config-output-dir=${new File(folder, "seen/${name}").path}",
+					'-cp', nativeClasspath.asPath, 'io.github.mridang.codegen.Main', *arguments])
+				standardOutput = new FileOutputStream(new File(folder, "${name}.log").tap { it.parentFile.mkdirs() })
+			}
+		}
+		exec.operations.exec {
+			commandLine([graalvmTool('java'), '-cp', openapiCli.get().asFile.path, nativeMetadataTool,
+				new File(folder, 'seen').path, nativeMetadata.path, *nativeRoots.files*.path])
+		}
+	}
+}
+
 dependencies {
+    nativeScripting group: 'org.graalvm.polyglot', name: 'polyglot', version: nativePolyglotVersion
+    nativeScripting group: 'org.graalvm.js', name: 'js-language', version: nativePolyglotVersion
     openapiGeneratorCli group: 'org.openapitools', name: 'openapi-generator-cli', version: openapiGeneratorVersion
     errorprone group: 'com.uber.nullaway', name: 'nullaway', version: '0.12.7'
 	errorprone group: 'com.google.errorprone', name: 'error_prone_core', version: '2.40.0'
