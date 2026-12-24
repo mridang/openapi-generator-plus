@@ -225,7 +225,7 @@ async def call(client: Client) -> object:
 from petstore_client import Client, RequestOptions
 
 async def call(client: Client) -> object:
-    result = await client.request('POST', '/pets/7/nickname', query={'dryRun': True}, body={'nickname': 'Rex'}, options=RequestOptions(timeout=2000))
+    result = await client.request('POST', '/items/7/label', query={'dryRun': True}, body={'label': 'north'}, options=RequestOptions(timeout=2000))
     return result.data
 ```
 

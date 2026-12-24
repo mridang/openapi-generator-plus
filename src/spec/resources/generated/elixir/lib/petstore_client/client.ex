@@ -366,7 +366,7 @@ defmodule PetstoreClient.Client do
   ## Examples
 
       {:ok, result} =
-        PetstoreClient.Client.request(client, :get, "/pets/search", %{"q" => "rex"})
+        PetstoreClient.Client.request(client, :get, "/items/search", %{"q" => "north"})
 
       result.data
   """
