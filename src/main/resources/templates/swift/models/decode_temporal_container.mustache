@@ -1,7 +1,7 @@
 {{#when.defaultedContainerReads}}
         /* An absent key takes the schema default (D225); an explicit null stays nil. */
         self.{{name}} = container.contains(.{{name}})
-            ? try container.decodeIfPresent({{{coded.textWire}}}.self, forKey: .{{name}}).map { {{{coded.textDecode}}} }
+            ? try container.decodeIfPresent({{{coded.textWire}}}.self, forKey: .{{name}}, through: { {{{coded.textDecode}}} })
             : {{{defaultText}}}
 {{/when.defaultedContainerReads}}
 {{#optionalContainerReadLines}}

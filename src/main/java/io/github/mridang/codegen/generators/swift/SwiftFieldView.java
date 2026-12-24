@@ -299,7 +299,7 @@ public final class SwiftFieldView {
     public List<String> optionalContainerReadLines() {
         return !required() && !defaulted()
                 ? List.of("self." + name() + " = try container.decodeIfPresent(" + coded("textWire")
-                        + ".self, forKey: ." + name() + ").map { " + coded("textDecode") + " }")
+                        + ".self, forKey: ." + name() + ", through: { " + coded("textDecode") + " })")
                 : List.of();
     }
 
@@ -307,7 +307,7 @@ public final class SwiftFieldView {
     public List<String> nullableContainerReadLines() {
         return required() && nullable()
                 ? List.of("self." + name() + " = try container.decode(" + coded("textWire") + "?.self, forKey: ."
-                        + name() + ").map { " + coded("textDecode") + " }")
+                        + name() + ", through: { try $0.map { " + coded("textDecode") + " } })")
                 : List.of();
     }
 
@@ -315,7 +315,7 @@ public final class SwiftFieldView {
     public List<String> requiredContainerReadLines() {
         return required() && !nullable()
                 ? List.of("self." + name() + " = try container.decode(" + coded("textWire") + ".self, forKey: ."
-                        + name() + ")." + coded("mapper") + " { " + coded("itemDecode") + " }")
+                        + name() + ", through: { " + coded("textDecode") + " })")
                 : List.of();
     }
 
@@ -347,7 +347,7 @@ public final class SwiftFieldView {
     public List<String> formatCheckLines() {
         final List<String> lines = new java.util.ArrayList<>();
         if (shape(Shape::uri)) {
-            lines.add("try ObjectSerializer.requireAbsoluteUri(self." + name() + ", property: \"" + wireLiteral() + "\")");
+            lines.add("try container.requireAbsoluteUri(self." + name() + ", forKey: ." + name() + ")");
         }
         if (shape(Shape::ipv4)) {
             lines.add(ipCheck("ipv4"));
@@ -365,8 +365,8 @@ public final class SwiftFieldView {
     }
 
     private String ipCheck(String format) {
-        return "try ObjectSerializer.requireIpAddress(self." + name() + ", format: \"" + format + "\", property: \""
-                + wireLiteral() + "\")";
+        return "try container.requireIpAddress(self." + name() + ", format: \"" + format + "\", forKey: ." + name()
+                + ")";
     }
 
     /** How an optional property is written: with its null, or left out when it is nil. */

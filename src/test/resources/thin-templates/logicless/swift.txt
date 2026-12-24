@@ -323,6 +323,7 @@ template swift/test/BearerAuthenticatorTests.mustache
 loop swiftClient.firstBearerSchemes
 loop calls
 template swift/readme.mustache
+template swift/retry_info.mustache
 loop swiftClient.sections.hasInfoBlock
 loop swiftClient.text.appSummary
 loop swiftClient.text.infoContactName
@@ -367,6 +368,7 @@ loop emptyVariableTests
 loop swiftClient.groups
 loop fileMediaTypes
 loop sensitiveHeaderNames
+loop idempotency.safeMethods
 loop sensitiveHeaderWords
 template swift/secret_string.mustache
 template swift/test/SecretStringTests.mustache

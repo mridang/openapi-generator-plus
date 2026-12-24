@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.Schema;
 import java.io.IOException;
 import java.lang.reflect.Method;
@@ -59,15 +60,23 @@ class SwiftFieldViewTest {
     @Test
     void aFormattedTextIsCheckedByItsFormat() {
         assertEquals(
-                List.of("try ObjectSerializer.requireAbsoluteUri(self.link, property: \"link\")"),
+                List.of("try container.requireAbsoluteUri(self.link, forKey: .link)"),
                 fieldOf(string("uri")).formatCheckLines());
         assertEquals(
-                List.of("try ObjectSerializer.requireIpAddress(self.link, format: \"ipv4\", property: \"link\")"),
+                List.of("try container.requireIpAddress(self.link, format: \"ipv4\", forKey: .link)"),
                 fieldOf(string("ipv4")).formatCheckLines());
         assertEquals(
-                List.of("try ObjectSerializer.requireIpAddress(self.link, format: \"ipv6\", property: \"link\")"),
+                List.of("try container.requireIpAddress(self.link, format: \"ipv6\", forKey: .link)"),
                 fieldOf(string("ipv6")).formatCheckLines());
         assertEquals(List.of(), fieldOf(string("password")).formatCheckLines());
+    }
+
+    @Test
+    void aListOfDatesIsReadThroughAHelperThatNamesTheFailingItem() {
+        assertEquals(
+                List.of("self.link = try container.decode([String].self, forKey: .link, through: {"
+                        + " try ObjectSerializer.each($0) { try ObjectSerializer.decodeDate($0) } })"),
+                fieldOf(new ArraySchema().items(string("date"))).requiredContainerReadLines());
     }
 
     private static SwiftFieldView fieldOf(final Schema<?> schema) {
