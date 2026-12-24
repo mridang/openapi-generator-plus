@@ -1074,6 +1074,14 @@ class BaseApiTest {
             assertEquals(4, sends.size)
             assertEquals(1, keysOf(sends).toSet().size)
             assertNotNull(keysOf(sends)[0])
+
+            // A request to an undocumented endpoint is a call like any other: one key, and its retry is told.
+            val watcher = RetryRecordingHook()
+            val (undocumented, requests) = anyMethodAnswers(listOf(503, 200)) { idempotencyHeader("Idempotency-Key") }
+            runBlocking { HookedApi(undocumented, watcher).sendUndocumented("post", "/v1/ping", null, null, mapOf("a" to 1), null) }
+            assertEquals(2, requests.size)
+            assertTrue(uuid4.matches(keysOf(requests).toSet().single().orEmpty()), keysOf(requests).toString())
+            assertEquals(listOf("retry 1", "finish 200"), watcher.log)
         }
 
         @Test

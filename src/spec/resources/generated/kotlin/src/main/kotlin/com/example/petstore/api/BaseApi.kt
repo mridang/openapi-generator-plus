@@ -62,6 +62,7 @@ private val SAFE_METHODS =
         "OPTIONS",
         "TRACE",
     )
+
 /** The HTTP methods that a request to an undocumented endpoint may use (D405). */
 private val REQUEST_METHODS = "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE".split(", ").toSet()
 
