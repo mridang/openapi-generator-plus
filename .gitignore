@@ -100,3 +100,7 @@ src/spec/resources/generated/*/mix.lock
 
 # IDE project files
 *.iml
+
+# The tools and the test output of the browser build
+/web/node_modules/
+/web/test-results/
