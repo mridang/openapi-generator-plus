@@ -5286,7 +5286,8 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("misc128")
-  @DisplayName("a cross origin redirect never removes the proxy credential applied to every request")
+  @DisplayName(
+      "a cross origin redirect never removes the proxy credential applied to every request")
   void crossOriginRedirectKeepsTheTransportProxyCredential() throws IOException {
     List<String> credentials = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
     HttpServer proxy =
@@ -6061,7 +6062,9 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("clock005")
-  @DisplayName("the retry budget ends a call with its last response once the injected clock passes the timeout")
+  @DisplayName(
+      "the retry budget ends a call with its last response once the injected clock passes the"
+          + " timeout")
   void theRetryBudgetEndsACallOnceTheInjectedClockPassesItsTimeout() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(503, "1"), hits);
@@ -6086,8 +6089,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("clock006")
-  @DisplayName(
-      "a streamed call reads the time left of its response header deadline on the injected clock")
+  @DisplayName("the response header deadline of a streamed call is read on the injected clock")
   void theStreamedCallReadsTheTimeLeftOfItsResponseHeaderDeadlineOnTheInjectedClock()
       throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();

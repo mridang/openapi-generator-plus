@@ -1078,7 +1078,7 @@ class PetApiTest {
   @Test
   @Tag("operations125")
   @DisplayName(
-      "a nil required query parameter raises the languages argument error naming the parameter")
+      "a null required query parameter raises the languages argument error naming the parameter")
   void nilRequiredQueryParameterRaisesTheLanguagesArgumentErrorNamingTheParameter()
       throws Exception {
     // A required query param that is null at runtime must fail client-side
@@ -1454,7 +1454,9 @@ class PetApiTest {
 
   @Test
   @Tag("serializationwire504")
-  @DisplayName("a multipart part whose encoding lists several content types is sent with the one the caller picks")
+  @DisplayName(
+      "a multipart part whose encoding lists several content types is sent with the one the caller"
+          + " picks")
   void multipartPartWithAChosenContentTypeSendsThatTypeAsItsContentType() throws Exception {
     final byte[][] capturedBody = new byte[1][];
     HttpServer server = startWireCaptureServer(capturedBody);
@@ -1481,7 +1483,9 @@ class PetApiTest {
 
   @Test
   @Tag("serializationwire505")
-  @DisplayName("a multipart part whose encoding lists several content types sends the SDK default when none is picked")
+  @DisplayName(
+      "a multipart part whose encoding lists several content types sends the SDK default when none"
+          + " is picked")
   void multipartPartWithNoChosenContentTypeIsSentAsItWasBefore() throws Exception {
     final byte[][] capturedBody = new byte[1][];
     HttpServer server = startWireCaptureServer(capturedBody);
@@ -1531,7 +1535,8 @@ class PetApiTest {
 
   @Test
   @Tag("serializationwire507")
-  @DisplayName("a supplied part header with no fixed value is sent on its part after the fixed headers")
+  @DisplayName(
+      "a supplied part header with no fixed value is sent on its part after the fixed headers")
   void suppliedPartHeaderIsSentOnItsPartAfterTheFixedHeaders() throws Exception {
     final byte[][] capturedBody = new byte[1][];
     HttpServer server = startWireCaptureServer(capturedBody);
@@ -2364,7 +2369,8 @@ class PetApiTest {
   @Test
   @Tag("options800")
   @DisplayName(
-      "a raw query with a character not allowed in a url query is refused before any request")
+      "a raw query holding a character that is not allowed in a URL query, or an incomplete"
+          + " percent-encoding, is refused before any request with the canonical message")
   void rawQueryWithACharacterNotAllowedInAUrlQueryIsRefusedBeforeAnyRequest() {
     UrlRecording recording = new UrlRecording("[]");
     PetApi petApi =
@@ -2817,8 +2823,8 @@ class PetApiTest {
   @Test
   @Tag("operations161")
   @DisplayName(
-      "a text plain response is returned as raw text and never decoded even if it looks like base"
-          + " 64")
+      "a text plain response is returned as raw text and never decoded even if it looks like"
+          + " base64")
   void textPlainResponseIsReturnedAsRawTextAndNeverDecodedEvenIfItLooksLikeBase64() {
     ApiClient textual =
         (method, url, headers, body) ->
@@ -2859,8 +2865,7 @@ class PetApiTest {
   @Test
   @Tag("operations163")
   @DisplayName(
-      "a request with no body sends no Content-Type header, whatever the case of a default header"
-          + " name")
+      "a request with no body sends no Content-Type header whatever the default headers case")
   void requestWithNoBodySendsNoContentTypeHeaderWhateverTheDefaultHeadersCase() {
     Map<String, String> sent = new HashMap<>();
     ApiClient recording =
@@ -2882,7 +2887,7 @@ class PetApiTest {
   @Test
   @Tag("operations164")
   @DisplayName(
-      "a call with a missing or nil required parameter raises an argument error and sends nothing")
+      "a call with a missing or null required parameter raises an argument error and sends nothing")
   void callWithAMissingOrNilRequiredParameterRaisesAnArgumentErrorAndSendsNothing() {
     int[] sends = new int[1];
     ApiClient counting =

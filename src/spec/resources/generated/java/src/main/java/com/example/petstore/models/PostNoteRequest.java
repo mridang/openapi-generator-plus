@@ -79,6 +79,8 @@ public class PostNoteRequest {
      * @return this builder
      */
     @JsonProperty("text")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder text(String text) {
       this.text = text;
       return this;

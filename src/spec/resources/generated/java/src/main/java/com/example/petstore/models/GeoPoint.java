@@ -53,18 +53,27 @@ public record GeoPoint(Double item0, Double item1, String item2) {
             p, GeoPoint.class, "GeoPoint must be a JSON array of 3 elements");
       }
       return new GeoPoint(
-          ctxt.readTreeAsValue(
-              node.get(0),
-              ctxt.getTypeFactory()
-                  .constructType(new com.fasterxml.jackson.core.type.TypeReference<Double>() {})),
-          ctxt.readTreeAsValue(
-              node.get(1),
-              ctxt.getTypeFactory()
-                  .constructType(new com.fasterxml.jackson.core.type.TypeReference<Double>() {})),
-          ctxt.readTreeAsValue(
-              node.get(2),
-              ctxt.getTypeFactory()
-                  .constructType(new com.fasterxml.jackson.core.type.TypeReference<String>() {})));
+          GeoPoint.<Double>readElement(
+              ctxt, node, 0, new com.fasterxml.jackson.core.type.TypeReference<Double>() {}),
+          GeoPoint.<Double>readElement(
+              ctxt, node, 1, new com.fasterxml.jackson.core.type.TypeReference<Double>() {}),
+          GeoPoint.<String>readElement(
+              ctxt, node, 2, new com.fasterxml.jackson.core.type.TypeReference<String>() {}));
+    }
+  }
+
+  /** Decodes one element; a failure names its index in the path of the error. */
+  private static <E> E readElement(
+      com.fasterxml.jackson.databind.DeserializationContext ctxt,
+      com.fasterxml.jackson.databind.JsonNode node,
+      int index,
+      com.fasterxml.jackson.core.type.TypeReference<E> type)
+      throws java.io.IOException {
+    try {
+      return ctxt.readTreeAsValue(node.get(index), ctxt.getTypeFactory().constructType(type));
+    } catch (java.io.IOException | RuntimeException failure) {
+      throw com.fasterxml.jackson.databind.JsonMappingException.wrapWithPath(
+          failure, GeoPoint.class, index);
     }
   }
 }

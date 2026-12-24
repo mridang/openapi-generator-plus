@@ -99,6 +99,8 @@ public class StockItem {
      * @return this builder
      */
     @JsonProperty("priority")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder priority(Priority priority) {
       this.priority = priority;
       return this;

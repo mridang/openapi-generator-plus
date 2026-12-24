@@ -209,6 +209,8 @@ public class PackageRoots {
      * @return this builder
      */
     @JsonProperty("java")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder javaValue(String javaValue) {
       this.javaValue = javaValue;
       return this;
@@ -221,6 +223,8 @@ public class PackageRoots {
      * @return this builder
      */
     @JsonProperty("system")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder system(String system) {
       this.system = system;
       return this;

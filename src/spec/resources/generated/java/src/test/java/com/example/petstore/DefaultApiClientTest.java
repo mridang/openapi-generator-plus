@@ -471,7 +471,7 @@ class DefaultApiClientTest {
     @Test
     @Tag("transport003")
     @DisplayName(
-        "a caller header in any letter case suppresses the injected User Agent and X Request ID")
+        "a caller header in any letter case suppresses the injected User-Agent and X Request ID")
     void callerHeaderInAnyLetterCaseSuppressesTheInjectedUserAgentAndXRequestID() {
       DefaultApiClient client = new DefaultApiClient();
       ApiHttpResponse response =
@@ -903,7 +903,8 @@ class DefaultApiClientTest {
      */
     @Test
     @Tag("redirects047")
-    @DisplayName("a redirect refusal in one request does not change the outcome of concurrent requests")
+    @DisplayName(
+        "a redirect refusal in one request does not change the outcome of concurrent requests")
     void redirectRefusalInOneRequestDoesNotChangeTheOutcomeOfConcurrentRequests() throws Exception {
       String chasmUrl = ChasmContainer.getBaseUrl();
 
@@ -993,7 +994,9 @@ class DefaultApiClientTest {
 
     @Test
     @Tag("redirects046")
-    @DisplayName("a redirect chain past the configured limit raises a too many redirects error with the 3xx status")
+    @DisplayName(
+        "a redirect chain past the configured limit raises a too many redirects error with the 3xx"
+            + " status")
     void redirectChainPastTheConfiguredLimitRaisesATooManyRedirectsErrorWithThe3xxStatus()
         throws ApiException {
       String chasmUrl = ChasmContainer.getBaseUrl();
@@ -1661,7 +1664,7 @@ class DefaultApiClientTest {
     @Test
     @Tag("transport089")
     @DisplayName(
-        "a response whose Content Encoding does not match its body raises the API error not a"
+        "a response whose Content-Encoding does not match its body raises the API error not a"
             + " crash")
     void responseWhoseContentEncodingDoesNotMatchItsBodyRaisesTheAPIErrorNotACrash()
         throws Exception {

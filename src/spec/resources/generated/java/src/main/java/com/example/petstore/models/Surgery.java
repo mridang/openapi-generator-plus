@@ -96,6 +96,8 @@ public class Surgery {
      * @return this builder
      */
     @JsonProperty("procedureName")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder procedureName(String procedureName) {
       this.procedureName = procedureName;
       return this;

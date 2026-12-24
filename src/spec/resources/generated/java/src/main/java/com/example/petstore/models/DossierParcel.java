@@ -87,6 +87,8 @@ public class DossierParcel {
      * @return this builder
      */
     @JsonProperty("grams")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder grams(Long grams) {
       this.grams = grams;
       return this;

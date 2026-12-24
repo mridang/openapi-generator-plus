@@ -193,6 +193,8 @@ public class SetPetPreferencesRequest {
      * @return this builder
      */
     @JsonProperty("nickname")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder nickname(String nickname) {
       this.nickname = nickname;
       return this;

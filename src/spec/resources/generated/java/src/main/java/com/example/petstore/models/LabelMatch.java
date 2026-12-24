@@ -79,6 +79,8 @@ public class LabelMatch {
      * @return this builder
      */
     @JsonProperty("label")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder label(String label) {
       this.label = label;
       return this;

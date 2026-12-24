@@ -319,6 +319,8 @@ public class PetWithOwner {
      * @return this builder
      */
     @JsonProperty("name")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder name(String name) {
       this.name = name;
       return this;
@@ -343,6 +345,8 @@ public class PetWithOwner {
      * @return this builder
      */
     @JsonProperty("photoUrls")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder photoUrls(Set<String> photoUrls) {
       this.photoUrls =
           photoUrls == null
@@ -471,6 +475,8 @@ public class PetWithOwner {
      * @return this builder
      */
     @JsonProperty("ownerName")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder ownerName(String ownerName) {
       this.ownerName = ownerName;
       return this;

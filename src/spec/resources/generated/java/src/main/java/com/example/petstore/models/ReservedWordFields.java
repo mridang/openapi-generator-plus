@@ -81,6 +81,8 @@ public class ReservedWordFields {
      * @return this builder
      */
     @JsonProperty("default")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder defaultValue(String defaultValue) {
       this.defaultValue = defaultValue;
       return this;

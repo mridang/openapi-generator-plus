@@ -81,6 +81,8 @@ public class RegisterPetWebhookRequest {
      * @return this builder
      */
     @JsonProperty("Url")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder url(URI url) {
       this.url = url;
       return this;

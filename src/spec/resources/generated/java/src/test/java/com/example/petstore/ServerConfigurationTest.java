@@ -489,7 +489,7 @@ class ServerConfigurationTest {
   @Test
   @Tag("misc260")
   @DisplayName(
-      "passing nil for an enum variable is rejected with an error instead of being substituted")
+      "passing null for an enum variable is rejected with an error instead of being substituted")
   void passingNilForAnEnumVariableIsRejectedWithAnErrorInsteadOfBeingSubstituted() {
     ServerConfiguration config =
         new ServerConfiguration(

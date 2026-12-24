@@ -125,6 +125,8 @@ public class DossierRecord {
      * @return this builder
      */
     @JsonProperty("window")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder window(BigDecimal window) {
       this.window = window;
       return this;

@@ -87,6 +87,8 @@ public class Department {
      * @return this builder
      */
     @JsonProperty("name")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder name(String name) {
       this.name = name;
       return this;

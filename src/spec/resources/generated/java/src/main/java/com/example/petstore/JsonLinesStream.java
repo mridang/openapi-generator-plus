@@ -139,7 +139,7 @@ public final class JsonLinesStream<T> implements Iterator<T>, AutoCloseable {
         if (found.length() >= 2 && found.startsWith("\"") && found.endsWith("\"")) {
           found = found.substring(1, found.length() - 1);
         }
-                break;
+        break;
       }
     }
     this.boundary = found.isEmpty() ? null : found;

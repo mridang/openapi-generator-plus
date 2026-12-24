@@ -962,7 +962,7 @@ class ObjectSerializerTest {
     @Test
     @Tag("serialization033")
     @DisplayName(
-        "quoted and fractional elements in a matrix of integers throw SerializationException")
+        "quoted and fractional elements in a matrix of integers raise SerializationException")
     void eachLeafOfAnIntegerMapOrNestedIntegerArrayMustBeAPlainIntegerInRange() {
       for (String body : new String[] {"[[1,\"2\"]]", "[[1,2.5]]", "[[1],null]", "[[1,null]]"}) {
         assertThrows(
@@ -1011,6 +1011,92 @@ class ObjectSerializerTest {
           SerializationException.class,
           () -> serializer.deserialize(body, com.example.petstore.models.Category.class),
           body);
+    }
+
+    private void assertDecodeError(String json, java.lang.reflect.Type type, String suffix) {
+      SerializationException ex =
+          assertThrowsExactly(
+              SerializationException.class, () -> serializer.deserialize(json, type), json);
+      com.fasterxml.jackson.core.JsonProcessingException cause =
+          assertInstanceOf(com.fasterxml.jackson.core.JsonProcessingException.class, ex.getCause());
+      assertEquals(
+          "Failed to deserialize JSON: " + cause.getOriginalMessage() + suffix,
+          ex.getMessage(),
+          json);
+    }
+
+    @Test
+    @Tag("errors206")
+    @DisplayName("a decode failure inside a nested property names the path of the property")
+    void decodeFailureInsideANestedPropertyNamesThePathOfTheProperty() {
+      String pet = "{\"name\":\"x\",\"photoUrls\":[]}";
+      java.lang.reflect.Type page = com.example.petstore.models.PetCatalogPage.class;
+      assertDecodeError(
+          "{\"items\":[" + pet + "," + pet + ",{\"name\":5,\"photoUrls\":[]}]}",
+          page,
+          " (at items[2].name)");
+      assertDecodeError(
+          "[{\"id\":1},{\"id\":\"x\"}]",
+          new com.fasterxml.jackson.core.type.TypeReference<
+              List<com.example.petstore.models.Tag>>() {}.getType(),
+          " (at [1].id)");
+      assertDecodeError(
+          "{\"name\":\"x\",\"photoUrls\":[5]}",
+          com.example.petstore.models.Pet.class,
+          " (at photoUrls[0])");
+      // The failures the SDK raises itself: an unknown enum value, a number out of range, a
+      // malformed duration, a missing required property, a null element and a tuple element.
+      assertDecodeError(
+          "{\"items\":[{\"name\":\"x\",\"photoUrls\":[],\"status\":\"nope\"}]}",
+          page,
+          " (at items[0].status)");
+      assertDecodeError(
+          "{\"quantity\":3000000000}", com.example.petstore.models.Order.class, " (at quantity)");
+      assertDecodeError(
+          "{\"wait\":\"soon\"}", com.example.petstore.models.NativeValues.class, " (at wait)");
+      assertDecodeError("{\"items\":[{\"photoUrls\":[]}]}", page, " (at items[0])");
+      // A null for a required property is found at the property, a missing one at its model.
+      assertDecodeError(
+          "{\"items\":[{\"name\":null,\"photoUrls\":[]}]}", page, " (at items[0].name)");
+      assertDecodeError("{\"items\":[" + pet + ",null]}", page, " (at items[1])");
+      assertDecodeError(
+          "{\"name\":\"x\",\"photoUrls\":[],\"location\":[1.5,\"y\",\"z\"]}",
+          com.example.petstore.models.Pet.class,
+          " (at location[1])");
+    }
+
+    @Test
+    @Tag("errors207")
+    @DisplayName("a key outside the plain characters is a quoted key in the path of a decode error")
+    void keyOutsideThePlainCharactersIsAQuotedKeyInThePathOfADecodeError() {
+      java.lang.reflect.Type holder = com.example.petstore.models.NestedMapHolder.class;
+      assertDecodeError(
+          "{\"scopes\":{\"a.b\":{\"x\":{\"id\":\"no\"}}}}", holder, " (at scopes[\"a.b\"].x.id)");
+      assertDecodeError(
+          "{\"scopes\":{\"pet-name_1\":{\"q\\\"\\\\\":{\"id\":\"no\"}}}}",
+          holder,
+          " (at scopes.pet-name_1[\"q\\\"\\\\\"].id)");
+      // A key made of digits is a name, not the index of a list.
+      assertDecodeError(
+          "{\"scopes\":{\"0\":{\"7\":{\"id\":\"no\"}}}}", holder, " (at scopes.0.7.id)");
+      assertDecodeError("{\"scopes\":{\"\":{\"x\":null}}}", holder, " (at scopes[\"\"].x)");
+    }
+
+    @Test
+    @Tag("errors208")
+    @DisplayName("a decode failure of the whole body carries no path")
+    void decodeFailureOfTheWholeBodyCarriesNoPath() {
+      assertDecodeError("[1,2]", com.example.petstore.models.Category.class, "");
+      assertDecodeError(
+          "[[1,2]]",
+          new com.fasterxml.jackson.core.type.TypeReference<
+              List<com.example.petstore.models.Category>>() {}.getType(),
+          " (at [0])");
+      assertDecodeError("{\"photoUrls\":[]}", com.example.petstore.models.Pet.class, "");
+      assertDecodeError("not json at all", com.example.petstore.models.Category.class, "");
+      // Text that is not JSON fails as a whole, wherever in it the parser stopped.
+      assertDecodeError(
+          "{\"items\":[{\"name\":", com.example.petstore.models.PetCatalogPage.class, "");
     }
 
     private void assertNullElementCause(SerializationException ex) {
@@ -1942,7 +2028,8 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serialization046")
-    @DisplayName("a durations fractional seconds use the shortest group of three six or nine digits")
+    @DisplayName(
+        "a durations fractional seconds use the shortest group of three six or nine digits")
     void durationsFractionalSecondsUseTheShortestGroupOfThreeSixOrNineDigits() {
       java.time.Duration d = java.time.Duration.ofSeconds(1, 500_000_000);
       assertEquals("1.500s", ObjectSerializer.stringify(d));
@@ -4472,7 +4559,7 @@ class ObjectSerializerTest {
     @Test
     @Tag("serialization063")
     @DisplayName(
-        "raw bytes are written as padded standard base 64 text as a property or a top level value")
+        "raw bytes are written as padded standard base64 text as a property or a top level value")
     void rawBytesAreWrittenAsPaddedStandardBase64TextAsAPropertyOrATopLevelValue() {
       assertEquals("\"AQI=\"", serializer.serialize(new byte[] {1, 2}));
     }
@@ -4955,7 +5042,7 @@ class ObjectSerializerTest {
   @Test
   @Tag("serialization088")
   @DisplayName(
-      "byte values are written as base 64 strings including each element of a list of bytes")
+      "byte values are written as base64 strings including each element of a list of bytes")
   void byteValuesAreWrittenAsBase64StringsIncludingEachElementOfAListOfBytes() {
     assertEquals("aGk=", ObjectSerializer.stringify(new byte[] {0x68, 0x69}));
     assertTrue(serializer.serialize(List.of(new byte[] {0x68, 0x69})).contains("\"aGk=\""));
@@ -4971,7 +5058,7 @@ class ObjectSerializerTest {
   @Test
   @Tag("serialization090")
   @DisplayName(
-      "base 64 byte values decode only as strict RFC 4648 text including inside arrays and maps")
+      "base64 byte values decode only as strict RFC 4648 text including inside arrays and maps")
   void base64ByteValuesDecodeOnlyAsStrictRFC4648TextIncludingInsideArraysAndMaps() {
     assertThrowsExactly(SerializationException.class, () -> decode("\"aGk\"", byte[].class));
     assertThrowsExactly(SerializationException.class, () -> decode("[\"aG k=\"]", byte[][].class));
@@ -5154,7 +5241,8 @@ class ObjectSerializerTest {
   @Test
   @Tag("serialization102")
   @DisplayName(
-      "a date time keeps a non UTC offset on the wire and AZ timestamp decodes to the same instant")
+      "a date time keeps a non UTC offset on the wire and a Z timestamp decodes to the same"
+          + " instant")
   void dateTimeKeepsANonUTCOffsetOnTheWireAndAZTimestampDecodesToTheSameInstant() throws Exception {
     OffsetDateTime shifted = decode("\"2024-01-01T10:00:00+05:30\"", OffsetDateTime.class);
     assertEquals(ZoneOffset.ofHoursMinutes(5, 30), shifted.getOffset());
@@ -5223,8 +5311,7 @@ class ObjectSerializerTest {
   @Test
   @Tag("misc085")
   @DisplayName(
-      "a UUID not in canonical form is refused with a type error when built or passed as a"
-          + " parameter")
+      "a UUID not in canonical form is refused with a type error when built or as a parameter")
   void auuidNotInCanonicalFormIsRefusedWithATypeErrorWhenBuiltOrAsAParameter() {
     assertThrows(
         IllegalArgumentException.class, () -> UUID.fromString("0123456789abcdef0123456789abcdef"));
@@ -5456,7 +5543,7 @@ class ObjectSerializerTest {
   @Test
   @Tag("misc119")
   @DisplayName(
-      "object keys that differ only by an escape sequence are one key and the last value wins")
+      "two object keys that differ only by an escape sequence are one key and the last value wins")
   void objectKeysThatDifferOnlyByAnEscapeSequenceAreOneKeyAndTheLastValueWins() {
     assertEquals(
         "Last",

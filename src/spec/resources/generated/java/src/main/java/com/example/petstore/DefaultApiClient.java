@@ -159,6 +159,13 @@ public final class DefaultApiClient implements ApiClient {
     return transportOptions.isJitter();
   }
 
+  @Override
+  @Nullable
+  public String idempotencyHeader() {
+    String name = transportOptions.getIdempotencyHeader();
+    return name == null || hasHeader(transportOptions.getDefaultHeaders(), name) ? null : name;
+  }
+
   /**
    * Create a client with default transport settings.
    *
@@ -424,7 +431,7 @@ public final class DefaultApiClient implements ApiClient {
       Map<String, String> headers,
       @Nullable Object body,
       boolean noRedirect) {
-    return send(method, url, headers, body, noRedirect, false, null, null, null);
+    return send(method, url, headers, body, noRedirect, false, null, null, null, null);
   }
 
   /**
@@ -441,7 +448,7 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Object body,
       boolean noRedirect,
       boolean noDefaultHeaders) {
-    return send(method, url, headers, body, noRedirect, noDefaultHeaders, null, null, null);
+    return send(method, url, headers, body, noRedirect, noDefaultHeaders, null, null, null, null);
   }
 
   /**
@@ -456,7 +463,7 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Object body,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries) {
-    return send(method, url, headers, body, false, false, timeoutMillis, maxRetries, null);
+    return send(method, url, headers, body, false, false, timeoutMillis, maxRetries, null, null);
   }
 
   /**
@@ -473,7 +480,35 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders) {
-    return send(method, url, headers, body, false, false, timeoutMillis, maxRetries, retryHeaders);
+    return send(
+        method, url, headers, body, false, false, timeoutMillis, maxRetries, retryHeaders, null);
+  }
+
+  /**
+   * The call with renewed retry headers and a listener, which is told of each retry before its
+   * wait: once the time budget is known to cover the wait, and before the headers are renewed.
+   */
+  @Override
+  public ApiHttpResponse sendRequest(
+      String method,
+      String url,
+      Map<String, String> headers,
+      @Nullable Object body,
+      @Nullable Integer timeoutMillis,
+      @Nullable Integer maxRetries,
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
+    return send(
+        method,
+        url,
+        headers,
+        body,
+        false,
+        false,
+        timeoutMillis,
+        maxRetries,
+        retryHeaders,
+        retryListener);
   }
 
   /**
@@ -483,7 +518,7 @@ public final class DefaultApiClient implements ApiClient {
   @Override
   public ApiHttpResponse sendTokenRequest(
       String method, String url, Map<String, String> headers, @Nullable Object body) {
-    return send(method, url, headers, body, true, true, null, 0, null);
+    return send(method, url, headers, body, true, true, null, 0, null, null);
   }
 
   /**
@@ -521,6 +556,33 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis,
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders) {
+    return sendStreaming(
+        method,
+        url,
+        headers,
+        body,
+        timeoutMillis,
+        maxRetries,
+        idleTimeoutMillis,
+        retryHeaders,
+        null);
+  }
+
+  /**
+   * The streaming call with renewed retry headers and a listener told of each retry before its
+   * wait.
+   */
+  @Override
+  public ApiStreamResponse sendStreaming(
+      String method,
+      String url,
+      Map<String, String> headers,
+      @Nullable Object body,
+      @Nullable Integer timeoutMillis,
+      @Nullable Integer maxRetries,
+      @Nullable Integer idleTimeoutMillis,
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
     return withClientCancellation(
         () ->
             sendStreamingAdmitted(
@@ -531,7 +593,8 @@ public final class DefaultApiClient implements ApiClient {
                 timeoutMillis,
                 maxRetries,
                 idleTimeoutMillis,
-                retryHeaders));
+                retryHeaders,
+                retryListener));
   }
 
   private ApiStreamResponse sendStreamingAdmitted(
@@ -542,7 +605,8 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis,
-      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders) {
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
     beginRequest();
     boolean handedOver = false;
     PreparedCall call = null;
@@ -553,7 +617,8 @@ public final class DefaultApiClient implements ApiClient {
               call,
               HttpResponse.BodyHandlers.ofInputStream(),
               DefaultApiClient::closeQuietly,
-              retryHeaders);
+              retryHeaders,
+              retryListener);
       Integer idle =
           idleTimeoutMillis != null
               ? (idleTimeoutMillis == 0 ? null : idleTimeoutMillis)
@@ -564,7 +629,7 @@ public final class DefaultApiClient implements ApiClient {
     } catch (HttpTimeoutException e) {
       throw new NetworkTimeoutException(timedOutCall(call), e, method, url);
     } catch (IOException e) {
-      throw new NetworkException(e.toString(), e, method, url);
+      throw networkFailure(method, url, e);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       java.util.concurrent.CancellationException cancelled =
@@ -1063,7 +1128,8 @@ public final class DefaultApiClient implements ApiClient {
       boolean noDefaultHeaders,
       @Nullable Integer timeoutOverride,
       @Nullable Integer maxRetriesOverride,
-      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders) {
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
     beginRequest();
     try {
       return withClientCancellation(
@@ -1077,7 +1143,8 @@ public final class DefaultApiClient implements ApiClient {
                   noDefaultHeaders,
                   timeoutOverride,
                   maxRetriesOverride,
-                  retryHeaders));
+                  retryHeaders,
+                  retryListener));
     } finally {
       endRequest();
     }
@@ -1144,7 +1211,8 @@ public final class DefaultApiClient implements ApiClient {
       boolean noDefaultHeaders,
       @Nullable Integer timeoutOverride,
       @Nullable Integer maxRetriesOverride,
-      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders) {
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
     final PreparedCall call =
         prepare(
             method,
@@ -1160,7 +1228,11 @@ public final class DefaultApiClient implements ApiClient {
       final Long maxResponseBytes = transportOptions.getMaxResponseBytes();
       HttpResponse<byte[]> response =
           sendHeaderPhase(
-              call, bufferedBodyHandler(method, maxResponseBytes), ignored -> {}, retryHeaders);
+              call,
+              bufferedBodyHandler(method, maxResponseBytes),
+              ignored -> {},
+              retryHeaders,
+              retryListener);
 
       /* Header names are lower-cased and every repeated line is kept as its own value,
       in order: firstValue() returns the first and allValues() every one. Nothing is
@@ -1218,7 +1290,7 @@ public final class DefaultApiClient implements ApiClient {
             tooLarge.statusCode, tooLarge.headers, tooLarge.limit, method, url);
       }
       /* Connection refused, DNS, TLS handshake, reset: no HTTP response. */
-      throw new NetworkException(e.toString(), e, method, url);
+      throw networkFailure(method, url, e);
     } catch (InterruptedException e) {
       /* Thread interruption is Java's cancellation signal, not an API
        * failure: restore the interrupt flag and surface it as the
@@ -1607,7 +1679,8 @@ public final class DefaultApiClient implements ApiClient {
       PreparedCall call,
       HttpResponse.BodyHandler<T> handler,
       java.util.function.Consumer<HttpResponse<T>> discard,
-      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders)
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener)
       throws IOException, InterruptedException {
     final int maxRetries = call.replayable ? call.maxRetries : 0;
     int retries = 0;
@@ -1628,7 +1701,15 @@ public final class DefaultApiClient implements ApiClient {
           throw e;
         }
         Attempt next =
-            nextAttempt(call, backoffMillis(attemptNumber, jitterSample()), retryHeaders);
+            nextAttempt(
+                call,
+                retryListener,
+                new RetryInfo(
+                    attemptNumber + 1,
+                    Duration.ofMillis(backoffMillis(attemptNumber, jitterSample())),
+                    0,
+                    networkFailure(call.method, call.url, e)),
+                retryHeaders);
         if (next == null) {
           throw e;
         }
@@ -1645,7 +1726,13 @@ public final class DefaultApiClient implements ApiClient {
       }
       Attempt next;
       try {
-        next = nextAttempt(call, delay, retryHeaders);
+        next =
+            nextAttempt(
+                call,
+                retryListener,
+                new RetryInfo(
+                    attemptNumber + 1, Duration.ofMillis(delay), response.statusCode(), null),
+                retryHeaders);
       } catch (RuntimeException | InterruptedException failure) {
         discard.accept(response);
         throw failure;
@@ -1778,7 +1865,10 @@ public final class DefaultApiClient implements ApiClient {
 
         Map<String, String> redirectHeaders = new HashMap<>(currentHeaders);
         if (!sameOrigin) {
-          redirectHeaders.keySet().removeIf(k -> isSensitiveHeader(SENSITIVE_HEADER_NAMES, k));
+          redirectHeaders
+              .keySet()
+              .removeIf(
+                  k -> isSensitiveHeader(SENSITIVE_HEADER_NAMES, k) && !isIdempotencyHeader(k));
         }
         /* The SDK's own Proxy-Authorization authenticates to the
          * proxy, which is the same on every hop, so it survives the
@@ -1859,22 +1949,26 @@ public final class DefaultApiClient implements ApiClient {
   /**
    * Waits for the next attempt of a call and builds its first request. The wait must fit in the
    * end-to-end budget. The retry headers are renewed after the wait, and the budget is measured
-   * again then, because the supplier may itself have made a request.
+   * again then, because the supplier may itself have made a request. The listener is told of the
+   * retry before the wait, and only when the budget covers it.
    *
    * @return the next attempt, or {@code null} when the budget cannot cover the wait
    */
   @Nullable
   private Attempt nextAttempt(
       PreparedCall call,
-      long delayMillis,
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener,
+      RetryInfo retry,
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders)
       throws InterruptedException {
     if (call.timeoutMillis != null
-        && call.deadlineNanos - clock().nanoTime()
-            <= java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(delayMillis)) {
+        && call.deadlineNanos - clock().nanoTime() <= retry.delay().toNanos()) {
       return null;
     }
-    clock().sleep(Duration.ofMillis(delayMillis));
+    if (retryListener != null) {
+      retryListener.accept(retry);
+    }
+    clock().sleep(retry.delay());
     Map<String, String> headers = new HashMap<>(call.mergedHeaders);
     if (call.ownRequestId) {
       /* An id the SDK chose identifies one attempt, so a retry never repeats it. */
@@ -1952,6 +2046,11 @@ public final class DefaultApiClient implements ApiClient {
         throw new IllegalArgumentException("Invalid value for header '" + header.getKey() + "'");
       }
     }
+  }
+
+  /** The error of a call whose connection failed before a response arrived. */
+  private static NetworkException networkFailure(String method, String url, IOException cause) {
+    return new NetworkException(cause.toString(), cause, method, url);
   }
 
   /** The text of the error for a call that used up its time: no Java exception class in it. */
@@ -2441,6 +2540,16 @@ public final class DefaultApiClient implements ApiClient {
         || lower.contains("key")
         || lower.contains("secret")
         || lower.contains("token");
+  }
+
+  /**
+   * Whether a header is the idempotency key of the call, which every hop repeats. The word {@code
+   * key} in its usual name makes it look like a credential, so it is told apart here; a name the
+   * SDK knows as a credential stays one.
+   */
+  private boolean isIdempotencyHeader(String name) {
+    return name.equalsIgnoreCase(transportOptions.getIdempotencyHeader())
+        && !SENSITIVE_HEADER_NAMES.contains(name.toLowerCase(Locale.ROOT));
   }
 
   /**

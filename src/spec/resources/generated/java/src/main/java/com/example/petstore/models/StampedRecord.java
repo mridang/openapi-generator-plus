@@ -154,6 +154,8 @@ public class StampedRecord {
      * @return this builder
      */
     @JsonProperty("object")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder object(ObjectEnum object) {
       this.object = object;
       return this;

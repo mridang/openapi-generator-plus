@@ -176,6 +176,8 @@ public class Subscription {
      * @return this builder
      */
     @JsonProperty("rank")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder rank(Rank rank) {
       this.rank = rank;
       return this;

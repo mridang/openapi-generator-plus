@@ -142,6 +142,8 @@ public class TextEntry {
      * @return this builder
      */
     @JsonProperty("type")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder type(TypeEnum type) {
       this.type = type;
       return this;
@@ -154,6 +156,8 @@ public class TextEntry {
      * @return this builder
      */
     @JsonProperty("text")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder text(String text) {
       this.text = text;
       return this;

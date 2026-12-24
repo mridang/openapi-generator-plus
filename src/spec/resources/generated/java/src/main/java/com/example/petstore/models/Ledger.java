@@ -91,6 +91,8 @@ public class Ledger {
      * @return this builder
      */
     @JsonProperty("entryId")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder entryId(Long entryId) {
       this.entryId = entryId;
       return this;
