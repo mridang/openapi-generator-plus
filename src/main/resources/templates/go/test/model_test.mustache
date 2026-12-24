@@ -8,9 +8,12 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"math"
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/shopspring/decimal"
 )
 
 /* Go tooling (gopls, staticcheck SA1019) only recognises a deprecation when a
@@ -281,18 +284,41 @@ func TestModel_AGeneratedEnumListsItsMembersMapsEachToItsWireValueAndRefusesOthe
 	}
 }
 
-// Models whose decimal fields hold numerically equal values compare equal. Go has
-// no decimal type, so the literals 1.5 and 1.50 are the same float64.
+// Models whose decimal fields hold numerically equal values compare equal.
 // bhv: models018
 func TestModel_ModelsWhoseDecimalFieldsAreNumericallyEqualCompareEqualWhateverTheirTrailingZeros(t *testing.T) {
 	t.Parallel()
-	a := models.NewDryFood(1.5)
-	b := models.NewDryFood(1.50)
-	if !a.Equal(b) {
+	priced := func(price string) *models.DryFood {
+		food := models.NewDryFood(1.5).WithPricePerKg(decimal.RequireFromString(price))
+		return &food
+	}
+	if !priced("1.5").Equal(priced("1.50")) {
 		t.Error("expected models with numerically equal decimals to compare equal")
 	}
-	if a.Equal(models.NewDryFood(1.6)) {
+	if priced("1.5").Equal(priced("1.6")) {
 		t.Error("expected models with different decimals to compare unequal")
+	}
+	inUnion, other := models.NewPetFoodFromDryFood(*priced("1.5")), models.NewPetFoodFromDryFood(*priced("1.50"))
+	if !inUnion.Equal(&other) {
+		t.Error("expected unions of numerically equal decimals to compare equal")
+	}
+	unprintable := models.NewDryFood(math.NaN())
+	if !unprintable.Equal(unprintable) {
+		t.Error("expected a model that has no JSON form to equal itself")
+	}
+}
+
+// bhv: langgo142
+func TestModel_TheStringFormMasksASecretOfANestedModelAndTheWireKeepsIt(t *testing.T) {
+	t.Parallel()
+	var held any = models.NewAccount("ann").WithPassword(secret.NewSecretString("hunter2"))
+	reading := models.Reading{Level: models.NewReadingLevelFromString("novice"), Nothing: &held}
+	if got := reading.String(); got != `{"level":"novice","nothing":{"username":"ann","password":"***"}}` {
+		t.Errorf("expected the nested secret to be masked, got %s", got)
+	}
+	data, err := json.Marshal(reading)
+	if err != nil || !strings.Contains(string(data), `"password":"hunter2"`) {
+		t.Errorf("expected the wire form to keep the secret, got %s (%v)", data, err)
 	}
 }
 

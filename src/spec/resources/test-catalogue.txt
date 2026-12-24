@@ -938,6 +938,21 @@ langgo138 | A call that waits for the token request of another call leaves when 
 langgo139 | A request signed by a security requirement that names several schemes renews the token of the scheme that caches one when it is refused with 401, and sends the request again
 langgo140 | A call that waits for the discovery request of another call leaves when its own context ends, and the session is read and changed without waiting for that request
 langgo141 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
+langgo142 | The string form of a model masks a secret of a nested model and the wire form keeps it.
+langgo143 | A union prints the value it holds, alone and inside a model.
+langgo144 | A request sent directly through the transport and an OpenID Connect discovery request are retried like an operation call, and a token request is sent once.
+langgo145 | A number has the same text in a path, query, header and cookie parameter and in JSON, and a NaN or an infinity is refused before anything is sent.
+langgo146 | The cookies of a security requirement that names several schemes keep its order, and an empty Cookie header is treated as absent.
+langgo147 | A call that is cancelled while the token is renewed after a 401 ends with the cancellation and not with the 401.
+langgo148 | A nested multipart body keeps the property order of its object, and a line break in a field name is refused at every depth.
+langgo149 | A page prints the number of its items and its status code, never an item, the cursor or the body.
+langgo150 | Cancelling the context ends the wait of the device flow poll at once with the cancellation, and a passed deadline ends it with the timeout error.
+langgo151 | A negative or malformed interval or expires_in in a device authorization response reads as zero.
+langgo152 | An event stream exposes the id of the last event it read, or the id it started from.
+langgo153 | The response headers can be copied without some of them and tested for emptiness.
+langgo154 | The Makefile has the target names that every SDK shares.
+langgo155 | The package exposes the version of the SDK, and the telemetry scope carries it.
+langgo156 | A deprecated operation is marked as deprecated on the interface of its group.
 langjava001 | Closing a client leaves a transport the caller injected open, so another client can reuse it.
 langjava002 | A default header the caller sets wins over the SDK header of the same name, whatever the case of the name.
 langjava003 | The sensitive header names the SDK masks are stored lowercased so that lookups ignore case.

@@ -2778,6 +2778,37 @@ func TestBaseApi_AFailedReAuthenticationLeavesThe401AsItIs(t *testing.T) {
 	}
 }
 
+// bhv: langgo147
+func TestBaseApi_CancellingTheCallDuringTheTokenRenewalAfterA401IsReportedAsTheCancellation(t *testing.T) {
+	t.Parallel()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var tokens atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path != "/token" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		if tokens.Add(1) > 1 {
+			_, _ = io.Copy(io.Discard, r.Body)
+			cancel()
+			<-r.Context().Done()
+			return
+		}
+		_, _ = w.Write([]byte(`{"access_token":"tok1","expires_in":3600}`))
+	}))
+	t.Cleanup(server.Close)
+	client := {{packageName}}.NewClient(oauth.NewOAuth2ClientCredentialsAuthenticator(server.URL, "id", "secret", server.URL+"/token", nil), noRetryTransport(t))
+	t.Cleanup(func() { _ = client.Close() })
+
+	_, err := client.Pet.GetPetById(ctx, int64(1), nil)
+	var unauthorized *apierrors.UnauthorizedException
+	if !errors.Is(err, context.Canceled) || errors.As(err, &unauthorized) {
+		t.Errorf("expected the cancellation and not the 401, got %T: %v", err, err)
+	}
+}
+
 // A streamed request body is sent only once: after a 401 that invalidates the token, the request is not replayed.
 // bhv: retries045
 func TestBaseApi_AStreamedRequestBodyIsSentOnceSoAfterA401ThatInvalidatesTheTokenItIsNotReplayed(t *testing.T) {
@@ -3645,6 +3676,9 @@ func TestBaseApi_ARequestThatExceedsItsTimeoutFailsWithTheNetworkTimeoutErrorWit
 	var timeout *apierrors.NetworkTimeoutException
 	if !errors.As(err, &timeout) {
 		t.Fatalf("expected *NetworkTimeoutException, got %T: %v", err, err)
+	}
+	if timeout.Msg() != "Request timed out after 80 ms" {
+		t.Errorf("unexpected message %q", timeout.Msg())
 	}
 }
 
@@ -5728,7 +5762,7 @@ func TestBaseApi_ACallReturningTheFullResponseKeepsTheStatusCodeAndDecodesTheBod
 	t.Cleanup(server.Close)
 	api := retryApi(t, &scriptedServer{Server: server}, nil, nil)
 
-	result, err := api.AddPetTreatmentWithHTTPInfo(context.Background(), int64(1), models.PetTreatment{}, nil)
+	result, err := api.AddPetTreatmentWithHTTPInfo(context.Background(), int64(1), models.NewPetTreatmentFromMedication(models.Medication{DrugName: "Amoxicillin"}), nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -6017,6 +6051,7 @@ func TestBaseApi_ConstraintValidationRefusesEachBrokenKeyword(t *testing.T) {
 	}{
 		{"minLength", base.WithLabel("a"), "Invalid request body: label must be at least 2 characters long"},
 		{"maxLength", base.WithLabel("abcdef"), "Invalid request body: label must be at most 5 characters long"},
+		{"maximum beyond 2^53", base.WithTier(models.NewAllowanceTier().WithSerial(18014398509481984)), "Invalid request body: tier.serial must be less than or equal to 18014398509481983"},
 		{"pattern", base.WithLabel("ab1"), "Invalid request body: label must match the pattern ^[a-z]+$"},
 		{"minimum", base.WithCount(0), "Invalid request body: count must be greater than or equal to 1"},
 		{"maximum", base.WithCount(11), "Invalid request body: count must be less than or equal to 10"},
@@ -6079,6 +6114,7 @@ func TestBaseApi_ConstraintValidationSendsAValidBodyAndSkipsAbsentValues(t *test
 	}{
 		{"every constraint met", valid},
 		{"every value absent", *models.NewAllowance()},
+		{"the largest integer allowed", models.NewAllowance().WithTier(models.NewAllowanceTier().WithSerial(18014398509481983))},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {

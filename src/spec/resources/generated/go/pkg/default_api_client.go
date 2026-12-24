@@ -299,8 +299,13 @@ func (c *DefaultApiClient) prepareRequest(method string, headers map[string]stri
 		mergeHeaders(merged, c.transportOptions.DefaultHeaders())
 	}
 	mergeHeaders(merged, headers)
-	if !hasHeader(merged, "User-Agent") && c.transportOptions.UserAgent() != nil {
-		merged["User-Agent"] = *c.transportOptions.UserAgent()
+	if !hasHeader(merged, "User-Agent") {
+		/* net/http adds its own User-Agent to a request that names none, and
+		 * leaves the header out when the value is empty. */
+		merged["User-Agent"] = ""
+		if agent := c.transportOptions.UserAgent(); agent != nil {
+			merged["User-Agent"] = *agent
+		}
 	}
 	if !hasHeader(merged, "X-Request-ID") && c.transportOptions.InjectRequestID() {
 		merged["X-Request-ID"] = uuid.New().String()
@@ -363,8 +368,22 @@ func (c *DefaultApiClient) prepareRequest(method string, headers map[string]stri
 			bodyReader = bytes.NewReader(nil)
 		}
 	}
+	if err := checkHeaderValues(merged); err != nil {
+		return nil, nil, nil, err
+	}
 
 	return merged, bodyReader, source, nil
+}
+
+// checkHeaderValues refuses a request header whose value could end the header
+// line, whatever layer it came from. The value is not shown, as it may be a secret.
+func checkHeaderValues(headers map[string]string) error {
+	for name, value := range headers {
+		if strings.ContainsAny(value, "\r\n\x00") {
+			return fmt.Errorf("%w: header '%s' must not contain CR, LF, or NUL characters", ErrInvalidRequest, name)
+		}
+	}
+	return nil
 }
 
 // newRequest builds the net/http request of a call. A streamed body is opened
@@ -435,7 +454,65 @@ func replayRefusal(resp *http.Response) error {
 	return errors_pkg.NewApiException(resp.StatusCode, "Refusing to replay a streamed request body", "", refusedResponseHeaders(resp.Header), nil, nil)
 }
 
+// SendRequestWithOptions sends a request with per-request overrides. A request sent
+// directly through the transport (OpenID Connect discovery is one) is retried under the
+// MaxRetries of the transport, within one end-to-end timeout, like an operation call. A
+// token request is sent once.
 func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers map[string]string, body any, opts *RequestOptions) (*ApiHttpResponse, error) {
+	if opts != nil && opts.call != nil {
+		return c.sendOnce(method, url, headers, body, opts)
+	}
+	attempt := RequestOptions{}
+	if opts != nil {
+		attempt = *opts
+	}
+	ctx := attempt.Context
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	maxRetries, timeout := c.retryPolicy()
+	if attempt.Timeout != nil {
+		timeout = *attempt.Timeout
+	}
+	if singleUseBody(body) {
+		maxRetries = 0
+	}
+	attempt.call = &callLimit{timeout: timeout, caller: ctx}
+	idempotent := isIdempotentMethod(method)
+	retriesAnyStatus := idempotent || ctx.Value(authRequestContextKey{}) == nil
+	var budgetDeadline time.Time
+	if timeout > 0 && maxRetries > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = clock.WithTimeout(ctx, c.clock, timeout)
+		defer cancel()
+		budgetDeadline = c.clock.Now().Add(timeout)
+	}
+	attempt.Context = ctx
+	for retries := 0; ; retries++ {
+		response, err := c.sendOnce(method, url, headers, body, &attempt)
+		retryable := false
+		responseHeaders := ResponseHeaders{}
+		if err != nil {
+			retryable = idempotent && isRetryableTransportError(err)
+		} else {
+			retryable = retriesAnyStatus && isRetryableStatus(response.StatusCode)
+			responseHeaders = response.Headers
+		}
+		if !retryable || retries >= maxRetries {
+			return response, err
+		}
+		proceed, cancelErr := waitBeforeRetry(ctx, c.clock, budgetDeadline, c.retryJitter(), retries, responseHeaders)
+		if cancelErr != nil {
+			return nil, cancelErr
+		}
+		if !proceed {
+			return response, err
+		}
+	}
+}
+
+// sendOnce sends one attempt of a request.
+func (c *DefaultApiClient) sendOnce(method, url string, headers map[string]string, body any, opts *RequestOptions) (*ApiHttpResponse, error) {
 	if c.closed.Load() {
 		return nil, ErrClientClosed
 	}
@@ -517,7 +594,7 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 		// other transport failure (connection refused, DNS, TLS, reset) as
 		// *NetworkException. Both carry status 0 and keep the net/http error as
 		// the cause, so errors.Is / errors.As still reach it.
-		return nil, newTransportError(fmt.Sprintf("request failed: %s", redactedTransportMessage(err)), err)
+		return nil, opts.call.transportError(fmt.Sprintf("request failed: %s", redactedTransportMessage(err)), err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if c.refusesToReplay(source, resp, opts) {
@@ -544,7 +621,7 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 		if errors.Is(ctx.Err(), context.Canceled) {
 			return nil, c.cancellationError()
 		}
-		return nil, newTransportError(fmt.Sprintf("failed to read response body: %s", err.Error()), err)
+		return nil, opts.call.transportError(fmt.Sprintf("failed to read response body: %s", err.Error()), err)
 	}
 
 	respHeaders := NewResponseHeaders(resp.Header)
@@ -619,6 +696,11 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 	if opts != nil && opts.Timeout != nil {
 		budget = *opts.Timeout
 	}
+	/* An attempt gets what is left of the timeout of its call; the error names the whole. */
+	total := budget
+	if opts != nil && opts.call != nil {
+		total = opts.call.timeout
+	}
 	idle := time.Duration(0)
 	if c.transportOptions.IdleTimeout() != nil {
 		idle = time.Duration(*c.transportOptions.IdleTimeout()) * time.Millisecond
@@ -679,7 +761,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 		/* The headers deadline cancels the request context, which also ends the
 		 * merge with the client-level context, so it is checked first. */
 		if headersTimedOut.Load() {
-			return nil, errors_pkg.NewNetworkTimeoutException("request failed: timed out waiting for the response headers", context.DeadlineExceeded)
+			return nil, requestTimedOut(total, context.DeadlineExceeded)
 		}
 		if errors.Is(callCtx.Err(), context.Canceled) {
 			return nil, c.cancellationError()
@@ -697,7 +779,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 		 * cancelled already, so the answer is the timeout. */
 		_ = resp.Body.Close()
 		cancel()
-		return nil, errors_pkg.NewNetworkTimeoutException("request failed: timed out waiting for the response headers", context.DeadlineExceeded)
+		return nil, requestTimedOut(total, context.DeadlineExceeded)
 	}
 
 	respHeaders := NewResponseHeaders(resp.Header)
@@ -986,6 +1068,23 @@ func redactLocation(location string) string {
 		return location
 	}
 	return redactURL(parsed)
+}
+
+// transportError is newTransportError for an attempt of a call: a timeout that is not
+// the deadline of the caller's own context is the used-up timeout of the call, which
+// the message names.
+func (l *callLimit) transportError(msg string, err error) error {
+	failure := newTransportError(msg, err)
+	var timeout *errors_pkg.NetworkTimeoutException
+	if l == nil || l.timeout <= 0 || l.caller.Err() != nil || !errors.As(failure, &timeout) {
+		return failure
+	}
+	return requestTimedOut(l.timeout, err)
+}
+
+// requestTimedOut is the error of a call that used up its end-to-end timeout.
+func requestTimedOut(timeout time.Duration, cause error) error {
+	return errors_pkg.NewNetworkTimeoutException(fmt.Sprintf("Request timed out after %d ms", timeout.Milliseconds()), cause)
 }
 
 // newTransportError classifies a net/http transport failure. An error that

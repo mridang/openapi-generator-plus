@@ -801,6 +801,13 @@ func TestTransportOptions_InspectMasksTheProxyPasswordAndSensitiveDefaultHeaders
 			t.Errorf("expected a non-secret header to print as is, got %s", got)
 		}
 	}
+	token, err := petstore.NewTransportOptionsBuilder().Proxy("http://t0ken@proxy.example.com:8080").Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := token.String(); strings.Contains(got, "t0ken") || !strings.Contains(got, "http://***@proxy.example.com:8080") {
+		t.Errorf("expected a user name that stands alone to be masked, got %s", got)
+	}
 }
 
 // bhv: options045

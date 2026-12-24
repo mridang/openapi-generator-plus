@@ -45,7 +45,9 @@ func NewAdoptionsApi(apiClient ApiClient, config *Configuration, authenticator A
 type AdoptionsApiInterface interface {
 	CreateAdoption(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*Adoption, error)
 	CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*ApiResult[Adoption], error)
+	// Deprecated: This operation is deprecated.
 	FindPetsByStatus(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) ([]Pet, error)
+	// Deprecated: This operation is deprecated.
 	FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*ApiResult[[]Pet], error)
 	GetAdoption(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*AdoptionResult, error)
 	GetAdoptionWithHTTPInfo(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*ApiResult[AdoptionResult], error)
@@ -60,7 +62,7 @@ var _ AdoptionsApiInterface = (*AdoptionsApi)(nil)
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: Options for this operation; it has no parameters of its own, so pass nil.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
 //
 // POST /adoptions
 func (a *AdoptionsApi) CreateAdoption(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*Adoption, error) {
@@ -192,7 +194,7 @@ func (a *AdoptionsApi) CreateAdoptionWithHTTPInfo(ctx context.Context, adoption 
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
 // Example for `status` — Available only: available
 // Example for `status` — Sold pets: sold
 //
@@ -383,7 +385,7 @@ func (a *AdoptionsApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -548,7 +550,7 @@ func (a *AdoptionsApi) GetAdoptionWithHTTPInfo(ctx context.Context, adoptionId u
 // UploadAdoptionContract Upload the signed adoption contract
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException

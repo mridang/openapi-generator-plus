@@ -620,7 +620,7 @@ func parseExpiresIn(raw json.RawMessage) int64 {
 	// Try integer first.
 	var asInt int64
 	if err := json.Unmarshal(raw, &asInt); err == nil {
-		return min(asInt, maxExpiresInSeconds)
+		return max(0, min(asInt, maxExpiresInSeconds))
 	}
 	// Try float (handles 3600.5, and 1e20 which no int64 holds).
 	var asFloat float64
@@ -653,7 +653,7 @@ func clampExpiresIn(v float64) int64 {
 	if v >= float64(maxExpiresInSeconds) {
 		return maxExpiresInSeconds
 	}
-	return int64(math.Floor(v))
+	return int64(math.Floor(max(0, v)))
 }
 
 // ForScopes returns the manager that caches the token of one scope set. The

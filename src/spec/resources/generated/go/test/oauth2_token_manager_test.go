@@ -2439,3 +2439,45 @@ func TestOAuth2TokenManager_TheGeneratedDeviceSchemeWrapperPassesTheSpecURLsAndS
 		}
 	})
 }
+
+// bhv: langgo150
+func TestOAuth2TokenManager_CancellingTheContextEndsTheDevicePollAndTheDeviceAuthorizationRequest(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		client := &recordingTokenClient{responses: []fakeResponse{{body: `{"error":"authorization_pending"}`, statusCode: 400}}}
+		authObj := newDeviceAuthenticator(client, nil)
+		ctx, cancel := context.WithCancel(context.Background())
+		started := time.Now()
+		time.AfterFunc(7*time.Second, cancel)
+		err := authObj.PollForTokenContext(ctx, oauth.DeviceAuthorization{DeviceCode: "dev-1", UserCode: "u", VerificationURI: "v", ExpiresIn: 600, Interval: 5})
+		if !errors.Is(err, context.Canceled) || err.Error() != "the call was cancelled: context canceled" {
+			t.Errorf("expected the cancellation, got %v", err)
+		}
+		if waited := time.Since(started); waited != 7*time.Second || client.requestCount() != 1 {
+			t.Errorf("expected the wait to end when the context did, got %v after %d polls", waited, client.requestCount())
+		}
+		expired, stop := context.WithTimeout(context.Background(), time.Second)
+		defer stop()
+		var timeout *apierrors.NetworkTimeoutException
+		if err := authObj.PollForTokenContext(expired, oauth.DeviceAuthorization{DeviceCode: "dev-1", ExpiresIn: 600, Interval: 5}); !errors.As(err, &timeout) {
+			t.Errorf("expected a deadline to be a timeout, got %v", err)
+		}
+	})
+}
+
+// bhv: langgo151
+func TestOAuth2TokenManager_ANegativeIntervalOrLifetimeInADeviceResponseReadsAsZero(t *testing.T) {
+	t.Parallel()
+	for _, value := range []string{"-1", "-1.5", `"-1"`, `"3600."`, `".5"`} {
+		client := &recordingTokenClient{responses: []fakeResponse{{
+			body: `{"device_code":"d","user_code":"u","verification_uri":"https://auth.example.com","expires_in":` + value + `,"interval":` + value + `}`, statusCode: 200,
+		}}}
+		got, err := newDeviceAuthenticator(client, nil).RequestDeviceAuthorization()
+		if err != nil {
+			t.Fatalf("%s: unexpected error: %v", value, err)
+		}
+		if got.Interval != 0 || got.ExpiresIn != 0 {
+			t.Errorf("%s: expected 0 and 0, got %d and %d", value, got.Interval, got.ExpiresIn)
+		}
+	}
+}

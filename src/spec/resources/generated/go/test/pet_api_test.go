@@ -3792,3 +3792,24 @@ func TestPetApi_ARequiredCookieParameterIsSentInTheCookieHeaderWithItsValue(t *t
 		t.Errorf("expected the session cookie sent with its value, got %q", cookie)
 	}
 }
+
+// bhv: langgo156
+func TestPetApi_ADeprecatedOperationIsMarkedOnTheInterfaceOfItsGroup(t *testing.T) {
+	t.Parallel()
+	file, err := parser.ParseFile(token.NewFileSet(), "../pkg/adoptions_api.go", nil, parser.ParseComments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	marked := map[string]bool{}
+	ast.Inspect(file, func(node ast.Node) bool {
+		if iface, ok := node.(*ast.InterfaceType); ok {
+			for _, method := range iface.Methods.List {
+				marked[method.Names[0].Name] = hasDeprecatedParagraph(method.Doc.Text())
+			}
+		}
+		return true
+	})
+	if !marked["FindPetsByStatus"] || !marked["FindPetsByStatusWithHTTPInfo"] {
+		t.Errorf("expected both forms of FindPetsByStatus to be marked, got %v", marked)
+	}
+}

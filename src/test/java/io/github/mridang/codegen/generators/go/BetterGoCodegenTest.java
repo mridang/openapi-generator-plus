@@ -397,14 +397,12 @@ class BetterGoCodegenTest {
     final Map<String, Object> values = Map.of("name", "Token");
     final Map<String, String> plain =
         new BetterGoCodegen().fieldSyntax().write(true, false, false, values::get);
-    assertEquals(List.of("Token", "", ""), masks(plain));
     assertEquals("o.Token = value", plain.get("with"));
     assertEquals("Token: defaultToken,", plain.get("preset"));
     for (final Map<String, String> pointer : List.of(
         new BetterGoCodegen().fieldSyntax().write(true, true, false, values::get),
         new BetterGoCodegen().fieldSyntax().write(false, false, false, values::get),
         new BetterGoCodegen().fieldSyntax().write(false, true, false, values::get))) {
-      assertEquals(List.of("", "Token", ""), masks(pointer));
       assertEquals("o.Token = &value", pointer.get("with"));
       assertEquals("Token: &defaultToken,", pointer.get("preset"));
     }
@@ -424,15 +422,6 @@ class BetterGoCodegenTest {
     assertEquals("NewNullable(defaultLabel)", defaulted.get("holds"));
     assertEquals(".Ptr()", defaulted.get("access"));
     assertEquals("o.Label = Nullable[string]{}", defaulted.get("without"));
-    assertEquals(List.of("", "", "Label"), masks(defaulted));
-  }
-
-  /** The field under the one of the three ways to mask it that applies: a value, a pointer or a Nullable. */
-  private static List<String> masks(final Map<String, String> forms) {
-    return List.of(
-        String.valueOf(forms.get("maskValue")),
-        String.valueOf(forms.get("maskPointer")),
-        String.valueOf(forms.get("maskNullable")));
   }
 
   @Test

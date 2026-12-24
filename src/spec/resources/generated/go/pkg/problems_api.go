@@ -59,7 +59,7 @@ var _ ProblemsApiInterface = (*ProblemsApi)(nil)
 // GetFallback Read a fallback, declaring a default response
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
 //
 // Declared errors:
 //   - HTTP default: *UnexpectedFailureException, whose Body is a UnexpectedFailure
@@ -208,7 +208,7 @@ func (a *ProblemsApi) GetFallbackWithHTTPInfo(ctx context.Context, fallbackId st
 // GetMember Read a member, declaring a 404 with a different schema
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
 //
 // Declared errors:
 //   - HTTP 404: *MemberNotFoundException, whose Body is a MemberNotFound
@@ -357,7 +357,7 @@ func (a *ProblemsApi) GetMemberWithHTTPInfo(ctx context.Context, memberId string
 // GetProject Read a project, declaring a 404 with its own schema
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
 //
 // Declared errors:
 //   - HTTP 404: *ProjectNotFoundException, whose Body is a ProjectNotFound
@@ -506,7 +506,7 @@ func (a *ProblemsApi) GetProjectWithHTTPInfo(ctx context.Context, projectId stri
 // GetRange Read a range, declaring one schema for every 4XX status
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
 //
 // Declared errors:
 //   - HTTP 4XX: *RejectedRequestException, whose Body is a RejectedRequest
@@ -655,7 +655,7 @@ func (a *ProblemsApi) GetRangeWithHTTPInfo(ctx context.Context, rangeId string, 
 // GetUpstream Read an upstream, declaring one schema for every 5XX status
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
 //
 // Declared errors:
 //   - HTTP 5XX: *UpstreamFailureException, whose Body is a UpstreamFailure
@@ -804,7 +804,7 @@ func (a *ProblemsApi) GetUpstreamWithHTTPInfo(ctx context.Context, upstreamId st
 // TakeLock Take a lock, declaring one schema under two statuses
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
 //
 // Declared errors:
 //   - HTTP 409: *StateConflictException, whose Body is a StateConflict

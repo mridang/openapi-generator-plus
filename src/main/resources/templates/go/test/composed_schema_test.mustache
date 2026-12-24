@@ -65,7 +65,7 @@ func TestComposedSchema_AnUnknownAllOfDiscriminatorValueFailsAndTheErrorNamesThe
 	if err == nil {
 		t.Fatal("expected an error for the unknown discriminator value")
 	}
-	if !strings.Contains(err.Error(), `"boat"`) {
+	if !strings.Contains(err.Error(), "'boat'") {
 		t.Errorf("expected the unknown value named in the error, got: %v", err)
 	}
 }
@@ -240,11 +240,8 @@ func TestComposedSchema_AnUnknownDiscriminatorValueRaisesASerializationError(t *
 	if err == nil {
 		t.Fatalf("expected error for unknown discriminator value 'raw', got nil")
 	}
-	if !strings.Contains(err.Error(), "unknown discriminator") {
-		t.Errorf("expected 'unknown discriminator' in error message, got: %v", err)
-	}
-	if !strings.Contains(err.Error(), `"raw"`) {
-		t.Errorf("expected the unknown value named in the error message, got: %v", err)
+	if err.Error() != "unknown discriminator value for PetFood: 'raw'" {
+		t.Errorf("expected the model and the unknown value named in the error message, got: %v", err)
 	}
 }
 
@@ -356,7 +353,7 @@ func TestComposedSchema_AUnionBodyThatCannotBeDecodedRaisesTheSerializationError
 	t.Parallel()
 	var food models.PetFood
 	err := json.Unmarshal([]byte(`{"FOODTYPE":"dry","weightKg":2.5}`), &food)
-	if err == nil || err.Error() != `missing discriminator property "foodType" for PetFood` {
+	if err == nil || err.Error() != "missing discriminator property 'foodType' for PetFood" {
 		t.Fatalf("expected the mis-cased discriminator key to be ignored, got %v", err)
 	}
 }
@@ -479,20 +476,9 @@ func TestComposedSchema_AnAnyOfKeepsAllMatchingVariantsMedicationAndSurgeryLossl
 	if err != nil {
 		t.Fatalf("failed to serialize co-satisfied PetTreatment: %v", err)
 	}
-	var parsed map[string]any
-	if err := json.Unmarshal(data, &parsed); err != nil {
-		t.Fatalf("failed to parse serialized JSON: %v", err)
-	}
-	for _, field := range []string{"drugName", "dosage", "procedureName", "durationMinutes"} {
-		if _, ok := parsed[field]; !ok {
-			t.Errorf("expected field %q in re-serialized JSON, got %s", field, string(data))
-		}
-	}
-	if parsed["drugName"] != "Amoxicillin" {
-		t.Errorf("expected drugName 'Amoxicillin', got %v", parsed["drugName"])
-	}
-	if parsed["procedureName"] != "Spay" {
-		t.Errorf("expected procedureName 'Spay', got %v", parsed["procedureName"])
+	// The keys follow the declaration order of the variants and of their properties.
+	if string(data) != string(jsonData) {
+		t.Errorf("expected %s, got %s", jsonData, data)
 	}
 }
 
@@ -514,18 +500,10 @@ func TestComposedSchema_AnyOfSharedPropertyCollisionKeepsTheLastVariantEmittedOn
 	if err != nil {
 		t.Fatalf("failed to serialize PetTreatment: %v", err)
 	}
-
-	var parsed map[string]any
-	if err := json.Unmarshal(data, &parsed); err != nil {
-		t.Fatalf("failed to parse serialized JSON: %v", err)
-	}
-	// Surgery is the later member, so its `notes` wins the collision.
-	if parsed["notes"] != "from-surgery" {
-		t.Errorf("expected notes 'from-surgery' (last variant wins), got %v", parsed["notes"])
-	}
-	// `notes` appears exactly once — no duplicate JSON key.
-	if n := strings.Count(string(data), `"notes"`); n != 1 {
-		t.Errorf("expected `notes` key exactly once, got %d in %s", n, string(data))
+	// Surgery is the later member, so its `notes` wins the collision; the key is
+	// written once, where Medication declares it.
+	if want := `{"drugName":"Amoxicillin","notes":"from-surgery","procedureName":"Spay"}`; string(data) != want {
+		t.Errorf("expected %s, got %s", want, data)
 	}
 }
 
@@ -959,6 +937,30 @@ func TestComposedSchema_SerializingAUnionHoldingAValueOutsideItsVariantsFailsWit
 			t.Errorf("%s: expected a not-a-variant error, got %v", name, err)
 		}
 	}
+	for name, treatment := range map[string]models.PetTreatment{
+		"foreign value in an anyOf": models.NewPetTreatment("kibble"),
+		"zero anyOf":                {},
+	} {
+		if _, err := json.Marshal(treatment); err == nil || !strings.Contains(err.Error(), "is not a variant of PetTreatment") {
+			t.Errorf("%s: expected a not-a-variant error, got %v", name, err)
+		}
+	}
+}
+
+// bhv: langgo143
+func TestComposedSchema_AUnionPrintsTheValueItHoldsAloneAndInsideAModel(t *testing.T) {
+	t.Parallel()
+	level := models.NewReadingLevelFromString("novice")
+	if got := level.String(); got != `"novice"` {
+		t.Errorf("expected the held value, got %s", got)
+	}
+	if got := models.NewReading(level).String(); got != `{"level":"novice"}` {
+		t.Errorf("expected the model to print the value its union holds, got %s", got)
+	}
+	food := models.NewPetFoodFromDryFood(*models.NewDryFood(2.5))
+	if got := food.String(); got != `{"foodType":"dry","weightKg":2.5}` {
+		t.Errorf("expected the held variant, got %s", got)
+	}
 }
 
 // bhv: unions044
@@ -1120,6 +1122,14 @@ func TestComposedSchema_TwoUnionValuesBuiltFromTheSameDataCompareEqualDecodedOrB
 	b := models.NewPetTreatment(models.Medication{})
 	if !a.Equal(&b) {
 		t.Errorf("expected the same data to compare equal, got %+v and %+v", a, b)
+	}
+	// 45 decodes as every variant, and still equals the value of one factory.
+	var decoded models.DossierSeconds
+	if err := json.Unmarshal([]byte(`45`), &decoded); err != nil {
+		t.Fatalf("failed to decode DossierSeconds: %v", err)
+	}
+	if built := models.NewDossierSeconds(45.0); !decoded.Equal(&built) {
+		t.Errorf("expected the decoded value to equal the built one, got %v and %v", decoded, built)
 	}
 }
 

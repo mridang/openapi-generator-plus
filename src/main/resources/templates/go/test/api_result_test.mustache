@@ -148,3 +148,19 @@ func TestApiResult_TheHeadersOfAnAPIResultAreAReadOnlyCopyTakenWhenTheResultIsBu
 		t.Errorf("expected the headers to survive the source change, got %v", result.Headers)
 	}
 }
+
+// bhv: langgo153
+func TestApiResult_TheResponseHeadersCanBeCopiedWithoutSomeAndTestedForEmptiness(t *testing.T) {
+	t.Parallel()
+	headers := {{packageName}}.NewResponseHeaders(map[string][]string{"X-One": {"1"}, "X-Two": {"2", "3"}})
+	rest := headers.Without("x-ONE", "x-absent")
+	if got := rest.Names(); len(got) != 1 || got[0] != "x-two" || len(rest.Values("X-Two")) != 2 {
+		t.Errorf("expected only X-Two to be left, got %v", got)
+	}
+	if headers.Get("X-One") != "1" {
+		t.Error("expected the original to keep its headers")
+	}
+	if headers.IsEmpty() || !rest.Without("X-Two").IsEmpty() {
+		t.Error("expected only the copy without its last header to be empty")
+	}
+}

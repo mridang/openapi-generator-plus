@@ -28,7 +28,7 @@ import (
 
 // Response headers render in the error text as compact JSON: sorted keys and unescaped slashes.
 // bhv: errors050
-func TestApiError_ResponseHeadersRenderInTheErrorTextAsCompactSortedJSON(t *testing.T) {
+func TestApiException_ResponseHeadersRenderInTheErrorTextAsCompactSortedJSON(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(302, "moved", "", petstore.NewResponseHeaders(map[string][]string{
 		"x-b":      {"2"},
@@ -43,7 +43,7 @@ func TestApiError_ResponseHeadersRenderInTheErrorTextAsCompactSortedJSON(t *test
 
 // An empty error message falls back to the generic error line.
 // bhv: errors051
-func TestApiError_AnEmptyErrorMessageFallsBackToTheGenericErrorLine(t *testing.T) {
+func TestApiException_AnEmptyErrorMessageFallsBackToTheGenericErrorLine(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(502, "", "", petstore.NewResponseHeaders(nil), nil, nil)
 	want := "Error message: the server returns an error\nHTTP status code: 502"
@@ -54,7 +54,7 @@ func TestApiError_AnEmptyErrorMessageFallsBackToTheGenericErrorLine(t *testing.T
 
 // A typed client error is caught by a base API error catch and chains to the API error root.
 // bhv: errors052
-func TestApiError_ATypedClientErrorIsCaughtByABaseAPIErrorHandlerAndChainsToTheRoot(t *testing.T) {
+func TestApiException_ATypedClientErrorIsCaughtByABaseAPIErrorHandlerAndChainsToTheRoot(t *testing.T) {
 	t.Parallel()
 	err := apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), "")
 
@@ -73,7 +73,7 @@ func TestApiError_ATypedClientErrorIsCaughtByABaseAPIErrorHandlerAndChainsToTheR
 
 // Each named error pins its own HTTP status code.
 // bhv: errors053
-func TestApiError_EachNamedErrorPinsItsOwnHTTPStatusCode(t *testing.T) {
+func TestApiException_EachNamedErrorPinsItsOwnHTTPStatusCode(t *testing.T) {
 	t.Parallel()
 	for _, status := range []int{400, 401, 403, 404, 409, 422, 429} {
 		err := apierrors.FromResponse(status, petstore.NewResponseHeaders(nil), "")
@@ -86,7 +86,7 @@ func TestApiError_EachNamedErrorPinsItsOwnHTTPStatusCode(t *testing.T) {
 
 // Status error constructors default the response context to null.
 // bhv: errors055
-func TestApiError_StatusErrorConstructorsDefaultTheResponseContextToNull(t *testing.T) {
+func TestApiException_StatusErrorConstructorsDefaultTheResponseContextToNull(t *testing.T) {
 	t.Parallel()
 	err := apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), "")
 
@@ -107,7 +107,7 @@ func TestApiError_StatusErrorConstructorsDefaultTheResponseContextToNull(t *test
 
 // A status at or above 600 yields the base error and not a server error.
 // bhv: errors056
-func TestApiError_AStatusAtOrAbove600YieldsTheBaseErrorAndNotAServerError(t *testing.T) {
+func TestApiException_AStatusAtOrAbove600YieldsTheBaseErrorAndNotAServerError(t *testing.T) {
 	t.Parallel()
 	err := apierrors.FromResponse(600, petstore.NewResponseHeaders(map[string][]string{"x-request-id": {"abc"}}), "")
 
@@ -126,7 +126,7 @@ func TestApiError_AStatusAtOrAbove600YieldsTheBaseErrorAndNotAServerError(t *tes
 
 // Every error type is declared in the errors package and the root package exports it under the same type.
 // bhv: errors044
-func TestApiError_EveryErrorLivesInTheErrorsPackageAndThePackageRootExportsIt(t *testing.T) {
+func TestApiException_EveryErrorLivesInTheErrorsPackageAndThePackageRootExportsIt(t *testing.T) {
 	t.Parallel()
 	types := []reflect.Type{
 		reflect.TypeOf((*petstore.ApiException)(nil)),
@@ -184,11 +184,11 @@ var (
 	_ apierrors.OpenAPIException = (*apierrors.OAuth2ServerException)(nil)
 )
 
-// TestApiError_ForeignError_DoesNotSatisfyOpenAPIError confirms the brand is exclusive:
+// TestApiException_ForeignError_DoesNotSatisfyOpenAPIError confirms the brand is exclusive:
 // an arbitrary error, even one wrapping nothing SDK-shaped, must not match
 // OpenAPIException, or errors.As against the brand would tell a caller nothing.
 // bhv: errors076
-func TestApiError_AnErrorTheSDKDidNotRaiseIsNotClassifiedAsOneOfItsOwnEvenWhenWrapped(t *testing.T) {
+func TestApiException_AnErrorTheSDKDidNotRaiseIsNotClassifiedAsOneOfItsOwnEvenWhenWrapped(t *testing.T) {
 	t.Parallel()
 	for _, err := range []error{errors.New("boom"), fmt.Errorf("wrapped: %w", errors.New("boom"))} {
 		if _, ok := err.(OpenAPIErrorBrand); ok {
@@ -204,10 +204,10 @@ func TestApiError_AnErrorTheSDKDidNotRaiseIsNotClassifiedAsOneOfItsOwnEvenWhenWr
 // OpenAPIErrorBrand aliases the brand so the type assertion above reads as one.
 type OpenAPIErrorBrand = apierrors.OpenAPIException
 
-// TestApiError_NetworkErrors_AreApiErrorsWithStatusZero confirms the transport errors
+// TestApiException_NetworkErrors_AreApiErrorsWithStatusZero confirms the transport errors
 // carry status 0, keep their cause and satisfy the brand.
 // bhv: errors020
-func TestApiError_ANetworkErrorIsAnAPIErrorWithStatusZero(t *testing.T) {
+func TestApiException_ANetworkErrorIsAnAPIErrorWithStatusZero(t *testing.T) {
 	t.Parallel()
 	cause := errors.New("connection refused")
 	var netErr error = apierrors.NewNetworkException("request failed", cause)
@@ -241,11 +241,11 @@ func TestApiError_ANetworkErrorIsAnAPIErrorWithStatusZero(t *testing.T) {
 	}
 }
 
-// TestApiError_TypedErrors_MatchTheirParentsViaErrorsAs confirms the hierarchy reads the
+// TestApiException_TypedErrors_MatchTheirParentsViaErrorsAs confirms the hierarchy reads the
 // same as in the other SDKs: a *NotFoundException is a *ClientException and an
 // *ApiException, and an *InternalServerErrorException is a *ServerException and an *ApiException.
 // bhv: errors095
-func TestApiError_ATypedErrorForA4xxOr5xxStatusIsFoundByItsStatusClassFamilyCheck(t *testing.T) {
+func TestApiException_ATypedErrorForA4xxOr5xxStatusIsFoundByItsStatusClassFamilyCheck(t *testing.T) {
 	t.Parallel()
 	notFound := apierrors.FromResponse(404, petstore.NewResponseHeaders(nil), "")
 	if _, ok := notFound.(*apierrors.NotFoundException); !ok {
@@ -283,7 +283,7 @@ func TestApiError_ATypedErrorForA4xxOr5xxStatusIsFoundByItsStatusClassFamilyChec
 }
 
 // bhv: errors004
-func TestApiError_ExposesStatusCodeMessageBodyHeadersErrorBody(t *testing.T) {
+func TestApiException_ExposesStatusCodeMessageBodyHeadersErrorBody(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(
 		404,
@@ -312,7 +312,7 @@ func TestApiError_ExposesStatusCodeMessageBodyHeadersErrorBody(t *testing.T) {
 }
 
 // bhv: errors021
-func TestApiError_NullHeadersAndBodyMarkTransportNoResponse(t *testing.T) {
+func TestApiException_NullHeadersAndBodyMarkTransportNoResponse(t *testing.T) {
 	t.Parallel()
 	/* apierror-responsebody-headers-nullable-split: nil is distinct from an
 	 * empty header map / empty body, so a pre-response transport failure can
@@ -328,7 +328,7 @@ func TestApiError_NullHeadersAndBodyMarkTransportNoResponse(t *testing.T) {
 }
 
 // bhv: langgo009
-func TestApiError_ErrorImplementsErrorInterface(t *testing.T) {
+func TestApiException_ErrorImplementsErrorInterface(t *testing.T) {
 	t.Parallel()
 	var err error = apierrors.NewApiException(500, "boom", "", petstore.NewResponseHeaders(nil), nil, nil)
 
@@ -341,7 +341,7 @@ func TestApiError_ErrorImplementsErrorInterface(t *testing.T) {
 }
 
 // bhv: errors013
-func TestApiError_GetTypedErrorBodyDeserializesTheBodyIntoTheGivenClass(t *testing.T) {
+func TestApiException_GetTypedErrorBodyDeserializesTheBodyIntoTheGivenClass(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(400, "bad request", `{"id":42,"name":"Dogs"}`, petstore.NewResponseHeaders(nil), nil, nil)
 
@@ -358,7 +358,7 @@ func TestApiError_GetTypedErrorBodyDeserializesTheBodyIntoTheGivenClass(t *testi
 }
 
 // bhv: errors015
-func TestApiError_GetTypedErrorBodyReturnsNullWhenThereIsNoResponseBody(t *testing.T) {
+func TestApiException_GetTypedErrorBodyReturnsNullWhenThereIsNoResponseBody(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(500, "oops", "", petstore.NewResponseHeaders(nil), nil, nil)
 
@@ -376,7 +376,7 @@ func TestApiError_GetTypedErrorBodyReturnsNullWhenThereIsNoResponseBody(t *testi
 // FromResponse must leave errorBody nil (parse skipped) rather than recursing,
 // and GetTypedErrorBody must return an error instead of parsing it.
 // bhv: errors009
-func TestApiError_ADeeplyNestedErrorBodyIsRefused(t *testing.T) {
+func TestApiException_ADeeplyNestedErrorBodyIsRefused(t *testing.T) {
 	t.Parallel()
 	// 1001 `[` exceeds the 1000 cap.
 	deep := strings.Repeat("[", 1001) + strings.Repeat("]", 1001)
@@ -404,7 +404,7 @@ func TestApiError_ADeeplyNestedErrorBodyIsRefused(t *testing.T) {
 }
 
 // bhv: errors017
-func TestApiError_TheTypedErrorBodyOfAMalformedJSONBodyRaisesASerializationError(t *testing.T) {
+func TestApiException_TheTypedErrorBodyOfAMalformedJSONBodyRaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(400, "bad request", `{"id":`, petstore.NewResponseHeaders(nil), nil, nil)
 
@@ -420,7 +420,7 @@ func TestApiError_TheTypedErrorBodyOfAMalformedJSONBodyRaisesASerializationError
 }
 
 // bhv: errors072
-func TestApiError_ATypedViewOfAnErrorBodyWithAByteOrderMarkDecodesTheSameAsWithoutIt(t *testing.T) {
+func TestApiException_ATypedViewOfAnErrorBodyWithAByteOrderMarkDecodesTheSameAsWithoutIt(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(400, "bad request", "\xEF\xBB\xBF"+`{"id":7}`, petstore.NewResponseHeaders(nil), nil, nil)
 
@@ -434,7 +434,7 @@ func TestApiError_ATypedViewOfAnErrorBodyWithAByteOrderMarkDecodesTheSameAsWitho
 }
 
 // bhv: errors014
-func TestApiError_GetTypedErrorBodyIgnoresExtraneousFieldsNotOnTheModel(t *testing.T) {
+func TestApiException_GetTypedErrorBodyIgnoresExtraneousFieldsNotOnTheModel(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(422, "unprocessable", `{"id":1,"name":"Cat","extra":"drop-me"}`, petstore.NewResponseHeaders(nil), nil, nil)
 
@@ -450,7 +450,7 @@ func TestApiError_GetTypedErrorBodyIgnoresExtraneousFieldsNotOnTheModel(t *testi
 	}
 }
 
-// TestApiError_FieldsAreImmutable confirms the error state is set once at
+// TestApiException_FieldsAreImmutable confirms the error state is set once at
 // construction and is no longer settable from outside the package. The struct
 // fields are unexported, so the only construction path is NewApiException /
 // FromResponse and callers can read state exclusively through the getters.
@@ -460,7 +460,7 @@ func TestApiError_GetTypedErrorBodyIgnoresExtraneousFieldsNotOnTheModel(t *testi
 //	err.statusCode = 500 // cannot refer to unexported field 'statusCode'
 //
 // bhv: langgo010
-func TestApiError_ErrorFieldsAreImmutable(t *testing.T) {
+func TestApiException_ErrorFieldsAreImmutable(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(404, "not found", "body", petstore.NewResponseHeaders(map[string][]string{"k": {"v"}}), "parsed", nil)
 
@@ -487,12 +487,12 @@ func TestApiError_ErrorFieldsAreImmutable(t *testing.T) {
 	}
 }
 
-// TestApiError_FromResponse_MapsEveryStatusToItsType confirms the public status factory
+// TestApiException_FromResponse_MapsEveryStatusToItsType confirms the public status factory
 // that every generated operation and the OpenID Connect discovery request use
 // builds the most specific type for each status, and keeps the status, headers
 // and body on the embedded ApiException.
 // bhv: errors006
-func TestApiError_FromResponseMapsEveryStatusToItsException(t *testing.T) {
+func TestApiException_FromResponseMapsEveryStatusToItsException(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		status int
@@ -553,10 +553,10 @@ func TestApiError_FromResponseMapsEveryStatusToItsException(t *testing.T) {
 	}
 }
 
-// TestApiError_ThePackagesRootModuleReExportsEveryErrorTypeInTheErrorTree confirms every error type can be named
+// TestApiException_ThePackagesRootModuleReExportsEveryErrorTypeInTheErrorTree confirms every error type can be named
 // from the package root as well as from the errors package.
 // bhv: misc283
-func TestApiError_ThePackagesRootModuleReExportsEveryErrorTypeInTheErrorTree(t *testing.T) {
+func TestApiException_ThePackagesRootModuleReExportsEveryErrorTypeInTheErrorTree(t *testing.T) {
 	t.Parallel()
 	var (
 		_ petstore.OpenAPIException = (*petstore.ApiException)(nil)
@@ -600,10 +600,10 @@ func TestApiError_ThePackagesRootModuleReExportsEveryErrorTypeInTheErrorTree(t *
 	}
 }
 
-// TestApiError_SatisfiesOpenAPIError confirms a plain *ApiException is recognised as
+// TestApiException_SatisfiesOpenAPIError confirms a plain *ApiException is recognised as
 // the branded root, both by direct assertion and via errors.As.
 // bhv: errors018
-func TestApiError_OpenAPIATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSDKErrorFamily(t *testing.T) {
+func TestApiException_OpenAPIATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSDKErrorFamily(t *testing.T) {
 	t.Parallel()
 	var err error = apierrors.NewApiException(500, "boom", "", petstore.NewResponseHeaders(nil), nil, nil)
 
@@ -622,13 +622,13 @@ func TestApiError_OpenAPIATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSDKErrorFa
 	}
 }
 
-// TestApiError_OpenAPIATypedInternalServerErrorIsAnAPIErrorAServerErrorAndTheBrandedRoot confirms a typed 4xx/5xx error
+// TestApiException_OpenAPIATypedInternalServerErrorIsAnAPIErrorAServerErrorAndTheBrandedRoot confirms a typed 4xx/5xx error
 // is matchable as OpenAPIException and as the specific typed error through
 // errors.As, and — because it embeds ApiException — promotes the ApiException getters.
 // This preserves how consumers currently narrow typed errors while adding the
 // branded root.
 // bhv: errors047
-func TestApiError_OpenAPIATypedInternalServerErrorIsAnAPIErrorAServerErrorAndTheBrandedRoot(t *testing.T) {
+func TestApiException_OpenAPIATypedInternalServerErrorIsAnAPIErrorAServerErrorAndTheBrandedRoot(t *testing.T) {
 	t.Parallel()
 	err := apierrors.FromResponse(404, petstore.NewResponseHeaders(nil), `{"k":"v"}`)
 
@@ -654,11 +654,11 @@ func TestApiError_OpenAPIATypedInternalServerErrorIsAnAPIErrorAServerErrorAndThe
 	}
 }
 
-// TestApiError_TheOAuth2ErrorsAreRootedAtTheBrandedBaseNotAtApiError pins that the OAuth2 errors hang off the branded root alone:
+// TestApiException_TheOAuth2ErrorsAreRootedAtTheBrandedBaseNotAtApiError pins that the OAuth2 errors hang off the branded root alone:
 // they satisfy OpenAPIException but are not an *ApiException, so a caller that
 // narrows on ApiException never mistakes a token failure for an HTTP status error.
 // bhv: errors045
-func TestApiError_TheOAuth2ErrorsAreRootedAtTheBrandedBaseNotAtApiError(t *testing.T) {
+func TestApiException_TheOAuth2ErrorsAreRootedAtTheBrandedBaseNotAtApiError(t *testing.T) {
 	t.Parallel()
 	errs := []error{
 		apierrors.NewOAuth2ServerException(400, "invalid_grant", "", "", "{}"),
@@ -675,10 +675,10 @@ func TestApiError_TheOAuth2ErrorsAreRootedAtTheBrandedBaseNotAtApiError(t *testi
 	}
 }
 
-// TestApiError_Oauth2ServerExceptionMessageHasThreeForms pins the three forms of the OAuth2 server error message: a raw
+// TestApiException_Oauth2ServerExceptionMessageHasThreeForms pins the three forms of the OAuth2 server error message: a raw
 // body when there is no code, the code alone, and the code with its description.
 // bhv: errors046
-func TestApiError_Oauth2ServerExceptionMessageHasThreeForms(t *testing.T) {
+func TestApiException_Oauth2ServerExceptionMessageHasThreeForms(t *testing.T) {
 	t.Parallel()
 	raw := apierrors.NewOAuth2ServerException(502, "", "", "", "<html>bad gateway</html>")
 	code := apierrors.NewOAuth2ServerException(400, "invalid_grant", "", "", "{}")
@@ -697,7 +697,7 @@ func TestApiError_Oauth2ServerExceptionMessageHasThreeForms(t *testing.T) {
 
 // An OAuth2 server error with a code and no description names the status and the code.
 // bhv: errors049
-func TestApiError_AnOAuth2ServerErrorMessageNamesTheStatusAndTheErrorCode(t *testing.T) {
+func TestApiException_AnOAuth2ServerErrorMessageNamesTheStatusAndTheErrorCode(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewOAuth2ServerException(401, "invalid_client", "", "", "{}")
 	msg := err.Error()
@@ -721,10 +721,10 @@ func TestOAuth2ServerError_AnOAuth2ServerErrorWithoutAnErrorCodeNamesTheStatusAn
 	}
 }
 
-// TestApiError_ABadRequestErrorIsAClientErrorAnAPIErrorAndAnOpenAPIError pins that a bad request error is every level of the hierarchy
+// TestApiException_ABadRequestErrorIsAClientErrorAnAPIErrorAndAnOpenAPIError pins that a bad request error is every level of the hierarchy
 // at once: a client error, an API error and the branded root.
 // bhv: errors061
-func TestApiError_ABadRequestErrorIsAClientErrorAnAPIErrorAndAnOpenAPIError(t *testing.T) {
+func TestApiException_ABadRequestErrorIsAClientErrorAnAPIErrorAndAnOpenAPIError(t *testing.T) {
 	t.Parallel()
 	err := apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), "")
 
@@ -742,10 +742,10 @@ func TestApiError_ABadRequestErrorIsAClientErrorAnAPIErrorAndAnOpenAPIError(t *t
 	}
 }
 
-// TestApiError_AnEmptyErrorMessageRendersTheDefaultTextLikeAMissingOne pins that an empty message renders the default text, with or
+// TestApiException_AnEmptyErrorMessageRendersTheDefaultTextLikeAMissingOne pins that an empty message renders the default text, with or
 // without a status, exactly as a missing message does.
 // bhv: errors064
-func TestApiError_AnEmptyErrorMessageRendersTheDefaultTextLikeAMissingOne(t *testing.T) {
+func TestApiException_AnEmptyErrorMessageRendersTheDefaultTextLikeAMissingOne(t *testing.T) {
 	t.Parallel()
 	const defaultText = "Error message: the server returns an error"
 
@@ -757,10 +757,10 @@ func TestApiError_AnEmptyErrorMessageRendersTheDefaultTextLikeAMissingOne(t *tes
 	}
 }
 
-// TestApiError_TheErrorTextCutsALongResponseBodyAt1KiBAndCountsTheBytesLeftOut pins the 1 KiB cap on the body shown in an error text, and that
+// TestApiException_TheErrorTextCutsALongResponseBodyAt1KiBAndCountsTheBytesLeftOut pins the 1 KiB cap on the body shown in an error text, and that
 // the bytes left out are counted in the text while the full body is kept.
 // bhv: errors065
-func TestApiError_TheErrorTextCutsALongResponseBodyAt1KiBAndCountsTheBytesLeftOut(t *testing.T) {
+func TestApiException_TheErrorTextCutsALongResponseBodyAt1KiBAndCountsTheBytesLeftOut(t *testing.T) {
 	t.Parallel()
 	long := strings.Repeat("a", 3000)
 	err := apierrors.NewApiException(502, "bad gateway", long, petstore.NewResponseHeaders(nil), nil, nil)
@@ -773,9 +773,9 @@ func TestApiError_TheErrorTextCutsALongResponseBodyAt1KiBAndCountsTheBytesLeftOu
 	}
 }
 
-// TestApiError_A403ResponseMapsToTheForbiddenError pins that a 403 response is the forbidden error.
+// TestApiException_A403ResponseMapsToTheForbiddenError pins that a 403 response is the forbidden error.
 // bhv: errors059
-func TestApiError_A403ResponseMapsToTheForbiddenError(t *testing.T) {
+func TestApiException_A403ResponseMapsToTheForbiddenError(t *testing.T) {
 	t.Parallel()
 	err := apierrors.FromResponse(403, petstore.NewResponseHeaders(nil), "")
 
@@ -785,10 +785,10 @@ func TestApiError_A403ResponseMapsToTheForbiddenError(t *testing.T) {
 	}
 }
 
-// TestApiError_A429ResponseBecomesATooManyRequestsErrorThatIsAClientError pins that a 429 response is the too-many-requests error and is a
+// TestApiException_A429ResponseBecomesATooManyRequestsErrorThatIsAClientError pins that a 429 response is the too-many-requests error and is a
 // client error.
 // bhv: errors066
-func TestApiError_A429ResponseBecomesATooManyRequestsErrorThatIsAClientError(t *testing.T) {
+func TestApiException_A429ResponseBecomesATooManyRequestsErrorThatIsAClientError(t *testing.T) {
 	t.Parallel()
 	err := apierrors.FromResponse(429, petstore.NewResponseHeaders(nil), "")
 
@@ -802,9 +802,9 @@ func TestApiError_A429ResponseBecomesATooManyRequestsErrorThatIsAClientError(t *
 	}
 }
 
-// TestApiError_A409ResponseBecomesAConflictError pins that a 409 response is the conflict error.
+// TestApiException_A409ResponseBecomesAConflictError pins that a 409 response is the conflict error.
 // bhv: errors067
-func TestApiError_A409ResponseBecomesAConflictError(t *testing.T) {
+func TestApiException_A409ResponseBecomesAConflictError(t *testing.T) {
 	t.Parallel()
 	err := apierrors.FromResponse(409, petstore.NewResponseHeaders(nil), "")
 
@@ -814,9 +814,9 @@ func TestApiError_A409ResponseBecomesAConflictError(t *testing.T) {
 	}
 }
 
-// TestApiError_A422ResponseBecomesAnUnprocessableEntityError pins that a 422 response is the unprocessable entity error.
+// TestApiException_A422ResponseBecomesAnUnprocessableEntityError pins that a 422 response is the unprocessable entity error.
 // bhv: errors068
-func TestApiError_A422ResponseBecomesAnUnprocessableEntityError(t *testing.T) {
+func TestApiException_A422ResponseBecomesAnUnprocessableEntityError(t *testing.T) {
 	t.Parallel()
 	err := apierrors.FromResponse(422, petstore.NewResponseHeaders(nil), "")
 
@@ -826,9 +826,9 @@ func TestApiError_A422ResponseBecomesAnUnprocessableEntityError(t *testing.T) {
 	}
 }
 
-// TestApiError_A500ResponseBecomesAnInternalServerError pins that a 500 response is the internal server error.
+// TestApiException_A500ResponseBecomesAnInternalServerError pins that a 500 response is the internal server error.
 // bhv: errors069
-func TestApiError_A500ResponseBecomesAnInternalServerError(t *testing.T) {
+func TestApiException_A500ResponseBecomesAnInternalServerError(t *testing.T) {
 	t.Parallel()
 	err := apierrors.FromResponse(500, petstore.NewResponseHeaders(nil), "")
 
@@ -838,9 +838,9 @@ func TestApiError_A500ResponseBecomesAnInternalServerError(t *testing.T) {
 	}
 }
 
-// TestApiError_A502ResponseBecomesAServerError pins that a 502 response is a server error.
+// TestApiException_A502ResponseBecomesAServerError pins that a 502 response is a server error.
 // bhv: errors070
-func TestApiError_A502ResponseBecomesAServerError(t *testing.T) {
+func TestApiException_A502ResponseBecomesAServerError(t *testing.T) {
 	t.Parallel()
 	err := apierrors.FromResponse(502, petstore.NewResponseHeaders(nil), "")
 
@@ -850,11 +850,11 @@ func TestApiError_A502ResponseBecomesAServerError(t *testing.T) {
 	}
 }
 
-// TestApiError_SerializationError_SatisfiesOpenAPIErrorAndKeepsCause confirms
+// TestApiException_SerializationError_SatisfiesOpenAPIErrorAndKeepsCause confirms
 // *SerializationException is declared beside the rest of the hierarchy, satisfies
 // the brand, is re-exported by the main package and keeps its cause.
 // bhv: errors025
-func TestApiError_ASerializationErrorIsARootErrorOfTheSDK(t *testing.T) {
+func TestApiException_ASerializationErrorIsARootErrorOfTheSDK(t *testing.T) {
 	t.Parallel()
 	cause := errors.New("unexpected end of JSON input")
 	var err error = apierrors.NewSerializationException("failed to decode", cause)
@@ -879,7 +879,7 @@ func TestApiError_ASerializationErrorIsARootErrorOfTheSDK(t *testing.T) {
 // ApiException base that each typed error embeds, so every typed error reports the same
 // cause through Cause and errors.Is, and a response built without one has none.
 // bhv: errors003
-func TestApiError_EveryStatusSpecificErrorAcceptsAnOptionalCause(t *testing.T) {
+func TestApiException_EveryStatusSpecificErrorAcceptsAnOptionalCause(t *testing.T) {
 	t.Parallel()
 	type causer interface{ Cause() error }
 	cause := errors.New("connection reset by peer")
@@ -929,7 +929,7 @@ func TestApiError_EveryStatusSpecificErrorAcceptsAnOptionalCause(t *testing.T) {
 // own line; an absent part leaves no empty line behind, and an empty message
 // falls back to the generic sentence.
 // bhv: errors088
-func TestApiError_TheRenderedMessageOmitsTheStatusHeaderAndBodySectionsThatAreAbsentOrEmpty(t *testing.T) {
+func TestApiException_TheRenderedMessageOmitsTheStatusHeaderAndBodySectionsThatAreAbsentOrEmpty(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		name string
@@ -973,7 +973,7 @@ func TestApiError_TheRenderedMessageOmitsTheStatusHeaderAndBodySectionsThatAreAb
 // hostile body cannot forge a log line, and masks credential-bearing response
 // headers; the accessors keep the real body and headers.
 // bhv: errors001
-func TestApiError_EscapesControlCharactersInTheRenderedBody(t *testing.T) {
+func TestApiException_EscapesControlCharactersInTheRenderedBody(t *testing.T) {
 	t.Parallel()
 	long := strings.Repeat("x", 1030)
 	capped := apierrors.NewApiException(500, "boom", long, petstore.NewResponseHeaders(nil), nil, nil)
@@ -1024,7 +1024,7 @@ func TestApiError_EscapesControlCharactersInTheRenderedBody(t *testing.T) {
 // and a leading byte order mark included, and never fails on a body it cannot
 // parse: the raw body is still retained.
 // bhv: errors008
-func TestApiError_AnErrorBodyThatStartsWithABOMIsParsed(t *testing.T) {
+func TestApiException_AnErrorBodyThatStartsWithABOMIsParsed(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		name string
@@ -1054,7 +1054,7 @@ func TestApiError_AnErrorBodyThatStartsWithABOMIsParsed(t *testing.T) {
 // An error that knows its request names it on its own line between the message
 // and the status; the path is shown without a query string or fragment.
 // bhv: errors011
-func TestApiError_AnErrorBuiltFromAResponseNamesTheRequestInItsMessageAndFields(t *testing.T) {
+func TestApiException_AnErrorBuiltFromAResponseNamesTheRequestInItsMessageAndFields(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(404, "gone", "nope", petstore.NewResponseHeaders(nil), nil, nil)
 	err.AttachRequest("GET", "/items/7?token=secret#top")
@@ -1068,7 +1068,7 @@ func TestApiError_AnErrorBuiltFromAResponseNamesTheRequestInItsMessageAndFields(
 }
 
 // bhv: errors079
-func TestApiError_AttachingRequestDetailsKeepsTheFirstCompleteRequestAndIgnoresLaterOnes(t *testing.T) {
+func TestApiException_AttachingRequestDetailsKeepsTheFirstCompleteRequestAndIgnoresLaterOnes(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(500, "boom", "", petstore.NewResponseHeaders(nil), nil, nil)
 	err.AttachRequest("", "/missing-method")
@@ -1084,7 +1084,7 @@ func TestApiError_AttachingRequestDetailsKeepsTheFirstCompleteRequestAndIgnoresL
 }
 
 // bhv: errors002
-func TestApiError_EveryStatusExceptionCarriesTheRequestContext(t *testing.T) {
+func TestApiException_EveryStatusExceptionCarriesTheRequestContext(t *testing.T) {
 	t.Parallel()
 	for _, status := range []int{400, 401, 403, 404, 409, 422, 429, 500, 502, 302} {
 		failure := apierrors.FromResponse(status, petstore.NewResponseHeaders(nil), "")
@@ -1105,7 +1105,7 @@ func TestApiError_EveryStatusExceptionCarriesTheRequestContext(t *testing.T) {
 }
 
 // bhv: errors005
-func TestApiError_FromResponseLeavesTheErrorBodyNullWhenTheBodyIsNotJson(t *testing.T) {
+func TestApiException_FromResponseLeavesTheErrorBodyNullWhenTheBodyIsNotJson(t *testing.T) {
 	t.Parallel()
 	var apiErr *apierrors.ApiException
 	if !errors.As(apierrors.FromResponse(500, petstore.NewResponseHeaders(nil), "upstream exploded"), &apiErr) {
@@ -1120,7 +1120,7 @@ func TestApiError_FromResponseLeavesTheErrorBodyNullWhenTheBodyIsNotJson(t *test
 }
 
 // bhv: errors007
-func TestApiError_FromResponseRecordsTheRequestMethodAndPathWithoutTheQueryString(t *testing.T) {
+func TestApiException_FromResponseRecordsTheRequestMethodAndPathWithoutTheQueryString(t *testing.T) {
 	t.Parallel()
 	var apiErr *apierrors.ApiException
 	if !errors.As(apierrors.FromResponse(404, petstore.NewResponseHeaders(nil), ""), &apiErr) {
@@ -1133,7 +1133,7 @@ func TestApiError_FromResponseRecordsTheRequestMethodAndPathWithoutTheQueryStrin
 }
 
 // bhv: errors010
-func TestApiError_AnErrorBuiltFromAResponseKeepsAScalarJSONBodyAsTheErrorBody(t *testing.T) {
+func TestApiException_AnErrorBuiltFromAResponseKeepsAScalarJSONBodyAsTheErrorBody(t *testing.T) {
 	t.Parallel()
 	var apiErr *apierrors.ApiException
 	if !errors.As(apierrors.FromResponse(500, petstore.NewResponseHeaders(nil), `"upstream error"`), &apiErr) {
@@ -1145,7 +1145,7 @@ func TestApiError_AnErrorBuiltFromAResponseKeepsAScalarJSONBodyAsTheErrorBody(t 
 }
 
 // bhv: errors012
-func TestApiError_AnErrorBuiltFromAResponseWithoutARequestKeepsThePlainMessage(t *testing.T) {
+func TestApiException_AnErrorBuiltFromAResponseWithoutARequestKeepsThePlainMessage(t *testing.T) {
 	t.Parallel()
 	var apiErr *apierrors.ApiException
 	if !errors.As(apierrors.FromResponse(404, petstore.NewResponseHeaders(nil), ""), &apiErr) {
@@ -1160,7 +1160,7 @@ func TestApiError_AnErrorBuiltFromAResponseWithoutARequestKeepsThePlainMessage(t
 }
 
 // bhv: errors016
-func TestApiError_TheTypedErrorBodyOfAnEmptyResponseBodyIsNothing(t *testing.T) {
+func TestApiException_TheTypedErrorBodyOfAnEmptyResponseBodyIsNothing(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(503, "unavailable", "", petstore.NewResponseHeaders(nil), nil, nil)
 
@@ -1174,7 +1174,7 @@ func TestApiError_TheTypedErrorBodyOfAnEmptyResponseBodyIsNothing(t *testing.T) 
 }
 
 // bhv: errors019
-func TestApiError_AnAPIErrorCarriesItsStatusInItsStringForm(t *testing.T) {
+func TestApiException_AnAPIErrorCarriesItsStatusInItsStringForm(t *testing.T) {
 	t.Parallel()
 	var err error = apierrors.FromResponse(409, petstore.NewResponseHeaders(nil), "")
 
@@ -1188,7 +1188,7 @@ func TestApiError_AnAPIErrorCarriesItsStatusInItsStringForm(t *testing.T) {
 }
 
 // bhv: errors022
-func TestApiError_OmitsEmptyHeadersAndAnEmptyBody(t *testing.T) {
+func TestApiException_OmitsEmptyHeadersAndAnEmptyBody(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(404, "missing", "", petstore.NewResponseHeaders(nil), nil, nil)
 
@@ -1198,7 +1198,7 @@ func TestApiError_OmitsEmptyHeadersAndAnEmptyBody(t *testing.T) {
 }
 
 // bhv: errors023
-func TestApiError_RenderedFormMasksCredentialHeaders(t *testing.T) {
+func TestApiException_RenderedFormMasksCredentialHeaders(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(401, "denied", "", petstore.NewResponseHeaders(map[string][]string{
 		"Authorization": {"Bearer zz-masked"},
@@ -1214,7 +1214,7 @@ func TestApiError_RenderedFormMasksCredentialHeaders(t *testing.T) {
 }
 
 // bhv: errors024
-func TestApiError_RendersTheMessageStatusHeadersAndBody(t *testing.T) {
+func TestApiException_RendersTheMessageStatusHeadersAndBody(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(502, "bad gateway", "upstream down", petstore.NewResponseHeaders(map[string][]string{"retry-after": {"5"}}), nil, nil)
 
@@ -1224,7 +1224,7 @@ func TestApiError_RendersTheMessageStatusHeadersAndBody(t *testing.T) {
 }
 
 // bhv: errors026
-func TestApiError_TheRequestMethodAndPathAppearOnTheirOwnLineAndNeverCarryTheQueryString(t *testing.T) {
+func TestApiException_TheRequestMethodAndPathAppearOnTheirOwnLineAndNeverCarryTheQueryString(t *testing.T) {
 	t.Parallel()
 	headers := petstore.NewResponseHeaders(map[string][]string{"x-request-id": {"r-1"}})
 	err := apierrors.NewApiException(404, "API returned status code 404", "nope", headers, nil, nil)
@@ -1237,7 +1237,7 @@ func TestApiError_TheRequestMethodAndPathAppearOnTheirOwnLineAndNeverCarryTheQue
 }
 
 // bhv: errors028
-func TestApiError_TheTypedErrorBodyOfAnEmptyBodyIsNothing(t *testing.T) {
+func TestApiException_TheTypedErrorBodyOfAnEmptyBodyIsNothing(t *testing.T) {
 	t.Parallel()
 	var apiErr *apierrors.ApiException
 	if !errors.As(apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), ""), &apiErr) {
@@ -1254,7 +1254,7 @@ func TestApiError_TheTypedErrorBodyOfAnEmptyBodyIsNothing(t *testing.T) {
 }
 
 // bhv: errors029
-func TestApiError_TheTypedErrorBodyDecodesTheRawBodyIntoTheRequestedType(t *testing.T) {
+func TestApiException_TheTypedErrorBodyDecodesTheRawBodyIntoTheRequestedType(t *testing.T) {
 	t.Parallel()
 	var apiErr *apierrors.ApiException
 	if !errors.As(apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), `{"id":9,"name":"Dogs"}`), &apiErr) {
@@ -1271,7 +1271,7 @@ func TestApiError_TheTypedErrorBodyDecodesTheRawBodyIntoTheRequestedType(t *test
 }
 
 // bhv: errors037
-func TestApiError_ThrowsCorrectException(t *testing.T) {
+func TestApiException_ThrowsCorrectException(t *testing.T) {
 	t.Parallel()
 	var notFound *apierrors.NotFoundException
 	if !errors.As(apierrors.FromResponse(404, petstore.NewResponseHeaders(nil), ""), &notFound) {
@@ -1284,7 +1284,7 @@ func TestApiError_ThrowsCorrectException(t *testing.T) {
 }
 
 // bhv: errors073
-func TestApiError_AnErrorBodyWithinTheSharedDepthLimitIsParsedAndKeptAsStructuredData(t *testing.T) {
+func TestApiException_AnErrorBodyWithinTheSharedDepthLimitIsParsedAndKeptAsStructuredData(t *testing.T) {
 	t.Parallel()
 	// 900 nested arrays sit under the 1000 cap, deeper than common parser defaults.
 	deep := strings.Repeat("[", 900) + strings.Repeat("]", 900)
@@ -1304,7 +1304,7 @@ func TestApiError_AnErrorBodyWithinTheSharedDepthLimitIsParsedAndKeptAsStructure
 }
 
 // bhv: errors074
-func TestApiError_AnErrorWithNoHTTPResponseRendersItsTextAsTheMessageAlone(t *testing.T) {
+func TestApiException_AnErrorWithNoHTTPResponseRendersItsTextAsTheMessageAlone(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewNetworkException("connection refused", nil)
 	if got := err.Error(); got != "connection refused" {
@@ -1313,7 +1313,7 @@ func TestApiError_AnErrorWithNoHTTPResponseRendersItsTextAsTheMessageAlone(t *te
 }
 
 // bhv: errors075
-func TestApiError_ARenderedErrorBodyCutAtItsSizeLimitNeverSplitsAMultiByteCharacter(t *testing.T) {
+func TestApiException_ARenderedErrorBodyCutAtItsSizeLimitNeverSplitsAMultiByteCharacter(t *testing.T) {
 	t.Parallel()
 	// The 1024-byte cut falls inside the second byte of a two-byte character.
 	body := "a" + strings.Repeat("\u00e9", 600)
@@ -1327,7 +1327,7 @@ func TestApiError_ARenderedErrorBodyCutAtItsSizeLimitNeverSplitsAMultiByteCharac
 }
 
 // bhv: errors080
-func TestApiError_ATypedHTTPErrorIsCaughtByAHandlerForTheSDKRootErrorAndKeepsItsStatusCode(t *testing.T) {
+func TestApiException_ATypedHTTPErrorIsCaughtByAHandlerForTheSDKRootErrorAndKeepsItsStatusCode(t *testing.T) {
 	t.Parallel()
 	var err error = apierrors.FromResponse(404, petstore.NewResponseHeaders(nil), "")
 
@@ -1345,7 +1345,7 @@ func TestApiError_ATypedHTTPErrorIsCaughtByAHandlerForTheSDKRootErrorAndKeepsIts
 }
 
 // bhv: errors084
-func TestApiError_AnErrorBuiltWithoutAnHTTPResponseReportsAStatusCodeOfZeroByDefault(t *testing.T) {
+func TestApiException_AnErrorBuiltWithoutAnHTTPResponseReportsAStatusCodeOfZeroByDefault(t *testing.T) {
 	t.Parallel()
 	if got := apierrors.NewNetworkException("connection refused", nil).StatusCode(); got != 0 {
 		t.Errorf("expected status 0 for a network error, got %d", got)
@@ -1356,7 +1356,7 @@ func TestApiError_AnErrorBuiltWithoutAnHTTPResponseReportsAStatusCodeOfZeroByDef
 }
 
 // bhv: errors201
-func TestApiError_AnErrorIsRetryableExactlyForTheStatusesTheClientRetries(t *testing.T) {
+func TestApiException_AnErrorIsRetryableExactlyForTheStatusesTheClientRetries(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		status int
@@ -1380,7 +1380,7 @@ func TestApiError_AnErrorIsRetryableExactlyForTheStatusesTheClientRetries(t *tes
 }
 
 // bhv: errors202
-func TestApiError_AnErrorExposesTheXRequestIdResponseHeaderAsItsRequestId(t *testing.T) {
+func TestApiException_AnErrorExposesTheXRequestIdResponseHeaderAsItsRequestId(t *testing.T) {
 	t.Parallel()
 	for name, headers := range map[string]map[string][]string{
 		"mixed case": {"X-Request-ID": {"abc"}},
@@ -1404,7 +1404,7 @@ func TestApiError_AnErrorExposesTheXRequestIdResponseHeaderAsItsRequestId(t *tes
 }
 
 // bhv: errors203
-func TestApiError_TheErrorFactoryOfAnOperationIsChosenByExactStatusThenRangeThenDefault(t *testing.T) {
+func TestApiException_TheErrorFactoryOfAnOperationIsChosenByExactStatusThenRangeThenDefault(t *testing.T) {
 	t.Parallel()
 	labelled := func(label string) apierrors.ErrorFactory {
 		return func(method, path string, statusCode int, headers apierrors.ResponseHeaders, body string) error {
@@ -1434,7 +1434,7 @@ func TestApiError_TheErrorFactoryOfAnOperationIsChosenByExactStatusThenRangeThen
 }
 
 // bhv: errors204
-func TestApiError_ABodyThatDoesNotMatchItsDeclaredErrorSchemaKeepsTheRawBodyAndACause(t *testing.T) {
+func TestApiException_ABodyThatDoesNotMatchItsDeclaredErrorSchemaKeepsTheRawBodyAndACause(t *testing.T) {
 	t.Parallel()
 	got := apierrors.NewUnexpectedFailureExceptionFromResponse("GET", "/x?q=1", 400, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), "[1, 2")
 	want := apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), "[1, 2")
@@ -1457,7 +1457,7 @@ func TestApiError_ABodyThatDoesNotMatchItsDeclaredErrorSchemaKeepsTheRawBodyAndA
 }
 
 // bhv: langgo126
-func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T) {
+func TestApiException_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T) {
 	t.Parallel()
 	t.Run("UnexpectedFailureException", func(t *testing.T) {
 		got := apierrors.NewUnexpectedFailureExceptionFromResponse("GET", "/x?q=1", 400, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7,"error":{"code":"denied"}}`)
@@ -1715,7 +1715,7 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 
 // A carriage return, line feed or other control character in a response body appears escaped in the rendered message.
 // bhv: errors085
-func TestApiError_AControlCharacterInAnErrorBodyAppearsEscapedInTheRenderedMessage(t *testing.T) {
+func TestApiException_AControlCharacterInAnErrorBodyAppearsEscapedInTheRenderedMessage(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(500, "boom", "a\r\nb", petstore.NewResponseHeaders(nil), nil, nil)
 	if strings.Contains(err.Error(), "a\r\nb") {
@@ -1728,7 +1728,7 @@ func TestApiError_AControlCharacterInAnErrorBodyAppearsEscapedInTheRenderedMessa
 
 // The rendered message truncates a body only when it exceeds 1 KiB; the full body stays on the error.
 // bhv: errors086
-func TestApiError_AMessageTruncatesABodyOnlyAbove1KiBAndTheFullBodyStaysOnTheError(t *testing.T) {
+func TestApiException_AMessageTruncatesABodyOnlyAbove1KiBAndTheFullBodyStaysOnTheError(t *testing.T) {
 	t.Parallel()
 	exact := strings.Repeat("a", 1024)
 	if err := apierrors.NewApiException(500, "boom", exact, petstore.NewResponseHeaders(nil), nil, nil); !strings.Contains(err.Error(), exact) || strings.Contains(err.Error(), "more bytes") {
@@ -1743,7 +1743,7 @@ func TestApiError_AMessageTruncatesABodyOnlyAbove1KiBAndTheFullBodyStaysOnTheErr
 
 // Authentication, session and challenge headers are masked in the rendered message.
 // bhv: errors087
-func TestApiError_AuthorizationCookieAndChallengeHeadersAreMaskedInTheRenderedMessage(t *testing.T) {
+func TestApiException_AuthorizationCookieAndChallengeHeadersAreMaskedInTheRenderedMessage(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(401, "denied", "", petstore.NewResponseHeaders(map[string][]string{
 		"Authorization":      {"Bearer s3cret-token"},
@@ -1760,7 +1760,7 @@ func TestApiError_AuthorizationCookieAndChallengeHeadersAreMaskedInTheRenderedMe
 
 // An error with no message, whether null or empty, renders a default message text.
 // bhv: errors089
-func TestApiError_AnErrorWithNoMessageWhetherNullOrEmptyRendersADefaultMessageText(t *testing.T) {
+func TestApiException_AnErrorWithNoMessageWhetherNullOrEmptyRendersADefaultMessageText(t *testing.T) {
 	t.Parallel()
 	if got := apierrors.NewApiException(500, "", "", petstore.NewResponseHeaders(nil), nil, nil).Error(); strings.TrimSpace(got) == "" {
 		t.Errorf("expected a default message text, got %q", got)
@@ -1804,7 +1804,7 @@ func TestFromResponse_AnUnrecognised4xxStatusRaisesTheGenericClientError(t *test
 
 // A typed view of an error body that is valid JSON but not an object is refused with a serialization error.
 // bhv: misc015
-func TestApiError_ATypedErrorBodyThatIsValidJSONButNotAnObjectIsRefusedWithASerializationError(t *testing.T) {
+func TestApiException_ATypedErrorBodyThatIsValidJSONButNotAnObjectIsRefusedWithASerializationError(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(400, "bad", `[1,2]`, petstore.NewResponseHeaders(nil), nil, nil)
 	var target struct {
@@ -1819,7 +1819,7 @@ func TestApiError_ATypedErrorBodyThatIsValidJSONButNotAnObjectIsRefusedWithASeri
 
 // The rendered form of an error body shows at most a fixed number of characters and states how many bytes were omitted.
 // bhv: misc016
-func TestApiError_ARenderedErrorBodyShowsAFixedNumberOfCharactersAndStatesHowManyWereOmitted(t *testing.T) {
+func TestApiException_ARenderedErrorBodyShowsAFixedNumberOfCharactersAndStatesHowManyWereOmitted(t *testing.T) {
 	t.Parallel()
 	body := strings.Repeat("x", 5000)
 	rendered := apierrors.NewApiException(500, "boom", body, petstore.NewResponseHeaders(nil), nil, nil).Error()
@@ -1830,7 +1830,7 @@ func TestApiError_ARenderedErrorBodyShowsAFixedNumberOfCharactersAndStatesHowMan
 
 // The rendered error text shows the request line only when both the request method and the request path are known.
 // bhv: misc020
-func TestApiError_TheRenderedErrorTextShowsTheRequestLineOnlyWhenTheMethodAndPathAreKnown(t *testing.T) {
+func TestApiException_TheRenderedErrorTextShowsTheRequestLineOnlyWhenTheMethodAndPathAreKnown(t *testing.T) {
 	t.Parallel()
 	bare := apierrors.NewApiException(404, "missing", "", petstore.NewResponseHeaders(nil), nil, nil)
 	if strings.Contains(bare.Error(), "Request:") {
@@ -1845,7 +1845,7 @@ func TestApiError_TheRenderedErrorTextShowsTheRequestLineOnlyWhenTheMethodAndPat
 
 // A server error is an instance of the SDK root error type and of the server class it wraps.
 // bhv: misc022
-func TestApiError_AServerErrorIsAnSDKRootErrorWhoseCauseIsTheAPIErrorItWraps(t *testing.T) {
+func TestApiException_AServerErrorIsAnSDKRootErrorWhoseCauseIsTheAPIErrorItWraps(t *testing.T) {
 	t.Parallel()
 	err := apierrors.FromResponse(503, petstore.NewResponseHeaders(nil), "{}")
 	var root apierrors.OpenAPIException
@@ -1857,7 +1857,7 @@ func TestApiError_AServerErrorIsAnSDKRootErrorWhoseCauseIsTheAPIErrorItWraps(t *
 
 // A status code with no specific error class becomes the generic server error for a 5xx, or the generic API error otherwise.
 // bhv: misc023
-func TestApiError_A5xxStatusWithNoSpecificClassIsAGenericServerErrorAndAnyOtherStatusIsAGenericError(t *testing.T) {
+func TestApiException_A5xxStatusWithNoSpecificClassIsAGenericServerErrorAndAnyOtherStatusIsAGenericError(t *testing.T) {
 	t.Parallel()
 	var server *apierrors.ServerException
 	if err := apierrors.FromResponse(599, petstore.NewResponseHeaders(nil), "{}"); !errors.As(err, &server) {
@@ -1891,7 +1891,7 @@ func TestPetApi_ATypedOperationCallFailsWhenTheServerAnswersWithAClientErrorStat
 }
 
 // bhv: errors093
-func TestApiError_AnErrorBuiltFromAResponseExposesTheDecodedErrorBodyAlongsideTheRawBody(t *testing.T) {
+func TestApiException_AnErrorBuiltFromAResponseExposesTheDecodedErrorBodyAlongsideTheRawBody(t *testing.T) {
 	t.Parallel()
 	body := `{"code":"E1"}`
 	err := apierrors.FromResponse(422, petstore.NewResponseHeaders(nil), body)
@@ -1909,7 +1909,7 @@ func TestApiError_AnErrorBuiltFromAResponseExposesTheDecodedErrorBodyAlongsideTh
 }
 
 // bhv: misc095
-func TestApiError_AResponseBodyWithBytesInvalidInItsCharsetDecodesEachBadByteToUFFFD(t *testing.T) {
+func TestApiException_AResponseBodyWithBytesInvalidInItsCharsetDecodesEachBadByteToUFFFD(t *testing.T) {
 	t.Parallel()
 	err := apierrors.FromResponse(500, petstore.NewResponseHeaders(nil), "a\xffb\xfe")
 	if !strings.Contains(err.Error(), "a�b�") {
@@ -1919,7 +1919,7 @@ func TestApiError_AResponseBodyWithBytesInvalidInItsCharsetDecodesEachBadByteToU
 
 // A rendered error body that is cut short states how many bytes were left out.
 // bhv: misc280
-func TestApiError_WhenARenderedMessageTruncatesAResponseBodyItStatesHowManyBytesWereLeftOut(t *testing.T) {
+func TestApiException_WhenARenderedMessageTruncatesAResponseBodyItStatesHowManyBytesWereLeftOut(t *testing.T) {
 	t.Parallel()
 	err := apierrors.FromResponse(500, petstore.NewResponseHeaders(nil), strings.Repeat("a", 1500))
 	if want := "(476 more bytes)"; !strings.Contains(err.Error(), want) {
@@ -1929,7 +1929,7 @@ func TestApiError_WhenARenderedMessageTruncatesAResponseBodyItStatesHowManyBytes
 
 // An OAuth2 server error names both its HTTP status and its OAuth error code.
 // bhv: misc286
-func TestApiError_AnOAuthServerErrorMessageNamesBothItsHTTPStatusAndItsOAuthErrorCode(t *testing.T) {
+func TestApiException_AnOAuthServerErrorMessageNamesBothItsHTTPStatusAndItsOAuthErrorCode(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewOAuth2ServerException(401, "invalid_client", "", "", "{}")
 	if msg := err.Error(); !strings.Contains(msg, "401") || !strings.Contains(msg, "invalid_client") {

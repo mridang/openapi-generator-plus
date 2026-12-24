@@ -12,7 +12,6 @@
 package models
 
 import (
-	"encoding/json"
 	"fmt"
 
 	"petstore/pkg/secret"
@@ -35,33 +34,18 @@ type Account struct {
 // Models may carry map / slice fields (e.g. additionalProperties), so the
 // built-in `==` operator panics at runtime on such values. Comparing the
 // canonical JSON encodings gives a value-equality contract that works for every
-// field shape, matching the equality semantics of the other SDKs.
+// field shape, matching the equality semantics of the other SDKs. Decimals that
+// differ only in trailing zeros are equal.
 func (o *Account) Equal(other *Account) bool {
-	if o == nil || other == nil {
-		return o == other
-	}
-	a, errA := json.Marshal(o)
-	b, errB := json.Marshal(other)
-	if errA != nil || errB != nil {
-		return false
-	}
-	return string(a) == string(b)
+	return equalValues(o, other)
 }
 
-// String returns the model as JSON with every format: password property replaced
-// by "***", so a logged value never shows the secret. The copy is masked, never the
-// receiver, and MarshalJSON (the wire form) still sends the real value.
+// String returns the model as JSON, so a list, map or byte field shows its contents
+// rather than the address fmt prints for a pointer. A secret at any depth is printed
+// as its placeholder, so a logged value never shows it; the receiver is unchanged, and
+// MarshalJSON (the wire form) still sends the real value.
 func (o Account) String() string {
-	masked := o
-	if masked.Password != nil {
-		mask := secret.NewSecretString("***")
-		masked.Password = &mask
-	}
-	data, err := json.Marshal(masked)
-	if err != nil {
-		return "Account{<unprintable>}"
-	}
-	return string(data)
+	return printed("Account", o)
 }
 
 // WithId returns a copy of the model with Id replaced; the receiver is unchanged.
