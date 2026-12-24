@@ -20,7 +20,7 @@ public abstract record PetHousingUpdate : global::System.Text.Json.Serialization
     /// the value names (classic allOf inheritance). A missing or unknown value
     /// fails with a <see cref="global::System.Text.Json.JsonException"/> that names it.
     /// </summary>
-    private sealed class PetHousingUpdateConverter : JsonConverter<PetHousingUpdate>
+    internal sealed class PetHousingUpdateConverter : JsonConverter<PetHousingUpdate>
     {
         public override PetHousingUpdate? Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -51,11 +51,10 @@ public abstract record PetHousingUpdate : global::System.Text.Json.Serialization
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "kennel" =>
-                        global::System.Text.Json.JsonSerializer.Deserialize<PetKennelUpdate>(
-                            raw,
-                            options
-                        ),
+                    "kennel" => global::PetstoreClient.ObjectSerializer.ReadJson<PetKennelUpdate>(
+                        raw,
+                        options
+                    ),
                     _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown discriminator value for PetHousingUpdate: '{discValue}'"
                     ),
@@ -72,7 +71,7 @@ public abstract record PetHousingUpdate : global::System.Text.Json.Serialization
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value,
                 value.GetType(),
