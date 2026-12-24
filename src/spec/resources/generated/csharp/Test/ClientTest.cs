@@ -1259,9 +1259,9 @@ public sealed class ClientTest : IDisposable
         Assert.Equal("Bearer explicit-token", handler.Authorization);
     }
 
-    [Fact(DisplayName = "a token from a provider function of the client is obtained again for each request")]
-    [Trait("bhv", "langcsharp100")]
-    public async global::System.Threading.Tasks.Task ATokenFromAProviderFunctionOfTheClientIsObtainedAgainForEachRequest()
+    [Fact(DisplayName = "a key from a provider function is obtained again for each request")]
+    [Trait("bhv", "auth005")]
+    public async global::System.Threading.Tasks.Task AKeyFromAProviderFunctionIsObtainedAgainForEachRequest()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();

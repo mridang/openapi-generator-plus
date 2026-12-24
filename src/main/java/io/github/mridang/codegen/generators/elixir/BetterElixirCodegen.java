@@ -883,6 +883,24 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                             "server_variable_test.exs");
             filePlan.add(
                             "test/api_result_test.mustache", "test", "api_result_test.exs");
+            filePlan.add(
+                            "test/response_headers_test.mustache",
+                            "test",
+                            "response_headers_test.exs");
+            filePlan.add(
+                            "test/body_source_test.mustache", "test", "body_source_test.exs");
+            filePlan.add(
+                            "test/main_module_test.mustache",
+                            "test",
+                            Optional.ofNullable((String) additionalProperties.get("packageName"))
+                                            .orElse(packageName)
+                                    + "_test.exs");
+            filePlan.add(
+                            "test/page_test.mustache", "test", "page_test.exs");
+            filePlan.add(
+                            "test/paginator_test.mustache",
+                            "test",
+                            "paginator_test.exs");
         });
 
         filePlan.when(FileCondition.TESTS, () -> {
@@ -912,20 +930,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                             "client_test.exs");
             filePlan.add(
                             "test/api_exception_test.mustache", "test", "api_exception_test.exs");
-            filePlan.add(
-                            "test/response_headers_test.mustache",
-                            "test",
-                            "response_headers_test.exs");
-            filePlan.add(
-                            "test/body_source_test.mustache", "test", "body_source_test.exs");
-            filePlan.add(
-                            "test/main_module_test.mustache", "test", packageName + "_test.exs");
-            filePlan.add(
-                            "test/page_test.mustache", "test", "page_test.exs");
-            filePlan.add(
-                            "test/paginator_test.mustache",
-                            "test",
-                            "paginator_test.exs");
             filePlan.add(
                             "test/metadata_test.mustache", "test", "metadata_test.exs");
             filePlan.add("test/readme_test.mustache", "test", "readme_test.exs");

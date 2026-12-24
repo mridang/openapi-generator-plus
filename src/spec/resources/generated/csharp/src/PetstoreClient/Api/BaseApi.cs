@@ -1371,9 +1371,8 @@ public abstract class BaseApi
                             );
                     }
                     else if (
-                        responseContentType != null
+                        !string.IsNullOrEmpty(responseContentType)
                         && !HeaderSelector.IsJsonMime(responseContentType)
-                        && !(responseContentType.Length == 0 && typeof(T) == typeof(string))
                     )
                     {
                         /* A non-JSON success body is only usable as text for a string

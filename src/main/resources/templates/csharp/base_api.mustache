@@ -1182,11 +1182,7 @@ public abstract class BaseApi
                         : DecodeBinaryText(response.Body)
                 );
             }
-            else if (
-                responseContentType != null
-                && !HeaderSelector.IsJsonMime(responseContentType)
-                && !(responseContentType.Length == 0 && typeof(T) == typeof(string))
-            )
+            else if (!string.IsNullOrEmpty(responseContentType) && !HeaderSelector.IsJsonMime(responseContentType))
             {
                 /* A non-JSON success body is only usable as text for a string
                    return; any other return type is a serialization error that
