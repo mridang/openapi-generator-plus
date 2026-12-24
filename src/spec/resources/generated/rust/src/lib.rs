@@ -29,6 +29,8 @@ pub mod api_result;
 pub mod api_stream_response;
 pub(crate) mod link_header;
 pub mod paginator;
+/* The settings of one `request` call on the client. */
+pub mod request_options;
 pub mod server_sent_event;
 pub mod sse_stream;
 pub mod stream_options;
@@ -107,6 +109,7 @@ pub use credentials::Credentials;
 pub use default_api_client::DefaultApiClient;
 pub use json_lines_stream::JsonLinesStream;
 pub use paginator::{Page, Paginator};
+pub use request_options::RequestOptions;
 pub use secret_string::SecretString;
 pub use server_sent_event::ServerSentEvent;
 pub use sse_stream::SseStream;

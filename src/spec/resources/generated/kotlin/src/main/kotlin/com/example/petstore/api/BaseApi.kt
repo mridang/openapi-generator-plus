@@ -23,6 +23,7 @@ import com.example.petstore.DefaultApiClient
 import com.example.petstore.HeaderSelector
 import com.example.petstore.JsonLinesStream
 import com.example.petstore.ObjectSerializer
+import com.example.petstore.RequestOptions
 import com.example.petstore.ResponseHeaders
 import com.example.petstore.SseStream
 import com.example.petstore.StreamOptions
@@ -36,12 +37,24 @@ import com.example.petstore.errors.ApiException
 import com.example.petstore.isReplayableRequestBody
 import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.longOrNull
 
 /** The most of an error body that a stream call reads before it raises the error. */
 private const val STREAM_ERROR_BODY_LIMIT = 64 * 1024
 
 /** The most bytes one line or event of a JSON Lines or server-sent events stream may have. */
 private const val DEFAULT_MAX_EVENT_BYTES = 1024 * 1024
+
+/** The HTTP methods that a request to an undocumented endpoint may use (D405). */
+private val REQUEST_METHODS = "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE".split(", ").toSet()
 
 /** The punctuation RFC 3986 allows in a query besides letters, digits and percent-encodings. */
 private const val RAW_QUERY_MARKS = "-._~!\$&'()*+,;=:@/?"
@@ -227,6 +240,7 @@ abstract class BaseApi {
      * @param operationId the operation id exactly as written in the spec, told to the call hook
      * @param urlTemplate the spec path template of the operation, told to the call hook
      * @param callRawQuery optional query text appended verbatim after the encoded query, for this call only
+     * @param callRawBody optional fields merged into the top level of a JSON object body, for this call only
      * @return ApiHttpResponse containing status code, body, and headers
      * @throws ApiException if the API call fails
      */
@@ -246,6 +260,7 @@ abstract class BaseApi {
         operationId: String? = null,
         urlTemplate: String? = null,
         callRawQuery: String? = null,
+        callRawBody: Map<String, Any?>? = null,
     ): ApiHttpResponse {
         val tracker = newCallTracker()
         val response =
@@ -266,6 +281,7 @@ abstract class BaseApi {
                 urlTemplate,
                 tracker,
                 callRawQuery,
+                callRawBody,
             )
         tracker.finishOk(response.statusCode, response.headers)
         return response
@@ -297,6 +313,7 @@ abstract class BaseApi {
         urlTemplate: String?,
         tracker: CallTracker,
         callRawQuery: String? = null,
+        callRawBody: Map<String, Any?>? = null,
     ): ApiHttpResponse =
         runCall(
             method,
@@ -317,6 +334,7 @@ abstract class BaseApi {
             BufferedCall(apiClient),
             null,
             callRawQuery,
+            callRawBody,
         )
 
     /**
@@ -402,6 +420,7 @@ abstract class BaseApi {
         transport: CallTransport<R>,
         idleTimeout: Long?,
         callRawQuery: String?,
+        callRawBody: Map<String, Any?>?,
     ): R {
         require(callTimeout == null || callTimeout > 0) {
             "Invalid timeout: must be a positive number of milliseconds (got $callTimeout)"
@@ -411,6 +430,11 @@ abstract class BaseApi {
         }
         require(callRawQuery == null || isRawQuery(callRawQuery)) {
             "Invalid raw query: must hold only URL query characters and complete percent-encodings"
+        }
+        /* D405: a raw body is merged into a JSON object body only; any other body is refused here,
+         * before the hook starts or anything is sent. */
+        require(callRawBody.isNullOrEmpty() || canHoldRawBody(body, contentType)) {
+            "rawBody can only be added to a JSON object body"
         }
         /* D189: with constraint validation on, a body that breaks a keyword of its schema is
          * refused here, before anything is encoded, the hook starts or a request is sent. */
@@ -590,10 +614,10 @@ abstract class BaseApi {
                             }
                             parts.joinToString("&")
                         }
-                        else -> objectSerializer.serialize(body)
+                        else -> withRawBody(objectSerializer.serialize(body), callRawBody)
                     }
                 } else {
-                    null
+                    withRawBody(null, callRawBody)
                 }
 
             if (requestBody == null) {
@@ -806,6 +830,157 @@ abstract class BaseApi {
     }
 
     /**
+     * Whether a call with this body and content type can carry a raw body: its body is a JSON
+     * object, or it has none and is sent as JSON.
+     */
+    private fun canHoldRawBody(
+        body: Any?,
+        contentType: String,
+    ): Boolean =
+        headerSelector.isJsonMime(contentType) &&
+            body !is ByteArray &&
+            body !is BodySource &&
+            body !is CharSequence &&
+            body !is Number &&
+            body !is Boolean &&
+            body !is Enum<*> &&
+            body !is Collection<*> &&
+            body !is Array<*>
+
+    /**
+     * The JSON text of a request body with the raw body merged into it (D405): the documented
+     * properties keep the text they were written with, a key equal to one of them replaces its
+     * value where it stands, and every other key is added at the end in the order of the map. With
+     * no [serialized] body the raw body is the whole body.
+     */
+    private fun withRawBody(
+        serialized: String?,
+        rawBody: Map<String, Any?>?,
+    ): String? {
+        if (rawBody.isNullOrEmpty()) {
+            return serialized
+        }
+        val merged = LinkedHashMap<String, JsonElement>()
+        if (serialized != null) {
+            val parsed = objectSerializer.parseToJsonElement(serialized)
+            require(parsed is JsonObject) { "rawBody can only be added to a JSON object body" }
+            merged.putAll(parsed)
+        }
+        for ((key, value) in rawBody) {
+            merged[key] = jsonValueOf(value)
+        }
+        return objectSerializer.json.encodeToString(JsonElement.serializer(), JsonObject(merged))
+    }
+
+    /** The JSON value of an untyped value: maps and lists keep their order and their shape. */
+    private fun jsonValueOf(value: Any?): JsonElement =
+        when (value) {
+            null -> JsonNull
+            is JsonElement -> value
+            is String -> JsonPrimitive(value)
+            is Boolean -> JsonPrimitive(value)
+            is java.math.BigDecimal -> Json.Default.parseToJsonElement(value.toPlainString())
+            is Number -> JsonPrimitive(value)
+            is Map<*, *> -> {
+                val members = LinkedHashMap<String, JsonElement>()
+                for ((key, member) in value) {
+                    members[key.toString()] = jsonValueOf(member)
+                }
+                JsonObject(members)
+            }
+            is Iterable<*> -> JsonArray(value.map { jsonValueOf(it) })
+            is Array<*> -> JsonArray(value.map { jsonValueOf(it) })
+            else -> JsonPrimitive(value.toString())
+        }
+
+    /** The untyped value of a JSON value: a map, a list, a string, a number, a boolean or null. */
+    private fun untypedOf(element: JsonElement): Any? =
+        when (element) {
+            is JsonNull -> null
+            is JsonPrimitive ->
+                if (element.isString) {
+                    element.content
+                } else {
+                    element.booleanOrNull ?: element.longOrNull ?: element.doubleOrNull ?: element.content
+                }
+            is JsonObject -> element.mapValues { untypedOf(it.value) }
+            is JsonArray -> element.map { untypedOf(it) }
+        }
+
+    /**
+     * Sends a request to an endpoint the document does not describe (D405) through the same
+     * pipeline as a documented call: the authenticator, the default headers, the call hook, the
+     * retries, the redirects, the timeout and the typed errors.
+     *
+     * @param method one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS or TRACE, in any case
+     * @param path a path that starts with `/` or an absolute http or https URL
+     * @param query query values: a string, number or boolean, or a list of those; null is left out
+     * @param headers headers of this call; they win over the default headers
+     * @param body any JSON value, sent as JSON; null sends no body
+     * @param options the timeout and retries of this call
+     * @return the status code, headers and raw body, and the decoded JSON as `data`
+     * @throws IllegalArgumentException if the method or the path is not accepted
+     * @throws ApiException if the call fails
+     */
+    internal suspend fun sendUndocumented(
+        method: String,
+        path: String,
+        query: Map<String, Any?>?,
+        headers: Map<String, String>?,
+        body: Any?,
+        options: RequestOptions?,
+    ): ApiResult<Any?> {
+        require(method.uppercase(java.util.Locale.ROOT) in REQUEST_METHODS) {
+            "Unsupported HTTP method '$method'"
+        }
+        require(path.startsWith("/") || path.startsWith("http://") || path.startsWith("https://")) {
+            "The path must start with '/' or be an absolute URL"
+        }
+        val upperMethod = method.uppercase(java.util.Locale.ROOT)
+        val queryParams = mutableMapOf<String, Any?>()
+        for ((key, value) in query.orEmpty()) {
+            if (value is Iterable<*>) {
+                queryParams[key] = value.filterNotNull()
+            } else if (value != null) {
+                queryParams[key] = value
+            }
+        }
+        val tracker = newCallTracker()
+        val response =
+            invokeApiTracked(
+                upperMethod,
+                path,
+                queryParams,
+                mutableMapOf(),
+                body,
+                arrayOf("application/json"),
+                "application/json",
+                null,
+                options?.timeout,
+                headers,
+                options?.maxRetries,
+                null,
+                "request",
+                path,
+                tracker,
+            )
+        val data: Any? =
+            try {
+                if (response.body.isNotEmpty() && headerSelector.isJsonMime(response.headers["content-type"])) {
+                    untypedOf(objectSerializer.parseToJsonElement(response.body))
+                } else {
+                    null
+                }
+            } catch (e: com.example.petstore.errors.SerializationException) {
+                val failure = withResponseContext(e, response, upperMethod, path)
+                tracker.finishError(failure)
+                throw failure
+            }
+        tracker.finishOk(response.statusCode, response.headers)
+        return ApiResult(response.statusCode, data, response.body, response.headers)
+    }
+
+    /**
      * The path of [url] without its query string or fragment, the path the failed request
      * is reported with.
      */
@@ -847,6 +1022,7 @@ abstract class BaseApi {
      * @param operationId the operation id exactly as written in the spec, told to the call hook
      * @param urlTemplate the spec path template of the operation, told to the call hook
      * @param callRawQuery optional query text appended verbatim after the encoded query, for this call only
+     * @param callRawBody optional fields merged into the top level of a JSON object body, for this call only
      * @return ApiResult containing deserialized data, status code, raw body, and headers
      * @throws ApiException if the API call fails
      */
@@ -868,6 +1044,7 @@ abstract class BaseApi {
         operationId: String? = null,
         urlTemplate: String? = null,
         callRawQuery: String? = null,
+        callRawBody: Map<String, Any?>? = null,
     ): ApiResult<T> {
         val tracker = newCallTracker()
         val response =
@@ -888,6 +1065,7 @@ abstract class BaseApi {
                 urlTemplate,
                 tracker,
                 callRawQuery,
+                callRawBody,
             )
         val responseContentType = response.headers["content-type"] ?: ""
         // A void operation (T is Unit) never decodes its body: any success body,
@@ -1018,6 +1196,7 @@ abstract class BaseApi {
      * @param operationId the operation id exactly as written in the spec, told to the call hook
      * @param urlTemplate the spec path template of the operation, told to the call hook
      * @param callRawQuery optional query text appended verbatim after the encoded query, for this call only
+     * @param callRawBody optional fields merged into the top level of a JSON object body, for this call only
      * @param idleTimeout optional idle timeout of the body in milliseconds for this call only; `0` disables it
      * @return the result whose data is the open [ByteStream]; its raw body is empty
      * @throws ApiException if the API call fails
@@ -1039,6 +1218,7 @@ abstract class BaseApi {
         urlTemplate: String? = null,
         idleTimeout: Long? = null,
         callRawQuery: String? = null,
+        callRawBody: Map<String, Any?>? = null,
     ): ApiResult<ByteStream> {
         val tracker = newCallTracker()
         val response =
@@ -1061,6 +1241,7 @@ abstract class BaseApi {
                 StreamingCall(apiClient),
                 idleTimeout,
                 callRawQuery,
+                callRawBody,
             )
         tracker.finishOk(response.statusCode, response.headers)
         return ApiResult(
@@ -1091,6 +1272,7 @@ abstract class BaseApi {
      * @param operationId the operation id exactly as written in the spec, told to the call hook
      * @param urlTemplate the spec path template of the operation, told to the call hook
      * @param callRawQuery optional query text appended verbatim after the encoded query, for this call only
+     * @param callRawBody optional fields merged into the top level of a JSON object body, for this call only
      * @param decoder decodes one line into an item, or null to hand each line over as a string
      * @param streamOptions the stream settings, or null
      * @param recordSeparated true when the body is a JSON text sequence (RFC 7464), not JSON Lines
@@ -1115,6 +1297,7 @@ abstract class BaseApi {
         decoder: ((String) -> T?)? = null,
         streamOptions: StreamOptions? = null,
         callRawQuery: String? = null,
+        callRawBody: Map<String, Any?>? = null,
         recordSeparated: Boolean = false,
     ): JsonLinesStream<T> {
         val options = streamOptions ?: StreamOptions()
@@ -1136,6 +1319,7 @@ abstract class BaseApi {
                 urlTemplate,
                 options.idleTimeout,
                 callRawQuery,
+                callRawBody,
             ).data!!
 
         @Suppress("UNCHECKED_CAST")
@@ -1171,6 +1355,7 @@ abstract class BaseApi {
      * @param operationId the operation id exactly as written in the spec, told to the call hook
      * @param urlTemplate the spec path template of the operation, told to the call hook
      * @param callRawQuery optional query text appended verbatim after the encoded query, for this call only
+     * @param callRawBody optional fields merged into the top level of a JSON object body, for this call only
      * @param decoder decodes the `data` field, or null to hand it over as a string
      * @param terminator a `data` value that ends the stream, or null
      * @param streamOptions the stream settings, or null
@@ -1196,6 +1381,7 @@ abstract class BaseApi {
         terminator: String? = null,
         streamOptions: StreamOptions? = null,
         callRawQuery: String? = null,
+        callRawBody: Map<String, Any?>? = null,
     ): SseStream<T> {
         val options = streamOptions ?: StreamOptions()
         val sseHeaders = LinkedHashMap(headerParams)
@@ -1230,6 +1416,7 @@ abstract class BaseApi {
                 urlTemplate,
                 options.idleTimeout,
                 callRawQuery,
+                callRawBody,
             ).data!!
         }
         return SseStream.open(

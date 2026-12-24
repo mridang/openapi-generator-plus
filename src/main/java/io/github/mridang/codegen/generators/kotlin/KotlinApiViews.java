@@ -117,8 +117,8 @@ final class KotlinApiViews {
      */
     static String optionsDocLine(boolean hasOptions) {
         return hasOptions
-                ? "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery"
-                : "the per-call timeout, headers, maxRetries and rawQuery";
+                ? "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody"
+                : "the per-call timeout, headers, maxRetries, rawQuery and rawBody";
     }
 
     /**

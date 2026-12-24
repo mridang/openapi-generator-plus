@@ -156,6 +156,7 @@ class {{classname}} : BaseApi, {{apiInterfaceName}} {
                 callHeaders = callHeaders,
                 callMaxRetries = callMaxRetries,
                 callRawQuery = callRawQuery,
+                callRawBody = callRawBody,
 {{#vendorExtensions.kt.typedErrors}}
                 errorSchemas = mapOf(
 {{#vendorExtensions.kt.errorSchemas}}
@@ -292,6 +293,7 @@ class {{classname}} : BaseApi, {{apiInterfaceName}} {
                 callHeaders = callHeaders,
                 callMaxRetries = callMaxRetries,
                 callRawQuery = {{{vendorExtensions.kt.rawQueryArgument}}},
+                callRawBody = callRawBody,
                 operationId = "{{{vendorExtensions.decided.opIdLiteral}}}",
                 urlTemplate = "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.kt.multipleSuccesses}},
                 decodeSuccess = { status, text ->

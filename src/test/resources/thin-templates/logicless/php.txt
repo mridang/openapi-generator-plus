@@ -145,6 +145,8 @@ template php/raw_http_response.mustache
 template php/raw_stream_response.mustache
 template php/readme.mustache
 template php/rector.mustache
+template php/request_api.mustache
+template php/request_options.mustache
 template php/response_headers.mustache
 template php/root_exception.mustache
 template php/serializer/decimal_normalizer.mustache

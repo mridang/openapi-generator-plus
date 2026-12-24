@@ -19,10 +19,16 @@ public struct ListPetsAfterOptions: Sendable {
   /// written, for a parameter the specification does not declare. It may hold
   /// only URL query characters and complete percent-encodings.
   public let rawQuery: String?
+  /// Fields merged into the top level of a JSON object body after the
+  /// documented properties, for a field the specification does not declare,
+  /// added in key order. A key named like a documented property replaces its
+  /// value. On an operation with no body the map is the whole JSON body.
+  public let rawBody: [String: AnyCodable]?
 
   public init(
     startingAfter: String? = nil, limit: Int? = nil, timeout: Int? = nil,
-    headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil
+    headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil,
+    rawBody: [String: AnyCodable]? = nil
   ) {
     self.startingAfter = startingAfter
     self.limit = limit
@@ -30,14 +36,15 @@ public struct ListPetsAfterOptions: Sendable {
     self.headers = headers
     self.maxRetries = maxRetries
     self.rawQuery = rawQuery
+    self.rawBody = rawBody
   }
 
   /// Returns a copy of these options that continues the list at `cursor`: the
   /// same value for every other parameter and the same timeout, headers,
-  /// retry count and raw query. A paged list uses it to send each page with its own cursor.
+  /// retry count, raw query and raw body. A paged list uses it to send each page with its own cursor.
   public func withCursor(_ cursor: String) -> ListPetsAfterOptions {
     return ListPetsAfterOptions(
       startingAfter: cursor, limit: limit, timeout: timeout, headers: headers,
-      maxRetries: maxRetries, rawQuery: rawQuery)
+      maxRetries: maxRetries, rawQuery: rawQuery, rawBody: rawBody)
   }
 }

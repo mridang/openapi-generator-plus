@@ -554,4 +554,173 @@ describe 'Client' do
 
     _(closed).must_equal 2
   end
+
+  # A server that records the head and the body of every request and answers hit
+  # number n with the n-th reply (the last one repeats): [status, body, extra header lines].
+  def request_server(*replies)
+    seen = [] # : Array[Array[String]]
+    server = RawServer.serve do |_server, socket, hit, head|
+      seen << [head, RawHttp.read_body(socket, head)]
+      status, body, extra = replies.fetch([hit, replies.length].min - 1)
+      RawHttp.head(socket, status, *extra, "Content-Length: #{body.bytesize}")
+      socket.write(body)
+    end
+    [server, seen]
+  end
+
+  def request_client(server, transport = nil, call_hook: nil)
+    authenticator = {{moduleName}}::Auth::BearerAuthenticator.new(server.url(''), 'test-token')
+    {{moduleName}}::{{clientClassName}}.new(authenticator, transport, call_hook: call_hook)
+  end
+
+  def json_reply(status, body, *extra)
+    [status, body, ['Content-Type: application/json', *extra]]
+  end
+
+  # bhv: options806
+  it 'the request method sends the method, the path under the base URL and the headers it was given, and returns the status, the headers, the raw body and the decoded JSON of the response' do
+    server, seen = request_server(json_reply(200, '{"ok":true,"n":[1,2.5,null]}', 'X-Reply: r'))
+    result = request_client(server).request('get', '/things/1', nil, { 'X-Trace' => 'abc' })
+
+    head, = seen.fetch(0)
+    _(head).must_match(%r{\AGET /things/1 HTTP/1\.1\r\n})
+    _(head.downcase).must_include "\r\nx-trace: abc\r\n"
+    _(result.status_code).must_equal 200
+    _(result.headers.get('x-reply')).must_equal 'r'
+    _(result.raw_body).must_equal '{"ok":true,"n":[1,2.5,null]}'
+    _(result.data).must_equal({ 'ok' => true, 'n' => [1, 2.5, nil] })
+  ensure
+    server&.close
+  end
+
+  # bhv: options807
+  it 'the request method sends a body as JSON with the content type application/json, repeats the key of a list query value, leaves out a null query value and sends no body for a null body' do
+    server, seen = request_server(json_reply(200, '{}'))
+    client = request_client(server)
+
+    client.request('POST', '/items', { 'tag' => %w[x y], 'none' => nil, 'n' => 2, 'flag' => true, 'q' => 'a b' }, nil,
+                   { 'a' => 1, 'b' => nil, 'c' => [{ 'd' => 'e' }] })
+    head, body = seen.fetch(0)
+    _(head).must_match(%r{\APOST /items\?tag=x&tag=y&n=2&flag=true&q=a%20b HTTP/1\.1\r\n})
+    _(head.downcase).must_include "\r\ncontent-type: application/json\r\n"
+    _(body).must_equal '{"a":1,"b":null,"c":[{"d":"e"}]}'
+
+    client.request('GET', '/items')
+    head, body = seen.fetch(1)
+    _(head.downcase).wont_include 'content-type'
+    _(body).must_be_empty
+  ensure
+    server&.close
+  end
+
+  # bhv: options808
+  it 'the request method applies the authenticator, the default headers and the retries of the client as a documented call does, and a header it is given wins over a default header' do
+    server, seen = request_server(
+      [503, 'busy', ['Retry-After: 0']],
+      json_reply(200, '{}')
+    )
+    transport = {{moduleName}}::TransportOptions.builder.max_retries(1).default_headers({ 'X-Default' => 'd', 'X-Other' => 'o' }).build
+
+    request_client(server, transport).request('GET', '/r', nil, { 'X-Default' => 'given' })
+
+    _(seen.length).must_equal 2
+    seen.map(&:first).each do |head|
+      lines = head.downcase
+      _(lines).must_include "\r\nauthorization: bearer test-token\r\n"
+      _(lines).must_include "\r\nx-default: given\r\n"
+      _(lines).wont_include "x-default: d\r\n"
+      _(lines).must_include "\r\nx-other: o\r\n"
+    end
+  ensure
+    server&.close
+  end
+
+  # bhv: options809
+  it 'the request method raises the typed error of the status for a non-2xx answer, the same type a documented call raises' do
+    server, = request_server(json_reply(404, '{"message":"nope"}'))
+    client = request_client(server)
+
+    generic = _ { client.request('GET', '/pet/1') }.must_raise {{moduleName}}::Errors::NotFoundException
+    documented = _ { client.pet.get_pet_by_id(1) }.must_raise {{moduleName}}::Errors::NotFoundException
+
+    _(generic.class).must_equal documented.class
+    _(generic.status_code).must_equal 404
+    _(generic.request_method).must_equal 'GET'
+    _(generic.request_path).must_equal '/pet/1'
+  ensure
+    server&.close
+  end
+
+  # bhv: options810
+  it 'the request method refuses an unknown HTTP method and a path that neither starts with a slash nor is an absolute URL before any request with the canonical message' do
+    server, seen = request_server(json_reply(200, '{}'))
+    client = request_client(server)
+
+    error = _ { client.request('FETCH', '/x') }.must_raise ArgumentError
+    _(error.message).must_equal "{{{undocumented.methodMessagePrefix}}}FETCH'"
+    ['x/y', 'ftp://example.test/x', ''].each_case do |path|
+      refused = _ { client.request('GET', path) }.must_raise ArgumentError
+      _(refused.message).must_equal "{{{undocumented.pathMessage}}}"
+    end
+    _(seen).must_be_empty
+  ensure
+    server&.close
+  end
+
+  # bhv: options811
+  it 'the request method reports the call to the call hook with the operation id request and the path as the URL template' do
+    server, = request_server(json_reply(200, '{}'))
+    hook = RecordingCallHook.new
+
+    request_client(server, nil, call_hook: hook).request('GET', '/things/7?x=1')
+
+    info = hook.infos.fetch(0)
+    _(info.operation_id).must_equal '{{{undocumented.hookOperationId}}}'
+    _(info.url_template).must_equal '/things/7?x=1'
+    _(hook.outcomes.fetch(0).status_code).must_equal 200
+  ensure
+    server&.close
+  end
+
+  # bhv: options812
+  it 'the request method ends a call that was cancelled before or during the request with the cancellation error of the language, and a per-call timeout shorter than the answer raises the network timeout error' do
+    server = RawServer.serve { |srv, _socket, _hit, _head| srv.await_release }
+    client = request_client(server)
+
+    token = {{moduleName}}::CancellationToken.new
+    token.cancel
+    _ { client.request('GET', '/slow', nil, nil, nil, {{moduleName}}::RequestOptions.new(cancellation_token: token)) }
+      .must_raise {{moduleName}}::Errors::CancelledException
+    _(server.hits).must_equal 0
+
+    during = {{moduleName}}::CancellationToken.new
+    Thread.new do
+      sleep 0.3
+      during.cancel
+    end
+    _ { client.request('GET', '/slow', nil, nil, nil, {{moduleName}}::RequestOptions.new(cancellation_token: during)) }
+      .must_raise {{moduleName}}::Errors::CancelledException
+
+    _ { client.request('GET', '/slow', nil, nil, nil, {{moduleName}}::RequestOptions.new(timeout: 300, max_retries: 0)) }
+      .must_raise {{moduleName}}::Errors::NetworkTimeoutException
+  ensure
+    server&.close
+  end
+
+  # bhv: options813
+  it 'the request method sends an absolute URL as it is, and a path with a query keeps it and appends the query it was given with an ampersand' do
+    server, seen = request_server(json_reply(200, '{}'))
+    other, other_seen = request_server(json_reply(200, '{}'))
+    client = request_client(server)
+
+    client.request('GET', other.url('/abs/path?x=1'), { 'y' => '2' })
+    client.request('GET', '/p?a=1', { 'b' => '2' })
+
+    _(other_seen.fetch(0).first).must_match(%r{\AGET /abs/path\?x=1&y=2 HTTP/1\.1\r\n})
+    _(seen.fetch(0).first).must_match(%r{\AGET /p\?a=1&b=2 HTTP/1\.1\r\n})
+    _(seen.length).must_equal 1
+  ensure
+    server&.close
+    other&.close
+  end
 end

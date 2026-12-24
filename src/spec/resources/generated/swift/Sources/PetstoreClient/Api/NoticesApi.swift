@@ -24,7 +24,7 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
   /// Acknowledge a notice
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -83,7 +83,8 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: NoticeAcknowledgement.self)
@@ -93,7 +94,7 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
   ///
   /// - Parameters:
   ///   - body: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///   - requestContentType: Optional request Content-Type, chosen from the declared types (image/*). Defaults to the first declared type (application/octet-stream) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
   public func attachNoticeImage(
     body: BodySource, options: AttachNoticeImageOptions? = nil, requestContentType: String? = nil
@@ -161,7 +162,8 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForEmptyResult(params)

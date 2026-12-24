@@ -1,0 +1,29 @@
+{{>api_info}}
+
+defmodule {{moduleName}}.RequestOptions do
+  @moduledoc """
+  Per-call settings of `#{inspect({{moduleName}}.{{clientClassName}})}.request/7`, the call to an
+  endpoint the document does not describe.
+
+  * `timeout` - Milliseconds for this call, replacing the timeout of the transport.
+  * `max_retries` - How many times this call is retried (0 for none), replacing the
+    `max_retries` of the transport.
+  * `cancellation_token` - A `#{inspect({{moduleName}}.CancellationToken)}`: cancelling it ends this
+    call, which returns `{:error, %#{inspect({{moduleName}}.Errors.CancelledException)}{}}`.
+
+  A field that is `nil` keeps the setting of the client. `request/7` also takes a keyword list
+  with the same keys.
+
+  ## Examples
+
+      options = %#{inspect({{moduleName}}.RequestOptions)}{timeout: 5_000, max_retries: 0}
+  """
+
+  @type t :: %__MODULE__{
+          timeout: pos_integer() | nil,
+          max_retries: non_neg_integer() | nil,
+          cancellation_token: {{moduleName}}.CancellationToken.t() | nil
+        }
+
+  defstruct timeout: nil, max_retries: nil, cancellation_token: nil
+end

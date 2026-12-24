@@ -170,6 +170,7 @@ template csharp/makefile.mustache
 template csharp/open_telemetry_call_hook.mustache
 template csharp/page.mustache
 template csharp/paginator.mustache
+template csharp/request_options.mustache
 template csharp/root_exception.mustache
 template csharp/server_configuration.mustache
 template csharp/server_sent_event.mustache

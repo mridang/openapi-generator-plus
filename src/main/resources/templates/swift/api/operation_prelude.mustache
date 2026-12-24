@@ -116,7 +116,8 @@
             timeout: {{{optionsMember}}}timeout,
             requestHeaders: {{{optionsMember}}}headers,
             maxRetries: {{{optionsMember}}}maxRetries,
-            rawQuery: {{{rawQuery}}}{{/vendorExtensions.swiftView.optionsArguments}}{{#vendorExtensions.swiftView.when.hasErrorSchemaResponses}},
+            rawQuery: {{{rawQuery}}},
+            rawBodyFields: {{{optionsMember}}}rawBody{{/vendorExtensions.swiftView.optionsArguments}}{{#vendorExtensions.swiftView.when.hasErrorSchemaResponses}},
             errorSchemas: [
 {{#vendorExtensions.swiftView.errorSchemas}}
                 "{{status}}": {{{schemaClassName}}}.fromErrorResponse{{lineSeparator}}

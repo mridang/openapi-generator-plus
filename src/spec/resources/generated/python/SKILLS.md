@@ -446,7 +446,11 @@ Cancelling the asyncio task awaiting an operation aborts that request. A `Cancel
 
 ### Per-call options
 
-Every operation takes an optional trailing `options` argument, an Options object that carries four settings for that one call: `timeout` (milliseconds, at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off) and `raw_query`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. This holds for an operation with no parameters too, so any call can be given a timeout or its own headers.
+Every operation takes an optional trailing `options` argument, an Options object that carries five settings for that one call: `timeout` (milliseconds, at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off), `raw_query` and `raw_body`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. This holds for an operation with no parameters too, so any call can be given a timeout or its own headers.
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
 
 ### Raw responses, timeouts and the request id
 

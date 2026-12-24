@@ -100,7 +100,14 @@ class BetterPythonCodegenTest {
         final BetterPythonCodegen codegen = new BetterPythonCodegen();
         for (final String injected :
                 new String[] {
-                    "options", "server", "request_content_type", "timeout", "headers", "max_retries", "raw_query"
+                    "options",
+                    "server",
+                    "request_content_type",
+                    "timeout",
+                    "headers",
+                    "max_retries",
+                    "raw_query",
+                    "raw_body"
                 }) {
             assertEquals(injected + "_param", codegen.toParamName(injected));
         }

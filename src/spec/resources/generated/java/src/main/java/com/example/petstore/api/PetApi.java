@@ -568,6 +568,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -588,7 +589,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "addPet",
         "/pet",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -676,6 +678,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -696,7 +699,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "addPetLabel",
         "/pet/{petId}/label",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -749,6 +753,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -769,7 +774,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "addPetLabel_form",
         "/pet/{petId}/label",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -831,6 +837,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -851,7 +858,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "addPetPhotos",
         "/pet/{petId}/photos",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -938,6 +946,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -958,7 +967,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "addPetTreatment",
         "/pet/{petId}/treatment",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1040,6 +1050,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1060,7 +1071,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "appendPetNote",
         "/pet/{petId}/notes/append",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1122,6 +1134,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1142,7 +1155,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "attachPetFiles",
         "/pet/{petId}/attachments",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1216,6 +1230,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1236,7 +1251,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "attachPetImage",
         "/pet/{petId}/images",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1306,6 +1322,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1327,7 +1344,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "createAdoption",
         "/adoptions",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1430,6 +1448,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1453,7 +1472,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "deletePet",
         "/pet/{petId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1550,6 +1570,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1568,7 +1589,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "downloadPetDocument",
         "/pet/{petId}/documents/{documentId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1644,6 +1666,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1664,7 +1687,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "findPetsBornOn",
         "/pet/born-on/{bornOn}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1772,6 +1796,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1792,7 +1817,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "findPetsByStatus",
         "/pet/findByStatus",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -1909,6 +1935,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1929,7 +1956,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "getExternalPetInfo",
         "/pet/{petId}/external",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2046,6 +2074,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2066,7 +2095,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "getMultiServerPetInfo",
         "/pet/{petId}/multi",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2146,6 +2176,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2164,7 +2195,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "getPetAvatar",
         "/pet/{petId}/avatar",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2246,6 +2278,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2266,7 +2299,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "getPetAvatarThumbnail",
         "/pet/{petId}/avatar/thumbnail",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2417,6 +2451,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2437,7 +2472,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "getPetById",
         "/pet/{petId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2513,6 +2549,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2533,7 +2570,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "getPetByName",
         "/pet/byName/{name}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2592,6 +2630,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2612,7 +2651,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "getPetByNote",
         "/pet/byNote",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2696,6 +2736,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2716,7 +2757,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "getPetPassport",
         "/pet/{petId}/passport",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2811,6 +2853,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2829,7 +2872,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "getPetPhoto",
         "/pet/{petId}/photos/{photoId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -2925,6 +2969,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2943,7 +2988,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "getPetPhoto_jpeg",
         "/pet/{petId}/photos/{photoId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3039,6 +3085,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3057,7 +3104,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "getPetPhoto_png",
         "/pet/{petId}/photos/{photoId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3160,6 +3208,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3180,7 +3229,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "getPetSummary",
         "/pet/{petId}/summary/{asOf}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3349,6 +3399,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3369,7 +3420,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "getPetTag",
         "/pet/{petId}/tag/{tagName}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3485,6 +3537,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3505,7 +3558,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "getStagingPetInfo",
         "/pet/{petId}/staging",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3575,6 +3629,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3595,7 +3650,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "listPetArchive",
         "/pet/archive",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3681,6 +3737,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3701,7 +3758,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "listPetCatalog",
         "/pet/catalog",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3807,6 +3865,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3827,7 +3886,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "listPetEvents",
         "/pet/events",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -3939,6 +3999,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3964,7 +4025,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "listPetFeed",
         "/pet/feed",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -4070,6 +4132,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4090,7 +4153,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "listPetMatches",
         "/pet/matches",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -4166,6 +4230,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4191,7 +4256,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "listPetNextUrl",
         "/pet/next",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -4297,6 +4363,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4317,7 +4384,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "listPetNotes",
         "/pet/notes",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -4432,6 +4500,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4452,7 +4521,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "listPetOffsets",
         "/pet/offsets",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -4568,6 +4638,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4588,7 +4659,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "listPetPageNumbers",
         "/pet/pages",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -4704,6 +4776,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4724,7 +4797,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "listPetsAfter",
         "/pet/after",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -4831,6 +4905,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4851,7 +4926,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "postNote",
         "/notes",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -4919,6 +4995,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4939,7 +5016,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "postNote_xml",
         "/notes",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -5021,6 +5099,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -5042,7 +5121,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "readPetAsMachine",
         "/pet/{petId}/machine-read",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -5161,6 +5241,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -5181,7 +5262,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "recordPetCatalogEntry",
         "/pet/{petId}/catalog-entries",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -5251,6 +5333,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -5271,7 +5354,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "registerPetWebhook",
         "/pet/{petId}/webhooks",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -5341,6 +5425,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -5361,7 +5446,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "schedulePetReminder",
         "/pet/{petId}/reminder",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -5438,6 +5524,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -5458,7 +5545,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "searchPetsByOwner",
         "/pet/search",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -5576,6 +5664,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -5596,7 +5685,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "setPetAvatar",
         "/pet/{petId}/avatar",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -5689,6 +5779,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -5709,7 +5800,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "setPetAvatar_jpeg",
         "/pet/{petId}/avatar",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -5802,6 +5894,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -5822,7 +5915,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "setPetAvatar_png",
         "/pet/{petId}/avatar",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -5918,6 +6012,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -5938,7 +6033,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "setPetAvatarThumbnail",
         "/pet/{petId}/avatar/thumbnail",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -6041,6 +6137,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -6061,7 +6158,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "setPetPreferences",
         "/pet/{petId}/preferences",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -6153,6 +6251,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -6173,7 +6272,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "updatePet",
         "/pet/{petId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -6334,6 +6434,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -6354,7 +6455,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "uploadPetCertificate",
         "/pet/{petId}/certificate",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -6429,6 +6531,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
+    Map<String, Object> callRawBody = options.rawBody();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -6449,7 +6552,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "uploadPetDocument",
         "/pet/{petId}/documents",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -6543,6 +6647,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -6563,7 +6668,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "uploadPetDocument_octet",
         "/pet/{petId}/documents",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -6745,6 +6851,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -6763,7 +6870,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "uploadPetScan",
         "/pet/{petId}/scan",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**

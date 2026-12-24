@@ -43,7 +43,7 @@ export class TasksApi extends BaseApi implements TasksApiInterface {
   }
 
   /**
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @return Task
    * @throws {ApiException} if fails to make API call
    */
@@ -67,7 +67,7 @@ export class TasksApi extends BaseApi implements TasksApiInterface {
 
   /**
    *  (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @throws {ApiException} if fails to make API call
    */
   async getCurrentTaskWithHttpInfo(

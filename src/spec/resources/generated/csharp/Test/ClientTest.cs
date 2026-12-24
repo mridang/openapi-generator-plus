@@ -2092,4 +2092,310 @@ public sealed class ClientTest : IDisposable
         Assert.Equal("Bearer env-value", handler.Authorization);
         Assert.Equal("env.example.test", handler.RequestUri?.Host);
     }
+
+    /// <summary>
+    /// A loopback server that records the body of every request and answers each with the given
+    /// status, content type and text; the body of an answer is read before it is sent.
+    /// </summary>
+    private static RawServer ReplyingServer(
+        List<string> bodies,
+        int status = 200,
+        string contentType = "application/json",
+        string reply = "{}"
+    )
+    {
+        return RawServer.Serve(
+            async (_, socket, _, head) =>
+            {
+                Upload upload = await RawServer.ReadUploadAsync(socket, head);
+                lock (bodies)
+                {
+                    bodies.Add(System.Text.Encoding.UTF8.GetString(upload.Bytes));
+                }
+                await RawServer.HeadAsync(
+                    socket,
+                    status,
+                    "Content-Type: " + contentType,
+                    "X-Reply: yes",
+                    "Content-Length: " + System.Text.Encoding.UTF8.GetByteCount(reply)
+                );
+                await RawServer.WriteAsync(socket, reply);
+            }
+        );
+    }
+
+    private static Client ClientOf(
+        RawServer server,
+        TransportOptions? transport = null,
+        ICallHook? hook = null
+    )
+    {
+        return new Client(new BearerAuthenticator(server.Url(""), "test-token"), transport, hook);
+    }
+
+    private static string RequestLine(string head)
+    {
+        return head.Split("\r\n", 2)[0];
+    }
+
+    [Fact(
+        DisplayName = "the request method sends the method, the path under the base URL and the headers it was given, and returns the status, the headers, the raw body and the decoded JSON of the response"
+    )]
+    [Trait("bhv", "options806")]
+    public async global::System.Threading.Tasks.Task TheRequestMethodSendsTheMethodThePathUnderTheBaseUrlAndTheHeadersItWasGivenAndReturnsTheStatusTheHeadersTheRawBodyAndTheDecodedJsonOfTheResponse()
+    {
+        List<string> bodies = [];
+        const string reply = "{\"a\":[1,2.5,\"s\",true,null],\"b\":{\"c\":1}}";
+        using RawServer server = ReplyingServer(bodies, reply: reply);
+        using var client = ClientOf(server);
+
+        var result = await client.RequestAsync(
+            "get",
+            "/things/1",
+            headers: new Dictionary<string, string> { ["X-Custom"] = "v" }
+        );
+
+        Assert.Equal("GET /things/1 HTTP/1.1", RequestLine(server.Heads[0]));
+        Assert.Contains("x-custom: v", server.Heads[0], StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(200, result.StatusCode);
+        Assert.Equal("yes", Assert.Single(result.Headers.GetValues("x-reply")));
+        Assert.Equal(reply, result.RawBody);
+        var map = Assert.IsType<Dictionary<string, object?>>(result.Data);
+        var list = Assert.IsType<List<object?>>(map["a"]);
+        Assert.Equal(1L, Assert.IsType<long>(list[0]));
+        Assert.Equal(2.5, Assert.IsType<double>(list[1]));
+        Assert.Equal("s", list[2]);
+        Assert.True(Assert.IsType<bool>(list[3]));
+        Assert.Null(list[4]);
+        Assert.IsType<Dictionary<string, object?>>(map["b"]);
+
+        using RawServer plain = ReplyingServer(bodies, contentType: "text/plain", reply: "plain");
+        using var plainClient = ClientOf(plain);
+        var text = await plainClient.RequestAsync("GET", "/text");
+        Assert.Equal("plain", text.RawBody);
+        Assert.Null(text.Data);
+    }
+
+    [Fact(
+        DisplayName = "the request method sends a body as JSON with the content type application/json, repeats the key of a list query value, leaves out a null query value and sends no body for a null body"
+    )]
+    [Trait("bhv", "options807")]
+    public async global::System.Threading.Tasks.Task TheRequestMethodSendsABodyAsJsonWithTheContentTypeApplicationJsonRepeatsTheKeyOfAListQueryValueLeavesOutANullQueryValueAndSendsNoBodyForANullBody()
+    {
+        List<string> bodies = [];
+        using RawServer server = ReplyingServer(bodies);
+        using var client = ClientOf(server);
+
+        await client.RequestAsync(
+            "POST",
+            "/items",
+            new Dictionary<string, object?>
+            {
+                ["tag"] = new List<object?> { "a", "b" },
+                ["skip"] = null,
+                ["n"] = 5,
+                ["ok"] = true,
+                ["s"] = "x y",
+            },
+            body: new Dictionary<string, object?> { ["name"] = "bolt" }
+        );
+        await client.RequestAsync("POST", "/items", body: null);
+
+        Assert.Equal(
+            "POST /items?tag=a&tag=b&n=5&ok=true&s=x%20y HTTP/1.1",
+            RequestLine(server.Heads[0])
+        );
+        Assert.Contains(
+            "content-type: application/json",
+            server.Heads[0],
+            StringComparison.OrdinalIgnoreCase
+        );
+        Assert.Equal("{\"name\":\"bolt\"}", bodies[0]);
+        Assert.Equal("POST /items HTTP/1.1", RequestLine(server.Heads[1]));
+        Assert.DoesNotContain("content-type", server.Heads[1], StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("", bodies[1]);
+    }
+
+    [Fact(
+        DisplayName = "the request method applies the authenticator, the default headers and the retries of the client as a documented call does, and a header it is given wins over a default header"
+    )]
+    [Trait("bhv", "options808")]
+    public async global::System.Threading.Tasks.Task TheRequestMethodAppliesTheAuthenticatorTheDefaultHeadersAndTheRetriesOfTheClientAsADocumentedCallDoesAndAHeaderItIsGivenWinsOverADefaultHeader()
+    {
+        using RawServer server = RawServer.Serve(
+            async (self, socket, hit, head) =>
+            {
+                _ = await RawServer.ReadUploadAsync(socket, head);
+                await RawServer.HeadAsync(
+                    socket,
+                    hit == 1 ? 503 : 200,
+                    "Retry-After: 0",
+                    "Content-Length: 0"
+                );
+            }
+        );
+        var transport = TransportOptions
+            .Builder()
+            .MaxRetries(2)
+            .DefaultHeader("X-Default", "d")
+            .DefaultHeader("X-Both", "default")
+            .Build();
+        using var client = ClientOf(server, transport);
+
+        var result = await client.RequestAsync(
+            "GET",
+            "/retry",
+            headers: new Dictionary<string, string> { ["X-Both"] = "call" }
+        );
+
+        Assert.Equal(200, result.StatusCode);
+        Assert.Equal(2, server.Hits);
+        foreach (string head in server.Heads)
+        {
+            Assert.Contains(
+                "authorization: Bearer test-token",
+                head,
+                StringComparison.OrdinalIgnoreCase
+            );
+            Assert.Contains("x-default: d", head, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("x-both: call", head, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("x-both: default", head, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    [Fact(
+        DisplayName = "the request method raises the typed error of the status for a non-2xx answer, the same type a documented call raises"
+    )]
+    [Trait("bhv", "options809")]
+    public async global::System.Threading.Tasks.Task TheRequestMethodRaisesTheTypedErrorOfTheStatusForANon2xxAnswerTheSameTypeADocumentedCallRaises()
+    {
+        List<string> bodies = [];
+        using RawServer server = ReplyingServer(bodies, status: 404, reply: "{\"message\":\"gone\"}");
+        using var client = ClientOf(server);
+
+        var ex = await Assert.ThrowsAsync<PetstoreClient.Errors.NotFoundException>(() =>
+            client.RequestAsync("GET", "/missing")
+        );
+
+        Assert.Equal(404, ex.StatusCode);
+        Assert.Equal("{\"message\":\"gone\"}", ex.ResponseBody);
+    }
+
+    [Theory(
+        DisplayName = "the request method refuses an unknown HTTP method and a path that neither starts with a slash nor is an absolute URL before any request with the canonical message"
+    )]
+    [Trait("bhv", "options810")]
+    [InlineData("FETCH", "/x", "Unsupported HTTP method 'FETCH'")]
+    [InlineData("GET", "x", "The path must start with '/' or be an absolute URL")]
+    [InlineData("GET", "ftp://host/x", "The path must start with '/' or be an absolute URL")]
+    public async global::System.Threading.Tasks.Task TheRequestMethodRefusesAnUnknownHttpMethodAndAPathThatNeitherStartsWithASlashNorIsAnAbsoluteUrlBeforeAnyRequestWithTheCanonicalMessage(
+        string method,
+        string path,
+        string message
+    )
+    {
+        List<string> bodies = [];
+        using RawServer server = ReplyingServer(bodies);
+        using var client = ClientOf(server);
+
+        var ex = await Assert.ThrowsAnyAsync<ArgumentException>(() =>
+            client.RequestAsync(method, path)
+        );
+
+        Assert.StartsWith(message, ex.Message, StringComparison.Ordinal);
+        Assert.Equal(0, server.Hits);
+    }
+
+    private sealed class RecordingHook : ICallHook
+    {
+        public List<CallInfo> Calls { get; } = [];
+
+        public ICallObserver? Start(CallInfo info, IDictionary<string, string> headers)
+        {
+            Calls.Add(info);
+            return null;
+        }
+    }
+
+    [Fact(
+        DisplayName = "the request method reports the call to the call hook with the operation id request and the path as the URL template"
+    )]
+    [Trait("bhv", "options811")]
+    public async global::System.Threading.Tasks.Task TheRequestMethodReportsTheCallToTheCallHookWithTheOperationIdRequestAndThePathAsTheUrlTemplate()
+    {
+        List<string> bodies = [];
+        using RawServer server = ReplyingServer(bodies);
+        var hook = new RecordingHook();
+        using var client = ClientOf(server, null, hook);
+
+        await client.RequestAsync("delete", "/things/7");
+
+        var call = Assert.Single(hook.Calls);
+        Assert.Equal("request", call.OperationId);
+        Assert.Equal("/things/7", call.UrlTemplate);
+        Assert.Equal("DELETE", call.Method);
+    }
+
+    [Fact(
+        DisplayName = "the request method ends a call that was cancelled before or during the request with the cancellation error of the language, and a per-call timeout shorter than the answer raises the network timeout error"
+    )]
+    [Trait("bhv", "options812")]
+    public async global::System.Threading.Tasks.Task TheRequestMethodEndsACallThatWasCancelledBeforeOrDuringTheRequestWithTheCancellationErrorOfTheLanguageAndAPerCallTimeoutShorterThanTheAnswerRaisesTheNetworkTimeoutError()
+    {
+        using RawServer server = RawServer.Serve(
+            async (self, socket, hit, head) =>
+            {
+                _ = await RawServer.ReadUploadAsync(socket, head);
+                _ = await self.AwaitReleaseAsync();
+            }
+        );
+        using var client = ClientOf(server);
+
+        using var before = new CancellationTokenSource();
+        await before.CancelAsync();
+        _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            client.RequestAsync("GET", "/slow", cancellationToken: before.Token)
+        );
+
+        using var during = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));
+        _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            client.RequestAsync(
+                "GET",
+                "/slow",
+                options: new RequestOptions { MaxRetries = 0 },
+                cancellationToken: during.Token
+            )
+        );
+
+        _ = await Assert.ThrowsAsync<PetstoreClient.Errors.NetworkTimeoutException>(() =>
+            client.RequestAsync(
+                "GET",
+                "/slow",
+                options: new RequestOptions { Timeout = 200, MaxRetries = 0 }
+            )
+        );
+        server.Release();
+    }
+
+    [Fact(
+        DisplayName = "the request method sends an absolute URL as it is, and a path with a query keeps it and appends the query it was given with an ampersand"
+    )]
+    [Trait("bhv", "options813")]
+    public async global::System.Threading.Tasks.Task TheRequestMethodSendsAnAbsoluteUrlAsItIsAndAPathWithAQueryKeepsItAndAppendsTheQueryItWasGivenWithAnAmpersand()
+    {
+        List<string> bodies = [];
+        using RawServer server = ReplyingServer(bodies);
+        using var client = new Client(new BearerAuthenticator("http://127.0.0.1:1", "test-token"));
+
+        await client.RequestAsync(
+            "GET",
+            server.Url("/abs?x=1"),
+            new Dictionary<string, object?> { ["y"] = 2 }
+        );
+        using var local = ClientOf(server);
+        await local.RequestAsync("GET", "/rel?a=1", new Dictionary<string, object?> { ["b"] = "c" });
+
+        Assert.Equal("GET /abs?x=1&y=2 HTTP/1.1", RequestLine(server.Heads[0]));
+        Assert.Equal("GET /rel?a=1&b=c HTTP/1.1", RequestLine(server.Heads[1]));
+    }
 }

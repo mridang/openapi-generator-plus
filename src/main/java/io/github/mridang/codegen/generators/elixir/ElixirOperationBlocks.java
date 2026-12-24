@@ -566,7 +566,8 @@ public final class ElixirOperationBlocks {
     /** The keyword keys a stream operation validates, in the order its signature lists them. */
     public String streamValidateKeys() {
         final StringBuilder keys = new StringBuilder(
-                ":timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, :max_event_bytes");
+                ":timeout, :headers, :max_retries, :raw_query, :raw_body, :cancellation_token, :idle_timeout, "
+                        + ":max_event_bytes");
         if (isSet(view.opStreamsSse())) {
             keys.append(SSE_KEYS);
         }
@@ -597,7 +598,8 @@ public final class ElixirOperationBlocks {
 
     /** The keyword keys a request that is not a stream validates: the per-call settings and the ones it takes. */
     public String validateKeys() {
-        final StringBuilder keys = new StringBuilder(":timeout, :headers, :max_retries, :raw_query, :cancellation_token");
+        final StringBuilder keys =
+                new StringBuilder(":timeout, :headers, :max_retries, :raw_query, :raw_body, :cancellation_token");
         if (binaryStreams()) {
             keys.append(", :idle_timeout");
         }
