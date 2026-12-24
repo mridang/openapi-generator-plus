@@ -139,6 +139,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserialize(body, Adoption.fromJson) as Adoption,
     );
@@ -277,6 +278,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
     );
@@ -398,6 +400,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserialize(body, AdoptionResult.fromJson) as AdoptionResult,
@@ -476,6 +479,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
     );
   }
