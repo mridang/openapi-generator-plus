@@ -1099,8 +1099,8 @@ field petstore::models::DossierRecord::window: f64
 field petstore::models::DossierRemainder::form: Option<petstore::models::DossierFormType>
 field petstore::models::DossierRemainder::other: Option<String>
 field petstore::models::DossierRemainder::seal: Option<Vec<u8>>
-field petstore::models::DossierSeconds::rust_decimal_decimal2: Option<f64>
-field petstore::models::DossierSeconds::rust_decimal_decimal: Option<f64>
+field petstore::models::DossierSeconds::f642: Option<f64>
+field petstore::models::DossierSeconds::f64: Option<f64>
 field petstore::models::DossierSigner::initials: Option<String>
 field petstore::models::DossierStanding::credit: String
 field petstore::models::DossierStep::effect: Option<petstore::models::DossierStepEffectEnum>
