@@ -173,6 +173,17 @@ final Matcher _cancelled = isA<CancelledException>()
 
 void main() {
   group('DefaultApiClientUnit', () {
+    test('a negative body length is refused with one text and the argument error', tags: ['streaming046'], () {
+      expect(
+        () => BodySource.once(const Stream<List<int>>.empty(), length: -5),
+        throwsA(isA<ArgumentError>().having(
+          (error) => error.message,
+          'message',
+          'The length of a body cannot be negative',
+        )),
+      );
+    });
+
     test(
       'a negative body length is refused with one text and the argument error',
       tags: ['streaming046'],

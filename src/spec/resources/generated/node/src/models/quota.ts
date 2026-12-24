@@ -139,7 +139,8 @@ export class Quota {
       for (const __v of Object.values(this.roles as Record<string, unknown>)) {
         if (__v != null && !(rolesValues as readonly unknown[]).includes(__v)) {
           throw new TypeError(
-            `Unexpected value '${String(__v)}' for enum QuotaRolesValue`,
+            `Unknown enum value for roles (QuotaRolesValue): ${JSON.stringify(__v)}. ` +
+              `Expected one of [${rolesValues.map((v) => JSON.stringify(v)).join(", ")}].`,
           );
         }
       }
