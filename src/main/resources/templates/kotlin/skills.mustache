@@ -518,6 +518,8 @@ Every operation takes an options object, also one with no parameters and no secu
 
 {{>per_call_options}}
 
+{{>undocumented_fields}}
+
 ### Raw responses, timeouts and the request id
 
 Every operation has a `...WithHttpInfo` variant that returns an `ApiResult` with the status code, the headers, the raw body and the decoded data; it is the way to read a response header. `timeout` on the transport options is one end-to-end budget in milliseconds for the whole call (default 60000), and a call that exceeds it fails with `NetworkTimeoutException`. `TransportOptions.builder().injectRequestId(true)` adds a unique `X-Request-ID` header to every request unless you set your own.

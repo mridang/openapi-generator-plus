@@ -12,6 +12,8 @@ import io.ktor.client.request.get
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
@@ -831,6 +833,225 @@ class ClientTest {
         assertThrows(IllegalArgumentException::class.java) {
             withEnvironment(mapOf("{{envTokenVariable}}" to "")) { {{clientClassName}}.withToken("https://api.example.com") }
         }
+    }
+
+    private class Sent(
+        val method: String,
+        val url: String,
+        val headers: Map<String, String>,
+        val contentType: String?,
+        val body: String,
+    )
+
+    private fun requestClient(
+        sent: MutableList<Sent>,
+        status: HttpStatusCode = HttpStatusCode.OK,
+        answer: String = """{"ok":true,"items":[1,2.5,"x",null],"nested":{"a":false}}""",
+        callHook: CallHook? = null,
+        transport: TransportOptions.Builder = TransportOptions.builder(),
+        handler: suspend () -> Unit = {},
+    ): {{clientClassName}} {
+        val engine =
+            FakeEngine { request ->
+                sent.add(
+                    Sent(
+                        request.method.value,
+                        request.url.toString(),
+                        request.headers.entries().associate { it.key to it.value.joinToString(",") },
+                        request.body.contentType?.toString() ?: request.headers["Content-Type"],
+                        String(request.body.toByteArray(), Charsets.UTF_8),
+                    ),
+                )
+                handler()
+                respond(answer, status, io.ktor.http.headersOf(HttpHeaders.ContentType, "application/json"))
+            }
+        return {{clientClassName}}(
+            BearerAuthenticator("http://localhost", "tok"),
+            transport.httpClient(HttpClient(engine) { followRedirects = false }).build(),
+            callHook,
+        )
+    }
+
+    @Test
+    @Tag("options806")
+    @DisplayName("the request method sends the method, the path under the base URL and the headers it was given, and returns the status, the headers, the raw body and the decoded JSON of the response")
+    fun theRequestMethodSendsTheMethodThePathUnderTheBaseUrlAndTheHeadersItWasGiven() {
+        val sent = mutableListOf<Sent>()
+        val client = requestClient(sent)
+
+        val result = runBlocking { client.request("get", "/v1/ping", headers = mapOf("X-Trace" to "t1")) }
+
+        assertEquals("GET", sent.single().method)
+        assertEquals("http://localhost/v1/ping", sent.single().url)
+        assertEquals("t1", sent.single().headers["X-Trace"])
+        assertEquals(200, result.statusCode)
+        assertEquals("application/json", result.headers["content-type"])
+        assertEquals("""{"ok":true,"items":[1,2.5,"x",null],"nested":{"a":false}}""", result.rawBody)
+        assertEquals(
+            mapOf("ok" to true, "items" to listOf(1L, 2.5, "x", null), "nested" to mapOf("a" to false)),
+            result.data,
+        )
+    }
+
+    @Test
+    @Tag("options807")
+    @DisplayName("the request method sends a body as JSON with the content type application/json, repeats the key of a list query value, leaves out a null query value and sends no body for a null body")
+    fun theRequestMethodSendsABodyAsJsonRepeatsTheKeyOfAListQueryValueAndLeavesOutANullQueryValue() {
+        val sent = mutableListOf<Sent>()
+        val client = requestClient(sent)
+
+        runBlocking {
+            client.request(
+                "POST",
+                "/v1/things",
+                query = linkedMapOf("tag" to listOf("a", "b"), "skip" to null, "n" to 2, "flag" to true),
+                body = mapOf("a" to 1, "b" to listOf("x")),
+            )
+            client.request("POST", "/v1/things")
+        }
+
+        assertEquals("http://localhost/v1/things?tag=a&tag=b&n=2&flag=true", sent[0].url)
+        assertEquals("application/json", sent[0].contentType?.substringBefore(';'))
+        assertEquals("""{"a":1,"b":["x"]}""", sent[0].body)
+        assertNull(sent[1].contentType)
+        assertEquals("", sent[1].body)
+    }
+
+    @Test
+    @Tag("options808")
+    @DisplayName("the request method applies the authenticator, the default headers and the retries of the client as a documented call does, and a header it is given wins over a default header")
+    fun theRequestMethodAppliesTheAuthenticatorTheDefaultHeadersAndTheRetriesOfTheClient() {
+        val sent = mutableListOf<Sent>()
+        var answers = 0
+        val engine =
+            FakeEngine { request ->
+                sent.add(Sent(request.method.value, request.url.toString(), request.headers.entries().associate { it.key to it.value.joinToString(",") }, null, ""))
+                if (answers++ == 0) {
+                    respond("", HttpStatusCode.ServiceUnavailable, io.ktor.http.headersOf("Retry-After", "0"))
+                } else {
+                    respond("{}", HttpStatusCode.OK, io.ktor.http.headersOf(HttpHeaders.ContentType, "application/json"))
+                }
+            }
+        val client =
+            {{clientClassName}}(
+                BearerAuthenticator("http://localhost", "tok"),
+                TransportOptions
+                    .builder()
+                    .defaultHeader("X-Default", "d")
+                    .maxRetries(1)
+                    .httpClient(HttpClient(engine))
+                    .build(),
+            )
+
+        val result = runBlocking { client.request("GET", "/v1/things", headers = mapOf("X-Default" to "mine")) }
+        runBlocking { client.request("GET", "/v1/things") }
+
+        assertEquals(200, result.statusCode)
+        assertEquals(3, sent.size)
+        assertEquals(listOf("Bearer tok", "Bearer tok", "Bearer tok"), sent.map { it.headers["Authorization"] })
+        assertEquals(listOf("mine", "mine", "d"), sent.map { it.headers["X-Default"] })
+    }
+
+    @Test
+    @Tag("options809")
+    @DisplayName("the request method raises the typed error of the status for a non-2xx answer, the same type a documented call raises")
+    fun theRequestMethodRaisesTheTypedErrorOfTheStatusForANon2xxAnswer() {
+        val sent = mutableListOf<Sent>()
+        val client = requestClient(sent, HttpStatusCode.NotFound, """{"message":"missing"}""")
+
+        val raised = assertThrows(ApiException::class.java) { runBlocking { client.request("GET", "/v1/missing") } }
+        val documented = assertThrows(ApiException::class.java) { runBlocking { client.pet.getPetById(1L) } }
+
+        assertEquals(404, raised.statusCode)
+        assertTrue(raised is {{invokerPackage}}.errors.NotFoundException, "$raised")
+        assertTrue(documented is {{invokerPackage}}.errors.NotFoundException, "$documented")
+        assertEquals("""{"message":"missing"}""", raised.responseBody)
+    }
+
+    @Test
+    @Tag("options810")
+    @DisplayName("the request method refuses an unknown HTTP method and a path that neither starts with a slash nor is an absolute URL before any request with the canonical message")
+    fun theRequestMethodRefusesAnUnknownHttpMethodAndAPathThatNeitherStartsWithASlashNorIsAnAbsoluteUrl() {
+        val sent = mutableListOf<Sent>()
+        val client = requestClient(sent)
+
+        val method = assertThrowsExactly(IllegalArgumentException::class.java) { runBlocking { client.request("FETCH", "/v1/things") } }
+        val path = assertThrowsExactly(IllegalArgumentException::class.java) { runBlocking { client.request("GET", "v1/things") } }
+
+        assertEquals("{{{undocumented.methodMessagePrefix}}}FETCH'", method.message)
+        assertEquals("{{{undocumented.pathMessage}}}", path.message)
+        assertEquals(0, sent.size)
+    }
+
+    @Test
+    @Tag("options811")
+    @DisplayName("the request method reports the call to the call hook with the operation id request and the path as the URL template")
+    fun theRequestMethodReportsTheCallToTheCallHookWithTheOperationIdRequestAndThePathAsTheUrlTemplate() {
+        val infos = mutableListOf<CallInfo>()
+        val sent = mutableListOf<Sent>()
+        val client = requestClient(sent, callHook = CallHook { info, _ -> infos.add(info).let { null } })
+
+        runBlocking { client.request("DELETE", "/v1/things/7") }
+
+        assertEquals("{{{undocumented.hookOperationId}}}", infos.single().operationId)
+        assertEquals("/v1/things/7", infos.single().urlTemplate)
+        assertEquals("DELETE", infos.single().method)
+    }
+
+    @Test
+    @Tag("options812")
+    @DisplayName("the request method ends a call that was cancelled before or during the request with the cancellation error of the language, and a per-call timeout shorter than the answer raises the network timeout error")
+    fun theRequestMethodEndsACancelledCallWithTheCancellationErrorAndATimeoutRaisesTheNetworkTimeoutError() {
+        val sent = mutableListOf<Sent>()
+        val client = requestClient(sent)
+        val cancelled = Job().apply { cancel() }
+        assertThrows(kotlinx.coroutines.CancellationException::class.java) {
+            runBlocking { kotlinx.coroutines.withContext(cancelled) { client.request("GET", "/v1/things") } }
+        }
+        assertEquals(0, sent.size)
+
+        val started = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val hanging =
+            requestClient(sent, handler = {
+                started.complete(Unit)
+                kotlinx.coroutines.awaitCancellation()
+            })
+        var thrown: Throwable? = null
+        runBlocking {
+            val job =
+                launch {
+                    try {
+                        hanging.request("GET", "/v1/things")
+                    } catch (e: Throwable) {
+                        thrown = e
+                        throw e
+                    }
+                }
+            started.await()
+            job.cancelAndJoin()
+        }
+        assertTrue(thrown is kotlinx.coroutines.CancellationException, "$thrown")
+
+        val slow = requestClient(sent, handler = { kotlinx.coroutines.delay(5_000) })
+        assertThrows({{invokerPackage}}.errors.NetworkTimeoutException::class.java) {
+            runBlocking { slow.request("GET", "/v1/things", options = RequestOptions(timeout = 100, maxRetries = 0)) }
+        }
+    }
+
+    @Test
+    @Tag("options813")
+    @DisplayName("the request method sends an absolute URL as it is, and a path with a query keeps it and appends the query it was given with an ampersand")
+    fun theRequestMethodSendsAnAbsoluteUrlAsItIsAndAppendsTheQueryItWasGivenToAPathWithAQuery() {
+        val sent = mutableListOf<Sent>()
+        val client = requestClient(sent)
+
+        runBlocking {
+            client.request("GET", "http://other.example/abs/x?y=1", query = mapOf("z" to "2"))
+            client.request("GET", "/p?a=1", query = mapOf("b" to "2"))
+        }
+
+        assertEquals("http://other.example/abs/x?y=1&z=2", sent[0].url)
+        assertEquals("http://localhost/p?a=1&b=2", sent[1].url)
     }
 
     @Test
