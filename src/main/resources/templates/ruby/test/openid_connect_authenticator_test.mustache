@@ -466,6 +466,27 @@ describe {{moduleName}}::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err.cause).must_be_nil
   end
 
+  # bhv: langruby120
+  it 'a discovery request answered with 503 is sent again under the retry settings of the transport' do
+    answers = [[503, { 'retry-after' => '0' }, 'busy'],
+               [200, { 'content-type' => 'application/json' }, discovery_response[:body].to_json]]
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      stub.get('/.well-known/openid-configuration') { answers.shift }
+    end
+    connection = Faraday.new('https://auth.example.com') { |f| f.adapter :test, stubs }
+    transport = {{moduleName}}::TransportOptions.builder.connection(connection).max_retries(1).build
+    auth = {{moduleName}}::Auth::OAuth::OpenIdConnectAuthenticator.new(
+      'https://api.example.com',
+      'https://auth.example.com/.well-known/openid-configuration',
+      'my_client_id', 'my_client_secret',
+      'https://app.example.com/callback', %w[openid]
+    )
+    auth.api_client = {{moduleName}}::DefaultApiClient.new(transport)
+
+    _(auth.build_authorization_url).must_include 'https://auth.example.com/'
+    _(answers).must_be_empty
+  end
+
   # Discovery is an HTTP call like any other: a non-2xx answer raises the
   # same status-specific error an API call would.
   # bhv: langruby067

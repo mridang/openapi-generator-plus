@@ -1624,6 +1624,7 @@ langruby116 | A negative or malformed interval or expires_in in a device authori
 langruby117 | Cancelling the client-level cancellation token ends the wait of a device flow poll.
 langruby118 | A binary return type gets a JSON string, array or scalar body as the bytes that arrived.
 langruby119 | A success body of only white space is a body and goes to the decoder.
+langruby120 | An OpenID Connect discovery request answered with 503 is sent again under the retry settings of the transport.
 langrust001 | A body that is already serialized JSON text is sent without being serialized a second time
 langrust002 | Inserting a header replaces an existing header whose name differs only in letter case
 langrust003 | A date-time accepts every accepted ISO-8601 variant on input while only the canonical form is written
