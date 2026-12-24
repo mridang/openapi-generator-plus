@@ -507,6 +507,20 @@ describe 'Client' do
     body.to_s.scan(/^\s*def (\w+[?!]?)/).flatten.sort - ['initialize']
   end
 
+  # Every method the Sorbet definitions declare on a class, as its class, whether it is a class method, and its name.
+  def sorbet_declarations(source)
+    scopes = []
+    source.lines.filter_map do |line|
+      depth = line[/^ */].to_s.length / 2
+      if (scope = line[/^\s*(?:class|module) ([\w:]+)/, 1])
+        scopes = scopes.take(depth) << scope
+        nil
+      elsif (match = line.match(/^\s*(?:def|attr_\w+) (self\.)?:?(\w+[?!=]?)/))
+        [scopes.take(depth).join('::'), !match[1].nil?, match[2].to_s]
+      end
+    end
+  end
+
   # bhv: mocking001
   it 'every API group has an interface listing its operations and the with http info variants' do
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'adoptions_api.rbs')).fetch(0))
@@ -1046,6 +1060,18 @@ describe 'Client' do
     source = File.read(Dir.glob(File.join(rbi_dir, '**', 'tasks_api.rbi')).fetch(0))
     _(sorbet_methods(source, 'TasksApi'))
       .must_equal Petstore::Client::Api::TasksApi.public_instance_methods(false).map(&:to_s).sort
+    # The gem loads the authenticator of a single security scheme only when a caller requires it.
+    Dir.glob(File.expand_path('../lib/**/auth/**/*_authenticator.rb', File.dirname(__FILE__))).each { |file| require file }
+    declared = Dir.glob(File.join(rbi_dir, '**', '*.rbi')).flat_map { |path| sorbet_declarations(File.read(path)) }
+    _(declared).wont_be_empty
+    hidden = declared.reject do |scope, on_class, name|
+      owner = Object.const_get(scope)
+      next owner.respond_to?(name) if on_class
+
+      # The constructor is reached through new, and a mixin declares what the class that includes it provides.
+      name == 'initialize' || !owner.is_a?(Class) || [name, "#{name}="].any? { |m| owner.public_method_defined?(m) }
+    end
+    _(hidden).must_be_empty
   end
 
   # bhv: mocking007

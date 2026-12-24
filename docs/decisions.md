@@ -1733,7 +1733,7 @@ No text carries parser detail or the name of a class of the platform.
 **Decision.** Option 2.
 
 - `RubyRbiTypes` reads an RBS type or method form and spells it for Sorbet, and `RubyRbiFile` does the same for a file. `sig/<path>.rbs` gives `rbi/<path>.rbi`. The RBS text already states every decided type, so the two trees cannot differ, and a new signature needs no second edit. A declaration the step cannot read stops the generation with its text.
-- An RBI file states what a caller can use. Private methods, instance variables and RBS interfaces are left out, and so are the stubs of other gems (`sig/vendor.rbs`, `sig/faraday.rbs`), because a caller has the RBI files of those gems from Tapioca.
+- An RBI file states what a caller can use. Private methods, instance variables and RBS interfaces are left out (the RBS now marks as `private` the helpers that the gem keeps private and that it declared as public), and so are the stubs of other gems (`sig/vendor.rbs`, `sig/faraday.rbs`), because a caller has the RBI files of those gems from Tapioca.
 - Sorbet has no structural type, so a value typed by an RBS interface (a call hook, a content decoder) is `T.untyped`. A nominal interface would refuse a correct object, because the gem has no such module at run time.
 - Sorbet cannot tell a keyword form of a method from a positional one, so of two forms that take other parameters the first is kept, which is the keyword form of a `Data` class.
 - A type parameter `T` is the type member `Elem`, and a model named `T` takes the `Model` suffix, because `T` is the module of every Sorbet type.

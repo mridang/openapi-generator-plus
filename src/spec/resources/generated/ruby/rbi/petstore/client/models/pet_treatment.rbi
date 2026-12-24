@@ -12,9 +12,6 @@ module Petstore::Client::Models
       sig { params(arg0: Symbol, args: T.untyped, blk: T.untyped).returns(T.untyped) }
       def method_missing(arg0, *args, &blk); end
 
-      sig { params(arg0: Symbol, arg1: T::Boolean).returns(T::Boolean) }
-      def respond_to_missing?(arg0, arg1 = T.unsafe(nil)); end
-
       sig { params(arg0: T.untyped).returns(T::Boolean) }
       def ==(arg0); end
 

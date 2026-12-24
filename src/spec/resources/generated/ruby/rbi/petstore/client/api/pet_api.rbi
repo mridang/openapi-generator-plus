@@ -542,14 +542,6 @@ module Petstore::Client
 
       sig do
         params(
-          options: T.nilable(Options::ListPetFeedOptions),
-          page_url: T.nilable(String)
-        ).returns(::Petstore::Client::ApiResult[T::Array[Models::Pet]])
-      end
-      def list_pet_feed_page(options = T.unsafe(nil), page_url: T.unsafe(nil)); end
-
-      sig do
-        params(
           options: T.nilable(Options::ListPetFeedOptions)
         ).returns(::Petstore::Client::Paginator[Models::Pet, NilClass])
       end
@@ -574,14 +566,6 @@ module Petstore::Client
         ).returns(::Petstore::Client::ApiResult[Models::PetNextUrlPage])
       end
       def list_pet_next_url_with_http_info(options = T.unsafe(nil)); end
-
-      sig do
-        params(
-          options: T.nilable(Options::ListPetNextUrlOptions),
-          page_url: T.nilable(String)
-        ).returns(::Petstore::Client::ApiResult[Models::PetNextUrlPage])
-      end
-      def list_pet_next_url_page(options = T.unsafe(nil), page_url: T.unsafe(nil)); end
 
       sig do
         params(

@@ -597,9 +597,6 @@ module Petstore::Client
     sig { params(arg0: T.untyped, length: T.nilable(Integer)).returns(BodySource) }
     def self.once(arg0, length: T.unsafe(nil)); end
 
-    sig { params(arg0: T.nilable(Integer)).returns(T.nilable(Integer)) }
-    def self.checked_length(arg0); end
-
     sig { returns(T.nilable(String)) }
     attr_reader :bytes
 
@@ -937,15 +934,6 @@ module Petstore::Client
 
     sig { params(arg0: String).returns(T::Array[Link]) }
     def self.parse(arg0); end
-
-    sig { params(arg0: String, arg1: Integer).returns([Integer, T::Array[String]]) }
-    def self.read_parameters(arg0, arg1); end
-
-    sig { params(arg0: String, arg1: Integer).returns([String, Integer]) }
-    def self.read_value(arg0, arg1); end
-
-    sig { params(arg0: String, arg1: Integer).returns(Integer) }
-    def self.skip_to_comma(arg0, arg1); end
   end
 
   class Paginator
@@ -1029,14 +1017,6 @@ module Petstore::Client
       ).returns(Paginator[T.type_parameter(:T), Integer])
     end
     def self.of_page(start:, fetch:, items:, request_path:, has_more: T.unsafe(nil)); end
-
-    sig do
-      params(
-        arg0: T.untyped,
-        blk: T.proc.params(arg0: T.untyped, arg1: T.untyped).returns(T.untyped)
-      ).returns(T.proc.params(arg0: T.untyped, arg1: T.untyped, arg2: T.untyped).returns(T.untyped))
-    end
-    def self.counted(arg0, &blk); end
 
     sig do
       type_parameters(:T).params(
@@ -1155,9 +1135,6 @@ module Petstore::Client
       end
       def self.from_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil), error_schemas: T.unsafe(nil)); end
 
-      sig { params(arg0: T.nilable(T::Hash[String, T.untyped]), arg1: Integer).returns(T.untyped) }
-      def self.declared_error_class(arg0, arg1); end
-
       sig do
         params(
           arg0: Integer,
@@ -1169,9 +1146,6 @@ module Petstore::Client
         ).returns(ApiException)
       end
       def self.status_fallback(arg0, arg1, arg2, arg3, request_method: T.unsafe(nil), request_path: T.unsafe(nil)); end
-
-      sig { params(arg0: T.nilable(String)).returns(T.untyped) }
-      def self.parse_error_body(arg0); end
 
       sig { params(arg0: T.untyped).void }
       def initialize(arg0 = T.unsafe(nil)); end
@@ -1772,10 +1746,6 @@ module Petstore::Client
     FILE_MEDIA_TYPES = T.let(T.unsafe(nil), T::Hash[String, String])
     STANDARD_METHODS = T.let(T.unsafe(nil), T::Array[Symbol])
     RETRYABLE_STATUS_CODES = T.let(T.unsafe(nil), T::Array[Integer])
-
-    sig { params(arg0: T.untyped).returns(T::Boolean) }
-    def tls_failure?(arg0); end
-
     RETRY_BASE_DELAY_S = T.let(T.unsafe(nil), Float)
     RETRY_MAX_DELAY_S = T.let(T.unsafe(nil), Float)
     RETRY_JITTER = T.let(T.unsafe(nil), Float)
@@ -1888,9 +1858,6 @@ module Petstore::Client
 
     sig { params(arg0: T.nilable(String)).returns(T.nilable(Float)) }
     def self.retry_after_ms_seconds(arg0); end
-
-    sig { params(arg0: String, arg1: Time).returns(T.nilable(Time)) }
-    def self.http_date(arg0, arg1); end
   end
 
   class ValueSerializer
@@ -1912,9 +1879,6 @@ module Petstore::Client
 
     sig { params(arg0: String, arg1: T.untyped).returns(T::Hash[String, String]) }
     def self.serialize_deep_object(arg0, arg1); end
-
-    sig { params(arg0: String, arg1: T::Array[T.untyped]).returns(T::Hash[String, String]) }
-    def self.deep_object_items(arg0, arg1); end
 
     sig do
       params(
@@ -2127,9 +2091,6 @@ module Petstore::Client
     sig { params(arg0: String, symbolize_names: T::Boolean, decimal: T::Boolean).returns(T.untyped) }
     def self.parse_json(arg0, symbolize_names: T.unsafe(nil), decimal: T.unsafe(nil)); end
 
-    sig { returns(Regexp) }
-    def self.exact_number_pattern; end
-
     sig { params(arg0: BigDecimal).returns(String) }
     def self.decimal_to_plain(arg0); end
 
@@ -2145,17 +2106,8 @@ module Petstore::Client
     sig { params(arg0: T.untyped).returns(BigDecimal) }
     def self.parse_decimal_string(arg0); end
 
-    sig { params(arg0: T.untyped).returns(T.untyped) }
-    def self.free_form_value(arg0); end
-
-    sig { params(arg0: T.untyped).returns(T.untyped) }
-    def self.json_keys(arg0); end
-
     IPV4_REGEX = T.let(T.unsafe(nil), Regexp)
     IPV6_REGEX = T.let(T.unsafe(nil), Regexp)
-
-    sig { params(arg0: String).returns(Integer) }
-    def self.json_max_depth(arg0); end
 
     sig { params(arg0: T.untyped, arg1: String).returns(T.untyped) }
     def self.deserialize(arg0, arg1); end
@@ -2184,17 +2136,8 @@ module Petstore::Client
     sig { params(arg0: T.untyped, arg1: String).returns(T.untyped) }
     def self.convert_to_type(arg0, arg1); end
 
-    sig { params(arg0: T.untyped, arg1: T::Set[Integer]).returns(T.untyped) }
-    def self.sanitize_for_serialization(arg0, arg1 = T.unsafe(nil)); end
-
     sig { params(arg0: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
     def self.sort_scalar_set(arg0); end
-
-    sig { params(arg0: T.untyped, arg1: T.untyped).returns(T.untyped) }
-    def self.deserialize_model(arg0, arg1); end
-
-    sig { params(arg0: T.untyped, arg1: T.untyped).returns(T.untyped) }
-    def self.deserialize_tuple(arg0, arg1); end
 
     sig { params(arg0: T.untyped, arg1: T.nilable(String)).returns(T.untyped) }
     def self.apply_format_on_deserialize(arg0, arg1); end
@@ -2818,128 +2761,6 @@ module Petstore::Client
         ).void
       end
       def initialize(arg0 = T.unsafe(nil), arg1 = T.unsafe(nil), arg2 = T.unsafe(nil), arg3 = T.unsafe(nil)); end
-
-      sig { params(args: String, scopes: T::Hash[String, T::Array[String]]).returns(T.nilable(Auth::Authenticator)) }
-      def scheme_authenticator(*args, scopes: T.unsafe(nil)); end
-
-      sig do
-        params(
-          args: T::Array[String],
-          scopes: T::Hash[String, T::Array[String]]
-        ).returns(T.nilable(Auth::Authenticator))
-      end
-      def requirement_authenticator(*args, scopes: T.unsafe(nil)); end
-
-      sig { params(arg0: Auth::Authenticator, arg1: T.nilable(T::Array[String])).returns(Auth::Authenticator) }
-      def scoped_authenticator(arg0, arg1); end
-
-      sig { params(arg0: T::Hash[String, T::Array[String]]).returns(T.nilable(Auth::Authenticator)) }
-      def scoped_fallback(arg0); end
-
-      sig do
-        params(
-          arg0: Symbol,
-          arg1: String,
-          arg2: T::Hash[String, T.untyped],
-          arg3: T::Hash[String, String],
-          arg4: T.untyped,
-          arg5: T::Array[String],
-          arg6: T.nilable(String),
-          arg7: T.nilable(T.any(String, T::Hash[T.any(Integer, String), String])),
-          arg8: T.nilable(T.any(Auth::Authenticator, Object)),
-          raw_body: T::Boolean,
-          operation_id: T.nilable(String),
-          request_options: T.untyped,
-          error_schemas: T.nilable(T::Hash[String, T.untyped]),
-          spec_operation_id: T.nilable(String),
-          url_template: T.nilable(String),
-          stream: T::Boolean,
-          idle_timeout: T.nilable(Numeric)
-        ).returns(ApiResult[T.untyped])
-      end
-      def invoke_api_for_result(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 = T.unsafe(nil), raw_body: T.unsafe(nil), operation_id: T.unsafe(nil), request_options: T.unsafe(nil), error_schemas: T.unsafe(nil), spec_operation_id: T.unsafe(nil), url_template: T.unsafe(nil), stream: T.unsafe(nil), idle_timeout: T.unsafe(nil)); end
-
-      sig do
-        params(
-          arg0: Symbol,
-          arg1: String,
-          arg2: T::Hash[String, T.untyped],
-          arg3: T::Hash[String, String],
-          arg4: T.untyped,
-          arg5: T::Array[String],
-          arg6: T.nilable(String),
-          arg7: T.nilable(T.any(Auth::Authenticator, Object)),
-          item_type: T.nilable(String),
-          stream_options: T.nilable(StreamOptions),
-          raw_body: T::Boolean,
-          operation_id: T.nilable(String),
-          request_options: T.untyped,
-          error_schemas: T.nilable(T::Hash[String, T.untyped]),
-          spec_operation_id: T.nilable(String),
-          url_template: T.nilable(String),
-          record_separated: T::Boolean
-        ).returns(JsonLinesStream)
-      end
-      def invoke_api_for_json_lines(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7 = T.unsafe(nil), item_type: T.unsafe(nil), stream_options: T.unsafe(nil), raw_body: T.unsafe(nil), operation_id: T.unsafe(nil), request_options: T.unsafe(nil), error_schemas: T.unsafe(nil), spec_operation_id: T.unsafe(nil), url_template: T.unsafe(nil), record_separated: T.unsafe(nil)); end
-
-      sig do
-        params(
-          arg0: Symbol,
-          arg1: String,
-          arg2: T::Hash[String, T.untyped],
-          arg3: T::Hash[String, String],
-          arg4: T.untyped,
-          arg5: T::Array[String],
-          arg6: T.nilable(String),
-          arg7: T.nilable(T.any(Auth::Authenticator, Object)),
-          item_type: T.nilable(String),
-          terminator: T.nilable(String),
-          stream_options: T.nilable(StreamOptions),
-          raw_body: T::Boolean,
-          operation_id: T.nilable(String),
-          request_options: T.untyped,
-          error_schemas: T.nilable(T::Hash[String, T.untyped]),
-          spec_operation_id: T.nilable(String),
-          url_template: T.nilable(String)
-        ).returns(SseStream)
-      end
-      def invoke_api_for_sse(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7 = T.unsafe(nil), item_type: T.unsafe(nil), terminator: T.unsafe(nil), stream_options: T.unsafe(nil), raw_body: T.unsafe(nil), operation_id: T.unsafe(nil), request_options: T.unsafe(nil), error_schemas: T.unsafe(nil), spec_operation_id: T.unsafe(nil), url_template: T.unsafe(nil)); end
-
-      sig do
-        params(
-          arg0: Symbol,
-          arg1: String,
-          arg2: T::Hash[String, T.untyped],
-          arg3: T::Hash[String, String],
-          arg4: T.untyped,
-          arg5: T::Array[String],
-          arg6: T.nilable(String),
-          arg7: T.nilable(T.any(Auth::Authenticator, Object)),
-          raw_body: T::Boolean,
-          operation_id: T.nilable(String),
-          request_options: T.untyped,
-          error_schemas: T.nilable(T::Hash[String, T.untyped]),
-          spec_operation_id: T.nilable(String),
-          url_template: T.nilable(String)
-        ).returns(ApiResult[ByteStream])
-      end
-      def invoke_api_for_stream(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7 = T.unsafe(nil), raw_body: T.unsafe(nil), operation_id: T.unsafe(nil), request_options: T.unsafe(nil), error_schemas: T.unsafe(nil), spec_operation_id: T.unsafe(nil), url_template: T.unsafe(nil)); end
-
-      sig do
-        params(
-          arg0: Symbol,
-          arg1: String,
-          arg2: T::Hash[String, T.untyped],
-          arg3: T::Hash[String, String],
-          arg4: T.untyped,
-          arg5: T::Array[String],
-          arg6: T.nilable(String),
-          arg7: T.nilable(String),
-          arg8: T.nilable(T.any(Auth::Authenticator, Object)),
-          operation_id: T.nilable(String)
-        ).returns(T.untyped)
-      end
-      def invoke_api(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 = T.unsafe(nil), operation_id: T.unsafe(nil)); end
 
       RAW_QUERY_PATTERN = T.let(T.unsafe(nil), Regexp)
     end
