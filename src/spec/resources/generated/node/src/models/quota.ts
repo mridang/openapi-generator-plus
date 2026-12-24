@@ -11,6 +11,12 @@ import { QuotaRolesValue } from "./quota-roles-value.js";
 import { Expose, Transform, Type } from "class-transformer";
 import { Decimal } from "../brand.js";
 import {
+  checkItems,
+  checkValues,
+  invalidField,
+  readField,
+} from "../decode-path.js";
+import {
   decodePlainNumber,
   reattachAdditionalProperties,
 } from "../object-serializer.js";
@@ -70,9 +76,11 @@ export class Quota {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["history"],
+      readField(obj, "history", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["history"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -114,35 +122,39 @@ export class Quota {
     /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
      * decoded into a decimal.js Decimal from the number's exact text. */
     if (this.rate != null && !Decimal.isDecimal(this.rate)) {
-      throw new TypeError(`rate must be a Decimal, got ${typeof this.rate}`);
+      throw invalidField(
+        ["rate"],
+        `rate must be a Decimal, got ${typeof this.rate}`,
+      );
     }
     if (
       this.history != null &&
       !Array.isArray(this.history) &&
       !((this.history as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["history"],
         `history must be an array, got ${typeof this.history}`,
       );
     }
     if (this.history != null) {
-      for (const __e of this.history as Iterable<unknown>) {
+      checkItems("history", this.history as Iterable<unknown>, (__e) => {
         if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
           throw new TypeError(
             `history elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
           );
         }
-      }
+      });
     }
     if (this.roles != null && typeof this.roles === "object") {
       const rolesValues = Object.values(QuotaRolesValue);
-      for (const __v of Object.values(this.roles as Record<string, unknown>)) {
+      checkValues("roles", this.roles, (__v) => {
         if (__v != null && !(rolesValues as readonly unknown[]).includes(__v)) {
           throw new TypeError(
             `Unexpected value '${String(__v)}' for enum QuotaRolesValue`,
           );
         }
-      }
+      });
     }
   }
 

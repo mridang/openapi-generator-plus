@@ -9,6 +9,7 @@
 
 import { Shape } from "./shape.js";
 import { Expose } from "class-transformer";
+import { invalidField, missingField } from "../decode-path.js";
 
 export class Circle extends Shape {
   /**
@@ -87,23 +88,33 @@ export class Circle extends Shape {
     super.__validate();
     {
       if (this.radius == null) {
-        throw new TypeError("radius is required");
+        throw missingField(this.radius, "radius", "radius is required");
       }
     }
     if (this.shapeType != null && typeof this.shapeType !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["shapeType"],
         `shapeType must be a string, got ${typeof this.shapeType}`,
       );
     }
     if (this.label != null && typeof this.label !== "string") {
-      throw new TypeError(`label must be a string, got ${typeof this.label}`);
+      throw invalidField(
+        ["label"],
+        `label must be a string, got ${typeof this.label}`,
+      );
     }
     if (this.radius != null && typeof this.radius !== "number") {
-      throw new TypeError(`radius must be a number, got ${typeof this.radius}`);
+      throw invalidField(
+        ["radius"],
+        `radius must be a number, got ${typeof this.radius}`,
+      );
     }
     /* A JSON number too large for a double (1e400) decodes to Infinity. */
     if (this.radius != null && !Number.isFinite(this.radius)) {
-      throw new TypeError(`radius must be a finite number, got ${this.radius}`);
+      throw invalidField(
+        ["radius"],
+        `radius must be a finite number, got ${this.radius}`,
+      );
     }
   }
 

@@ -13,6 +13,7 @@ import { DossierStepKind } from "./dossier-step-kind.js";
 import { DossierTag } from "./dossier-tag.js";
 import { DossierVerdict } from "./dossier-verdict.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { checkItems, invalidField, readField } from "../decode-path.js";
 import {
   ObjectSerializer,
   reattachAdditionalProperties,
@@ -78,9 +79,11 @@ export class DossierStep {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["gate"],
+      readField(obj, "gate", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["gate"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -100,7 +103,9 @@ export class DossierStep {
       const wire = (obj as Record<string, unknown>)["verdict"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserializeUnionField(obj, "verdict", ["string"]);
+        : readField(obj, "verdict", () =>
+            ObjectSerializer.deserializeUnionField(obj, "verdict", ["string"]),
+          );
     },
     { toClassOnly: true },
   )
@@ -117,9 +122,11 @@ export class DossierStep {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["tag"],
+      readField(obj, "tag", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["tag"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -161,7 +168,8 @@ export class DossierStep {
       !Array.isArray(this.outputs) &&
       !((this.outputs as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["outputs"],
         `outputs must be an array, got ${typeof this.outputs}`,
       );
     }
@@ -169,7 +177,8 @@ export class DossierStep {
       this.gate != null &&
       (typeof this.gate !== "object" || Array.isArray(this.gate))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["gate"],
         `gate must be an object, got ${Array.isArray(this.gate) ? "array" : typeof this.gate}`,
       );
     }
@@ -178,38 +187,43 @@ export class DossierStep {
       !Array.isArray(this.labels) &&
       !((this.labels as unknown) instanceof Set)
     ) {
-      throw new TypeError(`labels must be an array, got ${typeof this.labels}`);
+      throw invalidField(
+        ["labels"],
+        `labels must be an array, got ${typeof this.labels}`,
+      );
     }
     if (
       this.tag != null &&
       (typeof this.tag !== "object" || Array.isArray(this.tag))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["tag"],
         `tag must be an object, got ${Array.isArray(this.tag) ? "array" : typeof this.tag}`,
       );
     }
     if (this.outputs != null) {
-      for (const __e of this.outputs as Iterable<unknown>) {
+      checkItems("outputs", this.outputs as Iterable<unknown>, (__e) => {
         if (__e != null && typeof __e !== "string") {
           throw new TypeError(
             `outputs elements must be strings, got ${typeof __e}`,
           );
         }
-      }
+      });
     }
     if (this.labels != null) {
-      for (const __e of this.labels as Iterable<unknown>) {
+      checkItems("labels", this.labels as Iterable<unknown>, (__e) => {
         if (__e != null && typeof __e !== "string") {
           throw new TypeError(
             `labels elements must be strings, got ${typeof __e}`,
           );
         }
-      }
+      });
     }
     if (this.effect != null) {
       const effectValues = Object.values(DossierStepEffectEnum);
       if (!(effectValues as readonly unknown[]).includes(this.effect)) {
-        throw new TypeError(
+        throw invalidField(
+          ["effect"],
           `Unexpected value '${String(this.effect)}' for enum DossierStepEffectEnum`,
         );
       }
@@ -217,7 +231,8 @@ export class DossierStep {
     if (this.kind != null) {
       const kindValues = Object.values(DossierStepKind);
       if (!(kindValues as readonly unknown[]).includes(this.kind)) {
-        throw new TypeError(
+        throw invalidField(
+          ["kind"],
           `Unexpected value '${String(this.kind)}' for enum DossierStepKind`,
         );
       }
@@ -225,7 +240,8 @@ export class DossierStep {
     if (this.phase != null) {
       const phaseValues = Object.values(DossierStepKind);
       if (!(phaseValues as readonly unknown[]).includes(this.phase)) {
-        throw new TypeError(
+        throw invalidField(
+          ["phase"],
           `Unexpected value '${String(this.phase)}' for enum DossierStepKind`,
         );
       }
@@ -233,7 +249,8 @@ export class DossierStep {
     if (this.mode != null) {
       const modeValues = Object.values(DossierMode);
       if (!(modeValues as readonly unknown[]).includes(this.mode)) {
-        throw new TypeError(
+        throw invalidField(
+          ["mode"],
           `Unexpected value '${String(this.mode)}' for enum DossierMode`,
         );
       }

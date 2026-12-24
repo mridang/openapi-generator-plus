@@ -10,6 +10,7 @@
 import { PackageRoots } from "./package-roots.js";
 import { Quota } from "./quota.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { invalidField, missingField, readField } from "../decode-path.js";
 import { reattachAdditionalProperties } from "../object-serializer.js";
 
 export class Memo {
@@ -66,9 +67,11 @@ export class Memo {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["roots"],
+      readField(obj, "roots", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["roots"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -79,9 +82,11 @@ export class Memo {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["quota"],
+      readField(obj, "quota", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["quota"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -111,20 +116,27 @@ export class Memo {
   __validate(): void {
     {
       if (this.memoId == null) {
-        throw new TypeError("memoId is required");
+        throw missingField(this.memoId, "memoId", "memoId is required");
       }
     }
     if (this.memoId != null && typeof this.memoId !== "string") {
-      throw new TypeError(`memoId must be a string, got ${typeof this.memoId}`);
+      throw invalidField(
+        ["memoId"],
+        `memoId must be a string, got ${typeof this.memoId}`,
+      );
     }
     if (this.text != null && typeof this.text !== "string") {
-      throw new TypeError(`text must be a string, got ${typeof this.text}`);
+      throw invalidField(
+        ["text"],
+        `text must be a string, got ${typeof this.text}`,
+      );
     }
     if (
       this.roots != null &&
       (typeof this.roots !== "object" || Array.isArray(this.roots))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["roots"],
         `roots must be an object, got ${Array.isArray(this.roots) ? "array" : typeof this.roots}`,
       );
     }
@@ -132,7 +144,8 @@ export class Memo {
       this.quota != null &&
       (typeof this.quota !== "object" || Array.isArray(this.quota))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["quota"],
         `quota must be an object, got ${Array.isArray(this.quota) ? "array" : typeof this.quota}`,
       );
     }

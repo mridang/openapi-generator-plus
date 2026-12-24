@@ -10,6 +10,7 @@
 import type { ApiHttpResponse } from "./api-http-response.js";
 import type { ApiStreamResponse } from "./api-stream-response.js";
 import type { BodySource } from "./body-source.js";
+import type { RetryInfo } from "./call-hook.js";
 import type { Clock } from "./clock.js";
 
 /**
@@ -30,6 +31,7 @@ import type { Clock } from "./clock.js";
  *   the timeout error.
  * - `refreshAuthHeaders` -- called before each automatic retry for fresh
  *   authentication headers.
+ * - `onRetry` -- told of each automatic retry before its wait.
  * - `timeout` -- the end-to-end timeout of this request in milliseconds,
  *   replacing `TransportOptions.timeout`; `null` waits indefinitely.
  * - `maxRetries` -- the retries after the first attempt for this request,
@@ -47,6 +49,12 @@ export interface SendRequestOptions {
    * returns in place of the headers of the same name.
    */
   readonly refreshAuthHeaders?: () => Promise<Record<string, string>>;
+  /**
+   * Told of each automatic retry. The transport calls it once per retry, before
+   * the wait, and never for a retry the timeout leaves no time for. The SDK
+   * passes it when the call hook returned an observer that has a `retry`.
+   */
+  readonly onRetry?: (info: RetryInfo) => void;
 }
 
 /**

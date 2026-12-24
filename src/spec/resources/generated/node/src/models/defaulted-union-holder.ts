@@ -9,6 +9,7 @@
 
 import { IdOrCode } from "./id-or-code.js";
 import { Expose, Transform } from "class-transformer";
+import { readField } from "../decode-path.js";
 import { ObjectSerializer } from "../object-serializer.js";
 
 export class DefaultedUnionHolder {
@@ -58,7 +59,9 @@ export class DefaultedUnionHolder {
       const wire = (obj as Record<string, unknown>)["mode"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserializeUnionField(obj, "mode", ["string"]);
+        : readField(obj, "mode", () =>
+            ObjectSerializer.deserializeUnionField(obj, "mode", ["string"]),
+          );
     },
     { toClassOnly: true },
   )

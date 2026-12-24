@@ -68,6 +68,7 @@ export type {
   CallInfo,
   CallObserver,
   CallOutcome,
+  RetryInfo,
 } from "./call-hook.js";
 export type { Clock } from "./clock.js";
 export { systemClock } from "./clock.js";

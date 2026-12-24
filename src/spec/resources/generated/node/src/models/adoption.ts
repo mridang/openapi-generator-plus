@@ -10,6 +10,7 @@
 import { Coverage } from "./coverage.js";
 import { Expose, Transform, Type } from "class-transformer";
 import { Decimal, UUID } from "../brand.js";
+import { invalidField, missingField } from "../decode-path.js";
 import {
   decodeInt64Field,
   decodePlainNumber,
@@ -143,19 +144,27 @@ export class Adoption {
   __validate(): void {
     {
       if (this.id == null) {
-        throw new TypeError("id is required");
+        throw missingField(this.id, "id", "id is required");
       }
       if (this.petId == null) {
-        throw new TypeError("petId is required");
+        throw missingField(this.petId, "petId", "petId is required");
       }
       if (this.adoptedAt == null) {
-        throw new TypeError("adoptedAt is required");
+        throw missingField(
+          this.adoptedAt,
+          "adoptedAt",
+          "adoptedAt is required",
+        );
       }
       if (this.homeVisit == null) {
-        throw new TypeError("homeVisit is required");
+        throw missingField(
+          this.homeVisit,
+          "homeVisit",
+          "homeVisit is required",
+        );
       }
       if (this.status == null) {
-        throw new TypeError("status is required");
+        throw missingField(this.status, "status", "status is required");
       }
     }
     /**
@@ -165,14 +174,18 @@ export class Adoption {
      */
     if (this.id != null) {
       if (typeof this.id !== "string") {
-        throw new TypeError(`id must be a UUID string, got ${typeof this.id}`);
+        throw invalidField(
+          ["id"],
+          `id must be a UUID string, got ${typeof this.id}`,
+        );
       }
       if (
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
           this.id as unknown as string,
         )
       ) {
-        throw new TypeError(
+        throw invalidField(
+          ["id"],
           `id is not a canonical UUID: ${JSON.stringify(this.id)}`,
         );
       }
@@ -184,34 +197,51 @@ export class Adoption {
       typeof this.petId !== "bigint" &&
       typeof this.petId !== "number"
     ) {
-      throw new TypeError(`petId must be a number, got ${typeof this.petId}`);
+      throw invalidField(
+        ["petId"],
+        `petId must be a number, got ${typeof this.petId}`,
+      );
     }
     if (this.petId != null && typeof this.petId === "number") {
-      throw new TypeError(`petId must be an integer, got ${this.petId}`);
+      throw invalidField(
+        ["petId"],
+        `petId must be an integer, got ${this.petId}`,
+      );
     }
     if (
       typeof this.petId === "bigint" &&
       (this.petId < -(2n ** 63n) || this.petId > 2n ** 63n - 1n)
     ) {
-      throw new TypeError(`petId is outside the 64-bit integer range`);
+      throw invalidField(
+        ["petId"],
+        `petId is outside the 64-bit integer range`,
+      );
     }
     if (this.homeVisit != null && typeof this.homeVisit !== "boolean") {
-      throw new TypeError(
+      throw invalidField(
+        ["homeVisit"],
         `homeVisit must be a boolean, got ${typeof this.homeVisit}`,
       );
     }
     /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
      * decoded into a decimal.js Decimal from the number's exact text. */
     if (this.feeUsd != null && !Decimal.isDecimal(this.feeUsd)) {
-      throw new TypeError(
+      throw invalidField(
+        ["feeUsd"],
         `feeUsd must be a Decimal, got ${typeof this.feeUsd}`,
       );
     }
     if (this.object != null && typeof this.object !== "string") {
-      throw new TypeError(`object must be a string, got ${typeof this.object}`);
+      throw invalidField(
+        ["object"],
+        `object must be a string, got ${typeof this.object}`,
+      );
     }
     if (this.type != null && typeof this.type !== "string") {
-      throw new TypeError(`type must be a string, got ${typeof this.type}`);
+      throw invalidField(
+        ["type"],
+        `type must be a string, got ${typeof this.type}`,
+      );
     }
     /* `format: date-time`: an unparseable wire value becomes an Invalid Date
      * rather than an error, so reject it here. */
@@ -220,14 +250,16 @@ export class Adoption {
       (!(this.adoptedAt instanceof Date) ||
         Number.isNaN(this.adoptedAt.getTime()))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["adoptedAt"],
         `adoptedAt must be a valid Date, got ${String(this.adoptedAt)}`,
       );
     }
     if (this.status != null) {
       const statusValues = Object.values(AdoptionStatusEnum);
       if (!(statusValues as readonly unknown[]).includes(this.status)) {
-        throw new TypeError(
+        throw invalidField(
+          ["status"],
           `Unexpected value '${String(this.status)}' for enum AdoptionStatusEnum`,
         );
       }
@@ -235,7 +267,8 @@ export class Adoption {
     if (this.coverage != null) {
       const coverageValues = Object.values(Coverage);
       if (!(coverageValues as readonly unknown[]).includes(this.coverage)) {
-        throw new TypeError(
+        throw invalidField(
+          ["coverage"],
           `Unexpected value '${String(this.coverage)}' for enum Coverage`,
         );
       }
@@ -243,7 +276,8 @@ export class Adoption {
     if (this.class != null) {
       const classValues = Object.values(AdoptionClassEnum);
       if (!(classValues as readonly unknown[]).includes(this.class)) {
-        throw new TypeError(
+        throw invalidField(
+          ["class"],
           `Unexpected value '${String(this.class)}' for enum AdoptionClassEnum`,
         );
       }

@@ -73,7 +73,7 @@ describe("Composed Schema", () => {
   test("a discriminated oneOf variant with a wrong typed field is rejected", () => {
     const data = { foodType: "dry", weightKg: "heavy" };
     expect(() => ObjectSerializer.deserialize(data, PetFood)).toThrow(
-      /^Failed to deserialize JSON: weightKg must be a number, got string$/,
+      /^Failed to deserialize JSON: weightKg must be a number, got string \(at weightKg\)$/,
     );
   });
 

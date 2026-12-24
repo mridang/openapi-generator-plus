@@ -10,6 +10,7 @@
 import { Expose, Transform, Type } from "class-transformer";
 import { Temporal } from "temporal-polyfill";
 import { Decimal, URI, UUID } from "../brand.js";
+import { invalidField, readAt, readField } from "../decode-path.js";
 import {
   decodeBase64,
   decodePlainNumber,
@@ -85,7 +86,10 @@ export class FormatDefaults {
   @Expose({ name: "alarm" })
   /* 4.8 — `format: time` round-trips via Temporal.PlainTime. */
   @Transform(
-    ({ value }) => (typeof value === "string" ? parsePlainTime(value) : value),
+    ({ value, obj }) =>
+      typeof value === "string"
+        ? readField(obj, "alarm", () => parsePlainTime(value))
+        : value,
     { toClassOnly: true },
   )
   @Transform(
@@ -104,8 +108,10 @@ export class FormatDefaults {
    * ("3600s"), not ISO-8601 ("PT1H") — protobuf-JSON APIs reject the ISO form.
    */
   @Transform(
-    ({ value }) =>
-      typeof value === "string" ? durationFromProtoJson(value) : value,
+    ({ value, obj }) =>
+      typeof value === "string"
+        ? readField(obj, "interval", () => durationFromProtoJson(value))
+        : value,
     { toClassOnly: true },
   )
   @Transform(
@@ -119,7 +125,10 @@ export class FormatDefaults {
   @Expose({ name: "token" })
   /** 2.1 — `format: byte` round-trips Uint8Array <-> base64 string at the serde boundary. */
   @Transform(
-    ({ value }) => (typeof value === "string" ? decodeBase64(value) : value),
+    ({ value, obj }) =>
+      typeof value === "string"
+        ? readField(obj, "token", () => decodeBase64(value))
+        : value,
     { toClassOnly: true },
   )
   @Transform(
@@ -229,7 +238,8 @@ export class FormatDefaults {
      */
     if (this.identifier != null) {
       if (typeof this.identifier !== "string") {
-        throw new TypeError(
+        throw invalidField(
+          ["identifier"],
           `identifier must be a UUID string, got ${typeof this.identifier}`,
         );
       }
@@ -238,7 +248,8 @@ export class FormatDefaults {
           this.identifier as unknown as string,
         )
       ) {
-        throw new TypeError(
+        throw invalidField(
+          ["identifier"],
           `identifier is not a canonical UUID: ${JSON.stringify(this.identifier)}`,
         );
       }
@@ -248,7 +259,8 @@ export class FormatDefaults {
       });
     }
     if (this.homepage != null && typeof this.homepage !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["homepage"],
         `homepage must be a string, got ${typeof this.homepage}`,
       );
     }
@@ -262,7 +274,8 @@ export class FormatDefaults {
           (c) => c.charCodeAt(0) < 0x20 || c.charCodeAt(0) === 0x7f,
         ))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["homepage"],
         `homepage must be an absolute URI, got ${JSON.stringify(this.homepage)}`,
       );
     }
@@ -276,10 +289,13 @@ export class FormatDefaults {
     if (this.alarm != null) {
       if (typeof this.alarm === "string") {
         Object.assign(this, {
-          alarm: parsePlainTime(this.alarm as unknown as string),
+          alarm: readAt(["alarm"], () =>
+            parsePlainTime(this.alarm as unknown as string),
+          ),
         });
       } else if (!isTemporalValue(this.alarm, "PlainTime")) {
-        throw new TypeError(
+        throw invalidField(
+          ["alarm"],
           `alarm must be a Temporal.PlainTime or ISO time string, got ${typeof this.alarm}`,
         );
       }
@@ -293,10 +309,13 @@ export class FormatDefaults {
     if (this.interval != null) {
       if (typeof this.interval === "string") {
         Object.assign(this, {
-          interval: durationFromProtoJson(this.interval as unknown as string),
+          interval: readAt(["interval"], () =>
+            durationFromProtoJson(this.interval as unknown as string),
+          ),
         });
       } else if (!isTemporalValue(this.interval, "Duration")) {
-        throw new TypeError(
+        throw invalidField(
+          ["interval"],
           `interval must be a Temporal.Duration or protobuf-JSON duration string, got ${typeof this.interval}`,
         );
       }
@@ -308,47 +327,64 @@ export class FormatDefaults {
      */
     if (this.token != null && typeof this.token === "string") {
       Object.assign(this, {
-        token: decodeBase64(this.token as unknown as string),
+        token: readAt(["token"], () =>
+          decodeBase64(this.token as unknown as string),
+        ),
       });
     } else if (this.token != null && !(this.token instanceof Uint8Array)) {
-      throw new TypeError(
+      throw invalidField(
+        ["token"],
         `token must be a Uint8Array or base64 string, got ${typeof this.token}`,
       );
     }
     if (this.gateway != null && typeof this.gateway !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["gateway"],
         `gateway must be a string, got ${typeof this.gateway}`,
       );
     }
     /* `format: ipv4` stays the text as given, read strictly. */
     if (this.gateway != null && !isIpv4Address(this.gateway)) {
-      throw new TypeError(
+      throw invalidField(
+        ["gateway"],
         `gateway must be an IPv4 address, got ${JSON.stringify(this.gateway)}`,
       );
     }
     if (this.relay != null && typeof this.relay !== "string") {
-      throw new TypeError(`relay must be a string, got ${typeof this.relay}`);
+      throw invalidField(
+        ["relay"],
+        `relay must be a string, got ${typeof this.relay}`,
+      );
     }
     /* `format: ipv6` stays the text as given, read strictly. */
     if (this.relay != null && !isIpv6Address(this.relay)) {
-      throw new TypeError(
+      throw invalidField(
+        ["relay"],
         `relay must be an IPv6 address, got ${JSON.stringify(this.relay)}`,
       );
     }
     /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
      * decoded into a decimal.js Decimal from the number's exact text. */
     if (this.fee != null && !Decimal.isDecimal(this.fee)) {
-      throw new TypeError(`fee must be a Decimal, got ${typeof this.fee}`);
+      throw invalidField(
+        ["fee"],
+        `fee must be a Decimal, got ${typeof this.fee}`,
+      );
     }
     /* A `type: string` decimal is decoded into a decimal.js Decimal. */
     if (this.total != null && !Decimal.isDecimal(this.total)) {
-      throw new TypeError(`total must be a Decimal, got ${typeof this.total}`);
+      throw invalidField(
+        ["total"],
+        `total must be a Decimal, got ${typeof this.total}`,
+      );
     }
     /* `format: date` is a plain YYYY-MM-DD string, kept exactly as it came: it
      * must be a real calendar day. A Date is accepted and read as its UTC date. */
     if (this.createdOn != null) {
       Object.assign(this, {
-        createdOn: plainDate(this.createdOn, "createdOn"),
+        createdOn: readAt(["createdOn"], () =>
+          plainDate(this.createdOn, "createdOn"),
+        ),
       });
     }
     /* `format: date-time`: an unparseable wire value becomes an Invalid Date
@@ -358,7 +394,8 @@ export class FormatDefaults {
       (!(this.createdAt instanceof Date) ||
         Number.isNaN(this.createdAt.getTime()))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["createdAt"],
         `createdAt must be a valid Date, got ${String(this.createdAt)}`,
       );
     }

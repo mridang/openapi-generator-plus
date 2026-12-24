@@ -20,6 +20,7 @@ import { Runtime } from "./runtime.js";
 import { Thread } from "./thread.js";
 import { WorkspaceChannels } from "./workspace-channels.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { invalidField, readField } from "../decode-path.js";
 import {
   ObjectSerializer,
   reattachAdditionalProperties,
@@ -87,9 +88,11 @@ export class Workspace {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["attachment"],
+      readField(obj, "attachment", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["attachment"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -100,9 +103,11 @@ export class Workspace {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["worker"],
+      readField(obj, "worker", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["worker"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -113,9 +118,11 @@ export class Workspace {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["stage"],
+      readField(obj, "stage", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["stage"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -126,9 +133,11 @@ export class Workspace {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["fallback"],
+      readField(obj, "fallback", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["fallback"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -141,7 +150,9 @@ export class Workspace {
       const wire = (obj as Record<string, unknown>)["channels"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, WorkspaceChannels);
+        : readField(obj, "channels", () =>
+            ObjectSerializer.deserialize(wire, WorkspaceChannels),
+          );
     },
     { toClassOnly: true },
   )
@@ -152,9 +163,11 @@ export class Workspace {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["span"],
+      readField(obj, "span", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["span"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -165,9 +178,11 @@ export class Workspace {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["route"],
+      readField(obj, "route", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["route"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -178,9 +193,11 @@ export class Workspace {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["parcels"],
+      readField(obj, "parcels", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["parcels"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -193,7 +210,9 @@ export class Workspace {
       const wire = (obj as Record<string, unknown>)["seal"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, ParcelSeal);
+        : readField(obj, "seal", () =>
+            ObjectSerializer.deserialize(wire, ParcelSeal),
+          );
     },
     { toClassOnly: true },
   )
@@ -204,9 +223,11 @@ export class Workspace {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["engine"],
+      readField(obj, "engine", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["engine"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -217,9 +238,11 @@ export class Workspace {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["host"],
+      readField(obj, "host", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["host"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -230,9 +253,11 @@ export class Workspace {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["IPAM"],
+      readField(obj, "IPAM", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["IPAM"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -263,13 +288,17 @@ export class Workspace {
    */
   __validate(): void {
     if (this.accept != null && typeof this.accept !== "string") {
-      throw new TypeError(`accept must be a string, got ${typeof this.accept}`);
+      throw invalidField(
+        ["accept"],
+        `accept must be a string, got ${typeof this.accept}`,
+      );
     }
     if (
       this.attachment != null &&
       (typeof this.attachment !== "object" || Array.isArray(this.attachment))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["attachment"],
         `attachment must be an object, got ${Array.isArray(this.attachment) ? "array" : typeof this.attachment}`,
       );
     }
@@ -277,7 +306,8 @@ export class Workspace {
       this.worker != null &&
       (typeof this.worker !== "object" || Array.isArray(this.worker))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["worker"],
         `worker must be an object, got ${Array.isArray(this.worker) ? "array" : typeof this.worker}`,
       );
     }
@@ -285,7 +315,8 @@ export class Workspace {
       this.stage != null &&
       (typeof this.stage !== "object" || Array.isArray(this.stage))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["stage"],
         `stage must be an object, got ${Array.isArray(this.stage) ? "array" : typeof this.stage}`,
       );
     }
@@ -293,7 +324,8 @@ export class Workspace {
       this.fallback != null &&
       (typeof this.fallback !== "object" || Array.isArray(this.fallback))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["fallback"],
         `fallback must be an object, got ${Array.isArray(this.fallback) ? "array" : typeof this.fallback}`,
       );
     }
@@ -301,7 +333,8 @@ export class Workspace {
       this.span != null &&
       (typeof this.span !== "object" || Array.isArray(this.span))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["span"],
         `span must be an object, got ${Array.isArray(this.span) ? "array" : typeof this.span}`,
       );
     }
@@ -309,7 +342,8 @@ export class Workspace {
       this.route != null &&
       (typeof this.route !== "object" || Array.isArray(this.route))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["route"],
         `route must be an object, got ${Array.isArray(this.route) ? "array" : typeof this.route}`,
       );
     }
@@ -317,7 +351,8 @@ export class Workspace {
       this.parcels != null &&
       (typeof this.parcels !== "object" || Array.isArray(this.parcels))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["parcels"],
         `parcels must be an object, got ${Array.isArray(this.parcels) ? "array" : typeof this.parcels}`,
       );
     }
@@ -325,7 +360,8 @@ export class Workspace {
       this.engine != null &&
       (typeof this.engine !== "object" || Array.isArray(this.engine))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["engine"],
         `engine must be an object, got ${Array.isArray(this.engine) ? "array" : typeof this.engine}`,
       );
     }
@@ -333,7 +369,8 @@ export class Workspace {
       this.host != null &&
       (typeof this.host !== "object" || Array.isArray(this.host))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["host"],
         `host must be an object, got ${Array.isArray(this.host) ? "array" : typeof this.host}`,
       );
     }
@@ -341,14 +378,16 @@ export class Workspace {
       this.IPAM != null &&
       (typeof this.IPAM !== "object" || Array.isArray(this.IPAM))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["IPAM"],
         `IPAM must be an object, got ${Array.isArray(this.IPAM) ? "array" : typeof this.IPAM}`,
       );
     }
     if (this.outcome != null) {
       const outcomeValues = Object.values(WorkspaceOutcomeEnum);
       if (!(outcomeValues as readonly unknown[]).includes(this.outcome)) {
-        throw new TypeError(
+        throw invalidField(
+          ["outcome"],
           `Unexpected value '${String(this.outcome)}' for enum WorkspaceOutcomeEnum`,
         );
       }

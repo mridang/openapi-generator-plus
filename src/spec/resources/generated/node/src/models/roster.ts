@@ -9,6 +9,7 @@
 
 import { Category } from "./category.js";
 import { Expose } from "class-transformer";
+import { invalidField } from "../decode-path.js";
 import { ObjectSerializer } from "../object-serializer.js";
 
 export class Roster {
@@ -156,7 +157,10 @@ export class Roster {
    */
   __validate(): void {
     if (this.label != null && typeof this.label !== "string") {
-      throw new TypeError(`label must be a string, got ${typeof this.label}`);
+      throw invalidField(
+        ["label"],
+        `label must be a string, got ${typeof this.label}`,
+      );
     }
   }
 

@@ -9,6 +9,7 @@
 
 import { Pet } from "./pet.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { checkItems, invalidField, readField } from "../decode-path.js";
 import { reattachAdditionalProperties } from "../object-serializer.js";
 
 export class PetAfterPage {
@@ -60,9 +61,11 @@ export class PetAfterPage {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["data"],
+      readField(obj, "data", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["data"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -108,26 +111,31 @@ export class PetAfterPage {
       !Array.isArray(this.data) &&
       !((this.data as unknown) instanceof Set)
     ) {
-      throw new TypeError(`data must be an array, got ${typeof this.data}`);
+      throw invalidField(
+        ["data"],
+        `data must be an array, got ${typeof this.data}`,
+      );
     }
     if (this.has_more != null && typeof this.has_more !== "boolean") {
-      throw new TypeError(
+      throw invalidField(
+        ["has_more"],
         `has_more must be a boolean, got ${typeof this.has_more}`,
       );
     }
     if (this.last_id != null && typeof this.last_id !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["last_id"],
         `last_id must be a string, got ${typeof this.last_id}`,
       );
     }
     if (this.data != null) {
-      for (const __e of this.data as Iterable<unknown>) {
+      checkItems("data", this.data as Iterable<unknown>, (__e) => {
         if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
           throw new TypeError(
             `data elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
           );
         }
-      }
+      });
     }
   }
 

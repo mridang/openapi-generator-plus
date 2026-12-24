@@ -9,6 +9,7 @@
 
 import { Expose, Transform, Type } from "class-transformer";
 import { UUID } from "../brand.js";
+import { invalidField, missingField } from "../decode-path.js";
 import { isDateTime } from "../object-serializer.js";
 
 export class ApprovedAdoption {
@@ -107,14 +108,23 @@ export class ApprovedAdoption {
   __validate(): void {
     {
       if (this.adoptionId == null) {
-        throw new TypeError("adoptionId is required");
+        throw missingField(
+          this.adoptionId,
+          "adoptionId",
+          "adoptionId is required",
+        );
       }
       if (this.approvedAt == null) {
-        throw new TypeError("approvedAt is required");
+        throw missingField(
+          this.approvedAt,
+          "approvedAt",
+          "approvedAt is required",
+        );
       }
     }
     if (this.outcome != null && typeof this.outcome !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["outcome"],
         `outcome must be a string, got ${typeof this.outcome}`,
       );
     }
@@ -125,7 +135,8 @@ export class ApprovedAdoption {
      */
     if (this.adoptionId != null) {
       if (typeof this.adoptionId !== "string") {
-        throw new TypeError(
+        throw invalidField(
+          ["adoptionId"],
           `adoptionId must be a UUID string, got ${typeof this.adoptionId}`,
         );
       }
@@ -134,7 +145,8 @@ export class ApprovedAdoption {
           this.adoptionId as unknown as string,
         )
       ) {
-        throw new TypeError(
+        throw invalidField(
+          ["adoptionId"],
           `adoptionId is not a canonical UUID: ${JSON.stringify(this.adoptionId)}`,
         );
       }
@@ -150,7 +162,8 @@ export class ApprovedAdoption {
       (!(this.approvedAt instanceof Date) ||
         Number.isNaN(this.approvedAt.getTime()))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["approvedAt"],
         `approvedAt must be a valid Date, got ${String(this.approvedAt)}`,
       );
     }

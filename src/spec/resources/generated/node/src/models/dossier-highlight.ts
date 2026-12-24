@@ -9,6 +9,7 @@
 
 import { DossierHighlightSubject } from "./dossier-highlight-subject.js";
 import { Expose, Transform } from "class-transformer";
+import { readField } from "../decode-path.js";
 import { ObjectSerializer } from "../object-serializer.js";
 
 export class DossierHighlight {
@@ -58,7 +59,9 @@ export class DossierHighlight {
       const wire = (obj as Record<string, unknown>)["subject"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, DossierHighlightSubject);
+        : readField(obj, "subject", () =>
+            ObjectSerializer.deserialize(wire, DossierHighlightSubject),
+          );
     },
     { toClassOnly: true },
   )

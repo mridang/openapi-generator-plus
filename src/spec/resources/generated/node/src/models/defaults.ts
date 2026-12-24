@@ -13,6 +13,7 @@ import { ReadingLevel } from "./reading-level.js";
 import { Swatch } from "./swatch.js";
 import { Expose, Transform, Type } from "class-transformer";
 import { Decimal } from "../brand.js";
+import { checkItems, invalidField, readAt, readField } from "../decode-path.js";
 import {
   ObjectSerializer,
   decodeInt64Field,
@@ -125,7 +126,8 @@ export class Defaults {
   @Expose({ name: "tags" })
   readonly tags?: Array<string> = ["alpha", "beta"];
   @Expose({ name: "limits" })
-  /* An array, set or map of integers: each element is read from its exact digits. */
+  /* A container of integers, or one with a map of models, is decoded by the serializer: each
+   * integer is read from its exact digits, and each model is built from its own entry. */
   @Transform(
     ({ obj }) =>
       decodeWithSource(obj, "limits", (x: unknown) =>
@@ -166,9 +168,11 @@ export class Defaults {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["categories"],
+      readField(obj, "categories", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["categories"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -195,7 +199,9 @@ export class Defaults {
       const wire = (obj as Record<string, unknown>)["measure"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, DefaultsMeasure);
+        : readField(obj, "measure", () =>
+            ObjectSerializer.deserialize(wire, DefaultsMeasure),
+          );
     },
     { toClassOnly: true },
   )
@@ -207,10 +213,14 @@ export class Defaults {
     ({ obj }) => {
       const wire = (obj as Record<string, unknown>)["readings"];
       return Array.isArray(wire)
-        ? wire.map((item: unknown) =>
+        ? wire.map((item: unknown, index) =>
             item === null || item === undefined
               ? item
-              : ObjectSerializer.deserialize(item, ReadingLevel),
+              : readField(obj, "readings", () =>
+                  readAt([index], () =>
+                    ObjectSerializer.deserialize(item, ReadingLevel),
+                  ),
+                ),
           )
         : wire;
     },
@@ -333,7 +343,8 @@ export class Defaults {
    */
   __validate(): void {
     if (this.retries != null && typeof this.retries !== "number") {
-      throw new TypeError(
+      throw invalidField(
+        ["retries"],
         `retries must be a number, got ${typeof this.retries}`,
       );
     }
@@ -342,64 +353,95 @@ export class Defaults {
       typeof this.retries === "number" &&
       !Number.isInteger(this.retries)
     ) {
-      throw new TypeError(`retries must be an integer, got ${this.retries}`);
+      throw invalidField(
+        ["retries"],
+        `retries must be an integer, got ${this.retries}`,
+      );
     }
     if (
       this.retries != null &&
       ((this.retries as number) < -2147483648 ||
         (this.retries as number) > 2147483647)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["retries"],
         `retries is outside the 32-bit integer range, got ${this.retries}`,
       );
     }
     if (this.label != null && typeof this.label !== "string") {
-      throw new TypeError(`label must be a string, got ${typeof this.label}`);
+      throw invalidField(
+        ["label"],
+        `label must be a string, got ${typeof this.label}`,
+      );
     }
     if (this.greeting != null && typeof this.greeting !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["greeting"],
         `greeting must be a string, got ${typeof this.greeting}`,
       );
     }
     /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
      * decoded into a decimal.js Decimal from the number's exact text. */
     if (this.ratio != null && !Decimal.isDecimal(this.ratio)) {
-      throw new TypeError(`ratio must be a Decimal, got ${typeof this.ratio}`);
+      throw invalidField(
+        ["ratio"],
+        `ratio must be a Decimal, got ${typeof this.ratio}`,
+      );
     }
     if (this.scale != null && typeof this.scale !== "number") {
-      throw new TypeError(`scale must be a number, got ${typeof this.scale}`);
+      throw invalidField(
+        ["scale"],
+        `scale must be a number, got ${typeof this.scale}`,
+      );
     }
     /* A JSON number too large for a double (1e400) decodes to Infinity. */
     if (this.scale != null && !Number.isFinite(this.scale)) {
-      throw new TypeError(`scale must be a finite number, got ${this.scale}`);
+      throw invalidField(
+        ["scale"],
+        `scale must be a finite number, got ${this.scale}`,
+      );
     }
     if (this.weight != null && typeof this.weight !== "number") {
-      throw new TypeError(`weight must be a number, got ${typeof this.weight}`);
+      throw invalidField(
+        ["weight"],
+        `weight must be a number, got ${typeof this.weight}`,
+      );
     }
     /* A JSON number too large for a double (1e400) decodes to Infinity. */
     if (this.weight != null && !Number.isFinite(this.weight)) {
-      throw new TypeError(`weight must be a finite number, got ${this.weight}`);
+      throw invalidField(
+        ["weight"],
+        `weight must be a finite number, got ${this.weight}`,
+      );
     }
     if (
       this.ceiling != null &&
       typeof this.ceiling !== "bigint" &&
       typeof this.ceiling !== "number"
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["ceiling"],
         `ceiling must be a number, got ${typeof this.ceiling}`,
       );
     }
     if (this.ceiling != null && typeof this.ceiling === "number") {
-      throw new TypeError(`ceiling must be an integer, got ${this.ceiling}`);
+      throw invalidField(
+        ["ceiling"],
+        `ceiling must be an integer, got ${this.ceiling}`,
+      );
     }
     if (
       typeof this.ceiling === "bigint" &&
       (this.ceiling < -(2n ** 63n) || this.ceiling > 2n ** 63n - 1n)
     ) {
-      throw new TypeError(`ceiling is outside the 64-bit integer range`);
+      throw invalidField(
+        ["ceiling"],
+        `ceiling is outside the 64-bit integer range`,
+      );
     }
     if (this.enabled != null && typeof this.enabled !== "boolean") {
-      throw new TypeError(
+      throw invalidField(
+        ["enabled"],
         `enabled must be a boolean, got ${typeof this.enabled}`,
       );
     }
@@ -408,14 +450,18 @@ export class Defaults {
       !Array.isArray(this.tags) &&
       !((this.tags as unknown) instanceof Set)
     ) {
-      throw new TypeError(`tags must be an array, got ${typeof this.tags}`);
+      throw invalidField(
+        ["tags"],
+        `tags must be an array, got ${typeof this.tags}`,
+      );
     }
     if (
       this.swatches != null &&
       !Array.isArray(this.swatches) &&
       !((this.swatches as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["swatches"],
         `swatches must be an array, got ${typeof this.swatches}`,
       );
     }
@@ -424,21 +470,28 @@ export class Defaults {
       !Array.isArray(this.dates) &&
       !((this.dates as unknown) instanceof Set)
     ) {
-      throw new TypeError(`dates must be an array, got ${typeof this.dates}`);
+      throw invalidField(
+        ["dates"],
+        `dates must be an array, got ${typeof this.dates}`,
+      );
     }
     if (
       this.stamps != null &&
       !Array.isArray(this.stamps) &&
       !((this.stamps as unknown) instanceof Set)
     ) {
-      throw new TypeError(`stamps must be an array, got ${typeof this.stamps}`);
+      throw invalidField(
+        ["stamps"],
+        `stamps must be an array, got ${typeof this.stamps}`,
+      );
     }
     if (
       this.categories != null &&
       !Array.isArray(this.categories) &&
       !((this.categories as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["categories"],
         `categories must be an array, got ${typeof this.categories}`,
       );
     }
@@ -447,14 +500,18 @@ export class Defaults {
       !Array.isArray(this.modes) &&
       !((this.modes as unknown) instanceof Set)
     ) {
-      throw new TypeError(`modes must be an array, got ${typeof this.modes}`);
+      throw invalidField(
+        ["modes"],
+        `modes must be an array, got ${typeof this.modes}`,
+      );
     }
     if (
       this.amounts != null &&
       !Array.isArray(this.amounts) &&
       !((this.amounts as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["amounts"],
         `amounts must be an array, got ${typeof this.amounts}`,
       );
     }
@@ -463,17 +520,20 @@ export class Defaults {
       !Array.isArray(this.readings) &&
       !((this.readings as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["readings"],
         `readings must be an array, got ${typeof this.readings}`,
       );
     }
     /* `format: date` is a plain YYYY-MM-DD string, kept exactly as it came: it
      * must be a real calendar day. A Date is accepted and read as its UTC date. */
     if (this.since != null) {
-      Object.assign(this, { since: plainDate(this.since, "since") });
+      Object.assign(this, {
+        since: readAt(["since"], () => plainDate(this.since, "since")),
+      });
     }
     if (this.stamps != null) {
-      for (const __e of this.stamps as Iterable<unknown>) {
+      checkItems("stamps", this.stamps as Iterable<unknown>, (__e) => {
         if (
           __e != null &&
           (!(__e instanceof Date) || Number.isNaN(__e.getTime()))
@@ -482,38 +542,41 @@ export class Defaults {
             `stamps element must be a valid Date, got ${String(__e)}`,
           );
         }
-      }
+      });
     }
     if (this.tags != null) {
-      for (const __e of this.tags as Iterable<unknown>) {
+      checkItems("tags", this.tags as Iterable<unknown>, (__e) => {
         if (__e != null && typeof __e !== "string") {
           throw new TypeError(
             `tags elements must be strings, got ${typeof __e}`,
           );
         }
-      }
+      });
     }
     if (this.dates != null) {
-      const dates = Array.from(this.dates as Iterable<unknown>, (__e) =>
-        __e == null ? __e : plainDate(__e, "dates element"),
+      const dates = Array.from(this.dates as Iterable<unknown>, (__e, __i) =>
+        __e == null
+          ? __e
+          : readAt(["dates", __i], () => plainDate(__e, "dates element")),
       );
       Object.assign(this, {
         dates: (this.dates as unknown) instanceof Set ? new Set(dates) : dates,
       });
     }
     if (this.categories != null) {
-      for (const __e of this.categories as Iterable<unknown>) {
+      checkItems("categories", this.categories as Iterable<unknown>, (__e) => {
         if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
           throw new TypeError(
             `categories elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
           );
         }
-      }
+      });
     }
     if (this.mode != null) {
       const modeValues = Object.values(DefaultsModeEnum);
       if (!(modeValues as readonly unknown[]).includes(this.mode)) {
-        throw new TypeError(
+        throw invalidField(
+          ["mode"],
           `Unexpected value '${String(this.mode)}' for enum DefaultsModeEnum`,
         );
       }
@@ -521,14 +584,15 @@ export class Defaults {
     if (this.swatch != null) {
       const swatchValues = Object.values(Swatch);
       if (!(swatchValues as readonly unknown[]).includes(this.swatch)) {
-        throw new TypeError(
+        throw invalidField(
+          ["swatch"],
           `Unexpected value '${String(this.swatch)}' for enum Swatch`,
         );
       }
     }
     if (this.swatches != null) {
       const swatchesValues = Object.values(Swatch);
-      for (const __v of this.swatches as Iterable<unknown>) {
+      checkItems("swatches", this.swatches as Iterable<unknown>, (__v) => {
         if (
           __v != null &&
           !(swatchesValues as readonly unknown[]).includes(__v)
@@ -537,17 +601,17 @@ export class Defaults {
             `Unexpected value '${String(__v)}' for enum Swatch`,
           );
         }
-      }
+      });
     }
     if (this.modes != null) {
       const modesValues = Object.values(DefaultsModesEnum);
-      for (const __v of this.modes as Iterable<unknown>) {
+      checkItems("modes", this.modes as Iterable<unknown>, (__v) => {
         if (__v != null && !(modesValues as readonly unknown[]).includes(__v)) {
           throw new TypeError(
             `Unexpected value '${String(__v)}' for enum DefaultsModesEnum`,
           );
         }
-      }
+      });
     }
   }
 
