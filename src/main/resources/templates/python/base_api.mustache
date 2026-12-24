@@ -537,7 +537,7 @@ class BaseApi:
         # credential, so nothing is renewed and nothing is sent again.
         renewable_auth = None if 'authorization' in call_header_names else effective_auth
 
-        # Made once for the call, so the call hook sees it and every attempt sends the same key (D405).
+        # Made once for the call, so the call hook sees it and every attempt sends the same key (D450).
         idempotency_headers = (
             self._api_client._idempotency_headers(method)
             if isinstance(self._api_client, DefaultApiClient)

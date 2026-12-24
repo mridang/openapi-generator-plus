@@ -80,7 +80,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
     }
 
     /* The idempotency key belongs to the call and not to an origin, so every hop carries it
-       although its name says key (D405). */
+       although its name says key (D450). */
     private bool IsIdempotencyHeader(string name)
     {
         return !SensitiveHeaderNames.Contains(name)

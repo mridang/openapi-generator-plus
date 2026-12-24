@@ -32,7 +32,7 @@ thread_local! {
 }
 
 /// Runs a decode and returns its result with the path of the value that failed,
-/// written as it ends an error text (D407). The path is empty when the decode
+/// written as it ends an error text (D452). The path is empty when the decode
 /// succeeded or when the body as a whole failed.
 pub(crate) fn tracking<T>(decode: impl FnOnce() -> T) -> (T, String) {
     FAILED_AT.with(|path| *path.borrow_mut() = Some(Vec::new()));

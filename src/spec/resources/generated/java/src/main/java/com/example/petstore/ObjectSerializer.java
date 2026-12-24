@@ -183,7 +183,7 @@ public final class ObjectSerializer {
     }
   }
 
-  /** The names written without quotes in the path of a decode error (D407). */
+  /** The names written without quotes in the path of a decode error (D452). */
   private static final java.util.regex.Pattern PLAIN_PATH_NAME =
       java.util.regex.Pattern.compile("[A-Za-z0-9_-]+");
 

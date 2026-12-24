@@ -70,7 +70,7 @@ public final class NodeModelDescriptor {
         return uses;
     }
 
-    /** The helpers that put the path of a value in front of the error of a check (D407). */
+    /** The helpers that put the path of a value in front of the error of a check (D452). */
     private static void pathSteps(final Shape s, final java.util.List<String> uses) {
         final Shape item = s.item();
         if (s.list() || s.object() || s.enumeration() || checkedScalar(s)) {

@@ -105,7 +105,7 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
     }
     if let errorType = SpanObserver.errorType(of: outcome) {
       attributes["error.type"] = .string(errorType)
-      span.status = .error(description: errorType)
+      span.status = .error(description: "")
     }
     span.setAttributes(attributes)
     span.end()
@@ -342,7 +342,8 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
       let span = try #require(rig.spans.first)
       #expect(span.attributes["http.response.status_code"] == .int(status))
       #expect(span.attributes["error.type"] == .string(String(status)))
-      if case .error = span.status {
+      if case .error(let description) = span.status {
+        #expect(description.isEmpty)
       } else {
         Issue.record("the span of status \(status) must be marked as an error")
       }

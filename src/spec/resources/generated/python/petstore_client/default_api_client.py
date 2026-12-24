@@ -291,7 +291,7 @@ _IDEMPOTENT_METHODS = frozenset(
     {"GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE", "QUERY"}
 )
 
-# The methods that never get an idempotency key, because they are safe to repeat (D405).
+# The methods that never get an idempotency key, because they are safe to repeat (D450).
 _SAFE_METHODS = frozenset(
     [
         "GET",
@@ -1084,7 +1084,7 @@ class DefaultApiClient:
             }
 
     def _idempotency_headers(self, method: str) -> Dict[str, str]:
-        """The generated idempotency key of one new call, as a header map (D405).
+        """The generated idempotency key of one new call, as a header map (D450).
 
         Empty when the options name no idempotency header, the method is safe to
         repeat, or a default header of the transport or of the pool manager has

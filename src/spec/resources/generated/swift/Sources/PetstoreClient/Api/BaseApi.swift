@@ -769,7 +769,7 @@ public class BaseApi: @unchecked Sendable {
       sentHeaders: sentHeaders)
   }
 
-  /// Gives the call its one idempotency key (D405) when the transport names a
+  /// Gives the call its one idempotency key (D450) when the transport names a
   /// header for it, the method is not a safe one and no header of that name is
   /// there. The key goes into the headers every send of the call starts from,
   /// so each retry, redirect and replay after a 401 repeats it.

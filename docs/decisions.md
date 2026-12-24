@@ -1642,24 +1642,85 @@ No text carries parser detail or the name of a class of the platform.
 - Several cookie credentials are written in the order of the security requirement, never sorted, and an empty `Cookie` header from the caller is treated as absent.
 - The API class carries the tag description and the tag's external documentation in every SDK that has a class (Dart documents the class, not the interface), and a deprecated operation is marked on the interface member wherever the language has one (Go and Python included).
 
-## D405: One idempotency key for all the retries of a call
+## D405: The OpenTelemetry adapters and recipes set no span status description and no instrument description
+
+**Context.** [#780](https://github.com/mridang/openapi-generator-plus/issues/780): the Rust adapter and the Ruby, Elixir and Swift recipes set the error status of the span with the error type as its description, and the other adapters and recipes set none. D141 says they record the same span and the same instruments and was silent on both texts.
+
+**Options considered.** (1) Every adapter writes the error type as the description. (2) Every adapter writes no description and no instrument description.
+
+**Decision.** Option 2, the form that the Java, Kotlin, C#, Python, Node, Go, PHP and Dart adapters already had. The span status of a call that ends with a status of 400 or more, or with an error, is the error code with an empty description; the `error.type` attribute carries the type. The counter and the histogram are created with a name and a unit only.
+
+**Consequences.** The Rust adapter and the Ruby, Elixir and Swift recipes change, and their recipe tests assert the empty description. Nothing else changes.
+
+## D406: The JSON form of a secret in Rust and Swift is the codec, and the other forms print the placeholder
+
+**Context.** [#785](https://github.com/mridang/openapi-generator-plus/issues/785): D288 says that every default text, structure or JSON form of a secret prints the placeholder and that the codec reads and writes the plain string. In Rust and Swift the `Serialize` and `Encodable` conformance of the type is the codec of the SDK, so the two sentences cannot both hold for it. PHP and Ruby refuse or mask the native serialisation of a secret, Python refuses to pickle it, and Java, Kotlin, C#, Go, Node and Dart write the placeholder from their stand-alone JSON form.
+
+**Options considered.** (1) Keep the conformance as the codec and record it. (2) Give every secret field of every model a field-level `serialize_with` or `encode` and make the conformance write the placeholder.
+
+**Decision.** Option 1. In Rust and Swift the conformance of `SecretString` writes the plain string, because it is the codec the models use, and it is the one documented place where a secret is written in clear. Its `Debug`, `Display`, `description` and `debugDescription` forms print the placeholder. A caller who encodes a secret with `serde_json` or `JSONEncoder` outside the SDK serializer therefore writes the value, and the Rust and Swift pages say so.
+
+**Consequences.** No code changes; the exception is now a decision and not a gap. Option 2 needs a field-level hook on every model and can be taken later with its own decision.
+
+## D407: The factories of Paginator are hidden in every SDK and the set is one
+
+**Context.** [#784](https://github.com/mridang/openapi-generator-plus/issues/784): the factories of `Paginator` are public in seven SDKs and hidden in five, and D123 names only `items()` and `pages()` as the public surface.
+
+**Decision.** Following D123, the public surface of a paginator is `items()` and `pages()`. Every factory is hidden in the idiom of the language (`internal`, unexported, `@doc false`, `@internal`, package-private). The factory set is `ofCursor` with a `hasMore` argument, and nothing else: the separate `ofId` of Node, C# and Elixir and the `from_pages` of Rust fold into it, and PHP builds the same closure in the base API class.
+
+**Consequences.** Java, Node, Python, Ruby, PHP, Dart and Rust hide their factories and the API surface snapshots change with them; this is a breaking change for a caller that paged a hand-written endpoint, and it is recorded on the issue for the language sessions that take it.
+
+## D408: A stream exposes no counter and no closed flag
+
+**Context.** [#788](https://github.com/mridang/openapi-generator-plus/issues/788): the bytes delivered, the lines read and the closed flag of a stream are public in Ruby, Rust and Elixir only.
+
+**Decision.** The nine SDKs without the accessors are the majority and D118 gives a stream no surface beyond reading and closing it, so no SDK exposes the counters or the flag. They stay in the text form of the stream, whose field names are #712.
+
+**Consequences.** Ruby (`bytes_delivered`, `closed?`), Rust (`bytes_delivered`, `is_closed`, `lines_read`) and Elixir (`bytes_delivered/1`) make them private, with their tests moved to the text form.
+
+## D409: One public version constant in every SDK
+
+**Context.** [#789](https://github.com/mridang/openapi-generator-plus/issues/789): `__version__` in Python and `VERSION` in Ruby are the only public constants, and the version is written in two or three places in the other SDKs.
+
+**Decision.** Every SDK has one public constant, spelled in the idiom of the language: `VERSION` in Java, Kotlin, C#, PHP, Ruby, Dart, Swift, Elixir (`@version` with `version/0`) and Rust (`VERSION` from `CARGO_PKG_VERSION`), `__version__` in Python, `VERSION` in Node, and `Version` in Go. The default `User-Agent` and the telemetry scope read it.
+
+**Consequences.** Language sessions add the constant and replace the private copies; Python and Ruby already comply.
+
+## D410: The generated Makefiles share one set of target names
+
+**Context.** [#791](https://github.com/mridang/openapi-generator-plus/issues/791).
+
+**Decision.** Every Makefile has `build`, `install`, `test`, `lint`, `format`, `analyze`, `docs`, `clean`, `examples` and `examples-run`, and `audit` where D181 gives one. `analyze` runs the static analysis of the language (`typecheck`, `vet`, `dialyzer` and the like map to it), and is a no-op that prints that there is none in a language without one. `install` fetches the dependencies, or does nothing where the build tool does. The old names stay as aliases until the next major version. `all` and `format-check` are not part of the set.
+
+**Consequences.** Each `makefile.mustache` and its golden gain the missing targets.
+
+## D411: The pagination tests live in the test file of the paginator
+
+**Context.** [#795](https://github.com/mridang/openapi-generator-plus/issues/795).
+
+**Decision.** A unit test mirrors its source file, so the `pagination` catalogue rows are in `PaginatorTest`, `paginator_test` or its spelling in every SDK, as they already are in PHP and Go, and no row stays in the base API test or in the pet API test.
+
+**Consequences.** Language sessions move the rows and add the paginator test template to the thin-template list of the language.
+
+## D450: One idempotency key for all the retries of a call
 
 **Context.** A retried `POST` carries nothing the server can use to see that it is the same call, and a caller who sets a key by hand gets it repeated only by accident ([#895](https://github.com/mridang/openapi-generator-plus/issues/895)). Speakeasy and Stainless SDKs reuse one key over the retries of a call.
 
 **Decision.** The transport options take one optional setting, the name of the idempotency header (`idempotencyHeader` and the spelling of the language; it is unset by default, so nothing changes without it). The name is checked like a default header name and refused when it is not valid. When it is set, a call whose method is not `GET`, `HEAD`, `OPTIONS` or `TRACE` (the list is `IdempotencyRules.safeMethods`) and that carries no header of that name, compared without case, in the default headers or the per-call headers, gets one generated key: a random UUID version 4 in lower-case hyphenated form. The key is made once per call, before the call hook starts, so the hook sees it and can replace it. Every retry, every redirect hop and the replay after a `401` sends the same value. A key the caller sends is kept and repeated the same way. Unlike the `X-Request-ID` the SDK chooses, which is new for each attempt, the key belongs to the call. There is no per-call setting: a per-call header already does the job (D21).
 
-## D406: The call hook is told of each retry
+## D451: The call hook is told of each retry
 
 **Context.** A caller could not see how many attempts a call made, why one was retried or how long the SDK waited ([#906](https://github.com/mridang/openapi-generator-plus/issues/906)). Fern's Rust SDK has a retry observer.
 
 **Decision.** The observer a call hook returns gets one more optional notification, `retry`, next to `finish`, in every SDK and in the idiom of the language. A language that cannot add a member to an existing observer type adds an optional second callback of the same name. It is told, for each retry and before the wait starts: the number of the attempt that failed (1 for the first send), the wait chosen in the unit and type the language uses for the duration of a call (the larger of the backoff and the server's `Retry-After-Ms` or `Retry-After`, capped as before), the status code of the failed attempt (0 when no response arrived) and the error that caused it (none for a status). It is called once per retry, in the order of the hooks of a chain, on the calling thread, and an error it throws is swallowed like one thrown by `finish`. It is not called for the last attempt, for a retry the time budget refuses, for the replay after a `401` or for a redirect, because none of them is a retry. A notification is optional: an observer written before it exists keeps working and nothing changes without one. The number of attempts of a call is one more than the number of notifications, so `CallOutcome` is not changed. The OpenTelemetry hooks are not changed either; they can record an event from `retry` in a later change.
 
-## D407: The path of the property in a decode error
+## D452: The path of the property in a decode error
 
 **Context.** A response that failed to decode told the caller what was wrong but not where, so a failure in `items[2].price` of a long body was a search ([#907](https://github.com/mridang/openapi-generator-plus/issues/907)). The stock Rust generator has `useSerdePathToError` for it.
 
 **Decision.** When a model, a list or a map inside a body fails to decode, the `SerializationException` of the language carries the path of the failing value at the end of its text: the text the decoder gave, then ` (at <path>)`. The path is written by `DecodePathSyntax` and printed into every SDK from `decodePath`: the wire names of the properties and the keys of maps joined by a dot, a list index in brackets, so `items[2].price` and `[0].id`. A name outside letters, digits, underscore and hyphen is written as a quoted key in brackets (`labels["a.b"]`), with `"` and `\` escaped by a backslash. A failure of the whole body, with no property above it, has no path and keeps its text exactly. The path is only in the text; no new member is added to the error, and no dependency is added (Rust tracks the path itself instead of taking `serde_path_to_error`). The same rule holds for the decode of a response and for `ObjectSerializer.deserialize` called by the caller, and for failures that the decoder raises and those the SDK raises itself (an unknown enum value, a missing discriminator, a number out of range, a failed constraint check).
 
+||||||| 0688e50377
 ## D412: A parameter has one public name in every SDK, and an Options member is never renamed
 
 **Context.** A parameter whose name equals a local of the generated method is renamed with a suffix, and each language listed its own locals, so the path parameter `path` was `pathParam` in nine SDKs and `path` in three, and the optional form parameter `url` was `urlParam` in Kotlin and C# only ([#857](https://github.com/mridang/openapi-generator-plus/issues/857)).

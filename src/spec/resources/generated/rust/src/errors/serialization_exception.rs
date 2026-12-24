@@ -47,7 +47,7 @@ impl SerializationException {
     }
 
     /// Ends the message with `path`, the written path of the property that failed
-    /// to decode (D407). An empty path changes nothing.
+    /// to decode (D452). An empty path changes nothing.
     pub(crate) fn at(mut self, path: &str) -> Self {
         self.message.push_str(path);
         self.path_len = path.len();

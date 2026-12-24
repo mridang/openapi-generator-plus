@@ -914,7 +914,7 @@ public abstract class BaseApi {
             }
         }
         TraceContextUtil.injectTraceContext(headers);
-        /* D405: one key for the whole call, made before the hook starts so the hook can see and
+        /* D450: one key for the whole call, made before the hook starts so the hook can see and
          * replace it. The one header map is shared by every send, so each repeats the key. */
         final String idempotencyHeader = apiClient.idempotencyHeader();
         if (idempotencyHeader != null
@@ -1018,7 +1018,7 @@ public abstract class BaseApi {
         }
     }
 
-    /** Tell an observer of a retry; an error it throws never stops the retry (D406). */
+    /** Tell an observer of a retry; an error it throws never stops the retry (D451). */
     private static void retryQuietly(CallObserver observer, RetryInfo retry) {
         try {
             observer.retry(retry);

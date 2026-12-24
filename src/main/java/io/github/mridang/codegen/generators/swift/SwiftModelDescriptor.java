@@ -226,7 +226,7 @@ public final class SwiftModelDescriptor {
                 .rule("textWire", "map", "[String: %{item:textWire}]")
                 .rule("textWire", "!list,!map", "String");
         for (final String direction : new String[] {"Decode", "Encode"}) {
-            /* A decode goes through a helper that names the item a failure is in (D407). */
+            /* A decode goes through a helper that names the item a failure is in (D452). */
             final boolean decodes = "Decode".equals(direction);
             final String function = decodes ? "decode" : "encode";
             codec.rule("text" + direction, "list", (decodes ? "try ObjectSerializer.each($0) { " : "try $0.map { ")

@@ -465,7 +465,7 @@ private fun requireStrictScalar(
 private val PLAIN_PATH_NAME = Regex("[A-Za-z0-9_-]+")
 
 /**
- * Where in a body a decode is (D407): the wire names, map keys and list indexes from the root to the
+ * Where in a body a decode is (D452): the wire names, map keys and list indexes from the root to the
  * value being read.
  *
  * [inside] leaves its segment in place when its block fails, so after a failure the path names the
@@ -1611,7 +1611,7 @@ internal class ObjectSerializer(
     companion object {
         /**
          * Decodes [element], the value [decoder] has just read, as the variant a discriminator named.
-         * A failure inside it keeps its place in the whole body (D407).
+         * A failure inside it keeps its place in the whole body (D452).
          */
         internal fun <T> decodeVariant(
             decoder: JsonDecoder,

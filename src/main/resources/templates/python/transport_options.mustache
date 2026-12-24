@@ -140,7 +140,7 @@ def _content_decoder_name(encoding: str) -> str:
 
 
 def _assert_valid_idempotency_header(idempotency_header: Optional[str]) -> None:
-    """Reject an idempotency header name that is not ``None`` or an HTTP token (D405).
+    """Reject an idempotency header name that is not ``None`` or an HTTP token (D450).
 
     Shared by the constructor and the builder so a ``TransportOptions`` built
     directly cannot carry a name the builder would have refused.

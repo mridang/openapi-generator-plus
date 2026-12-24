@@ -11,7 +11,7 @@
 
 // Package decodepath decodes JSON with encoding/json and says where in the body
 // a decode failed: a failure inside a property, a list or a map carries the path
-// of the value, such as items[2].price, at the end of its text (D407). A failure
+// of the value, such as items[2].price, at the end of its text (D452). A failure
 // of the whole body has no path and keeps its text.
 package decodepath
 

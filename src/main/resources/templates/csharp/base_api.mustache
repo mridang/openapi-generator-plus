@@ -689,7 +689,7 @@ public abstract class BaseApi
         /* The headers of the last attempt: a retry of the transport builds them
            again, so it may carry a newer token than the first one. */
         Dictionary<string, string> sentHeaders = [];
-        /* D405: one key for the whole call, so every rebuild of the headers carries the same one. */
+        /* D450: one key for the whole call, so every rebuild of the headers carries the same one. */
         string? idempotencyHeader = TakesIdempotencyKey(method) ? ApiClient.IdempotencyHeader : null;
         string idempotencyKey = idempotencyHeader is null ? string.Empty : Guid.NewGuid().ToString();
         async {{builtin.Task}}<Dictionary<string, string>> BuildHeadersAsync(bool freshAuthWins)

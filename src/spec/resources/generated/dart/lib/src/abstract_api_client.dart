@@ -129,7 +129,7 @@ abstract class AbstractApiClient
   }
 
   /* The methods that never get an idempotency key, because they are safe to
-   * repeat (D405). */
+   * repeat (D450). */
   static const _safeMethods = <String>{'GET', 'HEAD', 'OPTIONS', 'TRACE'};
 
   /// Returns the Proxy-Authorization header value extracted from the proxy

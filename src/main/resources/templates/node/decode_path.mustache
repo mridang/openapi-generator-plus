@@ -19,7 +19,7 @@ interface Failure {
 
 /**
  * The path of each failure, kept beside the error and never on it: the path is
- * part of the text only (D407). Each reader that goes into a value adds its own
+ * part of the text only (D452). Each reader that goes into a value adds its own
  * step when the error passes it, so a decode that succeeds pays nothing.
  */
 const failures = new WeakMap<object, Failure>();

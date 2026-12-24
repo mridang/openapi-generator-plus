@@ -224,7 +224,7 @@ const maxJSONDepth = 1000
 //
 // An empty slice leaves the target untouched. Returns a *SerializationException if
 // the nesting depth limit is exceeded or parsing fails. A failure inside a
-// property, a list or a map ends with the path of the value (D407).
+// property, a list or a map ends with the path of the value (D452).
 func deserialize(data []byte, target any) error {
 	if len(data) == 0 {
 		return nil

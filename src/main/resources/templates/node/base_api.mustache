@@ -675,7 +675,7 @@ export abstract class BaseApi {
       });
     }
     /* The idempotency key belongs to the call: it is made once, so the hook sees it and every
-     * retry, redirect and replay sends the same value (D405). A key of the caller is kept. */
+     * retry, redirect and replay sends the same value (D450). A key of the caller is kept. */
     if (this.apiClient instanceof AbstractApiClient) {
       const present = new Set(Object.keys(headers).map((name) => name.toLowerCase()));
       for (const [name, key] of Object.entries(this.apiClient.idempotencyHeaders(method))) {

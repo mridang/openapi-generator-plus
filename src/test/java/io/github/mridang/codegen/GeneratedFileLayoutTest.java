@@ -240,13 +240,13 @@ class GeneratedFileLayoutTest {
           "the injectable clock (D232); C# uses System.TimeProvider and PHP the PSR-20 ClockInterface, so they ship no clock interface");
     }
     allow(ALLOWED_EXTRA, "swift", "sdkclock", "the injectable clock (D232), named SDKClock so it does not shadow Swift's Clock");
-    allow(ALLOWED_EXTRA, "java", "retryinfo", "the description of a retry (D406) in its own file, one public type per Java file");
-    allow(ALLOWED_EXTRA, "ruby", "retryinfo", "the description of a retry (D406) in its own file, one constant per Ruby file");
-    allow(ALLOWED_EXTRA, "csharp", "retryinfo", "the description of a retry (D406) in its own file, one public type per C# file");
-    allow(ALLOWED_EXTRA, "php", "retryinfo", "the description of a retry (D406) in its own file, one class per PHP file");
-    allow(ALLOWED_EXTRA, "php", "retryobserver", "PHP interfaces have no default methods, so the retry notification (D406) is a second interface");
-    allow(ALLOWED_EXTRA, "dart", "retryinfo", "the description of a retry (D406) in its own file, as the other hook types of Dart");
-    allow(ALLOWED_EXTRA, "swift", "retryinfo", "the description of a retry (D406) in its own file, as CallInfo and CallOutcome are");
+    allow(ALLOWED_EXTRA, "java", "retryinfo", "the description of a retry (D451) in its own file, one public type per Java file");
+    allow(ALLOWED_EXTRA, "ruby", "retryinfo", "the description of a retry (D451) in its own file, one constant per Ruby file");
+    allow(ALLOWED_EXTRA, "csharp", "retryinfo", "the description of a retry (D451) in its own file, one public type per C# file");
+    allow(ALLOWED_EXTRA, "php", "retryinfo", "the description of a retry (D451) in its own file, one class per PHP file");
+    allow(ALLOWED_EXTRA, "php", "retryobserver", "PHP interfaces have no default methods, so the retry notification (D451) is a second interface");
+    allow(ALLOWED_EXTRA, "dart", "retryinfo", "the description of a retry (D451) in its own file, as the other hook types of Dart");
+    allow(ALLOWED_EXTRA, "swift", "retryinfo", "the description of a retry (D451) in its own file, as CallInfo and CallOutcome are");
     allow(ALLOWED_EXTRA, "java", "systemclock", "the default clock (D232) in its own file, one public type per Java file");
     allow(ALLOWED_EXTRA, "kotlin", "systemclock", "the default clock (D232) object, one public type per file as in Java");
     allow(ALLOWED_EXTRA, "php", "systemclock", "the default PSR-20 clock (D232), one class per PHP file");
@@ -258,7 +258,7 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "node", "abstractapiclient", "TypeScript base class the node and web clients extend");
     allow(ALLOWED_EXTRA, "php", "abstractapiclient", "PHP base class the PSR-18 client extends");
     allow(ALLOWED_EXTRA, "swift", "anycodable", "Swift has no dynamic JSON value type, so one is shipped");
-    allow(ALLOWED_EXTRA, "elixir", "retryinfo", "the description of a retry (D406) in its own file, one module per Elixir file");
+    allow(ALLOWED_EXTRA, "elixir", "retryinfo", "the description of a retry (D451) in its own file, one module per Elixir file");
     allow(ALLOWED_EXTRA, "elixir", "apimodule", "the macro every generated API module uses");
     allow(ALLOWED_EXTRA, "node", "brand", "TypeScript nominal-type brand helper");
     allow(ALLOWED_EXTRA, "elixir", "responseheaders", "the ResponseHeaders struct that results, errors and streams match on, kept in its own module so it compiles first");
@@ -276,9 +276,9 @@ class GeneratedFileLayoutTest {
           "credentials",
           "credential value types for the authenticators, which other languages declare inline");
     }
-    allow(ALLOWED_EXTRA, "rust", "decodepath", "the tracker of the path of a decode error (D407), a serde deserializer of its own because serde keeps no path");
+    allow(ALLOWED_EXTRA, "rust", "decodepath", "the tracker of the path of a decode error (D452), a serde deserializer of its own because serde keeps no path");
     allow(ALLOWED_EXTRA, "rust", "datetime", "rust date-time (de)serialisation helpers");
-    allow(ALLOWED_EXTRA, "node", "decodepath", "the path of a decode failure (D407) in its own module, because the models and the serializer import each other");
+    allow(ALLOWED_EXTRA, "node", "decodepath", "the path of a decode failure (D452) in its own module, because the models and the serializer import each other");
     allow(ALLOWED_EXTRA, "node", "deepinput", "TypeScript helper that deep-freezes configuration input");
     allow(ALLOWED_EXTRA, "dart", "defaultapiclientio", "dart:io implementation chosen by conditional import");
     allow(ALLOWED_EXTRA, "dart", "defaultapiclientweb", "dart:html implementation chosen by conditional import");
@@ -357,7 +357,7 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_FILE, "elixir", "lib/petstore_client/models/models_module.ex", "namespace module of the models");
     allow(ALLOWED_FILE, "go", "pkg/models/date_time.go", "go date-time model helper");
     allow(ALLOWED_FILE, "go", "internal/digestseam/digestseam.go", "go digest test seam, internal to the module");
-    allow(ALLOWED_EXTRA, "go", "decodepath", "go decoder that names the value that failed (D407), internal to the module");
+    allow(ALLOWED_EXTRA, "go", "decodepath", "go decoder that names the value that failed (D452), internal to the module");
     allow(ALLOWED_EXTRA, "go", "protoduration", "go protobuf-JSON duration codec, internal to the module");
     allow(ALLOWED_EXTRA, "go", "exactdecimal", "go exact decimal codec, internal to the module");
     allow(ALLOWED_EXTRA, "go", "tuple", "go generic TupleN types in the public pkg/tuple package, with a JSON array codec; go has no native tuple (#85)");

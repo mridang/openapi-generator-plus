@@ -2861,7 +2861,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * SENSITIVE_HEADER_NAMES, or one that contains key, token or secret
    * (D288), whether the call, a default or an authenticator set it. The named
    * idempotency header is told by the first rule only: the key belongs to the
-   * call and follows it (D405).
+   * call and follows it (D450).
    */
   private isCredentialHeader(name: string): boolean {
     const lower = name.toLowerCase();

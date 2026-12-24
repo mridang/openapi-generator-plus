@@ -425,7 +425,7 @@ class DefaultApiClient internal constructor(
 
     /**
      * Whether a redirect to another origin drops the header. The idempotency key belongs to the call
-     * and is no credential, so every hop sends it although its name may contain `key` (D405); a name
+     * and is no credential, so every hop sends it although its name may contain `key` (D450); a name
      * in [SENSITIVE_HEADER_NAMES] is always dropped.
      */
     private fun isStrippedAcrossOrigins(name: String): Boolean =

@@ -421,7 +421,7 @@ func holdsDuration(t reflect.Type) bool {
 // unmarshalValue decodes data into target with encoding/json. A model, a set
 // and a union decode themselves through their UnmarshalJSON; a time.Duration,
 // alone or in a list or map, is read from its protobuf-JSON string ("3600s"). A
-// failure inside a list or a map names the element (D407).
+// failure inside a list or a map names the element (D452).
 func unmarshalValue(data []byte, target any) error {
 	if holdsDuration(reflect.TypeOf(target)) {
 		rewritten, err := protoduration.DecodeJSON(data)

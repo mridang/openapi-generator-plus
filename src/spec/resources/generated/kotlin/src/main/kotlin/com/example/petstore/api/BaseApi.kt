@@ -751,7 +751,7 @@ abstract class BaseApi {
 
     /**
      * Gives the call its one idempotency key when the transport names a header for it, the method is
-     * not a safe one and the caller sent no such header (D405). The key is set once, on the headers
+     * not a safe one and the caller sent no such header (D450). The key is set once, on the headers
      * of the call, so every retry, redirect hop and replay repeats it.
      */
     private fun addIdempotencyKey(

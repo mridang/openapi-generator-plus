@@ -2525,7 +2525,7 @@ extension DefaultApiClient {
     /// `TransportOptions` use to redact a credential). A default header or a
     /// custom authenticator's header is covered without being listed. The
     /// idempotency key belongs to the call and is no credential, so the header
-    /// named for it is exempt from the rule on words (D405), never from the list.
+    /// named for it is exempt from the rule on words (D450), never from the list.
     static func isSensitiveRedirectHeader(_ name: String, idempotencyHeader: String? = nil) -> Bool {
         let lower = name.lowercased()
         if sensitiveRedirectHeaders.contains(where: { $0.lowercased() == lower }) {

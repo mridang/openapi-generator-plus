@@ -411,7 +411,7 @@ defmodule {{moduleName}}.ObjectSerializer do
   # Runs the function that decodes the value at `segment` of its container: a
   # wire name or a map key as a string, a list index as an integer. A failure
   # records the segment in front of the ones recorded below it, so the path is
-  # complete when it reaches `deserialize/2` (D407). Public because a tuple model
+  # complete when it reaches `deserialize/2` (D452). Public because a tuple model
   # decodes its own elements.
   @spec decode_at(String.t() | non_neg_integer(), (-> term())) :: term()
   def decode_at(segment, decode) do

@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * How the path of a property that failed to decode is written into the error text, decided once for
- * the twelve SDKs (D407). A template prints the pieces from {@code decodePath}, and a runtime joins
+ * the twelve SDKs (D452). A template prints the pieces from {@code decodePath}, and a runtime joins
  * the segments of the path with them. A property name or map key is written as it is on the wire; a
  * list index is written in brackets. A name that is not made of letters, digits, underscore and
  * hyphen is written as a quoted key in brackets, with the quote and the backslash escaped by a

@@ -338,7 +338,7 @@ module Petstore::Client
     # non-finite literal is encountered.
     #
     # The text of a failure inside a nested value ends with the path of that
-    # value, such as +items[2].price+ (D407); a failure of the whole body has none.
+    # value, such as +items[2].price+ (D452); a failure of the whole body has none.
     def self.deserialize(json_string, target_type)
       return nil if json_string.nil? || (json_string.is_a?(String) && json_string.empty?)
 
@@ -384,7 +384,7 @@ module Petstore::Client
     end
 
     # The text a decode failure ends with once its path is known, or an empty
-    # string when there is no path (D407).
+    # string when there is no path (D452).
     def self.decode_path_text(segments)
       return '' if segments.nil?
 

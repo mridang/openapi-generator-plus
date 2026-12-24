@@ -226,7 +226,7 @@ class TelemetryCallHook
       failure = error_type(outcome)
       attributes['error.type'] = failure if failure
       @span.add_attributes(attributes.slice('http.response.status_code', 'error.type'))
-      @span.status = OpenTelemetry::Trace::Status.error(failure) if failure
+      @span.status = OpenTelemetry::Trace::Status.error if failure
       @span.finish
       @count.add(1, attributes: attributes)
       @duration.record(outcome.duration.to_seconds.to_f, attributes: attributes)

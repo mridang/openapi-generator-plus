@@ -3,7 +3,7 @@ package io.github.mridang.codegen.generators.files;
 import java.util.List;
 
 /**
- * The rules of the idempotency key, decided once for the twelve SDKs (D405). A template prints them
+ * The rules of the idempotency key, decided once for the twelve SDKs (D450). A template prints them
  * from {@code idempotency} and never writes the list of methods itself.
  */
 public final class IdempotencyRules {

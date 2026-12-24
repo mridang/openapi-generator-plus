@@ -511,7 +511,7 @@ internal enum ObjectSerializer {
 
     /// The path of a decode failure as the text a message ends with, or empty
     /// when the whole body failed: a property and a map key by its wire name, a
-    /// list index in brackets (D407). A body that is not JSON has no path,
+    /// list index in brackets (D452). A body that is not JSON has no path,
     /// wherever the decoder stopped.
     private static func pathText(of error: Error, in shape: JsonShape?, bytes: [UInt8]) -> String {
         guard let codingPath = codingPath(of: error), !codingPath.isEmpty, let shape, isWellFormed(shape, bytes: bytes)
@@ -1217,7 +1217,7 @@ extension KeyedDecodingContainer {
     }
 }
 
-/* The place of a decode failure (D407). Foundation's error carries the path of keys and indexes to it.
+/* The place of a decode failure (D452). Foundation's error carries the path of keys and indexes to it.
    The code here adds what Foundation does not know: the property whose text the SDK converts itself, the
    variant of a union, which is decoded as a document of its own, and a number that does not fit its type. */
 extension ObjectSerializer {

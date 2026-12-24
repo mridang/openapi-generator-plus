@@ -80,7 +80,7 @@ pub mod open_telemetry_call_hook;
 /* Serde helper that (de)serialises `format: duration` fields as protobuf-JSON
  * `google.protobuf.Duration` strings ("<seconds>s", e.g. "3600s"). */
 pub mod proto_duration;
-/* Internal: finds the path of the property that failed to decode (D407). */
+/* Internal: finds the path of the property that failed to decode (D452). */
 pub(crate) mod decode_path;
 /* Internal (de)serialization helpers used by the generated API modules. These
  * traffic in `serde_json` types and must not appear in the public API. */
