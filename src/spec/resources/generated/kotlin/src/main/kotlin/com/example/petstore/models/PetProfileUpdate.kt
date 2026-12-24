@@ -261,7 +261,4 @@ data class PetProfileUpdate(
             is Iterable<*> -> value.joinToString(", ", "[", "]") { renderForToString(it) }
             else -> value.toString()
         }
-
-    // A secret that is set prints as the mask and one that is not set prints as null.
-    private fun maskForToString(value: Any?): String = if (value == null) "null" else "***"
 }

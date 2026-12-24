@@ -5957,14 +5957,14 @@ class ObjectSerializerTest {
   @Test
   @Tag("threestate001")
   @DisplayName("a PATCH body property that is left out is not written and takes no schema default")
-  void aPatchBodyPropertyThatIsLeftOutIsNotWrittenAndTakesNoSchemaDefault() throws Exception {
+  void patchBodyPropertyThatIsLeftOutIsNotWrittenAndTakesNoSchemaDefault() throws Exception {
     assertEquals("{}", serializer.serialize(new com.example.petstore.models.PetProfileUpdate()));
   }
 
   @Test
   @Tag("threestate002")
   @DisplayName("a PATCH body property set to null is written as null")
-  void aPatchBodyPropertySetToNullIsWrittenAsNull() throws Exception {
+  void patchBodyPropertySetToNullIsWrittenAsNull() throws Exception {
     com.example.petstore.models.PetProfileUpdate update =
         com.example.petstore.models.PetProfileUpdate.builder()
             .nickname(null)
@@ -5978,7 +5978,7 @@ class ObjectSerializerTest {
   @Test
   @Tag("threestate003")
   @DisplayName("a PATCH body property set to a value is written as that value")
-  void aPatchBodyPropertySetToAValueIsWrittenAsThatValue() throws Exception {
+  void patchBodyPropertySetToAValueIsWrittenAsThatValue() throws Exception {
     com.example.petstore.models.PetProfileUpdate update =
         com.example.petstore.models.PetProfileUpdate.builder()
             .nickname("Rex")
@@ -5998,7 +5998,7 @@ class ObjectSerializerTest {
   @Test
   @Tag("threestate007")
   @DisplayName("a PATCH body reads a union, a free-form object and a subtype and writes each back")
-  void aPatchBodyReadsAUnionAFreeFormObjectAndASubtypeAndWritesEachBack() throws Exception {
+  void patchBodyReadsAUnionAFreeFormObjectAndASubtypeAndWritesEachBack() throws Exception {
     com.fasterxml.jackson.databind.ObjectMapper mapper =
         new com.fasterxml.jackson.databind.ObjectMapper();
     for (String json :
@@ -6015,7 +6015,7 @@ class ObjectSerializerTest {
   @Tag("threestate004")
   @DisplayName(
       "a PATCH body reads an absent key, a null and a value as three states and writes each back")
-  void aPatchBodyReadsAnAbsentKeyANullAndAValueAsThreeStatesAndWritesEachBack() throws Exception {
+  void patchBodyReadsAnAbsentKeyANullAndAValueAsThreeStatesAndWritesEachBack() throws Exception {
     String json =
         "{\"nickname\":null,\"weight\":4.5,\"temperament\":\"calm\",\"keeper\":{\"phone\":null}}";
     com.example.petstore.models.PetProfileUpdate update =
@@ -6032,7 +6032,7 @@ class ObjectSerializerTest {
   @Test
   @Tag("threestate005")
   @DisplayName("a PATCH body with a null property is not equal to one with that property absent")
-  void aPatchBodyWithANullPropertyIsNotEqualToOneWithThatPropertyAbsent() throws Exception {
+  void patchBodyWithANullPropertyIsNotEqualToOneWithThatPropertyAbsent() throws Exception {
     com.example.petstore.models.PetProfileUpdate cleared =
         com.example.petstore.models.PetProfileUpdate.builder().nickname(null).build();
     assertNotEquals(new com.example.petstore.models.PetProfileUpdate(), cleared);
@@ -6043,7 +6043,7 @@ class ObjectSerializerTest {
   @Test
   @Tag("threestate006")
   @DisplayName("a copy of a PATCH body can clear one property and keeps the absent ones absent")
-  void aCopyOfAPatchBodyCanClearOnePropertyAndKeepsTheAbsentOnesAbsent() throws Exception {
+  void copyOfAPatchBodyCanClearOnePropertyAndKeepsTheAbsentOnesAbsent() throws Exception {
     com.example.petstore.models.PetProfileUpdate update =
         com.example.petstore.models.PetProfileUpdate.builder().nickname("Rex").build();
     com.example.petstore.models.PetProfileUpdate cleared =
