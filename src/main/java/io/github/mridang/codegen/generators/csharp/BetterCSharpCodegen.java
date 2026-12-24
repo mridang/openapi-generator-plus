@@ -249,7 +249,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add("api_client.mustache", invokerFolder, "ApiClient.cs");
             filePlan.add("default_api_client.mustache", invokerFolder, "DefaultApiClient.cs");
             filePlan.add("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".cs");
-            filePlan.add("api_error.mustache", errorsFolder, "ApiException.cs");
+            filePlan.add("api_exception.mustache", errorsFolder, "ApiException.cs");
             filePlan.add("errors/ErrorFactory.mustache", errorsFolder, "ErrorFactory.cs");
             filePlan.add("errors/SerializationException.mustache", errorsFolder, "SerializationException.cs");
             filePlan.add("errors/OAuth2ServerException.mustache", errorsFolder, "OAuth2ServerException.cs");
@@ -436,6 +436,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                             "test/ApiResultTest.mustache",
                             "Test",
                             "ApiResultTest.cs");
+            filePlan.add(
+                            "test/PageTest.mustache",
+                            "Test",
+                            "PageTest.cs");
         });
         filePlan.when(FileCondition.TESTS, () -> {
             final String testApiFolder = Path.of("Test", "Api").toString();
@@ -2847,6 +2851,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 .rule("checkOpen", "minLength", "MinLength(")
                 .rule("checkOpen", "maxLength", "MaxLength(")
                 .rule("checkOpen", "pattern", "Pattern(")
+                .rule("checkOpen", "minimum,+integerLimit,+limitBeyondDouble", "Minimum((decimal?) ")
+                .rule("checkOpen", "maximum,+integerLimit,+limitBeyondDouble", "Maximum((decimal?) ")
+                .rule("checkOpen", "exclusiveMinimum,+integerLimit,+limitBeyondDouble", "ExclusiveMinimum((decimal?) ")
+                .rule("checkOpen", "exclusiveMaximum,+integerLimit,+limitBeyondDouble", "ExclusiveMaximum((decimal?) ")
                 .rule("checkOpen", "minimum", "Minimum((double?) ")
                 .rule("checkOpen", "maximum", "Maximum((double?) ")
                 .rule("checkOpen", "exclusiveMinimum", "ExclusiveMinimum((double?) ")
@@ -2857,6 +2865,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 .rule("checkOpen", "minProperties", "MinEntries(")
                 .rule("checkOpen", "maxProperties", "MaxEntries(")
                 .rule("checkOperand", "pattern", "%{literal}")
+                .rule("checkOperand", "minimum,+integerLimit,+limitBeyondDouble", "%{integerLimit}m")
+                .rule("checkOperand", "maximum,+integerLimit,+limitBeyondDouble", "%{integerLimit}m")
+                .rule("checkOperand", "exclusiveMinimum,+integerLimit,+limitBeyondDouble", "%{integerLimit}m")
+                .rule("checkOperand", "exclusiveMaximum,+integerLimit,+limitBeyondDouble", "%{integerLimit}m")
                 .rule("checkOperand", "minimum", "%{limitDouble}")
                 .rule("checkOperand", "maximum", "%{limitDouble}")
                 .rule("checkOperand", "exclusiveMinimum", "%{limitDouble}")

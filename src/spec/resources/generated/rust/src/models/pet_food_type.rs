@@ -40,7 +40,7 @@ impl<'de> serde::Deserialize<'de> for PetFoodType {
             "dry" => Ok(PetFoodType::Dry),
             "wet" => Ok(PetFoodType::Wet),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum PetFoodType"
+                "Unexpected value '{value}' for enum PetFoodType"
             ))),
         }
     }

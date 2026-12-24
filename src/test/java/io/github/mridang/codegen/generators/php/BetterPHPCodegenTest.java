@@ -744,6 +744,24 @@ class BetterPHPCodegenTest {
     }
 
     @Test
+    void writesTheContactOfTheDocumentAsTheAuthorWithoutAnAuthorsOption() {
+        final Map<String, Object> options = new HashMap<>();
+        options.put("infoContactName", "Support");
+        options.put("infoContactEmail", "help@example.com");
+        options.put("infoContactUrl", "https://example.com/help");
+
+        assertEquals(
+                List.of("\"authors\": [{\"name\": \"Support\", \"email\": \"help@example.com\","
+                        + " \"homepage\": \"https://example.com/help\"}]"),
+                BetterPHPCodegen.composerExtras(options));
+
+        options.put("authors", "Ada Lovelace");
+        assertEquals(
+                List.of("\"authors\": [{\"name\": \"Ada Lovelace\"}]"),
+                BetterPHPCodegen.composerExtras(options));
+    }
+
+    @Test
     void writesNoPackageMetadataWhenNoOptionIsSet() {
         assertEquals(List.of(), BetterPHPCodegen.composerExtras(new HashMap<>()));
     }
@@ -757,9 +775,9 @@ class BetterPHPCodegenTest {
 
     @Test
     void aPatternIsDelimitedWithItsSlashesEscaped() {
-        assertEquals("/^\\d+\\/[a-z]+$/u", BetterPHPCodegen.phpRegex("^\\d+/[a-z]+$"));
-        assertEquals("/a\\/b/u", BetterPHPCodegen.phpRegex("a\\/b"));
-        assertEquals("/a\\\\\\/b/u", BetterPHPCodegen.phpRegex("a\\\\/b"));
+        assertEquals("/^\\d+\\/[a-z]+$/uD", BetterPHPCodegen.phpRegex("^\\d+/[a-z]+$"));
+        assertEquals("/a\\/b/uD", BetterPHPCodegen.phpRegex("a\\/b"));
+        assertEquals("/a\\\\\\/b/uD", BetterPHPCodegen.phpRegex("a\\\\/b"));
     }
 
 

@@ -11,6 +11,7 @@ import base64
 import datetime
 import decimal
 import json
+import math
 import re
 import uuid
 from collections.abc import Iterator
@@ -126,6 +127,8 @@ _STRICT_LEAF_TYPES: dict[str, Any] = {
     "Ipv4Address": Ipv4Address,
     "Ipv6Address": Ipv6Address,
     "DecimalStr": DecimalStr,
+    # The number variant of a union is named by its class.
+    "Decimal": JsonNumber,
 }
 _STRICT_LEAF_ADAPTERS: dict[str, TypeAdapter[Any]] = {
     name: TypeAdapter(leaf) for name, leaf in _STRICT_LEAF_TYPES.items()
@@ -159,6 +162,20 @@ class _SortedSet(set[Any]):
         return iter(sorted(super().__iter__()))
 
 
+def _refuse_foreign_value(union: Any) -> None:
+    """Refuse a union that holds a value none of its variants accepts, or nothing, naming the union.
+
+    A constructor keeps what it is given, so such a union can be built.
+    """
+    for held in getattr(union, "matched_instances", None) or [union.actual_instance]:
+        try:
+            type(union).model_validate({"actual_instance": held})
+        except ValidationError as error:
+            raise SerializationException(
+                f"{type(union).__name__} holds a value that is not one of its variants"
+            ) from error
+
+
 def _in_wire_order(value: Any) -> Any:
     """``value`` with every map and scalar set in it, at any depth, in ascending order.
 
@@ -168,12 +185,17 @@ def _in_wire_order(value: Any) -> Any:
     hash order of a set of strings differs from one process to the next. The
     value given is never changed: a model or container that holds an unordered
     value is copied, and any other is returned as it is.
+
+    A union at any depth that holds nothing, or a value that is none of its
+    variants, is refused on the way.
     """
     if isinstance(value, (set, frozenset)):
         strings = all(isinstance(item, str) for item in value)
         numbers = all(isinstance(item, (int, float, decimal.Decimal)) for item in value)
         return _SortedSet(value) if strings or numbers else value
     if isinstance(value, BaseModel):
+        if hasattr(value, "actual_instance"):
+            _refuse_foreign_value(value)
         changes = {}
         for name, held in value.__dict__.items():
             ordered = _in_wire_order(held)
@@ -373,24 +395,14 @@ class ObjectSerializer:
                     # variant's fields so co-satisfied data round-trips
                     # losslessly instead of dropping all but the first variant.
                     return json.dumps(
-                        obj.anyof_merged_dump(exact_numbers=True),
+                        _in_wire_order(obj).anyof_merged_dump(exact_numbers=True),
                         default=str,
                         ensure_ascii=False,
                         allow_nan=False,
                         separators=(",", ":"),
                     )
                 if hasattr(obj, "actual_instance"):
-                    # A union built without validation can hold a value that is
-                    # none of its variants; refuse it, naming the union.
-                    if obj.actual_instance is not None:
-                        try:
-                            type(obj).model_validate(
-                                {"actual_instance": obj.actual_instance}
-                            )
-                        except ValidationError as error:
-                            raise SerializationException(
-                                f"{type(obj).__name__} holds a value that is not one of its variants"
-                            ) from error
+                    _refuse_foreign_value(obj)
                     return self._serialize_marked(obj.actual_instance)
                 # A model keeps the values it was built with, valid or not, so a
                 # value that does not fit its field goes out as it is, without
@@ -860,6 +872,10 @@ class ObjectSerializer:
             return value.expose()
         if isinstance(value, bool):
             return "true" if value else "false"
+        if isinstance(value, (float, decimal.Decimal)) and not math.isfinite(value):
+            raise SerializationException(
+                f"{value} is not representable as a finite JSON number"
+            )
         if isinstance(value, Enum):
             return str(value.value)
         if isinstance(value, datetime.datetime):

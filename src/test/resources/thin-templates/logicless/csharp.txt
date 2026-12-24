@@ -99,7 +99,7 @@ loop typeTexts
 loop vendorExtensions.cs.inheritedDefaults
 loop vendorExtensions.decided.notedRequired
 template csharp/api_client.mustache
-template csharp/api_error.mustache
+template csharp/api_exception.mustache
 template csharp/api_response.mustache
 template csharp/api_result.mustache
 template csharp/api_stream_response.mustache
@@ -194,6 +194,7 @@ template csharp/test/OAuth2ImplicitAuthenticatorTest.mustache
 template csharp/test/OAuth2PasswordAuthenticatorTest.mustache
 template csharp/test/OpenIdConnectAuthenticatorTest.mustache
 template csharp/test/OpenTelemetryCallHookTest.mustache
+template csharp/test/PageTest.mustache
 template csharp/test/SerializerProbeModel.mustache
 template csharp/test/ServerConfigurationTest.mustache
 template csharp/test/ServerVariableTest.mustache
@@ -222,6 +223,7 @@ template csharp/docfx.mustache
 template csharp/docfx_index.mustache
 template csharp/csproj.mustache
 loop csAuthors
+loop csManifestAuthors
 loop csHomepages
 loop csRepositories
 loop csGitHubRepositories

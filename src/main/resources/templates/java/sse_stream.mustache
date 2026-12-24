@@ -55,7 +55,7 @@ public final class SseStream<T> implements Iterator<ServerSentEvent<T>>, AutoClo
     private final String path;
     private ByteStream current;
     private EventStream.SseParser parser;
-    private String lastEventId;
+    private volatile String lastEventId;
     @Nullable private Long serverRetry;
     private final java.util.concurrent.atomic.AtomicInteger consecutive =
             new java.util.concurrent.atomic.AtomicInteger();
@@ -179,6 +179,15 @@ public final class SseStream<T> implements Iterator<ServerSentEvent<T>>, AutoClo
      */
     public ApiHttpResponse.ResponseHeaders getHeaders() {
         return current.getHeaders();
+    }
+
+    /**
+     * The id of the last event the stream saw, which a reconnect sends as {@code Last-Event-ID}.
+     *
+     * @return the last event id, or an empty string when no event carried one
+     */
+    public String getLastEventId() {
+        return lastEventId;
     }
 
     private ByteStream connect() {

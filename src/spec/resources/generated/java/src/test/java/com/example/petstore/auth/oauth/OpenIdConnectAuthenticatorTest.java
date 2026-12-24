@@ -172,7 +172,8 @@ class OpenIdConnectAuthenticatorTest {
   void discoveryFollowsARedirectAndCarriesNoneOfTheTransportDefaultHeaders() throws Exception {
     List<String> defaultHeaders = new java.util.concurrent.CopyOnWriteArrayList<>();
     com.sun.net.httpserver.HttpServer server =
-        com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+        com.sun.net.httpserver.HttpServer.create(
+            new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
     String base = "http://127.0.0.1:" + server.getAddress().getPort();
     server.createContext(
         "/.well-known/openid-configuration",
@@ -1242,6 +1243,25 @@ class OpenIdConnectAuthenticatorTest {
     assertEquals("OIDC discovery document is not a JSON object", ex.getMessage());
     assertNull(ex.getCause());
     assertFalse(ex.getMessage().contains("leaked-body"));
+  }
+
+  @Test
+  @Tag("langjava075")
+  @DisplayName(
+      "a discovery document that is not valid JSON raises a serialization error with no parser"
+          + " detail")
+  void discoveryDocumentThatIsNotValidJSONRaisesASerializationErrorWithNoParserDetail() {
+    ApiClient client =
+        (method, url, headers, body) ->
+            new ApiHttpResponse(200, "{leaked-body", ApiHttpResponse.ResponseHeaders.empty());
+
+    OpenIdConnectAuthenticator auth = createAuthenticator();
+    auth.setApiClient(client);
+
+    SerializationException ex =
+        assertThrowsExactly(SerializationException.class, () -> auth.buildAuthorizationUrl(null));
+    assertEquals("OIDC discovery document is not valid JSON", ex.getMessage());
+    assertNull(ex.getCause());
   }
 
   @Test

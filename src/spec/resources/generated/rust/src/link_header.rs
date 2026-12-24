@@ -60,6 +60,7 @@ pub(crate) fn parse(header: &str) -> Vec<Link> {
         let target = header[i + 1..close].to_string();
         i = close + 1;
         let mut relations: Vec<String> = Vec::new();
+        let mut seen_rel = false;
         while i < n {
             while i < n && is_blank(bytes[i]) {
                 i += 1;
@@ -100,7 +101,9 @@ pub(crate) fn parse(header: &str) -> Vec<Link> {
                     }
                 }
             }
-            if name == "rel" && relations.is_empty() {
+            /* RFC 8288 section 3.3: the first `rel` is the one that counts, even an empty one. */
+            if name == "rel" && !seen_rel {
+                seen_rel = true;
                 let text = String::from_utf8_lossy(&value).to_ascii_lowercase();
                 relations.extend(text.split_whitespace().map(str::to_string));
             }
@@ -136,4 +139,23 @@ fn skip_to_comma(bytes: &[u8], from: usize) -> usize {
         i += 1;
     }
     bytes.len()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    /* bhv: langrust098 */
+    fn the_first_rel_parameter_decides_the_relations_even_when_it_is_empty() {
+        let header = r#"<https://api.example.com/items?page=2>; rel=""; rel="next""#;
+        assert_eq!(next(header), None);
+        let parsed = parse(header);
+        assert_eq!(parsed.len(), 1);
+        assert!(parsed[0].relations.is_empty());
+        assert_eq!(
+            next(r#"<https://api.example.com/items?page=2>; rel="next"; rel="prev""#),
+            Some("https://api.example.com/items?page=2".to_string())
+        );
+    }
 }

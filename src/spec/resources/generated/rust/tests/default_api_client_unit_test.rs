@@ -2840,6 +2840,42 @@ async fn a_request_after_close_fails_with_the_closed_client_error_and_never_reac
     );
 }
 
+/// A header value with a CR, LF or NUL is refused with an argument error before
+/// anything is sent, whether it is a transport default or one the caller passes.
+#[tokio::test]
+/* bhv: langrust099 */
+async fn a_header_value_with_a_line_break_or_nul_is_refused_before_anything_is_sent() {
+    for value in ["a\r\nInjected: 1", "a\0b"] {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
+        listener
+            .set_nonblocking(true)
+            .expect("non-blocking listener");
+        let url = format!(
+            "http://{}/echo",
+            listener.local_addr().expect("local address")
+        );
+        let transport = TransportOptionsBuilder::new()
+            .default_header("X-Trace", value)
+            .build()
+            .expect("valid transport options");
+        let client = DefaultApiClient::new(Some(transport));
+
+        let err = client
+            .send_request("GET", &url, &HashMap::new(), None)
+            .await
+            .expect_err("a default header with a line break or NUL must be refused");
+        assert!(matches!(
+            err.downcast_ref::<ConfigurationException>(),
+            Some(ConfigurationException::InvalidArgument(reason))
+                if reason == "header 'X-Trace' must not contain CR, LF or NUL characters"
+        ));
+        assert_eq!(
+            std::io::ErrorKind::WouldBlock,
+            listener.accept().expect_err("nothing was sent").kind()
+        );
+    }
+}
+
 /// Starts a server that reads one request, waits `delay_ms`, and then answers 200.
 fn start_delayed_server(delay_ms: u64) -> String {
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
@@ -4616,6 +4652,15 @@ async fn a_multipart_request_keeps_its_declared_subtype_with_a_boundary_or_falls
             "declared {:?} sent {}",
             declared,
             value
+        );
+        /* The boundary is a lower-case UUID with dashes, as in every SDK. */
+        let boundary = value.split("boundary=").nth(1).expect("a boundary");
+        assert_eq!(boundary.len(), 36, "{boundary}");
+        assert!(
+            boundary
+                .chars()
+                .all(|c| c == '-' || c.is_ascii_digit() || ('a'..='f').contains(&c)),
+            "{boundary}"
         );
     }
 }

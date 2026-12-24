@@ -358,16 +358,6 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         $mergedHeaders = $noDefaultHeaders
             ? $headers
             : self::mergeHeaders($this->transportOptions->defaultHeaders, $headers);
-        /* A CR, LF or NUL in a header value would end the header line early and let
-         * the rest be read as a forged header, so it is refused before the transport
-         * is touched. The value is never echoed: only the header name is named. */
-        foreach ($mergedHeaders as $headerName => $headerValue) {
-            if (preg_match("/[\r\n\0]/", $headerValue) === 1) {
-                throw new \InvalidArgumentException(
-                    "Header '$headerName' must not contain CR, LF, or NUL characters"
-                );
-            }
-        }
         /* Field names are case-insensitive (RFC 9110 section 5.1): a caller's
          * user-agent or x-request-id in any casing wins and is left as written. */
         $presentHeaders = array_change_key_case($mergedHeaders, CASE_LOWER);
@@ -384,6 +374,17 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             && !isset($presentHeaders['x-request-id'])
         ) {
             $mergedHeaders['X-Request-ID'] = $this->generateUuid();
+        }
+
+        /* A CR, LF or NUL in a header value would end the header line early and let
+         * the rest be read as a forged header, so it is refused before the transport
+         * is touched. The value is never echoed: only the header name is named. */
+        foreach ($mergedHeaders as $headerName => $headerValue) {
+            if (preg_match("/[\r\n\0]/", $headerValue) === 1) {
+                throw new \InvalidArgumentException(
+                    "Header '$headerName' must not contain CR, LF, or NUL characters"
+                );
+            }
         }
 
         /* A caller's accept-encoding in any casing wins (RFC 9110 section 5.1);
@@ -694,6 +695,48 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             return $response;
         } finally {
             $this->callTimeoutMs = null;
+        }
+    }
+
+    /**
+     * Sends a GET that an authenticator needs, retried after a transient failure like any other
+     * idempotent request and without the default headers. It may run while the headers of a call are
+     * built, so it stays inside the time budget of that call and leaves its state as it was.
+     *
+     * @internal Not part of the public API; OpenID Connect discovery uses it.
+     *
+     * @param array<string, string> $headers HTTP headers
+     *
+     * @throws ApiException if the last attempt fails at the transport level
+     */
+    public function sendAuxiliaryGet(string $url, array $headers): ApiHttpResponse
+    {
+        if ($this->closed && !$this->inCall) {
+            throw new \LogicException(ClientLifecycle::CLOSED_MESSAGE);
+        }
+        $outerInCall = $this->inCall;
+        $outerDeadline = $this->retryDeadline;
+        $timeout = $this->callTimeoutMs ?? $this->transportOptions->timeout;
+        if ($outerDeadline !== null) {
+            $left = (int) ceil(max(0.0, $outerDeadline - $this->monotonic()) * 1000.0);
+            $timeout = $timeout === null ? $left : min($timeout, $left);
+        }
+        $this->inCall = true;
+        try {
+            $response = $this->attemptLoop(
+                'GET',
+                static fn (): array => $headers,
+                null,
+                $timeout,
+                $this->transportOptions->maxRetries,
+                fn (array $attempt): ApiHttpResponse => $this->sendRequest('GET', $url, $attempt, null, noDefaultHeaders: true)
+            );
+            assert($response instanceof ApiHttpResponse);
+
+            return $response;
+        } finally {
+            $this->inCall = $outerInCall;
+            $this->retryDeadline = $outerDeadline;
         }
     }
 
@@ -1838,7 +1881,11 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      */
     protected function multipartSource(array|OrderedParts $body): array
     {
-        $boundary = '----OpenAPIPhp' . bin2hex(random_bytes(16));
+        /* A lower-case UUID with dashes, the boundary every SDK writes. */
+        $bytes = random_bytes(16);
+        $bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
+        $bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+        $boundary = vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
         $crlf = "\r\n";
         /** @var list<string|BodySource> $pieces */
         $pieces = [];
@@ -1857,8 +1904,13 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             }
             $quotedName = $name === null ? '' : self::escapeMultipartFieldName((string) $name);
             /* A list is one part per item; an array with keys is a map, which is one JSON part. */
-            $values = $ordered || !is_array($value) || !array_is_list($value) ? [$value] : $value;
+            $isList = !$ordered && is_array($value) && array_is_list($value);
+            $values = $isList ? $value : [$value];
             foreach ($values as $v) {
+                /* A null item of a list field is no part, as in the other SDKs. */
+                if ($isList && $v === null) {
+                    continue;
+                }
                 /* A part whose Encoding Object declares a Content-Type or part headers. */
                 $encoding = null;
                 if ($v instanceof EncodedPart) {

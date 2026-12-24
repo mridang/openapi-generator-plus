@@ -14,6 +14,7 @@
  * modules call `validate_request_body` before they serialize a body. */
 
 use std::any::Any;
+use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::{LazyLock, Mutex};
 
@@ -39,18 +40,21 @@ enum Kind {
 }
 
 /// One keyword of one property: its kind, its limit, its pattern and the rule
-/// text of the message.
+/// text of the message. A bound of an integer property beyond 2^53 is also kept
+/// as an integer, so a value one above it is not rounded onto it.
 struct Check {
     kind: Kind,
     limit: f64,
+    integer_limit: Option<i128>,
     pattern: &'static str,
     rule: &'static str,
 }
 
-/// What a check reads from a value: its text, its number or its size.
+/// What a check reads from a value: its text, its number, its integer or its size.
 enum View<'a> {
     Text(&'a str),
     Number(f64),
+    Integer(i128),
     Size(usize),
 }
 
@@ -70,7 +74,7 @@ macro_rules! constrained_integer {
     ($($t:ty),*) => {
         $(impl Constrained for $t {
             fn view(&self) -> Option<View<'_>> {
-                Some(View::Number(*self as f64))
+                Some(View::Integer(*self as i128))
             }
         })*
     };
@@ -200,6 +204,21 @@ fn pattern_matches(pattern: &'static str, text: &str) -> bool {
     compiled.is_none_or(|regex| regex.is_match(text))
 }
 
+/// Orders an integer against the limit of a check: exactly when the check holds
+/// an integer limit, otherwise on the `f64` scale like any other number.
+fn order_integer(value: i128, check: &Check) -> Option<Ordering> {
+    match check.integer_limit {
+        Some(limit) => Some(value.cmp(&limit)),
+        None => (value as f64).partial_cmp(&check.limit),
+    }
+}
+
+/// Whether a number is a whole multiple of `limit`, within rounding error.
+fn is_multiple(number: f64, limit: f64) -> bool {
+    let quotient = number / limit;
+    (quotient - quotient.round()).abs() < 1e-9
+}
+
 /// Whether a view meets one check; a check that does not apply to the kind of
 /// the value holds. Lengths count code points.
 fn holds(view: &View<'_>, check: &Check) -> bool {
@@ -211,10 +230,20 @@ fn holds(view: &View<'_>, check: &Check) -> bool {
         (Kind::Maximum, View::Number(number)) => *number <= check.limit,
         (Kind::ExclusiveMinimum, View::Number(number)) => *number > check.limit,
         (Kind::ExclusiveMaximum, View::Number(number)) => *number < check.limit,
-        (Kind::MultipleOf, View::Number(number)) => {
-            let quotient = *number / check.limit;
-            (quotient - quotient.round()).abs() < 1e-9
+        (Kind::Minimum, View::Integer(value)) => {
+            order_integer(*value, check).is_some_and(Ordering::is_ge)
         }
+        (Kind::Maximum, View::Integer(value)) => {
+            order_integer(*value, check).is_some_and(Ordering::is_le)
+        }
+        (Kind::ExclusiveMinimum, View::Integer(value)) => {
+            order_integer(*value, check).is_some_and(Ordering::is_gt)
+        }
+        (Kind::ExclusiveMaximum, View::Integer(value)) => {
+            order_integer(*value, check).is_some_and(Ordering::is_lt)
+        }
+        (Kind::MultipleOf, View::Number(number)) => is_multiple(*number, check.limit),
+        (Kind::MultipleOf, View::Integer(value)) => is_multiple(*value as f64, check.limit),
         (Kind::MinItems | Kind::MinProperties, View::Size(size)) => *size as f64 >= check.limit,
         (Kind::MaxItems | Kind::MaxProperties, View::Size(size)) => *size as f64 <= check.limit,
         _ => true,
@@ -254,18 +283,21 @@ const CHECKS_0: &[Check] = &[
     Check {
         kind: Kind::MinLength,
         limit: 2.0,
+        integer_limit: None,
         pattern: "",
         rule: "must be at least 2 characters long",
     },
     Check {
         kind: Kind::MaxLength,
         limit: 5.0,
+        integer_limit: None,
         pattern: "",
         rule: "must be at most 5 characters long",
     },
     Check {
         kind: Kind::Pattern,
         limit: 0.0,
+        integer_limit: None,
         pattern: "^[a-z]+$",
         rule: "must match the pattern ^[a-z]+$",
     },
@@ -275,12 +307,14 @@ const CHECKS_1: &[Check] = &[
     Check {
         kind: Kind::Minimum,
         limit: 1.0,
+        integer_limit: None,
         pattern: "",
         rule: "must be greater than or equal to 1",
     },
     Check {
         kind: Kind::Maximum,
         limit: 10.0,
+        integer_limit: None,
         pattern: "",
         rule: "must be less than or equal to 10",
     },
@@ -290,12 +324,14 @@ const CHECKS_2: &[Check] = &[
     Check {
         kind: Kind::ExclusiveMinimum,
         limit: 0.0,
+        integer_limit: None,
         pattern: "",
         rule: "must be greater than 0",
     },
     Check {
         kind: Kind::ExclusiveMaximum,
         limit: 1.0,
+        integer_limit: None,
         pattern: "",
         rule: "must be less than 1",
     },
@@ -304,6 +340,7 @@ const CHECKS_2: &[Check] = &[
 const CHECKS_3: &[Check] = &[Check {
     kind: Kind::MultipleOf,
     limit: 5.0,
+    integer_limit: None,
     pattern: "",
     rule: "must be a multiple of 5",
 }];
@@ -312,12 +349,14 @@ const CHECKS_4: &[Check] = &[
     Check {
         kind: Kind::Maximum,
         limit: 100.0,
+        integer_limit: None,
         pattern: "",
         rule: "must be less than or equal to 100",
     },
     Check {
         kind: Kind::MultipleOf,
         limit: 0.01,
+        integer_limit: None,
         pattern: "",
         rule: "must be a multiple of 0.01",
     },
@@ -327,12 +366,14 @@ const CHECKS_5: &[Check] = &[
     Check {
         kind: Kind::MinItems,
         limit: 1.0,
+        integer_limit: None,
         pattern: "",
         rule: "must have at least 1 items",
     },
     Check {
         kind: Kind::MaxItems,
         limit: 3.0,
+        integer_limit: None,
         pattern: "",
         rule: "must have at most 3 items",
     },
@@ -342,12 +383,14 @@ const CHECKS_6: &[Check] = &[
     Check {
         kind: Kind::MinProperties,
         limit: 1.0,
+        integer_limit: None,
         pattern: "",
         rule: "must have at least 1 properties",
     },
     Check {
         kind: Kind::MaxProperties,
         limit: 2.0,
+        integer_limit: None,
         pattern: "",
         rule: "must have at most 2 properties",
     },
@@ -356,6 +399,7 @@ const CHECKS_6: &[Check] = &[
 const CHECKS_7: &[Check] = &[Check {
     kind: Kind::Pattern,
     limit: 0.0,
+    integer_limit: None,
     pattern: "^[A-Z]+$",
     rule: "must match the pattern ^[A-Z]+$",
 }];
@@ -363,6 +407,7 @@ const CHECKS_7: &[Check] = &[Check {
 const CHECKS_8: &[Check] = &[Check {
     kind: Kind::Minimum,
     limit: 0.0,
+    integer_limit: None,
     pattern: "",
     rule: "must be greater than or equal to 0",
 }];
@@ -370,6 +415,7 @@ const CHECKS_8: &[Check] = &[Check {
 const CHECKS_9: &[Check] = &[Check {
     kind: Kind::MaxLength,
     limit: 3.0,
+    integer_limit: None,
     pattern: "",
     rule: "must be at most 3 characters long",
 }];
@@ -377,6 +423,7 @@ const CHECKS_9: &[Check] = &[Check {
 const CHECKS_10: &[Check] = &[Check {
     kind: Kind::Maximum,
     limit: 1.8014398509481984E16,
+    integer_limit: Some(18014398509481983),
     pattern: "",
     rule: "must be less than or equal to 18014398509481983",
 }];
@@ -385,12 +432,14 @@ const CHECKS_11: &[Check] = &[
     Check {
         kind: Kind::Minimum,
         limit: 1.0,
+        integer_limit: None,
         pattern: "",
         rule: "must be greater than or equal to 1",
     },
     Check {
         kind: Kind::Maximum,
         limit: 100.0,
+        integer_limit: None,
         pattern: "",
         rule: "must be less than or equal to 100",
     },
@@ -400,18 +449,21 @@ const CHECKS_12: &[Check] = &[
     Check {
         kind: Kind::MinLength,
         limit: 2.0,
+        integer_limit: None,
         pattern: "",
         rule: "must be at least 2 characters long",
     },
     Check {
         kind: Kind::MaxLength,
         limit: 8.0,
+        integer_limit: None,
         pattern: "",
         rule: "must be at most 8 characters long",
     },
     Check {
         kind: Kind::Pattern,
         limit: 0.0,
+        integer_limit: None,
         pattern: "^(?!admin)[a-z']+$",
         rule: "must match the pattern ^(?!admin)[a-z']+$",
     },
@@ -420,6 +472,7 @@ const CHECKS_12: &[Check] = &[
 const CHECKS_13: &[Check] = &[Check {
     kind: Kind::MaxLength,
     limit: 40.0,
+    integer_limit: None,
     pattern: "",
     rule: "must be at most 40 characters long",
 }];
@@ -427,6 +480,7 @@ const CHECKS_13: &[Check] = &[Check {
 const CHECKS_14: &[Check] = &[Check {
     kind: Kind::MaxLength,
     limit: 120.0,
+    integer_limit: None,
     pattern: "",
     rule: "must be at most 120 characters long",
 }];
@@ -434,6 +488,7 @@ const CHECKS_14: &[Check] = &[Check {
 const CHECKS_15: &[Check] = &[Check {
     kind: Kind::MultipleOf,
     limit: 0.01,
+    integer_limit: None,
     pattern: "",
     rule: "must be a multiple of 0.01",
 }];

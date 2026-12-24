@@ -1271,6 +1271,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         io.github.mridang.codegen.SpecPreChecks.clear(openAPI);
         new InlinePathItemReferencesRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
+        // An operation parameter overrides a path-level parameter with the same name and place, also a $ref.
+        new io.github.mridang.codegen.rules.OverridePathParametersRule(
+                        RawSpecReader.declaredOperations(getInputSpec()))
+                .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         // D156: the summary and description written beside a $ref override the target's text.
         new ApplyReferenceOverridesRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
@@ -2754,7 +2758,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     @Nullable
     private String decidedTypeText(final SharedModelGenerator.Result decided, final Schema schema) {
-        return operationTypes(decided).printedType(schema, position.here().responseHeaderSchemas.contains(schema), streamsBinary());
+        final BuildPosition here = position.here();
+        return operationTypes(decided).printedType(
+                schema, here.responseHeaderSchemas.contains(schema), streamsBinary(), here.model.isEmpty());
     }
 
     @Nullable

@@ -1661,13 +1661,12 @@ public class BaseApiTest
     }
 
     [Theory(
-        DisplayName = "a response declared as bytes or string is returned unchanged whatever its content type"
+        DisplayName = "a response declared as bytes or string is returned unchanged whatever its content type that is not JSON"
     )]
     [Trait("bhv", "serialization128")]
     [InlineData("application/octet-stream")]
     [InlineData("text/plain")]
-    [InlineData("application/json")]
-    public async global::System.Threading.Tasks.Task AResponseDeclaredAsBytesOrStringIsReturnedUnchangedWhateverItsContentType(
+    public async global::System.Threading.Tasks.Task AResponseDeclaredAsBytesOrStringIsReturnedUnchangedWhateverItsContentTypeThatIsNotJSON(
         string contentType
     )
     {
@@ -1685,6 +1684,42 @@ public class BaseApiTest
             "application/json"
         );
         Assert.Equal("{\"a\":1}", result);
+    }
+
+    [Fact(
+        DisplayName = "a string response under a JSON content type is the decoded JSON value and with none it must be JSON"
+    )]
+    [Trait("bhv", "langcsharp092")]
+    public async global::System.Threading.Tasks.Task AStringResponseUnderAJSONContentTypeIsTheDecodedJSONValueAndWithNoneItMustBeJSON()
+    {
+        var json = new TestableApi(
+            new RawBodyApiClient("\"pong\"", "application/json"),
+            "http://localhost"
+        );
+        var none = new TestableApi(new RawBodyApiClient("pong", ""), "http://localhost");
+
+        string? decoded = await json.CallAsync<string>(
+            "GET",
+            "/test/echo",
+            new Dictionary<string, object?>(),
+            new Dictionary<string, string>(),
+            null,
+            ["*/*"],
+            "application/json"
+        );
+        _ = await Assert.ThrowsAsync<PetstoreClient.Errors.SerializationException>(() =>
+            none.CallAsync<string>(
+                "GET",
+                "/test/echo",
+                new Dictionary<string, object?>(),
+                new Dictionary<string, string>(),
+                null,
+                ["*/*"],
+                "application/json"
+            )
+        );
+
+        Assert.Equal("pong", decoded);
     }
 
     private sealed class CapturingApiClient : IApiClient
@@ -4062,6 +4097,43 @@ public class BaseApiTest
         );
         Assert.NotNull(client.CapturedBody);
         Assert.Contains("hello world", client.CapturedBody.ToString()!, StringComparison.Ordinal);
+        // A body that is not a string is written as the SDKs write a scalar: true, not True.
+        await testApi.CallAsync<object>(
+            "POST",
+            "/test/echo",
+            new Dictionary<string, object?>(),
+            new Dictionary<string, string>(),
+            true,
+            ["application/json"],
+            "text/plain"
+        );
+        Assert.Equal("true", client.CapturedBody!.ToString());
+    }
+
+    [Fact(DisplayName = "a text plain body that is not a string is written as the shared text")]
+    [Trait("bhv", "langcsharp099")]
+    public async global::System.Threading.Tasks.Task ATextPlainBodyThatIsNotAStringIsWrittenAsTheSharedText()
+    {
+        var oldCulture = System.Globalization.CultureInfo.CurrentCulture;
+        System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
+        try
+        {
+            foreach (var (value, text) in new (object, string)[] { (true, "true"), (1.5, "1.5") })
+            {
+                var client = new CapturingApiClient();
+                var testApi = new TestableApi(client, "http://localhost");
+                await testApi.CallAsync<object>(
+                    "POST", "/test/echo",
+                    new Dictionary<string, object?>(),
+                    new Dictionary<string, string>(),
+                    value, ["application/json"], "text/plain");
+                Assert.Equal(text, client.CapturedBody!.ToString());
+            }
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = oldCulture;
+        }
     }
 
     [Fact(DisplayName = "skips deserialization for non json content type")]
@@ -5255,6 +5327,14 @@ public class BaseApiTest
         Assert.Null(LinkHeader.Next("not a link header"));
     }
 
+    [Fact(DisplayName = "a link relation list is split on any white space")]
+    [Trait("bhv", "langcsharp083")]
+    public void ALinkRelationListIsSplitOnAnyWhiteSpace()
+    {
+        Assert.Equal("/first", LinkHeader.Next("</first>; rel=\"prev\fnext\""));
+        Assert.Equal("/first", LinkHeader.Next("</first>; rel=\"prev\nnext\""));
+    }
+
     [Fact(
         DisplayName = "a link next URL on another origin is refused and no credentials are sent to it"
     )]
@@ -6166,6 +6246,67 @@ public class BaseApiTest
             Assert.Equal(message, refused.Message);
             Assert.Empty(client.Sent);
         }
+    }
+
+    [Fact(DisplayName = "a pattern with an end anchor refuses a value that ends with a line feed")]
+    [Trait("bhv", "langcsharp091")]
+    public async global::System.Threading.Tasks.Task APatternWithAnEndAnchorRefusesAValueThatEndsWithALineFeed()
+    {
+        var client = new ScriptedApiClient(204);
+
+        ArgumentException refused = await Assert.ThrowsAsync<ArgumentException>(() =>
+            ConstraintApi(client, true).SubmitAllowanceAsync(ValidAllowance with { Label = "abc\n" })
+        );
+
+        Assert.Equal(
+            "Invalid request body: label must match the pattern ^[a-z]+$",
+            refused.Message
+        );
+        Assert.Empty(client.Sent);
+    }
+
+    [Fact(DisplayName = "a NaN in a bounded number is refused as outside its bound")]
+    [Trait("bhv", "langcsharp089")]
+    public async global::System.Threading.Tasks.Task ANaNInABoundedNumberIsRefusedAsOutsideItsBound()
+    {
+        var client = new ScriptedApiClient(204);
+
+        ArgumentException refused = await Assert.ThrowsAsync<ArgumentException>(() =>
+            ConstraintApi(client, true).SubmitAllowanceAsync(ValidAllowance with { Ratio = double.NaN })
+        );
+
+        Assert.Equal("Invalid request body: ratio must be greater than 0", refused.Message);
+        Assert.Empty(client.Sent);
+    }
+
+    [Fact(DisplayName = "an integer bound above 2 to the power 53 is compared exactly")]
+    [Trait("bhv", "langcsharp090")]
+    public async global::System.Threading.Tasks.Task AnIntegerBoundAbove2ToThePower53IsComparedExactly()
+    {
+        var client = new ScriptedApiClient(204);
+
+        ArgumentException refused = await Assert.ThrowsAsync<ArgumentException>(() =>
+            ConstraintApi(client, true)
+                .SubmitAllowanceAsync(
+                    ValidAllowance with
+                    {
+                        Tier = ValidTier with { Serial = 18014398509481984L },
+                    }
+                )
+        );
+        await ConstraintApi(client, true)
+            .SubmitAllowanceAsync(
+                ValidAllowance with
+                {
+                    Tier = ValidTier with { Serial = 18014398509481983L },
+                }
+            );
+
+        Assert.Equal(
+            "Invalid request body: tier.serial must be less than or equal to 18014398509481983",
+            refused.Message
+        );
+        Assert.Single(client.Sent);
     }
 
     [Fact(DisplayName = "a violation inside a held model or a list names its path")]

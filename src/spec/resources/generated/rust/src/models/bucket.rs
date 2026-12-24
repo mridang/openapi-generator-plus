@@ -53,7 +53,7 @@ impl<'de> serde::Deserialize<'de> for Bucket {
             8 => Ok(Bucket::Number8),
             12 => Ok(Bucket::Number12),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value} for enum Bucket"
+                "Unexpected value '{value}' for enum Bucket"
             ))),
         }
     }

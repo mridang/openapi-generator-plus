@@ -205,6 +205,8 @@ public final class NamePipeline {
         return Collections.unmodifiableList(out);
     }
 
+    private static final String ADDITIONAL_PROPERTIES_HOLDER = "additionalProperties";
+
     /**
      * Settles the clashes between the fields of one model in declared order, without regard to
      * case. A field named like a member every object has (the descriptor's reserved members) is
@@ -223,10 +225,14 @@ public final class NamePipeline {
         }
         List<String> out = new ArrayList<>(bases.size());
         Set<String> used = new HashSet<>();
+        // The member that holds the undeclared properties of a model is named like this in every SDK,
+        // so a declared property of that name is numbered rather than sharing the identifier.
+        String holder = comparable(caseField(ADDITIONAL_PROPERTIES_HOLDER, descriptor), true);
         for (int i = 0; i < bases.size(); i++) {
             String base = bases.get(i);
             String name = base;
             for (int n = 2; used.contains(comparable(name, true))
+                    || holder.equals(comparable(name, true))
                     || descriptor.reservedMembers().contains(name)
                     || (inherited.get(i) && seeds.contains(comparable(name, true))); n++) {
                 name = base + n;
@@ -277,6 +283,9 @@ public final class NamePipeline {
             name = descriptor.memberDigitWord() + name;
         }
         String cased = caseField(name, descriptor);
+        if (descriptor.fieldsDropLeadingUnderscore()) {
+            cased = Regexes.replaceFirst(cased, "^_+(?=.)", "");
+        }
         if (!cased.isEmpty() && Character.isDigit(cased.charAt(0))) {
             // Casing drops a leading underscore, so a sanitised "_1" can come out of casing as "1". The
             // digit word goes in front and the name is cased again, as the type and member paths do.

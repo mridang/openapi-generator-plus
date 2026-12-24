@@ -45,7 +45,7 @@ impl<'de> serde::Deserialize<'de> for Swatch {
             "green" => Ok(Swatch::Green),
             "blue" => Ok(Swatch::Blue),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum Swatch"
+                "Unexpected value '{value}' for enum Swatch"
             ))),
         }
     }

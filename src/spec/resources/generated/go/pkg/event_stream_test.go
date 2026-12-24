@@ -36,7 +36,12 @@ func multipartResponse(contentType, text string) *ApiStreamResponse {
 // partsOf reads the parts of a multipart/mixed body as strings.
 func partsOf(t *testing.T, text string) []string {
 	t.Helper()
-	stream := newJsonLinesStream(multipartResponse("multipart/mixed; boundary=XYZ", text), decodeText, 1024, "GET", "/items")
+	return partsWithType(t, "multipart/mixed; boundary=XYZ", text)
+}
+
+func partsWithType(t *testing.T, contentType string, text string) []string {
+	t.Helper()
+	stream := newJsonLinesStream(multipartResponse(contentType, text), decodeText, 1024, "GET", "/items")
 	var items []string
 	for item, err := range stream.All() {
 		if err != nil {
@@ -313,6 +318,13 @@ func TestEventStream_AMultipartMixedStreamYieldsOneDecodedItemPerPartAndIgnoresT
 func TestEventStream_AMultipartPartMaySpanSeveralLines(t *testing.T) {
 	t.Parallel()
 	wantStrings(t, partsOf(t, "--XYZ\n\n{\"a\":\n1}\n--XYZ--\n"), "{\"a\":\n1}")
+}
+
+// bhv: langgo141
+func TestEventStream_TheFirstBoundaryParameterIsUsedAndALoneQuoteStaysInTheBoundary(t *testing.T) {
+	t.Parallel()
+	wantStrings(t, partsWithType(t, "multipart/mixed; boundary=A; boundary=B", "--A\n\na\n--A--\n--B\n\nb\n--B--\n"), "a")
+	wantStrings(t, partsWithType(t, "multipart/mixed; boundary=\"A", "--\"A\n\na\n--\"A--\n"), "a")
 }
 
 // bhv: streaming041

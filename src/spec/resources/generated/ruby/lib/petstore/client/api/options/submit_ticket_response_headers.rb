@@ -33,9 +33,9 @@ module Petstore::Client
         end
 
         # Reads the declared headers from the response headers, matching each
-        # name without regard to case. A list header reads every line of a
-        # Set-Cookie header, since a cookie may carry a comma; any other list
-        # header is split on its commas.
+        # name without regard to case. A list header reads every line of its
+        # header; a Set-Cookie line is one item, since a cookie may carry a
+        # comma, and any other line is split on its commas.
         #
         # @param headers [ResponseHeaders, Hash{String => String}] the response headers
         # @return [SubmitTicketResponseHeaders] the headers in their declared types

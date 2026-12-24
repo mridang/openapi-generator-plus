@@ -170,7 +170,7 @@ describe("ServerConfiguration", () => {
     expect((caught as Error).constructor).toBe(TypeError);
     expect(caught).not.toBeInstanceOf(OpenAPIException);
     expect((caught as Error).message).toBe(
-      "Invalid value 'dev' for server variable 'env'. Allowed values: prod, staging",
+      "Invalid value 'dev' for server variable 'env'. Allowed values: [prod, staging]",
     );
   });
 
@@ -221,7 +221,7 @@ describe("ServerConfiguration", () => {
     );
     expect(() => config.getUrl()).toThrow(TypeError);
     expect(() => config.getUrl()).toThrow(
-      "Invalid value 'dev' for server variable 'env'. Allowed values: prod, staging",
+      "Invalid value 'dev' for server variable 'env'. Allowed values: [prod, staging]",
     );
   });
 
@@ -308,7 +308,7 @@ describe("ServerConfiguration misc behaviours", () => {
       },
     );
     expect(() => config.getUrl()).toThrow(
-      "Invalid value 'dev' for server variable 'env'. Allowed values: prod, staging",
+      "Invalid value 'dev' for server variable 'env'. Allowed values: [prod, staging]",
     );
   });
 

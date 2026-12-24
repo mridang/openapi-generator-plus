@@ -54,14 +54,24 @@ export class {{className}} {
     }
 {{/textCookieBlocks}}
 {{#parsedListBlocks}}
-    this.{{fieldName}} = readHeader(headers, '{{{wireLiteral}}}', (value) =>
-      value.split(',').map((item) => {{parser}}('{{{wireLiteral}}}', '{{kind}}', item.trim()))
-    );
+    {
+      /* Every line of the header is read, and each line is split on its commas. */
+      const lines = headers.getAll('{{{wireLiteral}}}');
+      this.{{fieldName}} = lines.length === 0
+        ? undefined
+        : lines.flatMap((line) =>
+            line.split(',').map((item) => {{parser}}('{{{wireLiteral}}}', '{{kind}}', item.trim()))
+          );
+    }
 {{/parsedListBlocks}}
 {{#textListBlocks}}
-    this.{{fieldName}} = readHeader(headers, '{{{wireLiteral}}}', (value) =>
-      value.split(',').map((item) => item.trim())
-    );
+    {
+      /* Every line of the header is read, and each line is split on its commas. */
+      const lines = headers.getAll('{{{wireLiteral}}}');
+      this.{{fieldName}} = lines.length === 0
+        ? undefined
+        : lines.flatMap((line) => line.split(',').map((item) => item.trim()));
+    }
 {{/textListBlocks}}
 {{#parsedScalarBlocks}}
     this.{{fieldName}} = readHeader(headers, '{{{wireLiteral}}}', (value) =>
@@ -78,8 +88,8 @@ export class {{className}} {
 
   /**
    * Reads the declared headers from a response's headers, matching each name
-   * without regard to case. A declared Set-Cookie list takes every line; any
-   * other header is read as its single value.
+   * without regard to case. A declared list takes every line and splits
+   * each on its commas; any other header is read as its single value.
    *
    * @param headers the response headers, for example `ApiResult.headers`
    * @returns the headers in their declared types
@@ -109,7 +119,12 @@ function parseIntegerHeader(wireName: string, kind: string, value: string): numb
   if (!/^[+-]?\d+$/.test(value)) {
     throw invalidHeader(wireName, kind, value);
   }
-  return Number(value);
+  const number = Number(value);
+  /* A plain integer is 32 bits wide in every SDK; a long is 64 bits. */
+  if (kind === 'integer' && (number < -2147483648 || number > 2147483647)) {
+    throw invalidHeader(wireName, kind, value);
+  }
+  return number;
 }
 {{/integerBlocks}}
 {{#int64Blocks}}

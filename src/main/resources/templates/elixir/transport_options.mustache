@@ -166,7 +166,11 @@ defmodule {{moduleName}}.TransportOptions do
   @doc false
   @spec redact_proxy(String.t() | nil) :: String.t() | nil
   def redact_proxy(proxy) when is_binary(proxy) do
-    Regex.replace(~r{\A([a-zA-Z][a-zA-Z0-9+.-]*://[^/@:]*):[^/@]*@}, proxy, "\\1:{{secretPlaceholder}}@")
+    # The password after the colon is masked, and so is a user name that stands alone, which may
+    # be a token; the rest of the URL stays as written.
+    with_user = Regex.replace(~r{\A([a-zA-Z][a-zA-Z0-9+.-]*://[^/@:]*):[^/@]*@}, proxy, "\\1:{{secretPlaceholder}}@")
+
+    Regex.replace(~r{\A([a-zA-Z][a-zA-Z0-9+.-]*://)[^/@:]+@}, with_user, "\\1{{secretPlaceholder}}@")
   end
 
   def redact_proxy(proxy), do: proxy

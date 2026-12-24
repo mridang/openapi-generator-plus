@@ -22,8 +22,6 @@ import 'options/find_pets_by_status_options.dart';
 import 'options/get_adoption_options.dart';
 import 'options/upload_adoption_contract_options.dart';
 
-/// AdoptionsApi provides methods for the Adoptions API group.
-/// Pet adoption requests and their signed contracts
 /// The contract of [AdoptionsApi]: every operation of the Adoptions API group and its
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
@@ -66,6 +64,8 @@ abstract interface class AdoptionsApiInterface {
   );
 }
 
+/// AdoptionsApi provides methods for the Adoptions API group.
+/// Pet adoption requests and their signed contracts
 class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   AdoptionsApi({
     super.apiClient,

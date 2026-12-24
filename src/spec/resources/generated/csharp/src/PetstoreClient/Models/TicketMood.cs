@@ -44,7 +44,7 @@ internal sealed class TicketMoodConverter : JsonConverter<TicketMood>
         {
             "calm" => TicketMood.Calm,
             "urgent" => TicketMood.Urgent,
-            _ => throw new JsonException($"Unknown value '{value}' for enum TicketMood."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum TicketMood"),
         };
     }
 
@@ -60,7 +60,7 @@ internal sealed class TicketMoodConverter : JsonConverter<TicketMood>
             {
                 TicketMood.Calm => "calm",
                 TicketMood.Urgent => "urgent",
-                _ => throw new JsonException($"Unknown value '{value}' for enum TicketMood."),
+                _ => throw new JsonException($"Unexpected value '{value}' for enum TicketMood"),
             },
             options
         );

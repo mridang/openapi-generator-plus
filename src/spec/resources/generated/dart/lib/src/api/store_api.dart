@@ -106,8 +106,6 @@ class GetMemoServerMemos extends GetMemoServer {
   }
 }
 
-/// StoreApi provides methods for the Store API group.
-/// Access to Petstore orders
 /// The contract of [StoreApi]: every operation of the Store API group and its
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
@@ -377,6 +375,8 @@ abstract interface class StoreApiInterface {
   ]);
 }
 
+/// StoreApi provides methods for the Store API group.
+/// Access to Petstore orders
 class StoreApi extends BaseApi implements StoreApiInterface {
   StoreApi({
     super.apiClient,

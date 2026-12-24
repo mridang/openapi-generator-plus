@@ -1794,6 +1794,18 @@ test('get Pet By Name keeps a name that only contains dots', function (): void {
     expect($captured->url)->toContain('/pet/byName/a..b?');
 })->group('operations064');
 
+test('get Pet By Name percent-encodes a path value once', function (): void {
+    [$api, $captured] = newBodyCapturingPetApi();
+
+    try {
+        $api->getPetByNameWithHttpInfo('a b/c', new GetPetByNameOptions(category: 'dogs', xCorrelationId: 'abc'));
+    } catch (\Throwable) {
+        /* The canned reply is not the operation's model; only the URL matters. */
+    }
+
+    expect($captured->url)->toContain('/pet/byName/a%20b%2Fc?');
+})->group('langphp091');
+
 test('get Pet By Name sends the required query param on the wire', function (): void {
     // With both required params populated the guard passes and the request is
     // dispatched; a header-capturing client confirms the call reached the wire.

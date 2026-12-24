@@ -297,10 +297,12 @@ void _checkQuota(Quota value, String prefix) {
 }
 
 /// Compiles a schema pattern, or returns null when Dart's engine cannot
-/// compile it, in which case the pattern is not enforced.
+/// compile it, in which case the pattern is not enforced. Like Node, it compiles
+/// in Unicode mode, so a `.` matches one code point and an identity escape is
+/// a syntax error (D189).
 RegExp? _compile(String source) {
   try {
-    return RegExp(source);
+    return RegExp(source, unicode: true);
   } on FormatException {
     return null;
   }

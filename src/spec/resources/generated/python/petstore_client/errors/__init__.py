@@ -67,12 +67,12 @@ def _rendered_headers(headers: ResponseHeaders) -> Dict[str, Union[str, List[str
 def _rendered_body(body: str) -> str:
     """The body cut at 1 KiB, control characters escaped, and the bytes left out counted."""
     data = body.encode("utf-8", errors="replace")
-    excess = len(data) - _MAX_RENDERED_BODY_BYTES
-    text = (
-        data[:_MAX_RENDERED_BODY_BYTES].decode("utf-8", errors="ignore")
-        if excess > 0
-        else body
-    )
+    text = body
+    excess = 0
+    if len(data) > _MAX_RENDERED_BODY_BYTES:
+        # A character that the cut would split is left out whole and counted whole.
+        text = data[:_MAX_RENDERED_BODY_BYTES].decode("utf-8", errors="ignore")
+        excess = len(data) - len(text.encode("utf-8"))
     text = _CONTROL_CHARACTERS.sub(_escape_control_character, text)
     return f"{text}... ({excess} more bytes)" if excess > 0 else text
 

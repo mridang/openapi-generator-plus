@@ -562,7 +562,7 @@ public final class DefaultApiClient implements ApiClient {
       handedOver = true;
       return opened;
     } catch (HttpTimeoutException e) {
-      throw new NetworkTimeoutException(e.toString(), e, method, url);
+      throw new NetworkTimeoutException(timedOut(timeoutOf(call)), e, method, url);
     } catch (IOException e) {
       throw new NetworkException(e.toString(), e, method, url);
     } catch (InterruptedException e) {
@@ -1209,7 +1209,7 @@ public final class DefaultApiClient implements ApiClient {
     } catch (HttpTimeoutException e) {
       /* Covers HttpConnectTimeoutException too: the request timed out
        * before a response arrived. */
-      throw new NetworkTimeoutException(e.toString(), e, method, url);
+      throw new NetworkTimeoutException(timedOut(call.timeoutMillis), e, method, url);
     } catch (IOException e) {
       BodyTooLarge tooLarge = tooLarge(e);
       if (tooLarge != null) {
@@ -1941,13 +1941,31 @@ public final class DefaultApiClient implements ApiClient {
       if (noBody && "content-type".equalsIgnoreCase(header.getKey())) {
         continue;
       }
+      String value = header.getValue();
+      if (value.indexOf('\r') >= 0 || value.indexOf('\n') >= 0 || value.indexOf('\0') >= 0) {
+        throw new IllegalArgumentException(
+            "Header '"
+                + header.getKey()
+                + "' contains a line break or NUL byte; the value is not shown");
+      }
       try {
-        builder.header(header.getKey(), header.getValue());
+        builder.header(header.getKey(), value);
       } catch (IllegalArgumentException refused) {
         /* The JDK message quotes the refused value, so only the header name is named. */
         throw new IllegalArgumentException("Invalid value for header '" + header.getKey() + "'");
       }
     }
+  }
+
+  private static @Nullable Integer timeoutOf(@Nullable PreparedCall call) {
+    return call == null ? null : call.timeoutMillis;
+  }
+
+  /** The text of the error for a call that used up its time: no Java exception class in it. */
+  private static String timedOut(@Nullable Integer timeoutMillis) {
+    return timeoutMillis == null
+        ? "Request timed out"
+        : "Request timed out after " + timeoutMillis + " ms";
   }
 
   private double jitterSample() {
@@ -2732,13 +2750,18 @@ public final class DefaultApiClient implements ApiClient {
 
       if (value instanceof java.util.List<?> list) {
         for (Object item : list) {
-          addMultipartField(segments, boundary, fieldName, item);
+          if (item != null) {
+            addMultipartField(segments, boundary, fieldName, item);
+          }
         }
       } else if (value instanceof ObjectSerializer.EncodedPart encoded
           && encoded.value() instanceof java.util.List<?> list) {
         /* A list part whose Encoding Object declares a Content-Type or part
          * headers carries them on every part it is sent as. */
         for (Object item : list) {
+          if (item == null) {
+            continue;
+          }
           addMultipartField(
               segments,
               boundary,
@@ -3210,7 +3233,7 @@ public final class DefaultApiClient implements ApiClient {
       char c = filename.charAt(i);
       if (c == '\r' || c == '\n' || c == '\0') {
         throw new IllegalArgumentException(
-            "Multipart filename must not contain CR, LF, or NUL characters");
+            "multipart filename must not contain CR, LF, or NUL characters");
       }
     }
   }
@@ -3234,7 +3257,7 @@ public final class DefaultApiClient implements ApiClient {
       char c = fieldName.charAt(i);
       if (c == '\r' || c == '\n' || c == '\0') {
         throw new IllegalArgumentException(
-            "Multipart field name must not contain CR, LF, or NUL characters");
+            "multipart field name must not contain CR, LF, or NUL characters");
       }
     }
   }

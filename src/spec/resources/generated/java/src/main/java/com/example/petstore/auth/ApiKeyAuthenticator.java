@@ -13,6 +13,7 @@ package com.example.petstore.auth;
 import com.example.petstore.SecretString;
 import java.util.Collections;
 import java.util.Map;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 
 /**
@@ -24,6 +25,7 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
   private final String host;
   private final String keyParamName;
   @Nullable private final SecretString apiKeySecret;
+  @Nullable private final Supplier<String> apiKeyProvider;
   private final ApiKeyLocation location;
 
   /**
@@ -52,8 +54,29 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
     this.host = host;
     this.keyParamName = keyParamName;
     this.apiKeySecret = apiKey;
+    this.apiKeyProvider = null;
     this.location = location;
-    validateApiKey();
+    validateApiKey(apiKey == null ? null : apiKey.expose());
+  }
+
+  /**
+   * Creates an API key authenticator whose key comes from a callback.
+   *
+   * <p>The callback runs before every request and returns the current key, whichever location the
+   * key is sent in; each key it returns is validated like a fixed one when the request is made.
+   *
+   * @param host the base URL of the API
+   * @param keyParamName the name of the header, query parameter, or cookie carrying the key
+   * @param apiKeyProvider returns the current API key
+   * @param location where the API key is sent on each request
+   */
+  public ApiKeyAuthenticator(
+      String host, String keyParamName, Supplier<String> apiKeyProvider, ApiKeyLocation location) {
+    this.host = host;
+    this.keyParamName = keyParamName;
+    this.apiKeySecret = null;
+    this.apiKeyProvider = apiKeyProvider;
+    this.location = location;
   }
 
   @Override
@@ -61,8 +84,7 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
     return host;
   }
 
-  private void validateApiKey() {
-    final String apiKey = apiKeySecret == null ? null : apiKeySecret.expose();
+  private void validateApiKey(@Nullable String apiKey) {
     /* Validation applies to ALL locations: empty/whitespace API keys
      * are always a programmer error; CR/LF/NUL would either inject
      * HTTP headers (HEADER location) or break URL/cookie construction
@@ -112,13 +134,23 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
     return true;
   }
 
+  /* The key for this request: a provider is asked each time and its answer is checked like a
+   * fixed key. */
+  private String currentKey() {
+    if (apiKeyProvider != null) {
+      String key = apiKeyProvider.get();
+      validateApiKey(key);
+      return key;
+    }
+    return java.util.Objects.requireNonNull(apiKeySecret).expose();
+  }
+
   @Override
   public Map<String, String> getAuthHeaders() {
     if (location != ApiKeyLocation.HEADER) {
       return Collections.emptyMap();
     }
-    return Collections.singletonMap(
-        keyParamName, java.util.Objects.requireNonNull(apiKeySecret).expose());
+    return Collections.singletonMap(keyParamName, currentKey());
   }
 
   @Override
@@ -126,8 +158,7 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
     if (location != ApiKeyLocation.QUERY) {
       return Collections.emptyMap();
     }
-    return Collections.singletonMap(
-        keyParamName, java.util.Objects.requireNonNull(apiKeySecret).expose());
+    return Collections.singletonMap(keyParamName, currentKey());
   }
 
   @Override
@@ -135,8 +166,7 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
     if (location != ApiKeyLocation.COOKIE) {
       return Collections.emptyMap();
     }
-    return Collections.singletonMap(
-        keyParamName, java.util.Objects.requireNonNull(apiKeySecret).expose());
+    return Collections.singletonMap(keyParamName, currentKey());
   }
 
   /**

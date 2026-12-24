@@ -67,7 +67,7 @@ public record TextEntry : global::System.Text.Json.Serialization.IJsonOnDeserial
             {
                 "entry" => TypeEnum.Entry,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum TypeEnum."
+                    $"Unexpected value '{value}' for enum TypeEnum"
                 ),
             };
         }
@@ -84,7 +84,7 @@ public record TextEntry : global::System.Text.Json.Serialization.IJsonOnDeserial
                 {
                     TypeEnum.Entry => "entry",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum TypeEnum."
+                        $"Unexpected value '{value}' for enum TypeEnum"
                     ),
                 },
                 options

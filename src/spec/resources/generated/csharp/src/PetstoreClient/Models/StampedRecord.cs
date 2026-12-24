@@ -66,7 +66,7 @@ public record StampedRecord
             {
                 "stamp" => ObjectEnum.Stamp,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum ObjectEnum."
+                    $"Unexpected value '{value}' for enum ObjectEnum"
                 ),
             };
         }
@@ -83,7 +83,7 @@ public record StampedRecord
                 {
                     ObjectEnum.Stamp => "stamp",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum ObjectEnum."
+                        $"Unexpected value '{value}' for enum ObjectEnum"
                     ),
                 },
                 options

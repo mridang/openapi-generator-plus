@@ -4909,6 +4909,12 @@ class DefaultApiClientUnitTest {
                 )
             }
             assertTrue(contentType!!.startsWith("multipart/mixed; boundary="), contentType)
+            // The boundary is a lower-case UUID with dashes, as in every SDK.
+            assertTrue(
+                Regex("^multipart/mixed; boundary=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+                    .matches(contentType),
+                contentType,
+            )
         }
     }
 
@@ -5773,6 +5779,17 @@ class DefaultApiClientUnitTest {
         val client = mockClient(requestCapture = { request -> sent = runBlocking { request.body.toByteArray() } })
         runBlocking { DefaultApiClient(client).sendRequest("POST", "http://localhost/upload", emptyMap(), body) }
         return String(sent, Charsets.ISO_8859_1)
+    }
+
+    @Test
+    @Tag("streaming046")
+    @DisplayName("a negative body length is refused with one text and the argument error")
+    fun aNegativeBodyLengthIsRefusedWithOneTextAndTheArgumentError() {
+        val error =
+            org.junit.jupiter.api.assertThrows<IllegalArgumentException> {
+                BodySource.once(kotlinx.coroutines.flow.emptyFlow(), -5L)
+            }
+        assertEquals("The length of a body cannot be negative", error.message)
     }
 
     @Test

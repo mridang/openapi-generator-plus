@@ -26,4 +26,15 @@ public record Page<T, C>(List<T> items, @Nullable C nextCursor, ApiResult<?> res
     public Page {
         items = Collections.unmodifiableList(new ArrayList<>(items));
     }
+
+    /**
+     * Shows the number of items and the status code, never the items, the cursor, the headers or
+     * the raw body, which can carry personal data.
+     *
+     * @return a summary of this page
+     */
+    @Override
+    public String toString() {
+        return "Page(items=" + items.size() + ", statusCode=" + result.statusCode() + ")";
+    }
 }

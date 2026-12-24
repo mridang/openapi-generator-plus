@@ -12,7 +12,7 @@ Types are the typespecs that appear in the generated modules.
 
 | OpenAPI type and format | Elixir type | Notes |
 |---|---|---|
-| `string` | `String.t()` | Also used for `email`, `hostname`, `password` and unknown formats. |
+| `string` | `String.t()` | Also used for `email`, `hostname` and unknown formats; a `password` is a `SecretString`. |
 | `string` / `ipv4`, `ipv6` | `:inet.ip4_address()`, `:inet.ip6_address()` | The `:inet` tuples. A leading zero, a prefix length, a zone id, brackets, whitespace and the wrong family fail the decode with `SerializationException`; an address is written in canonical text. |
 | `string` / `date` | `Date.t()` | |
 | `string` / `date-time` | `DateTime.t()` | Decoded from ISO 8601. Elixir returns the instant in UTC, so check that the offset you need survives if you rely on it. |

@@ -34,7 +34,7 @@ impl std::fmt::Debug for Account {
         f.debug_struct("Account")
             .field("id", &self.id)
             .field("username", &self.username)
-            .field("password", &"***")
+            .field("password", &self.password.as_ref().map(|_| "***"))
             .finish()
     }
 }

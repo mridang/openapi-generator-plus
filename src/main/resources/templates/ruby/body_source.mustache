@@ -177,31 +177,10 @@ module {{moduleName}}
       new(:once, stream: stream, length: checked_length(length))
     end
 
-    # The body for any of the native carriers: a +BodySource+ is returned as it
-    # is, a +String+ is bytes, a +Pathname+ is a file, a callable is a factory
-    # and a readable stream is a single use body.
-    #
-    # @param value [BodySource, String, Pathname, #call, #read] the carrier
-    # @param length [Integer, nil] the length of a factory or a stream
-    # @return [BodySource] the body
-    # @raise [ArgumentError] if +value+ is none of these
-    def self.from(value, length: nil)
-      case value
-      when BodySource then value
-      when String then of(value)
-      when Pathname then of_file(value)
-      else
-        return from_factory(value, length: length) if value.respond_to?(:call)
-        return once(value, length: length) if value.respond_to?(:read)
-
-        raise ArgumentError, "Cannot make a request body from #{value.class}"
-      end
-    end
-
     # @api private
     def self.checked_length(length)
       return nil if length.nil?
-      raise ArgumentError, 'The length of a request body cannot be negative' unless length.is_a?(Integer) && length >= 0
+      raise ArgumentError, 'The length of a body cannot be negative' unless length.is_a?(Integer) && length >= 0
 
       length
     end

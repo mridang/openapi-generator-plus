@@ -16,8 +16,17 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Models;
 
-class TicketSettingsPace implements \Ds\Hashable
+class TicketSettingsPace implements \Ds\Hashable, \Stringable
 {
+    /**
+     * The types of the variants, which the serializer refuses any other value by; null when one of
+     * them has no type that tells it from the others.
+     *
+     * @var list<string>|null
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    protected const ?array VARIANT_TYPES = [\PetstoreClient\Models\TicketMood::class, \PetstoreClient\Models\TicketTempo::class];
+
     /** @return array<callable> */
     private static function oneOfCandidates(): array
     {
@@ -100,6 +109,14 @@ class TicketSettingsPace implements \Ds\Hashable
     public static function build(mixed $data): self
     {
         return new self(\PetstoreClient\ObjectSerializer::resolveOneOf($data, self::oneOfCandidates()));
+    }
+
+    /**
+     * The name of this union and the value it holds, shown as a model shows a property.
+     */
+    public function __toString(): string
+    {
+        return \PetstoreClient\ObjectSerializer::describeUnion($this, [$this->actualInstance]);
     }
 
     /**

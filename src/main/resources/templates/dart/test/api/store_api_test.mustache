@@ -507,6 +507,14 @@ void main() {
           "Response header 'X-Revision' is not a valid integer: 'seven'",
         )),
       );
+      expect(
+        () => GetMemoResponseHeaders.from(ResponseHeaders.fromMap({'x-revision': '3000000000'})),
+        throwsA(isA<SerializationException>().having(
+          (error) => error.message,
+          'message',
+          "Response header 'X-Revision' is not a valid integer: '3000000000'",
+        )),
+      );
     });
 
     test('a date-time response header is read into the date-time type', tags: ['headers800'], () {

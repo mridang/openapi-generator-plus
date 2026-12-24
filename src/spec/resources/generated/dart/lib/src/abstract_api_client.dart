@@ -814,7 +814,7 @@ abstract class AbstractApiClient
     required bool streamed,
   }) async {
     /* The trigger package:http aborts the request with, on every hop. */
-    final trigger = cancel?.whenCancelled;
+    final trigger = cancel == null ? null : whenCancelled(cancel);
     final merged = <String, String>{};
 
     /* A call header replaces a default header of the same name whatever the
@@ -1522,7 +1522,14 @@ abstract class AbstractApiClient
       case 'utf8':
       case '':
       default:
-        return utf8.decode(bytes, allowMalformed: true);
+        /* A leading byte order mark stays in the text, as in every other SDK;
+         * utf8.decode would drop it. */
+        final text = utf8.decode(bytes, allowMalformed: true);
+        final hasMark = bytes.length >= 3 &&
+            bytes[0] == 0xEF &&
+            bytes[1] == 0xBB &&
+            bytes[2] == 0xBF;
+        return hasMark && !text.startsWith('\uFEFF') ? '\uFEFF$text' : text;
     }
   }
 
@@ -1531,7 +1538,7 @@ abstract class AbstractApiClient
   static String _charsetOf(String contentType) {
     if (contentType.isEmpty) return '';
     final match = RegExp(
-      r'charset=([^;]+)',
+      r'(?:^|;)\s*charset\s*=\s*"?([^";\s]+)"?',
       caseSensitive: false,
     ).firstMatch(contentType);
     var value = match?.group(1)?.trim().toLowerCase() ?? '';

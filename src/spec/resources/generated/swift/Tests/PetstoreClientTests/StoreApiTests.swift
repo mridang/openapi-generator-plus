@@ -420,6 +420,12 @@ import Testing
     } catch let error as SerializationException {
       #expect(error.message == "Response header 'X-Revision' is not a valid integer: 'seven'")
     }
+        do {
+            _ = try GetMemoResponseHeaders.from(["x-revision": "3000000000"])
+            Issue.record("Expected a SerializationException")
+        } catch let error as SerializationException {
+            #expect(error.message == "Response header 'X-Revision' is not a valid integer: '3000000000'")
+        }
   }
 
   /* A date-time response header is read into Date, the SDK's date-time type. */

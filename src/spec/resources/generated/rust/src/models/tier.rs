@@ -45,7 +45,7 @@ impl<'de> serde::Deserialize<'de> for Tier {
             "m" => Ok(Tier::Medium),
             "l" => Ok(Tier::Large),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum Tier"
+                "Unexpected value '{value}' for enum Tier"
             ))),
         }
     }

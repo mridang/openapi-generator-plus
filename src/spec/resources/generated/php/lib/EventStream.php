@@ -105,7 +105,7 @@ final class EventStream
                     continue;
                 }
                 try {
-                    $item = $decoder === null ? $line : $decoder($line);
+                    $item = $decoder instanceof \Closure ? $decoder($line) : $line;
                     if ($item === null) {
                         throw new SerializationException('the item is null');
                     }
@@ -285,7 +285,7 @@ final class EventStream
     private static function decodeRecord(string $text, int $number, ?\Closure $decoder, ByteStream $source, string $method, string $path, ?string $unit = null): mixed
     {
         try {
-            $item = $decoder === null ? $text : $decoder($text);
+            $item = $decoder instanceof \Closure ? $decoder($text) : $text;
             if ($item === null) {
                 throw new SerializationException('the item is null');
             }

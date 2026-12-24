@@ -57,6 +57,9 @@ use PetstoreClient\Api\TasksApi;
  */
 class Client implements \PetstoreClient\ClientInterface
 {
+    /** The version of this SDK, which the default User-Agent and the telemetry scope carry. */
+    public const string VERSION = '2.4.1';
+
     /** @var ApiClient The transport every API group sends through. */
     private readonly ApiClient $sdkTransport;
 
@@ -375,6 +378,7 @@ class Client implements \PetstoreClient\ClientInterface
 
     /**
      * Closes the client gracefully: a request already sent finishes, and every
+     * phpcs:ignore Generic.Files.LineLength.TooLong
      * later request fails with a \LogicException ("ApiClient has been closed and can no longer send requests"). Only the
      * HTTP transport the SDK built itself is released; a transport supplied by
      * the caller is never closed here, the caller owns it and it keeps working

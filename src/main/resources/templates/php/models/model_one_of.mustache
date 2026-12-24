@@ -3,6 +3,14 @@
 {{/classDocs}}
 class {{classname}} implements \Ds\Hashable
 {
+    /**
+     * The types of the variants, which the serializer refuses any other value by; null when one of
+     * them has no type that tells it from the others.
+     *
+     * @var list<string>|null
+     */
+    protected const ?array VARIANT_TYPES = {{{variantTypes}}};
+
 {{#candidateSets}}
 {{#byteVariants}}
 {{>one_of_byte_variants}}
@@ -36,7 +44,7 @@ class {{classname}} implements \Ds\Hashable
 {{#accessors}}
 
     /**
-     * Creates this union holding a {{label}}.
+     * Creates this union holding a {{kind}}.
      */
     public static function from{{label}}({{{nativeType}}} $value): self
     {
@@ -44,7 +52,7 @@ class {{classname}} implements \Ds\Hashable
     }
 
     /**
-     * Whether this union holds a {{label}}.
+     * Whether this union holds a {{kind}}.
      */
     public function is{{label}}(): bool
     {
@@ -54,7 +62,7 @@ class {{classname}} implements \Ds\Hashable
     }
 
     /**
-     * The {{label}} this union holds, or null when it holds another variant.
+     * The {{kind}} this union holds, or null when it holds another variant.
      */
     public function as{{label}}(): ?{{{nativeType}}}
     {
@@ -84,6 +92,14 @@ class {{classname}} implements \Ds\Hashable
 {{#resolvedBuilds}}
         return new self(\{{invokerPackage}}\ObjectSerializer::resolveOneOf($data, self::oneOfCandidates()));
 {{/resolvedBuilds}}
+    }
+
+    /**
+     * The name of this union and the value it holds, shown as a model shows a property.
+     */
+    public function __toString(): string
+    {
+        return \{{invokerPackage}}\ObjectSerializer::describeUnion($this, [$this->actualInstance]{{{secretArgument}}});
     }
 {{>model_equals}}
 }

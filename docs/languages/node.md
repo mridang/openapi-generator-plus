@@ -33,7 +33,7 @@ The package runs on Node and on runtimes that have only `fetch`: Deno, Bun, Clou
 | `array` | `Array<T>` | |
 | `array` with `uniqueItems` | `Set<T>` | Strings are written in code point order and numbers in numeric order. |
 | `additionalProperties` map | `{ [key: string]: T }` | `T` is the declared value type; a free-form bucket keeps the any-type |
-| free-form object | `unknown` | |
+| free-form object | `object` | |
 | nullable | `T \| null` | A property that is required and nullable is always sent, as `null` when empty. |
 | `enum` | a `const` object plus a string-literal union | No TypeScript `enum`. |
 | `oneOf`, `anyOf` | a union type alias plus a wrapper class | The class exists for runtime decoding, for a oneOf of models with or without a discriminator (a union of primitives or arrays stays a plain alias), and carries the discriminator mapping when there is one, and has an `isX()` and an `asX()` (the variant, or `null`) for each model variant beside `getActualInstance()`. A union of primitives is a plain alias with no wrapper. |

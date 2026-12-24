@@ -396,6 +396,37 @@ module Petstore::Client
       release_connection if release
     end
 
+    # Runs the block so that cancelling the client-level
+    # {TransportOptions#cancellation_token} raises {Errors::CancelledException} into
+    # the thread making the call.
+    #
+    # @api private
+    def with_client_cancellation(&)
+      CancellationToken.guard(@transport_options.cancellation_token, &)
+    end
+
+    # What is left of the options of one call after +elapsed+ seconds and
+    # +retries+ retries, for the replay after a 401: the timeout is one budget and
+    # the retry count one count for the whole call, the replay included.
+    #
+    # @api private
+    # @param call_options [Hash{Symbol => Object}] the options the first request was sent with
+    # @param elapsed [Float] the seconds since the first request was sent
+    # @param retries [Integer] the retries already made
+    # @return [Hash{Symbol => Object}]
+    # @raise [Errors::NetworkTimeoutException] if the timeout is used up
+    def remaining_call_options(call_options, elapsed, retries)
+      max_retries = call_options.fetch(:max_retries, @transport_options.max_retries)
+      left = call_options.merge(max_retries: [max_retries - retries, 0].max)
+      timeout = call_options.fetch(:timeout, @transport_options.timeout)
+      return left unless timeout
+
+      remaining = timeout - (elapsed * 1000)
+      raise Errors::NetworkTimeoutException.new(message: "Request timed out after #{timeout} ms") if remaining <= 0
+
+      left.merge(timeout: remaining.ceil)
+    end
+
     # Returns the list of supported content encodings.
     # @return [String]
     def self.supported_encodings
@@ -448,29 +479,6 @@ module Petstore::Client
 
     # The body of {#send_request}: one call, every redirect hop and retry
     # included, while the request is counted as in flight.
-    # Runs one call so that cancelling the client-level
-    # {TransportOptions#cancellation_token} raises {Errors::CancelledException} into
-    # the thread making it, which is Ruby's own way to cancel a call. A token
-    # that is already cancelled refuses the call before anything is sent.
-    def with_client_cancellation
-      token = @transport_options.cancellation_token
-      return yield if token.nil?
-      raise Errors::CancelledException if token.cancelled?
-
-      caller_thread = Thread.current
-      guard = Mutex.new
-      running = true
-      unregister = token.on_cancel do
-        guard.synchronize { caller_thread.raise(Errors::CancelledException) if running }
-      end
-      begin
-        yield
-      ensure
-        guard.synchronize { running = false }
-        unregister.call
-      end
-    end
-
     def perform_request(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout, max_retries)
       # The timeout is one budget for the whole call: every redirect hop and
       # every retry is sent with what is left of it, measured on the monotonic
@@ -1175,8 +1183,8 @@ module Petstore::Client
       begin
         OpenSSL::X509::Certificate.new(pem)
       rescue OpenSSL::X509::CertificateError => e
-        raise ArgumentError,
-              %(failed to parse CA certificate from "#{ca_cert_path}": no PEM blocks found or unparseable: #{e.message})
+        cause = pem.include?('-----BEGIN ') ? e.message : 'no PEM blocks found'
+        raise ArgumentError, %(failed to parse CA certificate from "#{ca_cert_path}": #{cause})
       end
     end
 
@@ -1484,7 +1492,8 @@ module Petstore::Client
         encoding = value.is_a?(ValueSerializer::EncodedPart) ? value : nil
         value = encoding.value if encoding
         if value.is_a?(Array)
-          value.each { |item| parts.concat(multipart_pieces(name, item, boundary, encoding)) }
+          # A nil item of a list field is no part, as in the other SDKs.
+          value.each { |item| parts.concat(multipart_pieces(name, item, boundary, encoding)) unless item.nil? }
         else
           parts.concat(multipart_pieces(name, value, boundary, encoding))
         end

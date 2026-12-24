@@ -12,7 +12,7 @@ The module also builds for `GOOS=js GOARCH=wasm` (the browser, where Go runs `ne
 
 | OpenAPI type and format | Go type | Notes |
 |---|---|---|
-| `string` | `string` | Also used for `email`, `hostname`, `password` and unknown formats. |
+| `string` | `string` | Also used for `email`, `hostname` and unknown formats; a `password` is a `SecretString`. |
 | `string` / `ipv4`, `ipv6` | `netip.Addr` | A leading zero, a prefix length, a zone id, brackets, whitespace and the wrong family fail the decode with a `*SerializationException`; an address is written in canonical text. |
 | `string` / `date` | `civil.Date` | A calendar date from `cloud.google.com/go/civil`. The text form is `YYYY-MM-DD`, and a value that is not a real date (`2024-02-30`) fails the decode. |
 | `string` / `date-time` | `models.DateTime` | A `time.Time` wrapper. The wire form has a numeric offset (never `Z`) and a fixed three-digit millisecond fraction. |

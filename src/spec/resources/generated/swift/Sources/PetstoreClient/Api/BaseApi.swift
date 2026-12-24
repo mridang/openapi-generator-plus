@@ -440,7 +440,7 @@ public class BaseApi: @unchecked Sendable {
       if call.isReplayable {
         Self.dropRefusedToken(invalidating, headers: call.sentHeaders.last)
       }
-      if call.isReplayable, let fresh = try? await invalidating.authHeaders(), !fresh.isEmpty {
+      if call.isReplayable, let fresh = try await Self.renewedHeaders(invalidating) {
         headers = Self.mergeHeaders(headers, overriding: fresh)
         response = try await send(
           method: params.method, url: requestURL, headers: headers, body: serializedBody,
@@ -461,6 +461,22 @@ public class BaseApi: @unchecked Sendable {
     }
 
     return (response, ApiException.pathOfRequestURL(requestURL))
+  }
+
+  /// The headers a renewed token gives for the replay after a 401, or nil when the renewal failed or gave
+  /// none: a failed renewal leaves the 401 as it is, but a cancelled caller is never turned into it.
+  private static func renewedHeaders(_ invalidating: AccessTokenInvalidating) async throws
+    -> [String: String]?
+  {
+    do {
+      let fresh = try await invalidating.authHeaders()
+      return fresh.isEmpty ? nil : fresh
+    } catch is CancellationError {
+      throw CancellationError()
+    } catch {
+      try _Concurrency.Task.checkCancellation()
+      return nil
+    }
   }
 
   /// The answer of a challenge authenticator (HTTP Digest) for a request, or
@@ -611,7 +627,8 @@ public class BaseApi: @unchecked Sendable {
 
     /* An object-valued parameter that holds a nested field cannot be sent. */
     for (_, value) in queryParams {
-      if let object = value as? ValueSerializer.ObjectParameter, let failure = object.failure {
+      let inner = (value as? ValueSerializer.AllowReservedValue)?.value ?? value
+      if let object = inner as? ValueSerializer.ObjectParameter, let failure = object.failure {
         throw failure
       }
     }
@@ -619,7 +636,7 @@ public class BaseApi: @unchecked Sendable {
     /* Build query string */
     let queryString = Self.buildQueryString(queryParams)
     if !queryString.isEmpty {
-      requestURL = requestURL + "?" + queryString
+            requestURL = requestURL + (requestURL.contains("?") ? "&" : "?") + queryString
     }
     /* The per-call raw query goes after everything the SDK encoded, as written. */
     requestURL = Self.appendRawQuery(requestURL, params.rawQuery)
@@ -654,7 +671,7 @@ public class BaseApi: @unchecked Sendable {
       let cookies = auth.cookieParams()
       if !cookies.isEmpty {
         let cookieStr = try Self.cookieHeaderValue(cookies)
-        if let existing = headers["Cookie"] {
+        if let existing = headers["Cookie"], !existing.isEmpty {
           headers["Cookie"] = existing + "; " + cookieStr
         } else {
           headers["Cookie"] = cookieStr
@@ -681,7 +698,7 @@ public class BaseApi: @unchecked Sendable {
     } else if params.contentType.lowercased().hasPrefix("multipart/"),
       let ordered = params.body as? ValueSerializer.OrderedParts
     {
-      let boundary = UUID().uuidString
+      let boundary = UUID().uuidString.lowercased()
       /* The declared subtype (form-data, related, mixed) is kept; only the boundary is added. */
       headers["Content-Type"] =
         "\(Self.multipartMediaType(params.contentType)); boundary=\(boundary)"
@@ -689,7 +706,7 @@ public class BaseApi: @unchecked Sendable {
     } else if params.contentType.lowercased().hasPrefix("multipart/"),
       let formFields = Self.formFields(params.body)
     {
-      let boundary = UUID().uuidString
+      let boundary = UUID().uuidString.lowercased()
       /* The declared subtype (form-data, related, mixed) is kept; only the boundary is added. */
       headers["Content-Type"] =
         "\(Self.multipartMediaType(params.contentType)); boundary=\(boundary)"
@@ -778,7 +795,7 @@ public class BaseApi: @unchecked Sendable {
       if call.isReplayable {
         Self.dropRefusedToken(invalidating, headers: call.sentHeaders.last)
       }
-      if call.isReplayable, let fresh = try? await invalidating.authHeaders(), !fresh.isEmpty {
+      if call.isReplayable, let fresh = try await Self.renewedHeaders(invalidating) {
         response.close()
         headers = Self.mergeHeaders(headers, overriding: fresh)
         response = try await sendStream(call, headers: headers, params: params)
@@ -974,10 +991,11 @@ public class BaseApi: @unchecked Sendable {
           (Data(base64Encoded: response.body) ?? response.body.data(using: .utf8) ?? Data()) as? T
       } else if type == Data.self,
         let first = response.body.drop(while: { $0.isWhitespace }).first,
-        first == "{" || first == "["
+        first != "\""
       {
-        /* A binary operation answered with a JSON document (content
-           negotiation): the caller gets its raw bytes, never a decode error. */
+        /* A binary operation answered with a JSON document that is not a string (an object, an
+           array, a number, true, false or null; content negotiation): the caller gets its raw
+           bytes, never a decode error. */
         data = Data(response.body.utf8) as? T
       } else if !response.body.isEmpty {
         /* Default to JSON when Content-Type is missing — matches the other
@@ -1125,14 +1143,19 @@ public class BaseApi: @unchecked Sendable {
       guard let v = v else { continue }
       /* An exploded object-valued parameter is one `field=value` pair per
        * field, under the field's own name rather than the parameter's. */
-      if let object = v as? ValueSerializer.ObjectParameter {
+      let reservedObject = v as? ValueSerializer.AllowReservedValue
+      if let object = (reservedObject?.value ?? v) as? ValueSerializer.ObjectParameter {
+        /* allowReserved applies to the value of each field, not to its name. */
+        let allowedForField =
+          reservedObject == nil
+          ? BaseApi.queryComponentAllowed : BaseApi.queryComponentAllowedReserved
         for field in object.fields {
           let name =
             field.name.addingPercentEncoding(
               withAllowedCharacters: BaseApi.queryComponentAllowed) ?? field.name
           let value =
             field.value.addingPercentEncoding(
-              withAllowedCharacters: BaseApi.queryComponentAllowed) ?? field.value
+              withAllowedCharacters: allowedForField) ?? field.value
           parts.append("\(name)=\(value)")
         }
         continue
@@ -1232,8 +1255,7 @@ public class BaseApi: @unchecked Sendable {
             guard let wrapped = mirror.children.first?.value else { return true }
             return isFormScalar(wrapped)
           }
-          return value is String || isMultipartPrimitive(value) || value is Decimal
-            || value is ExactDecimal
+                    return value is String || isMultipartPrimitive(value) || value is Data || value is Decimal || value is ExactDecimal
         }
         /* A field whose Encoding Object sets `allowReserved: true` arrives
          * wrapped; its values keep the RFC 3986 reserved characters literal
@@ -1501,7 +1523,7 @@ public class BaseApi: @unchecked Sendable {
     declared: String, headers: [(name: String, value: String)], value: Any,
     nested: ValueSerializer.NestedEncoding
   ) throws {
-    let inner = UUID().uuidString
+        let inner = UUID().uuidString.lowercased()
     var lines = "\r\nContent-Type: \(declared); boundary=\(inner)"
     for header in headers {
       lines += "\r\n\(header.name): \(header.value)"
@@ -1527,7 +1549,8 @@ public class BaseApi: @unchecked Sendable {
       let json = try ObjectSerializer.serialize(value)
       let fields = try JSONDecoder().decode(
         [String: ValueSerializer.NestedJSONValue].self, from: Data(json.utf8))
-      for key in fields.keys.sorted() {
+      /* The parts follow the order the object is written in: a model's declaration order, a map's sorted keys. */
+      for key in ObjectSerializer.topLevelKeyOrder(json) where fields[key] != nil {
         let declaredPart = nested.named[key]
         let elements: [ValueSerializer.NestedJSONValue]
         if case .array(let list)? = fields[key] {
@@ -1555,7 +1578,8 @@ public class BaseApi: @unchecked Sendable {
         }
       }
     }
-    body.append(Data("--\(inner)--\r\n".utf8))
+        /* The closing delimiter of the inner body, then the line break that ends the part. */
+        body.append(Data("--\(inner)--\r\n\r\n".utf8))
   }
 
   /// Whether a non-string multipart value is a primitive that is written as

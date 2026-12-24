@@ -482,6 +482,8 @@ loop vendorExtensions.nodeView.durationBlocks
 loop vendorExtensions.nodeView.enumDeclarations
 loop vendorExtensions.nodeView.enumDocs
 loop vendorExtensions.nodeView.enumItemRefs
+loop vendorExtensions.nodeView.enumMapRefs
+loop vendorExtensions.nodeView.enumNestedItemRefs
 loop vendorExtensions.nodeView.enumRefs
 loop vendorExtensions.nodeView.enumerationBlocks
 loop vendorExtensions.nodeView.floatingBlocks

@@ -35,7 +35,7 @@ public struct GetMemoResponseHeaders: Sendable {
   public static func from(_ headers: ResponseHeaders) throws -> GetMemoResponseHeaders {
     return GetMemoResponseHeaders(
       xRevision: try headers.value(forName: "X-Revision").map { raw in
-        try parse(raw, "X-Revision", "integer") { Int($0) }
+                try parse(raw, "X-Revision", "integer") { Int32($0).map { Int($0) } }
       },
       xLabels: headers.values(forName: "X-Labels").isEmpty
         ? nil : headers.values(forName: "X-Labels").flatMap(items),

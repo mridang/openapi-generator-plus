@@ -113,7 +113,7 @@ final class TransportOptions
         public readonly ?int $timeout = 60000,
         public readonly bool $followRedirects = true,
         public readonly ?int $maxRedirects = null,
-        public readonly ?string $userAgent = 'petstoreclient/2.4.1 (php)',
+        public readonly ?string $userAgent = 'petstoreclient/' . Client::VERSION . ' (php)',
         public readonly array $defaultHeaders = [],
         public readonly bool $injectRequestId = false,
         public readonly int $maxRetries = 2,
@@ -248,7 +248,11 @@ final class TransportOptions
         }
         $proxy = $this->proxy === null
             ? null
-            : preg_replace('~^([a-z][a-z0-9+.-]*://[^/?#@:]*:)[^/?#@]*@~i', '$1***@', $this->proxy);
+            : preg_replace(
+                '~^([a-z][a-z0-9+.-]*://)(?:([^/?#@:]*:)[^/?#]*|[^/?#@][^/?#]*)@~i',
+                '$1$2***@',
+                $this->proxy
+            );
         return [
             'verifySsl' => $this->verifySsl,
             'caCertPath' => $this->caCertPath,

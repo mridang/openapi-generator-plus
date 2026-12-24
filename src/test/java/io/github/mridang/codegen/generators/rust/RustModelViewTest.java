@@ -199,7 +199,12 @@ class RustModelViewTest {
         final RustModelView view = view(struct(primitive("string", "password")));
         assertEquals(YES, view.when().getOrDefault("hasSecrets", List.of()));
         assertEquals(YES, view.when().getOrDefault("hasSecrets", List.of()));
-        assertEquals("&\"***\"", view.debugFields().get(0).get("value"));
+        final String name = view.declaredFields().get(0).name();
+        assertEquals(
+                view.declaredFields().get(0).typeText().startsWith("Option<")
+                        ? "&self." + name + ".as_ref().map(|_| \"***\")"
+                        : "&\"***\"",
+                view.debugFields().get(0).get("value"));
         assertEquals(NO, view(struct(string(null))).when().getOrDefault("hasSecrets", List.of()));
         final Map<String, Object> shown = view(struct(string(null))).debugFields().get(0);
         assertEquals("&self." + shown.get("label"), shown.get("value"));

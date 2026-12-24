@@ -1260,6 +1260,13 @@ defmodule PetstoreClient.DefaultApiClientTest do
     end)
   end
 
+  @tag bhv: "streaming046"
+  test "a negative body length is refused with one text and the argument error" do
+    error = assert_raise ArgumentError, fn -> PetstoreClient.BodySource.once(["x"], -5) end
+
+    assert error.message == "The length of a body cannot be negative"
+  end
+
   @tag bhv: "serializationwire027"
   test "sends multipart form data" do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
