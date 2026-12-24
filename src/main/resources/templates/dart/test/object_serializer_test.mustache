@@ -3476,6 +3476,16 @@ void main() {
       expect(update.toString(), isNot(contains('1234')));
     });
 
+    test('a PATCH body reads a union, a free-form object and a subtype and writes each back', tags: ['threestate007'], () {
+      for (final json in [
+        '{"treat":5,"notes":{"a":1},"kennel":{"kind":"kennel","address":null,"doors":2}}',
+        '{"treat":"bone","notes":null,"kennel":{"kind":"kennel","doors":null}}',
+      ]) {
+        final update = deserialize<PetProfileUpdate>(json, PetProfileUpdate.fromJson)!;
+        expect(jsonDecode(serialize(update)), equals(jsonDecode(json)));
+      }
+    });
+
     test('a PATCH body reads an absent key, a null and a value as three states and writes each back', tags: ['threestate004'], () {
       const json = '{"nickname":null,"weight":4.5,"temperament":"calm","keeper":{"phone":null}}';
       final update = deserialize<PetProfileUpdate>(json, PetProfileUpdate.fromJson)!;

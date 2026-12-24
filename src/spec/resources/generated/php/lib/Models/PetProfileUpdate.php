@@ -61,10 +61,12 @@ class PetProfileUpdate implements \Ds\Hashable, \Stringable
         'pawPrint',
         'motto',
         'keeper',
+        'treat',
+        'notes',
     ];
 
     /** @var list<string> the names of the properties that were left out */
-    private readonly array $absentProperties;
+    private readonly array $threeStateAbsentNames;
 
     #[SerializedName('nickname')]
     public readonly ?string $nickname;
@@ -113,6 +115,15 @@ class PetProfileUpdate implements \Ds\Hashable, \Stringable
     #[SerializedName('listed')]
     public readonly ?bool $listed;
 
+    #[SerializedName('treat')]
+    public readonly ?\PetstoreClient\Models\PetTreatUpdate $treat;
+
+    #[SerializedName('notes')]
+    public readonly ?object $notes;
+
+    #[SerializedName('kennel')]
+    public readonly ?\PetstoreClient\Models\PetKennelUpdate $kennel;
+
     /**
      * @param \Ds\Vector<string>|null|\PetstoreClient\PatchValue $aliases
      */
@@ -133,6 +144,10 @@ class PetProfileUpdate implements \Ds\Hashable, \Stringable
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         \PetstoreClient\Models\PetKeeperUpdate|\PetstoreClient\PatchValue|null $keeper = \PetstoreClient\PatchValue::Absent,
         ?bool $listed = null,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        \PetstoreClient\Models\PetTreatUpdate|\PetstoreClient\PatchValue|null $treat = \PetstoreClient\PatchValue::Absent,
+        ?object $notes = \PetstoreClient\PatchValue::Absent,
+        ?\PetstoreClient\Models\PetKennelUpdate $kennel = null,
     ) {
         $this->nickname = $nickname instanceof \PetstoreClient\PatchValue ? null : $nickname;
         $this->weight = $weight instanceof \PetstoreClient\PatchValue ? null : $weight;
@@ -148,7 +163,10 @@ class PetProfileUpdate implements \Ds\Hashable, \Stringable
         $this->motto = $motto instanceof \PetstoreClient\PatchValue ? null : $motto;
         $this->keeper = $keeper instanceof \PetstoreClient\PatchValue ? null : $keeper;
         $this->listed = $listed;
-        $this->absentProperties = array_keys(array_filter([
+        $this->treat = $treat instanceof \PetstoreClient\PatchValue ? null : $treat;
+        $this->notes = $notes instanceof \PetstoreClient\PatchValue ? null : $notes;
+        $this->kennel = $kennel;
+        $this->threeStateAbsentNames = array_keys(array_filter([
             'nickname' => $nickname,
             'weight' => $weight,
             'birthday' => $birthday,
@@ -162,6 +180,8 @@ class PetProfileUpdate implements \Ds\Hashable, \Stringable
             'pawPrint' => $pawPrint,
             'motto' => $motto,
             'keeper' => $keeper,
+            'treat' => $treat,
+            'notes' => $notes,
         ], static fn (mixed $value): bool => $value === \PetstoreClient\PatchValue::Absent));
     }
 
@@ -173,7 +193,7 @@ class PetProfileUpdate implements \Ds\Hashable, \Stringable
      */
     public function isAbsent(string $name): bool
     {
-        return in_array($name, $this->absentProperties, true);
+        return in_array($name, $this->threeStateAbsentNames, true);
     }
 
     /**
@@ -291,10 +311,34 @@ class PetProfileUpdate implements \Ds\Hashable, \Stringable
     }
 
     /**
+     * Returns a copy of this model with treat replaced. This model is not changed.
+     */
+    public function withTreat(\PetstoreClient\Models\PetTreatUpdate|\PetstoreClient\PatchValue|null $treat): self
+    {
+        return new self(...[...$this->values(), 'treat' => $treat]);
+    }
+
+    /**
+     * Returns a copy of this model with notes replaced. This model is not changed.
+     */
+    public function withNotes(?object $notes): self
+    {
+        return new self(...[...$this->values(), 'notes' => $notes]);
+    }
+
+    /**
+     * Returns a copy of this model with kennel replaced. This model is not changed.
+     */
+    public function withKennel(?\PetstoreClient\Models\PetKennelUpdate $kennel): self
+    {
+        return new self(...[...$this->values(), 'kennel' => $kennel]);
+    }
+
+    /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @return array{nickname: string|\PetstoreClient\PatchValue|null, weight: float|\PetstoreClient\PatchValue|null, birthday: \DateTime|\PetstoreClient\PatchValue|null, checkedAt: \DateTime|\PetstoreClient\PatchValue|null, temperament: PetProfileUpdateTemperamentEnum|\PetstoreClient\PatchValue|null, aliases: \Ds\Vector<string>|null|\PetstoreClient\PatchValue, accessCode: SecretString|\PetstoreClient\PatchValue|null, trackerId: \Symfony\Component\Uid\Uuid|\PetstoreClient\PatchValue|null, insuredFor: \Brick\Math\BigDecimal|\PetstoreClient\PatchValue|null, walkTime: \DateInterval|\PetstoreClient\PatchValue|null, pawPrint: string|\PetstoreClient\PatchValue|null, motto: string|\PetstoreClient\PatchValue|null, keeper: \PetstoreClient\Models\PetKeeperUpdate|\PetstoreClient\PatchValue|null, listed: ?bool}
+     * @return array{nickname: string|\PetstoreClient\PatchValue|null, weight: float|\PetstoreClient\PatchValue|null, birthday: \DateTime|\PetstoreClient\PatchValue|null, checkedAt: \DateTime|\PetstoreClient\PatchValue|null, temperament: PetProfileUpdateTemperamentEnum|\PetstoreClient\PatchValue|null, aliases: \Ds\Vector<string>|null|\PetstoreClient\PatchValue, accessCode: SecretString|\PetstoreClient\PatchValue|null, trackerId: \Symfony\Component\Uid\Uuid|\PetstoreClient\PatchValue|null, insuredFor: \Brick\Math\BigDecimal|\PetstoreClient\PatchValue|null, walkTime: \DateInterval|\PetstoreClient\PatchValue|null, pawPrint: string|\PetstoreClient\PatchValue|null, motto: string|\PetstoreClient\PatchValue|null, keeper: \PetstoreClient\Models\PetKeeperUpdate|\PetstoreClient\PatchValue|null, listed: ?bool, treat: \PetstoreClient\Models\PetTreatUpdate|\PetstoreClient\PatchValue|null, notes: ?object, kennel: ?\PetstoreClient\Models\PetKennelUpdate}
      */
     private function values(): array
     {
@@ -339,6 +383,13 @@ class PetProfileUpdate implements \Ds\Hashable, \Stringable
                 ? \PetstoreClient\PatchValue::Absent
                 : $this->keeper,
             'listed' => $this->listed,
+            'treat' => $this->isAbsent('treat')
+                ? \PetstoreClient\PatchValue::Absent
+                : $this->treat,
+            'notes' => $this->isAbsent('notes')
+                ? \PetstoreClient\PatchValue::Absent
+                : $this->notes,
+            'kennel' => $this->kennel,
         ];
     }
 

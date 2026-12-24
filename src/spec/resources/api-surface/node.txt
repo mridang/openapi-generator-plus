@@ -2226,6 +2226,20 @@ PetFood.isWetFood(): boolean
 PetFood.static readonly DISCRIMINATOR_MAPPING: Record<string, string>
 PetFood.static readonly DISCRIMINATOR_PROPERTY: "foodType"
 PetFood.static readonly ONE_OF_SCHEMAS: string[]
+PetHousingUpdate.__validate(): void
+PetHousingUpdate.constructor(data?: Partial<PetHousingUpdate>)
+PetHousingUpdate.equals(other: unknown): boolean
+PetHousingUpdate.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+PetHousingUpdate.readonly address?: string | null | undefined
+PetHousingUpdate.readonly kind: string
+PetHousingUpdate.static readonly DISCRIMINATOR_MAPPING: Record<string, string>
+PetHousingUpdate.static readonly DISCRIMINATOR_PROPERTY: "kind"
+PetHousingUpdate.static readonly __decimalFields: ReadonlySet<string>
+PetHousingUpdate.static readonly __propertyNames: ReadonlySet<string>
+PetHousingUpdate.static readonly __requiredNullableFields: ReadonlySet<string>
+PetHousingUpdate.static readonly __stringDecimalFields: ReadonlySet<string>
+PetHousingUpdate.static readonly __uuidFields: ReadonlySet<string>
+PetHousingUpdate.with(patch: Partial<PetHousingUpdate>): PetHousingUpdate
 PetKeeperUpdate.__validate(): void
 PetKeeperUpdate.constructor(data?: Partial<PetKeeperUpdate>)
 PetKeeperUpdate.equals(other: unknown): boolean
@@ -2237,6 +2251,18 @@ PetKeeperUpdate.static readonly __requiredNullableFields: ReadonlySet<string>
 PetKeeperUpdate.static readonly __stringDecimalFields: ReadonlySet<string>
 PetKeeperUpdate.static readonly __uuidFields: ReadonlySet<string>
 PetKeeperUpdate.with(patch: Partial<PetKeeperUpdate>): PetKeeperUpdate
+PetKennelUpdate.__validate(): void
+PetKennelUpdate.constructor(data?: Partial<PetKennelUpdate>)
+PetKennelUpdate.equals(other: unknown): boolean
+PetKennelUpdate.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+PetKennelUpdate.readonly doors?: number | null | undefined
+PetKennelUpdate.readonly kind: string
+PetKennelUpdate.static readonly __decimalFields: ReadonlySet<string>
+PetKennelUpdate.static readonly __propertyNames: ReadonlySet<string>
+PetKennelUpdate.static readonly __requiredNullableFields: ReadonlySet<string>
+PetKennelUpdate.static readonly __stringDecimalFields: ReadonlySet<string>
+PetKennelUpdate.static readonly __uuidFields: ReadonlySet<string>
+PetKennelUpdate.with(patch: Partial<PetKennelUpdate>): PetKennelUpdate
 PetLabel.__validate(): void
 PetLabel.constructor(data?: Partial<PetLabel>)
 PetLabel.equals(other: unknown): boolean
@@ -2334,12 +2360,15 @@ PetProfileUpdate.readonly birthday?: string | null | undefined
 PetProfileUpdate.readonly checkedAt?: Date | null | undefined
 PetProfileUpdate.readonly insuredFor?: Decimal | null | undefined [uses decimal.js:Decimal]
 PetProfileUpdate.readonly keeper?: PetKeeperUpdate | null | undefined
+PetProfileUpdate.readonly kennel?: PetKennelUpdate | undefined
 PetProfileUpdate.readonly listed?: boolean | undefined
 PetProfileUpdate.readonly motto?: string | null | undefined
 PetProfileUpdate.readonly nickname?: string | null | undefined
+PetProfileUpdate.readonly notes?: object | null | undefined
 PetProfileUpdate.readonly pawPrint?: Uint8Array<ArrayBufferLike> | null | undefined
 PetProfileUpdate.readonly temperament?: PetProfileUpdateTemperamentEnum | null | undefined
 PetProfileUpdate.readonly trackerId?: UUID | null | undefined
+PetProfileUpdate.readonly treat?: PetTreatUpdate | null | undefined
 PetProfileUpdate.readonly walkTime?: Temporal.Duration | null | undefined [uses temporal-spec:Temporal.Duration]
 PetProfileUpdate.readonly weight?: number | null | undefined
 PetProfileUpdate.static readonly __decimalFields: ReadonlySet<string>
@@ -4046,7 +4075,9 @@ class PetCatalogPage
 class PetCriteria
 class PetEventPage
 class PetFood
+class PetHousingUpdate
 class PetKeeperUpdate
+class PetKennelUpdate extends PetHousingUpdate
 class PetLabel
 class PetMatchPage
 class PetNextUrlPage
@@ -4234,6 +4265,8 @@ const PackageRootsUiControlEnum: { readonly Input: "input"; }
 const PetFoodType: { readonly Dry: "dry"; readonly Wet: "wet"; }
 const PetProfileUpdateTemperamentEnum: { readonly Calm: "calm"; readonly Playful: "playful"; }
 const PetStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
+const PetTreatUpdate: new () => PetTreatUpdate
+const PetTreatUpdateVariants: readonly string[]
 const PetWithOwnerStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
 const Phase2: { readonly Warmup: "warmup"; readonly Steady: "steady"; }
 const Priority: { readonly Number1: 1; readonly Number2: 2; readonly Number3: 3; }
@@ -4424,6 +4457,7 @@ type PetFoodType = (typeof PetFoodType)[keyof typeof PetFoodType]
 type PetFoodType2 = DryFood | WetFood
 type PetProfileUpdateTemperamentEnum = (typeof PetProfileUpdateTemperamentEnum)[keyof typeof PetProfileUpdateTemperamentEnum]
 type PetStatusEnum = (typeof PetStatusEnum)[keyof typeof PetStatusEnum]
+type PetTreatUpdate = string | bigint
 type PetTreatmentType = Medication | Surgery
 type PetWithOwnerStatusEnum = (typeof PetWithOwnerStatusEnum)[keyof typeof PetWithOwnerStatusEnum]
 type Phase2 = (typeof Phase2)[keyof typeof Phase2]

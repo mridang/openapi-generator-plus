@@ -65,7 +65,11 @@ defmodule PetstoreClient.Models.PetProfileUpdate do
           motto: String.t() | nil | PetstoreClient.PatchValue.absent(),
           keeper:
             PetstoreClient.Models.PetKeeperUpdate.t() | nil | PetstoreClient.PatchValue.absent(),
-          listed: boolean() | nil
+          listed: boolean() | nil,
+          treat:
+            PetstoreClient.Models.PetTreatUpdate.t() | nil | PetstoreClient.PatchValue.absent(),
+          notes: map() | nil | PetstoreClient.PatchValue.absent(),
+          kennel: PetstoreClient.Models.PetKennelUpdate.t() | nil
         }
 
   # format: password fields stay out of inspect/1 and log lines.
@@ -84,7 +88,10 @@ defmodule PetstoreClient.Models.PetProfileUpdate do
             paw_print: PetstoreClient.PatchValue.absent(),
             motto: PetstoreClient.PatchValue.absent(),
             keeper: PetstoreClient.PatchValue.absent(),
-            listed: nil
+            listed: nil,
+            treat: PetstoreClient.PatchValue.absent(),
+            notes: PetstoreClient.PatchValue.absent(),
+            kennel: nil
 
   @doc "Attribute mapping from Elixir field name to JSON key."
   @spec attribute_map() :: %{atom() => String.t()}
@@ -103,7 +110,10 @@ defmodule PetstoreClient.Models.PetProfileUpdate do
       paw_print: "pawPrint",
       motto: "motto",
       keeper: "keeper",
-      listed: "listed"
+      listed: "listed",
+      treat: "treat",
+      notes: "notes",
+      kennel: "kennel"
     }
   end
 
@@ -130,7 +140,10 @@ defmodule PetstoreClient.Models.PetProfileUpdate do
       "pawPrint",
       "motto",
       "keeper",
-      "listed"
+      "listed",
+      "treat",
+      "notes",
+      "kennel"
     ]
   end
 
@@ -188,6 +201,8 @@ defmodule PetstoreClient.Models.PetProfileUpdate do
     |> List.insert_at(-1, "pawPrint")
     |> List.insert_at(-1, "motto")
     |> List.insert_at(-1, "keeper")
+    |> List.insert_at(-1, "treat")
+    |> List.insert_at(-1, "notes")
   end
 
   @doc "Attribute type mapping."
@@ -207,7 +222,10 @@ defmodule PetstoreClient.Models.PetProfileUpdate do
       paw_print: "ByteArray",
       motto: "String.t()",
       keeper: "PetKeeperUpdate",
-      listed: "boolean()"
+      listed: "boolean()",
+      treat: "PetTreatUpdate",
+      notes: "map()",
+      kennel: "PetKennelUpdate"
     }
   end
 end

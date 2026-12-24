@@ -11,6 +11,9 @@ formatting:
   # .editorconfig. detekt-formatting re-runs a vendored copy of them with its
   # own defaults (a 120-column line), so these contradict the layout ktlint
   # itself produces at its 140-column limit.
+  # ktlint also breaks the line of a type argument with an annotation, as in PatchValue<...>.
+  AnnotationOnSeparateLine:
+    active: false
   ArgumentListWrapping:
     active: false
   Indentation:

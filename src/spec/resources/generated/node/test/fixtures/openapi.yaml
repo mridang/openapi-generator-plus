@@ -5772,6 +5772,14 @@ components:
         listed:
           type: boolean
           default: true
+        treat:
+          oneOf:
+            - $ref: '#/components/schemas/PetTreatUpdate'
+            - type: "null"
+        notes:
+          type: [object, "null"]
+        kennel:
+          $ref: '#/components/schemas/PetKennelUpdate'
 
     # Reached from the PATCH body through keeper, so it holds three states too.
     PetKeeperUpdate:
@@ -5779,6 +5787,34 @@ components:
       properties:
         phone:
           type: [string, "null"]
+
+    PetTreatUpdate:
+      oneOf:
+        - type: string
+        - type: integer
+          format: int64
+
+    # A base class of a PATCH body: a subtype hands its three-state property up.
+    PetHousingUpdate:
+      type: object
+      required: [kind]
+      discriminator:
+        propertyName: kind
+        mapping:
+          kennel: '#/components/schemas/PetKennelUpdate'
+      properties:
+        kind:
+          type: string
+        address:
+          type: [string, "null"]
+    PetKennelUpdate:
+      allOf:
+        - $ref: '#/components/schemas/PetHousingUpdate'
+        - type: object
+          properties:
+            doors:
+              type: [integer, "null"]
+              format: int32
 
     # Exercises schema defaults on deserialize across SDKs.
     Defaults:

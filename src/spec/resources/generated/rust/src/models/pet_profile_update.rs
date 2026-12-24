@@ -10,6 +10,8 @@
  */
 
 use super::PetKeeperUpdate;
+use super::PetKennelUpdate;
+use super::PetTreatUpdate;
 
 /// Typed enum for PetProfileUpdate.temperament.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
@@ -273,6 +275,22 @@ pub struct PetProfileUpdate {
     pub keeper: Option<Option<PetKeeperUpdate>>,
     #[serde(rename = "listed", skip_serializing_if = "Option::is_none")]
     pub listed: Option<bool>,
+    #[serde(
+        rename = "treat",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::object_serializer::three_state::deserialize"
+    )]
+    pub treat: Option<Option<PetTreatUpdate>>,
+    #[serde(
+        rename = "notes",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::object_serializer::three_state::deserialize"
+    )]
+    pub notes: Option<Option<crate::json_value::JsonValue>>,
+    #[serde(rename = "kennel", skip_serializing_if = "Option::is_none")]
+    pub kennel: Option<PetKennelUpdate>,
 }
 
 /* A `format: password` property never reaches a log: `{:?}` shows it as
@@ -300,6 +318,9 @@ impl std::fmt::Debug for PetProfileUpdate {
             .field("motto", &self.motto)
             .field("keeper", &self.keeper)
             .field("listed", &self.listed)
+            .field("treat", &self.treat)
+            .field("notes", &self.notes)
+            .field("kennel", &self.kennel)
             .finish()
     }
 }
@@ -322,6 +343,9 @@ impl PetProfileUpdate {
             motto: None,
             keeper: None,
             listed: None,
+            treat: None,
+            notes: None,
+            kennel: None,
         }
     }
 
@@ -440,6 +464,30 @@ impl PetProfileUpdate {
     /// clone to keep the original.
     pub fn with_listed(mut self, listed: bool) -> Self {
         self.listed = Some(listed);
+        self
+    }
+
+    /// Returns this value with `treat` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_treat(mut self, treat: Option<PetTreatUpdate>) -> Self {
+        self.treat = Some(treat);
+        self
+    }
+
+    /// Returns this value with `notes` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_notes(mut self, notes: Option<crate::json_value::JsonValue>) -> Self {
+        self.notes = Some(notes);
+        self
+    }
+
+    /// Returns this value with `kennel` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_kennel(mut self, kennel: PetKennelUpdate) -> Self {
+        self.kennel = Some(kennel);
         self
     }
 }

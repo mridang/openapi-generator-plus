@@ -105,6 +105,9 @@ type PetProfileUpdate struct {
 	Motto       Nullable[string]                          `json:"motto,omitzero"`
 	Keeper      Nullable[PetKeeperUpdate]                 `json:"keeper,omitzero"`
 	Listed      *bool                                     `json:"listed,omitempty"`
+	Treat       Nullable[PetTreatUpdate]                  `json:"treat,omitzero"`
+	Notes       Nullable[any]                             `json:"notes,omitzero"`
+	Kennel      *PetKennelUpdate                          `json:"kennel,omitempty"`
 }
 
 // Equal reports whether this PetProfileUpdate is value-equal to other.
@@ -294,6 +297,42 @@ func (o PetProfileUpdate) WithoutListed() PetProfileUpdate {
 	return o
 }
 
+// WithTreat returns a copy of the model with Treat replaced; the receiver is unchanged.
+func (o PetProfileUpdate) WithTreat(value PetTreatUpdate) PetProfileUpdate {
+	o.Treat = NewNullable(value)
+	return o
+}
+
+// WithoutTreat returns a copy of the model with Treat left unset; the receiver is unchanged.
+func (o PetProfileUpdate) WithoutTreat() PetProfileUpdate {
+	o.Treat = Nullable[PetTreatUpdate]{}
+	return o
+}
+
+// WithNotes returns a copy of the model with Notes replaced; the receiver is unchanged.
+func (o PetProfileUpdate) WithNotes(value any) PetProfileUpdate {
+	o.Notes = NewNullable(value)
+	return o
+}
+
+// WithoutNotes returns a copy of the model with Notes left unset; the receiver is unchanged.
+func (o PetProfileUpdate) WithoutNotes() PetProfileUpdate {
+	o.Notes = Nullable[any]{}
+	return o
+}
+
+// WithKennel returns a copy of the model with Kennel replaced; the receiver is unchanged.
+func (o PetProfileUpdate) WithKennel(value PetKennelUpdate) PetProfileUpdate {
+	o.Kennel = &value
+	return o
+}
+
+// WithoutKennel returns a copy of the model with Kennel left unset; the receiver is unchanged.
+func (o PetProfileUpdate) WithoutKennel() PetProfileUpdate {
+	o.Kennel = nil
+	return o
+}
+
 // NewPetProfileUpdate creates a new PetProfileUpdate instance.
 func NewPetProfileUpdate() *PetProfileUpdate {
 	return &PetProfileUpdate{}
@@ -401,6 +440,21 @@ func (o *PetProfileUpdate) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["listed"]; ok {
 		if err := unmarshalValue(value, &out.Listed); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["treat"]; ok {
+		if err := unmarshalValue(value, &out.Treat); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["notes"]; ok {
+		if err := unmarshalValue(value, &out.Notes); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["kennel"]; ok {
+		if err := unmarshalValue(value, &out.Kennel); err != nil {
 			return err
 		}
 	}

@@ -2439,6 +2439,18 @@ fn a_patch_body_property_set_to_a_value_is_written_as_that_value() {
 }
 
 #[test]
+/* bhv: threestate007 */
+fn a_patch_body_reads_a_union_a_free_form_object_and_a_subtype_and_writes_each_back() {
+    for json in [
+        r#"{"treat":5,"notes":{"a":1},"kennel":{"kind":"kennel","address":null,"doors":2}}"#,
+        r#"{"treat":"bone","notes":null,"kennel":{"kind":"kennel","doors":null}}"#,
+    ] {
+        let update: {{packageName}}::models::PetProfileUpdate = serde_json::from_str(json).expect("failed to decode");
+        assert_eq!(serialized_profile(&update), json);
+    }
+}
+
+#[test]
 /* bhv: threestate004 */
 fn a_patch_body_reads_an_absent_key_a_null_and_a_value_as_three_states_and_writes_each_back() {
     let json = r#"{"nickname":null,"weight":4.5,"temperament":"calm","keeper":{"phone":null}}"#;

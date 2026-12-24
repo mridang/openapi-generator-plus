@@ -217,7 +217,7 @@ final class KotlinModelViews {
     private static boolean masksSecrets(CodegenModel model) {
         for (final CodegenProperty property : model.allVars) {
             final DecidedModel.Field field = field(property);
-            if (field != null && field.redacted()) {
+            if (field != null && field.redacted() && !field.threeState()) {
                 return true;
             }
         }

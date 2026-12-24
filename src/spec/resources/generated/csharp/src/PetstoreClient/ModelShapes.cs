@@ -422,6 +422,7 @@ internal static class ModelShapes
         [typeof(global::PetstoreClient.Models.PetCriteria)] = ShapePetCriteria,
         [typeof(global::PetstoreClient.Models.PetEventPage)] = ShapePetEventPage,
         [typeof(global::PetstoreClient.Models.PetKeeperUpdate)] = ShapePetKeeperUpdate,
+        [typeof(global::PetstoreClient.Models.PetKennelUpdate)] = ShapePetKennelUpdate,
         [typeof(global::PetstoreClient.Models.PetLabel)] = ShapePetLabel,
         [typeof(global::PetstoreClient.Models.PetMatchPage)] = ShapePetMatchPage,
         [typeof(global::PetstoreClient.Models.PetNextUrlPage)] = ShapePetNextUrlPage,
@@ -4830,6 +4831,18 @@ internal static class ModelShapes
         }
     }
 
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Kind")]
+    private static extern void SetKind(
+        global::PetstoreClient.Models.PetHousingUpdate model,
+        string value
+    );
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Address")]
+    private static extern void SetAddress(
+        global::PetstoreClient.Models.PetHousingUpdate model,
+        global::PetstoreClient.PatchValue<string> value
+    );
+
     [UnsafeAccessor(UnsafeAccessorKind.Constructor)]
     private static extern global::PetstoreClient.Models.PetKeeperUpdate NewPetKeeperUpdate();
 
@@ -4849,6 +4862,39 @@ internal static class ModelShapes
                 "phone" => (model, value) =>
                     SetPhone(
                         (global::PetstoreClient.Models.PetKeeperUpdate)model,
+                        (global::PetstoreClient.PatchValue<string>)value!
+                    ),
+                _ => property.Set,
+            };
+        }
+    }
+
+    [UnsafeAccessor(UnsafeAccessorKind.Constructor)]
+    private static extern global::PetstoreClient.Models.PetKennelUpdate NewPetKennelUpdate();
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Doors")]
+    private static extern void SetDoors(
+        global::PetstoreClient.Models.PetKennelUpdate model,
+        global::PetstoreClient.PatchValue<int?> value
+    );
+
+    private static void ShapePetKennelUpdate(JsonTypeInfo typeInfo)
+    {
+        typeInfo.CreateObject = NewPetKennelUpdate;
+        foreach (JsonPropertyInfo property in typeInfo.Properties)
+        {
+            property.Set = property.Name switch
+            {
+                "doors" => (model, value) =>
+                    SetDoors(
+                        (global::PetstoreClient.Models.PetKennelUpdate)model,
+                        (global::PetstoreClient.PatchValue<int?>)value!
+                    ),
+                "kind" => (model, value) =>
+                    SetKind((global::PetstoreClient.Models.PetHousingUpdate)model, (string)value!),
+                "address" => (model, value) =>
+                    SetAddress(
+                        (global::PetstoreClient.Models.PetHousingUpdate)model,
                         (global::PetstoreClient.PatchValue<string>)value!
                     ),
                 _ => property.Set,
@@ -5224,6 +5270,24 @@ internal static class ModelShapes
         bool? value
     );
 
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Treat")]
+    private static extern void SetTreat(
+        global::PetstoreClient.Models.PetProfileUpdate model,
+        global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetTreatUpdate> value
+    );
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Notes")]
+    private static extern void SetNotes(
+        global::PetstoreClient.Models.PetProfileUpdate model,
+        global::PetstoreClient.PatchValue<object> value
+    );
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Kennel")]
+    private static extern void SetKennel(
+        global::PetstoreClient.Models.PetProfileUpdate model,
+        global::PetstoreClient.Models.PetKennelUpdate value
+    );
+
     private static void ShapePetProfileUpdate(JsonTypeInfo typeInfo)
     {
         typeInfo.CreateObject = NewPetProfileUpdate;
@@ -5302,6 +5366,22 @@ internal static class ModelShapes
                     ),
                 "listed" => (model, value) =>
                     SetListed((global::PetstoreClient.Models.PetProfileUpdate)model, (bool?)value!),
+                "treat" => (model, value) =>
+                    SetTreat(
+                        (global::PetstoreClient.Models.PetProfileUpdate)model,
+                        (global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetTreatUpdate>)
+                            value!
+                    ),
+                "notes" => (model, value) =>
+                    SetNotes(
+                        (global::PetstoreClient.Models.PetProfileUpdate)model,
+                        (global::PetstoreClient.PatchValue<object>)value!
+                    ),
+                "kennel" => (model, value) =>
+                    SetKennel(
+                        (global::PetstoreClient.Models.PetProfileUpdate)model,
+                        (global::PetstoreClient.Models.PetKennelUpdate)value!
+                    ),
                 _ => property.Set,
             };
         }

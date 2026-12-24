@@ -4203,6 +4203,26 @@ defmodule {{moduleName}}.ObjectSerializerTest do
       assert Jason.decode!({{moduleName}}.ObjectSerializer.serialize(update)) == Jason.decode!(expected)
     end
 
+    @tag bhv: "langelixir129"
+    test "an absent or null property of a PATCH body is left out of a query parameter" do
+      update = %{{moduleName}}.Models.PetProfileUpdate{nickname: nil, weight: 4.5}
+
+      assert {{moduleName}}.ValueSerializer.serialize_deep_object("filter", update) == [
+               {"filter[weight]", "4.5"}
+             ]
+    end
+
+    @tag bhv: "threestate007"
+    test "a PATCH body reads a union, a free-form object and a subtype and writes each back" do
+      for json <- [
+            ~s({"treat":5,"notes":{"a":1},"kennel":{"kind":"kennel","address":null,"doors":2}}),
+            ~s({"treat":"bone","notes":null,"kennel":{"kind":"kennel","doors":null}})
+          ] do
+        update = {{moduleName}}.ObjectSerializer.deserialize(json, "PetProfileUpdate")
+        assert Jason.decode!({{moduleName}}.ObjectSerializer.serialize(update)) == Jason.decode!(json)
+      end
+    end
+
     @tag bhv: "threestate004"
     test "a PATCH body reads an absent key, a null and a value as three states and writes each back" do
       json = ~s({"nickname":null,"weight":4.5,"temperament":"calm","keeper":{"phone":null}})

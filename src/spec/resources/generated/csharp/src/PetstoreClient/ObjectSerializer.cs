@@ -569,6 +569,9 @@ internal partial class ObjectSerializer
         options.Converters.Add(
             new PatchValueConverter<global::PetstoreClient.Models.PetProfileUpdate.TemperamentEnum?>()
         );
+        options.Converters.Add(
+            new PatchValueConverter<global::PetstoreClient.Models.PetTreatUpdate>()
+        );
         options.Converters.Add(new PatchValueConverter<global::PetstoreClient.SecretString>());
         options.Converters.Add(
             new PatchValueConverter<global::System.Collections.Generic.List<string>>()
@@ -577,6 +580,8 @@ internal partial class ObjectSerializer
         options.Converters.Add(new PatchValueConverter<global::System.DateTimeOffset?>());
         options.Converters.Add(new PatchValueConverter<global::System.Guid?>());
         options.Converters.Add(new PatchValueConverter<global::System.TimeSpan?>());
+        options.Converters.Add(new PatchValueConverter<int?>());
+        options.Converters.Add(new PatchValueConverter<object>());
         options.Converters.Add(new PatchValueConverter<string>());
         if (ReflectionEnabled)
         {

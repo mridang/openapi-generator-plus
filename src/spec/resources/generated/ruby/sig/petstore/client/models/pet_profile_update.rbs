@@ -33,5 +33,8 @@ module Petstore::Client::Models
     attr_reader motto: String?
     attr_reader keeper: PetKeeperUpdate?
     attr_reader listed: bool?
+    attr_reader treat: PetTreatUpdate?
+    attr_reader notes: untyped?
+    attr_reader kennel: PetKennelUpdate?
   end
 end
