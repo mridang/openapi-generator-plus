@@ -1068,7 +1068,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
            back to multipart/form-data when the declared value is anything else
            (parameters, a space, an empty subtype), so it never reaches the wire. */
         if (
-            body is Dictionary<string, object>
+            (body is Dictionary<string, object> || body is ValueSerializer.OrderedParts)
             && contentType != null
             && contentType.StartsWith("multipart/", StringComparison.OrdinalIgnoreCase)
         )
@@ -1111,7 +1111,12 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 _ => CreateStringContent(body.ToString() ?? "", contentType ?? "application/json"),
             };
 
-            if (contentType != null && body is not Dictionary<string, object> && body is not string)
+            if (
+                contentType != null
+                && body is not Dictionary<string, object>
+                && body is not ValueSerializer.OrderedParts
+                && body is not string
+            )
             {
                 /* Apply the declared Content-Type to byte[]/Stream bodies. Both
                  * ByteArrayContent and StreamContent default their ContentType to
@@ -1127,7 +1132,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             }
             else if (
                 contentType != null
-                && body is Dictionary<string, object>
+                && (body is Dictionary<string, object> || body is ValueSerializer.OrderedParts)
                 && request.Content.Headers.ContentType != null
                 && contentType.StartsWith("multipart/", StringComparison.OrdinalIgnoreCase)
                 && System.Net.Http.Headers.MediaTypeHeaderValue.Parse(contentType).MediaType
@@ -2137,6 +2142,22 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         return "multipart/" + AsciiLower(subtype);
     }
 
+    /// <summary>
+    /// Writes the boundary of a multipart body without quotes, as every other SDK does: the framework
+    /// quotes the parameter, which a boundary made of token characters does not need.
+    /// </summary>
+    private static void UnquoteBoundary(MultipartContent multipart)
+    {
+        System.Net.Http.Headers.NameValueHeaderValue? parameter = multipart
+            .Headers.ContentType?.Parameters.FirstOrDefault(candidate =>
+                string.Equals(candidate.Name, "boundary", StringComparison.OrdinalIgnoreCase)
+            );
+        if (parameter?.Value is { Length: > 1 } value && value[0] == '"' && value[^1] == '"')
+        {
+            parameter.Value = value[1..^1];
+        }
+    }
+
     private static MultipartFormDataContent BuildMultipartContent(
         Dictionary<string, object> formParts,
         ObjectSerializer serializer,
@@ -2173,6 +2194,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 AddMultipartField(multipart, wrappedPart.Key, partValue, serializer, encoding);
             }
         }
+        UnquoteBoundary(multipart);
         return multipart;
     }
 
@@ -2207,6 +2229,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             SetPartDisposition(content, "form-data");
             multipart.Add(ApplyPartEncoding(content, encoding));
         }
+        UnquoteBoundary(multipart);
         return multipart;
     }
 
