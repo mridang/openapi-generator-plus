@@ -372,6 +372,8 @@ defmodule {{moduleName}}.Api.BaseApi do
   end
 
   defp perform_call(state, {method, url}, {query_params, header_params, body}, {accepts, content_type, return_type}, {auth, call, errors}, hook) do
+    header_params = with_idempotency_key(header_params, state, method, call)
+
     # Three-state auth resolution (see @no_auth). The sentinel suppresses the
     # client authenticator; a nil auth falls back to it (the client holds no
     # credential of the scheme the operation names); any other value is the
@@ -389,7 +391,7 @@ defmodule {{moduleName}}.Api.BaseApi do
       build_request(state, effective_auth, {method, url, query_params, header_params}, body, {accepts, content_type}, call, {hook, mode})
     end
 
-    result = send_with_retries(state, method, effective_auth, build_request, call)
+    result = send_with_retries(state, method, effective_auth, build_request, call, hook)
 
     case result do
       {:error, error} ->
@@ -417,6 +419,34 @@ defmodule {{moduleName}}.Api.BaseApi do
              |> {{moduleName}}.Errors.ApiException.with_request(method, url)}
         end
     end
+  end
+
+  # The upper-case methods that never get an idempotency key, because they are
+  # safe to repeat.
+  @safe_methods ~w({{#idempotency.safeMethods}}{{.}} {{/idempotency.safeMethods}})
+
+  # Gives a new call its generated idempotency key when the transport options
+  # name a header for it and the caller sends none of that name. The key goes
+  # into the headers every attempt is built from, so each of them repeats it.
+  @spec with_idempotency_key(map(), state(), atom(), keyword()) :: map()
+  defp with_idempotency_key(header_params, state, method, call) do
+    case transport_options(state.api_client) do
+      %{idempotency_header: name} = transport when is_binary(name) ->
+        given = [transport.default_headers, state.config.default_headers, header_params, call_headers(call)]
+
+        if String.upcase(to_string(method)) in @safe_methods or Enum.any?(given, &names_header?(&1, name)),
+          do: header_params,
+          else: Map.put(header_params, name, {{moduleName}}.DefaultApiClient.generate_uuid())
+
+      _no_header ->
+        header_params
+    end
+  end
+
+  # Whether `headers` hold a header of that name, in any case.
+  defp names_header?(headers, name) do
+    wanted = String.downcase(name)
+    Enum.any?(headers, fn {key, _value} -> String.downcase(to_string(key)) == wanted end)
   end
 
   # A success on a stream call: the open stream is the data, and there is no raw
@@ -600,12 +630,15 @@ defmodule {{moduleName}}.Api.BaseApi do
   defp call_duration(%{info: %{clock: clock}} = hook) do
     case Process.get(call_hook_key(hook)) do
       %{started: started} ->
-        milliseconds = clock.monotonic_ms() - started
-        %Duration{second: div(milliseconds, 1000), microsecond: {rem(milliseconds, 1000) * 1000, 6}}
+        to_duration(clock.monotonic_ms() - started)
 
       _not_started ->
         %Duration{}
     end
+  end
+
+  defp to_duration(milliseconds) do
+    %Duration{second: div(milliseconds, 1000), microsecond: {rem(milliseconds, 1000) * 1000, 6}}
   end
 
   defp server_address(url) do
@@ -669,6 +702,37 @@ defmodule {{moduleName}}.Api.BaseApi do
     |> then(fn kept -> Enum.reduce(set, kept, fn {name, value}, acc -> put_header(acc, to_string(name), value) end) end)
   end
 
+  # Tells the observer of the hook, when it takes `retry`, that an attempt failed
+  # and that the next one is sent after `delay` milliseconds. An error it raises
+  # is swallowed, so the call goes on.
+  defp notify_retry(nil, _result, _attempt, _delay), do: :ok
+
+  defp notify_retry(hook, result, attempt, delay) do
+    case Process.get(call_hook_key(hook)) do
+      %{observer: {observed_hook, state}} ->
+        {status_code, error} =
+          case result do
+            {:ok, response} -> {response.status_code, nil}
+            {:error, error} -> {0, error}
+          end
+
+        info = %{{moduleName}}.RetryInfo{attempt: attempt, delay: to_duration(delay), status_code: status_code, error: error}
+
+        try do
+          {{moduleName}}.CallHook.retry_one(observed_hook, state, info)
+        rescue
+          _ -> :ok
+        catch
+          _, _ -> :ok
+        end
+
+      _none ->
+        :ok
+    end
+
+    :ok
+  end
+
   # Calls the observer of the hook once and forgets it. An error of `finish` is
   # swallowed, so the call still returns its own result or error. When `start`
   # raised there is no observer and nothing is called.
@@ -720,14 +784,20 @@ defmodule {{moduleName}}.Api.BaseApi do
   # Methods a dropped connection may retry: the RFC 9110 idempotent methods and QUERY.
   @idempotent_methods [:get, :head, :options, :trace, :put, :delete, :query]
 
+  # The hook of one call as `call_hook_context/4` builds it.
+  @typep hook_context :: %{ref: reference(), hook: {{moduleName}}.CallHook.t(), info: {{moduleName}}.CallInfo.t()}
+
   # What the retry loop carries from one attempt to the next: how many retries
-  # are allowed and used, the transport timeout, the monotonic deadline of the
+  # are allowed and used, the number of the attempt (1 for the first send and
+  # again for the replay after a 401), the transport timeout, the monotonic deadline of the
   # whole call (:unset until the first request is built, so the time spent
-  # fetching a token is not charged to the call; nil when there is no timeout)
-  # and whether the one 401 replay was spent.
+  # fetching a token is not charged to the call; nil when there is no timeout),
+  # whether the one 401 replay was spent, and the hook context told of each retry.
   @typep attempt_state :: %{
            max_retries: non_neg_integer(),
            retries: non_neg_integer(),
+           attempt: pos_integer(),
+           hook: hook_context() | nil,
            call_timeout: pos_integer() | nil,
            timeout: integer() | nil,
            deadline: integer() | nil | :unset,
@@ -767,9 +837,9 @@ defmodule {{moduleName}}.Api.BaseApi do
   # retried up to `TransportOptions.max_retries` times with backoff. Neither
   # happens for a body that cannot be sent twice (a single use stream), and a retry never
   # waits past the end-to-end timeout.
-  @spec send_with_retries(state(), atom(), term(), (:attempt | :replay -> {String.t(), map(), term()}), keyword()) ::
+  @spec send_with_retries(state(), atom(), term(), (:attempt | :replay -> {String.t(), map(), term()}), keyword(), hook_context() | nil) ::
           {:ok, term()} | {:error, Exception.t()}
-  defp send_with_retries(state, method, effective_auth, build_request, call) do
+  defp send_with_retries(state, method, effective_auth, build_request, call, hook) do
     transport = transport_options(state.api_client)
 
     attempt(state, method, effective_auth, build_request, %{
@@ -778,6 +848,8 @@ defmodule {{moduleName}}.Api.BaseApi do
       clock: {{moduleName}}.Clock.for_client(state.api_client),
       jitter: if(transport, do: transport.jitter, else: true),
       retries: 0,
+      attempt: 1,
+      hook: hook,
       call_timeout: Keyword.get(call, :timeout),
       timeout: Keyword.get(call, :timeout) || timeout(transport),
       deadline: :unset,
@@ -818,7 +890,7 @@ defmodule {{moduleName}}.Api.BaseApi do
         case build_for_replay(build_request) do
           {:ok, request} ->
             discard(result)
-            attempt(state, method, effective_auth, fn _mode -> request end, %{ctx | replayed: true})
+            attempt(state, method, effective_auth, fn _mode -> request end, %{ctx | replayed: true, attempt: 1})
 
           :error ->
             result
@@ -828,8 +900,9 @@ defmodule {{moduleName}}.Api.BaseApi do
         case next_delay(result, method, ctx) do
           {:ok, delay} ->
             discard(result)
+            notify_retry(ctx.hook, result, ctx.attempt, delay)
             pause(ctx.clock, delay, ctx.tokens)
-            attempt(state, method, effective_auth, build_request, %{ctx | retries: ctx.retries + 1})
+            attempt(state, method, effective_auth, build_request, %{ctx | retries: ctx.retries + 1, attempt: ctx.attempt + 1})
 
           :none ->
             result

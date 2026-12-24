@@ -67,6 +67,10 @@ end
 
 `PetstoreClient.TransportOptions.new(clock: MyClock)` injects the clock the SDK reads time from and waits on: a module that implements the `PetstoreClient.Clock` behaviour (by default `PetstoreClient.Clock.System`), which supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `PetstoreClient.TransportOptions.new(jitter: false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
+### Idempotency key
+
+Name an idempotency header in the transport options and the SDK adds one generated key to every call whose method is not GET, HEAD, OPTIONS or TRACE. The key is made once per call and every retry sends the same value. A key you send yourself, in the default or the per-call headers, is kept and repeated the same way. The option is `TransportOptions.new(idempotency_header: "Idempotency-Key")`, and it is off by default.
+
 ### Expired tokens
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
@@ -362,6 +366,10 @@ defmodule TelemetryClient do
 end
 ```
 
+#### Retry notifications
+
+The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications. In Elixir it is the optional callback `retry(state, info)` of the `CallHook` behaviour; `info` is a `RetryInfo` with `attempt`, `delay` (a `Duration`), `status_code` and `error`.
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
@@ -561,6 +569,8 @@ A cookie parameter is sent exactly as you give it when every character is a lega
 ### Errors
 
 An `ApiException` and every other error of a response carry the request that failed: `request_method` and `request_path` (the path without its query string), next to the status code, the headers and the body. The message has a `Request: GET /path` line after the status line.
+
+When a body fails to decode inside a nested value, the error text ends with the path of the property, such as `items[2].price`.
 
 ### Operations with several success responses
 

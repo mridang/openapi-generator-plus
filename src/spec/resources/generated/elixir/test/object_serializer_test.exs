@@ -414,7 +414,8 @@ defmodule PetstoreClient.ObjectSerializerTest do
       assert %Protocol.UndefinedError{protocol: String.Chars} = enum_err.cause
 
       assert enum_err.message ==
-               "Failed to convert to Order: " <> Exception.message(enum_err.cause)
+               "Failed to convert to Order: " <>
+                 Exception.message(enum_err.cause) <> " (at status)"
 
       err =
         assert_raise PetstoreClient.Errors.SerializationException, fn ->
@@ -472,7 +473,8 @@ defmodule PetstoreClient.ObjectSerializerTest do
           )
         end
 
-      assert err.message == "Expected a JSON object for PetstoreClient.Models.Category, got 5"
+      assert err.message ==
+               "Expected a JSON object for PetstoreClient.Models.Category, got 5 (at category)"
     end
 
     @tag bhv: "langelixir061"
@@ -485,7 +487,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
           )
         end
 
-      assert err.message == "Expected a list for array type, got \"abc\""
+      assert err.message == "Expected a list for array type, got \"abc\" (at photoUrls)"
     end
 
     @tag bhv: "langelixir062"
@@ -510,36 +512,36 @@ defmodule PetstoreClient.ObjectSerializerTest do
             PetstoreClient.ObjectSerializer.deserialize(json, "%{String.t() => integer()}")
           end
 
-        assert err.message == "Expected Integer, got " <> shown
+        assert err.message == "Expected Integer, got " <> shown <> " (at a)"
       end
 
-      for {json, type} <- [
-            {~s({"a":null}), "%{String.t() => integer()}"},
-            {"[[1,null]]", "[[integer()]]"},
-            {"[1,null]", "[integer()]"}
+      for {json, type, path} <- [
+            {~s({"a":null}), "%{String.t() => integer()}", "a"},
+            {"[[1,null]]", "[[integer()]]", "[0][1]"},
+            {"[1,null]", "[integer()]", "[1]"}
           ] do
         err =
           assert_raise PetstoreClient.Errors.SerializationException, fn ->
             PetstoreClient.ObjectSerializer.deserialize(json, type)
           end
 
-        assert err.message == "Expected Integer, got null"
+        assert err.message == "Expected Integer, got null (at #{path})"
       end
     end
 
     @tag bhv: "serialization033"
     test "each leaf of an integer map or nested integer array must be a plain integer in range" do
-      for {json, shown} <- [
-            {"[[1,2],[3,2.5]]", "2.5"},
-            {"[[1],[\"7\"]]", "\"7\""},
-            {"[[false]]", "false"}
+      for {json, shown, path} <- [
+            {"[[1,2],[3,2.5]]", "2.5", "[1][1]"},
+            {"[[1],[\"7\"]]", "\"7\"", "[1][0]"},
+            {"[[false]]", "false", "[0][0]"}
           ] do
         err =
           assert_raise PetstoreClient.Errors.SerializationException, fn ->
             PetstoreClient.ObjectSerializer.deserialize(json, "[[integer()]]")
           end
 
-        assert err.message == "Expected Integer, got " <> shown
+        assert err.message == "Expected Integer, got " <> shown <> " (at #{path})"
       end
     end
 
@@ -1098,7 +1100,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
           PetstoreClient.ObjectSerializer.deserialize(~s({"phase":"on_hold"}), "EdgeCases")
         end
 
-      assert err.message == "Unexpected value 'on_hold' for enum phase"
+      assert err.message == "Unexpected value 'on_hold' for enum phase (at phase)"
     end
   end
 
@@ -1426,7 +1428,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
             PetstoreClient.ObjectSerializer.deserialize(~s([null,{"id":1,"name":"Dogs"}]), type)
           end
 
-        assert error.message == "Expected an object for Category, got null"
+        assert error.message == "Expected an object for Category, got null (at [0])"
       end
     end
 
@@ -6129,6 +6131,161 @@ defmodule PetstoreClient.ObjectSerializerTest do
         extras |> Map.drop(names) |> Map.merge(chosen) |> Map.merge(fixed)
       end
     )
+  end
+
+  describe "the path of a decode failure" do
+    # Answers every request with one JSON body.
+    defmodule JsonBodyApiClient do
+      @moduledoc false
+      defstruct [:body]
+
+      def send_request(%__MODULE__{body: body}, _method, _url, _headers, _body) do
+        %PetstoreClient.ApiHttpResponse{
+          status_code: 200,
+          headers: %{"content-type" => "application/json"},
+          body: body
+        }
+      end
+    end
+
+    # The text of the error `json` fails to decode with as `type`.
+    defp decode_failure_text(json, type) do
+      error =
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(json, type)
+        end
+
+      refute Map.has_key?(error, :__decode_path__)
+      error.message
+    end
+
+    # The error a call raises when `json` is its response body.
+    defp response_failure(json, type) do
+      state = %{
+        config: PetstoreClient.Configuration.new(base_url: "http://localhost"),
+        api_client: %JsonBodyApiClient{body: json}
+      }
+
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
+        PetstoreClient.Api.BaseApi.invoke_api(
+          state,
+          :get,
+          "/items",
+          %{},
+          %{},
+          nil,
+          ["application/json"],
+          nil,
+          type
+        )
+      end
+    end
+
+    @tag bhv: "errors206"
+    test "a decode failure inside a nested value ends with the path of that value" do
+      for {name, json, type, path} <- [
+            {"a property", ~s({"id":"x"}), "Category", "id"},
+            {"a property of a nested model",
+             ~s({"name":"a","photoUrls":[],"category":{"id":"x"}}), "Pet", "category.id"},
+            {"a nested model twice down",
+             ~s({"value":"a","child":{"value":"b","child":{"value":3}}}), "TreeNode",
+             "child.child.value"},
+            {"a list of models", ~s([{"id":1},{"id":"x"}]), "[Tag]", "[1].id"},
+            {"a list property", ~s({"name":"a","photoUrls":[],"tags":[{},{},{"id":"x"}]}), "Pet",
+             "tags[2].id"},
+            {"a set property", ~s({"name":"a","photoUrls":["a",1]}), "Pet", "photoUrls[1]"},
+            {"a list of lists", ~s({"priority":3,"matrix":[[1],[2,3,1.5]]}), "StockItem",
+             "matrix[1][2]"},
+            {"a map of models", ~s({"a":{"id":1},"b":{"id":"x"}}), "%{String.t() => Tag}",
+             "b.id"},
+            {"a map of maps", ~s({"scopes":{"one":{"two":{"id":"x"}}}}), "NestedMapHolder",
+             "scopes.one.two.id"},
+            {"an unknown enum value", ~s({"name":"a","photoUrls":[],"status":"gone"}), "Pet",
+             "status"},
+            {"an unknown enum value in a list", ~s([{"name":"a","photoUrls":[],"status":"gone"}]),
+             "[Pet]", "[0].status"},
+            {"a null in a list of models", ~s([{},null]), "[Tag]", "[1]"},
+            {"a null for a required property", ~s([{"name":null,"photoUrls":[]}]), "[Pet]",
+             "[0].name"},
+            {"a missing property is reported at its model",
+             ~s([{"name":"a","photoUrls":[]},{"photoUrls":[]}]), "[Pet]", "[1]"},
+            {"a missing discriminator is reported at its model", ~s([{"size":1}]), "[PetFood]",
+             "[0]"},
+            {"an unknown discriminator is reported at its model", ~s([{"foodType":"moist"}]),
+             "[PetFood]", "[0]"},
+            {"an unknown extra property is reported at its model",
+             ~s([{"name":"a"},{"name":"a","other":1}]), "[StrictTag]", "[1]"},
+            {"inside a discriminated variant", ~s([{"kind":"letter","route":["depot","x"]}]),
+             "[Parcel]", "[0].route[1]"},
+            {"a union that matches no variant", ~s({"readings":[1,true]}), "Defaults",
+             "readings[1]"},
+            {"an int32 out of range", ~s([{"quantity":2147483648}]), "[Order]", "[0].quantity"},
+            {"a bad uuid", ~s({"trackingId":"x"}), "Order", "trackingId"},
+            {"a bad date-time", ~s({"shipDate":"tomorrow"}), "Order", "shipDate"},
+            {"a bad date in a list", ~s({"dates":["2024-01-01","2024-02-31"]}), "Defaults",
+             "dates[1]"},
+            {"bad base64 in a list", ~s({"scans":["AA==","A"]}), "PetPassport", "scans[1]"},
+            {"bad base64 in a map", ~s({"labels":{"a":"AA==","b":"A"}}), "BinaryVault",
+             "labels.b"},
+            {"a tuple element", ~s({"name":"x","photoUrls":[],"location":[1.5,"a","x"]}), "Pet",
+             "location[1]"},
+            {"an additional property", ~s({"a":1,"b":"x"}), "Counters", "b"},
+            {"an additional property out of the int32 range", ~s({"a":1,"b":2147483648}),
+             "Counters", "b"},
+            {"a null additional property", ~s({"a":1,"b":null}), "Counters", "b"},
+            {"a value a standard function refuses", ~s([{"wait":"1s"},{"wait":{}}]),
+             "[NativeValues]", "[1].wait"}
+          ] do
+        text = decode_failure_text(json, type)
+        assert String.ends_with?(text, " (at #{path})"), "#{name}: #{text}"
+        assert length(String.split(text, " (at ")) == 2, "#{name}: #{text}"
+
+        # The same body as the response of a call fails with the same text.
+        error = response_failure(json, type)
+        assert error.message == text, name
+        assert error.status_code == 200, name
+      end
+    end
+
+    @tag bhv: "errors207"
+    test "a name outside letters digits underscore and hyphen is a quoted key in the path" do
+      for {json, type, path} <- [
+            {~S({"a.b":{"id":"x"}}), "%{String.t() => Tag}", ~S(["a.b"].id)},
+            {~S({"scopes":{"a.b":{"c d":{"id":"x"}}}}), "NestedMapHolder",
+             ~S(scopes["a.b"]["c d"].id)},
+            {~S({"q\"\\":{"id":"x"}}), "%{String.t() => Tag}", ~S(["q\"\\"].id)},
+            {~S({"":{"id":"x"}}), "%{String.t() => Tag}", ~S([""].id)},
+            {~S({"é":{"id":"x"}}), "%{String.t() => Tag}", ~S(["é"].id)},
+            {~S({"a\nb":{"id":"x"}}), "%{String.t() => Tag}", ~s(["a\nb"].id)},
+            {~S({"scopes":{"0":{"7":{"id":"x"}}}}), "NestedMapHolder", "scopes.0.7.id"},
+            {~S({"pet-name_1":{"id":"x"}}), "%{String.t() => Tag}", "pet-name_1.id"}
+          ] do
+        text = decode_failure_text(json, type)
+        assert String.ends_with?(text, " (at #{path})"), text
+      end
+    end
+
+    @tag bhv: "errors208"
+    test "a decode failure of the whole body carries no path and keeps its text" do
+      tag = "Expected a JSON object for PetstoreClient.Models.Tag, got 5"
+
+      for {json, type, text} <- [
+            {"[1]", "integer()", "Expected Integer, got [1]"},
+            {"5", "Tag", tag},
+            {"5", "[Tag]", "Expected a list for array type, got 5"},
+            {~s({"photoUrls":[]}), "Pet",
+             "Missing required field 'name' for PetstoreClient.Models.Pet"},
+            {~s({"size":1}), "PetFood", "Missing discriminator property 'foodType' for PetFood"}
+          ] do
+        assert decode_failure_text(json, type) == text
+        assert response_failure(json, type).message == text
+      end
+
+      refute decode_failure_text("[1, 2", "[Tag]") =~ " (at "
+
+      # The text of a failure is the same once its body is an element, with the path after it.
+      assert decode_failure_text("[5]", "[Tag]") == "#{tag} (at [0])"
+    end
   end
 
   describe "union defaults" do

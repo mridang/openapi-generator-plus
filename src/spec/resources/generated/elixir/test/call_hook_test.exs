@@ -107,15 +107,27 @@ defmodule PetstoreClient.CallHookTest do
 
   @tag bhv: "langelixir098"
   test "a later hook that exits or throws from start is reported to the observers as a tagged tuple" do
-    chained = PetstoreClient.CallHook.chain([hook(:a, %{watch: true}), hook(:exiting, %{start_exits: :shutdown})])
+    chained =
+      PetstoreClient.CallHook.chain([
+        hook(:a, %{watch: true}),
+        hook(:exiting, %{start_exits: :shutdown})
+      ])
 
     assert catch_exit(PetstoreClient.CallHook.start_one(chained, info(), %{})) == :shutdown
-    assert_received {:outcome, %PetstoreClient.CallOutcome{status_code: 0, error: {:exit, :shutdown}}}
 
-    chained = PetstoreClient.CallHook.chain([hook(:a, %{watch: true}), hook(:throwing, %{start_throws: :boom})])
+    assert_received {:outcome,
+                     %PetstoreClient.CallOutcome{status_code: 0, error: {:exit, :shutdown}}}
+
+    chained =
+      PetstoreClient.CallHook.chain([
+        hook(:a, %{watch: true}),
+        hook(:throwing, %{start_throws: :boom})
+      ])
 
     assert catch_throw(PetstoreClient.CallHook.start_one(chained, info(), %{})) == :boom
-    assert_received {:outcome, %PetstoreClient.CallOutcome{status_code: 0, error: {:throw, :boom}}}
+
+    assert_received {:outcome,
+                     %PetstoreClient.CallOutcome{status_code: 0, error: {:throw, :boom}}}
   end
 
   @tag bhv: "hooks024"

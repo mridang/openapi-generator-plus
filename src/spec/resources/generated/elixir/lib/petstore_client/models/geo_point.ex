@@ -41,9 +41,11 @@ defmodule PetstoreClient.Models.GeoPoint do
   @spec build(term()) :: t()
   def build(data) when is_list(data) and length(data) == 3 do
     data
-    |> Enum.zip(element_types())
-    |> Enum.map(fn {item, type} ->
-      PetstoreClient.ObjectSerializer.convert_to_type(item, type)
+    |> Enum.zip(Enum.with_index(element_types()))
+    |> Enum.map(fn {item, {type, index}} ->
+      PetstoreClient.ObjectSerializer.decode_at(index, fn ->
+        PetstoreClient.ObjectSerializer.convert_to_type(item, type)
+      end)
     end)
     |> List.to_tuple()
   end

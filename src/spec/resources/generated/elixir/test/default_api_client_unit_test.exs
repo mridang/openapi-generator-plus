@@ -432,7 +432,6 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       end
 
     assert error.message == "Request timed out after 100 ms"
-
     assert System.monotonic_time(:millisecond) - started < 1_500
   end
 
@@ -1339,12 +1338,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
     client = PetstoreClient.DefaultApiClient.new(transport)
 
-    PetstoreClient.DefaultApiClient.send_request(
-      client,
-      :get,
-      url <> "/test",
-      %{},
-      nil,
+    PetstoreClient.DefaultApiClient.send_request(client, :get, url <> "/test", %{}, nil,
       no_redirect: true
     )
 

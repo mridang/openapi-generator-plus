@@ -100,8 +100,10 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @spec build(term()) :: t()
   def build(data) when is_list(data) and length(data) == {{arity}} do
     data
-    |> Enum.zip(element_types())
-    |> Enum.map(fn {item, type} -> {{moduleName}}.ObjectSerializer.convert_to_type(item, type) end)
+    |> Enum.zip(Enum.with_index(element_types()))
+    |> Enum.map(fn {item, {type, index}} ->
+      {{moduleName}}.ObjectSerializer.decode_at(index, fn -> {{moduleName}}.ObjectSerializer.convert_to_type(item, type) end)
+    end)
     |> List.to_tuple()
   end
 
