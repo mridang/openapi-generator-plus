@@ -688,10 +688,10 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   static func parseExpiresIn(_ raw: Any?) -> Int {
     guard let raw = raw else { return 0 }
     if let n = raw as? Int {
-      return min(n, maxExpiresInSeconds)
+      return max(0, min(n, maxExpiresInSeconds))
     }
     if let n = raw as? Int64 {
-      return Int(min(n, Int64(maxExpiresInSeconds)))
+      return Int(max(0, min(n, Int64(maxExpiresInSeconds))))
     }
     if let d = raw as? Double {
       return clampedSeconds(d)
@@ -704,7 +704,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
          Double(_:) would also take hex ("0x10"), "inf" and "nan". Any
          whitespace, newlines included, is trimmed first. */
       let trimmed = s.trimmingCharacters(in: .whitespacesAndNewlines)
-      guard trimmed.range(of: "^[0-9]+(\\.[0-9]*)?$", options: .regularExpression) != nil,
+      guard trimmed.range(of: "^[0-9]+(\\.[0-9]+)?$", options: .regularExpression) != nil,
         let d = Double(trimmed)
       else { return 0 }
       /* Digits only, so an infinite parse is a number too long for a
@@ -718,7 +718,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   /// ``maxExpiresInSeconds``. A non-finite value is unparseable (`0`); an
   /// over-large one is clamped before `Int(_:)`, which would trap on it.
   private static func clampedSeconds(_ value: Double) -> Int {
-    guard value.isFinite else { return 0 }
+    guard value.isFinite, value > 0 else { return 0 }
     if value >= Double(maxExpiresInSeconds) {
       return maxExpiresInSeconds
     }

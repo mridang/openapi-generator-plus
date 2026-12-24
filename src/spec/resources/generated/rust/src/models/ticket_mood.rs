@@ -40,7 +40,7 @@ impl<'de> serde::Deserialize<'de> for TicketMood {
             "calm" => Ok(TicketMood::Calm),
             "urgent" => Ok(TicketMood::Urgent),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum TicketMood"
+                "Unexpected value '{value}' for enum TicketMood"
             ))),
         }
     }

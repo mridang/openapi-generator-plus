@@ -86,8 +86,34 @@ struct ConstraintCheck: @unchecked Sendable {
     self.kind = kind
     self.limit = integerLimit.map(Double.init) ?? limit
     self.integerLimit = integerLimit
-    self.regex = pattern.flatMap { try? NSRegularExpression(pattern: $0) }
+    self.regex = pattern.flatMap {
+      try? NSRegularExpression(pattern: ConstraintCheck.endingAtValueEnd($0))
+    }
     self.rule = rule
+  }
+
+  /// The pattern with every `$` outside a character class written as `\z`. ICU lets `$` match before a
+  /// final line break, where the other SDKs end the value at `$`, so `^[a-z]+$` must not pass `abc\n`.
+  static func endingAtValueEnd(_ pattern: String) -> String {
+    var written = ""
+    var escaped = false
+    var inClass = false
+    for character in pattern {
+      if escaped {
+        escaped = false
+      } else if character == "\\" {
+        escaped = true
+      } else if inClass {
+        if character == "]" { inClass = false }
+      } else if character == "[" {
+        inClass = true
+      } else if character == "$" {
+        written += "\\z"
+        continue
+      }
+      written.append(character)
+    }
+    return written
   }
 
   /// Whether a view meets this check; a check that does not apply to the

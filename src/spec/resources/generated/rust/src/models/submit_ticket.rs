@@ -40,7 +40,7 @@ impl<'de> serde::Deserialize<'de> for SubmitTicketReplyChannelsEnum {
             "text" => Ok(SubmitTicketReplyChannelsEnum::Text),
             "audio" => Ok(SubmitTicketReplyChannelsEnum::Audio),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum SubmitTicketReplyChannelsEnum"
+                "Unexpected value '{value}' for enum SubmitTicketReplyChannelsEnum"
             ))),
         }
     }

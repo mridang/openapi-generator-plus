@@ -552,6 +552,23 @@ defmodule PetstoreClient.TransportOptionsTest do
     assert shown =~ "adapter:"
   end
 
+  @tag bhv: "langelixir127"
+  test "a proxy user name that stands alone is masked and nothing else of the URL changes" do
+    alone =
+      inspect(PetstoreClient.TransportOptions.new(proxy: "http://tok3n@proxy.example.com:8080"))
+
+    refute alone =~ "tok3n"
+    assert alone =~ ~s(proxy: "http://***@proxy.example.com:8080")
+
+    pair =
+      inspect(
+        PetstoreClient.TransportOptions.new(proxy: "http://alice:s3cret@proxy.example.com:8080")
+      )
+
+    refute pair =~ "s3cret"
+    assert pair =~ ~s(proxy: "http://alice:***@proxy.example.com:8080")
+  end
+
   @tag bhv: "options066"
   test "the printable transport options show a proxy URL with no credentials exactly as configured" do
     shown = inspect(PetstoreClient.TransportOptions.new(proxy: "http://proxy.example.com:3128"))

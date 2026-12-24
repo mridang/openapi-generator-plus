@@ -35,7 +35,7 @@ impl<'de> serde::Deserialize<'de> for ConstChildBObjectEnum {
         match value.as_str() {
             "other_item" => Ok(ConstChildBObjectEnum::OtherItem),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum ConstChildBObjectEnum"
+                "Unexpected value '{value}' for enum ConstChildBObjectEnum"
             ))),
         }
     }

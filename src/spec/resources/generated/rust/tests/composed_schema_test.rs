@@ -424,6 +424,18 @@ fn an_any_of_value_with_a_medication_payload_decodes_to_its_medication_variant()
 }
 
 #[test]
+/* bhv: langrust107 */
+fn an_any_of_that_holds_no_variant_is_refused_instead_of_written_as_an_empty_object() {
+    let err = serde_json::to_string(&PetTreatment::default())
+        .expect_err("an empty anyOf must not be written");
+    assert!(
+        err.to_string()
+            .contains("PetTreatment has no instance to serialize"),
+        "got: {err}"
+    );
+}
+
+#[test]
 /* bhv: unions006 */
 fn an_any_of_payload_decodes_into_the_matching_variant() {
     let json_data = r#"{"procedureName":"Spay","durationMinutes":45}"#;
@@ -1005,6 +1017,20 @@ fn deserialize_rejects_an_unknown_availability_wire_value() {
         result.is_err(),
         "an unknown Availability value must fail to deserialize"
     );
+}
+
+#[test]
+/* bhv: langrust096 */
+fn an_unknown_enum_value_fails_with_a_text_that_names_the_value_and_the_enum() {
+    let err = serde_json::from_str::<Availability>("\"Discontinued\"")
+        .expect_err("an unknown Availability value must fail to deserialize");
+    assert_eq!(
+        err.to_string(),
+        "Unexpected value 'Discontinued' for enum Availability"
+    );
+    let err = serde_json::from_str::<Priority>("9")
+        .expect_err("an unknown Priority value must fail to deserialize");
+    assert_eq!(err.to_string(), "Unexpected value '9' for enum Priority");
 }
 
 // -- a property that is a $ref with a sibling default starts as that default (F866) --
