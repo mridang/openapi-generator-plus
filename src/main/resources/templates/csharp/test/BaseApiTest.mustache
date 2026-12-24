@@ -1179,12 +1179,11 @@ public class BaseApiTest
         Assert.Equal("q=a%2Bb", client.CapturedBody?.ToString());
     }
 
-    [Theory(DisplayName = "a response declared as bytes or string is returned unchanged whatever its content type")]
+    [Theory(DisplayName = "a response declared as bytes or string is returned unchanged whatever its content type that is not JSON")]
     [Trait("bhv", "serialization128")]
     [InlineData("application/octet-stream")]
     [InlineData("text/plain")]
-    [InlineData("application/json")]
-    public async {{builtin.Task}} AResponseDeclaredAsBytesOrStringIsReturnedUnchangedWhateverItsContentType(string contentType)
+    public async {{builtin.Task}} AResponseDeclaredAsBytesOrStringIsReturnedUnchangedWhateverItsContentTypeThatIsNotJSON(string contentType)
     {
         var testApi = new TestableApi(new RawBodyApiClient("{\"a\":1}", contentType), "http://localhost");
         var result = await testApi.CallAsync<string>(
@@ -1194,6 +1193,30 @@ public class BaseApiTest
             null,
             ["*/*"], "application/json");
         Assert.Equal("{\"a\":1}", result);
+    }
+
+    [Fact(DisplayName = "a string response under a JSON content type is the decoded JSON value and with none it must be JSON")]
+    [Trait("bhv", "langcsharp092")]
+    public async {{builtin.Task}} AStringResponseUnderAJSONContentTypeIsTheDecodedJSONValueAndWithNoneItMustBeJSON()
+    {
+        var json = new TestableApi(new RawBodyApiClient("\"pong\"", "application/json"), "http://localhost");
+        var none = new TestableApi(new RawBodyApiClient("pong", ""), "http://localhost");
+
+        string? decoded = await json.CallAsync<string>(
+            "GET", "/test/echo",
+            new Dictionary<string, object?>(),
+            new Dictionary<string, string>(),
+            null,
+            ["*/*"], "application/json");
+        _ = await Assert.ThrowsAsync<{{packageName}}.Errors.SerializationException>(() =>
+            none.CallAsync<string>(
+                "GET", "/test/echo",
+                new Dictionary<string, object?>(),
+                new Dictionary<string, string>(),
+                null,
+                ["*/*"], "application/json"));
+
+        Assert.Equal("pong", decoded);
     }
 
 

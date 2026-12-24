@@ -1661,13 +1661,12 @@ public class BaseApiTest
     }
 
     [Theory(
-        DisplayName = "a response declared as bytes or string is returned unchanged whatever its content type"
+        DisplayName = "a response declared as bytes or string is returned unchanged whatever its content type that is not JSON"
     )]
     [Trait("bhv", "serialization128")]
     [InlineData("application/octet-stream")]
     [InlineData("text/plain")]
-    [InlineData("application/json")]
-    public async global::System.Threading.Tasks.Task AResponseDeclaredAsBytesOrStringIsReturnedUnchangedWhateverItsContentType(
+    public async global::System.Threading.Tasks.Task AResponseDeclaredAsBytesOrStringIsReturnedUnchangedWhateverItsContentTypeThatIsNotJSON(
         string contentType
     )
     {
@@ -1685,6 +1684,42 @@ public class BaseApiTest
             "application/json"
         );
         Assert.Equal("{\"a\":1}", result);
+    }
+
+    [Fact(
+        DisplayName = "a string response under a JSON content type is the decoded JSON value and with none it must be JSON"
+    )]
+    [Trait("bhv", "langcsharp092")]
+    public async global::System.Threading.Tasks.Task AStringResponseUnderAJSONContentTypeIsTheDecodedJSONValueAndWithNoneItMustBeJSON()
+    {
+        var json = new TestableApi(
+            new RawBodyApiClient("\"pong\"", "application/json"),
+            "http://localhost"
+        );
+        var none = new TestableApi(new RawBodyApiClient("pong", ""), "http://localhost");
+
+        string? decoded = await json.CallAsync<string>(
+            "GET",
+            "/test/echo",
+            new Dictionary<string, object?>(),
+            new Dictionary<string, string>(),
+            null,
+            ["*/*"],
+            "application/json"
+        );
+        _ = await Assert.ThrowsAsync<PetstoreClient.Errors.SerializationException>(() =>
+            none.CallAsync<string>(
+                "GET",
+                "/test/echo",
+                new Dictionary<string, object?>(),
+                new Dictionary<string, string>(),
+                null,
+                ["*/*"],
+                "application/json"
+            )
+        );
+
+        Assert.Equal("pong", decoded);
     }
 
     private sealed class CapturingApiClient : IApiClient
