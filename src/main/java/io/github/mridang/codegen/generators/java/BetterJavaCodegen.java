@@ -506,6 +506,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             filePlan.add(
                 "server_sent_event.mustache", invokerFolder, "ServerSentEvent.java");
             filePlan.add("stream_options.mustache", invokerFolder, "StreamOptions.java");
+            filePlan.add("request_options.mustache", invokerFolder, "RequestOptions.java");
             filePlan.add(
                 "json_lines_stream.mustache", invokerFolder, "JsonLinesStream.java");
             filePlan.add("sse_stream.mustache", invokerFolder, "SseStream.java");

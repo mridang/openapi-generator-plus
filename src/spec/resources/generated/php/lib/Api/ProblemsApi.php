@@ -125,6 +125,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
             rawQuery: $options?->rawQuery,
+            extraBody: $options?->rawBody,
             securityRequirements: [],
             errorSchemas: [
                 'default' => \PetstoreClient\Errors\UnexpectedFailureException::fromErrorResponse(...),
@@ -225,6 +226,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
             rawQuery: $options?->rawQuery,
+            extraBody: $options?->rawBody,
             securityRequirements: [],
             errorSchemas: [
                 '404' => \PetstoreClient\Errors\MemberNotFoundException::fromErrorResponse(...),
@@ -325,6 +327,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
             rawQuery: $options?->rawQuery,
+            extraBody: $options?->rawBody,
             securityRequirements: [],
             errorSchemas: [
                 '404' => \PetstoreClient\Errors\ProjectNotFoundException::fromErrorResponse(...),
@@ -425,6 +428,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
             rawQuery: $options?->rawQuery,
+            extraBody: $options?->rawBody,
             securityRequirements: [],
             errorSchemas: [
                 '4XX' => \PetstoreClient\Errors\RejectedRequestException::fromErrorResponse(...),
@@ -525,6 +529,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
             rawQuery: $options?->rawQuery,
+            extraBody: $options?->rawBody,
             securityRequirements: [],
             errorSchemas: [
                 '5XX' => \PetstoreClient\Errors\UpstreamFailureException::fromErrorResponse(...),
@@ -629,6 +634,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
             rawQuery: $options?->rawQuery,
+            extraBody: $options?->rawBody,
             securityRequirements: [],
             errorSchemas: [
                 '409' => \PetstoreClient\Errors\StateConflictException::fromErrorResponse(...),

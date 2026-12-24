@@ -86,7 +86,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Create an adoption request
    * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
    * @param adoption  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @return Adoption
    * @throws {ApiException} if fails to make API call
    */
@@ -115,7 +115,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Create an adoption request (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @throws {ApiException} if fails to make API call
    */
   async createAdoptionWithHttpInfo(
@@ -163,7 +163,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * @param options.bornAfter Only return pets born on or after this date (optional)
    * @param options.n2ndPage  (optional)
    * @param options.reportDate Reference date for the report (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @return Array<Pet>
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -195,7 +195,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Finds Pets by status (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @deprecated This operation is deprecated.
@@ -294,7 +294,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * @param options options for query, header, form, and cookie parameters
    * @param options.maxFee Highest fee in USD the caller will pay (optional)
    * @param options.minFee  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @return AdoptionResult
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -326,7 +326,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Fetch the decision on an adoption (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -410,7 +410,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Upload the signed adoption contract
    * @param adoptionId  (required)
    * @param body  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -428,7 +428,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Upload the signed adoption contract (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */

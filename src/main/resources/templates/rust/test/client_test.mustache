@@ -672,3 +672,357 @@ fn the_manifest_lists_the_contact_of_the_specification_as_its_author() {
     );
 }
 {{/rustClient.authorsManifestLines}}
+
+/* Undocumented fields and endpoints (D405): `raw_body` on a call and `request` on the client. */
+
+fn json(text: &str) -> {{packageName}}::JsonValue {
+    {{packageName}}::JsonValue::from_json_str(text).expect("valid JSON")
+}
+
+/// A server that answers every request with `status`, `content_type` and `answer`, and keeps the
+/// body of each request it gets.
+fn answering_server(
+    status: u16,
+    content_type: &'static str,
+    answer: &'static str,
+) -> (RawServer, std::sync::Arc<std::sync::Mutex<Vec<String>>>) {
+    let bodies = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let kept = bodies.clone();
+    let server = RawServer::serve(move |conn| {
+        let body = conn.read_body();
+        kept.lock().unwrap().push(String::from_utf8_lossy(&body).into_owned());
+        let type_line = format!("Content-Type: {}", content_type);
+        let length_line = format!("Content-Length: {}", answer.len());
+        let _ = conn.head(status, &[type_line.as_str(), length_line.as_str(), "X-Reply: yes"]);
+        let _ = conn.write(answer.as_bytes());
+    });
+    (server, bodies)
+}
+
+/// A client of `server` that sends the token `test-token` and does not retry.
+fn client_of(server: &RawServer) -> {{clientClassName}} {
+    let transport = TransportOptionsBuilder::new()
+        .max_retries(0)
+        .default_header("X-Default", "from-default")
+        .build()
+        .expect("valid transport options");
+    {{clientClassName}}::with_token(Some(&server.url("")), Some("test-token"), Some(transport)).expect("a client")
+}
+
+/// The value of the header `name` in a request head, compared without case.
+fn header_of(head: &str, name: &str) -> Option<String> {
+    let prefix = format!("{}:", name.to_ascii_lowercase());
+    head.lines()
+        .find(|line| line.to_ascii_lowercase().starts_with(&prefix))
+        .map(|line| line[prefix.len()..].trim().to_string())
+}
+
+fn a_pet() -> Pet {
+    Pet::new(
+        "Fido".to_string(),
+        std::collections::HashSet::from(["http://example.com/fido.jpg".to_string()]),
+    )
+}
+
+#[tokio::test]
+/* bhv: options802 */
+async fn a_raw_body_on_a_call_with_a_json_object_body_is_merged_after_the_documented_properties_in_the_order_of_the_map_and_a_key_named_like_a_documented_property_replaces_its_value_in_place() {
+    let (server, bodies) = answering_server(200, "application/json", r#"{"name":"Fido","photoUrls":[]}"#);
+    let client = client_of(&server);
+    let options = AddPetOptions::new().raw_body(vec![
+        ("zeta".to_string(), json("1")),
+        ("name".to_string(), json("\"Rex\"")),
+        ("alpha".to_string(), json(r#"{"a":[1,2]}"#)),
+    ]);
+
+    client.pet.add_pet(a_pet(), Some(&options)).await.expect("the pet is stored");
+
+    assert_eq!(
+        vec![r#"{"name":"Rex","photoUrls":["http://example.com/fido.jpg"],"zeta":1,"alpha":{"a":[1,2]}}"#.to_string()],
+        *bodies.lock().unwrap()
+    );
+}
+
+#[tokio::test]
+/* bhv: options803 */
+async fn a_raw_body_on_a_call_with_no_request_body_is_the_whole_json_body_with_the_content_type_application_json_and_an_empty_raw_body_adds_nothing_and_creates_no_body() {
+    let (server, bodies) = answering_server(204, "application/json", "");
+    let client = client_of(&server);
+
+    let options = DeleteOrderOptions::new().raw_body(vec![("reason".to_string(), json("\"gone\""))]);
+    client.store.delete_order(1, Some(&options)).await.expect("the order is deleted");
+    client
+        .store
+        .delete_order(1, Some(&DeleteOrderOptions::new().raw_body(Vec::new())))
+        .await
+        .expect("the order is deleted");
+
+    let heads = server.heads();
+    assert_eq!(vec![r#"{"reason":"gone"}"#.to_string(), String::new()], *bodies.lock().unwrap());
+    assert_eq!(Some("application/json".to_string()), header_of(&heads[0], "content-type"));
+    assert_eq!(None, header_of(&heads[1], "content-type"));
+}
+
+#[tokio::test]
+/* bhv: options804 */
+async fn a_raw_body_on_a_call_whose_request_body_is_not_a_json_object_is_refused_before_any_request_with_the_canonical_message() {
+    let (server, _) = answering_server(200, "application/json", "{}");
+    let client = client_of(&server);
+    let extra = vec![("a".to_string(), json("1"))];
+
+    let form = AddPetLabelFormOptions::new("x".to_string()).raw_body(extra.clone());
+    let form_error = client.pet.add_pet_label_form(1, Some(&form)).await.expect_err("a form body is refused");
+    let binary = UploadAdoptionContractOptions::new().raw_body(extra);
+    let binary_error = client
+        .adoptions
+        .upload_adoption_contract(uuid::Uuid::nil(), {{packageName}}::BodySource::from_bytes(vec![1u8, 2, 3]), Some(&binary))
+        .await
+        .expect_err("a binary body is refused");
+
+    for error in [form_error, binary_error] {
+        assert_eq!(Some(&ConfigurationException::InvalidRawBody), error.downcast_ref::<ConfigurationException>());
+        assert_eq!("{{{undocumented.rawBodyMessage}}}", error.to_string());
+    }
+    assert_eq!(0, server.hits());
+}
+
+#[tokio::test]
+/* bhv: options805 */
+async fn a_raw_body_value_of_null_is_sent_as_json_null_nested_maps_and_lists_keep_their_shape_and_a_raw_body_given_to_one_call_does_not_change_the_next_call_of_the_client() {
+    let (server, bodies) = answering_server(200, "application/json", r#"{"name":"Fido","photoUrls":[]}"#);
+    let client = client_of(&server);
+    let options = AddPetOptions::new().raw_body(vec![
+        ("note".to_string(), json("null")),
+        ("nested".to_string(), json(r#"{"a":[1,{"b":null}],"c":{}}"#)),
+    ]);
+
+    client.pet.add_pet(a_pet(), Some(&options)).await.expect("the first pet is stored");
+    client.pet.add_pet(a_pet(), None).await.expect("the second pet is stored");
+
+    assert_eq!(
+        vec![
+            r#"{"name":"Fido","photoUrls":["http://example.com/fido.jpg"],"note":null,"nested":{"a":[1,{"b":null}],"c":{}}}"#
+                .to_string(),
+            r#"{"name":"Fido","photoUrls":["http://example.com/fido.jpg"]}"#.to_string(),
+        ],
+        *bodies.lock().unwrap()
+    );
+}
+
+#[tokio::test]
+/* bhv: options806 */
+async fn the_request_method_sends_the_method_the_path_under_the_base_url_and_the_headers_it_was_given_and_returns_the_status_the_headers_the_raw_body_and_the_decoded_json_of_the_response() {
+    let (server, _) = answering_server(200, "application/json", r#"{"id":7}"#);
+    let client = client_of(&server);
+    let headers = std::collections::HashMap::from([("X-Custom".to_string(), "v".to_string())]);
+
+    let result = client.request("get", "/pet/7", None, Some(&headers), None, None).await.expect("a result");
+
+    let heads = server.heads();
+    assert!(heads[0].starts_with("GET /pet/7 HTTP/1.1"), "{}", heads[0]);
+    assert_eq!(Some("v".to_string()), header_of(&heads[0], "x-custom"));
+    assert_eq!(200, result.status_code());
+    assert_eq!(Some("yes".to_string()), result.headers().get("x-reply"));
+    assert_eq!(r#"{"id":7}"#, result.raw_body());
+    assert_eq!(Some(r#"{"id":7}"#.to_string()), result.data().map(|data| data.to_json_string().unwrap()));
+
+    let (text_server, _) = answering_server(200, "text/plain", "plain");
+    let text_result = client_of(&text_server)
+        .request("GET", "/note", None, None, None, None)
+        .await
+        .expect("a result");
+    assert_eq!("plain", text_result.raw_body());
+    assert!(text_result.data().is_none());
+}
+
+#[tokio::test]
+/* bhv: options807 */
+async fn the_request_method_sends_a_body_as_json_with_the_content_type_application_json_repeats_the_key_of_a_list_query_value_leaves_out_a_null_query_value_and_sends_no_body_for_a_null_body() {
+    let (server, bodies) = answering_server(200, "application/json", "{}");
+    let client = client_of(&server);
+    let query = vec![
+        ("tag".to_string(), json(r#"["a","b"]"#)),
+        ("skip".to_string(), json("null")),
+        ("n".to_string(), json("5")),
+        ("flag".to_string(), json("true")),
+    ];
+
+    client
+        .request("POST", "/things", Some(query.as_slice()), None, Some(&json(r#"{"k":[1]}"#)), None)
+        .await
+        .expect("the first result");
+    client
+        .request("POST", "/things", None, None, Some(&json("null")), None)
+        .await
+        .expect("the second result");
+
+    let heads = server.heads();
+    assert!(heads[0].starts_with("POST /things?tag=a&tag=b&n=5&flag=true HTTP/1.1"), "{}", heads[0]);
+    assert_eq!(Some("application/json".to_string()), header_of(&heads[0], "content-type"));
+    assert_eq!(vec![r#"{"k":[1]}"#.to_string(), String::new()], *bodies.lock().unwrap());
+    assert_eq!(None, header_of(&heads[1], "content-type"));
+}
+
+#[tokio::test]
+/* bhv: options808 */
+async fn the_request_method_applies_the_authenticator_the_default_headers_and_the_retries_of_the_client_as_a_documented_call_does_and_a_header_it_is_given_wins_over_a_default_header() {
+    let server = RawServer::serve(|conn| {
+        let _ = conn.read_body();
+        if conn.hit == 1 {
+            let _ = conn.head(503, &["Retry-After-Ms: 1", "Content-Length: 0"]);
+        } else {
+            let _ = conn.head(200, &["Content-Type: application/json", "Content-Length: 2"]);
+            let _ = conn.write(b"{}");
+        }
+    });
+    let client = client_of(&server);
+
+    let retried = client
+        .request("GET", "/ping", None, None, None, Some({{packageName}}::RequestOptions::new().max_retries(2)))
+        .await
+        .expect("the retried call succeeds");
+    let own = std::collections::HashMap::from([
+        ("X-Default".to_string(), "mine".to_string()),
+        ("Authorization".to_string(), "Bearer mine".to_string()),
+    ]);
+    client.request("GET", "/ping", None, Some(&own), None, None).await.expect("the own headers call");
+
+    let heads = server.heads();
+    assert_eq!(200, retried.status_code());
+    assert_eq!(3, heads.len());
+    for head in &heads[..2] {
+        assert_eq!(Some("Bearer test-token".to_string()), header_of(head, "authorization"), "{head}");
+        assert_eq!(Some("from-default".to_string()), header_of(head, "x-default"), "{head}");
+    }
+    assert_eq!(Some("Bearer mine".to_string()), header_of(&heads[2], "authorization"));
+    assert_eq!(Some("mine".to_string()), header_of(&heads[2], "x-default"));
+}
+
+#[tokio::test]
+/* bhv: options809 */
+async fn the_request_method_raises_the_typed_error_of_the_status_for_a_non_2xx_answer_the_same_type_a_documented_call_raises() {
+    let (server, _) = answering_server(404, "application/json", r#"{"message":"missing"}"#);
+    let client = client_of(&server);
+
+    let requested = client.request("GET", "/missing", None, None, None, None).await.expect_err("a 404");
+    let documented = client.pet.delete_pet(1, None).await.expect_err("a 404");
+
+    assert!(matches!(requested, {{packageName}}::errors::Error::NotFound(_)), "{requested:?}");
+    assert!(matches!(documented, {{packageName}}::errors::Error::NotFound(_)), "{documented:?}");
+}
+
+#[tokio::test]
+/* bhv: options810 */
+async fn the_request_method_refuses_an_unknown_http_method_and_a_path_that_neither_starts_with_a_slash_nor_is_an_absolute_url_before_any_request_with_the_canonical_message() {
+    let (server, _) = answering_server(200, "application/json", "{}");
+    let client = client_of(&server);
+
+    let method = client.request("CONNECT", "/things", None, None, None, None).await.expect_err("unknown method");
+    let path = client.request("GET", "v1/things", None, None, None, None).await.expect_err("relative path");
+    let scheme = client.request("GET", "ftp://example.test/a", None, None, None, None).await.expect_err("ftp path");
+
+    assert_eq!(
+        Some(&ConfigurationException::InvalidRequestMethod("CONNECT".to_string())),
+        method.downcast_ref::<ConfigurationException>()
+    );
+    assert_eq!("Unsupported HTTP method 'CONNECT'", method.to_string());
+    for error in [path, scheme] {
+        assert_eq!(Some(&ConfigurationException::InvalidRequestPath), error.downcast_ref::<ConfigurationException>());
+        assert_eq!("{{{undocumented.pathMessage}}}", error.to_string());
+    }
+    assert_eq!(0, server.hits());
+}
+
+#[tokio::test]
+/* bhv: options811 */
+async fn the_request_method_reports_the_call_to_the_call_hook_with_the_operation_id_request_and_the_path_as_the_url_template() {
+    use std::collections::HashMap;
+    use std::sync::{Arc, Mutex};
+    use {{packageName}}::{CallHook, CallInfo, CallObserver};
+
+    struct Counting(Arc<Mutex<Vec<(String, String, String)>>>);
+    impl CallHook for Counting {
+        fn start(&self, info: &CallInfo, _headers: &mut HashMap<String, String>) -> Option<Box<dyn CallObserver>> {
+            self.0.lock().unwrap().push((info.operation_id.clone(), info.url_template.clone(), info.method.clone()));
+            None
+        }
+    }
+    let (server, _) = answering_server(200, "application/json", "{}");
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let client = client_of(&server).with_call_hook(Arc::new(Counting(seen.clone())));
+
+    client.request("put", "/things/7?x=1", None, None, None, None).await.expect("a result");
+
+    assert_eq!(
+        vec![("{{{undocumented.hookOperationId}}}".to_string(), "/things/7?x=1".to_string(), "PUT".to_string())],
+        *seen.lock().unwrap()
+    );
+}
+
+#[tokio::test]
+/* bhv: options812 */
+async fn the_request_method_ends_a_call_that_was_cancelled_before_or_during_the_request_with_the_cancellation_error_of_the_language_and_a_per_call_timeout_shorter_than_the_answer_raises_the_network_timeout_error() {
+    use {{packageName}}::errors::{CancelledException, NetworkTimeoutException};
+    use {{packageName}}::{CancellationToken, RequestOptions};
+
+    let (server, _) = answering_server(200, "application/json", "{}");
+    let before = CancellationToken::new();
+    before.cancel();
+    let error = client_of(&server)
+        .request("GET", "/slow", None, None, None, Some(RequestOptions::new().cancellation_token(before)))
+        .await
+        .expect_err("cancelled before the request");
+    assert!(error.is::<CancelledException>(), "{error:?}");
+    assert_eq!(0, server.hits());
+
+    let stalled = RawServer::serve(|conn| {
+        conn.await_release();
+    });
+    let during = CancellationToken::new();
+    let cancel = during.clone();
+    tokio::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_millis(150)).await;
+        cancel.cancel();
+    });
+    let error = client_of(&stalled)
+        .request("GET", "/slow", None, None, None, Some(RequestOptions::new().cancellation_token(during)))
+        .await
+        .expect_err("cancelled during the request");
+    assert!(error.is::<CancelledException>(), "{error:?}");
+
+    let error = client_of(&stalled)
+        .request(
+            "GET",
+            "/slow",
+            None,
+            None,
+            None,
+            Some(RequestOptions::new().timeout(std::time::Duration::from_millis(200)).max_retries(0)),
+        )
+        .await
+        .expect_err("a timeout");
+    assert!(error.is::<NetworkTimeoutException>(), "{error:?}");
+    stalled.release();
+}
+
+#[tokio::test]
+/* bhv: options813 */
+async fn the_request_method_sends_an_absolute_url_as_it_is_and_a_path_with_a_query_keeps_it_and_appends_the_query_it_was_given_with_an_ampersand() {
+    let (base, _) = answering_server(200, "application/json", "{}");
+    let (other, _) = answering_server(200, "application/json", "{}");
+    let client = client_of(&base);
+    let query = vec![("b".to_string(), json("\"2\""))];
+
+    client
+        .request("GET", &other.url("/abs?x=1"), Some(query.as_slice()), None, None, None)
+        .await
+        .expect("the absolute call");
+    client
+        .request("GET", "/search?a=1", Some(query.as_slice()), None, None, None)
+        .await
+        .expect("the relative call");
+
+    assert!(other.heads()[0].starts_with("GET /abs?x=1&b=2 HTTP/1.1"), "{}", other.heads()[0]);
+    assert!(base.heads()[0].starts_with("GET /search?a=1&b=2 HTTP/1.1"), "{}", base.heads()[0]);
+    assert_eq!(1, base.hits());
+}

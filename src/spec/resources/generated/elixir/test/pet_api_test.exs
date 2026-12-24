@@ -293,7 +293,8 @@ defmodule PetstoreClient.Api.PetApiTest do
 
   @tag bhv: "operations082"
   test "no operation options object offers a per call authenticator" do
-    settings = "Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`)"
+    settings =
+      "Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`)"
 
     options_plain =
       "* `options` - " <> settings <> ", the optional parameters (query, header, form, cookie)."
@@ -354,7 +355,7 @@ defmodule PetstoreClient.Api.PetApiTest do
 
     assert_raise ArgumentError,
                  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
-                 ~r/unknown keys \[:server\] in .*, the allowed keys are: \[:timeout, :headers, :max_retries, :raw_query, :cancellation_token\]/,
+                 ~r/unknown keys \[:server\] in .*, the allowed keys are: \[:timeout, :headers, :max_retries, :raw_query, :raw_body, :cancellation_token\]/,
                  fn -> PetstoreClient.Api.PetApi.update_pet(api, 1, pet, nil, server: server) end
   end
 
@@ -362,7 +363,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   test "a misspelt content type option is rejected rather than ignored", %{api: api} do
     assert_raise ArgumentError,
                  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
-                 ~r/unknown keys \[:contnet_type\] in .*, the allowed keys are: \[:timeout, :headers, :max_retries, :raw_query, :cancellation_token\]/,
+                 ~r/unknown keys \[:contnet_type\] in .*, the allowed keys are: \[:timeout, :headers, :max_retries, :raw_query, :raw_body, :cancellation_token\]/,
                  fn ->
                    PetstoreClient.Api.PetApi.set_pet_avatar_jpeg(
                      api,
@@ -1126,6 +1127,93 @@ defmodule PetstoreClient.Api.PetApiTest do
       )
 
     assert query_sent(name) == "status=sold"
+    Agent.stop(name)
+  end
+
+  # A pet API over a transport that records the request and answers 200 with no body.
+  defp raw_body_api do
+    {:ok, name} = StubResponseApiClient.start(200, "", "application/json")
+    config = PetstoreClient.Configuration.new(base_url: "http://localhost")
+    api = PetstoreClient.Api.PetApi.new(StubResponseApiClient, config)
+    {api, name}
+  end
+
+  @tag bhv: "options802"
+  test "a rawBody on a call with a JSON object body is merged after the documented properties in the order of the map, and a key named like a documented property replaces its value in place" do
+    alias PetstoreClient.Api.PetApi
+    {api, name} = raw_body_api()
+    pet = %PetstoreClient.Models.Pet{name: "rex", photo_urls: []}
+    raw_body = %{"name" => "max", "zeta" => 1, "alpha" => [1, 2]}
+    options = %PetstoreClient.Api.Options.AddPetOptions{raw_body: raw_body}
+
+    assert {:ok, _result} = PetApi.add_pet_with_http_info(api, pet, options)
+
+    body = StubResponseApiClient.captured(name).body
+    assert body =~ ~r/\A\{"name":"max","photoUrls":\[\].*"alpha":\[1,2\],"zeta":1\}\z/
+    refute body =~ "rex"
+    Agent.stop(name)
+  end
+
+  @tag bhv: "options803"
+  test "a rawBody on a call with no request body is the whole JSON body with the content type application/json, and an empty rawBody adds nothing and creates no body" do
+    alias PetstoreClient.Api.Options.GetPetByIdOptions
+    alias PetstoreClient.Api.PetApi
+    {api, name} = raw_body_api()
+
+    options = %GetPetByIdOptions{raw_body: %{"note" => "hi", "count" => 2}}
+    assert {:ok, _result} = PetApi.get_pet_by_id_with_http_info(api, 1, options)
+
+    sent = StubResponseApiClient.captured(name)
+    assert sent.body == ~s({"count":2,"note":"hi"})
+    assert sent.headers["Content-Type"] == "application/json"
+
+    empty = %GetPetByIdOptions{raw_body: %{}}
+    assert {:ok, _result} = PetApi.get_pet_by_id_with_http_info(api, 1, empty)
+
+    sent = StubResponseApiClient.captured(name)
+    assert sent.body == nil
+    refute Map.has_key?(sent.headers, "Content-Type")
+    Agent.stop(name)
+  end
+
+  @tag bhv: "options804"
+  test "a rawBody on a call whose request body is not a JSON object is refused before any request with the canonical message" do
+    alias PetstoreClient.Api.Options.AddPetLabelFormOptions
+    alias PetstoreClient.Api.Options.SetPetAvatarJpegOptions
+    alias PetstoreClient.Api.PetApi
+    {:ok, name} = PathCapturingApiClient.start()
+    config = PetstoreClient.Configuration.new(base_url: "http://localhost")
+    api = PetApi.new(PathCapturingApiClient, config)
+    avatar = PetstoreClient.BodySource.of(<<1, 2, 3>>)
+
+    assert_raise ArgumentError, "rawBody can only be added to a JSON object body", fn ->
+      PetApi.set_pet_avatar_jpeg(api, 1, avatar, %SetPetAvatarJpegOptions{raw_body: %{"a" => 1}})
+    end
+
+    form = %AddPetLabelFormOptions{label: "x", raw_body: %{"a" => 1}}
+
+    assert_raise ArgumentError, "rawBody can only be added to a JSON object body", fn ->
+      PetApi.add_pet_label_form(api, 1, form)
+    end
+
+    assert PathCapturingApiClient.captured_url(name) == ""
+    Agent.stop(name)
+  end
+
+  @tag bhv: "options805"
+  test "a rawBody value of null is sent as JSON null, nested maps and lists keep their shape, and a rawBody given to one call does not change the next call of the client" do
+    alias PetstoreClient.Api.PetApi
+    {api, name} = raw_body_api()
+    pet = %PetstoreClient.Models.Pet{name: "rex", photo_urls: []}
+    raw_body = %{"nested" => %{"a" => [1, %{"b" => true}]}, "nothing" => nil}
+    options = %PetstoreClient.Api.Options.AddPetOptions{raw_body: raw_body}
+
+    assert {:ok, _result} = PetApi.add_pet_with_http_info(api, pet, options)
+    body = StubResponseApiClient.captured(name).body
+    assert body =~ ~s("nested":{"a":[1,{"b":true}]},"nothing":null})
+
+    assert {:ok, _result} = PetApi.add_pet_with_http_info(api, pet)
+    refute StubResponseApiClient.captured(name).body =~ "nested"
     Agent.stop(name)
   end
 

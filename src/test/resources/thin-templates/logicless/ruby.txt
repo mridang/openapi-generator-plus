@@ -111,6 +111,7 @@ template ruby/page.mustache
 template ruby/paginator.mustache
 template ruby/rakefile.mustache
 template ruby/readme.mustache
+template ruby/request_options.mustache
 template ruby/response_headers.mustache
 template ruby/rubocop.mustache
 template ruby/server_configuration.mustache

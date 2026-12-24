@@ -38,6 +38,12 @@ pub struct FindPetsByStatusOptions {
     /// written, for a parameter the specification does not declare. It may hold
     /// only URL query characters and complete percent-encodings.
     pub raw_query: Option<String>,
+    /// Fields added to the top level of the JSON object body after the documented
+    /// properties, in the order given, for a field the specification does not
+    /// declare. A name equal to the wire name of a documented property replaces its
+    /// value where it stands. On an operation with no request body the fields are
+    /// the whole body, sent as `application/json`; an empty list adds nothing.
+    pub raw_body: Option<Vec<(String, crate::json_value::JsonValue)>>,
 }
 
 impl FindPetsByStatusOptions {
@@ -105,6 +111,19 @@ impl FindPetsByStatusOptions {
         self
     }
 
+    /// Sets fields added to the top level of the JSON object body after the
+    /// documented properties, in the order given, for a field the specification does
+    /// not declare. A name equal to the wire name of a documented property replaces
+    /// its value where it stands; a `null` value is sent as JSON `null`. On an
+    /// operation with no request body the fields are the whole body, sent as
+    /// `application/json`; an empty list adds nothing. A body that is not a JSON
+    /// object (a form, multipart, binary, array or scalar body) is refused with
+    /// `ConfigurationException::InvalidRawBody` before the request is sent.
+    pub fn raw_body(mut self, raw_body: Vec<(String, crate::json_value::JsonValue)>) -> Self {
+        self.raw_body = Some(raw_body);
+        self
+    }
+
     /// The per-call settings the transport layer applies.
     pub(crate) fn call_options(&self) -> crate::api::base_api::CallOptions {
         crate::api::base_api::CallOptions {
@@ -112,7 +131,9 @@ impl FindPetsByStatusOptions {
             max_retries: self.max_retries,
             headers: self.headers.clone(),
             raw_query: self.raw_query.clone(),
+            raw_body: self.raw_body.clone(),
             idle_timeout: None,
+            cancellation_token: None,
         }
     }
 }

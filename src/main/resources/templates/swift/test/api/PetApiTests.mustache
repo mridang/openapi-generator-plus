@@ -106,7 +106,7 @@ final class PetApiTests {
         let block = try leadingDocBlock(before: "public func \(operation)(", in: "PetApi.swift")
         #expect(
             block.contains(
-                "///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters."
+                "///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters."
             ))
     }
 
@@ -2543,6 +2543,88 @@ final class PetApiTests {
         #expect(querySent(mockClient) == "a=1")
         _ = try await api.findPetsByStatus(options: FindPetsByStatusOptions(status: "sold", rawQuery: ""))
         #expect(querySent(mockClient) == "status=sold")
+    }
+
+    private func rawBodyApi() -> (PetApi, MockApiClient) {
+        let mockClient = MockApiClient()
+        mockClient.responseStatusCode = 200
+        mockClient.responseBody = "{\"name\":\"Rex\",\"photoUrls\":[]}"
+        let config = ConfigurationBuilder().baseURL("http://localhost").build()
+        return (PetApi(apiClient: mockClient, config: config), mockClient)
+    }
+
+    /// The body a call sent: the text the fake received.
+    private func bodySent(_ mockClient: MockApiClient) -> String {
+        return String(decoding: mockClient.lastBody ?? Data(), as: UTF8.self)
+    }
+
+    /* A rawBody on a call with a JSON object body is merged after the documented properties in the order of the map, and a key named like a documented property replaces its value in place. */
+    // bhv: options802
+    @Test("a rawBody is merged after the documented properties and replaces a key of the same name")
+    func testARawBodyIsMergedAfterTheDocumentedPropertiesAndReplacesAKeyOfTheSameName() async throws {
+        let (api, mockClient) = rawBodyApi()
+        let extra: [String: AnyCodable] = [
+            "zeta": AnyCodable(1),
+            "alpha": AnyCodable("a"),
+            "name": AnyCodable("Max"),
+        ]
+        _ = try await api.addPet(
+            pet: Pet(name: "Rex", photoUrls: []), options: AddPetOptions(rawBody: extra))
+        #expect(bodySent(mockClient) == #"{"name":"Max","photoUrls":[],"alpha":"a","zeta":1}"#)
+    }
+
+    /* A rawBody on a call with no request body is the whole JSON body with the content type application/json, and an empty rawBody adds nothing and creates no body. */
+    // bhv: options803
+    @Test("a rawBody on a call with no body is the whole JSON body and an empty one adds nothing")
+    func testARawBodyOnACallWithNoBodyIsTheWholeJSONBodyAndAnEmptyOneAddsNothing() async throws {
+        let (api, mockClient) = rawQueryApi()
+        _ = try await api.findPetsByStatus(
+            options: FindPetsByStatusOptions(rawBody: ["b": AnyCodable(2), "a": AnyCodable(1)]))
+        #expect(bodySent(mockClient) == #"{"a":1,"b":2}"#)
+        #expect(mockClient.lastHeaders["Content-Type"] == "application/json")
+        _ = try await api.findPetsByStatus(options: FindPetsByStatusOptions(rawBody: [:]))
+        #expect(mockClient.lastBody == nil)
+        #expect(mockClient.lastHeaders["Content-Type"] == nil)
+    }
+
+    /* A rawBody on a call whose request body is not a JSON object is refused before any request with the canonical message. */
+    // bhv: options804
+    @Test("a rawBody on a call whose body is not a JSON object is refused before any request")
+    func testARawBodyOnACallWhoseBodyIsNotAJSONObjectIsRefusedBeforeAnyRequest() async throws {
+        let (api, mockClient) = rawQueryApi()
+        let canonical = "rawBody can only be added to a JSON object body"
+        let extra: [String: AnyCodable] = ["a": AnyCodable(1)]
+        let form = await #expect(throws: ConfigurationException.self) {
+            _ = try await api.setPetPreferences(
+                petId: 1, options: SetPetPreferencesOptions(nickname: "Rex", rawBody: extra))
+        }
+        #expect(form?.localizedDescription == canonical)
+        let multipart = await #expect(throws: ConfigurationException.self) {
+            _ = try await api.uploadPetCertificate(
+                petId: 1,
+                options: UploadPetCertificateOptions(
+                    file: BodySource.of(Data("x".utf8)), rawBody: extra))
+        }
+        #expect(multipart?.localizedDescription == canonical)
+        #expect(mockClient.lastURL.isEmpty)
+    }
+
+    /* A rawBody value of null is sent as JSON null, nested maps and lists keep their shape, and a rawBody given to one call does not change the next call of the client. */
+    // bhv: options805
+    @Test(
+        "a rawBody sends null as JSON null and keeps nested shapes and does not change the next call")
+    func testARawBodySendsNullAsJSONNullAndKeepsNestedShapesAndDoesNotChangeTheNextCall()
+        async throws
+    {
+        let (api, mockClient) = rawBodyApi()
+        let nested: [String: Any] = ["list": [1, 2], "flag": true]
+        let extra: [String: AnyCodable] = ["x": AnyCodable(nil), "y": AnyCodable(nested)]
+        _ = try await api.addPet(
+            pet: Pet(name: "Rex", photoUrls: []), options: AddPetOptions(rawBody: extra))
+        let expected = #"{"name":"Rex","photoUrls":[],"x":null,"y":{"flag":true,"list":[1,2]}}"#
+        #expect(bodySent(mockClient) == expected)
+        _ = try await api.addPet(pet: Pet(name: "Rex", photoUrls: []))
+        #expect(bodySent(mockClient) == #"{"name":"Rex","photoUrls":[]}"#)
     }
 
     /* An operation with several servers sends its request to the server chosen for that operation. */

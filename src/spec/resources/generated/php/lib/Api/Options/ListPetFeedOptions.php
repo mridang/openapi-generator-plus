@@ -28,6 +28,10 @@ class ListPetFeedOptions
      * @param string|null $rawQuery Query text appended after the encoded query parameters exactly as written, for a
      *                              parameter the specification does not declare. It may hold only URL query characters
      *                              and complete percent-encodings.
+     * @param array<string, mixed>|null $rawBody Fields the specification does not declare, merged into the top level
+     *                                           of a JSON object body after the documented properties; a key named
+     *                                           like a documented property replaces its value. A body of any other
+     *                                           kind is refused.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param \PetstoreClient\CancellationToken|null $cancellationToken Cancels this call; the transport's token cancels it too
      */
@@ -37,6 +41,7 @@ class ListPetFeedOptions
         public readonly ?array $headers = null,
         public readonly ?int $maxRetries = null,
         public readonly ?string $rawQuery = null,
+        public readonly ?array $rawBody = null,
         public readonly ?\PetstoreClient\CancellationToken $cancellationToken = null,
     ) {
         if ($timeout !== null && $timeout <= 0) {

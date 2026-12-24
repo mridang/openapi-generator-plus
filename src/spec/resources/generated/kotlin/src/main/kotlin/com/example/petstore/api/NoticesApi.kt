@@ -46,7 +46,7 @@ class NoticesApi :
      *
      * Response 200 example: Example
      * `{"ok":true,"hosts":"see \[Mozilla's code of conduct enforcement ladder\]\[Mozilla CoC\]"}`
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return NoticeAcknowledgement
      * @throws ApiException if fails to make API call
      */
@@ -68,6 +68,7 @@ class NoticesApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/notices/acknowledgement"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -92,6 +93,7 @@ class NoticesApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "acknowledgeNotice",
             urlTemplate = "/notices/acknowledgement",
         )
@@ -100,7 +102,7 @@ class NoticesApi :
     /**
      * Attach an image to the notice board
      * @param body  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
      * @throws ApiException if fails to make API call
      */
@@ -126,6 +128,7 @@ class NoticesApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(body) {
             "Missing the required parameter 'body' when calling NoticesApi.attachNoticeImage"
         }
@@ -170,6 +173,7 @@ class NoticesApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "attachNoticeImage",
             urlTemplate = "/notices/attachment",
         )

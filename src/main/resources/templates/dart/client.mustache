@@ -1,6 +1,7 @@
 {{>api_info}}
 import 'dart:async';
 
+import 'api_result.dart';
 import 'auth/authenticator.dart';
 import 'auth/bearer_authenticator.dart';
 import 'auth/http_aware_authenticator.dart';
@@ -8,7 +9,9 @@ import 'call_hook.dart';
 import 'clock.dart';
 import 'configuration.dart';
 import 'default_api_client.dart';
+import 'request_options.dart';
 import 'transport_options.dart';
+import 'api/base_api.dart';
 {{#dartApiGroups}}
 import 'api/{{classFilename}}.dart';
 {{/dartApiGroups}}
@@ -60,6 +63,8 @@ class {{clientClassName}} implements {{clientInterfaceName}} {
 
   final DefaultApiClient _apiClient;
 
+  final BaseApi _requests;
+
   {{clientClassName}}._({
     required Authenticator host,
     Authenticator? authenticator,
@@ -67,6 +72,7 @@ class {{clientClassName}} implements {{clientInterfaceName}} {
     required DefaultApiClient apiClient,
     CallHook? callHook,
   }) : _apiClient = apiClient,
+       _requests = _createRequestApi(host, apiClient, callHook),
 {{#dartApiGroups}}
        {{clientPropertyName}} = _create{{classname}}(host, authenticator, schemes, apiClient, callHook){{{terminator}}}
 {{/dartApiGroups}}
@@ -146,6 +152,18 @@ class {{clientClassName}} implements {{clientInterfaceName}} {
   }
 {{/dartApiGroups}}
 
+  static BaseApi _createRequestApi(
+    Authenticator host,
+    DefaultApiClient apiClient,
+    CallHook? callHook,
+  ) {
+    final config = ConfigurationBuilder()
+        .baseUrl(host.host())
+        .callHook(callHook)
+        .build();
+    return BaseApi(apiClient: apiClient, config: config, authenticator: host);
+  }
+
   /// Releases the HTTP transport this client built for itself.
   ///
   /// A transport supplied by the caller through
@@ -154,6 +172,42 @@ class {{clientClassName}} implements {{clientInterfaceName}} {
   @override
   void close() {
     _apiClient.close();
+  }
+
+  /// Sends a request to an endpoint the document does not describe.
+  ///
+  /// It goes through the same authentication (the credential the base URL came
+  /// from), default headers, call hook (operation id `request`, with [path] as
+  /// the URL template), retries, redirects, timeout, error mapping and
+  /// cancellation as a documented call, and returns the same [ApiResult]: the
+  /// status code, the lower-cased headers, the raw body and `data`, which is the
+  /// decoded JSON of the response when its content type is JSON and its body is
+  /// not empty, else null. A failure is the typed error of its status.
+  ///
+  /// [method] is one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS or TRACE,
+  /// in any case. [path] starts with `/` (it is joined to the base URL) or is an
+  /// absolute http or https URL, and is sent as written. A value of [query] is a
+  /// string, a number, a boolean or a list of those (the key repeats); a null
+  /// value is left out. [headers] win over the default headers. [body] is any
+  /// JSON value, sent as JSON with `Content-Type: application/json` unless
+  /// [headers] names its own; a null body sends none. A method or path that is
+  /// not accepted is refused with an [ArgumentError] before anything is sent.
+  Future<ApiResult<Object?>> request(
+    String method,
+    String path, {
+    Map<String, Object?>? query,
+    Map<String, String>? headers,
+    Object? body,
+    RequestOptions? options,
+  }) {
+    return _requests.invokeRequest(
+      method: method,
+      path: path,
+      query: query,
+      headers: headers,
+      body: body,
+      options: options,
+    );
   }
 
   /// Creates a client authenticated with a Bearer token.

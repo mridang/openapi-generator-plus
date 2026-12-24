@@ -38,6 +38,10 @@ module {{moduleName}}
       # The most of an error body a stream call reads before it raises the error.
       STREAM_ERROR_BODY_LIMIT = 64 * 1024
 
+      # The methods a +request+ call accepts.
+      REQUEST_METHODS = '{{undocumented.methodList}}'.split(', ').freeze
+      private_constant :REQUEST_METHODS
+
       # @return [Configuration]
       attr_reader :config
 
@@ -137,9 +141,9 @@ module {{moduleName}}
       # @param operation_id [String, nil] the calling operation as +Class.operation+, named in a
       #   serialization error (defaults to the API class name)
       # @param request_options [Object, nil] the per-call options of the operation: its +timeout+
-      #   (milliseconds), +headers+, +max_retries+ and +raw_query+ apply to this call alone, and nil
-      #   members keep the client's values. A custom ApiClient receives the headers and the raw query
-      #   (in the URL) only.
+      #   (milliseconds), +headers+, +max_retries+, +raw_query+ and +raw_body+ apply to this call alone,
+      #   and nil members keep the client's values. A custom ApiClient receives the headers, the raw
+      #   query (in the URL) and the raw body (in the body) only.
       # @param error_schemas [Hash{String => Class}, nil] the error classes the operation declares,
       #   by declared status (+'404'+, +'4XX'+, +'5XX'+ or +'default'+), nil when it declares none
       # @param spec_operation_id [String, nil] the operation id exactly as the spec writes it, which the
@@ -162,8 +166,11 @@ module {{moduleName}}
         # With validate_constraints on, a body that breaks a validation keyword
         # of its schema is refused before anything is built, hooked or sent.
         ::{{moduleName}}::ConstraintValidator.validate(body) if @config.validate_constraints && !body.nil?
-        raw_query = request_options&.raw_query
+        raw_query = option_of(request_options, :raw_query)
         validate_raw_query(raw_query)
+        # The body with the per-call raw body merged in, written before anything
+        # is built or hooked so that a refusal sends nothing.
+        merged_body = merged_raw_body(option_of(request_options, :raw_body), body, content_type, raw_body)
         started_at = ::{{moduleName}}.clock_of(@api_client).monotonic
         url = if path.start_with?('http://', 'https://')
                 path
@@ -214,8 +221,9 @@ module {{moduleName}}
         headers['Content-Type'] = selected['Content-Type'] if selected['Content-Type']
         merge_call_headers(headers, @config.default_headers)
         headers.merge!(header_params)
-        merge_call_headers(headers, request_options.headers) if request_options&.headers
-        own_headers = request_options&.headers || {}
+        call_headers = option_of(request_options, :headers)
+        merge_call_headers(headers, call_headers) if call_headers
+        own_headers = call_headers || {}
         # A 401 to the caller's own Authorization says nothing about the
         # authenticator's credential, so nothing is renewed and nothing is sent again.
         # @type var renewable_auth: untyped
@@ -239,7 +247,7 @@ module {{moduleName}}
         hook_delta = header_delta(before, request_headers) if before
         outcome = nil
         begin
-          serialized_body = serialize_body(body, content_type, raw_body: raw_body)
+          serialized_body = merged_body || serialize_body(body, content_type, raw_body: raw_body)
           request_headers.delete('Content-Type') if serialized_body.nil?
           # Every retry and replay is a fresh request: its headers (the
           # authentication among them, which may now hold a renewed token) are
@@ -442,7 +450,7 @@ module {{moduleName}}
         options = stream_options || ::{{moduleName}}::StreamOptions.new
         event_headers = header_params.dup
         { 'Cache-Control' => 'no-cache', 'Accept-Encoding' => 'identity' }.each do |name, value|
-          set = [event_headers, @config.default_headers, request_options&.headers || {}].any? do |known|
+          set = [event_headers, @config.default_headers, option_of(request_options, :headers) || {}].any? do |known|
             known.keys.any? { |key| key.to_s.casecmp?(name) }
           end
           event_headers[name] = value unless set
@@ -494,7 +502,87 @@ module {{moduleName}}
         ).data
       end
 
+      public
+
+      # Sends a request to an endpoint the specification does not describe, through
+      # the same pipeline as a documented call: the client's authenticator, the
+      # default headers, the call hook (operation id +request+, the path as the URL
+      # template), retries, redirects, the timeout and cancellation.
+      #
+      # @param method [String, Symbol] one of {{{undocumented.methodList}}}, in any case
+      # @param path [String] a path that starts with +/+ (joined to the base URL) or an
+      #   absolute +http://+ or +https://+ URL (used as it is); a +?+ in it starts the query
+      # @param query [Hash{String => Object}, nil] query values: a string, number or boolean, or
+      #   a list of those (the key repeats); a +nil+ value is left out
+      # @param headers [Hash{String => String}, nil] headers that win over the default headers
+      # @param body [Object, nil] any JSON value, sent as JSON unless +headers+ name another
+      #   content type; nil sends no body
+      # @param options [RequestOptions, nil] the +timeout+, +max_retries+ and +cancellation_token+ of this call
+      # @return [ApiResult] the status, headers and raw body of the response; its data is the
+      #   decoded JSON when the response is JSON and not empty, else nil
+      # @raise [ArgumentError] if the method or the path is not valid, before anything is sent
+      # @raise [Errors::ApiException] if the server answers with a non-2xx status
+      def request(method, path, query = nil, headers = nil, body = nil, options = nil)
+        verb = method.to_s.upcase
+        raise ArgumentError, "{{{undocumented.methodMessagePrefix}}}#{method}'" unless REQUEST_METHODS.include?(verb)
+        raise ArgumentError, "{{{undocumented.pathMessage}}}" unless path.is_a?(String) && path.match?(%r{\A(?:/|https?://)})
+
+        call_options = {
+          timeout: options&.timeout, max_retries: options&.max_retries,
+          cancellation_token: options&.cancellation_token, headers: headers
+        }
+        result = invoke_api_for_result(
+          verb.to_sym, path, request_query(query), {}, body.nil? ? nil : ::{{moduleName}}::ObjectSerializer.serialize_json_value(body),
+          ['application/json'], body.nil? ? nil : 'application/json', nil, nil,
+          raw_body: true,
+          operation_id: '{{undocumented.hookOperationId}}',
+          spec_operation_id: '{{undocumented.hookOperationId}}',
+          url_template: path,
+          request_options: call_options
+        )
+        decode_untyped(result, verb, path)
+      end
+
       private
+
+      # The query of a +request+ call as the Hash the pipeline encodes: a string,
+      # number or boolean value, or a list of those; a +nil+ value is left out.
+      def request_query(query)
+        return {} if query.nil?
+        raise ArgumentError, 'Invalid query: must be a Hash of String names to values' unless query.is_a?(Hash)
+
+        # @type var params: Hash[String, untyped]
+        params = {}
+        query.each do |name, value|
+          next if value.nil?
+
+          items = value.is_a?(Array) ? value.compact : [value]
+          valid = items.all? { |item| item.is_a?(String) || item.is_a?(Numeric) || item == true || item == false }
+          raise ArgumentError, "Invalid query value for '#{name}': must be a string, number, boolean or a list of those" unless valid
+
+          params[name.to_s] = value.is_a?(Array) ? items : value
+        end
+        params
+      end
+
+      # The result of a +request+ call with its data decoded: the JSON value of a
+      # JSON response that has a body, else nil.
+      def decode_untyped(result, verb, path)
+        content_type = result.headers.get('content-type')
+        return result unless content_type && @header_selector.json_mime?(content_type) && !result.raw_body.empty?
+
+        data = begin
+          ::{{moduleName}}::ObjectSerializer.parse_json(result.raw_body)
+        rescue ::{{moduleName}}::Errors::SerializationException => e
+          raise e.with_response(
+            status_code: result.status_code, headers: result.headers, body: result.raw_body,
+            request_method: verb, request_path: request_path_of(path)
+          )
+        end
+        ::{{moduleName}}::ApiResult.new(
+          status_code: result.status_code, data: data, raw_body: result.raw_body, headers: result.headers
+        )
+      end
 
       # The request headers: +base_headers+ plus what +effective_auth+ adds
       # (its headers and cookies) and the trace context, as a new Hash.
@@ -764,11 +852,40 @@ module {{moduleName}}
       # transport takes; a member left nil is left out, so the transport's own
       # value applies.
       def transport_call_options(request_options)
-        timeout = request_options&.timeout
-        max_retries = request_options&.max_retries
+        timeout = option_of(request_options, :timeout)
+        max_retries = option_of(request_options, :max_retries)
         ::{{moduleName}}::TransportOptions.validate_timeout!(timeout)
         ::{{moduleName}}::TransportOptions.validate_max_retries!(max_retries) unless max_retries.nil?
-        { timeout: timeout, max_retries: max_retries }.compact
+        { timeout: timeout, max_retries: max_retries, cancellation_token: option_of(request_options, :cancellation_token) }
+          .compact
+      end
+
+      # One member of the per-call options: the options of an operation answer
+      # by method, a +request+ call hands over a Hash, and a member the options
+      # do not have is nil.
+      def option_of(request_options, name)
+        return request_options[name] if request_options.is_a?(Hash)
+        return nil unless request_options.respond_to?(name)
+
+        request_options.public_send(name)
+      end
+
+      # The JSON text of the body with the per-call +raw_body+ merged in, or nil
+      # when +raw_body+ is nil or empty (the body is then written as usual).
+      # The extra fields go into the top level of the JSON object after the
+      # documented properties; an operation without a body gets them as its
+      # whole body.
+      #
+      # @raise [ArgumentError] if +raw_body+ is not a Hash, or the body is not a JSON object
+      def merged_raw_body(extra, body, content_type, binary)
+        return nil if extra.nil?
+        raise ArgumentError, 'Invalid raw body: must be a Hash of String names to JSON values' unless extra.is_a?(Hash)
+        return nil if extra.empty?
+
+        json_type = content_type.nil? || @header_selector.json_mime?(content_type)
+        raise ArgumentError, '{{{undocumented.rawBodyMessage}}}' unless json_type && !binary && !body.is_a?(::{{moduleName}}::BodySource)
+
+        ::{{moduleName}}::ObjectSerializer.serialize(body, extra)
       end
 
       # Every character an RFC 3986 query may hold, or a complete percent-encoding.

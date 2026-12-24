@@ -93,6 +93,7 @@ template elixir/object_serializer.mustache
 template elixir/page.mustache
 template elixir/paginator.mustache
 template elixir/readme.mustache
+template elixir/request_options.mustache
 template elixir/response_headers.mustache
 template elixir/server_configuration.mustache
 template elixir/server_sent_event.mustache

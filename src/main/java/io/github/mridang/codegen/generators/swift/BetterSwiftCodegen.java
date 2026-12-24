@@ -481,6 +481,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             filePlan.add("event_stream.mustache", srcDir, "EventStream.swift");
             filePlan.add("server_sent_event.mustache", srcDir, "ServerSentEvent.swift");
             filePlan.add("stream_options.mustache", srcDir, "StreamOptions.swift");
+            filePlan.add("request_options.mustache", srcDir, "RequestOptions.swift");
             filePlan.add("json_lines_stream.mustache", srcDir, "JsonLinesStream.swift");
             filePlan.add("sse_stream.mustache", srcDir, "SseStream.swift");
             filePlan.add("api_client.mustache", srcDir, "ApiClient.swift");

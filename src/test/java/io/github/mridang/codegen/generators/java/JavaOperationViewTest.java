@@ -505,10 +505,12 @@ class JavaOperationViewTest {
         assertEquals("null", view.timeoutArgument());
         assertEquals("null", view.maxRetriesArgument());
         assertEquals("null", view.rawQueryArgument());
+        assertEquals("null", view.rawBodyArgument());
         decorators.put("optionsParamRequired", true);
         assertEquals("callTimeout", view.timeoutArgument());
         assertEquals("callMaxRetries", view.maxRetriesArgument());
         assertEquals("callRawQuery", view.rawQueryArgument());
+        assertEquals("callRawBody", view.rawBodyArgument());
     }
 
     @Test

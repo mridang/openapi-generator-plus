@@ -16,15 +16,21 @@ module Petstore::Client
     module Options
       # Options for the search_pets_by_owner operation.
       #
-      # The optional +timeout+ (milliseconds), +headers+, +max_retries+ and
-      # +raw_query+ members apply to this call alone: a +timeout+ replaces the
-      # client's end-to-end timeout, +headers+ are sent in addition to (and win
-      # over) the client's default headers, and +max_retries+ replaces the
-      # client's retry count. When nil, the client's own value is used.
+      # The optional +timeout+ (milliseconds), +headers+, +max_retries+,
+      # +raw_query+ and +raw_body+ members apply to this call alone: a
+      # +timeout+ replaces the client's end-to-end timeout, +headers+ are sent
+      # in addition to (and win over) the client's default headers, and
+      # +max_retries+ replaces the client's retry count. When nil, the client's
+      # own value is used.
       #
       # +raw_query+: Query text appended after the encoded query parameters
       # exactly as written, for a parameter the specification does not declare.
       # It may hold only URL query characters and complete percent-encodings.
+      #
+      # +raw_body+: A Hash of field names to JSON values merged into the top
+      # level of a JSON object body after the documented properties, for a
+      # field the specification does not declare. A key named like a documented
+      # property replaces its value.
       # @param owner [String] The owner of the pets to search for; a manager is written `"the boss"` in the records.
       # Example for +owner+ — Example: Ada
       # @param tags [Array<String>] Tags the pets must carry.
@@ -34,9 +40,9 @@ module Petstore::Client
       # @param owners [Array<Tag>] Tag objects the pets must match.
       # @param cursor [String]
       class SearchPetsByOwnerOptions
-        attr_reader :owner, :tags, :ids, :owners, :cursor, :timeout, :headers, :max_retries, :raw_query
+        attr_reader :owner, :tags, :ids, :owners, :cursor, :timeout, :headers, :max_retries, :raw_query, :raw_body
 
-        def initialize(owner:, tags: nil, ids: nil, owners: nil, cursor: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil)
+        def initialize(owner:, tags: nil, ids: nil, owners: nil, cursor: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil)
           @owner = owner
           @tags = tags
           @ids = ids
@@ -46,13 +52,14 @@ module Petstore::Client
           @headers = headers&.dup&.freeze
           @max_retries = max_retries
           @raw_query = raw_query
+          @raw_body = raw_body
           freeze
         end
 
         # Returns a copy of these options with the given members replaced: the
         # same value for every other parameter, the same timeout, retry count,
-        # headers and raw query. A paged list uses it to send each page with its
-        # own cursor.
+        # headers, raw query and raw body. A paged list uses it to send each page
+        # with its own cursor.
         #
         # @param changes [Hash{Symbol => Object}] the members to replace
         # @return [SearchPetsByOwnerOptions] the copy
@@ -64,6 +71,7 @@ module Petstore::Client
             owners: @owners,
             cursor: @cursor,
             timeout: @timeout, headers: @headers, max_retries: @max_retries, raw_query: @raw_query,
+            raw_body: @raw_body,
             **changes
           )
         end

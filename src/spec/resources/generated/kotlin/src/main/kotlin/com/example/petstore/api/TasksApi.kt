@@ -41,7 +41,7 @@ class TasksApi :
 
     /**
      *
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Task
      * @throws ApiException if fails to make API call
      */
@@ -63,6 +63,7 @@ class TasksApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         var path = "/tasks/current"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -82,6 +83,7 @@ class TasksApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "getCurrentTask",
             urlTemplate = "/tasks/current",
         )
