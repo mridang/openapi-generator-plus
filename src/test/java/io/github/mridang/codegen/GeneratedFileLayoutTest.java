@@ -251,6 +251,7 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "node", "abstractapiclient", "TypeScript base class the node and web clients extend");
     allow(ALLOWED_EXTRA, "php", "abstractapiclient", "PHP base class the PSR-18 client extends");
     allow(ALLOWED_EXTRA, "swift", "anycodable", "Swift has no dynamic JSON value type, so one is shipped");
+    allow(ALLOWED_EXTRA, "elixir", "retryinfo", "the description of a retry (D406) in its own file, one module per Elixir file");
     allow(ALLOWED_EXTRA, "elixir", "apimodule", "the macro every generated API module uses");
     allow(ALLOWED_EXTRA, "node", "brand", "TypeScript nominal-type brand helper");
     allow(ALLOWED_EXTRA, "elixir", "responseheaders", "the ResponseHeaders struct that results, errors and streams match on, kept in its own module so it compiles first");

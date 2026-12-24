@@ -668,6 +668,25 @@ defmodule {{moduleName}}.TransportOptionsTest do
     assert opts.req_options == [connect_options: [timeout: 1]]
   end
 
+  @tag bhv: "retries069"
+  test "an idempotency header is off by default and a name that is not a valid header name is refused" do
+    assert {{moduleName}}.TransportOptions.new().idempotency_header == nil
+
+    opts = {{moduleName}}.TransportOptions.new(idempotency_header: "{{{idempotency.exampleHeader}}}")
+    assert opts.idempotency_header == "{{{idempotency.exampleHeader}}}"
+    assert inspect(opts) =~ ~s(idempotency_header: "{{{idempotency.exampleHeader}}}")
+
+    for name <- ["", "Idempotency Key", "Key:", "Key\r\nX-Evil", "Key\n", "Clé"] do
+      assert_raise ArgumentError,
+                   "Invalid idempotencyHeader: must be a valid HTTP header name (got '#{name}')",
+                   fn -> {{moduleName}}.TransportOptions.new(idempotency_header: name) end
+    end
+
+    assert_raise ArgumentError,
+                 "Invalid idempotencyHeader: must be a valid HTTP header name (got '5')",
+                 fn -> {{moduleName}}.TransportOptions.new(idempotency_header: 5) end
+  end
+
   @tag bhv: "misc134"
   test "a zero timeout is refused when the configuration is built with an argument error" do
     assert_raise ArgumentError,
