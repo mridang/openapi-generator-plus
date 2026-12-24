@@ -125,6 +125,7 @@ tasks.register('wasmSite', Sync) {
 		fileTree(root).files.sort().each { file ->
 			def name = root.relativize(file.toPath()).toString().replace('\\', '/')
 			if (name != 'offline.js') {
+				// offline.js stores the module on its own.
 				if (!name.endsWith('.wasm')) {
 					names << name
 				}

@@ -9,9 +9,9 @@ The generator is also built as WebAssembly, so it runs in a web page with no ser
 3. Add the options you need, by name and value. They are the additional properties on the page of each [language](languages/), for example `packageName`.
 4. Press **Generate**. The files appear in a tree, and **Download all as zip** packs them.
 
-The document stays in the page: nothing is uploaded, and the page sends no request to another host. After the first visit it also works without a network.
+The document stays in the page: nothing is uploaded, and the page sends no request to another host. After the first visit it also works without a network. A new release is fetched in the background and used once every tab of the page has been closed.
 
-Two option names are not passed to the language. `openapiNormalizer` takes the rules of the [normaliser](how-it-works.md#normalising-the-specification) as `RULE=value` pairs separated by commas, and `validateSpec` is what the checkbox sets.
+Two option names are not passed to the language. `validateSpec` is what the checkbox sets. `openapiNormalizer` takes the rules of the [normaliser](how-it-works.md#normalising-the-specification) as `RULE=value` pairs separated by commas. The rules of this project need its normaliser named among them, as on the command line, for example `NORMALIZER_CLASS=io.github.mridang.codegen.AdvancedOpenAPINormalizer,EXCLUDE_TAGS=internal`. Without it the run is refused, because the rule would do nothing, and a rule that fails ends the run.
 
 ## Using the npm package
 
@@ -35,8 +35,8 @@ A page with a content security policy needs `'wasm-unsafe-eval'` in `script-src`
 These cannot work in a browser:
 
 * A document that refers to another file or URL. Bundle it into one document first. With validation on, the error names the reference that was not found.
-* The normaliser rule `RUN_SCRIPT`, which reads a script from the disk and needs a JavaScript engine inside the generator.
-* Your own templates, and an `.openapi-generator-ignore` file.
+* The normaliser rule `RUN_SCRIPT`, which reads a script from the disk and needs a JavaScript engine inside the generator. It is refused.
+* Your own templates (`templateDir`, which is refused too), and an `.openapi-generator-ignore` file.
 * The generators of OpenAPI Generator itself. Only the twelve of this project are in the module.
 
 The generator runs on one thread, so a large document takes longer than on a JVM. Its time zone is UTC and its locale English, as in the Docker image.
@@ -47,7 +47,7 @@ Measured in Chromium 159 on a cloud machine with 4 cores, the page served from t
 
 | | |
 |---|---|
-| Module | 64.7 MB, 20.3 MB with gzip, 14.0 MB with Brotli |
+| Module | about 65 MB, 20 MB with gzip, 14 MB with Brotli |
 | Load, from navigation to ready | 2 to 3 s |
 | The petstore of this repository (OpenAPI 3.1, about 500 files) | 2 to 7 s, the first run in a page being the slowest |
 | The Cloudflare document (32 MB, 15,720 Go files) | 2 to 2.5 min, against about 30 s on a JVM with 4 threads |
@@ -68,7 +68,7 @@ cd web && npx playwright install chromium && npm test
 
 The other routes were tried and do not work. TeaVM 0.17.1 stops because its class library lacks more than a hundred classes and members the generator uses, among them `ReentrantLock`, `StringJoiner`, `File.toPath` and `MethodHandles.lookup`. CheerpJ 5.0 runs Java 25 only as a preview, and that fails inside a string concatenation of the generator; its free licence also forbids serving the runtime from anywhere but its own CDN, which rules out an npm package and offline use.
 
-The workflow `publish-wasm.yml` publishes both for a release, and on demand with its `dry-run` input turned off.
+The workflow `publish-wasm.yml` publishes both. GitHub does not start it for a release that another workflow made with its own token, as `release.yml` does, so run it by hand for such a release: `gh workflow run publish-wasm.yml -f tag=v1.2.3 -f dry-run=false`.
 
 ## Licences
 

@@ -22,6 +22,7 @@ import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.io.TempDir;
+import org.openapitools.codegen.config.CodegenConfiguratorUtils;
 
 class InMemoryGeneratorTest {
 
@@ -91,6 +92,10 @@ class InMemoryGeneratorTest {
                 List.of(new GenerationRun.Job(language, language + "-plus", out, properties)),
                 new GenerationRun.Options().validateSpec(false)).get(0);
         assertTrue(outcome.ok(), outcome.firstErrorLine());
+        return filesIn(out);
+    }
+
+    private static SortedMap<String, byte[]> filesIn(Path out) throws IOException {
         final SortedMap<String, byte[]> files = new TreeMap<>();
         try (Stream<Path> walk = Files.walk(out)) {
             for (Path file : walk.filter(Files::isRegularFile).toList()) {
@@ -151,6 +156,46 @@ class InMemoryGeneratorTest {
         assertTrue(all.contains("list_others"));
         assertFalse(some.contains("list_others"));
         assertTrue(some.contains("list_things"));
+    }
+
+    @Test
+    void aRuleOfThisProjectIsAppliedWithItsNormaliserAsOnTheCommandLine(@TempDir Path root) throws IOException {
+        final String document = SMALL.replace("operationId: listThings", "operationId: listThings\n      tags: [Things]")
+                .replace("components:\n", OTHERS + "components:\n");
+        final String rules = "NORMALIZER_CLASS=io.github.mridang.codegen.AdvancedOpenAPINormalizer,EXCLUDE_TAGS=Things";
+        final Map<String, byte[]> files =
+                InMemoryGenerator.generate(document, "python", Map.of("openapiNormalizer", rules));
+        final String all = String.join("\n", texts(files));
+        assertFalse(all.contains("list_things"));
+        assertTrue(all.contains("list_others"));
+
+        final Path spec = root.resolve("openapi.yaml");
+        Files.writeString(spec, document);
+        final LanguageOutcome outcome = GenerationRun.run(spec.toString(), List.of(new GenerationRun.Job("python",
+                "python-plus", root.resolve("out"), Map.of("skipFormatter", "true"),
+                configurator -> CodegenConfiguratorUtils.applyOpenapiNormalizerKvpList(List.of(rules), configurator),
+                null)), new GenerationRun.Options()).get(0);
+        assertTrue(outcome.ok(), outcome.firstErrorLine());
+        assertSameFiles(filesIn(root.resolve("out")), files);
+    }
+
+    @Test
+    void whatWouldHaveNoEffectIsRefused() {
+        final Map<String, Map<String, String>> refused = Map.of(
+                "EXCLUDE_TAGS needs NORMALIZER_CLASS", Map.of("openapiNormalizer", "EXCLUDE_TAGS=Things"),
+                "RUN_SCRIPT reads a script", Map.of("openapiNormalizer", "RUN_SCRIPT=/rules.js"),
+                "templateDir names a folder", Map.of("templateDir", "/templates"));
+        refused.forEach((message, options) -> {
+            final RuntimeException error = assertThrows(RuntimeException.class,
+                    () -> InMemoryGenerator.generate(SMALL, "go", options), message);
+            assertTrue(String.valueOf(error.getMessage()).contains(message), error.getMessage());
+        });
+    }
+
+    @Test
+    void aNormaliserThatFailsEndsTheRun() {
+        assertThrows(RuntimeException.class, () -> InMemoryGenerator.generate(SMALL, "go",
+                Map.of("openapiNormalizer", "NORMALIZER_CLASS=com.example.Missing")));
     }
 
     private static List<String> texts(Map<String, byte[]> files) {

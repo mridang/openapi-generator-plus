@@ -27,6 +27,7 @@ import org.openapitools.codegen.model.WebhooksMap;
 import org.openapitools.codegen.templating.CommonTemplateContentLocator;
 import org.openapitools.codegen.templating.GeneratorTemplateContentLocator;
 import org.openapitools.codegen.templating.TemplateManagerOptions;
+import org.openapitools.codegen.utils.SemVer;
 
 /**
  * The upstream generator, which writes the files of our languages once. Upstream writes the rendered text and
@@ -61,6 +62,9 @@ public class OnceWritingGenerator extends DefaultGenerator {
     /** Told of each file that went elsewhere. */
     private Consumer<String> written = file -> { };
 
+    /** Whether a failure of the normaliser ends the generation. */
+    private boolean normalizesOrFails;
+
     /** The documents this language shares its first stages with other languages through, null when it runs alone. */
     @Nullable
     private final PreparedDocuments shared;
@@ -92,12 +96,18 @@ public class OnceWritingGenerator extends DefaultGenerator {
      */
     @Override
     void configureGeneratorProperties() {
-        if (shared == null) {
+        if (shared == null && !normalizesOrFails) {
             super.configureGeneratorProperties();
             return;
         }
         final CodegenConfig own = config;
-        config = ConfigView.answering(own, Map.of(
+        config = ConfigView.answering(own, shared == null ? Map.of(
+                "getUseOpenapiNormalizer", arguments -> false,
+                // Asked right after the normaliser, and outside the block that catches its failures.
+                "getUseInlineModelResolver", arguments -> {
+                    normalizeOrFail(own);
+                    return own.getUseInlineModelResolver();
+                }) : Map.of(
                 "getUseOpenapiNormalizer", arguments -> false,
                 // Asked after the normaliser. Upstream logs a failure of the normaliser and goes on, so the document
                 // is made here, where a failure ends the language.
@@ -122,11 +132,25 @@ public class OnceWritingGenerator extends DefaultGenerator {
      *
      * @param files where the files go
      * @param written told the path of each file rendered from a template, right after it was written
+     * @param normalizesOrFails whether a failure of the normaliser ends the generation. Upstream logs it and goes on
+     *     with the document as it was, so a caller who asked for a rule and shows no log would not learn of it
      */
-    public OnceWritingGenerator(FileSystem files, Consumer<String> written) {
+    public OnceWritingGenerator(FileSystem files, Consumer<String> written, boolean normalizesOrFails) {
         this(false, null);
         this.elsewhere = files;
         this.written = written;
+        this.normalizesOrFails = normalizesOrFails;
+    }
+
+    /** Runs the normaliser as upstream does, except that a failure is thrown. */
+    private void normalizeOrFail(CodegenConfig own) {
+        if (!own.getUseOpenapiNormalizer()) {
+            return;
+        }
+        if (new SemVer(openAPI.getOpenapi()).atLeast("3.1.0")) {
+            own.openapiNormalizer().put("NORMALIZE_31SPEC", "true");
+        }
+        OpenAPINormalizer.createNormalizer(openAPI, own.openapiNormalizer()).normalize();
     }
 
     @Override

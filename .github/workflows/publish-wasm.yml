@@ -1,12 +1,19 @@
 name: Publish the Browser Build
 
+# A release that a workflow publishes with GITHUB_TOKEN does not start another workflow, so a release made by
+# release.yml needs a run by hand: gh workflow run publish-wasm.yml -f tag=v1.2.3 -f dry-run=false
 on:
   release:
     types: [published]
   workflow_dispatch:
     inputs:
+      tag:
+        description: 'The tag of an existing release to build and publish; empty builds the chosen branch'
+        required: false
+        type: string
       dry-run:
-        description: 'Build and test everything, and publish nothing'
+        description: 'Build and test everything, publish nothing'
+        required: false
         type: boolean
         default: true
 
@@ -18,8 +25,13 @@ defaults:
     working-directory: ./
 
 concurrency:
-  group: ${{ github.workflow }}
+  # A dry run has a group of its own, so that it never takes the place of a publish that waits.
+  group: ${{ github.workflow }}-${{ inputs.dry-run && format('dry-run-{0}', github.run_id) || 'publish' }}
   cancel-in-progress: false
+
+env:
+  # The tag that is built. A dry run of a branch has none.
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
 
 jobs:
   build:
@@ -31,6 +43,18 @@ jobs:
 
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      # npm never takes a version twice, so the package must be the release it is named after.
+      - name: Check the tag
+        if: github.event_name == 'release' || !inputs.dry-run
+        run: |
+          version="$(sed -n 's/^version *= *//p' gradle.properties)"
+          if [ "${TAG}" != "v${version}" ]; then
+            echo "::error::The tag to publish is '${TAG}' and gradle.properties says ${version}"
+            exit 1
+          fi
 
       # Only the Oracle distribution has the tool that compiles to WebAssembly.
       - name: Setup GraalVM

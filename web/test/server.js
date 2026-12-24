@@ -1,12 +1,15 @@
-// Serves the built site as GitHub Pages does: under a folder, with the module compressed.
+// Serves a site as GitHub Pages does: compressed, and kept by the browser for ten minutes.
+//
+//   node test/server.js [folder] [port]
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createGzip } from 'node:zlib';
 
-const ROOT = fileURLToPath(new URL('../../build/wasm/site/', import.meta.url));
+const [, , folder = fileURLToPath(new URL('../../build/wasm/site', import.meta.url)), port = '4173'] = process.argv;
+const ROOT = resolve(folder) + sep;
 const TYPES = {
   '.css': 'text/css',
   '.html': 'text/html; charset=utf-8',
@@ -33,4 +36,4 @@ createServer(async (request, response) => {
     'cache-control': 'max-age=600',
   });
   createReadStream(file).pipe(createGzip({ level: 1 })).pipe(response);
-}).listen(4173);
+}).listen(Number(port));

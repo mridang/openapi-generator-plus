@@ -1,16 +1,14 @@
 package io.github.mridang.codegen;
 
-import ch.qos.logback.classic.Logger;
-import ch.qos.logback.classic.spi.ILoggingEvent;
-import ch.qos.logback.core.Appender;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.rules.*;
 import io.swagger.v3.oas.models.OpenAPI;
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.annotation.Nullable;
-import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * A custom normalizer that applies a series of modular transformations to an
@@ -33,6 +31,12 @@ public class AdvancedOpenAPINormalizer extends StableOpenAPINormalizer {
     private static final String RULE_GARBAGE_COLLECT = "GARBAGE_COLLECT_COMPONENTS";
     private static final String RULE_SCRIPTABLE = "RUN_SCRIPT";
     private static final String RULE_CONTENT_ENCODING = "CONTENT_ENCODING";
+
+    /** The rules that only this normaliser knows; the others ignore them. */
+    static final Set<String> RULES = Set.of(RULE_CONTENT_ENCODING, RULE_STRIP_PARAMS, RULE_CLEAN_EMPTY_REQUEST_BODIES,
+            RULE_ONLY_ALLOW_JSON, RULE_FILTER_PATHS, RULE_FILTER_METHODS, RULE_EXCLUDE_METHODS, RULE_FILTER_TAGS,
+            RULE_EXCLUDE_TAGS, RULE_SCRIPTABLE, RULE_GARBAGE_COLLECT);
+
     @Nullable
     private final Logger customLogger;
     private final Map<String, String> customRules;
@@ -49,23 +53,11 @@ public class AdvancedOpenAPINormalizer extends StableOpenAPINormalizer {
         super(openAPI, inputRules);
         this.customRules = inputRules;
 
-        org.slf4j.Logger slf4jLogger = LoggerFactory.getLogger(AdvancedOpenAPINormalizer.class);
-
-        if (slf4jLogger instanceof Logger logger) {
-            this.customLogger = logger;
-            Logger parentLogger = (Logger) LoggerFactory.getLogger("org.openapitools");
-            Iterator<Appender<ILoggingEvent>> appenderIterator = parentLogger.iteratorForAppenders();
-            while (appenderIterator.hasNext()) {
-                Appender<ILoggingEvent> appender = appenderIterator.next();
-                customLogger.addAppender(appender);
-            }
-            if (parentLogger.getLevel() != null) {
-                customLogger.setLevel(parentLogger.getLevel());
-            }
-            customLogger.setAdditive(false);
-        } else {
-            this.customLogger = null;
-        }
+        // Asked by name: logback is not there in every build of the generator, and naming its types here would keep
+        // this class from being loaded without it.
+        final Logger logger = LoggerFactory.getLogger(AdvancedOpenAPINormalizer.class);
+        this.customLogger = logger.getClass().getName().startsWith("ch.qos.logback.")
+                ? LogbackAppenders.borrow(logger) : null;
 
         getLogger().info("AdvancedOpenAPINormalizer instance created. Rules: {}", customRules);
     }
@@ -75,7 +67,7 @@ public class AdvancedOpenAPINormalizer extends StableOpenAPINormalizer {
      *
      * @return Logger instance
      */
-    private org.slf4j.Logger getLogger() {
+    private Logger getLogger() {
         return customLogger != null ? customLogger : LOGGER;
     }
 

@@ -13,10 +13,15 @@ export async function loadGenerator({ baseUrl = HERE, onDownload = () => {} } = 
     : loadInWorker(new URL(baseUrl, document.baseURI).href, onDownload);
 }
 
+function closedError() {
+  return new DOMException('The generator was closed', 'AbortError');
+}
+
 function loadInWorker(base, onDownload) {
   const worker = new Worker(new URL('worker.js', base));
   // The runs are answered in the order they were asked for.
   const runs = [];
+  let closed = false;
   return new Promise((resolve, reject) => {
     let ready = false;
     const fail = (message) => {
@@ -40,13 +45,18 @@ function loadInWorker(base, onDownload) {
             languages: data.languages,
             generate: (text, language, options = {}, { onProgress = () => {} } = {}) =>
               new Promise((done, failed) => {
-                runs.push({ resolve: done, reject: failed, onProgress });
+                if (closed) {
+                  throw closedError();
+                }
+                // First, because it throws for a value that cannot be sent, and such a run gets no answer.
                 worker.postMessage({ document: text, language, options });
+                runs.push({ resolve: done, reject: failed, onProgress });
               }),
             close() {
+              closed = true;
               worker.terminate();
               for (const run of runs.splice(0)) {
-                run.reject(new DOMException('The generator was closed', 'AbortError'));
+                run.reject(closedError());
               }
             },
           });

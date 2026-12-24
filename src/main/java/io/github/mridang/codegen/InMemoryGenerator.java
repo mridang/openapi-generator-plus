@@ -30,10 +30,13 @@ import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.openapitools.codegen.CodegenConstants;
 import org.openapitools.codegen.OnceWritingGenerator;
 import org.openapitools.codegen.config.CodegenConfigurator;
 import org.openapitools.codegen.config.CodegenConfiguratorUtils;
+import org.openapitools.codegen.utils.OptionUtils;
 
 /**
  * Generates one SDK from a document that is in memory and returns the files, for a caller that has no disk and no
@@ -53,6 +56,10 @@ public final class InMemoryGenerator {
     public static final String OPENAPI_NORMALIZER = "openapiNormalizer";
 
     private static final String SKIP_FORMATTER = "skipFormatter";
+
+    private static final String RUN_SCRIPT = "RUN_SCRIPT";
+
+    private static final String NORMALIZER_CLASS = "NORMALIZER_CLASS";
 
     private static final String ROOT = "/";
 
@@ -134,7 +141,8 @@ public final class InMemoryGenerator {
         try (FileSystem files = Jimfs.newFileSystem(
                 Configuration.unix().toBuilder().setWorkingDirectory(ROOT).build())) {
             GenerationPool.isolated(language, () -> GenerationPool.serially(() -> new OnceWritingGenerator(files,
-                    file -> written.accept(LEADING_SLASHES.matcher(file).replaceFirst("")))
+                    file -> written.accept(LEADING_SLASHES.matcher(file).replaceFirst("")),
+                    options.containsKey(OPENAPI_NORMALIZER))
                     .opts(configurator(location, generator.getName(), options).toClientOptInput()).generate()));
             return read(files.getPath(ROOT));
         } catch (IOException e) {
@@ -149,15 +157,36 @@ public final class InMemoryGenerator {
                 .setInputSpec(location).setOutputDir(ROOT);
         options.forEach((name, value) -> {
             switch (name) {
+                case CodegenConstants.TEMPLATE_DIR -> throw new IllegalArgumentException(
+                        "The option templateDir names a folder, and there is no disk to read it from");
                 case VALIDATE_SPEC -> configurator.setValidateSpec(Boolean.parseBoolean(value));
-                case OPENAPI_NORMALIZER ->
+                case OPENAPI_NORMALIZER -> {
+                    refuseRulesWithoutEffect(OptionUtils.parseCommaSeparatedTuples(value).stream()
+                            .collect(Collectors.toMap(rule -> rule.getLeft().trim(), rule -> rule.getRight().trim(),
+                                    (first, last) -> last)));
                     CodegenConfiguratorUtils.applyOpenapiNormalizerKvpList(List.of(value), configurator);
+                }
                 default -> configurator.addAdditionalProperty(name, value);
             }
         });
         configurator.addAdditionalProperty(SKIP_FORMATTER, "true");
         configurator.addAdditionalProperty(GenerationThreads.OPTION, "1");
         return configurator;
+    }
+
+    /** The rules of this project do nothing without their normaliser, and a caller here sees no log that says so. */
+    private static void refuseRulesWithoutEffect(Map<String, String> rules) {
+        if (rules.containsKey(RUN_SCRIPT)) {
+            throw new IllegalArgumentException(
+                    "The normaliser rule " + RUN_SCRIPT + " reads a script from the disk, and there is none");
+        }
+        final String advanced = AdvancedOpenAPINormalizer.class.getName();
+        final List<String> ours =
+                rules.keySet().stream().filter(AdvancedOpenAPINormalizer.RULES::contains).sorted().toList();
+        if (!ours.isEmpty() && !advanced.equals(rules.get(NORMALIZER_CLASS))) {
+            throw new IllegalArgumentException("The normaliser rule " + String.join(", ", ours) + " needs "
+                    + NORMALIZER_CLASS + "=" + advanced + " in " + OPENAPI_NORMALIZER);
+        }
     }
 
     private static SortedMap<String, byte[]> read(Path root) throws IOException {

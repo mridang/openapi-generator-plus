@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { appendFileSync, cpSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,8 +21,8 @@ function reference(document, language) {
   );
 }
 
-async function openPage(page) {
-  await page.goto('/');
+async function openPage(page, address = '/') {
+  await page.goto(address);
   await ready(page);
 }
 
@@ -121,6 +121,79 @@ test('an error names what failed and the page goes on', async ({ page }) => {
   await expect(page.locator('#source')).toHaveText('example.yaml');
   await generate(page, 'java');
   await expect(page.getByRole('alert')).toBeHidden();
+});
+
+test('a rule of the normaliser is applied, and one without its class is refused', async ({ page }) => {
+  await openPage(page);
+  await page.getByRole('button', { name: 'Use the example' }).click();
+  await expect(page.locator('#source')).toHaveText('example.yaml');
+  await addOption(page, 'openapiNormalizer', 'EXCLUDE_TAGS=Orders');
+  await page.getByLabel('Language').selectOption('go');
+  await page.getByRole('button', { name: 'Generate', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('EXCLUDE_TAGS needs NORMALIZER_CLASS');
+
+  const rules = 'NORMALIZER_CLASS=io.github.mridang.codegen.AdvancedOpenAPINormalizer,EXCLUDE_TAGS=Orders';
+  await page.getByLabel('Option value').last().fill(rules);
+  await generate(page, 'go');
+  await page.locator('#tree summary').filter({ hasText: 'pkg' }).click();
+  await expect(page.locator('#tree [data-path="pkg/books_api.go"]')).toBeVisible();
+  await expect(page.locator('#tree [data-path="pkg/orders_api.go"]')).toHaveCount(0);
+});
+
+test('a call that cannot be sent and a call after closing are refused at once', async ({ page }) => {
+  await openPage(page);
+  const ends = await page.evaluate(async () => {
+    const { loadGenerator } = await import('/engine/index.js');
+    const generator = await loadGenerator();
+    const document = await (await fetch('/example.yaml')).text();
+    const end = (promise) => promise.then((files) => Object.keys(files).length > 0, (error) => error.name);
+    const bad = await end(generator.generate(document, 'go', { packageName: () => {} }));
+    const good = await end(generator.generate(document, 'go'));
+    generator.close();
+    return [bad, good, await end(generator.generate(document, 'go'))];
+  });
+  expect(ends).toEqual(['DataCloneError', true, 'AbortError']);
+});
+
+test('a new release replaces every file once the old pages are closed', async ({ page, context }) => {
+  const site = mkdtempSync(join(tmpdir(), 'opigen-site-'));
+  cpSync(here('../../build/wasm/site'), site, { recursive: true });
+  const server = spawn(process.execPath, [here('server.js'), site, '4174'], { stdio: 'ignore' });
+  const kept = (tab) =>
+    tab.evaluate(async () => {
+      const [name, ...more] = (await caches.keys()).sort();
+      const cache = await caches.open(name);
+      return {
+        more: more.length,
+        fresh: (await (await cache.match('app.js')).text()).includes('// next release'),
+        module: Boolean(await cache.match('engine/generator.js.wasm')),
+      };
+    });
+  try {
+    await expect.poll(() => fetch('http://localhost:4174/').then((r) => r.status, () => 0)).toBe(200);
+    await openPage(page, 'http://localhost:4174/');
+    await expect.poll(() => kept(page)).toEqual({ more: 0, fresh: false, module: true });
+
+    appendFileSync(join(site, 'app.js'), '// next release\n');
+    const script = readFileSync(join(site, 'offline.js'), 'utf8');
+    writeFileSync(join(site, 'offline.js'), script.replace(/'opigen-[0-9a-f]+'/, "'opigen-next'"));
+    await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
+    await page.waitForFunction(async () => (await navigator.serviceWorker.ready).waiting !== null);
+    await page.close();
+
+    // The browser lets the old release go a moment after its last page, so a visit in that moment still gets it.
+    await expect(async () => {
+      const next = await context.newPage();
+      try {
+        await openPage(next, 'http://localhost:4174/');
+        expect(await kept(next)).toEqual({ more: 0, fresh: true, module: true });
+      } finally {
+        await next.close();
+      }
+    }).toPass({ timeout: 60_000, intervals: [1000] });
+  } finally {
+    server.kill();
+  }
 });
 
 test('a run can be cancelled', async ({ page }) => {
