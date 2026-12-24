@@ -718,7 +718,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             filePlan.add("transport_options.mustache", libDir, "transport_options.ex");
             filePlan.add("server_configuration.mustache", libDir, "server_configuration.ex");
             filePlan.add("servers.mustache", libDir, "servers.ex");
-            filePlan.add("errors/api_error.mustache", errorsDir, "api_exception.ex");
+            filePlan.add("errors/api_exception.mustache", errorsDir, "api_exception.ex");
             filePlan.add("errors/serialization_error.mustache", errorsDir, "serialization_exception.ex");
             filePlan.add("errors/oauth2_server_error.mustache", errorsDir, "oauth2_server_exception.ex");
             filePlan.add("errors/oauth2_token_error.mustache", errorsDir, "oauth2_token_exception.ex");
