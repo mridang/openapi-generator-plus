@@ -81,7 +81,7 @@ class CatalogEntry {
     final disc = json['type'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'type' for CatalogEntry",
+        "Missing discriminator property 'type' in CatalogEntry",
       );
     }
     switch (disc) {
@@ -95,7 +95,7 @@ class CatalogEntry {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-          "Unknown discriminator value for CatalogEntry: '$disc'",
+          "Unknown discriminator value '$disc' for CatalogEntry",
         );
     }
   }

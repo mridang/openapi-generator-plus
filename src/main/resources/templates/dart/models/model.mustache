@@ -107,7 +107,7 @@
 {{#requiredDiscriminators}}
     if (disc == null) {
       throw SerializationException(
-          "Missing discriminator property '{{{discriminatorLiteralDouble}}}' for {{classname}}");
+          "Missing discriminator property '{{{discriminatorLiteralDouble}}}' in {{classname}}");
     }
 {{/requiredDiscriminators}}
     switch (disc) {
@@ -122,7 +122,7 @@
 {{/fallbacks}}
 {{#requiredDiscriminators}}
         throw SerializationException(
-            "Unknown discriminator value for {{classname}}: '$disc'");
+            "Unknown discriminator value '$disc' for {{classname}}");
 {{/requiredDiscriminators}}
     }
   }
@@ -485,7 +485,7 @@ class {{classname}} {
 {{#requiredDiscriminators}}
     if (disc == null) {
       throw SerializationException(
-          "Missing discriminator property '{{{discriminatorLiteralDouble}}}' for {{classname}}");
+          "Missing discriminator property '{{{discriminatorLiteralDouble}}}' in {{classname}}");
     }
 {{/requiredDiscriminators}}
     switch (disc) {
@@ -506,7 +506,7 @@ class {{classname}} {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-            "Unknown discriminator value for {{classname}}: '$disc'");
+            "Unknown discriminator value '$disc' for {{classname}}");
     }
 {{/requiredDiscriminators}}
 {{/mappedDecoders}}

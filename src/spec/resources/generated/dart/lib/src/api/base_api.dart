@@ -435,13 +435,7 @@ class BaseApi {
             callHeaders.keys.map((name) => name.toLowerCase()),
           );
         }
-        /* A Cookie header of the call replaces the cookies too (D21). */
-        final ownCookie =
-            callHeaders?.keys.any((name) => name.toLowerCase() == 'cookie') ??
-            false;
-        final cookies = ownCookie
-            ? const <String, String>{}
-            : effectiveAuth.cookieParams();
+        final cookies = effectiveAuth.cookieParams();
         if (cookies.isNotEmpty) {
           /* RFC 6265 — don't URL-encode cookie name/value; most cookie
              parsers don't URL-decode, so `=` (base64 padding) would
@@ -465,11 +459,14 @@ class BaseApi {
             return '${e.key}=${e.value}';
           }).toList();
           final cookieStr = cookieParts.join('; ');
-          /* An empty Cookie header counts as absent. */
-          final existing = headers['Cookie'] ?? '';
-          headers['Cookie'] = existing.isEmpty
-              ? cookieStr
-              : '$existing; $cookieStr';
+          /* A Cookie header of the caller, in any case, is joined with the
+             credential, which comes last; an empty one counts as absent (D404). */
+          final own = headers.keys.firstWhere(
+            (name) => name.toLowerCase() == 'cookie',
+            orElse: () => 'Cookie',
+          );
+          final existing = headers[own] ?? '';
+          headers[own] = existing.isEmpty ? cookieStr : '$existing; $cookieStr';
         }
       }
 

@@ -40,7 +40,8 @@ class DeviceAuthorization {
   /// Seconds until the device code expires.
   final int expiresIn;
 
-  /// Seconds to wait between two polls (5 when the server sent none).
+  /// Seconds to wait between two polls (5 when the server sent none or
+  /// a value that is not a lifetime).
   final int interval;
 
   /// Creates a device authorization value.
@@ -198,9 +199,12 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
           'Device authorization expired before the user approved it',
         );
       }
-      await raceCancellation(sleepBeforePoll(Duration(seconds: interval)), [
-        cancellationToken,
-      ]);
+      if (interval > 0) {
+        await raceCancellation(sleepBeforePoll(Duration(seconds: interval)), [
+          cancellationToken,
+        ]);
+      }
+      throwIfCancelled([cancellationToken]);
       try {
         await _tokenManager.exchange(
           _tokenUrl,
@@ -263,7 +267,6 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
     final userCode = requireField('user_code');
     final verificationUri = requireField('verification_uri');
     final complete = parsed['verification_uri_complete'];
-    final interval = parsed['interval'];
     return DeviceAuthorization(
       deviceCode: deviceCode,
       userCode: userCode,
@@ -272,9 +275,10 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
           ? complete
           : null,
       expiresIn: OAuth2TokenManager.lifetimeSeconds(parsed['expires_in']),
-      interval: interval == null
-          ? _defaultIntervalSeconds
-          : OAuth2TokenManager.lifetimeSeconds(interval),
+      interval: OAuth2TokenManager.lifetimeSeconds(
+        parsed['interval'],
+        malformed: _defaultIntervalSeconds,
+      ),
     );
   }
 

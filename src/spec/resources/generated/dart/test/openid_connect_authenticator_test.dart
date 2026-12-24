@@ -730,7 +730,7 @@ void main() {
                 .having(
                   (e) => e.message,
                   'message',
-                  'OIDC discovery document is not a JSON object',
+                  'The discovery document is not a JSON object',
                 )
                 .having((e) => e.cause, 'cause', isNull)
                 .having(
@@ -801,7 +801,7 @@ void main() {
                 .having(
                   (e) => e.message,
                   'message',
-                  'OIDC discovery document is not valid JSON',
+                  'The discovery document is not valid JSON',
                 )
                 .having((e) => e.cause, 'cause', isNull),
           ),

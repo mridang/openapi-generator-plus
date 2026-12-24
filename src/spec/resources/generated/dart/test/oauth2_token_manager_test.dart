@@ -2026,10 +2026,10 @@ void main() {
         await expectLater(
           auth.authHeadersAsync(),
           throwsA(
-            isA<StateError>().having(
+            isA<OAuth2TokenException>().having(
               (e) => e.message,
               'message',
-              'The access token has expired and no refresh token is held; authorize again.',
+              'The access token has expired and no refresh token is held',
             ),
           ),
         );
@@ -2038,19 +2038,27 @@ void main() {
     );
 
     test(
-      'a negative interval or lifetime of a device response counts as zero',
+      'a negative or malformed interval is five seconds and such a lifetime is zero',
       tags: ['langdart114'],
       () async {
-        final auth = _InstantDeviceAuthenticator()
-          ..setApiClient(
-            _FakeApiClient()..enqueue(
-              '{"device_code":"d","user_code":"u","verification_uri":"https://v","expires_in":-1,"interval":-1}',
-            ),
-          );
+        for (final raw in ['-1', '"3600."', '".5"', '"abc"', 'true']) {
+          final auth = _InstantDeviceAuthenticator()
+            ..setApiClient(
+              _FakeApiClient()..enqueue(
+                '{"device_code":"d","user_code":"u","verification_uri":"https://v","expires_in":$raw,"interval":$raw}',
+              ),
+            );
 
-        final authorization = await auth.requestDeviceAuthorization();
-        expect(authorization.interval, equals(0));
-        expect(authorization.expiresIn, equals(0));
+          final authorization = await auth.requestDeviceAuthorization();
+          expect(authorization.interval, equals(5), reason: raw);
+          expect(authorization.expiresIn, equals(0), reason: raw);
+        }
+
+        final client = _FakeApiClient()
+          ..enqueue('{"access_token":"device_tok","expires_in":3600}');
+        final auth = _InstantDeviceAuthenticator()..setApiClient(client);
+        await auth.pollForToken(_deviceAuthorization(interval: 0));
+        expect(auth.pauses, isEmpty, reason: 'a wait of zero is skipped');
       },
     );
 

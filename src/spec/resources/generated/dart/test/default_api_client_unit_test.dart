@@ -3258,7 +3258,7 @@ void main() {
             isA<ArgumentError>().having(
               (e) => e.message,
               'message',
-              "Header 'X-Bad' must not contain CR, LF, or NUL characters",
+              "Header 'X-Bad' must not contain CR, LF or NUL characters",
             ),
           ),
         );
@@ -3280,7 +3280,7 @@ void main() {
                   (e) => e.message,
                   'message',
                   equals(
-                    "Header 'Authorization' must not contain CR, LF, or NUL characters",
+                    "Header 'Authorization' must not contain CR, LF or NUL characters",
                   ),
                 )
                 .having((e) => e.invalidValue, 'invalidValue', isNull)
@@ -4102,7 +4102,7 @@ void main() {
     test(
       'a deadline that expires during connection or body send raises the timeout error not a connection error',
       tags: ['transport072'],
-      () {
+      () async {
         // The wording dart:io uses when HttpClient.connectionTimeout expires.
         expect(
           AbstractApiClient.isTimeoutMessage(
@@ -4114,6 +4114,29 @@ void main() {
         expect(
           AbstractApiClient.isTimeoutMessage('Connection refused'),
           isFalse,
+        );
+
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .timeout(1500)
+              .httpClient(
+                MockClient(
+                  (_) async => throw http.ClientException(
+                    'HTTP connection timed out after 0:00:01.500000, host: 192.0.2.1, port: 80',
+                  ),
+                ),
+              )
+              .build(),
+        );
+        await expectLater(
+          client.sendRequest('GET', 'http://192.0.2.1/x', {}, null),
+          throwsA(
+            isA<NetworkTimeoutException>().having(
+              (e) => e.message,
+              'message',
+              'Request timed out after 1500 ms',
+            ),
+          ),
         );
       },
     );
@@ -7523,7 +7546,7 @@ void main() {
               isA<StateError>().having(
                 (e) => e.message,
                 'message',
-                'The stream is closed',
+                'The byte stream is closed',
               ),
             ),
           );

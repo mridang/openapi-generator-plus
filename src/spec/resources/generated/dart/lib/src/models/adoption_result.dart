@@ -83,7 +83,7 @@ class AdoptionResult {
     final disc = json['outcome'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'outcome' for AdoptionResult",
+        "Missing discriminator property 'outcome' in AdoptionResult",
       );
     }
     switch (disc) {
@@ -97,7 +97,7 @@ class AdoptionResult {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-          "Unknown discriminator value for AdoptionResult: '$disc'",
+          "Unknown discriminator value '$disc' for AdoptionResult",
         );
     }
   }

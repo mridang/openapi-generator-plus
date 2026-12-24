@@ -312,11 +312,11 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     try {
       decoded = jsonDecode(response.body);
     } on FormatException {
-      throw SerializationException('OIDC discovery document is not valid JSON');
+      throw SerializationException('The discovery document is not valid JSON');
     }
     if (decoded is! Map<String, dynamic>) {
       throw SerializationException(
-        'OIDC discovery document is not a JSON object',
+        'The discovery document is not a JSON object',
       );
     }
     final authorizationEndpoint = decoded['authorization_endpoint'];

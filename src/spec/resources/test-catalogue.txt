@@ -721,7 +721,7 @@ langdart095 | A union that holds nothing is refused with an error that names it 
 langdart096 | A scalar anyOf keeps every variant its JSON value decodes as and equals the union a constructor builds from it
 langdart097 | Only the first rel parameter of a Link header link counts, even when it is empty
 langdart098 | The printed transport options mask a proxy user name that stands alone and keep the rest of the URL
-langdart099 | A Cookie header of the call replaces the cookies of the authenticator
+langdart099 | A Cookie header of the call is joined with the cookies of the authenticator, which come last
 langdart100 | An empty Cookie header counts as absent, so the credential cookies carry no leading separator
 langdart101 | A discovery document that is not JSON is refused with one text and no parser detail
 langdart102 | The discovery request is retried under the retry settings of the transport
@@ -736,8 +736,10 @@ langdart110 | An integer bound above two to the power 53 is compared exactly
 langdart111 | A bounded read of a refused stream returns the response a buffered call would have
 langdart112 | The Makefile has the targets the other SDKs have for install, build and static analysis
 langdart113 | A pattern with start and end anchors refuses a second line and a trailing line feed
-langdart114 | A negative interval or lifetime in a device authorization response counts as zero
+langdart114 | A negative or malformed interval of a device response is five seconds, a lifetime of that kind is zero, and a wait of zero is skipped
 langdart115 | The operation docs name the server argument and all four per-call settings, and the examples of an option stand on its class only
+langdart116 | A body of white space goes to the decoder, a string answer is decoded as JSON and a binary answer is never parsed
+langdart117 | An exploded object field that shares its name with another query parameter leaves both pairs in declaration order
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
 langelixir002 | A server variable must declare a default value, and omitting it is an error.
 langelixir003 | An array body where an object is expected raises a serialization error rather than an access error.

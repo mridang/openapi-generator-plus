@@ -81,7 +81,7 @@ class PetFood {
     final disc = json['foodType'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'foodType' for PetFood",
+        "Missing discriminator property 'foodType' in PetFood",
       );
     }
     switch (disc) {
@@ -95,7 +95,7 @@ class PetFood {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-          "Unknown discriminator value for PetFood: '$disc'",
+          "Unknown discriminator value '$disc' for PetFood",
         );
     }
   }

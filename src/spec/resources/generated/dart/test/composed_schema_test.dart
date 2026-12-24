@@ -997,11 +997,11 @@ void main() {
         );
         expect(
           () => PetFood.fromJson(<String, dynamic>{'weightKg': 2.5}),
-          refused("Missing discriminator property 'foodType' for PetFood"),
+          refused("Missing discriminator property 'foodType' in PetFood"),
         );
         expect(
           () => PetFood.fromJson(<String, dynamic>{'foodType': 'raw'}),
-          refused("Unknown discriminator value for PetFood: 'raw'"),
+          refused("Unknown discriminator value 'raw' for PetFood"),
         );
       },
     );

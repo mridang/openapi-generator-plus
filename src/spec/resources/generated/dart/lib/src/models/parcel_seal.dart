@@ -70,7 +70,7 @@ class ParcelSeal {
     final disc = json['kind'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'kind' for ParcelSeal",
+        "Missing discriminator property 'kind' in ParcelSeal",
       );
     }
     switch (disc) {
@@ -84,7 +84,7 @@ class ParcelSeal {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-          "Unknown discriminator value for ParcelSeal: '$disc'",
+          "Unknown discriminator value '$disc' for ParcelSeal",
         );
     }
   }

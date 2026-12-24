@@ -26,7 +26,7 @@ abstract class Vehicle {
     final disc = json['vehicleType'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'vehicleType' for Vehicle",
+        "Missing discriminator property 'vehicleType' in Vehicle",
       );
     }
     switch (disc) {
@@ -36,7 +36,7 @@ abstract class Vehicle {
         return Truck.fromJson(json);
       default:
         throw SerializationException(
-          "Unknown discriminator value for Vehicle: '$disc'",
+          "Unknown discriminator value '$disc' for Vehicle",
         );
     }
   }

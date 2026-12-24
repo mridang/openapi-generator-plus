@@ -142,6 +142,12 @@ Future<ApiHttpResponse> sendIdempotent(
         timeout: retries == 0 ? null : left(),
         noDefaultHeaders: true,
       );
+    } on NetworkTimeoutException catch (e) {
+      /* A retry runs on what is left, and the text names the whole timeout. */
+      failure = retries == 0 || budget == null
+          ? e
+          : NetworkTimeoutException(
+              message: 'Request timed out after $budget ms', cause: e);
     } on NetworkException catch (e) {
       failure = e;
     }

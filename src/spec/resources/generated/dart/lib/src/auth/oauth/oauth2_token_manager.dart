@@ -237,8 +237,8 @@ class OAuth2TokenManager {
     }
 
     if (params['grant_type'] == 'refresh_token' && _refreshToken.isEmpty) {
-      throw StateError(
-        'The access token has expired and no refresh token is held; authorize again.',
+      throw OAuth2TokenException(
+        'The access token has expired and no refresh token is held',
       );
     }
     await _fetchToken(tokenUrl, params, extraHeaders, cancellationToken);
@@ -342,11 +342,12 @@ class OAuth2TokenManager {
   }
 
   /// A lifetime in whole seconds read like a token response's `expires_in`:
-  /// an integer, a floored float or a plain decimal string; anything else is
-  /// `0`, and a value past one year is one year.
-  static int lifetimeSeconds(Object? raw) {
+  /// an integer, a floored float or a plain decimal string, where a value past
+  /// one year is one year. Anything else, a negative value included, is
+  /// [malformed].
+  static int lifetimeSeconds(Object? raw, {int malformed = 0}) {
     final seconds = _parseExpiresIn(raw);
-    return seconds < 0 ? 0 : seconds;
+    return seconds == null || seconds < 0 ? malformed : seconds;
   }
 
   /// Invalidates the cached access token so that the next call to
@@ -505,7 +506,7 @@ class OAuth2TokenManager {
        * parse digit strings; on anything unparseable or non-positive,
        * mark the token as immediately stale so the next call refetches
        * (preferable to caching a token of unknown lifetime forever). */
-      final expiresIn = _parseExpiresIn(parsed['expires_in']);
+      final expiresIn = lifetimeSeconds(parsed['expires_in']);
       if (expiresIn > 0) {
         _tokenExpiry = _clock.now().add(
           Duration(seconds: expiresIn) - _marginFor(expiresIn),
@@ -579,12 +580,11 @@ class OAuth2TokenManager {
   }
 
   /// Defensive parse of the `expires_in` field per RFC 6749 §5.1.
-  /// Returns `0` (the token is treated as stale) when unparseable, non-finite
-  /// or non-positive. Accepts integers, floors floats, parses digit strings
+  /// Returns null when unparseable or non-finite. Accepts integers, floors floats, parses digit strings
   /// (e.g. `"3600"` from Salesforce) and clamps every result to one year.
-  static int _parseExpiresIn(Object? raw) {
+  static int? _parseExpiresIn(Object? raw) {
     if (raw == null) {
-      return 0;
+      return null;
     }
     if (raw is int) {
       return raw > _maxExpiresInSeconds ? _maxExpiresInSeconds : raw;
@@ -595,21 +595,21 @@ class OAuth2TokenManager {
     if (raw is String) {
       final trimmed = raw.trim();
       if (!_expiresInPattern.hasMatch(trimmed)) {
-        return 0;
+        return null;
       }
       final parsed = double.parse(trimmed);
       /* A digit run too long for a double parses to Infinity; it is still a
        * well-formed lifetime, so it saturates to the ceiling. */
       return parsed.isInfinite ? _maxExpiresInSeconds : _clampSeconds(parsed);
     }
-    return 0;
+    return null;
   }
 
   /// Floors a finite [seconds] value and clamps it to the one-year ceiling
-  /// before it is converted to an int; NaN and Infinity give `0`.
-  static int _clampSeconds(double seconds) {
+  /// before it is converted to an int; NaN and Infinity give null.
+  static int? _clampSeconds(double seconds) {
     if (seconds.isNaN || seconds.isInfinite) {
-      return 0;
+      return null;
     }
     if (seconds >= _maxExpiresInSeconds) {
       return _maxExpiresInSeconds;

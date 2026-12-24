@@ -14,10 +14,10 @@ import 'package:{{packageName}}/src/api/base_api.dart';
 
 import 'fake_clock.dart';
 import 'package:{{packageName}}/src/body_source.dart' show multipartBody;
-import 'package:{{packageName}}/src/object_serializer.dart' show deserialize;
+import 'package:{{packageName}}/src/object_serializer.dart' show deserialize, deserializeRaw;
 import 'package:{{packageName}}/src/link_header.dart';
 import 'package:{{packageName}}/src/retry_after.dart';
-import 'package:{{packageName}}/src/value_serializer.dart' show AllowReservedValue, EncodedPart, maybeAllowReserved;
+import 'package:{{packageName}}/src/value_serializer.dart' show AllowReservedValue, EncodedPart, ExplodedObject, maybeAllowReserved;
 
 import 'testcontainers_helper.dart';
 
@@ -1478,14 +1478,61 @@ void main() {
       }
     });
 
-    test('a Cookie header of the call replaces the cookies of the authenticator', tags: ['langdart099'], () async {
+    test('a Cookie header of the call is joined with the credential cookies which come last', tags: ['langdart099'], () async {
       final client = _ScriptedApiClient([_reply(200)]);
       final api = _RecordingApi(client, authenticator: _BaseApiAuth(cookies: {'sid': 'abc'}));
 
       await api.invokeApi(method: 'GET', path: '/x', callHeaders: const {'cookie': 'x=1'});
 
-      expect(client.sentHeaders.single['cookie'], equals('x=1'));
+      expect(client.sentHeaders.single['cookie'], equals('x=1; sid=abc'));
       expect(client.sentHeaders.single, isNot(contains('Cookie')));
+    });
+
+    test('a white space body is decoded a string is JSON decoded and binary is never parsed', tags: ['langdart116'], () async {
+      ApiHttpResponse answer(String body, [String? type]) => ApiHttpResponse(
+          statusCode: 200,
+          body: body,
+          headers: ResponseHeaders.fromMap({if (type != null) 'content-type': type}));
+      Future<ApiResult<String>> text(ApiHttpResponse reply) =>
+          _RecordingApi(_ScriptedApiClient([reply])).invokeApiForResult<String>(
+            method: 'GET',
+            path: '/x',
+            returnType: 'String',
+            deserialize: (body) => deserializeRaw(body) as String,
+          );
+
+      expect((await text(answer('"pong"', 'application/json'))).data, equals('pong'));
+      expect((await text(answer('"pong"'))).data, equals('pong'));
+      expect((await text(answer('', 'application/json'))).data, isNull);
+      for (final reply in [answer('\n', 'application/json'), answer('pong')]) {
+        await expectLater(text(reply), throwsA(isA<SerializationException>()));
+      }
+
+      for (final body in ['"dGVzdA=="', '[1,2,3]', '5', 'null']) {
+        final server = await RawServer.serve((self, socket, hit, head) async {
+          await rawHead(socket, 200, ['Content-Type: application/json', 'Content-Length: ${body.length}']);
+          socket.add(utf8.encode(body));
+          await socket.flush();
+        });
+        try {
+          final result = await BaseApi(
+            apiClient: DefaultApiClient(),
+            config: ConfigurationBuilder().baseUrl(server.url('')).build(),
+          ).invokeApiForStream(method: 'GET', path: '/items/blob');
+          expect(utf8.decode(await result.data!.readAll()), equals(body));
+        } finally {
+          await server.close();
+        }
+      }
+    });
+
+    test('an exploded object field named like another query parameter leaves both pairs', tags: ['langdart117'], () async {
+      final client = _CapturingApiClient();
+      await _RecordingApi(client).invokeApi(method: 'GET', path: '/x', queryParams: {
+        'criteria': const ExplodedObject([('limit', '1'), ('breed', 'pug')]),
+        'limit': '2',
+      });
+      expect(client.capturedUrl, endsWith('/x?limit=1&breed=pug&limit=2'));
     });
 
     test('an empty Cookie header counts as absent before the credential cookies', tags: ['langdart100'], () async {

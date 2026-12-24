@@ -70,7 +70,7 @@ class TicketProof {
     final disc = json['method'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'method' for TicketProof",
+        "Missing discriminator property 'method' in TicketProof",
       );
     }
     switch (disc) {
@@ -84,7 +84,7 @@ class TicketProof {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-          "Unknown discriminator value for TicketProof: '$disc'",
+          "Unknown discriminator value '$disc' for TicketProof",
         );
     }
   }

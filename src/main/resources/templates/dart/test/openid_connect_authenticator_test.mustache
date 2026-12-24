@@ -527,7 +527,7 @@ void main() {
       await expectLater(
         auth.buildAuthorizationUrl(),
         throwsA(isA<SerializationException>()
-            .having((e) => e.message, 'message', 'OIDC discovery document is not a JSON object')
+            .having((e) => e.message, 'message', 'The discovery document is not a JSON object')
             .having((e) => e.cause, 'cause', isNull)
             .having((e) => e.toString(), 'text', isNot(contains('leaked-body')))),
       );
@@ -568,7 +568,7 @@ void main() {
       await expectLater(
         auth.buildAuthorizationUrl(),
         throwsA(isA<SerializationException>()
-            .having((e) => e.message, 'message', 'OIDC discovery document is not valid JSON')
+            .having((e) => e.message, 'message', 'The discovery document is not valid JSON')
             .having((e) => e.cause, 'cause', isNull)),
       );
     });

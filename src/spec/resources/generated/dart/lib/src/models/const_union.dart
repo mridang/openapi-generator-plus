@@ -81,7 +81,7 @@ class ConstUnion {
     final disc = json['object'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'object' for ConstUnion",
+        "Missing discriminator property 'object' in ConstUnion",
       );
     }
     switch (disc) {
@@ -95,7 +95,7 @@ class ConstUnion {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-          "Unknown discriminator value for ConstUnion: '$disc'",
+          "Unknown discriminator value '$disc' for ConstUnion",
         );
     }
   }
