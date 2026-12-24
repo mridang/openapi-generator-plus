@@ -2783,6 +2783,13 @@ describe Petstore::Client::Api::BaseApi do
     _(idempotency_keys(seen).uniq.length).must_equal 1
     _(seen.map { |headers| headers['x-request-id'] }.uniq.length).must_equal 2
 
+    # A call to an endpoint the specification does not describe gets a key as well.
+    seen = [] # : Array[Hash[String, String]]
+    hooked_api(nil, scripted_client([503], seen, keyed_options)).request('POST', '/undocumented')
+    _(seen.length).must_equal 2
+    _(idempotency_keys(seen).compact.length).must_equal 2
+    _(idempotency_keys(seen).uniq.length).must_equal 1
+
     # The hook may replace the key, and its own value is then the one repeated.
     replaced = [] # : Array[Hash[String, String]]
     hook = RecordingCallHook.new { |headers| headers['Idempotency-Key'] = 'from-hook' }
@@ -3221,6 +3228,15 @@ describe Petstore::Client::Api::BaseApi do
     options = Petstore::Client::TransportOptions.builder.cancellation_token(token)
     assert_raises(Petstore::Client::Errors::CancelledException) do
       hooked_call(hooked_api(cancelling, scripted_client([503], sent, options)))
+    end
+    _(sent.length).must_equal 1
+
+    # The token of one call alone is honoured the same way.
+    token = Petstore::Client::CancellationToken.new
+    sent = [] # : Array[Hash[String, String]]
+    assert_raises(Petstore::Client::Errors::CancelledException) do
+      hooked_api(cancelling, scripted_client([503], sent))
+        .request('GET', '/items', nil, nil, nil, Petstore::Client::RequestOptions.new(cancellation_token: token))
     end
     _(sent.length).must_equal 1
   end
