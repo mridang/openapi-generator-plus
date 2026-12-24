@@ -436,8 +436,33 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <summary>
+    /// Whether a response is worth another attempt. An <c>X-Should-Retry</c> header of
+    /// <c>true</c> or <c>false</c> decides for a status of 400 or more; without it, or with
+    /// another value, the status decides (<see cref="IsRetryableStatus"/>). A status below 400
+    /// is never retried.
+    /// </summary>
+    internal static bool ShouldRetry(int status, ResponseHeaders responseHeaders)
+    {
+        if (status < 400)
+        {
+            return false;
+        }
+        string hint = (ResponseHeaders.FirstOf(responseHeaders.GetValues("X-Should-Retry")) ?? "").Trim();
+        if (string.Equals(hint, "true", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+        if (string.Equals(hint, "false", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+        return IsRetryableStatus(status);
+    }
+
+    /// <summary>
     /// The wait before retry number <paramref name="attempt"/> (0 for the first
-    /// retry): the server's <c>Retry-After</c> (seconds or an HTTP date, capped
+    /// retry): the server's <c>Retry-After-Ms</c> (milliseconds, capped at 60 s), else its
+    /// <c>Retry-After</c> (seconds or an HTTP date, capped
     /// at 60 s) when it sent a usable one, otherwise 0.5 s doubling to 8 s with
     /// up to 25% jitter taken off. <paramref name="jitter"/> is a sample in
     /// [0, 1).
@@ -449,6 +474,12 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         double jitter
     )
     {
+        string retryAfterMs = (ResponseHeaders.FirstOf(responseHeaders.GetValues("Retry-After-Ms")) ?? "").Trim();
+        if (RetryAfterSeconds().IsMatch(retryAfterMs))
+        {
+            double millis = double.Parse(retryAfterMs, System.Globalization.CultureInfo.InvariantCulture);
+            return TimeSpan.FromMilliseconds(Math.Min(Math.Floor(millis), MaxRetryAfterSeconds * 1000));
+        }
         string? retryAfter = ResponseHeaders.FirstOf(responseHeaders.GetValues("Retry-After"));
         if (retryAfter is not null && ParseRetryAfter(retryAfter, now) is { } waited)
         {
@@ -823,7 +854,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 if (
                     !canRetry
                     || attempt >= effectiveMaxRetries
-                    || !IsRetryableStatus(statusOf(result))
+                    || !ShouldRetry(statusOf(result), headersOf(result))
                 )
                 {
                     return result;

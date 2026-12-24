@@ -2758,6 +2758,53 @@ test('the retry after header is read by one grammar and any other value falls ba
     ['Thu, 31 Feb 2094 08:49:47 GMT', null],
 ]);
 
+test('an X-Should-Retry header decides whether an error response is retried', function (): void {
+    /** @var \ArrayObject<int, string> $log */
+    $log = new \ArrayObject();
+    $forced = retryTestClient([[400, ['X-Should-Retry' => ' TRUE ']], 200], null, $log);
+    $response = $forced->sendWithRetries('GET', 'http://example.com/limited', static fn (): array => [], null);
+    expect($response->statusCode)->toBe(200);
+    expect(count($log))->toBe(2);
+
+    $log = new \ArrayObject();
+    $forbidden = retryTestClient([[503, ['X-Should-Retry' => 'False']], 200], null, $log);
+    $response = $forbidden->sendWithRetries('GET', 'http://example.com/limited', static fn (): array => [], null);
+    expect($response->statusCode)->toBe(503);
+    expect(count($log))->toBe(1);
+
+    $log = new \ArrayObject();
+    $unknown = retryTestClient([[503, ['X-Should-Retry' => 'maybe']], 200], null, $log);
+    $response = $unknown->sendWithRetries('GET', 'http://example.com/limited', static fn (): array => [], null);
+    expect($response->statusCode)->toBe(200);
+    expect(count($log))->toBe(2);
+
+    $log = new \ArrayObject();
+    $plain = retryTestClient([[400, ['X-Should-Retry' => 'maybe']], 200], null, $log);
+    $response = $plain->sendWithRetries('GET', 'http://example.com/limited', static fn (): array => [], null);
+    expect($response->statusCode)->toBe(400);
+    expect(count($log))->toBe(1);
+})->group('retries064');
+
+test('a Retry-After-Ms header in milliseconds wins over Retry-After', function (): void {
+    $pausesFor = static function (array $headers, ?TransportOptions $options = null): array {
+        /** @var \ArrayObject<int, string> $log */
+        $log = new \ArrayObject();
+        $client = retryTestClient([[503, $headers], 200], $options, $log);
+        $client->sendWithRetries('GET', 'http://example.com/limited', static fn (): array => [], null);
+
+        return $client->pauses;
+    };
+
+    expect($pausesFor(['Retry-After-Ms' => '250', 'Retry-After' => '7']))->toBe([0.25]);
+    expect($pausesFor(['Retry-After-Ms' => '12.5']))->toBe([0.012]);
+    $roomy = TransportOptions::builder()->timeout(120000)->build();
+    expect($pausesFor(['Retry-After-Ms' => '900000'], $roomy))->toBe([60.0]);
+    expect($pausesFor(['Retry-After' => '7']))->toBe([7.0]);
+    expect($pausesFor(['Retry-After-Ms' => 'soon', 'Retry-After' => '7']))->toBe([7.0]);
+    expect($pausesFor(['Retry-After-Ms' => '-5']))->toBe([0.5]);
+    expect($pausesFor(['X-Other' => '1']))->toBe([0.5]);
+})->group('retries065');
+
 test('the retries never extend the end to end timeout', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
