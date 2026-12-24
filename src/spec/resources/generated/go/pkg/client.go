@@ -13,6 +13,7 @@ package petstore
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"petstore/pkg/auth"
@@ -206,6 +207,33 @@ func (c *Client) StoreApi() StoreApiInterface {
 // Tasks field.
 func (c *Client) TasksApi() TasksApiInterface {
 	return c.Tasks
+}
+
+// Request sends a request to an endpoint the specification does not describe.
+// It goes through the same authentication (the authenticator the client was
+// built with), default headers, call hook (operation id
+// request, the path as the URL template), retries,
+// redirects, timeout and typed errors as a documented call, and returns the
+// status, the headers, the raw body and, when the response is JSON and not
+// empty, the decoded value as Data.
+//
+// The method is one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case. The path
+// either starts with "/" and is joined to the base URL, or is an absolute http
+// or https URL; it is sent as written, a "?" in it starts the query and query
+// is appended after it with "&". A query value is a string, a number, a boolean
+// or a list of those (the key repeats); a nil value is left out; the keys are
+// sent in sorted order. headers win over the default headers. The body is any
+// JSON value, sent as application/json unless headers set a content type; a nil
+// body sends none. The per-call options WithTimeout, WithMaxRetries and
+// WithHeaders apply as they do to an operation. A refused method or path
+// returns ErrUnsupportedMethod or ErrInvalidRequestPath before any request.
+//
+//	result, err := client.Request(ctx, "POST", "/v1/experimental", map[string]any{"verbose": true}, nil, map[string]any{"name": "rex"})
+func (c *Client) Request(ctx context.Context, method, path string, query map[string]any, headers map[string]string, body any, opts ...RequestOption) (*ApiResult[any], error) {
+	if c.apiClient == nil || c.config == nil {
+		return nil, errors.New("the client was not built by a constructor, so it has no transport")
+	}
+	return newBaseApi(c.apiClient, c.config, c.authenticator).request(ctx, method, path, query, headers, body, opts)
 }
 
 // NewClient creates a new client with the given authenticator and transport options.

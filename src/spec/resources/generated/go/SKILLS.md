@@ -589,7 +589,36 @@ func createAdoptionWithCancel(client *petstore.Client, adoption models.Adoption,
 
 ### Per-call options
 
-Every operation, also one with no parameters and no security, takes `RequestOption` values as its last arguments: `WithTimeout(time.Duration)`, `WithHeaders(map[string]string)`, `WithMaxRetries(int)`, `WithRawQuery(string)` and, for an operation with several request content types, `WithRequestContentType(string)`. `WithRawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An option left out keeps the client's setting.
+Every operation, also one with no parameters and no security, takes `RequestOption` values as its last arguments: `WithTimeout(time.Duration)`, `WithHeaders(map[string]string)`, `WithMaxRetries(int)`, `WithRawBody(map[string]any)`, `WithRawQuery(string)` and, for an operation with several request content types, `WithRequestContentType(string)`. `WithRawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An option left out keeps the client's setting.
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `WithRawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `Request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+```go file
+import (
+	"context"
+
+	"petstore/pkg"
+)
+
+func newExtraFields() petstore.RequestOption {
+	return petstore.WithRawBody(map[string]any{"experimental": true, "tags": []string{"beta"}})
+}
+
+func callUndocumented(ctx context.Context, client *petstore.Client) (any, error) {
+	result, err := client.Request(ctx, "POST", "/v1/experimental", map[string]any{"verbose": true}, nil, map[string]any{"name": "rex"})
+	if err != nil {
+		return nil, err
+	}
+	if result.Data == nil {
+		return nil, nil
+	}
+	return *result.Data, nil
+}
+```
+
+In Go a map has no order, so the keys of `WithRawBody` that no documented property has are added in sorted order, and the keys of the `query` of `Request` are sent in sorted order. `Request` takes the same `RequestOption` values as an operation (`WithTimeout`, `WithMaxRetries`, `WithHeaders`, and `WithRawBody` for a JSON object body), a `nil` body sends none, and a method or path it refuses returns `ErrUnsupportedMethod` or `ErrInvalidRequestPath` before any request is sent; a `WithRawBody` given to a call whose body is not a JSON object returns `ErrInvalidRawBody`.
 
 ### Raw responses, timeouts and the request id
 
