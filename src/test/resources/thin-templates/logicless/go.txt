@@ -85,6 +85,7 @@ template go/go_mod.mustache
 template go/golangci.mustache
 template go/header_selector.mustache
 template go/internal/clock.mustache
+template go/internal/decodepath.mustache
 template go/internal/digestseam.mustache
 template go/internal/exactdecimal.mustache
 template go/internal/protoduration.mustache
@@ -198,6 +199,7 @@ loop goPlains
 loop goSchemeTests.bearerImportLines
 loop goSchemeTests.oauthImportLines
 loop headerParams
+loop idempotency.safeMethods
 loop integerParser
 loop kindPreferenceRunLines
 loop longParser

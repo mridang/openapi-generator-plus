@@ -152,6 +152,22 @@ func (c *DefaultApiClient) retryPolicy() (int, time.Duration) {
 	return c.transportOptions.MaxRetries(), timeout
 }
 
+// idempotencyHeaderFor returns the name of the header that carries a generated
+// key for a call with this method, or an empty string when the call gets none:
+// the option is off, the method is safe, or the default headers of the
+// transport already carry that header.
+func (c *DefaultApiClient) idempotencyHeaderFor(method string) string {
+	switch strings.ToUpper(method) {
+	case {{#idempotency.safeMethods}}"{{{.}}}", {{/idempotency.safeMethods}}"":
+		return ""
+	}
+	name := c.transportOptions.IdempotencyHeader()
+	if name == "" || hasHeader(c.transportOptions.DefaultHeaders(), name) {
+		return ""
+	}
+	return name
+}
+
 // cancellationError reports a request aborted by context cancellation. It
 // wraps context.Canceled, so errors.Is(err, context.Canceled) holds, and it is
 // never a *NetworkTimeoutException. Close does not cancel a request: cancellation is
@@ -500,7 +516,7 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 		if !retryable || retries >= maxRetries {
 			return response, err
 		}
-		proceed, cancelErr := waitBeforeRetry(ctx, c.clock, budgetDeadline, c.retryJitter(), retries, responseHeaders)
+		proceed, cancelErr := waitBeforeRetry(ctx, c.clock, budgetDeadline, c.retryJitter(), retries, responseHeaders, nil)
 		if cancelErr != nil {
 			return nil, cancelErr
 		}
@@ -1325,9 +1341,11 @@ func newPolicyClient(opts *TransportOptions, transport http.RoundTripper) *http.
 				}
 				/* A caller default header or a custom authenticator may carry a
 				 * credential under any name, so every header the string forms
-				 * already treat as a secret (S15) goes too. */
+				 * already treat as a secret (S15) goes too. The idempotency
+				 * header holds no credential, and the same key belongs on every
+				 * hop of the call. */
 				for name := range req.Header {
-					if isSecretHeaderName(name) {
+					if isSecretHeaderName(name) && !strings.EqualFold(name, opts.IdempotencyHeader()) {
 						req.Header.Del(name)
 					}
 				}

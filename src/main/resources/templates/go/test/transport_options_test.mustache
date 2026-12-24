@@ -1207,3 +1207,34 @@ func TestTransportOptions_ACancellationHandleGivenToTheBuilderIsStoredOnTheBuilt
 	}
 }
 
+
+// bhv: retries069
+func TestTransportOptions_AnIdempotencyHeaderIsOffByDefaultAndANameThatIsNotAValidHeaderNameIsRefused(t *testing.T) {
+	t.Parallel()
+	off, err := {{packageName}}.NewTransportOptionsBuilder().Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if off.IdempotencyHeader() != "" {
+		t.Errorf("expected no idempotency header by default, got %q", off.IdempotencyHeader())
+	}
+	on, err := {{packageName}}.NewTransportOptionsBuilder().IdempotencyHeader("{{{idempotency.exampleHeader}}}").Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if on.IdempotencyHeader() != "{{{idempotency.exampleHeader}}}" {
+		t.Errorf("expected the name that was set, got %q", on.IdempotencyHeader())
+	}
+	if text := on.String(); !strings.Contains(text, `idempotencyHeader: "{{{idempotency.exampleHeader}}}"`) {
+		t.Errorf("expected the name in the string form, got %s", text)
+	}
+	for _, name := range []string{"", "Idempotency Key", "Key:", "Key\r\nX-Evil", "Key\n", "Cl\u00e9"} {
+		_, err := {{packageName}}.NewTransportOptionsBuilder().IdempotencyHeader(name).Build()
+		if !errors.Is(err, {{packageName}}.ErrInvalidIdempotencyHeader) {
+			t.Fatalf("%q: expected ErrInvalidIdempotencyHeader, got %v", name, err)
+		}
+		if want := "invalid idempotencyHeader: must be a valid HTTP header name (got '" + name + "')"; err.Error() != want {
+			t.Errorf("expected %q, got %q", want, err.Error())
+		}
+	}
+}

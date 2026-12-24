@@ -57,6 +57,34 @@ type CallObserver interface {
 	Finish(outcome CallOutcome)
 }
 
+// RetryInfo describes one retry. It is handed to RetryObserver.Retry before the
+// wait starts.
+type RetryInfo struct {
+	// Attempt is the number of the attempt that failed, 1 for the first send. It
+	// starts again at 1 in the replay after a 401.
+	Attempt int
+	// Delay is the time the SDK waits before the next attempt: the backoff, or
+	// the wait the server asked for.
+	Delay time.Duration
+	// StatusCode is the HTTP status of the attempt that failed, or 0 when no
+	// response arrived.
+	StatusCode int
+	// Error is the error of the attempt that failed, or nil when its status
+	// caused the retry.
+	Error error
+}
+
+// RetryObserver is a CallObserver that is also told of each retry. It is a
+// second interface, so an observer that only finishes keeps working.
+type RetryObserver interface {
+	CallObserver
+	// Retry is called once per retry, before its wait, on the calling goroutine.
+	// It is not called for the last attempt, for a retry the timeout leaves no
+	// time for, for the replay after a 401 or for a redirect. A panic in Retry is
+	// recovered, so the retry still happens.
+	Retry(info RetryInfo)
+}
+
 // CallHook is one small hook around every operation call. It can edit the
 // request headers before the send and observe the status or the error
 // afterwards. Without a hook nothing changes.
@@ -86,7 +114,8 @@ func (f CallHookFunc) Start(ctx context.Context, info CallInfo, headers map[stri
 }
 
 // ChainCallHooks combines hooks into one. The hooks start in the order given and
-// their observers finish in the reverse order. A nil hook, and a hook that
+// their observers finish in the reverse order; a retry is told to them in the
+// order given. A nil hook, and a hook that
 // returns no observer, is skipped. When a hook fails to start, the observers
 // already started are finished with that error and no duration: the chain never
 // returned, so the call has no start reading to measure from, and the time the
@@ -123,6 +152,23 @@ type chainObserver []CallObserver
 // Finish finishes every observer; one that panics never stops the others.
 func (c chainObserver) Finish(outcome CallOutcome) {
 	finishAll(c, outcome)
+}
+
+// Retry tells every observer that takes a retry notification of the retry, in
+// the order of the hooks.
+func (c chainObserver) Retry(info RetryInfo) {
+	for _, observer := range c {
+		retryObserver(observer, info)
+	}
+}
+
+// retryObserver calls Retry on an observer that has it and swallows a panic, so
+// an observer can never stop a retry.
+func retryObserver(observer CallObserver, info RetryInfo) {
+	defer func() { _ = recover() }()
+	if told, ok := observer.(RetryObserver); ok {
+		told.Retry(info)
+	}
 }
 
 func finishAll(observers []CallObserver, outcome CallOutcome) {
@@ -203,6 +249,11 @@ func (s *callState) record(response *ApiHttpResponse) {
 		return
 	}
 	s.status, s.headers = response.StatusCode, response.Headers
+}
+
+// retry tells the observer that an attempt failed and is sent again after a wait.
+func (s *callState) retry(info RetryInfo) {
+	retryObserver(s.observer, info)
 }
 
 // end tells the observer how the call ended. It is a no-op without an observer.
