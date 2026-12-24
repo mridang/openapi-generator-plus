@@ -26,6 +26,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.ClientOptInput;
+import org.openapitools.codegen.CodegenConfigLoader;
 import org.openapitools.codegen.DefaultGenerator;
 import org.openapitools.codegen.OnceWritingGenerator;
 import org.openapitools.codegen.PreparedDocuments;
@@ -274,6 +275,7 @@ public final class GenerationRun {
         SpecDocuments.remember(spec, AuthParser.parse(options.auth));
         Path stub = null;
         try {
+            loadAhead(spec, jobs);
             final OpenAPI document = options.parseOnce ? parseOnce(spec, options) : null;
             if (document != null) {
                 stub = Files.createTempFile("codegen-stub-", ".yaml");
@@ -292,6 +294,29 @@ public final class GenerationRun {
                     LOGGER.debug("Cannot delete {}", stub, e);
                 }
             }
+        }
+    }
+
+    /**
+     * Starts what the languages need after the document is parsed and what does not depend on the parsed document, so
+     * that it is there when the parser is done: the classes of the generators, and the tree of the document as written,
+     * which {@link SpecDocuments} keeps. Neither result is used here, and a failure is reported where the language runs
+     * into it.
+     */
+    private static void loadAhead(String spec, List<Job> jobs) {
+        final List<Runnable> steps = new ArrayList<>();
+        jobs.stream().map(Job::generator).distinct().limit(GenerationThreads.languagesAtOnce())
+                .forEach(generator -> steps.add(() -> CodegenConfigLoader.forName(generator)));
+        steps.add(() -> SpecDocuments.treeAt(spec));
+        for (Runnable step : steps) {
+            GenerationPool.shared().start(() -> {
+                try {
+                    step.run();
+                } catch (RuntimeException e) {
+                    LOGGER.debug("Not loaded ahead", e);
+                }
+                return true;
+            });
         }
     }
 
