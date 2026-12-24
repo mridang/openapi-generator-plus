@@ -132,6 +132,14 @@ jobs:
       - name: Run Smoke Test
         run: etc/native-smoke.sh "$binary"
 
+      - name: Upload Smoke Test Logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-logs-${{ matrix.target }}
+          path: build/native-smoke/*.log
+          if-no-files-found: ignore
+
       - name: Upload Binary
         uses: actions/upload-artifact@v7
         with:
