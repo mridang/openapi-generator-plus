@@ -1623,7 +1623,7 @@ import Testing
     }
   }
 
-  // bhv: langswift115
+  // bhv: langswift116
     @Test("a byte field of a form urlencoded body is written as its base64 text")
     func testAByteFieldOfAFormUrlencodedBodyIsWrittenAsItsBase64Text() throws {
         let params: [String: Any] = ["thumb": Data("hi".utf8)]
@@ -2132,7 +2132,7 @@ import Testing
 
   // An exploded object-valued parameter with allowReserved keeps the reserved characters of each field
   // literal and still writes one pair per field under the field's own name.
-  // bhv: langswift116
+  // bhv: langswift117
   @Test("an allow reserved object parameter writes each field with its reserved characters literal")
   func testAnAllowReservedObjectParameterWritesEachFieldWithItsReservedCharactersLiteral() {
     let object = ValueSerializer.ObjectParameter(
@@ -3650,7 +3650,7 @@ import Testing
     #expect(transport.urls.first?.contains("api_key=abc123") == true)
   }
     /* The API-key query wrapper joins its key with an ampersand when the path already carries a query. */
-    // bhv: langswift117
+    // bhv: langswift115
     @Test("the API key query wrapper joins its key with an ampersand when the path already has a query")
     func testTheAPIKeyQueryWrapperJoinsItsKeyWithAnAmpersandWhenThePathAlreadyHasAQuery() async throws {
         let transport = ScriptedTransport([.status(200)])

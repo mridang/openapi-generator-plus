@@ -34,11 +34,18 @@ public record DossierEnvelope
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(MatchedInstances);
     }
 
-    /// <summary>Keeps the class name as the string form, as a plain class does; a record would print its members.</summary>
+    /// <summary>The string form shows the values the union holds, each in its own string form, so a secret stays masked.</summary>
     public override string ToString()
     {
-        return base.ToString() ?? string.Empty;
+        return $"{GetType().Name}(MatchedInstances={(global::PetstoreClient.ObjectSerializer.Describe(MatchedInstances))})";
     }
+
+    /// <summary>Whether the union holds at least one value and every value it holds is one of its variants.</summary>
+    private bool HoldsOnlyVariants =>
+        MatchedInstances.Count > 0
+        && MatchedInstances.All(instance =>
+            false || instance is DossierLetter || instance is DossierParcel
+        );
 
     /// <summary>
     /// Every union variant that successfully validated against the payload.
@@ -132,12 +139,12 @@ public record DossierEnvelope
             /* Declaration order: the bare anyOf set is alphabetical. */
             try
             {
-                matched.Add(JsonSerializer.Deserialize<DossierLetter>(raw, options)!);
+                AddDistinct(matched, JsonSerializer.Deserialize<DossierLetter>(raw, options)!);
             }
             catch (JsonException) { }
             try
             {
-                matched.Add(JsonSerializer.Deserialize<DossierParcel>(raw, options)!);
+                AddDistinct(matched, JsonSerializer.Deserialize<DossierParcel>(raw, options)!);
             }
             catch (JsonException) { }
             if (matched.Count > 0)
@@ -154,12 +161,31 @@ public record DossierEnvelope
             );
         }
 
+        /// <summary>Keeps a match once when two variants decode to equal values, so a decoded value equals one built by a factory.</summary>
+        private static void AddDistinct(List<object> matched, object candidate)
+        {
+            if (
+                !matched.Any(existing =>
+                    global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)
+                )
+            )
+            {
+                matched.Add(candidate);
+            }
+        }
+
         public override void Write(
             Utf8JsonWriter writer,
             DossierEnvelope value,
             JsonSerializerOptions options
         )
         {
+            if (!value.HoldsOnlyVariants)
+            {
+                throw new JsonException(
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the DossierEnvelope union"
+                );
+            }
             /* anyOf is inclusive, so emit the union of every retained variant's
              * fields. Serialize each matched variant to its own JSON object and
              * merge their properties into a single object; the last variant to

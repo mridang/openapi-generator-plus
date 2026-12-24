@@ -58,7 +58,7 @@ internal sealed class BucketConverter : JsonConverter<Bucket>
             4 => Bucket.Number4,
             8 => Bucket.Number8,
             12 => Bucket.Number12,
-            _ => throw new JsonException($"Unknown value '{value}' for enum Bucket."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Bucket"),
         };
     }
 
@@ -73,7 +73,7 @@ internal sealed class BucketConverter : JsonConverter<Bucket>
                 Bucket.Number4 => 4,
                 Bucket.Number8 => 8,
                 Bucket.Number12 => 12,
-                _ => throw new JsonException($"Unknown value '{value}' for enum Bucket."),
+                _ => throw new JsonException($"Unexpected value '{value}' for enum Bucket"),
             }
         );
     }

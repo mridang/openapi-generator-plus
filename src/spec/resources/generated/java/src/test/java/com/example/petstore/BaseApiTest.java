@@ -638,14 +638,16 @@ public class BaseApiTest {
     }
 
     @Test
-    @Tag("authintegration001")
-    @DisplayName("a failed re authentication leaves the 401 as it is")
-    void failedReAuthenticationLeavesThe401AsItIs() {
-      var client = new ScriptedApiClient(401, 200);
+    @Tag("langjava077")
+    @DisplayName(
+        "an authenticator that returns the same headers after a 401 is still replayed once and a"
+            + " second 401 stays")
+    void authenticatorThatReturnsTheSameHeadersAfterA401IsStillReplayedOnceAndASecond401Stays() {
+      var client = new ScriptedApiClient(401, 401);
       var auth = new RotatingTokenAuthenticator(false);
       assertThrowsExactly(
           UnauthorizedException.class, () -> callWith(client, auth, "{}", "application/json"));
-      assertEquals(1, client.sentHeaders.size());
+      assertEquals(2, client.sentHeaders.size());
     }
 
     @Test
@@ -5869,6 +5871,23 @@ public class BaseApiTest {
     }
 
     @Test
+    @Tag("langjava076")
+    @DisplayName(
+        "a page prints its item count and status code and never its items, cursor or raw body")
+    void pagePrintsItsItemCountAndStatusCodeAndNeverItsItemsCursorOrRawBody() {
+      Page<String, String> page =
+          new Page<>(
+              List.of("alice@example.com", "bob@example.com"),
+              "secret-cursor",
+              new ApiResult<>(
+                  200,
+                  null,
+                  "{\"email\":\"alice@example.com\"}",
+                  ApiHttpResponse.ResponseHeaders.empty()));
+      assertEquals("Page(items=2, statusCode=200)", page.toString());
+    }
+
+    @Test
     @Tag("pagination011")
     @DisplayName(
         "the cursor passed to the paged method is the starting position and the first request sends"
@@ -6671,6 +6690,80 @@ public class BaseApiTest {
           "Invalid request body: badges[0].code must match the pattern ^[A-Z]+$",
           inSet.getMessage());
       assertEquals(0, client.sentHeaders.size());
+    }
+
+    @Test
+    @Tag("langjava072")
+    @DisplayName(
+        "an integer bound above 2 to the power 53 is compared exactly so a value one past it is"
+            + " refused")
+    void anIntegerBoundAbove2ToThePower53IsComparedExactlySoAValueOnePastItIsRefused() {
+      ScriptedApiClient client = new ScriptedApiClient(204);
+      com.example.petstore.models.AllowanceTier within =
+          com.example.petstore.models.AllowanceTier.builder()
+              .level(1)
+              .serial(18014398509481983L)
+              .build();
+      storeApi(client, true).submitAllowance(valid().tier(within).build());
+      com.example.petstore.models.AllowanceTier past =
+          com.example.petstore.models.AllowanceTier.builder()
+              .level(1)
+              .serial(18014398509481984L)
+              .build();
+      IllegalArgumentException refused =
+          assertThrowsExactly(
+              IllegalArgumentException.class,
+              () -> storeApi(client, true).submitAllowance(valid().tier(past).build()));
+      assertEquals(
+          "Invalid request body: tier.serial must be less than or equal to 18014398509481983",
+          refused.getMessage());
+    }
+
+    @Test
+    @Tag("langjava073")
+    @DisplayName(
+        "a number that is not a number fails a bound and is refused before the request is sent")
+    void numberThatIsNotANumberFailsABoundAndIsRefusedBeforeTheRequestIsSent() {
+      ScriptedApiClient client = new ScriptedApiClient(204);
+      IllegalArgumentException refused =
+          assertThrowsExactly(
+              IllegalArgumentException.class,
+              () -> storeApi(client, true).submitAllowance(valid().ratio(Double.NaN).build()));
+      assertEquals("Invalid request body: ratio must be greater than 0", refused.getMessage());
+      assertEquals(0, client.sentHeaders.size());
+    }
+
+    @Test
+    @Tag("langjava079")
+    @DisplayName(
+        "an end anchor in a pattern means the end of the whole value so a trailing line feed is"
+            + " refused")
+    void anEndAnchorInAPatternMeansTheEndOfTheWholeValueSoATrailingLineFeedIsRefused() {
+      ScriptedApiClient client = new ScriptedApiClient(204);
+      storeApi(client, true).submitAllowance(valid().label("abc").build());
+      IllegalArgumentException refused =
+          assertThrowsExactly(
+              IllegalArgumentException.class,
+              () ->
+                  storeApi(client, true)
+                      .submitAllowance(
+                          valid()
+                              .badges(
+                                  java.util.Set.of(
+                                      com.example.petstore.models.AllowanceBadge.builder()
+                                          .code("ABC\n")
+                                          .build()))
+                              .build()));
+      assertEquals(
+          "Invalid request body: badges[0].code must match the pattern ^[A-Z]+$",
+          refused.getMessage());
+      storeApi(client, true)
+          .submitAllowance(
+              valid()
+                  .badges(
+                      java.util.Set.of(
+                          com.example.petstore.models.AllowanceBadge.builder().code("ABC").build()))
+                  .build());
     }
 
     @Test

@@ -47,7 +47,7 @@ public record Defaults
                 "medium" => ModeEnum.Medium,
                 "high" => ModeEnum.High,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum ModeEnum."
+                    $"Unexpected value '{value}' for enum ModeEnum"
                 ),
             };
         }
@@ -66,7 +66,7 @@ public record Defaults
                     ModeEnum.Medium => "medium",
                     ModeEnum.High => "high",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum ModeEnum."
+                        $"Unexpected value '{value}' for enum ModeEnum"
                     ),
                 },
                 options
@@ -107,7 +107,7 @@ public record Defaults
                 "medium" => ModesEnum.Medium,
                 "high" => ModesEnum.High,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum ModesEnum."
+                    $"Unexpected value '{value}' for enum ModesEnum"
                 ),
             };
         }
@@ -126,7 +126,7 @@ public record Defaults
                     ModesEnum.Medium => "medium",
                     ModesEnum.High => "high",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum ModesEnum."
+                        $"Unexpected value '{value}' for enum ModesEnum"
                     ),
                 },
                 options

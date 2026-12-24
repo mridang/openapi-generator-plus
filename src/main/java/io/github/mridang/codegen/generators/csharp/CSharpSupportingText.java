@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.csharp;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
+import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -285,9 +286,22 @@ final class CSharpSupportingText {
         out.put("csTitleMarkdown", titled ? lookup.apply("appNameMarkdown") : lookup.apply("packageName"));
         out.put("csLicenseXml", licenseXml());
         out.put("csAuthors", when("authors"));
+        out.put("csManifestAuthors", authors());
         out.put("csHomepages", when("homepageUrl"));
         out.put("csRepositories", when("repositoryUrl"));
         out.put("csGitHubRepositories", when("repositoryIsGitHub"));
+    }
+
+    /**
+     * The authors line of the project file as one row, or none. The authors option names them; with no
+     * option the contact of the specification names the author, as in java, kotlin and ruby.
+     */
+    private List<Map<String, Object>> authors() {
+        final Object given = lookup.apply("authors");
+        final Object named = OptionalBlock.isSet(given) ? given : lookup.apply("infoContactName");
+        return OptionalBlock.isSet(named)
+                ? List.of(Map.of("authorsXml", DocText.Escape.XML.apply(String.valueOf(named))))
+                : List.of();
     }
 
     /** The license line of the project file: the SPDX expression, or the license file when there is none. */

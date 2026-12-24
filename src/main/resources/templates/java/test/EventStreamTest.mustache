@@ -653,6 +653,18 @@ class EventStreamTest {
     }
 
     @Test
+    @Tag("langjava071")
+    @DisplayName("an SSE stream exposes the id of the last event it saw, empty until one carries an id")
+    void anSSEStreamExposesTheIdOfTheLastEventItSawEmptyUntilOneCarriesAnId() {
+        SseStream<String> stream = sse(new Script("data: a\nid: 1\n\ndata: b\nid: 7\n\n"), fast());
+        assertEquals("", stream.getLastEventId());
+        assertEquals("a", stream.next().data());
+        assertEquals("1", stream.getLastEventId());
+        assertEquals("b", stream.next().data());
+        assertEquals("7", stream.getLastEventId());
+    }
+
+    @Test
     @Tag("sse019")
     @DisplayName("an SSE event cut off by the end of the connection is discarded")
     void anSSEEventCutOffByTheEndOfTheConnectionIsDiscarded() throws IOException {

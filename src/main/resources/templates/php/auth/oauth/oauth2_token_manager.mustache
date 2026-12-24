@@ -499,13 +499,13 @@ final class OAuth2TokenManager
     {
         $ceiling = (float) self::MAX_EXPIRES_IN_SECONDS;
         if (is_int($raw)) {
-            return min($raw, self::MAX_EXPIRES_IN_SECONDS);
+            return max(0, min($raw, self::MAX_EXPIRES_IN_SECONDS));
         }
         if (is_float($raw)) {
             if (is_nan($raw) || is_infinite($raw)) {
                 return 0;
             }
-            return (int) min(floor($raw), $ceiling);
+            return (int) max(0.0, min(floor($raw), $ceiling));
         }
         if (is_string($raw)) {
             $trimmed = trim($raw, " \t\n\v\f\r");

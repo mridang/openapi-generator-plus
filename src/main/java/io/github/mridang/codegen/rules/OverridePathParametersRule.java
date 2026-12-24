@@ -43,8 +43,7 @@ public class OverridePathParametersRule implements CustomNormalizationRule {
      *     null when it cannot be read again. A 3.0 document is merged by the reader before any rule runs: the
      *     path-level parameter replaces the operation's own, which only this copy still holds (#833).
      */
-    @SuppressFBWarnings(value = "EI_EXPOSE_REP2",
-            justification = "the copy is only read, and only while this rule runs")
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "the copy is read only and is not shared")
     public OverridePathParametersRule(@Nullable final OpenAPI declared) {
         this.declared = declared;
     }

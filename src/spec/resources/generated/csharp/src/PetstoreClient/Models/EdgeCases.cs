@@ -50,7 +50,7 @@ public record EdgeCases
                 "on-hold" => PhaseEnum.OnHold,
                 "OUT_OF_STOCK" => PhaseEnum.OUTOFSTOCK,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum PhaseEnum."
+                    $"Unexpected value '{value}' for enum PhaseEnum"
                 ),
             };
         }
@@ -69,7 +69,7 @@ public record EdgeCases
                     PhaseEnum.OnHold => "on-hold",
                     PhaseEnum.OUTOFSTOCK => "OUT_OF_STOCK",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum PhaseEnum."
+                        $"Unexpected value '{value}' for enum PhaseEnum"
                     ),
                 },
                 options

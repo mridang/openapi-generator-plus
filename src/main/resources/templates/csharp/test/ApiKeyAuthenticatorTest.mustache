@@ -277,4 +277,33 @@ public class ApiKeyAuthenticatorTest
         Assert.DoesNotContain("k3y-s3cret", auth.ToString(), StringComparison.Ordinal);
     }
 
+    [Fact(DisplayName = "a key from a provider function is obtained again for each request in every location")]
+    [Trait("bhv", "auth005")]
+    public async {{builtin.Task}} AKeyFromAProviderFunctionIsObtainedAgainForEachRequestInEveryLocation()
+    {
+        int calls = 0;
+        var header = new ApiKeyAuthenticator(
+            "https://api.example.com", "X-Key", _ => {{builtin.Task}}.FromResult("h" + (++calls)), ApiKeyLocation.Header);
+        var query = new ApiKeyAuthenticator(
+            "https://api.example.com", "key", _ => {{builtin.Task}}.FromResult("q" + (++calls)), ApiKeyLocation.Query);
+        var cookie = new ApiKeyAuthenticator(
+            "https://api.example.com", "sid", _ => {{builtin.Task}}.FromResult("c" + (++calls)), ApiKeyLocation.Cookie);
+
+        Assert.Equal("h1", (await header.GetAuthHeadersAsync(TestContext.Current.CancellationToken))["X-Key"]);
+        Assert.Equal("h2", (await header.GetAuthHeadersAsync(TestContext.Current.CancellationToken))["X-Key"]);
+        Assert.Equal("q3", query.GetQueryParams()["key"]);
+        Assert.Equal("q4", query.GetQueryParams()["key"]);
+        Assert.Equal("c5", cookie.GetCookieParams()["sid"]);
+        Assert.Equal("c6", cookie.GetCookieParams()["sid"]);
+    }
+
+    [Fact(DisplayName = "a key from a provider function is checked like a fixed key each time it is obtained")]
+    [Trait("bhv", "langcsharp095")]
+    public async {{builtin.Task}} AKeyFromAProviderFunctionIsCheckedLikeAFixedKeyEachTimeItIsObtained()
+    {
+        var auth = new ApiKeyAuthenticator(
+            "https://api.example.com", "X-Key", _ => {{builtin.Task}}.FromResult("bad\nkey"), ApiKeyLocation.Header);
+
+        _ = await Assert.ThrowsAsync<ArgumentException>(() => auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken));
+    }
 }

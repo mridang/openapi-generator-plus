@@ -144,4 +144,19 @@ public class ApiResultTest
             (result.Headers.GetValues("X-Request-Id") is [var first11, ..] ? first11 : null)!
         );
     }
+
+    [Fact(DisplayName = "the response headers give the first value of a header in any letter case")]
+    [Trait("bhv", "langcsharp082")]
+    public void TheResponseHeadersGiveTheFirstValueOfAHeaderInAnyLetterCase()
+    {
+        var headers = ResponseHeaders.From(
+            new List<KeyValuePair<string, IEnumerable<string>>>
+            {
+                new("Set-Cookie", new List<string> { "a=1", "b=2" }),
+            }
+        );
+
+        Assert.Equal("a=1", headers.FirstValue("SET-COOKIE"));
+        Assert.Null(headers.FirstValue("x-missing"));
+    }
 }

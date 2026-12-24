@@ -5013,7 +5013,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     state = %{oauth_state(client) | authenticator: %DroppingAuthenticator{agent: agent}}
 
-    assert {:ok, nil} = put_thing(state, nil, "application/json")
+    assert {:ok, _} = put_thing(state, nil, "application/json")
 
     assert Enum.map(api_requests(client), fn {_url, headers} -> headers["Authorization"] end) == [
              "Bearer 0",

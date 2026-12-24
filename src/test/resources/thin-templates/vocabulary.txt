@@ -378,6 +378,7 @@ collection csDigests
 collection csTests
 collection csModels
 collection csAuthors
+collection csManifestAuthors
 collection csHomepages
 collection csRepositories
 collection csGitHubRepositories

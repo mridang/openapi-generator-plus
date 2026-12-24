@@ -280,6 +280,7 @@ test('a request id the caller sends stays the same on every retry', function ():
     expect($ids)->toBe(['mine', 'mine']);
 })->group('retries060');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a retryable answer after a redirect starts the call again from its first URL with one retry count', function (): void {
     $seen = [];
     $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
@@ -322,6 +323,7 @@ test('a retry after a wait sends the authentication headers the authenticator gi
     $transport = TransportOptions::builder()->maxRetries(1)->build();
     $client = new StubbedDefaultApiClient(new MockHttpClient($factory), $transport);
 
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $response = $client->sendWithRetries('GET', 'https://api.example.com/items', fn (): array => $auth->getAuthHeaders(), null);
 
     expect($response->statusCode)->toBe(200);
@@ -927,6 +929,7 @@ test('the charset in a response content type is honoured matched by parameter na
         'http_code' => 500,
         'response_headers' => ['Content-Type' => 'text/plain; xcharset=ISO-8859-1'],
     ]);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $unmatched = (new StubbedDefaultApiClient(new MockHttpClient($other)))->sendRequest('GET', 'http://example.com/err', [], null);
     expect($unmatched->body)->not->toBe("\xC3\xA9rreur");
 })->group('serialization055');
@@ -2248,8 +2251,8 @@ test('garbage PEM ca cert path raises argument error at construction', function 
         expect(fn (): mixed => new DefaultApiClient($transport))
             ->toThrow(function (\Exception $e) use ($path): void {
                 expect($e::class)->toBe(\InvalidArgumentException::class);
-                expect($e->getMessage())->toContain('failed to parse CA certificate');
-                expect($e->getMessage())->toContain($path);
+                expect($e->getMessage())
+                    ->toBe('failed to parse CA certificate from "' . $path . '": no PEM blocks found');
             });
     } finally {
         restore_error_handler();
@@ -3759,7 +3762,16 @@ test('a request header value with a carriage return or line feed is refused befo
 
     expect(fn () => $client->sendRequest('GET', 'http://example.com/echo', ['X-Bad' => $value], null))
         ->toThrow(\InvalidArgumentException::class, 'X-Bad');
+
+    /* The default headers and the user agent of the transport are checked like the headers of a call. */
+    $defaults = new DefaultApiClient(new TransportOptions(defaultHeaders: ['X-Default' => $value]));
+    expect(fn () => $defaults->sendRequest('GET', 'http://example.com/echo', [], null))
+        ->toThrow(\InvalidArgumentException::class, 'X-Default');
+    $agent = new DefaultApiClient(new TransportOptions(userAgent: $value));
+    expect(fn () => $agent->sendRequest('GET', 'http://example.com/echo', [], null))
+        ->toThrow(\InvalidArgumentException::class, 'User-Agent');
 })->group('headers031')->with([
+    'a NUL byte' => ["a\0b"],
     'a line feed' => ["a\nInjected: yes"],
     'a carriage return and line feed' => ["a\r\nInjected: yes"],
 ]);
@@ -3961,6 +3973,7 @@ test('a multipart request keeps its declared subtype with a boundary or falls ba
     [, $value] = explode(': ', $capturedHeaders['content-type'][0], 2);
     expect($value)->toStartWith('multipart/form-data; boundary=');
     /* The boundary is a lower-case UUID with dashes, as in every SDK. */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect($value)->toMatch('/^multipart\/form-data; boundary=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/');
 })->group('misc100');
 

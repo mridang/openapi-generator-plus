@@ -8,6 +8,7 @@ import re
 import secrets
 import uuid
 from decimal import Decimal
+from enum import Enum
 from typing import Annotated, Any, Callable, Optional, TypeVar
 
 from pydantic import (
@@ -21,6 +22,7 @@ from pydantic import (
     SerializationInfo,
     Strict,
 )
+from pydantic_core import PydanticSerializationError
 
 
 # An absolute RFC 3986 URI: a scheme, then ':', then no whitespace or control
@@ -196,6 +198,54 @@ def hash_model(model: BaseModel) -> int:
     freezes those first, so every model is usable as a dict key or set member.
     """
     return hash((type(model), _freeze(model.__dict__)))
+
+
+def _wire_key(value: Any) -> Any:
+    """A hashable stand-in for the wire form of a value; numbers of equal value are equal."""
+    if isinstance(value, BaseModel):
+        return _wire_key(value.model_dump(mode='json', by_alias=True, exclude_none=True, warnings=False))
+    if isinstance(value, dict):
+        return frozenset((key, _wire_key(item)) for key, item in value.items())
+    if isinstance(value, (list, tuple)):
+        return tuple(_wire_key(item) for item in value)
+    if isinstance(value, (set, frozenset)):
+        return frozenset(_wire_key(item) for item in value)
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, datetime.datetime):
+        return value.isoformat(timespec='milliseconds')
+    if isinstance(value, datetime.date):
+        return value.isoformat()
+    if isinstance(value, datetime.time):
+        return format_time_of_day(value)
+    return str(value) if isinstance(value, uuid.UUID) else value
+
+
+def _union_key(union: Any) -> Any:
+    """The merged wire value of an anyOf union in hashable form, or its fields when it has no wire form."""
+    try:
+        return _wire_key(union.anyof_merged_dump())
+    except PydanticSerializationError:
+        return _freeze(union.__dict__)
+
+
+def same_union(union: Any, other: Any) -> bool:
+    """Whether two anyOf unions are equal.
+
+    A decoded value retains every variant that accepted the payload and one that was
+    built holds only the variant it was given, so two values that hold a different
+    number of variants are compared by the JSON they write.
+    """
+    if type(union) is not type(other):
+        return False
+    if len(union.matched_instances) == len(other.matched_instances):
+        return bool(union.__dict__ == other.__dict__)
+    return bool(_union_key(union) == _union_key(other))
+
+
+def hash_union(union: Any) -> int:
+    """The hash of an anyOf union, equal for unions that compare equal."""
+    return hash((type(union), _union_key(union)))
 
 
 def _coerce_int_to_float(value: Any) -> Any:

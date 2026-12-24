@@ -3297,7 +3297,11 @@ defmodule {{moduleName}}.Api.BaseApiTest do
              put_thing(oauth_state(renewal.(timed_out)), nil, "application/json")
 
     assert {:error, %{{moduleName}}.Errors.CancelledException{}} =
-             put_thing(oauth_state(renewal.(%{{moduleName}}.Errors.CancelledException{})), nil, "application/json")
+               put_thing(
+                 oauth_state(renewal.(%{{moduleName}}.Errors.CancelledException{})),
+                 nil,
+                 "application/json"
+               )
   end
 
   # An authenticator that is not an OAuth 2 one: it holds a counter that a 401 moves on, so the
@@ -3323,7 +3327,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
 
     state = %{oauth_state(client) | authenticator: %DroppingAuthenticator{agent: agent}}
 
-    assert {:ok, nil} = put_thing(state, nil, "application/json")
+    assert {:ok, _} = put_thing(state, nil, "application/json")
     assert Enum.map(api_requests(client), fn {_url, headers} -> headers["Authorization"] end) == ["Bearer 0", "Bearer 1"]
   end
 

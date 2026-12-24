@@ -8,26 +8,35 @@ module {{moduleName}}
     class ApiKeyAuthenticator < BaseAuthenticator
       attr_reader :host
 
+      # The key comes from the first of: the +api_key+ given here, the result of
+      # +api_key_provider+ (called for every request, so a rotated key is picked
+      # up) and the environment variable +api_key_env+ (read once, here; an
+      # empty value counts as unset, and it is read only when neither was passed).
+      # It fails here when there is none.
+      #
       # @param host [String] API base URL
       # @param key_param_name [String] name of the key parameter
-      # @param api_key [String, nil] the API key value; when nil it is read once,
-      #   here, from the environment variable +api_key_env+ (an empty value
-      #   counts as unset)
+      # @param api_key [String, SecretString, nil] the API key value
       # @param location [Symbol] :header, :query, or :cookie
+      # @param api_key_provider [#call, nil] returns the API key for one request
       # @param env [#[]] where +api_key_env+ is read from
       # @param api_key_env [String] the name of the environment variable of the key
-      def initialize(host, key_param_name, api_key, location, env: ENV, api_key_env: "#{ENV_PREFIX}_API_KEY")
+      def initialize(host, key_param_name, api_key, location, api_key_provider: nil, env: ENV,
+                     api_key_env: "#{ENV_PREFIX}_API_KEY")
         super()
         api_key = api_key.{{secretAccessor}} if api_key.is_a?({{secretTypeName}})
-        api_key = credential_from(api_key, api_key_env, env)
-        if api_key.nil?
+        raise ArgumentError, 'Pass either api_key or api_key_provider, not both' if api_key && api_key_provider
+
+        api_key = credential_from(api_key, api_key_env, env) unless api_key_provider
+        if api_key.nil? && api_key_provider.nil?
           raise ArgumentError,
                 "Missing API key for '#{key_param_name}': pass it or set the environment variable #{api_key_env}"
         end
-        validate_api_key!(key_param_name, api_key, location)
+        validate_api_key!(key_param_name, api_key, location) unless api_key_provider
         @host = host
         @key_param_name = key_param_name
-        @api_key = {{secretTypeName}}.new(api_key.to_s)
+        @api_key = api_key.nil? ? nil : {{secretTypeName}}.new(api_key)
+        @api_key_provider = api_key_provider
         @location = location
       end
 
@@ -42,25 +51,36 @@ module {{moduleName}}
       # @return [Hash{String => String}]
       def auth_headers
         result = {} # : Hash[String, String]
-        result[@key_param_name] = @api_key.{{secretAccessor}} if @location == ApiKeyLocation::HEADER
+        result[@key_param_name] = current_key if @location == ApiKeyLocation::HEADER
         result
       end
 
       # @return [Hash{String => String}]
       def query_params
         result = {} # : Hash[String, String]
-        result[@key_param_name] = @api_key.{{secretAccessor}} if @location == ApiKeyLocation::QUERY
+        result[@key_param_name] = current_key if @location == ApiKeyLocation::QUERY
         result
       end
 
       # @return [Hash{String => String}]
       def cookie_params
         result = {} # : Hash[String, String]
-        result[@key_param_name] = @api_key.{{secretAccessor}} if @location == ApiKeyLocation::COOKIE
+        result[@key_param_name] = current_key if @location == ApiKeyLocation::COOKIE
         result
       end
 
       private
+
+      # The key of one request: the given one, or the provider's, checked like a
+      # given one.
+      def current_key
+        held = @api_key
+        return held.{{secretAccessor}} unless held.nil?
+
+        provided = @api_key_provider&.call
+        validate_api_key!(@key_param_name, provided, @location)
+        provided.to_s
+      end
 
       # Validation applies to ALL locations: empty/whitespace API keys
       # and CR/LF/NUL are always programmer errors. RFC 7230 §3.2.6

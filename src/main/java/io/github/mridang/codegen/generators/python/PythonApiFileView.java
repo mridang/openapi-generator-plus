@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
+import org.openapitools.codegen.utils.StringUtils;
 
 /**
  * What the logicless api template reads of the file as a whole, as {@code pyFile}: the group being
@@ -53,6 +54,11 @@ public final class PythonApiFileView {
     /** The external documentation of the tag, as no item or one. */
     public List<Object> tagLinks() {
         return OptionalBlock.of(operations.get("tagExternalDocs"));
+    }
+
+    /** The name of the tag as the class prints it, {@code Pet} for the module {@code pet}. */
+    public String tagName() {
+        return StringUtils.camelize(Objects.toString(operations.get("baseName"), tagText("baseName")));
     }
 
     /** The import of the no-authentication marker, which an api file needs when one of its operations has none. */

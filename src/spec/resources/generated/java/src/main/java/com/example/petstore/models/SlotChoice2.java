@@ -88,7 +88,8 @@ public class SlotChoice2 {
       justification = "Jackson invokes this method through the JsonValue annotation")
   private Object jsonValue() {
     if (matchedInstances.isEmpty()) {
-      return null;
+      throw new com.example.petstore.errors.SerializationException(
+          "SlotChoice2 has no instance to serialize");
     }
     for (Object instance : matchedInstances) {
       boolean isVariant = false;
@@ -190,8 +191,9 @@ public class SlotChoice2 {
     return java.util.Optional.empty();
   }
 
-  /* Value equality on the retained variants, in order, so two unions decoded
-   * from the same JSON compare equal (byte[] and List variants by content). */
+  /* Value equality on the distinct retained variants, in order, so two unions decoded from the
+   * same JSON compare equal (byte[] and List variants by content), and a value that matched
+   * several variants alike equals the value built from it by a factory, which holds it once. */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -201,12 +203,45 @@ public class SlotChoice2 {
       return false;
     }
     return com.example.petstore.ObjectSerializer.structuralEquals(
-        this.matchedInstances, other.matchedInstances);
+        this.distinctInstances(), other.distinctInstances());
   }
 
   @Override
   public int hashCode() {
-    return com.example.petstore.ObjectSerializer.structuralHashCode(matchedInstances);
+    return com.example.petstore.ObjectSerializer.structuralHashCode(distinctInstances());
+  }
+
+  /* The retained variants with every repeat of an equal value left out. */
+  private java.util.List<Object> distinctInstances() {
+    java.util.List<Object> distinct = new java.util.ArrayList<>();
+    for (Object instance : matchedInstances) {
+      boolean repeated = false;
+      for (Object kept : distinct) {
+        if (com.example.petstore.ObjectSerializer.structuralEquals(kept, instance)) {
+          repeated = true;
+          break;
+        }
+      }
+      if (!repeated) {
+        distinct.add(instance);
+      }
+    }
+    return distinct;
+  }
+
+  /* The retained variants in brackets: a model prints its own masked form and bytes print only
+   * their length, so the text never carries a secret. */
+  @Override
+  public String toString() {
+    StringBuilder text = new StringBuilder("SlotChoice2(");
+    for (int i = 0; i < matchedInstances.size(); i++) {
+      Object instance = matchedInstances.get(i);
+      if (i > 0) {
+        text.append(", ");
+      }
+      text.append(instance instanceof byte[] bytes ? "byte[" + bytes.length + "]" : instance);
+    }
+    return text.append(')').toString();
   }
 
   /* Re-encode as the union of every retained variant's fields. When the
