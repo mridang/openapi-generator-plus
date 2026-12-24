@@ -1636,16 +1636,13 @@ public final class DefaultApiClient implements ApiClient {
         retries++;
         continue;
       }
-      if (attemptNumber >= maxRetries || !isRetryableStatus(response.statusCode())) {
+      if (attemptNumber >= maxRetries || !shouldRetry(response.statusCode(), response.headers())) {
         return response;
       }
-      long delay =
-          response
-              .headers()
-              .firstValue("retry-after")
-              .map(value -> retryAfterMillis(value, clock().instant()))
-              .filter(millis -> millis >= 0L)
-              .orElseGet(() -> backoffMillis(attemptNumber, jitterSample()));
+      long delay = serverDelayMillis(response.headers(), clock().instant());
+      if (delay < 0L) {
+        delay = backoffMillis(attemptNumber, jitterSample());
+      }
       Attempt next;
       try {
         next = nextAttempt(call, delay, retryHeaders);
@@ -2028,6 +2025,39 @@ public final class DefaultApiClient implements ApiClient {
       return false;
     }
     return status >= 500 && status <= 599;
+  }
+
+  /**
+   * Whether a response is worth another attempt. An {@code X-Should-Retry} header of {@code true}
+   * or {@code false} decides for a status of 400 or more; without it, or with another value, the
+   * status decides ({@link #isRetryableStatus}). A status below 400 is never retried.
+   */
+  static boolean shouldRetry(int status, java.net.http.HttpHeaders headers) {
+    if (status < 400) {
+      return false;
+    }
+    String hint = headers.firstValue("x-should-retry").map(String::trim).orElse("");
+    if ("true".equalsIgnoreCase(hint)) {
+      return true;
+    }
+    if ("false".equalsIgnoreCase(hint)) {
+      return false;
+    }
+    return isRetryableStatus(status);
+  }
+
+  /**
+   * The wait a server asks for: {@code Retry-After-Ms} (milliseconds, digits with an optional
+   * fraction), else {@code Retry-After}, both capped at 60 s.
+   *
+   * @return the delay in milliseconds, or -1 when neither header is usable
+   */
+  static long serverDelayMillis(java.net.http.HttpHeaders headers, java.time.Instant now) {
+    String millis = headers.firstValue("retry-after-ms").map(String::trim).orElse("");
+    if (RETRY_AFTER_SECONDS.matcher(millis).matches()) {
+      return (long) Math.min(Double.parseDouble(millis), RETRY_AFTER_MAX_MILLIS);
+    }
+    return headers.firstValue("retry-after").map(value -> retryAfterMillis(value, now)).orElse(-1L);
   }
 
   /**
