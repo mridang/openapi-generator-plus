@@ -753,3 +753,26 @@ func TestEventStream_AnUnknownSSEFieldIsIgnored(t *testing.T) {
 		t.Errorf("expected the unknown fields to be ignored, got %+v", events)
 	}
 }
+
+// bhv: langgo152
+func TestEventStream_TheStreamExposesTheIdOfTheLastEventItRead(t *testing.T) {
+	t.Parallel()
+	settings := fast()
+	WithLastEventID("start")(settings)
+	stream, err := openSse(context.Background(), scripted("id: 7\ndata: a\n\n").open, decodeText, nil, settings, false, false, "GET", "/events")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := stream.LastEventID(); got != "start" {
+		t.Errorf("expected the id the stream started from, got %q", got)
+	}
+	for event, err := range stream.All() {
+		if err != nil || event.Data != "a" {
+			t.Fatalf("unexpected event %v (%v)", event, err)
+		}
+		break
+	}
+	if got := stream.LastEventID(); got != "7" {
+		t.Errorf("expected the id of the last event, got %q", got)
+	}
+}

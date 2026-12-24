@@ -55,6 +55,7 @@ final class LinkHeader {
       final target = header.substring(i + 1, close);
       i = close + 1;
       final relations = <String>[];
+      var relRead = false;
       while (i < n) {
         while (i < n && blank(i)) {
           i++;
@@ -95,7 +96,9 @@ final class LinkHeader {
             }
           }
         }
-        if (name == 'rel' && relations.isEmpty) {
+        /* RFC 8288 section 3.3: only the first rel counts, even an empty one. */
+        if (name == 'rel' && !relRead) {
+          relRead = true;
           for (final relation in value.toString().trim().split(
             RegExp(r'\s+'),
           )) {

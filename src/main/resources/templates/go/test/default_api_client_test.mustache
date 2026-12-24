@@ -2505,9 +2505,18 @@ func TestDefaultApiClient_ARequestHeaderValueWithACarriageReturnOrLineFeedIsRefu
 	}))
 	defer server.Close()
 
-	_, err := NewDefaultApiClient(nil).SendRequest("GET", server.URL+"/items", map[string]string{"X-Injected": "a\r\nX-Evil: 1"}, nil)
-	if err == nil {
-		t.Error("expected the header value with a line break to be refused")
+	for _, value := range []string{"a\r\nX-Evil: 1", "a\nb", "a\rb", "a\x00b"} {
+		defaults, err := NewTransportOptionsBuilder().DefaultHeaders(map[string]string{"X-Injected": value}).Build()
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, fromCall := NewDefaultApiClient(nil).SendRequest("GET", server.URL+"/items", map[string]string{"X-Injected": value}, nil)
+		_, fromDefault := NewDefaultApiClient(defaults).SendRequest("GET", server.URL+"/items", nil, nil)
+		for source, err := range map[string]error{"call": fromCall, "default": fromDefault} {
+			if !errors.Is(err, ErrInvalidRequest) || err.Error() != "Header 'X-Injected' must not contain CR, LF or NUL characters" {
+				t.Errorf("%s header %q: expected a refusal that names the header, got %v", source, value, err)
+			}
+		}
 	}
 	if got := atomic.LoadInt32(&hits); got != 0 {
 		t.Errorf("expected no request to be sent, got %d", got)
@@ -3361,24 +3370,25 @@ func TestDefaultApiClient_AWellFormedGzipOrDeflateStreamOfEmptyOrZeroContentIsRe
 // bhv: misc043
 func TestDefaultApiClient_AUserAgentThatIsExplicitlyClearedIsOmittedFromTheRequestEntirely(t *testing.T) {
 	t.Parallel()
-	var got string
+	var got []string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		got = r.Header.Get("User-Agent")
+		got = append(got, r.Header.Values("User-Agent")...)
 		w.WriteHeader(200)
 	}))
 	defer server.Close()
 	empty := ""
-	opts, err := NewTransportOptionsBuilder().UserAgent(&empty).Build()
-	if err != nil {
-		t.Fatal(err)
+	for name, agent := range map[string]*string{"nil": nil, "empty": &empty} {
+		opts, err := NewTransportOptionsBuilder().UserAgent(agent).Build()
+		if err != nil {
+			t.Fatal(err)
+		}
+		client := NewDefaultApiClient(opts)
+		if _, err := client.SendRequest("GET", server.URL, nil, nil); err != nil {
+			t.Fatalf("%s: unexpected error: %v", name, err)
+		}
+		_ = client.Close()
 	}
-	client := NewDefaultApiClient(opts)
-	defer func() { _ = client.Close() }()
-
-	if _, err := client.SendRequest("GET", server.URL, nil, nil); err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if got != "" {
+	if len(got) != 0 {
 		t.Errorf("expected no User-Agent, got %q", got)
 	}
 }

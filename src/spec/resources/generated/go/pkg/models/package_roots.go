@@ -65,7 +65,7 @@ func (v *PackageRootsKindEnum) UnmarshalJSON(data []byte) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("unexpected value %v for enum PackageRootsKindEnum", raw)
+	return fmt.Errorf("unexpected value '%v' for enum PackageRootsKindEnum", raw)
 }
 
 // MarshalJSON enforces the same membership on the way out, so a value outside
@@ -76,7 +76,7 @@ func (v PackageRootsKindEnum) MarshalJSON() ([]byte, error) {
 			return marshalJSON(string(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum PackageRootsKindEnum", string(v))
+	return nil, fmt.Errorf("unexpected value '%v' for enum PackageRootsKindEnum", string(v))
 }
 
 // PackageRootsUiControlEnum is the typed enum for PackageRoots.UiControl.
@@ -123,7 +123,7 @@ func (v *PackageRootsUiControlEnum) UnmarshalJSON(data []byte) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("unexpected value %v for enum PackageRootsUiControlEnum", raw)
+	return fmt.Errorf("unexpected value '%v' for enum PackageRootsUiControlEnum", raw)
 }
 
 // MarshalJSON enforces the same membership on the way out, so a value outside
@@ -134,7 +134,7 @@ func (v PackageRootsUiControlEnum) MarshalJSON() ([]byte, error) {
 			return marshalJSON(string(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum PackageRootsUiControlEnum", string(v))
+	return nil, fmt.Errorf("unexpected value '%v' for enum PackageRootsUiControlEnum", string(v))
 }
 
 type PackageRoots struct {
@@ -149,27 +149,18 @@ type PackageRoots struct {
 // Models may carry map / slice fields (e.g. additionalProperties), so the
 // built-in `==` operator panics at runtime on such values. Comparing the
 // canonical JSON encodings gives a value-equality contract that works for every
-// field shape, matching the equality semantics of the other SDKs.
+// field shape, matching the equality semantics of the other SDKs. Decimals that
+// differ only in trailing zeros are equal.
 func (o *PackageRoots) Equal(other *PackageRoots) bool {
-	if o == nil || other == nil {
-		return o == other
-	}
-	a, errA := json.Marshal(o)
-	b, errB := json.Marshal(other)
-	if errA != nil || errB != nil {
-		return false
-	}
-	return string(a) == string(b)
+	return equalValues(o, other)
 }
 
 // String returns the model as JSON, so a list, map or byte field shows its contents
-// rather than the address fmt prints for a pointer.
+// rather than the address fmt prints for a pointer. A secret at any depth is printed
+// as its placeholder, so a logged value never shows it; the receiver is unchanged, and
+// MarshalJSON (the wire form) still sends the real value.
 func (o PackageRoots) String() string {
-	data, err := json.Marshal(o)
-	if err != nil {
-		return "PackageRoots{<unprintable>}"
-	}
-	return string(data)
+	return printed("PackageRoots", o)
 }
 
 // WithJava returns a copy of the model with Java replaced; the receiver is unchanged.

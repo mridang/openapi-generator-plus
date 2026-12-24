@@ -26,7 +26,7 @@ abstract class Vessel {
     final disc = json['vesselType'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'vesselType' in payload for Vessel",
+        "Missing discriminator property 'vesselType' in Vessel",
       );
     }
     switch (disc) {
@@ -36,7 +36,7 @@ abstract class Vessel {
         return Ship.fromJson(json);
       default:
         throw SerializationException(
-          "Discriminator value '$disc' on 'vesselType' is not listed in the schema mapping for Vessel",
+          "Unknown discriminator value '$disc' for Vessel",
         );
     }
   }

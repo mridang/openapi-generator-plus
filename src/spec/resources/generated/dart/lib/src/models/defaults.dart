@@ -35,8 +35,9 @@ enum DefaultsModeEnum {
   static DefaultsModeEnum fromJson(String value) {
     return DefaultsModeEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown DefaultsModeEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum DefaultsModeEnum",
+      ),
     );
   }
 
@@ -64,8 +65,9 @@ enum DefaultsModesEnum {
   static DefaultsModesEnum fromJson(String value) {
     return DefaultsModesEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown DefaultsModesEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum DefaultsModesEnum",
+      ),
     );
   }
 

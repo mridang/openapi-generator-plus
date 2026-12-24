@@ -9,7 +9,7 @@
 
 import '../object_serializer.dart';
 
-/// PackageRoots Read the name through {@link java} and {@code system}, as the prose says.
+/// Read the name through {@link java} and {@code system}, as the prose says.
 /// Typed enum for PackageRoots.kind.
 enum PackageRootsKindEnum {
   /// Represents the value 'alpha'.
@@ -28,8 +28,9 @@ enum PackageRootsKindEnum {
   static PackageRootsKindEnum fromJson(String value) {
     return PackageRootsKindEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown PackageRootsKindEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum PackageRootsKindEnum",
+      ),
     );
   }
 
@@ -52,7 +53,7 @@ enum PackageRootsUiControlEnum {
     return PackageRootsUiControlEnum.values.firstWhere(
       (e) => e.value == value,
       orElse: () => throw ArgumentError(
-        'Unknown PackageRootsUiControlEnum value: $value',
+        "Unexpected value '$value' for enum PackageRootsUiControlEnum",
       ),
     );
   }

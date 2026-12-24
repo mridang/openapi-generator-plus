@@ -26,7 +26,7 @@ const (
 	// published package name.
 	ScopeName = "{{packageName}}"
 	// ScopeVersion is the SDK version, carried by the instrumentation scope.
-	ScopeVersion = "{{packageVersion}}"
+	ScopeVersion = {{packageName}}.Version
 )
 
 // Hook is a {{packageName}}.CallHook that records one span, one request count

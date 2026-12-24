@@ -17,8 +17,8 @@
  */
 
 /*
- * Client entry point and per-group API classes (+ their Options, server, and
- * inline-enum types, re-exported transitively through the api barrel).
+ * Client entry point and per-group API classes (+ their Options and server
+ * types, re-exported transitively through the api barrel).
  */
 export { Client } from "./client.js";
 export type { ClientOptions, ClientInterface } from "./client.js";
@@ -74,6 +74,7 @@ export { systemClock } from "./clock.js";
 export { chain } from "./call-hook.js";
 
 /* Configuration and transport tuning. */
+export { VERSION } from "./version.js";
 export { Configuration, ConfigurationBuilder } from "./configuration.js";
 export {
   TransportOptions,

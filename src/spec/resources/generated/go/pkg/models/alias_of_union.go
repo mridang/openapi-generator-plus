@@ -12,7 +12,6 @@
 package models
 
 import (
-	"encoding/json"
 	"fmt"
 )
 
@@ -107,15 +106,19 @@ func (o AliasOfUnion) ActualInstance() any {
 
 // Equal reports whether this AliasOfUnion is value-equal to other, comparing
 // the canonical JSON encodings so a union holding a slice variant compares
-// without the panic the built-in `==` raises on such values.
+// without the panic the built-in `==` raises on such values. Decimals that differ
+// only in trailing zeros are equal.
 func (o *AliasOfUnion) Equal(other *AliasOfUnion) bool {
-	if o == nil || other == nil {
-		return o == other
-	}
-	a, errA := json.Marshal(o)
-	b, errB := json.Marshal(other)
-	if errA != nil || errB != nil {
-		return false
-	}
-	return string(a) == string(b)
+	return equalValues(o, other)
+}
+
+// String returns the held value as JSON, so a logged union, alone or inside a model,
+// shows its content. A secret at any depth is printed as its placeholder.
+func (o AliasOfUnion) String() string {
+	return printed("AliasOfUnion", o)
+}
+
+// withLeaves returns a copy of the union whose held value went through rewriteLeaves.
+func (o AliasOfUnion) withLeaves(leaf leafRewrite) any {
+	return AliasOfUnion{value: rewriteHeld(o.value, leaf)}
 }

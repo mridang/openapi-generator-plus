@@ -185,6 +185,23 @@ void main() {
     });
 
     test(
+      'a negative body length is refused with one text and the argument error',
+      tags: ['streaming046'],
+      () {
+        expect(
+          () => BodySource.once(const Stream<List<int>>.empty(), length: -5),
+          throwsA(
+            isA<ArgumentError>().having(
+              (error) => error.message,
+              'message',
+              'The length of a body cannot be negative',
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
       'injected http client receives the request with sdk defaults applied',
       tags: ['transport040'],
       () async {
@@ -3241,6 +3258,21 @@ void main() {
           }, null),
           throwsA(isA<ArgumentError>()),
         );
+        final withDefault = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .defaultHeader('X-Bad', 'a\x00b')
+              .build(),
+        );
+        await expectLater(
+          withDefault.sendRequest('GET', 'http://127.0.0.1:1/x', {}, null),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              "Header 'X-Bad' must not contain CR, LF or NUL characters",
+            ),
+          ),
+        );
       },
     );
 
@@ -3258,7 +3290,9 @@ void main() {
                 .having(
                   (e) => e.message,
                   'message',
-                  equals('Header "Authorization" contains CR, LF, or NUL'),
+                  equals(
+                    "Header 'Authorization' must not contain CR, LF or NUL characters",
+                  ),
                 )
                 .having((e) => e.invalidValue, 'invalidValue', isNull)
                 .having(
@@ -4079,7 +4113,7 @@ void main() {
     test(
       'a deadline that expires during connection or body send raises the timeout error not a connection error',
       tags: ['transport072'],
-      () {
+      () async {
         // The wording dart:io uses when HttpClient.connectionTimeout expires.
         expect(
           AbstractApiClient.isTimeoutMessage(
@@ -4091,6 +4125,29 @@ void main() {
         expect(
           AbstractApiClient.isTimeoutMessage('Connection refused'),
           isFalse,
+        );
+
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .timeout(1500)
+              .httpClient(
+                MockClient(
+                  (_) async => throw http.ClientException(
+                    'HTTP connection timed out after 0:00:01.500000, host: 192.0.2.1, port: 80',
+                  ),
+                ),
+              )
+              .build(),
+        );
+        await expectLater(
+          client.sendRequest('GET', 'http://192.0.2.1/x', {}, null),
+          throwsA(
+            isA<NetworkTimeoutException>().having(
+              (e) => e.message,
+              'message',
+              'Request timed out after 1500 ms',
+            ),
+          ),
         );
       },
     );
@@ -6067,7 +6124,7 @@ void main() {
 
     test(
       'a parameter whose name only ends in charset is not the charset parameter',
-      tags: ['langdart093'],
+      tags: ['langdart120'],
       () async {
         final mock = MockClient(
           (_) async => http.Response.bytes(
@@ -6333,6 +6390,29 @@ void main() {
           seen!.headers.keys.map((k) => k.toLowerCase()),
           isNot(contains('user-agent')),
         );
+
+        // The engine must not write a header of its own either.
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        final received = <String?>[];
+        server.listen((request) {
+          received.add(request.headers.value('user-agent'));
+          request.response.close();
+        });
+        try {
+          final real = DefaultApiClient(
+            transportOptions: TransportOptionsBuilder().userAgent(null).build(),
+          );
+          await real.sendRequest(
+            'GET',
+            'http://localhost:${server.port}/a',
+            {},
+            null,
+          );
+          real.close();
+          expect(received, equals([null]));
+        } finally {
+          await server.close(force: true);
+        }
       },
     );
 
@@ -7075,12 +7155,9 @@ void main() {
         final client = DefaultApiClient(transportOptions: transport);
 
         await expectLater(
-          client.sendRequest(
-            'POST',
-            'https://example.com/secret',
-            {'Content-Type': 'application/json'},
-            Uint8List.fromList(utf8.encode('hello-body')),
-          ),
+          client.sendRequest('POST', 'https://example.com/secret', {
+            'Content-Type': 'application/json',
+          }, Uint8List.fromList(utf8.encode('hello-body'))),
           throwsA(
             isA<ApiException>().having((e) => e.statusCode, 'statusCode', 307),
           ),
@@ -7474,10 +7551,51 @@ void main() {
             onTimeout: () =>
                 fail('the server never saw the connection dropped'),
           );
-          expect(() => stream.listen(null), throwsStateError);
+          expect(
+            () => stream.listen(null),
+            throwsA(
+              isA<StateError>().having(
+                (e) => e.message,
+                'message',
+                'The byte stream is closed',
+              ),
+            ),
+          );
         } finally {
           await server.close();
         }
+      },
+    );
+
+    test(
+      'a bounded read returns the response a buffered call would have',
+      tags: ['langdart111'],
+      () async {
+        ApiStreamResponse refused(String type, List<int> bytes) =>
+            ApiStreamResponse(
+              statusCode: 404,
+              headers: ResponseHeaders.fromMap({'content-type': type}),
+              body: Stream<List<int>>.value(bytes),
+            );
+
+        final text = await refused('text/plain; charset=iso-8859-1', [
+          0xE9,
+          0x61,
+          0x62,
+        ]).readBounded(2);
+        expect(text.statusCode, equals(404));
+        expect(text.body, equals('\u00e9a'));
+        expect(
+          text.headers.value('content-type'),
+          equals('text/plain; charset=iso-8859-1'),
+        );
+
+        final binary = await refused('application/octet-stream', [
+          1,
+          2,
+          3,
+        ]).readBounded(8);
+        expect(binary.body, equals(base64Encode([1, 2, 3])));
       },
     );
 

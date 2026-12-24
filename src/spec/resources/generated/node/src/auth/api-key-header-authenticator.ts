@@ -10,21 +10,27 @@
 import { ApiKeyAuthenticator } from "./api-key-authenticator.js";
 import { ApiKeyLocation } from "./api-key-location.js";
 import { resolveCredential } from "./credentials.js";
+import type { CredentialProvider } from "./credentials.js";
 import type { SecretString } from "../secret-string.js";
 
 /**
  * Scheme-specific authenticator for the apiKeyHeader security scheme.
  */
 export class ApiKeyHeaderAuthenticator extends ApiKeyAuthenticator {
-  constructor(host: string, apiKey?: string | SecretString) {
+  constructor(
+    host: string,
+    apiKey?: string | SecretString | CredentialProvider,
+  ) {
     super(
       host,
       "X-API-Key",
-      resolveCredential(
-        apiKey,
-        "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY",
-        "API key for 'X-API-Key'",
-      ),
+      typeof apiKey === "function"
+        ? apiKey
+        : resolveCredential(
+            apiKey,
+            "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY",
+            "API key for 'X-API-Key'",
+          ),
       ApiKeyLocation.HEADER,
     );
   }

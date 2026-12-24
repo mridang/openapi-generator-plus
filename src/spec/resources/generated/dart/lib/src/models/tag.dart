@@ -9,7 +9,7 @@
 
 import '../object_serializer.dart';
 
-/// Tag Tags are deprecated, use categories instead
+/// Tags are deprecated, use categories instead
 @Deprecated('This schema is deprecated.')
 class Tag {
   final int? id;

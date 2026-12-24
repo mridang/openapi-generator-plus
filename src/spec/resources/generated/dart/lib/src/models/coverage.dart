@@ -28,7 +28,8 @@ enum Coverage {
   static Coverage fromJson(String value) {
     return Coverage.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown Coverage value: $value'),
+      orElse: () =>
+          throw ArgumentError("Unexpected value '$value' for enum Coverage"),
     );
   }
 

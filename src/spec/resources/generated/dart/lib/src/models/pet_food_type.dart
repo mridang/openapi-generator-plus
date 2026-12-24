@@ -22,7 +22,8 @@ enum PetFoodType {
   static PetFoodType fromJson(String value) {
     return PetFoodType.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown PetFoodType value: $value'),
+      orElse: () =>
+          throw ArgumentError("Unexpected value '$value' for enum PetFoodType"),
     );
   }
 

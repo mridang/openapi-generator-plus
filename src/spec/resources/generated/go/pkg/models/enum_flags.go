@@ -61,7 +61,7 @@ func (v *EnumFlagsFlagEnum) UnmarshalJSON(data []byte) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("unexpected value %v for enum EnumFlagsFlagEnum", raw)
+	return fmt.Errorf("unexpected value '%v' for enum EnumFlagsFlagEnum", raw)
 }
 
 // MarshalJSON enforces the same membership on the way out, so a value outside
@@ -72,7 +72,7 @@ func (v EnumFlagsFlagEnum) MarshalJSON() ([]byte, error) {
 			return marshalJSON(bool(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum EnumFlagsFlagEnum", bool(v))
+	return nil, fmt.Errorf("unexpected value '%v' for enum EnumFlagsFlagEnum", bool(v))
 }
 
 // EnumFlagsRatioEnum is the typed enum for EnumFlags.Ratio.
@@ -121,7 +121,7 @@ func (v *EnumFlagsRatioEnum) UnmarshalJSON(data []byte) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("unexpected value %v for enum EnumFlagsRatioEnum", raw)
+	return fmt.Errorf("unexpected value '%v' for enum EnumFlagsRatioEnum", raw)
 }
 
 // MarshalJSON enforces the same membership on the way out, so a value outside
@@ -132,7 +132,7 @@ func (v EnumFlagsRatioEnum) MarshalJSON() ([]byte, error) {
 			return marshalJSON(float64(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum EnumFlagsRatioEnum", float64(v))
+	return nil, fmt.Errorf("unexpected value '%v' for enum EnumFlagsRatioEnum", float64(v))
 }
 
 type EnumFlags struct {
@@ -146,27 +146,18 @@ type EnumFlags struct {
 // Models may carry map / slice fields (e.g. additionalProperties), so the
 // built-in `==` operator panics at runtime on such values. Comparing the
 // canonical JSON encodings gives a value-equality contract that works for every
-// field shape, matching the equality semantics of the other SDKs.
+// field shape, matching the equality semantics of the other SDKs. Decimals that
+// differ only in trailing zeros are equal.
 func (o *EnumFlags) Equal(other *EnumFlags) bool {
-	if o == nil || other == nil {
-		return o == other
-	}
-	a, errA := json.Marshal(o)
-	b, errB := json.Marshal(other)
-	if errA != nil || errB != nil {
-		return false
-	}
-	return string(a) == string(b)
+	return equalValues(o, other)
 }
 
 // String returns the model as JSON, so a list, map or byte field shows its contents
-// rather than the address fmt prints for a pointer.
+// rather than the address fmt prints for a pointer. A secret at any depth is printed
+// as its placeholder, so a logged value never shows it; the receiver is unchanged, and
+// MarshalJSON (the wire form) still sends the real value.
 func (o EnumFlags) String() string {
-	data, err := json.Marshal(o)
-	if err != nil {
-		return "EnumFlags{<unprintable>}"
-	}
-	return string(data)
+	return printed("EnumFlags", o)
 }
 
 // WithFlag returns a copy of the model with Flag replaced; the receiver is unchanged.

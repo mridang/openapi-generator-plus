@@ -37,7 +37,9 @@ enum Availability {
   static Availability fromJson(String value) {
     return Availability.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown Availability value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum Availability",
+      ),
     );
   }
 

@@ -19,6 +19,9 @@ import { nextLink } from "./link-header.js";
  * that follows a next URL (the `Link` header or a property of the body) has no cursor, so its
  * `nextCursor` is always `null`. `result` is what the matching `...WithHttpInfo` method returns for
  * this page: the status, the headers, the raw body and the decoded body.
+ *
+ * The string form and the console form show the number of items and the status, never the items or
+ * the body.
  */
 export interface Page<T, C> {
   /** The items of this page, in order (frozen). */
@@ -51,36 +54,11 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
   ) {}
 
   /**
-   * Creates a paginator that follows a token cursor. Used by the generated `...Pages` methods.
+   * Creates a paginator that follows a token or an id cursor: the next cursor is read from the page,
+   * and the list also ends when the `has_more` flag of the page is `false`. Used by the generated
+   * `...Pages` methods.
    *
    * @param start the cursor of the first request, or `undefined` or `null` to start at the beginning
-   * @param fetch sends the request for a cursor (`undefined` for none) and returns its result
-   * @param items reads the items of a decoded page
-   * @param next reads the cursor of the next page from a decoded page; absent, `null` or empty ends the list
-   * @param requestPath the path of the operation, for errors
-   * @returns the paginator
-   */
-  static ofCursor<T, C extends string | number, B>(
-    start: C | null | undefined,
-    fetch: (cursor: C | undefined) => Promise<ApiResult<B>>,
-    items: (page: B) => readonly T[] | null | undefined,
-    next: (page: B) => C | null | undefined,
-    requestPath: string,
-  ): Paginator<T, C> {
-    return Paginator.follow<T, C, B>(
-      start,
-      fetch,
-      items,
-      (page) => next(page),
-      requestPath,
-    );
-  }
-
-  /**
-   * Creates a paginator that follows an id cursor: the next cursor is read from the page, and the list
-   * ends when the `has_more` flag of the page is `false`. Used by the generated `...Pages` methods.
-   *
-   * @param start the cursor of the first request, or `undefined` to start at the beginning
    * @param fetch sends the request for a cursor (`undefined` for none) and returns its result
    * @param items reads the items of a decoded page
    * @param next reads the cursor of the next page from a decoded page; absent, `null` or empty ends the list
@@ -88,7 +66,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
    * @param requestPath the path of the operation, for errors
    * @returns the paginator
    */
-  static ofId<T, C extends string | number, B>(
+  static ofCursor<T, C extends string | number, B>(
     start: C | null | undefined,
     fetch: (cursor: C | undefined) => Promise<ApiResult<B>>,
     items: (page: B) => readonly T[] | null | undefined,
@@ -279,14 +257,10 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
         const following =
           body == null ? null : (next(body, sent, list.length) ?? null);
         if (following === null || following === "") {
-          yield { items: Object.freeze([...list]), nextCursor: null, result };
+          yield pageOf<T, C>(list, null, result);
           return;
         }
-        yield {
-          items: Object.freeze([...list]),
-          nextCursor: following,
-          result,
-        };
+        yield pageOf<T, C>(list, following, result);
         /* The page itself is good: it was delivered, and the next read raises. */
         if (following === sent) {
           throw new PaginationException(
@@ -323,7 +297,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
         const body = result.data;
         const list = body == null ? [] : (items(body) ?? []);
         const next = nextUrl(result);
-        yield { items: Object.freeze([...list]), nextCursor: null, result };
+        yield pageOf<T, never>(list, null, result);
         if (!next?.trim()) {
           return;
         }
@@ -366,4 +340,21 @@ function resolveNext(
     );
   }
   return target.toString();
+}
+
+/** Builds a page whose text forms are a summary, so a page in a log line shows no item and no body. */
+function pageOf<T, C>(
+  items: readonly T[],
+  nextCursor: C | null,
+  result: ApiResult<unknown>,
+): Page<T, C> {
+  const summary = (): string =>
+    `Page{items=${items.length}, statusCode=${result.statusCode}}`;
+  return Object.defineProperties(
+    { items: Object.freeze([...items]), nextCursor, result },
+    {
+      toString: { value: summary },
+      [Symbol.for("nodejs.util.inspect.custom")]: { value: summary },
+    },
+  );
 }

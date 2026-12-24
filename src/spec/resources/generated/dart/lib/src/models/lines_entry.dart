@@ -24,8 +24,9 @@ enum LinesEntryTypeEnum {
   static LinesEntryTypeEnum fromJson(String value) {
     return LinesEntryTypeEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown LinesEntryTypeEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum LinesEntryTypeEnum",
+      ),
     );
   }
 

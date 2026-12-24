@@ -1521,6 +1521,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Extension x-audience: internal-tools
    * @param memoId The memo to address (required)
    * @example memoId: Example - m1
+   * @param server the server to send the request to, or null for the default
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return Memo
    * @throws {ApiException} if fails to make API call

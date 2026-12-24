@@ -133,6 +133,24 @@ void main() {
       expect(await _lines('a\n\n  \nb\nc\n'), equals(['a', 'b', 'c']));
     });
 
+    test('the streams expose what they delivered and whether they are closed', tags: ['langdart106'], () async {
+      final bytes = _bytes('abc');
+      expect((bytes.bytesDelivered, bytes.isClosed), equals((0, false)));
+      await bytes.readAll();
+      expect((bytes.bytesDelivered, bytes.isClosed), equals((3, true)));
+
+      final lines = JsonLinesStream<String>(_bytes('a\nb\n'), (line) => line, 1024, 'GET', '/items');
+      expect((lines.linesRead, lines.isClosed), equals((0, false)));
+      await lines.drain<void>();
+      expect((lines.linesRead, lines.isClosed), equals((2, true)));
+
+      final events = await _sse<String>(
+          _Script(['id: 7\ndata: a\n\ndata: end\n\n']), _fast, terminator: 'end');
+      expect((events.eventsDelivered, events.isClosed), equals((0, false)));
+      await events.drain<void>();
+      expect((events.eventsDelivered, events.isClosed, events.lastEventId), equals((1, true, '7')));
+    });
+
     test('a JSON Lines stream accepts CRLF line ends and a last line without a newline', tags: ['streaming003'], () async {
       expect(await _lines('a\r\nb\r\nc'), equals(['a', 'b', 'c']));
     });

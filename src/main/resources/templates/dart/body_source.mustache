@@ -73,22 +73,6 @@ final class BodySource {
   factory BodySource.once(Stream<List<int>> stream, {int? length}) =>
       BodySource._(_Kind.once, stream: stream, length: _checked(length));
 
-  /// A multipart request body, streamed: [parts] are sent in order, each a
-  /// list of bytes or a [BodySource] that is read as it is sent, never
-  /// buffered. It is replayable only when every file part is, and its length
-  /// is the sum of the parts when every one of them is known. The transport
-  /// builds it for a multipart/form-data request; each part is a list of bytes
-  /// or a [BodySource].
-  factory BodySource.multipart(List<Object> parts) {
-    for (final part in parts) {
-      if (part is! List<int> && part is! BodySource) {
-        throw ArgumentError(
-            'A multipart part is a list of bytes or a BodySource');
-      }
-    }
-    return BodySource._(_Kind.multipart, parts: List<Object>.of(parts));
-  }
-
   static int? _checked(int? length) {
     if (length != null && length < 0) {
       throw ArgumentError('The length of a body cannot be negative');
@@ -178,6 +162,22 @@ final class BodySource {
     }
     return 'BodySource[${_kind.label}, $size]';
   }
+}
+
+/// A multipart request body, streamed: [parts] are sent in order, each a
+/// list of bytes or a [BodySource] that is read as it is sent, never
+/// buffered. It is replayable only when every file part is, and its length
+/// is the sum of the parts when every one of them is known. The transport
+/// builds it for a multipart/form-data request; each part is a list of bytes
+/// or a [BodySource].
+BodySource multipartBody(List<Object> parts) {
+  for (final part in parts) {
+    if (part is! List<int> && part is! BodySource) {
+      throw ArgumentError(
+          'A multipart part is a list of bytes or a BodySource');
+    }
+  }
+  return BodySource._(_Kind.multipart, parts: List<Object>.of(parts));
 }
 
 /// The parts of a multipart body, one after another: the bytes of a part, or
