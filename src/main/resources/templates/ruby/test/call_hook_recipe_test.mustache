@@ -170,6 +170,7 @@ describe TelemetryCallHook do
       _(span.attributes['error.type']).must_equal status.to_s
       _(span.attributes['http.response.status_code']).must_equal status
       _(span.status.code).must_equal OpenTelemetry::Trace::Status::ERROR
+      _(span.status.description).must_equal ''
     end
   end
 
