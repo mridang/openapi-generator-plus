@@ -1742,7 +1742,6 @@ No text carries parser detail or the name of a class of the platform.
 
 **Consequences.** The per-call options of every operation and the client entry point gain a public member, so the API snapshots of all twelve change once. A sixth option is never added for the extra headers and the extra query: `headers` and `rawQuery` already are those. Tests: `options802` to `options813` in all twelve languages.
 
-||||||| 0688e50377
 ## D412: A parameter has one public name in every SDK, and an Options member is never renamed
 
 **Context.** A parameter whose name equals a local of the generated method is renamed with a suffix, and each language listed its own locals, so the path parameter `path` was `pathParam` in nine SDKs and `path` in three, and the optional form parameter `url` was `urlParam` in Kotlin and C# only ([#857](https://github.com/mridang/openapi-generator-plus/issues/857)).
