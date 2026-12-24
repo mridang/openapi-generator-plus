@@ -6093,6 +6093,19 @@ class AbstractBetterCodegenTest {
         assertTrue(Objects.requireNonNull(thrown.getMessage()).contains("Nowhere"));
     }
 
+    @Test
+    void theImportsOfOneFileDoNotChangeWhenAnotherFileIsPlannedBetween() {
+        final io.github.mridang.codegen.generators.python.BetterPythonCodegen codegen = new io.github.mridang.codegen.generators.python.BetterPythonCodegen();
+        final List<String> first = List.of("List[datetime.time]", "uuid.UUID", "JsonNumber");
+        final List<String> second = List.of("BodySource");
+
+        final List<String> before = codegen.planImportsOf(first).lines();
+        final List<String> other = codegen.planImportsOf(second).lines();
+
+        assertEquals(before, codegen.planImportsOf(first).lines());
+        assertEquals(other, codegen.planImportsOf(second).lines());
+    }
+
   @Test
   void aLibraryTypeTakenForAModelIsNotImportedFromTheModelPackage() {
     BetterJavaCodegen codegen = new BetterJavaCodegen();

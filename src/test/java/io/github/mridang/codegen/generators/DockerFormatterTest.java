@@ -17,6 +17,12 @@ import org.junit.jupiter.api.Test;
 class DockerFormatterTest {
 
   @Test
+  @DisplayName("a skipped formatter is reported under a logger the command line prints the warnings of")
+  void aSkippedFormatterIsReported() {
+    assertTrue(DockerFormatter.LOGGER_NAME.startsWith("org.openapitools."));
+  }
+
+  @Test
   @DisplayName("formatters run side by side but never more than the parallelism limit")
   void formattersRunConcurrentlyUpToTheLimit() throws InterruptedException {
     final int callers = DockerFormatter.PARALLELISM * 3;
