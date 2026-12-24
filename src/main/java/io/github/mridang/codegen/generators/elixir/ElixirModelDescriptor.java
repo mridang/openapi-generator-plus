@@ -139,6 +139,8 @@ public final class ElixirModelDescriptor {
                 .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0} | nil", "", IfIndirect.SKIP))
                 .fieldCell(Presence.OPTIONAL, new FieldCell("{0} | nil", "", IfIndirect.SKIP))
                 .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("{0} | nil", "", IfIndirect.SKIP))
+                .threeStateFieldCell(new FieldCell("{0} | nil | {moduleName}." + ModelDescriptor.THREE_STATE_TYPE
+                        + ".absent()", "", IfIndirect.SKIP), "{0}")
                 .literal(Literal.Kind.STRING, "\"{0}\"")
                 .literal(Literal.Kind.BOOL, "{0}")
                 .literal(Literal.Kind.INT32, "{0}")

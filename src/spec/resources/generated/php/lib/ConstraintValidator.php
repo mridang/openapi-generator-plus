@@ -37,6 +37,7 @@ final class ConstraintValidator
         \PetstoreClient\Models\Memo::class => 'checkMemo',
         \PetstoreClient\Models\Order::class => 'checkOrder',
         \PetstoreClient\Models\Pet::class => 'checkPet',
+        \PetstoreClient\Models\PetProfileUpdate::class => 'checkPetProfileUpdate',
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::class => 'checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields',
         \PetstoreClient\Models\PetWithOwner::class => 'checkPetWithOwner',
@@ -391,6 +392,15 @@ final class ConstraintValidator
         self::maxLength($value->nickname, 8, self::join($prefix, 'nickname'), 'must be at most 8 characters long');
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         self::pattern($value->nickname, '/^(?!admin)[a-z\']+$/uD', self::join($prefix, 'nickname'), 'must match the pattern ^(?!admin)[a-z\']+$');
+    }
+
+    /** Check a value of the PetProfileUpdate model; the arguments are those of {@see checkModel()}. */
+    public static function checkPetProfileUpdate(object $value, string $prefix): void
+    {
+        if (!$value instanceof \PetstoreClient\Models\PetProfileUpdate) {
+            return;
+        }
+        self::maxLength($value->nickname, 40, self::join($prefix, 'nickname'), 'must be at most 40 characters long');
     }
 
     /* phpcs:ignore Generic.Files.LineLength.TooLong */

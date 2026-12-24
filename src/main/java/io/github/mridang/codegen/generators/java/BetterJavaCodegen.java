@@ -502,6 +502,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             filePlan.add("system_clock.mustache", invokerFolder, "SystemClock.java");
             filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.java");
             filePlan.add("secret_string.mustache", invokerFolder, "SecretString.java");
+            filePlan.add(FileCondition.THREE_STATE, "patch_value.mustache", invokerFolder, "PatchValue.java");
             filePlan.add("event_stream.mustache", invokerFolder, "EventStream.java");
             filePlan.add(
                 "server_sent_event.mustache", invokerFolder, "ServerSentEvent.java");
@@ -655,6 +656,10 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 .form("markSetOnSet", "requiredNullable", "this.%{name}IsSet = true;")
                 .form("setFlag", "*", "")
                 .form("setFlag", "requiredNullable", "private boolean %{name}IsSet;")
+                // The builder of a PATCH body keeps a property that was never set apart from one set to null (D460).
+                .form("markSetOnCopy", PresenceSyntax.THREE_STATE, "builder.%{name}IsSet = !this.%{name}.isAbsent();")
+                .form("markSetOnSet", PresenceSyntax.THREE_STATE, "this.%{name}IsSet = true;")
+                .form("setFlag", PresenceSyntax.THREE_STATE, "private boolean %{name}IsSet;")
                 .form("requireSet", "*", "")
                 .form("requireSet", "requiredNullable", "%{name}")
                 .form("superArgument", "*", "builder.%{name}")

@@ -689,7 +689,8 @@ async fn a_malformed_2xx_json_body_propagates_the_deserialization_error() {
  * route, not as a generic ApiException. */
 #[tokio::test]
 /* bhv: operations138 */
-async fn an_error_response_is_thrown_as_the_exception_class_for_its_status_through_the_typed_routes() {
+async fn an_error_response_is_thrown_as_the_exception_class_for_its_status_through_the_typed_routes(
+) {
     let (api, _) = new_pet_api_for_mock(500, "application/json", r#"{"message":"boom"}"#);
     let err = api
         .get_pet_by_id(1, None, None)
@@ -898,7 +899,8 @@ async fn a_multipart_part_whose_encoding_declares_a_content_type_sends_it_after_
 /* The image part is sent with the content type the caller picked from the two its encoding lists. */
 #[tokio::test]
 /* bhv: serializationwire504 */
-async fn a_multipart_part_whose_encoding_lists_several_content_types_is_sent_with_the_one_the_caller_picks() {
+async fn a_multipart_part_whose_encoding_lists_several_content_types_is_sent_with_the_one_the_caller_picks(
+) {
     let (api, rx, _) = new_pet_api_for_byte_capture();
     let options = AttachPetImageOptions::new(vec![1, 2, 3].into())
         .image_content_type("image/jpeg".to_string());
@@ -919,7 +921,8 @@ async fn a_multipart_part_whose_encoding_lists_several_content_types_is_sent_wit
 /* With no content type picked the image part is sent with the default one the SDK chooses, as before. */
 #[tokio::test]
 /* bhv: serializationwire505 */
-async fn a_multipart_part_whose_encoding_lists_several_content_types_sends_the_sdk_default_when_none_is_picked() {
+async fn a_multipart_part_whose_encoding_lists_several_content_types_sends_the_sdk_default_when_none_is_picked(
+) {
     let (api, rx, _) = new_pet_api_for_byte_capture();
     let options = AttachPetImageOptions::new(vec![1, 2, 3].into());
     let _ = api.attach_pet_image(1, Some(&options)).await;
@@ -1620,7 +1623,8 @@ async fn unsecured_operation_options_has_no_auth_field() {
 /// surface an error rather than silently omitting the parameter.
 #[tokio::test]
 /* bhv: operations125 */
-async fn a_null_required_query_parameter_raises_the_languages_argument_error_naming_the_parameter() {
+async fn a_null_required_query_parameter_raises_the_languages_argument_error_naming_the_parameter()
+{
     let api = new_pet_api_for_integration();
     let result = api.get_pet_by_name("rex".to_string(), None).await;
     assert!(
@@ -2564,7 +2568,8 @@ async fn a_raw_query_given_per_call_is_appended_after_the_encoded_parameters_exa
 /* a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message. */
 #[tokio::test]
 /* bhv: options800 */
-async fn a_raw_query_holding_a_character_that_is_not_allowed_in_a_url_query_or_an_incomplete_percent_encoding_is_refused_before_any_request_with_the_canonical_message() {
+async fn a_raw_query_holding_a_character_that_is_not_allowed_in_a_url_query_or_an_incomplete_percent_encoding_is_refused_before_any_request_with_the_canonical_message(
+) {
     for raw_query in ["a b", "a#b", "%zz", "caf\u{e9}"] {
         let (api, client) = new_pet_api_recording_urls();
         let opts = FindPetsByStatusOptions::new().raw_query(raw_query);
@@ -4425,6 +4430,35 @@ impl PetApiTrait for FakePetApi {
     ) -> impl Future<Output = Result<ApiResult<Pet>, petstore::Error>> {
         self.calls.lock().expect("calls lock").push(format!(
             "update_pet_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn update_pet_profile(
+        &self,
+        pet_id: i64,
+        pet_profile_update: PetProfileUpdate,
+        options: Option<&UpdatePetProfileOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "update_pet_profile({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn update_pet_profile_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_profile_update: PetProfileUpdate,
+        options: Option<&UpdatePetProfileOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "update_pet_profile_with_http_info({:?}, options={})",
             pet_id,
             options.is_some()
         ));

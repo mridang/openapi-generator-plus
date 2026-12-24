@@ -3295,6 +3295,30 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func updatePetProfile(
+    petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions?
+  ) async throws {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "updatePetProfile(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func updatePetProfileWithHTTPInfo(
+    petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions?
+  ) async throws -> ApiResult<Void> {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "updatePetProfileWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func uploadPetCertificate(petId: Int64, options: UploadPetCertificateOptions) async throws
     -> ApiResponse
   {
@@ -3843,9 +3867,9 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func getLedgerEntry(
-    accountId: String, pathParam: String, options: GetLedgerEntryOptions?
-  ) async throws -> ApiResponse {
+  public func getLedgerEntry(accountId: String, pathParam: String, options: GetLedgerEntryOptions?)
+    async throws -> ApiResponse
+  {
     let parts: [String] = [
       String(describing: accountId),
       String(describing: pathParam),
@@ -4681,6 +4705,8 @@ private func environmentClient(
     #expect(petListed.contains("setPetPreferencesWithHTTPInfo"))
     #expect(petListed.contains("updatePet"))
     #expect(petListed.contains("updatePetWithHTTPInfo"))
+    #expect(petListed.contains("updatePetProfile"))
+    #expect(petListed.contains("updatePetProfileWithHTTPInfo"))
     #expect(petListed.contains("uploadPetCertificate"))
     #expect(petListed.contains("uploadPetCertificateWithHTTPInfo"))
     #expect(petListed.contains("uploadPetDocument"))

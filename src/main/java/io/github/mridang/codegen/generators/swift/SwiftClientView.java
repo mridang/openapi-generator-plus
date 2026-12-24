@@ -138,7 +138,7 @@ public final class SwiftClientView {
                 checked.add(Map.of("wire", Objects.toString(wire, ""), "checks", checks));
             }
             validations.add(Map.of(
-                    "name", Objects.toString(property.apply("name"), ""),
+                    "name", Objects.toString(property.apply("access") != null ? property.apply("access") : property.apply("name"), ""),
                     "wire", Objects.toString(wire, ""),
                     "checked", OptionalBlock.when(hasChecks),
                     "nested", OptionalBlock.when(OptionalBlock.isSet(property.apply("hasNestedModel"))),

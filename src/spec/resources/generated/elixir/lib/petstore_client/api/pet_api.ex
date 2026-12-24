@@ -1508,6 +1508,33 @@ defmodule PetstoreClient.Api.PetApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
+  @callback update_pet_profile(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Models.PetProfileUpdate.t(),
+              PetstoreClient.Api.Options.UpdatePetProfileOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, nil} | {:error, Exception.t()}
+
+  @callback update_pet_profile!(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Models.PetProfileUpdate.t(),
+              PetstoreClient.Api.Options.UpdatePetProfileOptions.t() | nil,
+              keyword()
+            ) ::
+              nil
+
+  @callback update_pet_profile_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Models.PetProfileUpdate.t(),
+              PetstoreClient.Api.Options.UpdatePetProfileOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
   @callback upload_pet_certificate(
               PetstoreClient.Api.PetApi.t(),
               integer(),
@@ -10459,6 +10486,164 @@ defmodule PetstoreClient.Api.PetApi do
       "Pet",
       auth,
       Keyword.put(call, :operation, {"updatePet", "/pet/{petId}"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Update a part of a pet's profile
+
+  A property that is left out keeps its value, and a property that is null is cleared.
+
+  ## Parameters
+    * `pet_id` - integer() - ID of the pet to update
+    * `pet_profile_update` - PetProfileUpdate
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+
+  ## Returns
+
+    * `{:ok, nil}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec update_pet_profile(
+          t(),
+          integer(),
+          PetstoreClient.Models.PetProfileUpdate.t(),
+          PetstoreClient.Api.Options.UpdatePetProfileOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, nil} | {:error, Exception.t()}
+  @impl true
+  def update_pet_profile(
+        %__MODULE__{} = api,
+        pet_id,
+        pet_profile_update,
+        options \\ nil,
+        opts \\ []
+      ) do
+    case update_pet_profile_with_http_info(api, pet_id, pet_profile_update, options, opts) do
+      {:ok, result} -> {:ok, result.data}
+      {:error, _} = error -> error
+    end
+  end
+
+  @doc """
+  Bang version of `update_pet_profile`. Raises on error.
+  """
+  @spec update_pet_profile!(
+          t(),
+          integer(),
+          PetstoreClient.Models.PetProfileUpdate.t(),
+          PetstoreClient.Api.Options.UpdatePetProfileOptions.t() | nil,
+          keyword()
+        ) ::
+          nil
+  @impl true
+  def update_pet_profile!(
+        %__MODULE__{} = api,
+        pet_id,
+        pet_profile_update,
+        options \\ nil,
+        opts \\ []
+      ) do
+    case update_pet_profile(api, pet_id, pet_profile_update, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `update_pet_profile` but returns the full `ApiResult`.
+  """
+  @spec update_pet_profile_with_http_info(
+          t(),
+          integer(),
+          PetstoreClient.Models.PetProfileUpdate.t(),
+          PetstoreClient.Api.Options.UpdatePetProfileOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def update_pet_profile_with_http_info(
+        %__MODULE__{} = api,
+        pet_id,
+        pet_profile_update,
+        options \\ nil,
+        opts \\ []
+      ) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBasic", "petStoreBearer"])
+
+    if is_nil(pet_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'petId' when calling PetApi.update_pet_profile"
+    end
+
+    if is_nil(pet_profile_update) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_profile_update' when calling PetApi.update_pet_profile"
+    end
+
+    path = "/pet/{petId}/profile"
+
+    path =
+      String.replace(
+        path,
+        "{petId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "petId",
+          pet_id,
+          :path,
+          "integer",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+    header_params = %{}
+
+    request_body =
+      PetstoreClient.ObjectSerializer.prepare_body(
+        pet_profile_update,
+        PetstoreClient.Models.PetProfileUpdate
+      )
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :PATCH,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      [],
+      "application/json",
+      nil,
+      auth,
+      Keyword.put(call, :operation, {"updatePetProfile", "/pet/{petId}/profile"}),
       %{}
     )
   end

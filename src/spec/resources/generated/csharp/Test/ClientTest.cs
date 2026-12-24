@@ -875,6 +875,8 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("SetPetPreferencesWithHttpInfoAsync", PetListed);
         Assert.Contains("UpdatePetAsync", PetListed);
         Assert.Contains("UpdatePetWithHttpInfoAsync", PetListed);
+        Assert.Contains("UpdatePetProfileAsync", PetListed);
+        Assert.Contains("UpdatePetProfileWithHttpInfoAsync", PetListed);
         Assert.Contains("UploadPetCertificateAsync", PetListed);
         Assert.Contains("UploadPetCertificateWithHttpInfoAsync", PetListed);
         Assert.Contains("UploadPetDocumentAsync", PetListed);
@@ -1259,7 +1261,9 @@ public sealed class ClientTest : IDisposable
         Assert.Equal("Bearer explicit-token", handler.Authorization);
     }
 
-    [Fact(DisplayName = "a token from a provider function of the client is obtained again for each request")]
+    [Fact(
+        DisplayName = "a token from a provider function of the client is obtained again for each request"
+    )]
     [Trait("bhv", "langcsharp100")]
     public async global::System.Threading.Tasks.Task ATokenFromAProviderFunctionOfTheClientIsObtainedAgainForEachRequest()
     {

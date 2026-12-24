@@ -17,6 +17,7 @@ import com.example.petstore.models.AllowanceTier
 import com.example.petstore.models.Memo
 import com.example.petstore.models.Order
 import com.example.petstore.models.Pet
+import com.example.petstore.models.PetProfileUpdate
 import com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 import com.example.petstore.models.PetWithOwner
 import com.example.petstore.models.Quota
@@ -182,7 +183,7 @@ internal object ConstraintValidator {
         }
     }
 
-    /* An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound. */
+    // An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound.
     fun minimumExact(
         value: Number?,
         limit: String,
@@ -195,7 +196,7 @@ internal object ConstraintValidator {
         }
     }
 
-    /* An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound. */
+    // An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound.
     fun maximumExact(
         value: Number?,
         limit: String,
@@ -208,7 +209,7 @@ internal object ConstraintValidator {
         }
     }
 
-    /* An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound. */
+    // An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound.
     fun exclusiveMinimumExact(
         value: Number?,
         limit: String,
@@ -221,7 +222,7 @@ internal object ConstraintValidator {
         }
     }
 
-    /* An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound. */
+    // An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound.
     fun exclusiveMaximumExact(
         value: Number?,
         limit: String,
@@ -328,6 +329,10 @@ private object ConstraintValidatorPart0 {
                 checked(
                     ::validatePet,
                 ),
+            PetProfileUpdate::class to
+                checked(
+                    ::validatePetProfileUpdate,
+                ),
             PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::class to
                 checked(
                     ::validatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
@@ -403,6 +408,13 @@ private object ConstraintValidatorPart0 {
         ConstraintValidator.minLength(model.nickname, 2, prefix, "nickname", "must be at least 2 characters long")
         ConstraintValidator.maxLength(model.nickname, 8, prefix, "nickname", "must be at most 8 characters long")
         ConstraintValidator.pattern(model.nickname, "^(?!admin)[a-z']+\$", prefix, "nickname", "must match the pattern ^(?!admin)[a-z']+\$")
+    }
+
+    private fun validatePetProfileUpdate(
+        model: PetProfileUpdate,
+        prefix: String,
+    ) {
+        ConstraintValidator.maxLength(model.nickname.value, 40, prefix, "nickname", "must be at most 40 characters long")
     }
 
     private fun validatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(

@@ -2268,6 +2268,31 @@ paths:
         '204':
           description: Accepted
 
+  /pet/{petId}/profile:
+    patch:
+      tags:
+        - pet
+      summary: Update a part of a pet's profile
+      description: A property that is left out keeps its value, and a property that is null is cleared.
+      operationId: updatePetProfile
+      parameters:
+        - name: petId
+          in: path
+          description: ID of the pet to update
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PetProfileUpdate'
+      responses:
+        '204':
+          description: Updated
+
   /store/audit:
     get:
       tags:
@@ -5697,6 +5722,51 @@ components:
           type: string
         department:
           $ref: '#/components/schemas/Department'
+
+    # The body of a partial update: under threeStateOptional an optional nullable property keeps
+    # absent, null and a value apart, and no schema default is sent for the caller (D460).
+    PetProfileUpdate:
+      type: object
+      properties:
+        nickname:
+          type: [string, "null"]
+          maxLength: 40
+        weight:
+          type: [number, "null"]
+          format: double
+        birthday:
+          type: [string, "null"]
+          format: date
+        checkedAt:
+          type: [string, "null"]
+          format: date-time
+        temperament:
+          type: [string, "null"]
+          enum: [calm, playful, null]
+        aliases:
+          type: [array, "null"]
+          items:
+            type: string
+        accessCode:
+          type: [string, "null"]
+          format: password
+        motto:
+          type: [string, "null"]
+          default: unknown
+        keeper:
+          oneOf:
+            - $ref: '#/components/schemas/PetKeeperUpdate'
+            - type: "null"
+        listed:
+          type: boolean
+          default: true
+
+    # Reached from the PATCH body through keeper, so it holds three states too.
+    PetKeeperUpdate:
+      type: object
+      properties:
+        phone:
+          type: [string, "null"]
 
     # Exercises schema defaults on deserialize across SDKs.
     Defaults:

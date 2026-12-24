@@ -117,6 +117,19 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
 
     def __hash__(self) -> int:
         return hash_model(self)
+{{#vendorExtensions.py.when.threeStates}}
+
+    def __eq__(self, other: object) -> bool:
+        """Compare by value; an explicit null and an absent property of a PATCH body differ (D460)."""
+        return (
+            isinstance(other, {{classname}})
+            and super().__eq__(other)
+            and all(
+                (name in self.model_fields_set) == (name in other.model_fields_set)
+                for name in {{{vendorExtensions.py.threeStateNames}}}
+            )
+        )
+{{/vendorExtensions.py.when.threeStates}}
 
 {{#vendorExtensions.py.when.discriminatedBases}}
     __discriminator_property_name: ClassVar[str] = '{{{vendorExtensions.decided.discriminatorLiteral}}}'

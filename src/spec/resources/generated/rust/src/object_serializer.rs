@@ -1491,6 +1491,23 @@ pub mod required_nullable {
     }
 }
 
+/// Decode adapter for an optional nullable property of a PATCH body (D460). An
+/// absent key never reaches it and stays `None`; a `null` is `Some(None)` and a
+/// value is `Some(Some(value))`, so a cleared field and an untouched one stay
+/// apart. On encode serde leaves out the outer `None` and writes `Some(None)`
+/// as `null` without an adapter.
+pub mod three_state {
+    use serde::{Deserialize, Deserializer};
+
+    pub fn deserialize<'de, D, T>(deserializer: D) -> Result<Option<Option<T>>, D::Error>
+    where
+        D: Deserializer<'de>,
+        T: Deserialize<'de>,
+    {
+        Option::<T>::deserialize(deserializer).map(Some)
+    }
+}
+
 /// Writes a model's additional properties, leaving out every key that is the
 /// wire name of one of its `declared` properties: the declared value wins and
 /// no key is ever written twice. The keys are written in ascending order: a
@@ -3135,8 +3152,8 @@ mod tests {
     /* keys that differ only by an escape sequence are one key, last wins. */
     #[test]
     /* bhv: misc119 */
-    fn two_object_keys_that_differ_only_by_an_escape_sequence_are_one_key_and_the_last_value_wins(
-    ) {
+    fn two_object_keys_that_differ_only_by_an_escape_sequence_are_one_key_and_the_last_value_wins()
+    {
         let payload = br#"{"name":"First","\u006eame":"Last"}"#;
         let category: Option<Category> =
             object_serializer::deserialize(payload).expect("deserialize must succeed");

@@ -7894,6 +7894,117 @@ impl PetApi {
         self.base.invoke_api_for_result::<Pet>(params).await
     }
 
+    /// Update a part of a pet's profile
+    /// A property that is left out keeps its value, and a property that is null is cleared.
+    /// * `pet_id`: ID of the pet to update
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn update_pet_profile(
+        &self,
+        pet_id: i64,
+        pet_profile_update: PetProfileUpdate,
+        options: Option<&UpdatePetProfileOptions>,
+    ) -> Result<(), crate::Error> {
+        let result = self
+            .update_pet_profile_with_http_info(pet_id, pet_profile_update, options)
+            .await?;
+        let _ = result;
+        Ok(())
+    }
+
+    /// Performs the update_pet_profile operation and returns the full API result.
+    pub async fn update_pet_profile_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_profile_update: PetProfileUpdate,
+        options: Option<&UpdatePetProfileOptions>,
+    ) -> Result<ApiResult<()>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.update_pet_profile_invoke(pet_id, pet_profile_update, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the update_pet_profile operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn update_pet_profile_invoke(
+        &self,
+        pet_id: i64,
+        pet_profile_update: PetProfileUpdate,
+        options: Option<&UpdatePetProfileOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
+
+        let mut path = "/pet/{petId}/profile".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "petId",
+            Some(&object_serializer::stringify_param(
+                "petId", &pet_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "integer",
+            "",
+            "simple",
+            false,
+        ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{petId}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        self.base.validate_request_body(&pet_profile_update)?;
+        let request_body = Some(object_serializer::serialize(&pet_profile_update)?.into_bytes());
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let ordered_multipart = None;
+        let params = InvokeApiParams {
+            operation: "PetApi.update_pet_profile",
+            method: "PATCH",
+            path: &path,
+            operation_id: "updatePetProfile",
+            url_template: "/pet/{petId}/profile",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            ordered_multipart,
+            accepts: vec![],
+            content_type: request_content_type,
+            return_type: "",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
+        };
+
+        self.base.invoke_api_for_empty_result(params).await
+    }
+
     /// Upload the pet's adoption certificate
     /// Attaches a single adoption certificate document. No metadata fields are required alongside the file.
     /// * `options`: Options for query, header, form, and cookie parameters.
@@ -9090,6 +9201,18 @@ pub trait PetApiTrait {
         pet: Pet,
         options: Option<&UpdatePetOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    fn update_pet_profile(
+        &self,
+        pet_id: i64,
+        pet_profile_update: PetProfileUpdate,
+        options: Option<&UpdatePetProfileOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>>;
+    fn update_pet_profile_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_profile_update: PetProfileUpdate,
+        options: Option<&UpdatePetProfileOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     fn upload_pet_certificate(
         &self,
         pet_id: i64,
@@ -9986,6 +10109,23 @@ impl PetApiTrait for PetApi {
         options: Option<&UpdatePetOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>> {
         PetApi::update_pet_with_http_info(self, pet_id, pet, options)
+    }
+    fn update_pet_profile(
+        &self,
+        pet_id: i64,
+        pet_profile_update: PetProfileUpdate,
+        options: Option<&UpdatePetProfileOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>> {
+        PetApi::update_pet_profile(self, pet_id, pet_profile_update, options)
+    }
+
+    fn update_pet_profile_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_profile_update: PetProfileUpdate,
+        options: Option<&UpdatePetProfileOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
+        PetApi::update_pet_profile_with_http_info(self, pet_id, pet_profile_update, options)
     }
     fn upload_pet_certificate(
         &self,

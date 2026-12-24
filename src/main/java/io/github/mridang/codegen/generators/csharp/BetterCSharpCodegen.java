@@ -310,6 +310,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add("body_source.mustache", invokerFolder, "BodySource.cs");
             filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.cs");
             filePlan.add("secret_string.mustache", invokerFolder, "SecretString.cs");
+            filePlan.add(FileCondition.THREE_STATE, "patch_value.mustache", invokerFolder, "PatchValue.cs");
             filePlan.add("event_stream.mustache", invokerFolder, "EventStream.cs");
             filePlan.add("server_sent_event.mustache", invokerFolder, "ServerSentEvent.cs");
             filePlan.add("stream_options.mustache", invokerFolder, "StreamOptions.cs");
@@ -1409,11 +1410,20 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
         public List<String> annotationLines() {
-            return decided().annotationLines();
+            // The converter of a value is applied inside the three states of a PATCH body property (D460).
+            return decided().threeState()
+                    ? decided().annotationLines().stream()
+                            .map(line -> line.replace("[JsonConverter(", "[PatchValueConverter(")).toList()
+                    : decided().annotationLines();
         }
 
         public boolean jsonRequireds() {
             return decided().defaultText() == null && decided().required();
+        }
+
+        /** True when absent, null and a value of the property are three states (D460). */
+        private boolean threeStates() {
+            return decided().threeState();
         }
 
         /** The attribute that keeps a null on the wire. */
@@ -1479,6 +1489,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The attribute that keeps a null on the wire, as one line, or none. */
         public List<String> neverIgnoreLines() {
+            if (threeStates()) {
+                return List.of("[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]");
+            }
             return OptionalBlock.of(neverIgnores() ? "[JsonIgnore(Condition = JsonIgnoreCondition.Never)]" : null);
         }
 

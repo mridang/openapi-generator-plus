@@ -35,6 +35,7 @@ import {
   PetOffsetPage,
   PetPageNumberPage,
   PetPassport,
+  PetProfileUpdate,
   PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
   PetTreatment,
   Photo,
@@ -757,6 +758,16 @@ export interface PetApiInterface {
     pet: DeepInput<Pet>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
+  updatePetProfile(
+    petId: bigint,
+    petProfileUpdate: DeepInput<PetProfileUpdate>,
+    requestOptions?: RequestOptions,
+  ): Promise<void>;
+  updatePetProfileWithHttpInfo(
+    petId: bigint,
+    petProfileUpdate: DeepInput<PetProfileUpdate>,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>>;
   uploadPetCertificate(
     petId: bigint,
     options: UploadPetCertificateOptions,
@@ -5907,6 +5918,83 @@ export class PetApi extends BaseApi implements PetApiInterface {
       "updatePet",
       "/pet/{petId}",
       "Pet",
+    );
+  }
+
+  /**
+   * Update a part of a pet's profile
+   * A property that is left out keeps its value, and a property that is null is cleared.
+   * @param petId ID of the pet to update (required)
+   * @param petProfileUpdate  (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiException} if fails to make API call
+   */
+  async updatePetProfile(
+    petId: bigint,
+    petProfileUpdate: DeepInput<PetProfileUpdate>,
+    requestOptions?: RequestOptions,
+  ): Promise<void> {
+    await this.updatePetProfileWithHttpInfo(
+      petId,
+      petProfileUpdate,
+      requestOptions,
+    );
+  }
+
+  /**
+   * Update a part of a pet's profile (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiException} if fails to make API call
+   */
+  async updatePetProfileWithHttpInfo(
+    petId: bigint,
+    petProfileUpdate: DeepInput<PetProfileUpdate>,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>> {
+    if (petId == null) {
+      throw new TypeError(
+        "Missing the required parameter 'petId' when calling PetApi.updatePetProfile",
+      );
+    }
+    if (petProfileUpdate == null) {
+      throw new TypeError(
+        "Missing the required parameter 'petProfileUpdate' when calling PetApi.updatePetProfile",
+      );
+    }
+    let path = "/pet/{petId}/profile";
+    path = path.replace(
+      `{${"petId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "petId",
+          petId,
+          "path",
+          "integer",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "PATCH",
+      path,
+      queryParams,
+      headerParams,
+      petProfileUpdate,
+      [],
+      "application/json",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "updatePetProfile",
+      requestOptions,
+      undefined,
+      "updatePetProfile",
+      "/pet/{petId}/profile",
+      "PetProfileUpdate",
     );
   }
 

@@ -48,6 +48,9 @@ defmodule PetstoreClient.ConstraintValidator do
 
   defp validate_value(%PetstoreClient.Models.Pet{} = value, prefix), do: check_pet(value, prefix)
 
+  defp validate_value(%PetstoreClient.Models.PetProfileUpdate{} = value, prefix),
+    do: check_pet_profile_update(value, prefix)
+
   defp validate_value(
          # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
          %PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields{} =
@@ -215,6 +218,18 @@ defmodule PetstoreClient.ConstraintValidator do
   end
 
   # Checks the properties of the model in declaration order.
+  defp check_pet_profile_update(value, prefix) do
+    check_field(value.nickname, prefix <> "nickname", fn field, path ->
+      if longer?(length(String.to_charlist(field)), 40),
+        do: fail(path, "must be at most 40 characters long")
+
+      :ok
+    end)
+
+    :ok
+  end
+
+  # Checks the properties of the model in declaration order.
   # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   defp check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(
          value,
@@ -275,6 +290,7 @@ defmodule PetstoreClient.ConstraintValidator do
 
   # Runs the checks of one property; a nil (absent) value is not checked.
   defp check_field(nil, _path, _checks), do: :ok
+  defp check_field(PetstoreClient.PatchValue, _path, _checks), do: :ok
   defp check_field(field, path, checks), do: checks.(field, path)
 
   # Whether a schema pattern finds no match in the text. A pattern the regular

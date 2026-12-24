@@ -349,12 +349,20 @@ public final class JavaModelView {
         row.put("lead", first ? "" : ", ");
         row.put("andLead", first ? "" : " && ");
         row.put("wireLiteral", field.wireLiteral());
+        final boolean threeState = field.threeState();
         row.put("bareType", field.bareType());
+        row.put("fieldType", threeState ? field.typeText() : field.bareType());
         row.put("fieldText", field.fieldText());
         row.put("fieldLines", field.fieldLines());
-        row.put("coded", field.coded());
+        // The builder holds the bare value of a three-state property, so its codecs read the name itself (D460).
+        row.put("coded", field.codedByName());
+        row.put("threeStates", when(threeState));
+        row.put("heldValue", threeState ? ".value()" : "");
         row.put("equality", field.equality());
-        row.put("annotationLines", field.annotationLines());
+        row.put("annotationLines", threeState
+                ? field.annotationLines().stream().map(line -> line.replace("using = ", "contentUsing = ")).toList()
+                : field.annotationLines());
+        row.put("fieldNullables", threeState ? List.of() : text(field.annotations().get("nullable")));
         final Map<String, String> annotations = field.annotations();
         row.put("wireNameAnnotation", annotations.get("wireName"));
         row.put("nullables", text(annotations.get("nullable")));
@@ -376,13 +384,13 @@ public final class JavaModelView {
         row.put("deprecations", when(field.notedDeprecated()));
         final boolean present = field.required() && !field.nullable();
         row.put("requiredValues", when(present));
-        row.put("nullableValues", when(!present));
+        row.put("nullableValues", when(!present && !threeState));
         final boolean bytes = field.equality().content();
         row.put("arrayText", when(bytes));
-        row.put("structuralText", when(!bytes && field.container()));
+        row.put("structuralText", when(!bytes && field.container() && !threeState));
         row.put("secretOverloads", when(field.shape() != null && field.shape().secret()));
-        row.put("redactedText", when(!bytes && !field.container() && field.redacted()));
-        row.put("directText", when(!bytes && !field.container() && !field.redacted()));
+        row.put("redactedText", when(!bytes && !field.container() && field.redacted() && !threeState));
+        row.put("directText", when(threeState || (!bytes && !field.container() && !field.redacted())));
         row.put("textLead", first ? "" : ", ");
         return row;
     }

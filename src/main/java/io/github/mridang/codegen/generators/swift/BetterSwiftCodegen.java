@@ -477,6 +477,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             filePlan.add("errors/pagination_error.mustache", errorsDir, "PaginationException.swift");
             filePlan.add("byte_stream.mustache", srcDir, "ByteStream.swift");
             filePlan.add("secret_string.mustache", srcDir, "SecretString.swift");
+            filePlan.add(FileCondition.THREE_STATE, "patch_value.mustache", srcDir, "PatchValue.swift");
             filePlan.add("stream_transfer.mustache", srcDir, "StreamTransfer.swift");
             filePlan.add("event_stream.mustache", srcDir, "EventStream.swift");
             filePlan.add("server_sent_event.mustache", srcDir, "ServerSentEvent.swift");
@@ -933,6 +934,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 .form("chain", "nullable", "?")
                 .form("copyType", "required", "%{type}? = nil")
                 .form("copyType", "optional", "%{type}? = .none")
+                .form("copyType", io.github.mridang.codegen.generators.PresenceSyntax.THREE_STATE, "%{type}? = nil")
                 .form("decimalText", "*", "self.%{name}.description")
                 .form("decimalText", "nullable", "self.%{name}.map { $0.description }")
                 .form("lowercaseUuids", "*", "ObjectSerializer.lowercaseUuids(self.%{name})")

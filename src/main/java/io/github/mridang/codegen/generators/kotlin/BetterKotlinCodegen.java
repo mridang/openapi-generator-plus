@@ -574,6 +574,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             filePlan.add("body_source.mustache", invokerFolder, "BodySource.kt");
             filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.kt");
             filePlan.add("secret_string.mustache", invokerFolder, "SecretString.kt");
+            filePlan.add(FileCondition.THREE_STATE, "patch_value.mustache", invokerFolder, "PatchValue.kt");
             filePlan.add("event_stream.mustache", invokerFolder, "EventStream.kt");
             filePlan.add("server_sent_event.mustache", invokerFolder, "ServerSentEvent.kt");
             filePlan.add("stream_options.mustache", invokerFolder, "StreamOptions.kt");

@@ -106,6 +106,14 @@ internal static class ConstraintValidator
             return;
         }
         if (
+            value is global::PetstoreClient.Models.PetProfileUpdate petProfileUpdateModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.PetProfileUpdate)
+        )
+        {
+            ValidatePetProfileUpdate(petProfileUpdateModel, prefix);
+            return;
+        }
+        if (
             value
                 is global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsModel
             && value.GetType()
@@ -234,6 +242,20 @@ internal static class ConstraintValidator
             prefix,
             "nickname",
             "must match the pattern ^(?!admin)[a-z']+$"
+        );
+    }
+
+    private static void ValidatePetProfileUpdate(
+        global::PetstoreClient.Models.PetProfileUpdate model,
+        string prefix
+    )
+    {
+        MaxLength(
+            model.Nickname.Value,
+            40,
+            prefix,
+            "nickname",
+            "must be at most 40 characters long"
         );
     }
 

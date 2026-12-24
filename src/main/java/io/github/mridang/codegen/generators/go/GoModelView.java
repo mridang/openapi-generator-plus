@@ -545,7 +545,8 @@ public final class GoModelView {
 
         /** The tag option that leaves the key out of the JSON while the field is unset, or nothing. */
         public String omitEmpty() {
-            return omitted() ? ",omitempty" : "";
+            // encoding/json never calls a struct empty, so an unset Nullable is left out as a zero value (D460).
+            return field().threeState() ? ",omitzero" : omitted() ? ",omitempty" : "";
         }
     }
 }

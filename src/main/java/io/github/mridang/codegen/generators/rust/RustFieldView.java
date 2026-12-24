@@ -120,8 +120,14 @@ public final class RustFieldView {
         return !field().required() && !field().holdsDiscriminator() && !defaulted();
     }
 
-    /** The type a wither takes: an optional field is set to a value, never to None. */
+    /**
+     * The type a wither takes: an optional field is set to a value, never to None, and a three-state one to a
+     * value or to null (D460).
+     */
     public String witherType() {
+        if (field().threeState()) {
+            return "Option<" + field().bareType() + ">";
+        }
         return field().required() ? field().typeText() : field().bareType();
     }
 
@@ -232,6 +238,13 @@ public final class RustFieldView {
 
     /** The serde options after the rename of an optional field: default, skip, codec, sorted and UUID adapters. */
     public String optionalSerdeTail() {
+        if (field().threeState()) {
+            final String reader = heldSerdeLines().isEmpty()
+                    ? ", deserialize_with = \"crate::object_serializer::three_state::deserialize\""
+                    : ", serialize_with = \"write_" + field().fieldBareName() + "\", deserialize_with = \"read_"
+                            + field().fieldBareName() + "\"";
+            return ", default, skip_serializing_if = \"Option::is_none\"" + reader;
+        }
         return (namedDefault() ? ", default = \"default_" + field().fieldBareName() + "\"" : "")
                 + (field().writesNull() ? "" : ", skip_serializing_if = \"Option::is_none\"")
                 + (namedDefault() ? coded("serdeSeeded") : "")
@@ -243,6 +256,27 @@ public final class RustFieldView {
                 + (holdsFloat32() && withoutDefault() ? ", default" : "")
                 + (shape().uuid() ? UUID_OPTION : "")
                 + (holdsFloat32() ? FINITE_FLOAT : "");
+    }
+
+    /** The name of the private type that reads and writes the value of a three-state field (D460). */
+    public String heldTypeName() {
+        return "Held" + io.github.mridang.codegen.generators.NamingConvention.PASCAL_CASE.apply(field().fieldBareName());
+    }
+
+    /**
+     * The serde attribute of the value a three-state field holds: the codecs of a nullable value, which the
+     * reader and the writer of the field apply inside its outer Option (D460). None when it has no codec.
+     */
+    public List<String> heldSerdeLines() {
+        if (!field().threeState()) {
+            return List.of();
+        }
+        final String options = coded("serdeNullable")
+                + (sortedSet() || sortedListSet() ? SORTED_SET_OPTION : "")
+                + (sortedMap() ? SORTED_MAP_OPTION : "")
+                + (shape().uuid() ? UUID_OPTION : "")
+                + (holdsFloat32() ? FINITE_FLOAT : "");
+        return OptionalBlock.of(options.isEmpty() ? null : "#[serde(" + options.substring(2) + ")]");
     }
 
     /** The type a discriminator field is declared with: String for an enum shape, else its value type. */

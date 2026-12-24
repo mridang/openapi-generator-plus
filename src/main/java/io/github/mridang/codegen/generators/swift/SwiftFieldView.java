@@ -56,7 +56,8 @@ public final class SwiftFieldView {
 
     /** The value a mirror shows for the property: its name, or the mask when the property is redacted. */
     public String mirroredValue() {
-        return mirroredValue(field.redacted(), field.name(), field.typeText().endsWith("?"));
+        return mirroredValue(field.redacted(), field.threeState() && field.redacted() ? access() : field.name(),
+                field.threeState() || field.typeText().endsWith("?"));
     }
 
     /**
@@ -68,6 +69,32 @@ public final class SwiftFieldView {
             return name + " as Any";
         }
         return optional ? name + ".map { _ in \"***\" } as Any" : "\"***\" as Any";
+    }
+
+    /** The expression that reads the value of the property: its name, or the value a three-state one holds (D460). */
+    public String access() {
+        return field.valueAccess();
+    }
+
+    /**
+     * What the decoder assigns the value it read to: the property, or a constant the three-state property is
+     * made from (D460).
+     */
+    public String target() {
+        return field.threeState() ? "let " + field.fieldBareName() + "Held" : "self." + name();
+    }
+
+    /** The statement that makes a three-state property from the value read and the presence of its key (D460). */
+    public List<String> threeStateReadLines() {
+        return OptionalBlock.of(field.threeState()
+                ? "self." + name() + " = container.contains(." + name() + ") ? ." + "of(" + field.fieldBareName()
+                        + "Held) : .absent" : null);
+    }
+
+    /** The statement that writes the null of a three-state property, which a write of its value leaves out (D460). */
+    public List<String> threeStateWriteLines() {
+        return OptionalBlock.of(field.threeState()
+                ? "if case .null = self." + name() + " { try container.encodeNil(forKey: ." + name() + ") }" : null);
     }
 
     /** The declared type of the property. */
@@ -125,7 +152,7 @@ public final class SwiftFieldView {
      * {@code nil} for an optional field, else nothing.
      */
     public String initDefault() {
-        return initDefault(defaulted() ? defaultText() : null, required());
+        return field.threeState() ? " = .absent" : initDefault(defaulted() ? defaultText() : null, required());
     }
 
     /** The default clause for a field whose schema default (or null) and requiredness are given. */
@@ -153,7 +180,7 @@ public final class SwiftFieldView {
 
     /** The comparison of the property of two models: the tuple comparison when it holds a tuple, else {@code ==}. */
     public String equality() {
-        return equality(field.name(), field.tupleArity());
+        return equality(field.tupleArity() == null ? field.name() : access(), field.tupleArity());
     }
 
     static String equality(final String name, @javax.annotation.Nullable final Integer arity) {
@@ -298,7 +325,7 @@ public final class SwiftFieldView {
     /** The statement that reads an optional list or map of temporal values, when the property is one. */
     public List<String> optionalContainerReadLines() {
         return !required() && !defaulted()
-                ? List.of("self." + name() + " = try container.decodeIfPresent(" + coded("textWire")
+                ? List.of(target() + " = try container.decodeIfPresent(" + coded("textWire")
                         + ".self, forKey: ." + name() + ").map { " + coded("textDecode") + " }")
                 : List.of();
     }
@@ -338,7 +365,7 @@ public final class SwiftFieldView {
     /** The statement that writes an optional list or map of temporal values. */
     public List<String> optionalContainerWriteLines() {
         return !required()
-                ? List.of("try container." + optionalEncoder() + "(try self." + name() + ".map { "
+                ? List.of("try container." + optionalEncoder() + "(try self." + access() + ".map { "
                         + coded("textEncode") + " }, forKey: ." + name() + ")")
                 : List.of();
     }
@@ -347,7 +374,7 @@ public final class SwiftFieldView {
     public List<String> formatCheckLines() {
         final List<String> lines = new java.util.ArrayList<>();
         if (shape(Shape::uri)) {
-            lines.add("try ObjectSerializer.requireAbsoluteUri(self." + name() + ", property: \"" + wireLiteral() + "\")");
+            lines.add("try ObjectSerializer.requireAbsoluteUri(self." + access() + ", property: \"" + wireLiteral() + "\")");
         }
         if (shape(Shape::ipv4)) {
             lines.add(ipCheck("ipv4"));
@@ -365,7 +392,7 @@ public final class SwiftFieldView {
     }
 
     private String ipCheck(String format) {
-        return "try ObjectSerializer.requireIpAddress(self." + name() + ", format: \"" + format + "\", property: \""
+        return "try ObjectSerializer.requireIpAddress(self." + access() + ", format: \"" + format + "\", property: \""
                 + wireLiteral() + "\")";
     }
 

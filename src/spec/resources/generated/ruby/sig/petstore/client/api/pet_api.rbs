@@ -178,6 +178,8 @@ module Petstore::Client
       def set_pet_preferences_with_http_info: (Integer pet_id, Options::SetPetPreferencesOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
       def update_pet: (Integer pet_id, Models::Pet pet, ?Options::UpdatePetOptions? options) -> Models::Pet
       def update_pet_with_http_info: (Integer pet_id, Models::Pet pet, ?Options::UpdatePetOptions? options) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def update_pet_profile: (Integer pet_id, Models::PetProfileUpdate pet_profile_update, ?Options::UpdatePetProfileOptions? options) -> void
+      def update_pet_profile_with_http_info: (Integer pet_id, Models::PetProfileUpdate pet_profile_update, ?Options::UpdatePetProfileOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def upload_pet_certificate: (Integer pet_id, Options::UploadPetCertificateOptions options) -> Models::ApiResponse
       def upload_pet_certificate_with_http_info: (Integer pet_id, Options::UploadPetCertificateOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
       def upload_pet_document: (Integer pet_id, Options::UploadPetDocumentOptions options) -> Models::ApiResponse
@@ -300,6 +302,8 @@ module Petstore::Client
       def set_pet_preferences_with_http_info: (Integer pet_id, Options::SetPetPreferencesOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
       def update_pet: (Integer pet_id, Models::Pet pet, ?Options::UpdatePetOptions? options) -> Models::Pet
       def update_pet_with_http_info: (Integer pet_id, Models::Pet pet, ?Options::UpdatePetOptions? options) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def update_pet_profile: (Integer pet_id, Models::PetProfileUpdate pet_profile_update, ?Options::UpdatePetProfileOptions? options) -> void
+      def update_pet_profile_with_http_info: (Integer pet_id, Models::PetProfileUpdate pet_profile_update, ?Options::UpdatePetProfileOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def upload_pet_certificate: (Integer pet_id, Options::UploadPetCertificateOptions options) -> Models::ApiResponse
       def upload_pet_certificate_with_http_info: (Integer pet_id, Options::UploadPetCertificateOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
       def upload_pet_document: (Integer pet_id, Options::UploadPetDocumentOptions options) -> Models::ApiResponse

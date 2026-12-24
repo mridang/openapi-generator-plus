@@ -187,6 +187,7 @@ const NESTED_MODELS: Readonly<
   PetEventPage: [],
   PetFood: [],
   PetFoodType: [],
+  PetKeeperUpdate: [],
   PetLabel: [],
   PetMatchPage: [["pets", "Pet", false]],
   PetNextUrlPage: [["items", "Pet", false]],
@@ -194,6 +195,7 @@ const NESTED_MODELS: Readonly<
   PetOffsetPage: [["items", "Pet", false]],
   PetPageNumberPage: [["items", "Pet", false]],
   PetPassport: [["pet", "Pet", false]],
+  PetProfileUpdate: [["keeper", "PetKeeperUpdate", false]],
   PetStoreCatalogEntryBatchOfRevisionHistoryEntries: [
     [
       "entries",
