@@ -10,76 +10,65 @@ import io.github.mridang.codegen.generators.ruby.RubyRbiTypes.Parameter;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 /** Validates how a type and a method form of an RBS signature are spelled for Sorbet. */
 class RubyRbiTypesTest {
 
-    @ParameterizedTest
-    @CsvSource(delimiter = ';', quoteCharacter = '`', textBlock = """
-            String; String
-            bool; T::Boolean
-            untyped; T.untyped
-            top; T.untyped
-            bot; T.noreturn
-            nil; NilClass
-            void; T.untyped
-            self; T.self_type
-            instance; T.attached_class
-            Models::Pet; Models::Pet
-            ::Petstore::Client::BodySource; ::Petstore::Client::BodySource
-            Array[String]; T::Array[String]
-            Array; T::Array[T.untyped]
-            Hash; T::Hash[T.untyped, T.untyped]
-            Hash[String, Array[Models::Pet]]; T::Hash[String, T::Array[Models::Pet]]
-            Set[Integer]; T::Set[Integer]
-            Range[Integer]; T::Range[Integer]
-            Enumerator[String, void]; T::Enumerator[String]
-            ApiResult[nil]; ApiResult[NilClass]
-            ObjectSpace::WeakMap[BigDecimal, Integer]; ObjectSpace::WeakMap
-            [Integer, Array[String]]; [Integer, T::Array[String]]
-            singleton(Errors::NetworkException); T.class_of(Errors::NetworkException)
-            :body; Symbol
-            "text"; String
-            'text'; String
-            -3; Integer
-            A & B; T.all(A, B)
-            """)
-    void aTypeTakesItsSorbetSpelling(final String rbs, final String rbi) {
-        assertEquals(rbi, RubyRbiTypes.of(rbs, Map.of()));
+    @Test
+    void aTypeTakesItsSorbetSpelling() {
+        assertSpelled("String", "String");
+        assertSpelled("bool", "T::Boolean");
+        assertSpelled("untyped", "T.untyped");
+        assertSpelled("top", "T.untyped");
+        assertSpelled("bot", "T.noreturn");
+        assertSpelled("nil", "NilClass");
+        assertSpelled("void", "T.untyped");
+        assertSpelled("self", "T.self_type");
+        assertSpelled("instance", "T.attached_class");
+        assertSpelled("Models::Pet", "Models::Pet");
+        assertSpelled("::Petstore::Client::BodySource", "::Petstore::Client::BodySource");
+        assertSpelled("Array[String]", "T::Array[String]");
+        assertSpelled("Array", "T::Array[T.untyped]");
+        assertSpelled("Hash", "T::Hash[T.untyped, T.untyped]");
+        assertSpelled("Hash[String, Array[Models::Pet]]", "T::Hash[String, T::Array[Models::Pet]]");
+        assertSpelled("Set[Integer]", "T::Set[Integer]");
+        assertSpelled("Range[Integer]", "T::Range[Integer]");
+        assertSpelled("Enumerator[String, void]", "T::Enumerator[String]");
+        assertSpelled("ApiResult[nil]", "ApiResult[NilClass]");
+        assertSpelled("ObjectSpace::WeakMap[BigDecimal, Integer]", "ObjectSpace::WeakMap");
+        assertSpelled("[Integer, Array[String]]", "[Integer, T::Array[String]]");
+        assertSpelled("singleton(Errors::NetworkException)", "T.class_of(Errors::NetworkException)");
+        assertSpelled(":body", "Symbol");
+        assertSpelled("\"text\"", "String");
+        assertSpelled("'text'", "String");
+        assertSpelled("-3", "Integer");
+        assertSpelled("A & B", "T.all(A, B)");
     }
 
-    @ParameterizedTest
-    @CsvSource(delimiter = ';', textBlock = """
-            String?; T.nilable(String)
-            untyped?; T.untyped
-            nil?; NilClass
-            String??; T.nilable(String)
-            String | nil; T.nilable(String)
-            String | Integer; T.any(String, Integer)
-            (String | Integer)?; T.nilable(T.any(String, Integer))
-            String? | Integer; T.nilable(T.any(String, Integer))
-            String | untyped; T.untyped
-            (Numeric | false)?; T.nilable(T.any(Numeric, FalseClass))
-            String | :body | "x"; T.any(String, Symbol)
-            Array[String?]?; T.nilable(T::Array[T.nilable(String)])
-            """)
-    void aUnionWithNilIsOneNilableType(final String rbs, final String rbi) {
-        assertEquals(rbi, RubyRbiTypes.of(rbs, Map.of()));
+    @Test
+    void aUnionWithNilIsOneNilableType() {
+        assertSpelled("String?", "T.nilable(String)");
+        assertSpelled("untyped?", "T.untyped");
+        assertSpelled("nil?", "NilClass");
+        assertSpelled("String??", "T.nilable(String)");
+        assertSpelled("String | nil", "T.nilable(String)");
+        assertSpelled("String | Integer", "T.any(String, Integer)");
+        assertSpelled("(String | Integer)?", "T.nilable(T.any(String, Integer))");
+        assertSpelled("String? | Integer", "T.nilable(T.any(String, Integer))");
+        assertSpelled("String | untyped", "T.untyped");
+        assertSpelled("(Numeric | false)?", "T.nilable(T.any(Numeric, FalseClass))");
+        assertSpelled("String | :body | \"x\"", "T.any(String, Symbol)");
+        assertSpelled("Array[String?]?", "T.nilable(T::Array[T.nilable(String)])");
     }
 
-    @ParameterizedTest
-    @CsvSource(delimiter = ';', textBlock = """
-            ^() -> void; T.proc.void
-            ^(String) -> untyped; T.proc.params(arg0: String).returns(T.untyped)
-            (^() -> String)?; T.nilable(T.proc.returns(String))
-            ^(?bool) -> Integer; T.proc.params(arg0: T::Boolean).returns(Integer)
-            ^(*untyped) -> String; T.untyped
-            ^(name: String) -> String; T.untyped
-            """)
-    void aProcTakesTheProcSpellingAndOneSorbetCannotStateIsUntyped(final String rbs, final String rbi) {
-        assertEquals(rbi, RubyRbiTypes.of(rbs, Map.of()));
+    @Test
+    void aProcTakesTheProcSpellingAndOneSorbetCannotStateIsUntyped() {
+        assertSpelled("^() -> void", "T.proc.void");
+        assertSpelled("^(String) -> untyped", "T.proc.params(arg0: String).returns(T.untyped)");
+        assertSpelled("(^() -> String)?", "T.nilable(T.proc.returns(String))");
+        assertSpelled("^(?bool) -> Integer", "T.proc.params(arg0: T::Boolean).returns(Integer)");
+        assertSpelled("^(*untyped) -> String", "T.untyped");
+        assertSpelled("^(name: String) -> String", "T.untyped");
     }
 
     @Test
@@ -147,14 +136,19 @@ class RubyRbiTypesTest {
                 List.of("T.self_type", "T::Enumerator[String]"), forms.stream().map(Form::returns).toList());
     }
 
-    @ParameterizedTest
-    @CsvSource(delimiter = ';', textBlock = """
-            Array[String; ']' expected
-            String); the end
-            {a: String}; a name
-            String % Integer; an unknown character
-            """)
-    void aTypeThatCannotBeReadFailsWithItsText(final String rbs, final String reason) {
+    @Test
+    void aTypeThatCannotBeReadFailsWithItsText() {
+        assertUnreadable("Array[String", "']' expected");
+        assertUnreadable("String)", "the end");
+        assertUnreadable("{a: String}", "a name");
+        assertUnreadable("String % Integer", "an unknown character");
+    }
+
+    private static void assertSpelled(final String rbs, final String rbi) {
+        assertEquals(rbi, RubyRbiTypes.of(rbs, Map.of()), rbs);
+    }
+
+    private static void assertUnreadable(final String rbs, final String reason) {
         final IllegalArgumentException failure =
                 assertThrows(IllegalArgumentException.class, () -> RubyRbiTypes.of(rbs, Map.of()));
         final String message = String.valueOf(failure.getMessage());
