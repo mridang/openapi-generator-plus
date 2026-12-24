@@ -31,7 +31,7 @@ from .options.take_lock_options import TakeLockOptions
 
 
 class ProblemsApiProtocol(Protocol):
-    """The contract of :class:`ProblemsApi`: every operation of the problems API group and its
+    """The contract of :class:`ProblemsApi`: every operation of the Problems API group and its
     ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
@@ -134,7 +134,7 @@ class ProblemsApiProtocol(Protocol):
 
 
 class ProblemsApi(BaseApi):
-    r"""ProblemsApi provides methods for the problems API group.
+    r"""ProblemsApi provides methods for the Problems API group.
     Operations that declare typed error responses
     """
 

@@ -206,6 +206,7 @@ mod tests {
     #[cfg(feature = "opentelemetry")]
     mod with_active_span {
         use super::inject_trace_context;
+        use crate::trace_context_util::PROPAGATOR_LOCK;
         use opentelemetry::trace::{
             SpanContext, SpanId, TraceContextExt, TraceFlags, TraceId, TraceState, Tracer,
             TracerProvider as _,

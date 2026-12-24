@@ -228,6 +228,28 @@ class BetterRubyCodegenTest {
         assertFalse(anyLineIs(out, "members = {"), "copy_with no longer splats a members hash");
     }
 
+    /** A scalar that several anyOf variants accept has no fields to merge, so the first variant holds it bare. */
+    @Test
+    void aScalarThatSeveralAnyOfVariantsAcceptIsNotWrapped(@TempDir Path tmp) throws IOException {
+        final Path spec = tmp.resolve("openapi.yaml");
+        Files.writeString(
+                spec,
+                """
+                openapi: 3.0.3
+                info: {title: t, version: '1'}
+                paths: {}
+                components:
+                  schemas:
+                    Amount: {anyOf: [{type: integer}, {type: number, format: double}]}
+                """);
+        final Path out = tmp.resolve("out");
+        ProbeGenerator.generate("ruby-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+        assertTrue(
+                anyLineIs(out, "return matched.first if matched.length == 1 || (matched.any? && !data.is_a?(Hash))"),
+                "a composite of scalars would be written as an empty object");
+    }
+
     /** A union is a module, so a model built from an allOf of a union names no superclass. */
     @Test
     void anAllOfOfAUnionNamesNoSuperclass(@TempDir Path tmp) throws IOException {
@@ -357,7 +379,7 @@ class BetterRubyCodegenTest {
                         "apiKeyHeader", "ApiKeyHeader", "", "ApiKeyAuthenticator", false,
                         List.of("host", "apiKey"), "X-Api-Key", "HEADER", null, null, null, null, null);
         final String source = renderScheme(spec, apiWith(Map.of("apiKeyHeader", key)), outputDir);
-        assertTrue(source.contains("def initialize(host, api_key = nil, env: ENV)"), source);
+        assertTrue(source.contains("def initialize(host, api_key = nil, api_key_provider: nil, env: ENV)"), source);
         assertTrue(source.contains("api_key_env: 'ACME_API_KEY'"), source);
     }
 

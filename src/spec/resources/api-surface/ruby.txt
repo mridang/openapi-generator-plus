@@ -1029,7 +1029,7 @@ Petstore::Client::Auth::ApiKeyAuthenticator#host()
 Petstore::Client::Auth::ApiKeyAuthenticator#inspect()
 Petstore::Client::Auth::ApiKeyAuthenticator#query_params() [doc return: Hash{String => String}]
 Petstore::Client::Auth::ApiKeyAuthenticator#to_s()
-Petstore::Client::Auth::ApiKeyAuthenticator.new(host, key_param_name, api_key, location, env: ?, api_key_env: ?) [doc param host: String; param key_param_name: String; param api_key: String, nil; param location: Symbol; param env: #[]; param api_key_env: String; return: ApiKeyAuthenticator]
+Petstore::Client::Auth::ApiKeyAuthenticator.new(host, key_param_name, api_key, location, api_key_provider: ?, env: ?, api_key_env: ?) [doc param host: String; param key_param_name: String; param api_key: String, SecretString, nil; param location: Symbol; param api_key_provider: #call, nil; param env: #[]; param api_key_env: String; raise: ArgumentError; return: ApiKeyAuthenticator]
 Petstore::Client::Auth::ApiKeyLocation::COOKIE = :cookie
 Petstore::Client::Auth::ApiKeyLocation::HEADER = :header
 Petstore::Client::Auth::ApiKeyLocation::QUERY = :query
@@ -1099,7 +1099,7 @@ Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#host() [do
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#inspect() [doc return: String]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#invalidate_access_token() [doc return: void]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#invalidate_refused_token(refused_token) [doc param refused_token: String; return: void]
-Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#poll_for_token(authorization) [doc param authorization: DeviceAuthorization; raise: ::Petstore::Client::Errors::OAuth2ServerException; raise: ::Petstore::Client::Errors::OAuth2TokenException; return: void]
+Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#poll_for_token(authorization, cancellation_token: ?) [doc param authorization: DeviceAuthorization; param cancellation_token: CancellationToken, nil; raise: ::Petstore::Client::Errors::CancelledException; raise: ::Petstore::Client::Errors::OAuth2ServerException; raise: ::Petstore::Client::Errors::OAuth2TokenException; return: void]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#request_device_authorization() [doc raise: ::Petstore::Client::Errors::OAuth2ServerException; raise: ::Petstore::Client::Errors::OAuth2TokenException; return: DeviceAuthorization]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#to_s() [doc return: String]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator.new(host, client_id, device_authorization_url, token_url, scopes, refresh_url: ?) [doc param host: String; param client_id: String; param device_authorization_url: String; param token_url: String; param scopes: Array<String>; param refresh_url: String, nil; return: OAuth2DeviceAuthorizationAuthenticator]
@@ -1146,7 +1146,6 @@ Petstore::Client::BodySource#inspect() [doc return: String]
 Petstore::Client::BodySource#length() [doc raise: ArgumentError; return: Integer, nil]
 Petstore::Client::BodySource#replayable?() [doc return: Boolean]
 Petstore::Client::BodySource#to_s() [doc return: String]
-Petstore::Client::BodySource.from(value, length: ?) [doc param value: BodySource, String, Pathname, #call, #read; param length: Integer, nil; raise: ArgumentError; return: BodySource]
 Petstore::Client::BodySource.from_factory(factory = ?, length: ?, &block) [doc param factory: #call, nil; param length: Integer, nil; raise: ArgumentError; return: BodySource; yieldreturn: #read]
 Petstore::Client::BodySource.of(bytes) [doc param bytes: String; raise: ArgumentError; return: BodySource]
 Petstore::Client::BodySource.of_file(path) [doc param path: String, Pathname; raise: ArgumentError; return: BodySource]
@@ -3962,9 +3961,11 @@ Petstore::Client::Models::WrapperInner::ModesEnum::VALUES = ["low", "high"]
 Petstore::Client::Models::WrapperInner::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::WrapperInner::OPENAPI_TYPES = Hash
 Petstore::Client::Models::WrapperInner::REQUIRED_NULLABLE = Hash
+Petstore::Client::Page#inspect() [doc return: String]
 Petstore::Client::Page#items() [doc return: Array]
 Petstore::Client::Page#next_cursor() [doc return: Object, nil]
 Petstore::Client::Page#result() [doc return: ApiResult]
+Petstore::Client::Page#to_s() [doc return: String]
 Petstore::Client::Page.new(items:, next_cursor:, result:) [doc param items: Array; param next_cursor: Object, nil; param result: ApiResult; return: Page]
 Petstore::Client::Paginator#each(&block) [doc return: Paginator, Enumerator; yieldparam item: Object]
 Petstore::Client::Paginator#items() [doc return: Enumerator]
@@ -3989,6 +3990,7 @@ Petstore::Client::Petstore.with_token(host, access_token = ?, transport_options 
 Petstore::Client::ResponseHeaders#empty?() [doc return: Boolean]
 Petstore::Client::ResponseHeaders#get(name) [doc param name: String; return: String, nil]
 Petstore::Client::ResponseHeaders#get_fields(name) [doc param name: String; return: Array<String>]
+Petstore::Client::ResponseHeaders#names() [doc return: Array<String>]
 Petstore::Client::ResponseHeaders#to_h() [doc return: Hash{String => Array<String>}]
 Petstore::Client::ResponseHeaders#without(*names) [doc param names: Array<String>; return: ResponseHeaders]
 Petstore::Client::ResponseHeaders.new(headers = ?) [doc param headers: Hash{String => String, Array<String>}, nil; return: ResponseHeaders]
@@ -3998,7 +4000,7 @@ Petstore::Client::SecretString#eql?(other)
 Petstore::Client::SecretString#expose() [doc return: String]
 Petstore::Client::SecretString#hash() [doc return: Integer]
 Petstore::Client::SecretString#inspect()
-Petstore::Client::SecretString#marshal_dump()
+Petstore::Client::SecretString#marshal_dump() [doc raise: TypeError]
 Petstore::Client::SecretString#pretty_print(pp)
 Petstore::Client::SecretString#to_json(*_args)
 Petstore::Client::SecretString#to_s()
@@ -4036,6 +4038,7 @@ Petstore::Client::SseStream#close() [doc return: void]
 Petstore::Client::SseStream#each() [doc raise: Errors::SerializationException; raise: Errors::ApiException; raise: Errors::NetworkException; return: Enumerator, self; yieldparam event: ServerSentEvent]
 Petstore::Client::SseStream#headers() [doc return: ResponseHeaders]
 Petstore::Client::SseStream#inspect() [doc return: String]
+Petstore::Client::SseStream#last_event_id() [doc return: String]
 Petstore::Client::SseStream#status_code() [doc return: Integer]
 Petstore::Client::SseStream#to_s() [doc return: String]
 Petstore::Client::SseStream.open(opener:, decoder:, terminator:, options:, has_body:, method:, path:, single_use_body: ?, clock: ?, jitter: ?) [doc param opener: #call; param decoder: #call, nil; param terminator: String, nil; param options: StreamOptions, nil; param has_body: Boolean; param single_use_body: Boolean; param method: String; param path: String; param clock: #now, #sleep, nil; param jitter: Boolean; return: SseStream]

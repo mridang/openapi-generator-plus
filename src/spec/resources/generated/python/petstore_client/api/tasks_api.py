@@ -24,7 +24,7 @@ from .options.get_current_task_options import GetCurrentTaskOptions
 
 
 class TasksApiProtocol(Protocol):
-    """The contract of :class:`TasksApi`: every operation of the tasks API group and its
+    """The contract of :class:`TasksApi`: every operation of the Tasks API group and its
     ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
@@ -45,7 +45,7 @@ class TasksApiProtocol(Protocol):
 
 
 class TasksApi(BaseApi):
-    r"""TasksApi provides methods for the tasks API group."""
+    r"""TasksApi provides methods for the Tasks API group."""
 
     def __init__(
         self,

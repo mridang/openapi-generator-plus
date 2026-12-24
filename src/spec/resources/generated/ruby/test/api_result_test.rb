@@ -66,6 +66,14 @@ describe Petstore::Client::ApiResult do
     _(result.headers).must_be :frozen?
   end
 
+  # bhv: langruby109
+  it 'the response headers list their names in lower case in the order they arrived' do
+    headers = Petstore::Client::ResponseHeaders.new('X-Second' => 'b', 'Content-Type' => %w[a b])
+
+    _(headers.names).must_equal %w[x-second content-type]
+    _(headers.without('x-second').names).must_equal %w[content-type]
+  end
+
   # bhv: langruby016
   it 'a result object does not freeze the hash the caller passed in' do
     headers = { 'Content-Type' => 'application/json' }

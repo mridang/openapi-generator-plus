@@ -1019,4 +1019,12 @@ describe {{moduleName}}::ValueSerializer do
     _(flat).must_equal 'a,1,b,2'
   end
 
+  # bhv: langruby114
+  it 'a float parameter that is not finite is refused in every location' do
+    [Float::NAN, Float::INFINITY, -Float::INFINITY].each do |value|
+      %i[path query header cookie form].each do |location|
+        _(-> { {{moduleName}}::ValueSerializer.serialize(value, location, 'number') }).must_raise {{moduleName}}::Errors::SerializationException
+      end
+    end
+  end
 end

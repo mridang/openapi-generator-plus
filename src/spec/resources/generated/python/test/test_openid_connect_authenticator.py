@@ -503,6 +503,27 @@ class TestDiscoveryDocumentIsChecked:
         assert exc_info.value.__cause__ is None
         assert "leaked-body" not in str(exc_info.value)
 
+    @pytest.mark.bhv("langpython231")
+    def test_a_discovery_document_that_does_not_parse_has_one_text_with_no_parser_detail(
+        self,
+    ) -> None:
+        auth = _create_authenticator()
+        auth.set_api_client(
+            _ScriptedApiClient(
+                ApiHttpResponse(
+                    status_code=200,
+                    body="<html>leaked-body</html>",
+                    headers=ResponseHeaders({"content-type": "text/html"}),
+                )
+            )
+        )
+
+        with pytest.raises(SerializationException) as exc_info:
+            auth.build_authorization_url()
+
+        assert str(exc_info.value) == "OIDC discovery document is not valid JSON"
+        assert exc_info.value.__cause__ is None
+
     @pytest.mark.bhv("authoidc004")
     def test_discovery_accepts_a_matching_issuer_with_a_trailing_slash(self) -> None:
         auth = self._authenticator_serving(issuer="https://auth.example.com/")

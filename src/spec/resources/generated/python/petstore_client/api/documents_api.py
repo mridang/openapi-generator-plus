@@ -25,7 +25,7 @@ from .options.search_documents_options import SearchDocumentsOptions
 
 
 class DocumentsApiProtocol(Protocol):
-    """The contract of :class:`DocumentsApi`: every operation of the documents API group and its
+    """The contract of :class:`DocumentsApi`: every operation of the Documents API group and its
     ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
@@ -46,7 +46,7 @@ class DocumentsApiProtocol(Protocol):
 
 
 class DocumentsApi(BaseApi):
-    r"""DocumentsApi provides methods for the documents API group."""
+    r"""DocumentsApi provides methods for the Documents API group."""
 
     def __init__(
         self,

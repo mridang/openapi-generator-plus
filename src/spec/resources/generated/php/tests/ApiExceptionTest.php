@@ -421,6 +421,7 @@ test('from response records the request method and path without the query string
 ]);
 
 test('the request method and path appear on their own line and never carry the query string', function (): void {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $ex = ApiException::fromResponse(404, new ResponseHeaders(['content-type' => 'text/plain']), 'gone', 'GET', '/items?api_key=secret');
 
     expect((string) $ex)->toBe(implode("\n", [

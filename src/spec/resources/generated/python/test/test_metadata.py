@@ -280,6 +280,10 @@ class TestMetadataTypedAdditionalProperties:
         assert data["createdAt"] == declared_only["createdAt"]
         assert data["extra"] == "y"
 
+        # An unset declared property keeps its name too: the extra of that name is dropped.
+        unset = Metadata(additional_properties={"createdAt": "x", "extra": "y"})
+        assert ObjectSerializer().serialize(unset) == '{"extra":"y"}'
+
 
 class TestModelDocstringNoExampleNull:
     @pytest.mark.bhv("models007")
@@ -324,6 +328,14 @@ class TestPackageManifest:
         description = manifest["project"]["description"]
         assert isinstance(description, str)
         assert description.strip() != ""
+
+    @pytest.mark.bhv("langpython239")
+    def test_the_contact_of_the_document_is_the_author_in_the_manifest(self) -> None:
+        with open(os.path.join(os.getcwd(), "pyproject.toml"), "rb") as handle:
+            authors = tomllib.load(handle)["project"]["authors"]
+        assert authors == [
+            {"name": "Petstore API support", "email": "support@example.com"}
+        ]
 
     @pytest.mark.bhv("langpython087")
     def test_pyproject_description_keeps_quotes_and_markup_unescaped(self) -> None:

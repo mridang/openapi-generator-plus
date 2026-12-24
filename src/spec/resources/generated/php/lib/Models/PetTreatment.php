@@ -19,8 +19,17 @@ namespace PetstoreClient\Models;
 /**
  * A treatment that can match a medication, a surgery, or both
  */
-class PetTreatment implements \Ds\Hashable
+class PetTreatment implements \Ds\Hashable, \Stringable
 {
+    /**
+     * The types of the variants, which the serializer refuses any other value by; null when one of
+     * them has no type that tells it from the others.
+     *
+     * @var list<string>|null
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    protected const ?array VARIANT_TYPES = [\PetstoreClient\Models\Medication::class, \PetstoreClient\Models\Surgery::class];
+
     /** @return array<callable> */
     private static function anyOfCandidates(): array
     {
@@ -144,15 +153,27 @@ class PetTreatment implements \Ds\Hashable
     }
 
     /**
-     * Whether $other holds the same content: every property is compared structurally, so nested
-     * models, lists, maps and date-times are compared by value. A value of another class, or null,
-     * is never equal.
+     * The name of this union and the value it holds, shown as a model shows a property.
+     */
+    public function __toString(): string
+    {
+        return \PetstoreClient\ObjectSerializer::describeUnion($this, $this->matchedInstances);
+    }
+
+    /**
+     * Whether $other holds the same content: the same variants, or variants that are written as the
+     * same JSON, so a decoded value equals the value a factory builds. A value of another class, or
+     * null, is never equal.
      */
     public function equals(mixed $other): bool
     {
-        return is_object($other)
-            && $other::class === static::class
-            && \PetstoreClient\ObjectSerializer::valuesEqual(get_object_vars($this), get_object_vars($other));
+        return $other instanceof self
+            && \PetstoreClient\ObjectSerializer::anyOfEqual(
+                $this,
+                $this->matchedInstances,
+                $other,
+                $other->matchedInstances
+            );
     }
 
     /**
