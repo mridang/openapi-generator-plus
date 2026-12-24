@@ -1193,8 +1193,7 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
       for (const __v of Object.values(this.{{name}} as Record<string, unknown>)) {
         if (__v != null && !({{name}}Values as readonly unknown[]).includes(__v)) {
           throw new TypeError(
-            `Unknown enum value for {{name}} ({{.}}): ${JSON.stringify(__v)}. ` +
-              `Expected one of [${ {{name}}Values.map((v) => JSON.stringify(v)).join(', ')}].`
+            `Unexpected value '${String(__v)}' for enum {{.}}`
           );
         }
       }
@@ -1210,8 +1209,7 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
         for (const __v of __row as Iterable<unknown>) {
           if (__v != null && !({{name}}Values as readonly unknown[]).includes(__v)) {
             throw new TypeError(
-              `Unknown enum value for {{name}} ({{.}}): ${JSON.stringify(__v)}. ` +
-                `Expected one of [${ {{name}}Values.map((v) => JSON.stringify(v)).join(', ')}].`
+              `Unexpected value '${String(__v)}' for enum {{.}}`
             );
           }
         }

@@ -124,8 +124,7 @@ export class DocumentShapes {
             !(signersValues as readonly unknown[]).includes(__v)
           ) {
             throw new TypeError(
-              `Unknown enum value for signers (DocumentShapesSignersEnum): ${JSON.stringify(__v)}. ` +
-                `Expected one of [${signersValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+              `Unexpected value '${String(__v)}' for enum DocumentShapesSignersEnum`,
             );
           }
         }
