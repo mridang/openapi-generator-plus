@@ -61,6 +61,7 @@ module Petstore::Client
 
           value
         end
+
         # The +DossierLetter+ variant of a built DossierHighlightSubject value.
         #
         # @param value [Object] the result of build

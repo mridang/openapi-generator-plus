@@ -351,17 +351,14 @@ module Petstore::Client
       # surfacing the bug at the call site. The required-non-null check
       # lives in the operation method; here we catch the empty-string
       # case that slips through it.
-      if location == :path && value.is_a?(String) && value.empty?
-        raise ArgumentError, "Path parameter '#{param_name}' must not be empty"
-      end
+      raise ArgumentError, "Path parameter '#{param_name}' must not be empty" if location == :path && value.is_a?(String) && value.empty?
+
       written = write_styled(param_name, value, location, schema_type, collection_format, style, explode)
       # RFC 3986 §5.2.4: a '.' or '..' segment is path navigation, so a URL
       # parser would silently re-route the request. The written segment decides:
       # the simple style can yield both and the label style turns '.' into '..',
       # while the matrix style never yields one.
-      if location == :path && ['.', '..'].include?(written)
-        raise ArgumentError, "Path parameter '#{param_name}' must not be '.' or '..'"
-      end
+      raise ArgumentError, "Path parameter '#{param_name}' must not be '.' or '..'" if location == :path && ['.', '..'].include?(written)
 
       written
     end

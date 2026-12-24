@@ -61,7 +61,7 @@ module Petstore::Client
     # RFC 8288 section 3.3 ignores every later one.
     def self.read_parameters(header, start)
       index = start
-      relations = nil #: Array[String]?
+      relations = nil # : Array[String]?
       while index < header.length
         index += 1 while index < header.length && [' ', "\t"].include?(header[index])
         break if index >= header.length || header[index] == ','

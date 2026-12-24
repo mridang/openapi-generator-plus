@@ -61,6 +61,7 @@ module Petstore::Client
 
           value
         end
+
         # The +ShelfCounts+ variant of a built CountShelvesResponse value.
         #
         # @param value [Object] the result of build

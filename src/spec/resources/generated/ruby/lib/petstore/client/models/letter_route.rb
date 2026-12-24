@@ -31,8 +31,7 @@ module Petstore::Client
 
       # Per-element OpenAPI format, keyed by element name, as on a model.
       # @type var openapi_formats: Hash[Symbol, String]
-      openapi_formats = {
-      }
+      openapi_formats = {}
       OPENAPI_FORMATS = openapi_formats.freeze
     end
   end

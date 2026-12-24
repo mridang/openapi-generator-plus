@@ -19,7 +19,7 @@ module Petstore::Client
     # @param headers [Hash{String => String, Array<String>}, nil] each header
     #   name to one line, or to the list of its lines
     def initialize(headers = nil)
-      lines = {} #: Hash[String, Array[String]]
+      lines = {} # : Hash[String, Array[String]]
       (headers || {}).each do |name, value|
         (lines[name.to_s.downcase] ||= []).concat(Array(value).map { |line| String(line) })
       end

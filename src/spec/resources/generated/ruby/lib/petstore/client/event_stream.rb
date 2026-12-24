@@ -120,7 +120,7 @@ module Petstore::Client
         text = bytes.force_encoding(Encoding::UTF_8).scrub
         if @first
           @first = false
-          text = text.delete_prefix("﻿")
+          text = text.delete_prefix('﻿')
         end
         text
       end
@@ -172,9 +172,7 @@ module Petstore::Client
           value = value.delete_prefix(' ')
           case field
           when 'data'
-            if data.bytesize + value.bytesize + 1 > @max_event_bytes
-              raise TooLongError, "An event is longer than #{@max_event_bytes} bytes"
-            end
+            raise TooLongError, "An event is longer than #{@max_event_bytes} bytes" if data.bytesize + value.bytesize + 1 > @max_event_bytes
 
             data << value << "\n"
             has_data = true

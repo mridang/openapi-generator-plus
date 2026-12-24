@@ -276,7 +276,7 @@ module Petstore::Client
     def handle(event)
       if event.nil?
         fail_with(Errors::NetworkTimeoutException.new(message: "The response body was silent for #{@idle_ms} ms",
-                                                  request_method: @method, request_path: @path))
+                                                      request_method: @method, request_path: @path))
         return
       end
       case event.first
@@ -298,9 +298,7 @@ module Petstore::Client
     end
 
     def finish_body
-      if @inflater && !@inflater.finished?
-        fail_with(decode_error(Zlib::BufError.new('the compressed body ended before its end marker')))
-      end
+      fail_with(decode_error(Zlib::BufError.new('the compressed body ended before its end marker'))) if @inflater && !@inflater.finished?
       @ended = true
       release
       halt
@@ -312,7 +310,7 @@ module Petstore::Client
 
       built = if error.is_a?(Faraday::TimeoutError)
                 Errors::NetworkTimeoutException.new(message: "The response body timed out: #{error.message}",
-                                                request_method: @method, request_path: @path)
+                                                    request_method: @method, request_path: @path)
               else
                 Errors::StreamException.new(
                   message: "The response body was cut off after #{@delivered} bytes: #{error.message}",

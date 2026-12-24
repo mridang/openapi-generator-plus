@@ -239,7 +239,7 @@ module Petstore::Client
           previous = @part
           previous_number = @part_number
           if marker == delimiter
-            @part = [] #: Array[String]
+            @part = [] # : Array[String]
             @part_number += 1
             @part_size = 0
             @in_part_headers = true
@@ -279,7 +279,7 @@ module Petstore::Client
     end
 
     def missing_separator
-      failure("Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)", nil)
+      failure('Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)', nil)
     end
 
     def decode(line)

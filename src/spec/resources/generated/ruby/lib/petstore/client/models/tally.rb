@@ -61,6 +61,7 @@ module Petstore::Client
 
           value
         end
+
         # The +Medication+ variant of a built Tally value.
         #
         # @param value [Object] the result of build

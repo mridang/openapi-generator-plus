@@ -75,7 +75,7 @@ module Petstore::Client
       end
 
       def start(info, headers)
-        observers = [] #: Array[untyped]
+        observers = [] # : Array[untyped]
         begin
           @hooks.each do |hook|
             observer = hook.start(info, headers)

@@ -145,7 +145,7 @@ module Petstore::Client
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
         retries: 'int32',
-        limits: 'int32{}',
+        limits: 'int32{}'
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 
@@ -155,7 +155,7 @@ module Petstore::Client
       # (D222), whose nil was set by the caller.
       # @type var required_nullable: Hash[Symbol, bool]
       required_nullable = {
-        label: true,
+        label: true
       }
       REQUIRED_NULLABLE = required_nullable.freeze
 
@@ -163,8 +163,7 @@ module Petstore::Client
       # so a logged model never carries the secret; the value itself is
       # unchanged and still sent and decoded like any other string.
       # @type var password_attributes: Hash[Symbol, bool]
-      password_attributes = {
-      }
+      password_attributes = {}
       PASSWORD_ATTRIBUTES = password_attributes.freeze
       private_constant :PASSWORD_ATTRIBUTES
 

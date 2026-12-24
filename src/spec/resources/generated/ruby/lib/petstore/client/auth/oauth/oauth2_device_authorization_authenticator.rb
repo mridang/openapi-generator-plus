@@ -167,9 +167,7 @@ module Petstore::Client
             'device_code' => authorization.device_code
           }
           loop do
-            if @clock.monotonic - started + interval > authorization.expires_in
-              raise ::Petstore::Client::Errors::OAuth2TokenException, 'Device authorization expired before the user approved it'
-            end
+            raise ::Petstore::Client::Errors::OAuth2TokenException, 'Device authorization expired before the user approved it' if @clock.monotonic - started + interval > authorization.expires_in
 
             @clock.sleep(interval)
             begin
@@ -199,9 +197,7 @@ module Petstore::Client
 
           codes = %w[device_code user_code verification_uri].map do |field|
             value = parsed[field]
-            unless value.is_a?(String) && !value.empty?
-              raise ::Petstore::Client::Errors::OAuth2TokenException, "Device authorization response missing or empty #{field} field"
-            end
+            raise ::Petstore::Client::Errors::OAuth2TokenException, "Device authorization response missing or empty #{field} field" unless value.is_a?(String) && !value.empty?
 
             value
           end

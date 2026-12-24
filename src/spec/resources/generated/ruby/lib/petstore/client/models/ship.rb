@@ -57,7 +57,7 @@ module Petstore::Client
       # key instead of the real map/array attribute.
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
-        tonnage: 'int32',
+        tonnage: 'int32'
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 
@@ -66,16 +66,14 @@ module Petstore::Client
       # whose key must be present, and the optional ones with a schema default
       # (D222), whose nil was set by the caller.
       # @type var required_nullable: Hash[Symbol, bool]
-      required_nullable = {
-      }
+      required_nullable = {}
       REQUIRED_NULLABLE = required_nullable.freeze
 
       # Properties declared +format: password+. #inspect prints them as +***+
       # so a logged model never carries the secret; the value itself is
       # unchanged and still sent and decoded like any other string.
       # @type var password_attributes: Hash[Symbol, bool]
-      password_attributes = {
-      }
+      password_attributes = {}
       PASSWORD_ATTRIBUTES = password_attributes.freeze
       private_constant :PASSWORD_ATTRIBUTES
 
@@ -114,7 +112,7 @@ module Petstore::Client
         JSON_KEY_MAP[key.to_s] || key.to_sym
       end
 
-      attribute :vessel_type, Types::Any.optional.meta(omittable: true).default("ship")
+      attribute :vessel_type, Types::Any.optional.meta(omittable: true).default('ship')
       attribute :registration, Types::Required
       attribute :tonnage, Types::Required
     end

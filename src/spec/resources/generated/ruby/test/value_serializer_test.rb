@@ -661,7 +661,7 @@ describe Petstore::Client::ValueSerializer do
       # Gap W — empty-string path values silently produce malformed
       # URLs like `/resource//details`; reject at serialization time so
       # callers see the real error rather than a downstream 404.
-      _(-> {
+      _(lambda {
         Petstore::Client::ValueSerializer.serialize_styled('id', '', :path, 'string', nil, 'simple', false)
       }).must_raise ArgumentError
     end
@@ -669,7 +669,7 @@ describe Petstore::Client::ValueSerializer do
     # bhv: serializationparam029
     it 'dot segment path values raise ArgumentError' do
       ['.', '..'].each_case do |segment|
-        err = _(-> {
+        err = _(lambda {
           Petstore::Client::ValueSerializer.serialize_styled('id', segment, :path, 'string', nil, 'simple', false)
         }).must_raise ArgumentError
         _(err.message).must_equal "Path parameter 'id' must not be '.' or '..'"
@@ -787,7 +787,7 @@ describe Petstore::Client::ValueSerializer do
     # bhv: serializationparam502
     it 'a cookie value holding a character outside the cookie octet set is refused naming it' do
       [[['a b'], false], ['a;b', true], [['a,b'], true]].each_case do |value, explode|
-        err = _(-> {
+        err = _(lambda {
           Petstore::Client::ValueSerializer.cookie_pairs('region', value, explode)
         }).must_raise ArgumentError
         _(err.message).must_equal "Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"

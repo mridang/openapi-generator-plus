@@ -61,6 +61,7 @@ module Petstore::Client
 
           value
         end
+
         # Builds the object
         # @param data [Object] data to be matched against the list of oneOf items
         # @return [Object] Returns the model or the data itself

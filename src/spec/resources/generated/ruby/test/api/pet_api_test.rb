@@ -471,7 +471,7 @@ describe Petstore::Client::Api::PetApi do
         # (2) The declared Content-Type is preserved verbatim.
         _(request_content_type).must_equal 'image/jpeg'
         _(request_content_type).wont_match(/octet-stream/)
-        _(request_content_type).wont_match(/application\/json/)
+        _(request_content_type).wont_match(%r{application/json})
       ensure
         server.close
         thread.join(2)
@@ -1107,7 +1107,7 @@ describe Petstore::Client::Api::PetApi do
 
     # bhv: servers020
     it 'a per operation server variable value outside its enum is rejected' do
-      err = _(-> {
+      err = _(lambda {
         Petstore::Client::Api::GetStagingPetInfoServerStagingServer.new(environment: 'attacker.net/x#', version: 'v2')
       }).must_raise(ArgumentError)
 
@@ -1118,7 +1118,7 @@ describe Petstore::Client::Api::PetApi do
 
     # bhv: langruby004
     it 'a value outside a later server variables enum is rejected and the error names it' do
-      err = _(-> {
+      err = _(lambda {
         Petstore::Client::Api::GetStagingPetInfoServerStagingServer.new(environment: 'staging', version: 'v9')
       }).must_raise(ArgumentError)
 
@@ -1127,7 +1127,7 @@ describe Petstore::Client::Api::PetApi do
 
     # bhv: misc260
     it 'passing null for an enum variable is rejected with an error instead of being substituted' do
-      err = _(-> {
+      err = _(lambda {
         Petstore::Client::Api::GetMultiServerPetInfoServerRegional.new(region: nil) # steep:ignore ArgumentTypeMismatch
       }).must_raise(ArgumentError)
 
@@ -1776,8 +1776,8 @@ describe Petstore::Client::Api::PetApi do
       options = Petstore::Client::Api::Options::FindPetsByStatusOptions.new(status: 'available')
 
       _(options.status).must_equal 'available'
-      refute options.respond_to?(:status=)
-      assert options.frozen?
+      refute_respond_to options, :status=
+      assert_predicate options, :frozen?
     end
 
     # no-per-call-auth-member: the client holds the credentials, one per
@@ -2344,7 +2344,6 @@ describe Petstore::Client::Api::PetApi do
         _(url).must_equal expected
       end
     end
-
   end
 
   def new_fake_pet_api(fail_with: nil)
@@ -2417,6 +2416,5 @@ describe Petstore::Client::Api::PetApi do
       _(hook.infos.length).must_equal 2
       _(hook.outcomes.length).must_equal 2
     end
-
   end
 end

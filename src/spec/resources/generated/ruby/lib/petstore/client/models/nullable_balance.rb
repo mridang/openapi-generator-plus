@@ -52,7 +52,7 @@ module Petstore::Client
       # key instead of the real map/array attribute.
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
-        balance: 'decimal',
+        balance: 'decimal'
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 
@@ -62,7 +62,7 @@ module Petstore::Client
       # (D222), whose nil was set by the caller.
       # @type var required_nullable: Hash[Symbol, bool]
       required_nullable = {
-        balance: true,
+        balance: true
       }
       REQUIRED_NULLABLE = required_nullable.freeze
 
@@ -70,8 +70,7 @@ module Petstore::Client
       # so a logged model never carries the secret; the value itself is
       # unchanged and still sent and decoded like any other string.
       # @type var password_attributes: Hash[Symbol, bool]
-      password_attributes = {
-      }
+      password_attributes = {}
       PASSWORD_ATTRIBUTES = password_attributes.freeze
       private_constant :PASSWORD_ATTRIBUTES
 

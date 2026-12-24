@@ -150,7 +150,7 @@ describe Petstore::Client::ObjectSerializer do
       _(result).must_include('2024-01-01')
       _(result).must_include('12:30:45')
       assert(result.include?('+00:00') || result.include?('Z') || result.end_with?('Z'),
-        "should contain UTC offset: #{result}")
+             "should contain UTC offset: #{result}")
     end
 
     # bhv: serializationobject116
@@ -185,7 +185,7 @@ describe Petstore::Client::ObjectSerializer do
     it 'serialized datetime string contains offset' do
       t = Time.new(2024, 1, 1, 12, 30, 45, '+00:00')
       result = Petstore::Client::ObjectSerializer.stringify(t)
-      assert(result.match?(/[+-]\d{2}:\d{2}$|Z$/), "should end with offset: #{result}")
+      assert_match(/[+-]\d{2}:\d{2}$|Z$/, result, "should end with offset: #{result}")
     end
 
     # bhv: serialization093
@@ -265,10 +265,10 @@ describe Petstore::Client::ObjectSerializer do
         '2024-01-02T03:04:05+25:00', '2024-01-02 03:04:05Z', '2024-01-02T03:04:05,123Z', '-2024-01-02T03:04:05Z',
         ' 2024-01-02T03:04:05Z', '2024-01-02T03:04:05Z\n'
       ].each_case do |text|
-        single = '{"shipDate":"' + text + '"}'
+        single = "{\"shipDate\":\"#{text}\"}"
         _ { Petstore::Client::ObjectSerializer.deserialize(single, 'Order') }
           .must_raise(Petstore::Client::Errors::SerializationException)
-        list = '{"stamps":["' + text + '"]}'
+        list = "{\"stamps\":[\"#{text}\"]}"
         _ { Petstore::Client::ObjectSerializer.deserialize(list, 'Defaults') }
           .must_raise(Petstore::Client::Errors::SerializationException)
       end
@@ -876,7 +876,7 @@ describe Petstore::Client::ObjectSerializer do
     # with U+FEFF round-trips to the same model. GREEN everywhere.
     # bhv: serializationobject060
     it 'deserialize strips a leading UTF-8 BOM before parsing into a model' do
-      json_str = "﻿{\"id\":1,\"name\":\"Dogs\"}"
+      json_str = '﻿{"id":1,"name":"Dogs"}'
       category = Petstore::Client::ObjectSerializer.deserialize(json_str, 'Category')
       _(category).must_be_kind_of(Petstore::Client::Models::Category)
       _(category.id).must_equal(1)
@@ -1608,7 +1608,6 @@ describe Petstore::Client::ObjectSerializer do
 
       _(location.lat).must_equal(Float::MAX)
     end
-
   end
 
   # ── format: byte (Buffer/bytes surface, 2.1) ──
@@ -1671,7 +1670,6 @@ describe Petstore::Client::ObjectSerializer do
         Petstore::Client::ObjectSerializer.deserialize(json, 'TestFormatModel')
       }).must_raise(Petstore::Client::Errors::SerializationException)
     end
-
   end
 
   # ── unevaluatedProperties:false (StrictTag, 2.20) ──
@@ -1943,7 +1941,6 @@ describe Petstore::Client::ObjectSerializer do
   # S3 / D55: the client does not enforce pattern, minimum or maximum; a value
   # outside the declared bounds decodes as sent and the server owns validation.
   describe 'schema constraints are not enforced' do
-
     # bhv: serializationobject032
     it 'constraint keywords are not enforced so the constrained fields decode as given' do
       pet = Petstore::Client::ObjectSerializer.deserialize('{"name":"Rex","photoUrls":[],"nickname":"X!"}', 'Pet')
@@ -2660,7 +2657,6 @@ describe Petstore::Client::ObjectSerializer do
       item = Petstore::Client::Models::StockItem.new(priority: 1)
       _(item.availability).must_equal(Petstore::Client::Models::Availability::ON_HOLD)
     end
-
   end
 
   # ── double field deserializes from an INTEGRAL JSON value (canonical 4) ──
@@ -3294,9 +3290,9 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
       '2024-02-30', '2024-1-5', '2024-01-15T10:00:00Z', '20240115',
       'monday', '15', '-2024-01-15', '2024-01-15\n'
     ].each_case do |text|
-      single = '{"since":"' + text + '"}'
+      single = "{\"since\":\"#{text}\"}"
       _ { Petstore::Client::ObjectSerializer.deserialize(single, 'NativeValues') }.must_raise(Petstore::Client::Errors::SerializationException)
-      list = '{"dates":["' + text + '"]}'
+      list = "{\"dates\":[\"#{text}\"]}"
       _ { Petstore::Client::ObjectSerializer.deserialize(list, 'Defaults') }.must_raise(Petstore::Client::Errors::SerializationException)
     end
   end
@@ -3307,7 +3303,7 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
       '10:30', 'noon', '24:00:00', '10:30:60',
       '10:30:00Z', '2024-01-15T10:30:00Z', '10:30:00,5', '10:30:00\n'
     ].each_case do |text|
-      json = '{"cutoff":"' + text + '"}'
+      json = "{\"cutoff\":\"#{text}\"}"
       _ { Petstore::Client::ObjectSerializer.deserialize(json, 'EdgeCases') }.must_raise(Petstore::Client::Errors::SerializationException)
     end
   end
@@ -3318,7 +3314,7 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
       '{"thumbnail":"AQID\n"}' => 'PetPassport',
       '{"trackingId":"0d0c4d0e-3b1c-4a7e-9d5a-2f6f0c9b1a11\n"}' => 'Order',
       '{"wait":"3s\n"}' => 'NativeValues',
-      '{"homepage":"https://example.com/a\n"}' => 'NativeValues',
+      '{"homepage":"https://example.com/a\n"}' => 'NativeValues'
     }.each do |json, model|
       _ { Petstore::Client::ObjectSerializer.deserialize(json, model) }.must_raise(Petstore::Client::Errors::SerializationException)
     end
@@ -3329,7 +3325,7 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
     [
       '1.2345678901s', '315576000000.000000001s', '-315576000000.000000001s'
     ].each_case do |text|
-      json = '{"wait":"' + text + '"}'
+      json = "{\"wait\":\"#{text}\"}"
       _ { Petstore::Client::ObjectSerializer.deserialize(json, 'NativeValues') }.must_raise(Petstore::Client::Errors::SerializationException)
     end
   end
@@ -3462,7 +3458,7 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
 
   # bhv: misc244
   it 'a body with a leading byte order mark decodes into the model' do
-    category = Petstore::Client::ObjectSerializer.deserialize("﻿{\"id\":1,\"name\":\"Dogs\"}", 'Category')
+    category = Petstore::Client::ObjectSerializer.deserialize('﻿{"id":1,"name":"Dogs"}', 'Category')
 
     _(category).must_be_kind_of Petstore::Client::Models::Category
     _(category.id).must_equal 1
@@ -3740,7 +3736,6 @@ describe Petstore::Client::ObjectSerializer, 'schema defaults, nullable values, 
     copy['note'] = 'changed'
     _(meta.additional_properties['note']).must_equal 'x'
   end
-
 end
 
 describe Petstore::Client::ObjectSerializer, 'tuple models' do

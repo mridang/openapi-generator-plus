@@ -33,9 +33,8 @@ module Petstore::Client
 
         @token_provider = token_provider
         token = credential_from(token, token_env, env) unless token_provider
-        if token.nil? && token_provider.nil?
-          raise ArgumentError, "Missing Bearer token: pass it or set the environment variable #{token_env}"
-        end
+        raise ArgumentError, "Missing Bearer token: pass it or set the environment variable #{token_env}" if token.nil? && token_provider.nil?
+
         validate_token!(token) unless token.nil? && token_provider
         @host = host
         @token = token.nil? ? nil : SecretString.new(token)
@@ -54,9 +53,7 @@ module Petstore::Client
         # from env files are commonly stored already-prefixed; emitting
         # "Bearer Bearer xyz" would otherwise silently break auth.
         value = @token&.expose || fresh_token
-        if value.length >= 7 && value[0, 7].downcase == 'bearer '
-          value = value[7..] || ''
-        end
+        value = value[7..] || '' if value.length >= 7 && value[0, 7].downcase == 'bearer '
         { 'Authorization' => "Bearer #{value}" }
       end
 
@@ -73,9 +70,7 @@ module Petstore::Client
         # Reject an empty/blank token: it would otherwise produce a literal
         # "Authorization: Bearer " header that silently fails auth, mirroring
         # the api-key authenticator's own empty-value guard.
-        if token.nil? || token.to_s.match?(/\A[ \t\n\r\f\v]*\z/)
-          raise ArgumentError, 'Bearer token must not be empty'
-        end
+        raise ArgumentError, 'Bearer token must not be empty' if token.nil? || token.to_s.match?(/\A[ \t\n\r\f\v]*\z/)
 
         # RFC 7230 §3.2.6 — field-value is HTAB / SP / VCHAR / obs-text.
         # Reject anything outside printable ASCII + TAB so callers see a

@@ -21,7 +21,7 @@ module Petstore::Client
     def initialize
       @lock = Mutex.new
       @cancelled = false
-      @listeners = [] #: Array[^() -> void]
+      @listeners = [] # : Array[^() -> void]
     end
 
     # Cancels the token; cancelling it again does nothing.

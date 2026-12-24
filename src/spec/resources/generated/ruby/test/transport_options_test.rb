@@ -181,7 +181,7 @@ describe Petstore::Client::TransportOptions do
     _(err.message).must_equal 'Invalid timeout: must be a positive number of milliseconds (got 0)'
     err = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.timeout(0.5) }
     _(err.message).must_equal 'Invalid timeout: must be a positive number of milliseconds (got 0.5)'
-    timeouts = [-1, 0, 0.5, Float::NAN, Float::INFINITY, '30'] #: Array[untyped]
+    timeouts = [-1, 0, 0.5, Float::NAN, Float::INFINITY, '30'] # : Array[untyped]
     timeouts.each do |timeout|
       expected = "Invalid timeout: must be a positive number of milliseconds (got #{timeout.inspect})"
       err = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.timeout(timeout) }
@@ -266,7 +266,7 @@ describe Petstore::Client::TransportOptions do
     error = assert_raises(ArgumentError) do
       Petstore::Client::TransportOptions.builder.proxy('http://[::1:3128').build
     end
-    _(error.message).must_match(/\AInvalid proxy URL: http:\/\/\[::1:3128\z/m)
+    _(error.message).must_match(%r{\AInvalid proxy URL: http://\[::1:3128\z}m)
   end
 
   # bhv: options046
@@ -440,7 +440,7 @@ describe Petstore::Client::TransportOptions do
       'Invalid proxy URL (must use http or https scheme): socks5://***@proxy.example.com:1080'
   }.each do |proxy, message|
     # bhv: options008
-    it "a proxy URL error never carries the user info" do
+    it 'a proxy URL error never carries the user info' do
       error = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.proxy(proxy).build }
       _(error.message).must_equal message
       _(error.message).wont_include 'secret'
@@ -689,5 +689,4 @@ describe Petstore::Client::TransportOptions, 'builder entry point and printable 
       Petstore::Client::TransportOptions.builder.timeout(0).build
     }).must_raise ArgumentError
   end
-
 end

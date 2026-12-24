@@ -57,8 +57,7 @@ module Petstore::Client
       # which openapi-generator calls "inner", registering a phantom +inner:+
       # key instead of the real map/array attribute.
       # @type var openapi_formats: Hash[Symbol, String]
-      openapi_formats = {
-      }
+      openapi_formats = {}
       OPENAPI_FORMATS = openapi_formats.freeze
 
       # Nullable properties whose nil ::Petstore::Client::ObjectSerializer writes
@@ -67,7 +66,7 @@ module Petstore::Client
       # (D222), whose nil was set by the caller.
       # @type var required_nullable: Hash[Symbol, bool]
       required_nullable = {
-        labels: true,
+        labels: true
       }
       REQUIRED_NULLABLE = required_nullable.freeze
 
@@ -75,8 +74,7 @@ module Petstore::Client
       # so a logged model never carries the secret; the value itself is
       # unchanged and still sent and decoded like any other string.
       # @type var password_attributes: Hash[Symbol, bool]
-      password_attributes = {
-      }
+      password_attributes = {}
       PASSWORD_ATTRIBUTES = password_attributes.freeze
       private_constant :PASSWORD_ATTRIBUTES
 
@@ -118,7 +116,7 @@ module Petstore::Client
       attribute :labels, Types::Any
       attribute :tags, Types::Any.optional.meta(omittable: true)
       attribute :aliases, Types::Any.optional.meta(omittable: true)
-      counters_default = {} #: Hash[String, Integer]
+      counters_default = {} # : Hash[String, Integer]
       attribute :counters, Types::Required.default(counters_default.freeze)
     end
   end

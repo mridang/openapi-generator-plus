@@ -204,8 +204,8 @@ module Petstore::Client
           status = response.status_code.to_i
           if status < 200 || status >= 300
             raise ::Petstore::Client::Errors::ApiException.from_response(status, response.headers, response.body,
-                                                                  request_method: 'GET',
-                                                                  request_path: URI.parse(@openid_connect_url).path)
+                                                                         request_method: 'GET',
+                                                                         request_path: URI.parse(@openid_connect_url).path)
           end
 
           discovery = parse_discovery(response.body)
@@ -214,12 +214,9 @@ module Petstore::Client
           # Guard against a discovery document that omits the required
           # endpoints: building a delegate with nil/empty endpoint URLs would
           # otherwise NPE far away at the first authorize/token call.
-          if authorization_endpoint.nil? || authorization_endpoint.to_s.strip.empty?
-            raise ::Petstore::Client::Errors::SerializationException, "OIDC discovery document is missing 'authorization_endpoint'"
-          end
-          if token_endpoint.nil? || token_endpoint.to_s.strip.empty?
-            raise ::Petstore::Client::Errors::SerializationException, "OIDC discovery document is missing 'token_endpoint'"
-          end
+          raise ::Petstore::Client::Errors::SerializationException, "OIDC discovery document is missing 'authorization_endpoint'" if authorization_endpoint.nil? || authorization_endpoint.to_s.strip.empty?
+          raise ::Petstore::Client::Errors::SerializationException, "OIDC discovery document is missing 'token_endpoint'" if token_endpoint.nil? || token_endpoint.to_s.strip.empty?
+
           validate_discovery!(discovery, authorization_endpoint, token_endpoint)
           delegate = OAuth2AuthorizationCodeAuthenticator.new(
             @host, @client_id, @client_secret,
@@ -248,9 +245,7 @@ module Petstore::Client
           well_known = '/.well-known/openid-configuration'
           expected = @openid_connect_url.delete_suffix(well_known).chomp('/')
           comparable = @openid_connect_url.end_with?(well_known)
-          if !issuer.is_a?(String) || (comparable && issuer.chomp('/') != expected)
-            raise ::Petstore::Client::Errors::SerializationException, 'OIDC discovery document issuer does not match the discovery URL'
-          end
+          raise ::Petstore::Client::Errors::SerializationException, 'OIDC discovery document issuer does not match the discovery URL' if !issuer.is_a?(String) || (comparable && issuer.chomp('/') != expected)
 
           { 'authorization_endpoint' => authorization_endpoint, 'token_endpoint' => token_endpoint }.each do |name, url|
             next if secure_endpoint?(url.to_s)
@@ -300,16 +295,12 @@ module Petstore::Client
           return if id_token.nil?
 
           claims = decode_id_token(id_token)
-          if nonce && claims['nonce'] != nonce
-            raise ::Petstore::Client::Errors::OAuth2TokenException, 'The id_token nonce does not match the authorization request'
-          end
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'The id_token nonce does not match the authorization request' if nonce && claims['nonce'] != nonce
+
           iss = claims['iss']
-          if issuer.nil? || !iss.is_a?(String) || iss != issuer
-            raise ::Petstore::Client::Errors::OAuth2TokenException, 'The id_token issuer does not match the discovered issuer'
-          end
-          unless audience_contains?(claims['aud'])
-            raise ::Petstore::Client::Errors::OAuth2TokenException, 'The id_token audience does not contain the client id'
-          end
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'The id_token issuer does not match the discovered issuer' if issuer.nil? || !iss.is_a?(String) || iss != issuer
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'The id_token audience does not contain the client id' unless audience_contains?(claims['aud'])
+
           exp = claims['exp']
           raise ::Petstore::Client::Errors::OAuth2TokenException, 'The id_token is malformed' unless exp.is_a?(Numeric)
           return if @clock.now.to_f < exp + ID_TOKEN_CLOCK_SKEW_SECONDS

@@ -61,6 +61,7 @@ module Petstore::Client
 
           value
         end
+
         # The +TextChoice+ variant of a built SlotChoice value.
         #
         # @param value [Object] the result of build

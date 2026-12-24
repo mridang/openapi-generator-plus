@@ -153,7 +153,7 @@ module Petstore::Client
           # BOTH"; returning only the first match silently dropped the other
           # variants' fields and lost them on re-encode. We keep each match so
           # a co-satisfied payload round-trips losslessly.
-          matched = [] #: Array[untyped]
+          matched = [] # : Array[untyped]
           openapi_any_of.each do |klass_name|
             next if klass_name == :AnyType
 

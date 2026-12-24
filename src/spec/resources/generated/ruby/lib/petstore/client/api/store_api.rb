@@ -12,7 +12,6 @@
 # :nodoc:
 module Petstore::Client
   module Api
-
     # Server type for the get_memo operation.
     class GetMemoServer
       # @return [String] the server URL

@@ -12,7 +12,6 @@
 # :nodoc:
 module Petstore::Client
   module Api
-
     # Server type for the get_external_pet_info operation.
     class GetExternalPetInfoServer
       # @return [String] the server URL
@@ -69,9 +68,7 @@ module Petstore::Client
       def initialize(region:)
         super()
         allowed = [GetMultiServerPetInfoServerRegionalRegion::US, GetMultiServerPetInfoServerRegionalRegion::EU, GetMultiServerPetInfoServerRegionalRegion::AP]
-        unless allowed.include?(region)
-          raise ArgumentError, format("Invalid value '%<value>s' for server variable 'region'. Allowed values: [%<allowed>s]", value: region, allowed: allowed.join(', '))
-        end
+        raise ArgumentError, format("Invalid value '%<value>s' for server variable 'region'. Allowed values: [%<allowed>s]", value: region, allowed: allowed.join(', ')) unless allowed.include?(region)
 
         @region = region
       end
@@ -92,15 +89,11 @@ module Petstore::Client
       def initialize(region:, channel:)
         super()
         allowed = [GetMultiServerPetInfoServerMirrorRegion::US, GetMultiServerPetInfoServerMirrorRegion::EU]
-        unless allowed.include?(region)
-          raise ArgumentError, format("Invalid value '%<value>s' for server variable 'region'. Allowed values: [%<allowed>s]", value: region, allowed: allowed.join(', '))
-        end
+        raise ArgumentError, format("Invalid value '%<value>s' for server variable 'region'. Allowed values: [%<allowed>s]", value: region, allowed: allowed.join(', ')) unless allowed.include?(region)
 
         @region = region
         allowed = [GetMultiServerPetInfoServerChannel::A_B, GetMultiServerPetInfoServerChannel::IT_S]
-        unless allowed.include?(channel)
-          raise ArgumentError, format("Invalid value '%<value>s' for server variable 'channel'. Allowed values: [%<allowed>s]", value: channel, allowed: allowed.join(', '))
-        end
+        raise ArgumentError, format("Invalid value '%<value>s' for server variable 'channel'. Allowed values: [%<allowed>s]", value: channel, allowed: allowed.join(', ')) unless allowed.include?(channel)
 
         @channel = channel
       end
@@ -157,15 +150,11 @@ module Petstore::Client
       def initialize(environment:, version:)
         super()
         allowed = [GetStagingPetInfoServerEnvironment::STAGING, GetStagingPetInfoServerEnvironment::SANDBOX]
-        unless allowed.include?(environment)
-          raise ArgumentError, format("Invalid value '%<value>s' for server variable 'environment'. Allowed values: [%<allowed>s]", value: environment, allowed: allowed.join(', '))
-        end
+        raise ArgumentError, format("Invalid value '%<value>s' for server variable 'environment'. Allowed values: [%<allowed>s]", value: environment, allowed: allowed.join(', ')) unless allowed.include?(environment)
 
         @environment = environment
         allowed = [GetStagingPetInfoServerVersion::V2, GetStagingPetInfoServerVersion::V3]
-        unless allowed.include?(version)
-          raise ArgumentError, format("Invalid value '%<value>s' for server variable 'version'. Allowed values: [%<allowed>s]", value: version, allowed: allowed.join(', '))
-        end
+        raise ArgumentError, format("Invalid value '%<value>s' for server variable 'version'. Allowed values: [%<allowed>s]", value: version, allowed: allowed.join(', ')) unless allowed.include?(version)
 
         @version = version
       end
@@ -732,9 +721,8 @@ module Petstore::Client
           # Cookie request header. Pass the raw value through without
           # URL-encoding, mirroring the auth path.
           cookie_value = ::Petstore::Client::ValueSerializer.serialize_styled('api_key', options.api_key, :cookie, 'string', nil, 'form', true).to_s
-          unless cookie_value.match?(/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/)
-            raise ArgumentError, "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
-          end
+          raise ArgumentError, "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it" unless cookie_value.match?(/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/)
+
           cookie_parts << "api_key=#{cookie_value}"
         end
         header_params['Cookie'] = cookie_parts.join('; ') unless cookie_parts.empty?
@@ -1694,9 +1682,8 @@ module Petstore::Client
           # Cookie request header. Pass the raw value through without
           # URL-encoding, mirroring the auth path.
           cookie_value = ::Petstore::Client::ValueSerializer.serialize_styled('session', options.session, :cookie, 'string', nil, 'form', true).to_s
-          unless cookie_value.match?(/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/)
-            raise ArgumentError, "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
-          end
+          raise ArgumentError, "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it" unless cookie_value.match?(/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/)
+
           cookie_parts << "session=#{cookie_value}"
         end
         header_params['Cookie'] = cookie_parts.join('; ') unless cookie_parts.empty?
@@ -2010,6 +1997,7 @@ module Petstore::Client
           request_options: options
         )
       end
+
       # Lists the pet catalog one page at a time with a next-cursor token
       #
       # Returns the items as a lazy {Paginator}: no request is sent until you first read an
@@ -2082,6 +2070,7 @@ module Petstore::Client
           request_options: options
         )
       end
+
       # Lists pet events; only the generator option says it is paged
       #
       # Returns the items as a lazy {Paginator}: no request is sent until you first read an
@@ -2375,6 +2364,7 @@ module Petstore::Client
           request_options: options
         )
       end
+
       # Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
       #
       # Returns the items as a lazy {Paginator}: no request is sent until you first read an
@@ -2455,6 +2445,7 @@ module Petstore::Client
           request_options: options
         )
       end
+
       # Lists pets by offset and limit; the list ends on an empty page
       #
       # Returns the items as a lazy {Paginator}: no request is sent until you first read an
@@ -2535,6 +2526,7 @@ module Petstore::Client
           request_options: options
         )
       end
+
       # Lists pets one numbered page at a time; the list ends on an empty page
       #
       # Returns the items as a lazy {Paginator}: no request is sent until you first read an
@@ -2615,6 +2607,7 @@ module Petstore::Client
           request_options: options
         )
       end
+
       # Lists pets after the id of the last one; the has_more flag says when the list ends
       #
       # Returns the items as a lazy {Paginator}: no request is sent until you first read an
@@ -3065,6 +3058,7 @@ module Petstore::Client
           request_options: options
         )
       end
+
       # Searches pets by owner; a required query sits beside optional array filters, and the list is paged
       #
       # Returns the items as a lazy {Paginator}: no request is sent until you first read an

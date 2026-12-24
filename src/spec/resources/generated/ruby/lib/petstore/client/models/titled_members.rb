@@ -61,6 +61,7 @@ module Petstore::Client
 
           value
         end
+
         # The +Note+ variant of a built TitledMembers value.
         #
         # @param value [Object] the result of build

@@ -51,17 +51,17 @@ describe 'Petstore::Client::EventStream' do
 
   def records(text)
     Petstore::Client::JsonLinesStream.new(source: bytes(text), decoder: nil, max_line_bytes: 1024, method: 'GET',
-                                         path: '/items', record_separated: true).to_a
+                                          path: '/items', record_separated: true).to_a
   end
 
   def parts(text, content_type: 'multipart/mixed; boundary=XYZ')
     Petstore::Client::JsonLinesStream.new(source: bytes(text, headers: { 'content-type' => content_type }), decoder: nil,
-                                         max_line_bytes: 1024, method: 'GET', path: '/items').to_a
+                                          max_line_bytes: 1024, method: 'GET', path: '/items').to_a
   end
 
   def lines(text)
     Petstore::Client::JsonLinesStream.new(source: bytes(text), decoder: nil, max_line_bytes: 1024, method: 'GET',
-                                         path: '/items').to_a
+                                          path: '/items').to_a
   end
 
   def script(*connections)
@@ -74,8 +74,8 @@ describe 'Petstore::Client::EventStream' do
 
   def sse(opener, options, decoder: nil, terminator: nil, has_body: false, single_use_body: false)
     Petstore::Client::SseStream.open(opener: opener, decoder: decoder, terminator: terminator, options: options,
-                                    has_body: has_body, single_use_body: single_use_body, method: 'GET',
-                                    path: '/events')
+                                     has_body: has_body, single_use_body: single_use_body, method: 'GET',
+                                     path: '/events')
   end
 
   def data_of(stream)
@@ -103,7 +103,7 @@ describe 'Petstore::Client::EventStream' do
   # bhv: streaming004
   it 'a JSON Lines line that does not decode raises a serialization error naming its line' do
     stream = Petstore::Client::JsonLinesStream.new(source: bytes("1\n2\nnope\n4\n"), decoder: number, max_line_bytes: 1024,
-                                                  method: 'GET', path: '/items')
+                                                   method: 'GET', path: '/items')
     items = []
     failure = assert_raises(Petstore::Client::Errors::SerializationException) { stream.each { |item| items << item } }
     _(items).must_equal [1, 2]
@@ -129,7 +129,7 @@ describe 'Petstore::Client::EventStream' do
   # bhv: streaming037
   it 'a JSON sequence record that does not decode names its record number and ends the stream' do
     stream = Petstore::Client::JsonLinesStream.new(source: bytes("\u001e1\n\u001e2\n\u001enope\n\u001e4\n"), decoder: number,
-                                                  max_line_bytes: 1024, method: 'GET', path: '/items', record_separated: true)
+                                                   max_line_bytes: 1024, method: 'GET', path: '/items', record_separated: true)
     items = []
     failure = assert_raises(Petstore::Client::Errors::SerializationException) { stream.each { |item| items << item } }
     _(items).must_equal [1, 2]
@@ -189,8 +189,8 @@ describe 'Petstore::Client::EventStream' do
   # bhv: streaming045
   it 'a JSON stream is read in the framing of its response content type' do
     stream = Petstore::Client::JsonLinesStream.new(source: bytes("1\n2\n", headers: { 'content-type' => 'application/jsonl' }),
-                                                  decoder: nil, max_line_bytes: 1024, method: 'GET', path: '/items',
-                                                  record_separated: true)
+                                                   decoder: nil, max_line_bytes: 1024, method: 'GET', path: '/items',
+                                                   record_separated: true)
     _(stream.to_a).must_equal %w[1 2]
     _(parts("\u001e1\n\u001e2\n", content_type: 'application/json-seq; charset=utf-8')).must_equal %w[1 2]
   end
@@ -199,15 +199,15 @@ describe 'Petstore::Client::EventStream' do
   it 'a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record' do
     decoder = ->(text) { JSON.parse(text) }
     lines_stream = Petstore::Client::JsonLinesStream.new(source: bytes("{\"a\":1}\nnull\n"), decoder: decoder,
-                                                        max_line_bytes: 1024, method: 'GET', path: '/items')
+                                                         max_line_bytes: 1024, method: 'GET', path: '/items')
     items = []
     failure = assert_raises(Petstore::Client::Errors::SerializationException) { lines_stream.each { |item| items << item } }
     _(items).must_equal [{ 'a' => 1 }]
     _(failure.message).must_include 'Line 2 of the JSON Lines response does not decode: the item is null'
 
     sequence = Petstore::Client::JsonLinesStream.new(source: bytes("\u001e{\"a\":1}\n\u001enull\n"), decoder: decoder,
-                                                    max_line_bytes: 1024, method: 'GET', path: '/items',
-                                                    record_separated: true)
+                                                     max_line_bytes: 1024, method: 'GET', path: '/items',
+                                                     record_separated: true)
     items = []
     failure = assert_raises(Petstore::Client::Errors::SerializationException) { sequence.each { |item| items << item } }
     _(items).must_equal [{ 'a' => 1 }]
@@ -217,7 +217,7 @@ describe 'Petstore::Client::EventStream' do
   # bhv: streaming005
   it 'a line or event longer than the limit raises a serialization error and ends the stream' do
     line_stream = Petstore::Client::JsonLinesStream.new(source: bytes("ok\n#{'x' * 50}\nlater\n"), decoder: nil,
-                                                       max_line_bytes: 10, method: 'GET', path: '/items')
+                                                        max_line_bytes: 10, method: 'GET', path: '/items')
     items = []
     long_line = assert_raises(Petstore::Client::Errors::SerializationException) { line_stream.each { |item| items << item } }
     _(long_line.message).must_include 'Line 2 of the JSON Lines response is too long: A line is longer than 10 bytes'
@@ -327,7 +327,7 @@ describe 'Petstore::Client::EventStream' do
     _(none.last_ids.length).must_equal 1
 
     refused = script("data: a\n\n", Petstore::Client::Errors::ApiException.new(status_code: 404, message: 'missing',
-                                                                          response_headers: {}, response_body: '{}'))
+                                                                               response_headers: {}, response_body: '{}'))
     failure = assert_raises(Petstore::Client::Errors::ApiException) { data_of(sse(refused, fast)) }
     _(failure.status_code).must_equal 404
 
@@ -376,11 +376,11 @@ describe 'Petstore::Client::EventStream' do
   it 'an event stream reconnect reads the retry after header by the same grammar' do
     { '1.5' => 1501, 'Sunday, 06-Nov-94 08:49:47 GMT' => 1, '1e1' => 3 }.each do |value, millis|
       busy = Petstore::Client::Errors::ApiException.new(status_code: 503, message: 'busy',
-                                                    response_headers: { 'retry-after' => value }, response_body: '{}')
+                                                        response_headers: { 'retry-after' => value }, response_body: '{}')
       clock = FakeClock.new
       stream = Petstore::Client::SseStream.open(opener: script("data: a\n\n", busy, no_content), decoder: nil, terminator: nil,
-                                            options: fast, has_body: false, method: 'GET', path: '/events',
-                                            clock: clock, jitter: false)
+                                                options: fast, has_body: false, method: 'GET', path: '/events',
+                                                clock: clock, jitter: false)
 
       _(data_of(stream)).must_equal ['a']
       _((clock.sleeps.sum * 1000).round).must_equal millis, value

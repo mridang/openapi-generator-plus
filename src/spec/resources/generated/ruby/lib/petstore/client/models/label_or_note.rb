@@ -61,6 +61,7 @@ module Petstore::Client
 
           value
         end
+
         # The +Note+ variant of a built LabelOrNote value.
         #
         # @param value [Object] the result of build
