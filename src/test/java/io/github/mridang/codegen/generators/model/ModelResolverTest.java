@@ -240,6 +240,14 @@ class ModelResolverTest {
     }
 
     @Test
+    void anArrayDefaultIsNotReportedAsDropped() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("tags", withDefault(array(string(null)), Arrays.asList("a")))));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertTrue(g.diagnostics().stream().noneMatch(d -> d.contains("the default is dropped")));
+    }
+
+    @Test
     void fittingDefaultIsKeptWithItsKind() {
         Map<String, Schema<?>> c = components();
         c.put("Pet", object(props("age", withDefault(primitive("integer", "int32"), 4))));

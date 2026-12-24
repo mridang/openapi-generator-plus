@@ -17,8 +17,6 @@ import '../models/probe_health_probe_parameter.dart';
 import 'options/ping_health_options.dart';
 import 'options/probe_health_options.dart';
 
-/// HealthApi provides methods for the Health API group.
-/// Liveness of the service, with no model in its operations
 /// The contract of [HealthApi]: every operation of the Health API group and its
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
@@ -37,6 +35,8 @@ abstract interface class HealthApiInterface {
   );
 }
 
+/// HealthApi provides methods for the Health API group.
+/// Liveness of the service, with no model in its operations
 class HealthApi extends BaseApi implements HealthApiInterface {
   HealthApi({
     super.apiClient,

@@ -53,7 +53,7 @@ impl<'de> serde::Deserialize<'de> for WorkspaceOutcomeEnum {
             "reserved_name" => Ok(WorkspaceOutcomeEnum::ReservedName),
             "invalid_profile" => Ok(WorkspaceOutcomeEnum::InvalidProfile),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum WorkspaceOutcomeEnum"
+                "Unexpected value '{value}' for enum WorkspaceOutcomeEnum"
             ))),
         }
     }

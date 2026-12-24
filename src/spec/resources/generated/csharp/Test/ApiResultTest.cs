@@ -16,6 +16,8 @@ namespace Test;
 
 public class ApiResultTest
 {
+    private static readonly string[] SetCookieValues = { "a=1", "b=2" };
+
     [Fact(DisplayName = "exposes status code data raw body and headers")]
     [Trait("bhv", "results003")]
     public void ExposesStatusCodeDataRawBodyAndHeaders()
@@ -143,5 +145,20 @@ public class ApiResultTest
             "42",
             (result.Headers.GetValues("X-Request-Id") is [var first11, ..] ? first11 : null)!
         );
+    }
+
+    [Fact(DisplayName = "the response headers give the first value of a header in any letter case")]
+    [Trait("bhv", "langcsharp082")]
+    public void TheResponseHeadersGiveTheFirstValueOfAHeaderInAnyLetterCase()
+    {
+        var headers = ResponseHeaders.From(
+            new List<KeyValuePair<string, IEnumerable<string>>>
+            {
+                new("Set-Cookie", SetCookieValues),
+            }
+        );
+
+        Assert.Equal("a=1", headers.FirstValue("SET-COOKIE"));
+        Assert.Null(headers.FirstValue("x-missing"));
     }
 }

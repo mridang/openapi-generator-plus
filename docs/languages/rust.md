@@ -12,7 +12,7 @@ The crate forbids `unsafe` code (`unsafe_code = "forbid"`).
 
 | OpenAPI type and format | Rust type | Notes |
 |---|---|---|
-| `string` | `String` | Also used for `email`, `hostname`, `password` and unknown formats. |
+| `string` | `String` | Also used for `email`, `hostname` and unknown formats; a `password` is a `SecretString`. |
 | `string` / `ipv4`, `ipv6` | `std::net::Ipv4Addr`, `std::net::Ipv6Addr` | Read and written through the standard library's own serde implementation: a leading zero, a prefix length, a zone id, brackets, whitespace and the wrong family fail the decode, and an address is written in canonical text. |
 | `string` / `date` | `chrono::NaiveDate` | |
 | `string` / `date-time` | `crate::date_time::DateTime` | An SDK newtype over `chrono::DateTime<FixedOffset>`. The offset is kept. The wire form has a numeric offset (never `Z`) and a fixed three-digit millisecond fraction. |

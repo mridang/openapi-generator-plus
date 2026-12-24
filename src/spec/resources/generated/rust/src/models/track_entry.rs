@@ -35,7 +35,7 @@ impl<'de> serde::Deserialize<'de> for TrackEntryTypeEnum {
         match value.as_str() {
             "track" => Ok(TrackEntryTypeEnum::Track),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum TrackEntryTypeEnum"
+                "Unexpected value '{value}' for enum TrackEntryTypeEnum"
             ))),
         }
     }
@@ -67,7 +67,7 @@ impl<'de> serde::Deserialize<'de> for TrackEntryMediumEnum {
         match value.as_str() {
             "audio" => Ok(TrackEntryMediumEnum::Audio),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum TrackEntryMediumEnum"
+                "Unexpected value '{value}' for enum TrackEntryMediumEnum"
             ))),
         }
     }

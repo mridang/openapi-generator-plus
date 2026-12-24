@@ -352,10 +352,12 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new(transport)
     started = System.monotonic_time(:millisecond)
 
-    assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn ->
-      {{moduleName}}.DefaultApiClient.send_request(client, :get, "http://custom.invalid/echo", %{}, nil, timeout: 100)
-    end
+    error =
+      assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn ->
+        {{moduleName}}.DefaultApiClient.send_request(client, :get, "http://custom.invalid/echo", %{}, nil, timeout: 100)
+      end
 
+    assert error.message == "Request timed out after 100 ms"
     assert System.monotonic_time(:millisecond) - started < 1_500
   end
 
@@ -823,7 +825,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "headers031"
-  test "a request header value with a carriage return or line feed is refused before sending" do
+  test "a request header value with a carriage return, line feed or NUL is refused before sending" do
     {:ok, listen_socket} = :gen_tcp.listen(0, [:binary, packet: :raw, active: false, reuseaddr: true])
     {:ok, port} = :inet.port(listen_socket)
 
@@ -838,18 +840,38 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
     client = {{moduleName}}.DefaultApiClient.new()
 
-    for value <- ["ok\r\nX-Injected: yes", "ok\nX-Injected: yes"] do
-      assert_raise {{moduleName}}.Errors.NetworkException, fn ->
+    for value <- ["ok\r\nX-Injected: yes", "ok\nX-Injected: yes", "ok\0x"] do
+      error =
+        assert_raise ArgumentError, fn ->
+          {{moduleName}}.DefaultApiClient.send_request(
+            client,
+            :get,
+            "http://127.0.0.1:#{port}/items",
+            %{"X-Probe" => value},
+            nil
+          )
+        end
+
+      assert error.message == "Header 'X-Probe' must not contain CR, LF or NUL characters"
+    end
+
+    defaulted =
+      {{moduleName}}.DefaultApiClient.new(
+        {{moduleName}}.TransportOptions.new(default_headers: %{"X-Trace" => "a\r\nInjected: 1"})
+      )
+
+    error =
+      assert_raise ArgumentError, fn ->
         {{moduleName}}.DefaultApiClient.send_request(
-          client,
+          defaulted,
           :get,
           "http://127.0.0.1:#{port}/items",
-          %{"X-Probe" => value},
+          %{},
           nil
         )
       end
-    end
 
+    assert error.message == "Header 'X-Trace' must not contain CR, LF or NUL characters"
     assert {:error, _reason} = Task.await(receiver, 10_000)
     :ok = :gen_tcp.close(listen_socket)
   end
@@ -1887,7 +1909,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
       end
 
     assert err.message ==
-             "failed to parse CA certificate from #{inspect(path)}: no PEM blocks found or unparseable"
+             "failed to parse CA certificate from #{inspect(path)}: no PEM blocks found"
 
     refute {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(err)
   end
@@ -3105,7 +3127,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
     @tag bhv: "misc097"
     test "each element of a multipart array field is sent as its own part in order" do
-      body = {{moduleName}}.DefaultApiClient.build_multipart_body([{"tag", ["a", "b"]}], "B")
+      body = {{moduleName}}.DefaultApiClient.build_multipart_body([{"tag", ["a", nil, "b"]}], "B")
       assert length(Regex.scan(~r/name="tag"/, body)) == 2
       assert body =~ ~r/\r\n\r\na\r\n.*\r\n\r\nb\r\n/s
 
@@ -3858,11 +3880,13 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert [<<_::binary-size(4096)>>] = Enum.take(stream, 1)
 
     assert {{moduleName}}.ByteStream.close(stream) == :ok
+    assert {{moduleName}}.ByteStream.closed?(stream)
     assert {{moduleName}}.ByteStream.close(stream) == :ok
     assert response.close.() == :ok
     assert_receive :client_gone, 10_000, "the server saw the connection dropped and was not made to finish the body"
 
-    assert_raise RuntimeError, fn -> Enum.to_list(stream) end
+    error = assert_raise RuntimeError, fn -> Enum.to_list(stream) end
+    assert error.message == "ByteStream is closed and can no longer be read"
   end
 
   @tag bhv: "streaming020"

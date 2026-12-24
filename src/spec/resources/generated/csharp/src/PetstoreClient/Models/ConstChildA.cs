@@ -41,7 +41,7 @@ public record ConstChildA : ConstUnion
             {
                 "thread_item" => ObjectEnum.ThreadItem,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum ObjectEnum."
+                    $"Unexpected value '{value}' for enum ObjectEnum"
                 ),
             };
         }
@@ -58,7 +58,7 @@ public record ConstChildA : ConstUnion
                 {
                     ObjectEnum.ThreadItem => "thread_item",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum ObjectEnum."
+                        $"Unexpected value '{value}' for enum ObjectEnum"
                     ),
                 },
                 options

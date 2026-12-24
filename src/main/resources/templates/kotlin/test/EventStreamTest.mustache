@@ -236,6 +236,17 @@ class EventStreamTest {
     }
 
     @Test
+    @Tag("langkotlin056")
+    @DisplayName("the first boundary parameter is used and a lone quote stays in the boundary")
+    fun theFirstBoundaryParameterIsUsedAndALoneQuoteStaysInTheBoundary() {
+        assertEquals(
+            listOf("a"),
+            parts("--A\n\na\n--A--\n--B\n\nb\n--B--\n", "multipart/mixed; boundary=A; boundary=B"),
+        )
+        assertEquals(listOf("a"), parts("--\"A\n\na\n--\"A--\n", "multipart/mixed; boundary=\"A"))
+    }
+
+    @Test
     @Tag("streaming041")
     @DisplayName("an empty multipart part is skipped")
     fun amultipartStreamEmptyPartIsSkipped() {

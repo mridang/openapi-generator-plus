@@ -41,6 +41,11 @@ impl serde::Serialize for DefaultsMeasure {
                 other => return other.serialize(serializer),
             }
         }
+        if !self.matches_any() {
+            return Err(S::Error::custom(
+                "DefaultsMeasure has no instance to serialize",
+            ));
+        }
         serde_json::Value::Object(merged).serialize(serializer)
     }
 }

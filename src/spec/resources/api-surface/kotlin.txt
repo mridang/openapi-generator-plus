@@ -2200,6 +2200,7 @@ com/example/petstore/models/AdoptionResult: public fun <init> ()V
 com/example/petstore/models/AdoptionResult: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/AdoptionResult: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/AdoptionResult: public fun hashCode ()I
+com/example/petstore/models/AdoptionResult: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/AdoptionResult: public static final field Companion Lcom/example/petstore/models/AdoptionResult$Companion;
 com/example/petstore/models/AliasContainers$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/AliasContainers: public final fun component1 ()Ljava/util/List;
@@ -2241,6 +2242,7 @@ com/example/petstore/models/AliasOfUnion: public fun <init> ()V
 com/example/petstore/models/AliasOfUnion: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/AliasOfUnion: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/AliasOfUnion: public fun hashCode ()I
+com/example/petstore/models/AliasOfUnion: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/AliasOfUnion: public static final field Companion Lcom/example/petstore/models/AliasOfUnion$Companion;
 com/example/petstore/models/Allowance$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Allowance$ConfirmedEnum$Companion: public final fun fromValue (Z)Lcom/example/petstore/models/Allowance$ConfirmedEnum;
@@ -2443,6 +2445,7 @@ com/example/petstore/models/AuditShelvesResponse: public fun <init> ()V
 com/example/petstore/models/AuditShelvesResponse: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/AuditShelvesResponse: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/AuditShelvesResponse: public fun hashCode ()I
+com/example/petstore/models/AuditShelvesResponse: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/AuditShelvesResponse: public static final field Companion Lcom/example/petstore/models/AuditShelvesResponse$Companion;
 com/example/petstore/models/Availability$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/Availability;
 com/example/petstore/models/Availability$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
@@ -2537,6 +2540,7 @@ com/example/petstore/models/CatalogEntry: public fun <init> ()V
 com/example/petstore/models/CatalogEntry: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/CatalogEntry: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/CatalogEntry: public fun hashCode ()I
+com/example/petstore/models/CatalogEntry: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/CatalogEntry: public static final field Companion Lcom/example/petstore/models/CatalogEntry$Companion;
 com/example/petstore/models/CatalogEntryBase$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/CatalogEntryBase: public final fun component1 ()Ljava/lang/String;
@@ -2657,6 +2661,7 @@ com/example/petstore/models/ConstUnion: public fun <init> ()V
 com/example/petstore/models/ConstUnion: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/ConstUnion: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/ConstUnion: public fun hashCode ()I
+com/example/petstore/models/ConstUnion: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/ConstUnion: public static final field Companion Lcom/example/petstore/models/ConstUnion$Companion;
 com/example/petstore/models/CountShelvesResponse$Companion: public final fun fromMapOfStringShelfSlot (Ljava/util/Map;)Lcom/example/petstore/models/CountShelvesResponse;
 com/example/petstore/models/CountShelvesResponse$Companion: public final fun fromShelfCounts (Lcom/example/petstore/models/ShelfCounts;)Lcom/example/petstore/models/CountShelvesResponse;
@@ -2668,6 +2673,7 @@ com/example/petstore/models/CountShelvesResponse: public fun <init> ()V
 com/example/petstore/models/CountShelvesResponse: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/CountShelvesResponse: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/CountShelvesResponse: public fun hashCode ()I
+com/example/petstore/models/CountShelvesResponse: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/CountShelvesResponse: public static final field Companion Lcom/example/petstore/models/CountShelvesResponse$Companion;
 com/example/petstore/models/Counters$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Counters: public final fun component1 ()Ljava/lang/String;
@@ -2832,6 +2838,7 @@ com/example/petstore/models/DefaultsMeasure: public fun <init> (Ljava/lang/Objec
 com/example/petstore/models/DefaultsMeasure: public fun <init> (Ljava/util/List;)V
 com/example/petstore/models/DefaultsMeasure: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/DefaultsMeasure: public fun hashCode ()I
+com/example/petstore/models/DefaultsMeasure: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/DefaultsMeasure: public static final field Companion Lcom/example/petstore/models/DefaultsMeasure$Companion;
 com/example/petstore/models/Department$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Department: public final fun component1 ()Ljava/lang/String;
@@ -2925,6 +2932,7 @@ com/example/petstore/models/DossierEither: public fun <init> (Ljava/lang/Object;
 com/example/petstore/models/DossierEither: public fun <init> (Ljava/util/List;)V
 com/example/petstore/models/DossierEither: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/DossierEither: public fun hashCode ()I
+com/example/petstore/models/DossierEither: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/DossierEither: public static final field Companion Lcom/example/petstore/models/DossierEither$Companion;
 com/example/petstore/models/DossierEnvelope$Companion: public final fun fromDossierLetter (Lcom/example/petstore/models/DossierLetter;)Lcom/example/petstore/models/DossierEnvelope;
 com/example/petstore/models/DossierEnvelope$Companion: public final fun fromDossierParcel (Lcom/example/petstore/models/DossierParcel;)Lcom/example/petstore/models/DossierEnvelope;
@@ -2940,6 +2948,7 @@ com/example/petstore/models/DossierEnvelope: public fun <init> (Ljava/lang/Objec
 com/example/petstore/models/DossierEnvelope: public fun <init> (Ljava/util/List;)V
 com/example/petstore/models/DossierEnvelope: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/DossierEnvelope: public fun hashCode ()I
+com/example/petstore/models/DossierEnvelope: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/DossierEnvelope: public static final field Companion Lcom/example/petstore/models/DossierEnvelope$Companion;
 com/example/petstore/models/DossierFormType$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/DossierFormType;
 com/example/petstore/models/DossierFormType$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
@@ -2974,6 +2983,7 @@ com/example/petstore/models/DossierHighlightSubject: public fun <init> ()V
 com/example/petstore/models/DossierHighlightSubject: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/DossierHighlightSubject: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/DossierHighlightSubject: public fun hashCode ()I
+com/example/petstore/models/DossierHighlightSubject: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/DossierHighlightSubject: public static final field Companion Lcom/example/petstore/models/DossierHighlightSubject$Companion;
 com/example/petstore/models/DossierLetter$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/DossierLetter: public final fun component1 ()J
@@ -3093,6 +3103,7 @@ com/example/petstore/models/DossierSeconds: public fun <init> (Ljava/lang/Object
 com/example/petstore/models/DossierSeconds: public fun <init> (Ljava/util/List;)V
 com/example/petstore/models/DossierSeconds: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/DossierSeconds: public fun hashCode ()I
+com/example/petstore/models/DossierSeconds: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/DossierSeconds: public static final field Companion Lcom/example/petstore/models/DossierSeconds$Companion;
 com/example/petstore/models/DossierSigner$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/DossierSigner: public final fun component1 ()Ljava/lang/String;
@@ -3191,6 +3202,7 @@ com/example/petstore/models/DossierVerdict: public fun <init> ()V
 com/example/petstore/models/DossierVerdict: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/DossierVerdict: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/DossierVerdict: public fun hashCode ()I
+com/example/petstore/models/DossierVerdict: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/DossierVerdict: public static final field Companion Lcom/example/petstore/models/DossierVerdict$Companion;
 com/example/petstore/models/DryFood$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/DryFood: public final fun component1 ()Ljava/lang/String;
@@ -3444,6 +3456,7 @@ com/example/petstore/models/IdOrCode: public fun <init> ()V
 com/example/petstore/models/IdOrCode: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/IdOrCode: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/IdOrCode: public fun hashCode ()I
+com/example/petstore/models/IdOrCode: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/IdOrCode: public static final field Companion Lcom/example/petstore/models/IdOrCode$Companion;
 com/example/petstore/models/JournalEntry$Companion: public final fun fromLinesEntry (Lcom/example/petstore/models/LinesEntry;)Lcom/example/petstore/models/JournalEntry;
 com/example/petstore/models/JournalEntry$Companion: public final fun fromTextEntry (Lcom/example/petstore/models/TextEntry;)Lcom/example/petstore/models/JournalEntry;
@@ -3459,6 +3472,7 @@ com/example/petstore/models/JournalEntry: public fun <init> (Ljava/lang/Object;)
 com/example/petstore/models/JournalEntry: public fun <init> (Ljava/util/List;)V
 com/example/petstore/models/JournalEntry: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/JournalEntry: public fun hashCode ()I
+com/example/petstore/models/JournalEntry: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/JournalEntry: public static final field Companion Lcom/example/petstore/models/JournalEntry$Companion;
 com/example/petstore/models/Label$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Label: public final fun component1 ()Ljava/lang/String;
@@ -3482,6 +3496,7 @@ com/example/petstore/models/LabelFilter: public fun <init> ()V
 com/example/petstore/models/LabelFilter: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/LabelFilter: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/LabelFilter: public fun hashCode ()I
+com/example/petstore/models/LabelFilter: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/LabelFilter: public static final field Companion Lcom/example/petstore/models/LabelFilter$Companion;
 com/example/petstore/models/LabelMatch$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/LabelMatch: public final fun component1 ()Ljava/lang/String;
@@ -3513,6 +3528,7 @@ com/example/petstore/models/LabelOrNote: public fun <init> ()V
 com/example/petstore/models/LabelOrNote: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/LabelOrNote: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/LabelOrNote: public fun hashCode ()I
+com/example/petstore/models/LabelOrNote: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/LabelOrNote: public static final field Companion Lcom/example/petstore/models/LabelOrNote$Companion;
 com/example/petstore/models/Ledger$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Ledger: public final fun component1 ()J
@@ -3656,6 +3672,7 @@ com/example/petstore/models/Model2faSettingsValueValue: public fun <init> (Ljava
 com/example/petstore/models/Model2faSettingsValueValue: public fun <init> (Ljava/util/List;)V
 com/example/petstore/models/Model2faSettingsValueValue: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/Model2faSettingsValueValue: public fun hashCode ()I
+com/example/petstore/models/Model2faSettingsValueValue: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/Model2faSettingsValueValue: public static final field Companion Lcom/example/petstore/models/Model2faSettingsValueValue$Companion;
 com/example/petstore/models/ModelError$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/ModelError: public final fun component1 ()Ljava/lang/Integer;
@@ -3918,6 +3935,7 @@ com/example/petstore/models/Parcel: public fun <init> ()V
 com/example/petstore/models/Parcel: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/Parcel: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/Parcel: public fun hashCode ()I
+com/example/petstore/models/Parcel: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/Parcel: public static final field Companion Lcom/example/petstore/models/Parcel$Companion;
 com/example/petstore/models/ParcelList$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/ParcelList: public final fun component1 ()Ljava/lang/Long;
@@ -3953,6 +3971,7 @@ com/example/petstore/models/ParcelSeal: public fun <init> ()V
 com/example/petstore/models/ParcelSeal: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/ParcelSeal: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/ParcelSeal: public fun hashCode ()I
+com/example/petstore/models/ParcelSeal: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/ParcelSeal: public static final field Companion Lcom/example/petstore/models/ParcelSeal$Companion;
 com/example/petstore/models/ParcelSealKeyed$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/ParcelSealKeyed: public final fun component1 ()Ljava/lang/String;
@@ -4085,6 +4104,7 @@ com/example/petstore/models/PetFood: public fun <init> ()V
 com/example/petstore/models/PetFood: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/PetFood: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/PetFood: public fun hashCode ()I
+com/example/petstore/models/PetFood: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/PetFood: public static final field Companion Lcom/example/petstore/models/PetFood$Companion;
 com/example/petstore/models/PetFoodType$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/PetFoodType;
 com/example/petstore/models/PetFoodType$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
@@ -4221,6 +4241,7 @@ com/example/petstore/models/PetTreatment: public fun <init> (Ljava/lang/Object;)
 com/example/petstore/models/PetTreatment: public fun <init> (Ljava/util/List;)V
 com/example/petstore/models/PetTreatment: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/PetTreatment: public fun hashCode ()I
+com/example/petstore/models/PetTreatment: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/PetTreatment: public static final field Companion Lcom/example/petstore/models/PetTreatment$Companion;
 com/example/petstore/models/PetWithOwner$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/PetWithOwner$StatusEnum$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/PetWithOwner$StatusEnum;
@@ -4406,6 +4427,7 @@ com/example/petstore/models/ProbeHealthProbeParameter: public fun <init> ()V
 com/example/petstore/models/ProbeHealthProbeParameter: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/ProbeHealthProbeParameter: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/ProbeHealthProbeParameter: public fun hashCode ()I
+com/example/petstore/models/ProbeHealthProbeParameter: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/ProbeHealthProbeParameter: public static final field Companion Lcom/example/petstore/models/ProbeHealthProbeParameter$Companion;
 com/example/petstore/models/ProjectNotFound$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/ProjectNotFound: public final fun component1 ()Ljava/lang/Integer;
@@ -4495,6 +4517,7 @@ com/example/petstore/models/ReadingInlineLevel: public fun <init> (Ljava/lang/Ob
 com/example/petstore/models/ReadingInlineLevel: public fun <init> (Ljava/util/List;)V
 com/example/petstore/models/ReadingInlineLevel: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/ReadingInlineLevel: public fun hashCode ()I
+com/example/petstore/models/ReadingInlineLevel: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/ReadingInlineLevel: public static final field Companion Lcom/example/petstore/models/ReadingInlineLevel$Companion;
 com/example/petstore/models/ReadingLevel$Companion: public final fun fromLong (J)Lcom/example/petstore/models/ReadingLevel;
 com/example/petstore/models/ReadingLevel$Companion: public final fun fromString (Ljava/lang/String;)Lcom/example/petstore/models/ReadingLevel;
@@ -4510,6 +4533,7 @@ com/example/petstore/models/ReadingLevel: public fun <init> (Ljava/lang/Object;)
 com/example/petstore/models/ReadingLevel: public fun <init> (Ljava/util/List;)V
 com/example/petstore/models/ReadingLevel: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/ReadingLevel: public fun hashCode ()I
+com/example/petstore/models/ReadingLevel: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/ReadingLevel: public static final field Companion Lcom/example/petstore/models/ReadingLevel$Companion;
 com/example/petstore/models/ReadingShape$Companion: public final fun fromListOfString (Ljava/util/List;)Lcom/example/petstore/models/ReadingShape;
 com/example/petstore/models/ReadingShape$Companion: public final fun fromMapOfStringString (Ljava/util/Map;)Lcom/example/petstore/models/ReadingShape;
@@ -4521,6 +4545,7 @@ com/example/petstore/models/ReadingShape: public fun <init> (Ljava/lang/Object;)
 com/example/petstore/models/ReadingShape: public fun <init> (Ljava/util/List;)V
 com/example/petstore/models/ReadingShape: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/ReadingShape: public fun hashCode ()I
+com/example/petstore/models/ReadingShape: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/ReadingShape: public static final field Companion Lcom/example/petstore/models/ReadingShape$Companion;
 com/example/petstore/models/Reference$Companion: public final fun fromLong (J)Lcom/example/petstore/models/Reference;
 com/example/petstore/models/Reference$Companion: public final fun fromString (Ljava/lang/String;)Lcom/example/petstore/models/Reference;
@@ -4534,6 +4559,7 @@ com/example/petstore/models/Reference: public fun <init> ()V
 com/example/petstore/models/Reference: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/Reference: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/Reference: public fun hashCode ()I
+com/example/petstore/models/Reference: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/Reference: public static final field Companion Lcom/example/petstore/models/Reference$Companion;
 com/example/petstore/models/RegisterPetWebhookRequest$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/RegisterPetWebhookRequest: public final fun component1 ()Ljava/net/URI;
@@ -4614,6 +4640,7 @@ com/example/petstore/models/ReserveStockResponse: public fun <init> ()V
 com/example/petstore/models/ReserveStockResponse: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/ReserveStockResponse: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/ReserveStockResponse: public fun hashCode ()I
+com/example/petstore/models/ReserveStockResponse: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/ReserveStockResponse: public static final field Companion Lcom/example/petstore/models/ReserveStockResponse$Companion;
 com/example/petstore/models/ReservedWordFields$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/ReservedWordFields: public final fun component1 ()Ljava/lang/String;
@@ -4657,6 +4684,7 @@ com/example/petstore/models/RetentionLength: public fun <init> ()V
 com/example/petstore/models/RetentionLength: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/RetentionLength: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/RetentionLength: public fun hashCode ()I
+com/example/petstore/models/RetentionLength: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/RetentionLength: public static final field Companion Lcom/example/petstore/models/RetentionLength$Companion;
 com/example/petstore/models/Roster$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Roster: public final fun component1 ()Ljava/lang/String;
@@ -4725,6 +4753,7 @@ com/example/petstore/models/SetPetAvatarThumbnailRequest: public fun <init> ()V
 com/example/petstore/models/SetPetAvatarThumbnailRequest: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/SetPetAvatarThumbnailRequest: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/SetPetAvatarThumbnailRequest: public fun hashCode ()I
+com/example/petstore/models/SetPetAvatarThumbnailRequest: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/SetPetAvatarThumbnailRequest: public static final field Companion Lcom/example/petstore/models/SetPetAvatarThumbnailRequest$Companion;
 com/example/petstore/models/SetPetPreferencesRequest$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/SetPetPreferencesRequest: public final fun component1 ()Ljava/lang/String;
@@ -4850,6 +4879,7 @@ com/example/petstore/models/SlotChoice2: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/SlotChoice2: public fun <init> (Ljava/util/List;)V
 com/example/petstore/models/SlotChoice2: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/SlotChoice2: public fun hashCode ()I
+com/example/petstore/models/SlotChoice2: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/SlotChoice2: public static final field Companion Lcom/example/petstore/models/SlotChoice2$Companion;
 com/example/petstore/models/SlotChoice: public final fun asNumberChoice ()Lcom/example/petstore/models/NumberChoice;
 com/example/petstore/models/SlotChoice: public final fun asTextChoice ()Lcom/example/petstore/models/TextChoice;
@@ -4860,6 +4890,7 @@ com/example/petstore/models/SlotChoice: public fun <init> ()V
 com/example/petstore/models/SlotChoice: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/SlotChoice: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/SlotChoice: public fun hashCode ()I
+com/example/petstore/models/SlotChoice: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/SlotChoice: public static final field Companion Lcom/example/petstore/models/SlotChoice$Companion;
 com/example/petstore/models/Sparse$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Sparse: public final fun component1 ()Ljava/lang/String;
@@ -5090,6 +5121,7 @@ com/example/petstore/models/Tally: public fun <init> ()V
 com/example/petstore/models/Tally: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/Tally: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/Tally: public fun hashCode ()I
+com/example/petstore/models/Tally: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/Tally: public static final field Companion Lcom/example/petstore/models/Tally$Companion;
 com/example/petstore/models/Task$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Task: public final fun component1 ()Ljava/lang/String;
@@ -5172,6 +5204,7 @@ com/example/petstore/models/TicketProof: public fun <init> ()V
 com/example/petstore/models/TicketProof: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/TicketProof: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/TicketProof: public fun hashCode ()I
+com/example/petstore/models/TicketProof: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/TicketProof: public static final field Companion Lcom/example/petstore/models/TicketProof$Companion;
 com/example/petstore/models/TicketSettings$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/TicketSettings: public final fun component1 ()Lcom/example/petstore/models/SubmitTicketOptionsModel;
@@ -5201,6 +5234,7 @@ com/example/petstore/models/TicketSettingsPace: public fun <init> ()V
 com/example/petstore/models/TicketSettingsPace: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/TicketSettingsPace: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/TicketSettingsPace: public fun hashCode ()I
+com/example/petstore/models/TicketSettingsPace: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/TicketSettingsPace: public static final field Companion Lcom/example/petstore/models/TicketSettingsPace$Companion;
 com/example/petstore/models/TicketTempo$Companion: public final fun fromValue (I)Lcom/example/petstore/models/TicketTempo;
 com/example/petstore/models/TicketTempo$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
@@ -5235,6 +5269,7 @@ com/example/petstore/models/TitledDiscriminatedMembers: public fun <init> ()V
 com/example/petstore/models/TitledDiscriminatedMembers: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/TitledDiscriminatedMembers: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/TitledDiscriminatedMembers: public fun hashCode ()I
+com/example/petstore/models/TitledDiscriminatedMembers: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/TitledDiscriminatedMembers: public static final field Companion Lcom/example/petstore/models/TitledDiscriminatedMembers$Companion;
 com/example/petstore/models/TitledMembers$Companion: public final fun fromNote (Lcom/example/petstore/models/Note;)Lcom/example/petstore/models/TitledMembers;
 com/example/petstore/models/TitledMembers$Companion: public final fun fromTagged (Lcom/example/petstore/models/Tagged;)Lcom/example/petstore/models/TitledMembers;
@@ -5248,6 +5283,7 @@ com/example/petstore/models/TitledMembers: public fun <init> ()V
 com/example/petstore/models/TitledMembers: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/TitledMembers: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/TitledMembers: public fun hashCode ()I
+com/example/petstore/models/TitledMembers: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/TitledMembers: public static final field Companion Lcom/example/petstore/models/TitledMembers$Companion;
 com/example/petstore/models/Token$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Token: public final fun component1 ()Ljava/lang/String;
@@ -5283,6 +5319,7 @@ com/example/petstore/models/TracingConfiguration: public fun <init> ()V
 com/example/petstore/models/TracingConfiguration: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/TracingConfiguration: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/TracingConfiguration: public fun hashCode ()I
+com/example/petstore/models/TracingConfiguration: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/TracingConfiguration: public static final field Companion Lcom/example/petstore/models/TracingConfiguration$Companion;
 com/example/petstore/models/TrackEntry$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/TrackEntry$MediumEnum$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/TrackEntry$MediumEnum;
@@ -5327,6 +5364,7 @@ com/example/petstore/models/TreatmentChoice: public fun <init> ()V
 com/example/petstore/models/TreatmentChoice: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/TreatmentChoice: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/TreatmentChoice: public fun hashCode ()I
+com/example/petstore/models/TreatmentChoice: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/TreatmentChoice: public static final field Companion Lcom/example/petstore/models/TreatmentChoice$Companion;
 com/example/petstore/models/TreatmentRecord$Companion: public final fun fromMedication (Lcom/example/petstore/models/Medication;)Lcom/example/petstore/models/TreatmentRecord;
 com/example/petstore/models/TreatmentRecord$Companion: public final fun fromSurgery (Lcom/example/petstore/models/Surgery;)Lcom/example/petstore/models/TreatmentRecord;
@@ -5342,6 +5380,7 @@ com/example/petstore/models/TreatmentRecord: public fun <init> (Ljava/lang/Objec
 com/example/petstore/models/TreatmentRecord: public fun <init> (Ljava/util/List;)V
 com/example/petstore/models/TreatmentRecord: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/TreatmentRecord: public fun hashCode ()I
+com/example/petstore/models/TreatmentRecord: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/TreatmentRecord: public static final field Companion Lcom/example/petstore/models/TreatmentRecord$Companion;
 com/example/petstore/models/TreeNode$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/TreeNode: public final fun component1 ()Ljava/lang/String;
@@ -5575,6 +5614,7 @@ com/example/petstore/models/WorkspaceChannels: public fun <init> (Ljava/lang/Obj
 com/example/petstore/models/WorkspaceChannels: public fun <init> (Ljava/util/List;)V
 com/example/petstore/models/WorkspaceChannels: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/WorkspaceChannels: public fun hashCode ()I
+com/example/petstore/models/WorkspaceChannels: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/WorkspaceChannels: public static final field Companion Lcom/example/petstore/models/WorkspaceChannels$Companion;
 com/example/petstore/models/Wrapper$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Wrapper: public final fun component1 ()Lcom/example/petstore/models/WrapperInner;

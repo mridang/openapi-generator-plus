@@ -45,7 +45,7 @@ impl<'de> serde::Deserialize<'de> for Stage {
             "active" => Ok(Stage::Active),
             "live" => Ok(Stage::Active2),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum Stage"
+                "Unexpected value '{value}' for enum Stage"
             ))),
         }
     }

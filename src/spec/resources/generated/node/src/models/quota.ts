@@ -134,6 +134,17 @@ export class Quota {
         }
       }
     }
+    if (this.roles != null && typeof this.roles === "object") {
+      const rolesValues = Object.values(QuotaRolesValue);
+      for (const __v of Object.values(this.roles as Record<string, unknown>)) {
+        if (__v != null && !(rolesValues as readonly unknown[]).includes(__v)) {
+          throw new TypeError(
+            `Unknown enum value for roles (QuotaRolesValue): ${JSON.stringify(__v)}. ` +
+              `Expected one of [${rolesValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          );
+        }
+      }
+    }
   }
 
   /**

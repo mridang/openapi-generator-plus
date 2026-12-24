@@ -47,7 +47,7 @@ impl<'de> serde::Deserialize<'de> for AdoptionStatusEnum {
             "approved" => Ok(AdoptionStatusEnum::Approved),
             "rejected" => Ok(AdoptionStatusEnum::Rejected),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum AdoptionStatusEnum"
+                "Unexpected value '{value}' for enum AdoptionStatusEnum"
             ))),
         }
     }
@@ -84,7 +84,7 @@ impl<'de> serde::Deserialize<'de> for AdoptionClassEnum {
             "economy" => Ok(AdoptionClassEnum::Economy),
             "business" => Ok(AdoptionClassEnum::Business),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum AdoptionClassEnum"
+                "Unexpected value '{value}' for enum AdoptionClassEnum"
             ))),
         }
     }

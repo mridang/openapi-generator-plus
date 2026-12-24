@@ -128,7 +128,7 @@ defmodule PetstoreClient.DefaultApiClient do
           [] ->
             raise ArgumentError,
                   "failed to parse CA certificate from #{inspect(path)}: " <>
-                    "no PEM blocks found or unparseable"
+                    "no PEM blocks found"
 
           _entries ->
             :ok
@@ -486,6 +486,7 @@ defmodule PetstoreClient.DefaultApiClient do
         else: opts.default_headers
 
     merged = merge_headers(default_headers, headers)
+    check_header_characters!(merged)
 
     merged =
       if opts.user_agent && !has_header?(merged, "User-Agent") do
@@ -524,6 +525,18 @@ defmodule PetstoreClient.DefaultApiClient do
       end
 
     {merged, serialized_body}
+  end
+
+  # A CR, LF or NUL in a header would split the request on the wire, whichever header it is in and
+  # wherever it came from (a default header, a per-call header, a header parameter), so every
+  # merged header is checked before anything is sent. The value is not shown.
+  @spec check_header_characters!(map()) :: :ok
+  defp check_header_characters!(headers) do
+    Enum.each(headers, fn {name, value} ->
+      if String.contains?(to_string(name) <> to_string(value), ["\r", "\n", <<0>>]) do
+        raise ArgumentError, "Header '#{name}' must not contain CR, LF or NUL characters"
+      end
+    end)
   end
 
   # Only advertise "br" when the optional :brotli NIF is actually loaded, and
@@ -1409,7 +1422,7 @@ defmodule PetstoreClient.DefaultApiClient do
       :timeout ->
         raise PetstoreClient.Errors.NetworkTimeoutException,
           message:
-            "request exceeded total timeout of #{call_timeout || client.transport_options.timeout}ms",
+            "Request timed out after #{call_timeout || client.transport_options.timeout} ms",
           status_code: 0
     end
   end
@@ -1457,7 +1470,7 @@ defmodule PetstoreClient.DefaultApiClient do
       :timeout ->
         raise PetstoreClient.Errors.NetworkTimeoutException,
           message:
-            "request exceeded total timeout of #{call_timeout || client.transport_options.timeout}ms",
+            "Request timed out after #{call_timeout || client.transport_options.timeout} ms",
           status_code: 0
     end
   end
@@ -1490,7 +1503,7 @@ defmodule PetstoreClient.DefaultApiClient do
           nil ->
             raise PetstoreClient.Errors.NetworkTimeoutException,
               message:
-                "request exceeded total timeout of #{call_timeout || client.transport_options.timeout}ms",
+                "Request timed out after #{call_timeout || client.transport_options.timeout} ms",
               status_code: 0
         end
     end
@@ -1894,7 +1907,10 @@ defmodule PetstoreClient.DefaultApiClient do
         {value, encoding} = part_encoding(value)
         items = if is_list(value), do: value, else: [value]
 
-        Enum.flat_map(items, fn item -> render_entry(name, item, encoding, boundary) end)
+        # A null item of a list field is no part, as in the other SDKs.
+        items
+        |> Enum.reject(&is_nil/1)
+        |> Enum.flat_map(fn item -> render_entry(name, item, encoding, boundary) end)
       end)
 
     PetstoreClient.BodySource.multipart(parts ++ ["--#{boundary}--\r\n"])
@@ -1951,7 +1967,7 @@ defmodule PetstoreClient.DefaultApiClient do
     head =
       "--#{boundary}\r\n#{disposition}\r\nContent-Type: #{part_header_text("#{content_type}; boundary=#{inner}")}\r\n#{header_lines}\r\n"
 
-    [head | nested_body_parts(value, nested, inner)] ++ ["--#{inner}--\r\n"]
+    [head | nested_body_parts(value, nested, inner)] ++ ["--#{inner}--\r\n", "\r\n"]
   end
 
   # The parts of a nested body: a positional body takes one unnamed part per item with the encoding of its position,
@@ -1968,8 +1984,10 @@ defmodule PetstoreClient.DefaultApiClient do
   end
 
   defp nested_body_parts(value, %{named: named}, inner) do
-    {:ok, fields} =
-      PetstoreClient.ObjectSerializer.parse_json(PetstoreClient.ObjectSerializer.serialize(value))
+    %Jason.OrderedObject{values: fields} =
+      value
+      |> PetstoreClient.ObjectSerializer.serialize()
+      |> Jason.decode!(objects: :ordered_objects)
 
     Enum.flat_map(fields, fn {key, field} ->
       declared = Map.get(named, key)
@@ -1995,7 +2013,7 @@ defmodule PetstoreClient.DefaultApiClient do
   defp nested_text(item) when is_binary(item), do: {item, nil}
 
   defp nested_text(item) when is_map(item) or is_list(item),
-    do: {PetstoreClient.ObjectSerializer.serialize(item), "application/json"}
+    do: {Jason.encode!(item), "application/json"}
 
   defp nested_text(item), do: {to_string(item), nil}
 
@@ -2122,8 +2140,7 @@ defmodule PetstoreClient.DefaultApiClient do
     str = to_string(name)
 
     if String.contains?(str, ["\r", "\n", <<0>>]) do
-      raise ArgumentError,
-            "multipart field name must not contain CR, LF or NUL characters (got: #{inspect(str)})"
+      raise ArgumentError, "multipart field name must not contain CR, LF or NUL characters"
     end
 
     escape_quoted(str)
@@ -2147,8 +2164,7 @@ defmodule PetstoreClient.DefaultApiClient do
   @spec build_content_disposition(String.t(), String.t()) :: String.t()
   def build_content_disposition(name, filename) when is_binary(filename) do
     if String.contains?(filename, ["\r", "\n", <<0>>]) do
-      raise ArgumentError,
-            "multipart filename must not contain CR, LF, or NUL characters (got: #{inspect(filename)})"
+      raise ArgumentError, "multipart file name must not contain CR, LF or NUL characters"
     end
 
     # Validate the field name to reject CR/LF/NUL header

@@ -112,6 +112,25 @@ export class DocumentShapes {
         `validation must be a string, got ${typeof this.validation}`,
       );
     }
+    if (this.signers != null) {
+      const signersValues = Object.values(DocumentShapesSignersEnum);
+      for (const __row of this.signers as Iterable<unknown>) {
+        if (!Array.isArray(__row)) {
+          continue;
+        }
+        for (const __v of __row as Iterable<unknown>) {
+          if (
+            __v != null &&
+            !(signersValues as readonly unknown[]).includes(__v)
+          ) {
+            throw new TypeError(
+              `Unknown enum value for signers (DocumentShapesSignersEnum): ${JSON.stringify(__v)}. ` +
+                `Expected one of [${signersValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+            );
+          }
+        }
+      }
+    }
     if (this.mode != null) {
       const modeValues = Object.values(DocumentShapesModeEnum);
       if (!(modeValues as readonly unknown[]).includes(this.mode)) {

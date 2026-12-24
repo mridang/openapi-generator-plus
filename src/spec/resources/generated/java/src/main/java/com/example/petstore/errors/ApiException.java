@@ -738,34 +738,29 @@ public class ApiException extends OpenAPIException {
   }
 
   /**
-   * Cap the body at {@link #MAX_RENDERED_BODY_BYTES} bytes with a "... (N more bytes)" suffix and
-   * escape carriage returns, line feeds and other control characters, so one hostile or oversized
-   * body cannot flood or forge log lines.
+   * Cap the body at {@link #MAX_RENDERED_BODY_BYTES} UTF-8 bytes, never inside a character, with a
+   * "... (N more bytes)" suffix, and write every control character as {@code \xNN}, so one hostile
+   * or oversized body cannot flood or forge log lines.
    */
   private static String renderBody(String body) {
     byte[] bytes = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
-    String shown = body;
-    String suffix = "";
-    if (bytes.length > MAX_RENDERED_BODY_BYTES) {
-      shown =
-          new String(bytes, 0, MAX_RENDERED_BODY_BYTES, java.nio.charset.StandardCharsets.UTF_8);
-      suffix = "... (" + (bytes.length - MAX_RENDERED_BODY_BYTES) + " more bytes)";
+    int end = Math.min(bytes.length, MAX_RENDERED_BODY_BYTES);
+    while (end < bytes.length && end > 0 && (bytes[end] & 0xC0) == 0x80) {
+      end--;
     }
+    String shown = new String(bytes, 0, end, java.nio.charset.StandardCharsets.UTF_8);
     StringBuilder escaped = new StringBuilder(shown.length());
     for (int i = 0; i < shown.length(); i++) {
       char c = shown.charAt(i);
-      if (c == '\r') {
-        escaped.append("\\r");
-      } else if (c == '\n') {
-        escaped.append("\\n");
-      } else if (c == '\t') {
-        escaped.append("\\t");
-      } else if (c < 0x20 || c == 0x7f) {
-        escaped.append(String.format("\\u%04x", (int) c));
+      if (c < 0x20 || c == 0x7f) {
+        escaped.append(String.format("\\x%02X", (int) c));
       } else {
         escaped.append(c);
       }
     }
-    return escaped.append(suffix).toString();
+    if (end < bytes.length) {
+      escaped.append("... (").append(bytes.length - end).append(" more bytes)");
+    }
+    return escaped.toString();
   }
 }

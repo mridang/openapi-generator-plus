@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, Optional, Sequence
 
 from ...api_client import ApiClient
+from ...cancellation_token import CancellationToken
 from ...clock import Clock, SystemClock, clock_of
 from ...errors.oauth2_server_exception import OAuth2ServerException
 from ...errors.oauth2_token_exception import OAuth2TokenException
@@ -26,6 +27,9 @@ _DEFAULT_INTERVAL_S = 5
 
 # The seconds a slow_down answer adds to the polling interval (RFC 8628 section 3.5).
 _SLOW_DOWN_S = 5
+
+# The seconds between two looks at the cancellation while waiting for the next poll.
+_CANCELLATION_CHECK_S = 0.25
 
 
 @dataclass(frozen=True)
@@ -173,7 +177,11 @@ class OAuth2DeviceAuthorizationAuthenticator(HttpAwareAuthenticator):
             ),
         )
 
-    def poll_for_token(self, authorization: DeviceAuthorization) -> None:
+    def poll_for_token(
+        self,
+        authorization: DeviceAuthorization,
+        cancellation_token: Optional[CancellationToken] = None,
+    ) -> None:
         """Poll the token endpoint until the user approves the device.
 
         Waits ``interval`` seconds before each request; ``authorization_pending``
@@ -182,8 +190,11 @@ class OAuth2DeviceAuthorizationAuthenticator(HttpAwareAuthenticator):
 
         Args:
             authorization: The value returned by :meth:`request_device_authorization`.
+            cancellation_token: Cancels the wait, for example when the user closes the
+                sign-in window; ``None`` waits until the grant ends.
 
         Raises:
+            RuntimeError: If ``cancellation_token`` was cancelled (``The call was cancelled``).
             OAuth2ServerException: If the server refuses the grant (for example
                 ``access_denied`` or ``expired_token``).
             OAuth2TokenException: If the device code expires before the user
@@ -196,7 +207,7 @@ class OAuth2DeviceAuthorizationAuthenticator(HttpAwareAuthenticator):
                 raise OAuth2TokenException(
                     "Device authorization expired before the user approved it"
                 )
-            self._clock.sleep(interval)
+            self._wait(interval, cancellation_token)
             try:
                 self._token_manager.exchange(
                     self._token_url,
@@ -214,6 +225,21 @@ class OAuth2DeviceAuthorizationAuthenticator(HttpAwareAuthenticator):
                     interval += _SLOW_DOWN_S
                     continue
                 raise
+
+    def _wait(
+        self, seconds: float, cancellation_token: Optional[CancellationToken]
+    ) -> None:
+        """Wait before a poll, in short steps when the caller can cancel it."""
+        if cancellation_token is None:
+            self._clock.sleep(seconds)
+            return
+        left = seconds
+        while left > 0 and not cancellation_token.is_cancelled:
+            step = min(left, _CANCELLATION_CHECK_S)
+            self._clock.sleep(step)
+            left -= step
+        if cancellation_token.is_cancelled:
+            raise RuntimeError("The call was cancelled")
 
     def get_host(self) -> str:
         """Returns the base URL of the API."""

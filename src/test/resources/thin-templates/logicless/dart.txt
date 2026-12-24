@@ -261,6 +261,7 @@ loop dartReadmeRepositoryUrl
 loop dartRepositoryUrl
 loop dartRequired
 loop dartSchemeDescriptions
+loop dartScopeRows
 loop dartSchemes
 loop dartServerSections
 loop dartServers
@@ -328,7 +329,6 @@ loop nestedEnums
 loop nullWrites
 loop nulls
 loop operation
-loop operations
 loop optionalParameters
 loop optionalReads
 loop optionsImports

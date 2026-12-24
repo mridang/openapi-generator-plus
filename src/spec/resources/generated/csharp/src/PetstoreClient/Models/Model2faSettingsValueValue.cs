@@ -34,11 +34,16 @@ public record Model2faSettingsValueValue
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(MatchedInstances);
     }
 
-    /// <summary>Keeps the class name as the string form, as a plain class does; a record would print its members.</summary>
+    /// <summary>The string form shows the values the union holds, each in its own string form, so a secret stays masked.</summary>
     public override string ToString()
     {
-        return base.ToString() ?? string.Empty;
+        return $"{GetType().Name}(MatchedInstances={(global::PetstoreClient.ObjectSerializer.Describe(MatchedInstances))})";
     }
+
+    /// <summary>Whether the union holds at least one value and every value it holds is one of its variants.</summary>
+    private bool HoldsOnlyVariants =>
+        MatchedInstances.Count > 0
+        && MatchedInstances.All(instance => false || instance is Note || instance is Tagged);
 
     /// <summary>
     /// Every union variant that successfully validated against the payload.
@@ -74,6 +79,14 @@ public record Model2faSettingsValueValue
         MatchedInstances = matchedInstances;
     }
 
+    /// <summary>Wraps a <c>Note</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static Model2faSettingsValueValue FromNote(Note value)
+    {
+        return new Model2faSettingsValueValue(value);
+    }
+
     /// <summary>Whether a retained variant is a <c>Note</c>.</summary>
     /// <returns>True when one is.</returns>
     public bool IsNote()
@@ -85,7 +98,15 @@ public record Model2faSettingsValueValue
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Note? AsNote()
     {
-        return MatchedInstances.OfType<Note>().FirstOrDefault();
+        return MatchedInstances.OfType<Note>().Select(instance => (Note?)instance).FirstOrDefault();
+    }
+
+    /// <summary>Wraps a <c>Tagged</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static Model2faSettingsValueValue FromTagged(Tagged value)
+    {
+        return new Model2faSettingsValueValue(value);
     }
 
     /// <summary>Whether a retained variant is a <c>Tagged</c>.</summary>
@@ -99,7 +120,7 @@ public record Model2faSettingsValueValue
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Tagged? AsTagged()
     {
-        return MatchedInstances.OfType<Tagged>().FirstOrDefault();
+        return MatchedInstances.OfType<Tagged>().Select(instance => (Tagged?)instance).FirstOrDefault();
     }
 
     private sealed class Model2faSettingsValueValueConverter
@@ -117,12 +138,12 @@ public record Model2faSettingsValueValue
             /* Declaration order: the bare anyOf set is alphabetical. */
             try
             {
-                matched.Add(JsonSerializer.Deserialize<Note>(raw, options)!);
+                AddDistinct(matched, JsonSerializer.Deserialize<Note>(raw, options)!);
             }
             catch (JsonException) { }
             try
             {
-                matched.Add(JsonSerializer.Deserialize<Tagged>(raw, options)!);
+                AddDistinct(matched, JsonSerializer.Deserialize<Tagged>(raw, options)!);
             }
             catch (JsonException) { }
             if (matched.Count > 0)
@@ -139,12 +160,31 @@ public record Model2faSettingsValueValue
             );
         }
 
+        /// <summary>Keeps a match once when two variants decode to equal values, so a decoded value equals one built by a factory.</summary>
+        private static void AddDistinct(List<object> matched, object candidate)
+        {
+            if (
+                !matched.Any(existing =>
+                    global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)
+                )
+            )
+            {
+                matched.Add(candidate);
+            }
+        }
+
         public override void Write(
             Utf8JsonWriter writer,
             Model2faSettingsValueValue value,
             JsonSerializerOptions options
         )
         {
+            if (!value.HoldsOnlyVariants)
+            {
+                throw new JsonException(
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the Model2faSettingsValueValue union"
+                );
+            }
             /* anyOf is inclusive, so emit the union of every retained variant's
              * fields. Serialize each matched variant to its own JSON object and
              * merge their properties into a single object; the last variant to

@@ -108,8 +108,7 @@ defmodule PetstoreClient.Models.Parcel do
     klass_name = Map.get(openapi_discriminator_mapping(), to_string(discriminator_value))
 
     if is_nil(klass_name) do
-      raise PetstoreClient.Errors.SerializationException,
-        message: "Unknown discriminator value for Parcel: '#{discriminator_value}'"
+      PetstoreClient.ObjectSerializer.unknown_discriminator!(__MODULE__, discriminator_value)
     end
 
     # Gap 4.7: the discriminator mapping must point at one of the

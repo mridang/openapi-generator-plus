@@ -126,12 +126,21 @@ public record ApiHttpResponse(int statusCode, String body, ResponseHeaders heade
     }
 
     /**
+     * Whether the response carries no header at all.
+     *
+     * @return {@code true} when there is no header
+     */
+    public boolean isEmpty() {
+      return lines.isEmpty();
+    }
+
+    /**
      * A copy without one header.
      *
      * @param name the header name, in any case
      * @return the headers without it
      */
-    ResponseHeaders without(String name) {
+    public ResponseHeaders without(String name) {
       Map<String, List<String>> kept = new HashMap<>(lines);
       kept.remove(name.toLowerCase(Locale.ROOT));
       return new ResponseHeaders(Collections.unmodifiableMap(kept));

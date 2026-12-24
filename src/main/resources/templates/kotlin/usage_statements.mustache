@@ -1,5 +1,5 @@
-val host = System.getenv("{{envBaseUrlVariable}}")
-val token = System.getenv("{{envTokenVariable}}")
+val host = System.getenv("{{envBaseUrlVariable}}") ?: error("{{envBaseUrlVariable}} is not set")
+val token = System.getenv("{{envTokenVariable}}") ?: error("{{envTokenVariable}} is not set")
 {{#kotlinClient.examples}}
 {{clientClassName}}.withToken(host, token).use { client ->
 {{#returning}}

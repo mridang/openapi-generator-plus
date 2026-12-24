@@ -122,7 +122,7 @@ public interface AdoptionsApiInterface {
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
-   * @deprecated This operation is deprecated. Find out more about filtering
+   * @deprecated This operation is deprecated.
    * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
    */
   @Deprecated
@@ -135,7 +135,7 @@ public interface AdoptionsApiInterface {
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
-   * @deprecated This operation is deprecated. Find out more about filtering
+   * @deprecated This operation is deprecated.
    * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
    */
   @Deprecated

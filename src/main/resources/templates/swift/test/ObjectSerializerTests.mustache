@@ -408,6 +408,9 @@ import Testing
         dump(account, to: &dumped)
         #expect(dumped.contains("***"))
         #expect(!dumped.contains(secret))
+        var unset = ""
+        dump(Account(username: "u"), to: &unset)
+        #expect(!unset.contains("***"))
         let json = try ObjectSerializer.serialize(account)
         #expect(json.contains("\"password\":\"\(secret)\""))
     }

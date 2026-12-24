@@ -777,6 +777,20 @@ void main() {
     );
 
     test(
+      'a number valued enum decodes a whole-number token as its member',
+      tags: ['serializationobject851'],
+      () {
+        final allowance = deserialize<Allowance>(
+          '{"weight":1}',
+          Allowance.fromJson,
+        );
+
+        expect(allowance, isNotNull);
+        expect(allowance!.weight, equals(AllowanceWeightEnum.number1_dot_0));
+      },
+    );
+
+    test(
       'a boolean array or object default applies to an absent property',
       tags: ['serializationobject850'],
       () {
@@ -5906,6 +5920,8 @@ void main() {
           password: SecretString('p-secret-value'),
         );
         expect(account.toString(), isNot(contains('p-secret-value')));
+      expect(account.toString(), contains('password: ***'));
+      expect(const Account(username: 'u').toString(), contains('password: null'));
         expect(serialize(account), contains('"password":"p-secret-value"'));
       },
     );

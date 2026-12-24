@@ -160,6 +160,7 @@ collection dartRepositoryUrl
 collection dartRequired
 collection dartSchemeDescriptions
 collection dartSchemes
+collection dartScopeRows
 collection dartServerSections
 collection dartServers
 collection dartSetCookie
@@ -377,6 +378,7 @@ collection csDigests
 collection csTests
 collection csModels
 collection csAuthors
+collection csManifestAuthors
 collection csHomepages
 collection csRepositories
 collection csGitHubRepositories
@@ -468,7 +470,6 @@ collection elixirTagParents
 collection elixirTagSummaries
 collection elixirView.appNameComments
 collection ex.apiKeyHeaderNames
-collection ex.authorNames
 collection ex.binaryStreamCalls
 collection ex.clientSchemes
 collection ex.constraintModels
@@ -1071,6 +1072,7 @@ collection ktParents
 collection ktPlainAdditionals
 collection ktPlainDocs
 collection ktPluralExamples
+collection ktMasksSecrets
 collection ktPositional
 collection ktProperties
 collection ktPropertyDescriptions
@@ -1928,6 +1930,8 @@ collection vendorExtensions.nodeView.durationBlocks
 collection vendorExtensions.nodeView.enumDeclarations
 collection vendorExtensions.nodeView.enumDocs
 collection vendorExtensions.nodeView.enumItemRefs
+collection vendorExtensions.nodeView.enumMapRefs
+collection vendorExtensions.nodeView.enumNestedItemRefs
 collection vendorExtensions.nodeView.enumRefs
 collection vendorExtensions.nodeView.enumerationBlocks
 collection vendorExtensions.nodeView.floatingBlocks
@@ -2495,6 +2499,7 @@ collection elixirView.roundTripDependencyLines
 collection ex.authorLines
 collection ex.closeWithoutExampleLines
 collection ex.digestLines
+collection ex.maintainerNames
 collection ex.oauthDeviceLines
 collection ex.schemelessApiLines
 collection readLines

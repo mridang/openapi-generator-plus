@@ -100,6 +100,11 @@ fn inject_context(cx: &opentelemetry::Context, headers: &mut HashMap<String, Str
     });
 }
 
+/* The propagator is process-wide, so every test that installs one, or reads the
+ * one that is installed, holds this lock. */
+#[cfg(all(test, feature = "opentelemetry"))]
+pub(crate) static PROPAGATOR_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 /* These tests live in-crate (rather than in a separate test directory) because
  * `trace_context_util` is a crate-private module and is therefore not
  * reachable from the external integration-test crate. */
@@ -210,6 +215,7 @@ mod tests {
     #[cfg(feature = "opentelemetry")]
     mod with_active_span {
         use super::inject_trace_context;
+        use crate::trace_context_util::PROPAGATOR_LOCK;
         use opentelemetry::propagation::text_map_propagator::FieldIter;
         use opentelemetry::propagation::{Extractor, Injector, TextMapPropagator};
         use opentelemetry::trace::{
@@ -220,9 +226,6 @@ mod tests {
         use opentelemetry_sdk::propagation::TraceContextPropagator;
         use opentelemetry_sdk::trace::{InMemorySpanExporter, Sampler, SdkTracerProvider};
         use std::collections::HashMap;
-
-        /* The propagator is process-wide, so every test that installs one holds this lock. */
-        static PROPAGATOR_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
         /// Installs the W3C propagator and a tracer provider that exports to
         /// memory, starts a span under `parent`, and injects the headers while

@@ -16,6 +16,12 @@ describe Petstore::Client::SecretString do
     _(secret.to_json).must_equal '"***"'
   end
 
+  # bhv: langruby103
+  it 'refuses to be marshalled so the value is never written' do
+    error = _(-> { Marshal.dump(Petstore::Client::SecretString.new('hunter2')) }).must_raise TypeError
+    _(error.message).must_equal 'SecretString cannot be marshalled'
+  end
+
   # bhv: secretstring002
   it 'reveals the value only through the accessor' do
     _(Petstore::Client::SecretString.new('hunter2').expose).must_equal 'hunter2'

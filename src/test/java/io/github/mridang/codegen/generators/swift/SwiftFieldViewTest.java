@@ -27,8 +27,13 @@ class SwiftFieldViewTest {
 
     @Test
     void aRedactedPropertyMirrorsItsMask() {
-        assertEquals("\"***\" as Any", SwiftFieldView.mirroredValue(true, "password"));
-        assertEquals("name as Any", SwiftFieldView.mirroredValue(false, "name"));
+        assertEquals("\"***\" as Any", SwiftFieldView.mirroredValue(true, "password", false));
+        assertEquals("name as Any", SwiftFieldView.mirroredValue(false, "name", false));
+    }
+
+    @Test
+    void anOptionalRedactedPropertyMirrorsItsMaskWhenSetAndNilWhenNot() {
+        assertEquals("password.map { _ in \"***\" } as Any", SwiftFieldView.mirroredValue(true, "password", true));
     }
 
     @Test
