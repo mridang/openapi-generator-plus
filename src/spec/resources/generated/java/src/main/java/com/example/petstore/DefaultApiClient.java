@@ -565,8 +565,7 @@ public final class DefaultApiClient implements ApiClient {
       handedOver = true;
       return opened;
     } catch (HttpTimeoutException e) {
-      throw new NetworkTimeoutException(
-          timedOut(call == null ? null : call.timeoutMillis), e, method, url);
+      throw new NetworkTimeoutException(timedOut(timeoutOf(call)), e, method, url);
     } catch (IOException e) {
       throw new NetworkException(e.toString(), e, method, url);
     } catch (InterruptedException e) {
@@ -1959,6 +1958,10 @@ public final class DefaultApiClient implements ApiClient {
         throw new IllegalArgumentException("Invalid value for header '" + header.getKey() + "'");
       }
     }
+  }
+
+  private static @Nullable Integer timeoutOf(@Nullable PreparedCall call) {
+    return call == null ? null : call.timeoutMillis;
   }
 
   /** The text of the error for a call that used up its time: no Java exception class in it. */

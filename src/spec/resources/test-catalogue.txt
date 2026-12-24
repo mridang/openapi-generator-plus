@@ -1066,6 +1066,7 @@ langjava080 | An anyOf value that matched two variants alike equals the value bu
 langjava081 | A NaN or an infinity in a path, query, header, cookie or form parameter is refused before anything is sent, with the text a JSON body gives.
 langjava082 | The response header collection tells whether it is empty and gives a copy without one header, whatever the case of the name.
 langjava083 | A device authorization poll the caller cancels with its cancellation token ends with the cancelled error and sends no further token request.
+langjava084 | A renewal that fails after a 401 leaves the 401 as the answer instead of raising the renewal error.
 langkotlin001 | The generated scheme wrapper reads each of its credentials from its own environment variable
 langkotlin002 | A generated scheme wrapper with no credential of its own falls back to the authenticator it was built with
 langkotlin003 | An API key containing a line break or a NUL character is refused when the authenticator is built
