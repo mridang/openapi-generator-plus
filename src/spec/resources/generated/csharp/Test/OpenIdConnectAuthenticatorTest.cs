@@ -1298,6 +1298,24 @@ public class OpenIdConnectAuthenticatorTest
         Assert.DoesNotContain("leaked-body", ex.Message, StringComparison.Ordinal);
     }
 
+    [Fact(
+        DisplayName = "a discovery document that does not parse raises a serialization error with no parser detail"
+    )]
+    [Trait("bhv", "langcsharp079")]
+    public async global::System.Threading.Tasks.Task ADiscoveryDocumentThatDoesNotParseRaisesASerializationErrorWithNoParserDetail()
+    {
+        var client = new FakeApiClient();
+        client.Enqueue("<html>not json</html>");
+        var auth = CreateAuthenticator();
+        auth.SetApiClient(client);
+
+        var ex = await Assert.ThrowsAsync<SerializationException>(() =>
+            auth.BuildAuthorizationUrlAsync()
+        );
+
+        Assert.Equal("OIDC discovery document is not valid JSON", ex.Message);
+    }
+
     private sealed class GatedExchangeApiClient : IApiClient
     {
         private readonly TaskCompletionSource _entered = new(

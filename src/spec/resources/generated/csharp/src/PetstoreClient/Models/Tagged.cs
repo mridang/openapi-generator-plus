@@ -44,7 +44,7 @@ public record Tagged
                 "low" => ModesEnum.Low,
                 "high" => ModesEnum.High,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum ModesEnum."
+                    $"Unexpected value '{value}' for enum ModesEnum"
                 ),
             };
         }
@@ -62,7 +62,7 @@ public record Tagged
                     ModesEnum.Low => "low",
                     ModesEnum.High => "high",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum ModesEnum."
+                        $"Unexpected value '{value}' for enum ModesEnum"
                     ),
                 },
                 options

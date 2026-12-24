@@ -47,7 +47,7 @@ public record DossierLifetime
                 "event" => ChannelsEnum.Event,
                 "courier" => ChannelsEnum.Courier,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum ChannelsEnum."
+                    $"Unexpected value '{value}' for enum ChannelsEnum"
                 ),
             };
         }
@@ -66,7 +66,7 @@ public record DossierLifetime
                     ChannelsEnum.Event => "event",
                     ChannelsEnum.Courier => "courier",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum ChannelsEnum."
+                        $"Unexpected value '{value}' for enum ChannelsEnum"
                     ),
                 },
                 options

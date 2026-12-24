@@ -66,7 +66,7 @@ public record TrackEntry : CatalogEntry, global::System.Text.Json.Serialization.
             {
                 "track" => TypeEnum.Track,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum TypeEnum."
+                    $"Unexpected value '{value}' for enum TypeEnum"
                 ),
             };
         }
@@ -83,7 +83,7 @@ public record TrackEntry : CatalogEntry, global::System.Text.Json.Serialization.
                 {
                     TypeEnum.Track => "track",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum TypeEnum."
+                        $"Unexpected value '{value}' for enum TypeEnum"
                     ),
                 },
                 options
@@ -118,7 +118,7 @@ public record TrackEntry : CatalogEntry, global::System.Text.Json.Serialization.
             {
                 "audio" => MediumEnum.Audio,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum MediumEnum."
+                    $"Unexpected value '{value}' for enum MediumEnum"
                 ),
             };
         }
@@ -135,7 +135,7 @@ public record TrackEntry : CatalogEntry, global::System.Text.Json.Serialization.
                 {
                     MediumEnum.Audio => "audio",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum MediumEnum."
+                        $"Unexpected value '{value}' for enum MediumEnum"
                     ),
                 },
                 options

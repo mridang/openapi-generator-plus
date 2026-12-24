@@ -47,7 +47,7 @@ internal sealed class DossierFormTypeConverter : JsonConverter<DossierFormType>
             "DOSSIER_FORM_TYPE_UNKNOWN" => DossierFormType.DOSSIERFORMTYPEUNKNOWN,
             "DOSSIER_FORM_TYPE_SHORT" => DossierFormType.DOSSIERFORMTYPESHORT,
             "DOSSIER_FORM_TYPE_LONG" => DossierFormType.DOSSIERFORMTYPELONG,
-            _ => throw new JsonException($"Unknown value '{value}' for enum DossierFormType."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum DossierFormType"),
         };
     }
 
@@ -64,7 +64,9 @@ internal sealed class DossierFormTypeConverter : JsonConverter<DossierFormType>
                 DossierFormType.DOSSIERFORMTYPEUNKNOWN => "DOSSIER_FORM_TYPE_UNKNOWN",
                 DossierFormType.DOSSIERFORMTYPESHORT => "DOSSIER_FORM_TYPE_SHORT",
                 DossierFormType.DOSSIERFORMTYPELONG => "DOSSIER_FORM_TYPE_LONG",
-                _ => throw new JsonException($"Unknown value '{value}' for enum DossierFormType."),
+                _ => throw new JsonException(
+                    $"Unexpected value '{value}' for enum DossierFormType"
+                ),
             },
             options
         );
