@@ -5874,7 +5874,7 @@ public class BaseApiTest {
     @Tag("langjava076")
     @DisplayName(
         "a page prints its item count and status code and never its items, cursor or raw body")
-    void aPagePrintsItsItemCountAndStatusCodeAndNeverItsItemsCursorOrRawBody() {
+    void pagePrintsItsItemCountAndStatusCodeAndNeverItsItemsCursorOrRawBody() {
       Page<String, String> page =
           new Page<>(
               List.of("alice@example.com", "bob@example.com"),
@@ -6723,7 +6723,7 @@ public class BaseApiTest {
     @Tag("langjava073")
     @DisplayName(
         "a number that is not a number fails a bound and is refused before the request is sent")
-    void aNumberThatIsNotANumberFailsABoundAndIsRefusedBeforeTheRequestIsSent() {
+    void numberThatIsNotANumberFailsABoundAndIsRefusedBeforeTheRequestIsSent() {
       ScriptedApiClient client = new ScriptedApiClient(204);
       IllegalArgumentException refused =
           assertThrowsExactly(
