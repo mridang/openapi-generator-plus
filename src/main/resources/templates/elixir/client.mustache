@@ -62,6 +62,7 @@ defmodule {{moduleName}}.{{clientClassName}} do
   @type t :: %__MODULE__{
           api_client: {{moduleName}}.DefaultApiClient.t(),
           authenticator: term() | nil,
+          config: {{moduleName}}.Configuration.t(),
           schemes: %{optional(String.t()) => term()},
 {{#ex.groups}}
           {{clientPropertyName}}: {{moduleName}}.Api.{{classname}}.t(){{comma}}
@@ -71,6 +72,7 @@ defmodule {{moduleName}}.{{clientClassName}} do
   defstruct [
     :api_client,
     :authenticator,
+    :config,
 {{#ex.groups}}
     :{{clientPropertyName}},
 {{/ex.groups}}
@@ -150,6 +152,7 @@ defmodule {{moduleName}}.{{clientClassName}} do
     %__MODULE__{
       api_client: api_client,
       authenticator: authenticator,
+      config: config,
       schemes: credentials,
 {{#ex.groups}}
       {{clientPropertyName}}: {{moduleName}}.Api.{{classname}}.new(api_client, config, authenticator, credentials){{comma}}
@@ -220,6 +223,76 @@ defmodule {{moduleName}}.{{clientClassName}} do
   def {{clientPropertyName}}(%__MODULE__{} = client), do: client.{{clientPropertyName}}
 
 {{/ex.groups}}
+  @doc """
+  Sends a request to an endpoint the document does not describe.
+
+  The call goes through the same pipeline as a documented operation: the
+  authenticator of the client, the default headers, the call hook (with the
+  operation id `{{{undocumented.hookOperationId}}}` and the path as the URL template), retries,
+  redirects, the timeout and cancellation. A failure is the typed error of its
+  status, as for a documented operation that declares no error schema.
+
+  ## Parameters
+
+    * `client` - The client.
+    * `method` - One of {{{undocumented.methodList}}}, as a string or an atom in any
+      case. Any other method raises `ArgumentError`.
+    * `path` - A path that starts with `/` (joined to the base URL of the
+      client) or an absolute `http://` or `https://` URL (used as it is). It is
+      sent as written; a `?` in it starts the query. Any other path raises
+      `ArgumentError`.
+    * `query` - A map from a name to a string, a number, a boolean or a list of
+      those (the name repeats); a `nil` value is left out. A list of
+      `{name, value}` pairs is sent in its order. May be `nil`.
+    * `headers` - A map from a header name to a string. They win over the
+      default headers. May be `nil`.
+    * `body` - Any JSON value, sent as JSON with the content type
+      `application/json` unless `headers` names its own; `nil` sends no body.
+    * `options` - A `#{inspect({{moduleName}}.RequestOptions)}`, or a keyword list with
+      its keys (`:timeout`, `:max_retries`, `:cancellation_token`). May be `nil`.
+
+  ## Returns
+
+    `{:ok, result}`, a `#{inspect({{moduleName}}.ApiResult)}` with the status code, the
+    headers, the raw body and `data`, the decoded JSON of the answer when its
+    content type is JSON and the body is not empty (`nil` otherwise), or
+    `{:error, exception}`.
+
+  ## Examples
+
+      {:ok, result} =
+        {{moduleName}}.{{clientClassName}}.request(client, :get, "/pets/search", %{"q" => "rex"})
+
+      result.data
+  """
+  @spec request(
+          t(),
+          String.t() | atom(),
+          String.t(),
+          map() | [{String.t(), term()}] | nil,
+          %{optional(String.t()) => String.t()} | nil,
+          term(),
+          {{moduleName}}.RequestOptions.t() | keyword() | nil
+        ) :: {:ok, {{moduleName}}.ApiResult.t()} | {:error, Exception.t()}
+  def request(
+        %__MODULE__{} = client,
+        method,
+        path,
+        query \\ nil,
+        headers \\ nil,
+        body \\ nil,
+        options \\ nil
+      ) do
+    state = %{
+      api_client: client.api_client,
+      config: client.config,
+      authenticator: client.authenticator || client.schemes |> Map.values() |> List.first(),
+      scheme_authenticators: client.schemes
+    }
+
+    {{moduleName}}.Api.BaseApi.request(state, method, path, query, headers, body, options)
+  end
+
   @doc """
   Closes the client. Idempotent.
 
