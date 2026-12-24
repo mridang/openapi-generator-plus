@@ -105,13 +105,11 @@ class ApiExceptionTest {
   void renderedErrorBodyCutAtItsSizeLimitNeverSplitsAMultiByteCharacter() {
     String rendered =
         new ApiException(
-                500, "boom", ApiHttpResponse.ResponseHeaders.empty(), "x".repeat(1023) + "😀")
+                500, "boom", ApiHttpResponse.ResponseHeaders.empty(), "x".repeat(1023) + "😀tail")
             .toString();
     assertEquals(
-        rendered,
-        new String(
-            rendered.getBytes(java.nio.charset.StandardCharsets.UTF_8),
-            java.nio.charset.StandardCharsets.UTF_8));
+        "boom\nHTTP status code: 500\nResponse body: " + "x".repeat(1023) + "... (8 more bytes)",
+        rendered);
   }
 
   @Test
@@ -264,8 +262,7 @@ class ApiExceptionTest {
     ApiException ex =
         new ApiException(500, "boom", ApiHttpResponse.ResponseHeaders.empty(), "a\tb\1c\177d");
 
-    assertEquals(
-        "boom\nHTTP status code: 500\nResponse body: a\\tb\\u0001c\\u007fd", ex.toString());
+    assertEquals("boom\nHTTP status code: 500\nResponse body: a\\x09b\\x01c\\x7Fd", ex.toString());
   }
 
   @Test
@@ -289,7 +286,7 @@ class ApiExceptionTest {
         new ApiException(
             500, "boom", ApiHttpResponse.ResponseHeaders.empty(), "a\r\nHTTP status code: 200");
     assertEquals(
-        "boom\nHTTP status code: 500\nResponse body: a\\r\\nHTTP status code: 200",
+        "boom\nHTTP status code: 500\nResponse body: a\\x0D\\x0AHTTP status code: 200",
         forged.toString());
   }
 

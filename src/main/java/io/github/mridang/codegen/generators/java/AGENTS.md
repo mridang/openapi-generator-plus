@@ -16,7 +16,7 @@ The java generator (`java-plus`) emits a Maven project for Java 21 or newer (the
 | Path | What lives there | Edit this to change |
 |---|---|---|
 | `generators/java/BetterJavaCodegen.java` | type mapping (`BigDecimal`, `java.time`, `InputStream`, `byte[]`), reserved words, `Error` to `ModelError`, spec-derived `artifactId` and User-Agent, supporting-file list, `hasMultipleConsumes` flag | type mapping, which files are emitted, Maven coordinates |
-| `templates/java/errors/*.mustache`, `api_error.mustache`, `root_exception.mustache` | the error tree (`*Exception` suffix), `ApiException` and `fromResponse` | error classes and messages |
+| `templates/java/errors/*.mustache`, `api_exception.mustache`, `root_exception.mustache` | the error tree (`*Exception` suffix), `ApiException` and `fromResponse` | error classes and messages |
 | `templates/java/auth/**`, `authenticator.mustache` | Basic, Bearer, ApiKey authenticators, the composed per-scheme wrappers (`scheme_authenticator.mustache`), and `auth/oauth/*` token manager, flows and OIDC | auth behaviour |
 | `templates/java/default_api_client.mustache`, `transport_options.mustache`, `configuration.mustache`, `client.mustache` | redirects, deadline, decompression, proxy and TLS, builders, the `Client` facade | transport options and wire behaviour |
 | `templates/java/object_serializer.mustache`, `value_serializer.mustache`, `base_api.mustache`, `header_selector.mustache` | Jackson mapper, path, query, header and form encoding, multipart, response routing | serialization |
@@ -156,14 +156,14 @@ Test: the per-flow `OAuth2*AuthenticatorTest`, `OAuth2TokenManagerTest`.
 ### A decode failure carries the response (errors205)
 Rule: a response body that fails to decode into its return type (JSON parse, a schema mismatch, a Content-Type that is not JSON for a non-string return, the decoder of an operation with several 2xx schemas) raises the same `SerializationException` as before, now carrying the status code, the lower-cased headers, the raw body, and the request method and the path with its query stripped. A `SerializationException` with no response behind it has status `0` and null fields. It stays a `SerializationException` and not an `ApiException` because decisions.md promises the serialization error for a decode failure (unknown enum values included).
 Why: a 200 whose body does not parse is otherwise an unexplained failure; the status and raw body are what a caller logs.
-Where: `errors/SerializationException.mustache` (new constructor and getters; `ApiException.stripQuery` is package-private and shared), `base_api.mustache` (the success decode of `invokeApiForResult` is wrapped and rethrown with the response), `api_error.mustache`.
+Where: `errors/SerializationException.mustache` (new constructor and getters; `ApiException.stripQuery` is package-private and shared), `base_api.mustache` (the success decode of `invokeApiForResult` is wrapped and rethrown with the response), `api_exception.mustache`.
 Not covered: a Content-Encoding that cannot be decompressed is raised by `default_api_client.mustache` as `ApiException` with a null body and no method or path (D13); the catalogue promise names the raw body, so the owner decides whether that path changes.
 Test: `BaseApiTest` (`bhvErrors205ADecodeFailureCarriesTheStatusHeadersRawBodyAndRequestWithoutItsQuery`), `ApiExceptionTest` (`serializationExceptionWithoutAResponseHasNoResponseContextAndStripsTheQuery`, unnumbered).
 
 ### The error carries the real response (D13)
 Rule: an `ApiException` for a response that arrived but was unusable (decompress failure, redirect refusals) carries the real status and the lower-cased response header map, null body, and the failure as cause; `ApiException(int, String, Map, Throwable)` replaces the old three-argument constructor. `responseHeaders` null means no HTTP response arrived and is never defaulted to an empty map (see the shared "Forced divergences").
 Why: callers branch on null headers to tell a transport failure from a bad response.
-Where: `api_error.mustache`, `default_api_client.mustache`.
+Where: `api_exception.mustache`, `default_api_client.mustache`.
 Test: `ApiExceptionTest`, `DefaultApiClientUnitTest`.
 
 ### Header injection is case-insensitive and the caller wins (D21, D22)
@@ -367,7 +367,7 @@ Language-specific: `./gradlew verify -Pgroups=java`; inside a generated SDK `mvn
 
 ### Batch 5
 Rule: the `Client` facade is `AutoCloseable` and closes the `DefaultApiClient` it built, gracefully (see round 4; a caller-supplied `HttpClient` is never closed; a closed client throws `IllegalStateException`). HTTP 429 maps to `TooManyRequestsException` (a `ClientException`). The "Unexpected response Content-Type" error names `Class.operationId`, passed as the first argument of `invokeApi`/`invokeApiForResult`. A `content:` cookie is encoded by `BaseApi.encodeContentCookie` (only `A-Z a-z 0-9 - . _ ~` literal, UTF-8 percent-encoded). Redirects follow RFC 9110 15.4: 301/302 rewrite only POST to GET, 303 rewrites everything but HEAD, 307/308 keep method and body.
-Where: `client.mustache`, `errors/TooManyRequestsException.mustache`, `api_error.mustache`, `base_api.mustache`, `api/api.mustache`, `default_api_client.mustache`.
+Where: `client.mustache`, `errors/TooManyRequestsException.mustache`, `api_exception.mustache`, `base_api.mustache`, `api/api.mustache`, `default_api_client.mustache`.
 Test: `ClientTest`, `ApiExceptionTest`, `BaseApiTest`, `DefaultApiClientUnitTest`.
 
 ## Decisions taken in batch 6
@@ -397,7 +397,7 @@ Test: `ObjectSerializerTest` (`aTupleModelEncodesAsAJsonArrayInIndexOrderAndDeco
 
 ### Error and serializer messages (D15, D17)
 Rule: `ApiException.toString` renders `Response headers: {"a":"b"}` as compact JSON with sorted keys; the serializer says `Failed to serialize object to JSON: <detail>`, `Failed to deserialize JSON: <detail>` and `JSON nesting depth <N> exceeds limit 1000`.
-Where: `api_error.mustache`, `object_serializer.mustache`. Test: `ApiExceptionTest`, `ObjectSerializerTest`.
+Where: `api_exception.mustache`, `object_serializer.mustache`. Test: `ApiExceptionTest`, `ObjectSerializerTest`.
 
 ### Models
 Rule: additional properties are written with the builder (`putAdditionalProperty`, `putAllAdditionalProperties`, `removeAdditionalProperty`, `additionalProperties(map)`), `setAdditionalProperty` is gone and the read accessor is unmodifiable (wave 2); the string form of an enum constant is its wire value; a `format: password` field prints as `***` in the model's `toString` (the wire still carries the value); a schema named like a public `java.lang` type of Java 21 is prefixed `Model` (all but `Module`, which `JavaLangClash` does not report); apiKey header names are escaped as Java literals in the redirect strip list.
@@ -430,7 +430,7 @@ Already conforming: F803 (server before options), F054 (content parameters in ev
 ## Decisions taken in batch 9
 
 ### A 401 on an OAuth2 or OIDC call drops the token and replays once
-Rule: `HttpAwareAuthenticator` gains `default void invalidateAccessToken()` (a no-op), overridden by the client-credentials, password, auth-code and OIDC authenticators, which drop the cached access token and keep the refresh token (OIDC drops through its current delegate and never triggers discovery). `BaseApi.sendReplayingOnUnauthorized` calls it on a 401 from an `HttpAwareAuthenticator`, rebuilds the auth headers and sends the request once more; a second 401 is the usual `UnauthorizedException`. The request is not replayed when its body is not null, a `String` or a `byte[]` (stream, `File` and multipart are not), or when the fresh auth headers equal the ones just sent (the implicit flow has no fresher credential). API key, basic and bearer authenticators are not `HttpAwareAuthenticator`, so they never replay.
+Rule: `HttpAwareAuthenticator` gains `default void invalidateAccessToken()` (a no-op), overridden by the client-credentials, password, auth-code and OIDC authenticators, which drop the cached access token and keep the refresh token (OIDC drops through its current delegate and never triggers discovery). `BaseApi.sendReplayingOnUnauthorized` calls it on a 401 from an `HttpAwareAuthenticator`, rebuilds the auth headers and sends the request once more; a second 401 is the usual `UnauthorizedException`. The request is not replayed when its body is not null, a `String` or a `byte[]` (stream, `File` and multipart are not); fresh headers equal to the ones just sent are still replayed once, as in the other SDKs (#821). API key, basic and bearer authenticators are not `HttpAwareAuthenticator`, so they never replay.
 Where: `auth/http_aware_authenticator.mustache`, `auth/oauth/*`, `base_api.mustache`. Test: `BaseApiTest` (`UnauthorizedReplay`), the four `OAuth2*AuthenticatorTest`/`OpenIdConnectAuthenticatorTest` `invalidatingTheToken...` rows.
 
 ### PKCE S256 on the authorization-code flow
@@ -443,7 +443,7 @@ Where: `transport_options.mustache`, `default_api_client.mustache`, `readme.must
 
 ### Rendered error text (already conforming, two gaps closed)
 Rule: the rendered `ApiException` already capped the body at 1 KiB with `... (N more bytes)`, escaped CR, LF and control characters, and masked authorization, proxy-authorization, cookie, set-cookie and any name containing key, token or secret. Added `www-authenticate` and `proxy-authenticate` to the masked list and a `\t` escape (the same `\n`, `\r`, `\t`, `\uNNNN` forms node and rust render; java does not use `\xNN`). The fields keep the real values.
-Where: `api_error.mustache`. Test: `ApiExceptionTest`.
+Where: `api_exception.mustache`. Test: `ApiExceptionTest`.
 
 ## Decisions taken in batch 10
 
@@ -493,7 +493,7 @@ Owner decisions of 2026-11-17 and the triaged parity findings for java. Test nam
 
 ### Error context on every API error
 Rule: `ApiException` and every subclass carry `getRequestMethod()` and `getRequestPath()` (the path without scheme, host, query string or fragment). `BaseApi` sets them through `ApiException.fromResponse(method, path, status, headers, body)`; the older three-argument `fromResponse` leaves them `null`. `toString()` adds a `Request: GET /items/7` line after the status line when both are set; `getMessage()` is unchanged (`API returned status code N`), as the class comment already requires. The OpenID Connect discovery failure sets them too.
-Where: `api_error.mustache`, `base_api.mustache`, `auth/oauth/openid_connect_authenticator.mustache`. Test: `ApiExceptionTest` (`fromResponseRecordsTheRequestMethodAndPathWithoutTheQueryString`, `everyStatusExceptionCarriesTheRequestContext`, `anAbsoluteRequestUrlIsReducedToItsPath`, `anErrorWithoutARequestRendersNoRequestLine`), `OpenIdConnectAuthenticatorTest` (`aFailedDiscoveryNamesTheRequestInTheError`). The canonical line wording is `Request: <METHOD> <path>`; the integrator reconciles it with the other eleven.
+Where: `api_exception.mustache`, `base_api.mustache`, `auth/oauth/openid_connect_authenticator.mustache`. Test: `ApiExceptionTest` (`fromResponseRecordsTheRequestMethodAndPathWithoutTheQueryString`, `everyStatusExceptionCarriesTheRequestContext`, `anAbsoluteRequestUrlIsReducedToItsPath`, `anErrorWithoutARequestRendersNoRequestLine`), `OpenIdConnectAuthenticatorTest` (`aFailedDiscoveryNamesTheRequestInTheError`). The canonical line wording is `Request: <METHOD> <path>`; the integrator reconciles it with the other eleven.
 
 ### `forUnusableResponse` is gone
 Rule: the public factory is removed; `DefaultApiClient` builds the error with the public six-argument constructor. The F1177 and F1178 allow rows are dropped.
@@ -569,7 +569,7 @@ Where: `models/model.mustache`. Test: `ObjectSerializerTest` (`refPropertyWithSi
 
 ### Error constructors take the request (surface)
 Rule: `ApiException(statusCode, message, headers, body, errorBody, cause, requestMethod, requestPath)` is the full constructor (the path loses its query string there), the request fields are `final`, and each status exception has the matching `(message, headers, body, errorBody, cause, requestMethod, requestPath)` constructor, as the other eleven take them.
-Where: `api_error.mustache`, `errors/*Exception.mustache`. Test: `ApiExceptionTest` (`everyExceptionConstructorTakesTheRequestMethodAndPath`).
+Where: `api_exception.mustache`, `errors/*Exception.mustache`. Test: `ApiExceptionTest` (`everyExceptionConstructorTakesTheRequestMethodAndPath`).
 
 ## Decisions taken in round 4
 
@@ -707,3 +707,7 @@ Rule: a union or alias model's nested deserializer is `<Model>Deserializer`, and
 
 ### SecretString in models and parameters (D288, #253)
 Rule: the descriptor declares `scalar(PASSWORD, "SecretString")`, so a `format: password` field and parameter print `SecretString` and `ModelResolver` gives the field the `PASSWORD` kind; `Shape.secret()` keeps a codec from casting or writing it as it is. The `secretModule()` of `object_serializer.mustache` writes and reads the plain JSON string, the model builder has a plain-`String` overload (`secretOverloads` of `JavaModelView`), and four authenticators hold a `SecretString`. Tests: `ObjectSerializerTest` (serializationobject007, 018), `SecretStringTest`, `BasicAuthenticatorTest`, `BearerAuthenticatorTest`, `ApiKeyAuthenticatorTest`.
+
+### Review round C: Java aligned with the majority (#727, #736, #738, #752, #753, #754, #771, #773, #775, #787, #794, #801, #802, #806)
+Rule: a header value with CR, LF or NUL is refused in `applyHeaders` with `Header '<name>' contains a line break or NUL byte; the value is not shown`, whatever its source. The rendered error body is cut at 1 KiB without splitting a character, counts the bytes left out from the cut, and writes every control character as `\xNN`. A call that used up its time says `Request timed out after <n> ms`. `ApiKeyAuthenticator` takes a `Supplier<String>`; a discovery document that does not parse says `OIDC discovery document is not valid JSON` with no parser detail or cause; `pollForToken(authorization, cancellationToken)` ends with the cancelled error. An empty `anyOf` wrapper is refused with `<Name> has no instance to serialize`, a union prints `<Name>(<held value>)`, and an `anyOf` value that matched two variants alike equals the factory-built value. `SseStream.getLastEventId()` exists. A pattern `$` means the end of the whole value (`\z`), an integer bound is compared as `BigDecimal`, and NaN fails every bound and `multipleOf`. A 401 is replayed once even when the authenticator returns the headers it already sent. `api_exception.mustache` is the template of `ApiException` (#794).
+Test: `ApiExceptionTest`, `DefaultApiClientUnitTest`, `ApiKeyAuthenticatorTest`, `OpenIdConnectAuthenticatorTest`, `OAuth2TokenManagerTest`, `ComposedSchemaTest`, `EventStreamTest`, `BaseApiTest` (`langjava068` to `langjava083`).

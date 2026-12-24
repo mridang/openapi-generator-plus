@@ -1061,6 +1061,23 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
+    @Tag("langjava075")
+    @DisplayName("a discovery document that is not valid JSON raises a serialization error with no parser detail")
+    void discoveryDocumentThatIsNotValidJSONRaisesASerializationErrorWithNoParserDetail() {
+        ApiClient client = (method, url, headers, body) ->
+                new ApiHttpResponse(200, "{leaked-body", ApiHttpResponse.ResponseHeaders.empty());
+
+        OpenIdConnectAuthenticator auth = createAuthenticator();
+        auth.setApiClient(client);
+
+        SerializationException ex = assertThrowsExactly(
+                SerializationException.class,
+                () -> auth.buildAuthorizationUrl(null));
+        assertEquals("OIDC discovery document is not valid JSON", ex.getMessage());
+        assertNull(ex.getCause());
+    }
+
+    @Test
     @Tag("misc078")
     @DisplayName("an open ID connect authorization URL carries an s 256 PKCE challenge and a nonce")
     void anOpenIDConnectAuthorizationURLCarriesAnS256PKCEChallengeAndANonce() {

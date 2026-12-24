@@ -458,7 +458,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             filePlan.add("skills.mustache", "", "SKILLS.md");
             filePlan.add("reflect_config.mustache", nativeImageFolder, "reflect-config.json");
             filePlan.add("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".java");
-            filePlan.add("api_error.mustache", errorsFolder, "ApiException.java");
+            filePlan.add("api_exception.mustache", errorsFolder, "ApiException.java");
             filePlan.add("errors/ErrorFactory.mustache", errorsFolder, "ErrorFactory.java");
             filePlan.add("errors/SerializationException.mustache", errorsFolder, "SerializationException.java");
             filePlan.add("errors/OAuth2ServerException.mustache", errorsFolder, "OAuth2ServerException.java");
@@ -1282,6 +1282,10 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 .rule("checkOpen", "minProperties", "minEntries(")
                 .rule("checkOpen", "maxProperties", "maxEntries(")
                 .rule("checkOperand", "pattern", "%{literal}")
+                .rule("checkOperand", "minimum,+integerLimit", "new java.math.BigDecimal(\"%{integerLimit}\")")
+                .rule("checkOperand", "maximum,+integerLimit", "new java.math.BigDecimal(\"%{integerLimit}\")")
+                .rule("checkOperand", "exclusiveMinimum,+integerLimit", "new java.math.BigDecimal(\"%{integerLimit}\")")
+                .rule("checkOperand", "exclusiveMaximum,+integerLimit", "new java.math.BigDecimal(\"%{integerLimit}\")")
                 .rule("checkOperand", "minimum", "%{limitDouble}")
                 .rule("checkOperand", "maximum", "%{limitDouble}")
                 .rule("checkOperand", "exclusiveMinimum", "%{limitDouble}")

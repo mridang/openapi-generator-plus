@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import {{invokerPackage}}.ApiClient;
 import {{invokerPackage}}.ApiHttpResponse;
+import {{invokerPackage}}.CancellationToken;
 import {{invokerPackage}}.Clock;
 import {{invokerPackage}}.DefaultApiClient;
 import {{invokerPackage}}.errors.{{rootErrorClassName}};
@@ -1910,6 +1911,45 @@ class OAuth2TokenManagerTest {
                 + "&client_id=my-client&device_code=dev-code";
         assertEquals(java.util.List.of(grant, grant, grant), bodies);
         assertEquals(java.util.List.of(TOKEN_URL, TOKEN_URL, TOKEN_URL), urls);
+    }
+
+    @Test
+    @Tag("langjava083")
+    @DisplayName("a device poll that the caller cancels ends with the cancelled error and sends no token request")
+    void devicePollThatTheCallerCancelsEndsWithTheCancelledErrorAndSendsNoTokenRequest() {
+        java.util.List<String> bodies = new java.util.ArrayList<>();
+        CancellationToken cancellation = new CancellationToken();
+        OAuth2DeviceAuthorizationAuthenticator auth = new OAuth2DeviceAuthorizationAuthenticator(
+                "https://api.example.com", "my-client", DEVICE_URL, TOKEN_URL,
+                java.util.List.of("read"));
+        FakeClock inner = new FakeClock();
+        auth.setApiClient(withClock(
+                sequenceClient(new java.util.ArrayList<>(), bodies,
+                        answer(200, "{\"access_token\":\"device-token\",\"expires_in\":3600}")),
+                new Clock() {
+                    @Override
+                    public Instant instant() {
+                        return inner.instant();
+                    }
+
+                    @Override
+                    public long nanoTime() {
+                        return inner.nanoTime();
+                    }
+
+                    @Override
+                    public void sleep(Duration duration) {
+                        cancellation.cancel();
+                        inner.sleep(duration);
+                    }
+                }));
+
+        CancellationException cancelled = assertThrowsExactly(
+                CancellationException.class,
+                () -> auth.pollForToken(deviceCode(600, 5), cancellation));
+
+        assertEquals("The call was cancelled", cancelled.getMessage());
+        assertEquals(java.util.List.of(), bodies);
     }
 
     @Test
