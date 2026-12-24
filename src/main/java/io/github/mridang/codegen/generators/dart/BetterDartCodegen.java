@@ -1701,7 +1701,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final Map<String, Object> ctx = new HashMap<>();
         ctx.put("exports", distinctExports(fileNames));
         final String content = renderOptionsTemplate("api/options_barrel.mustache", ctx);
-        final Path barrelPath = Path.of(getOutputDir(), "lib", packageName + ".dart");
+        final Path barrelPath = outputPath(getOutputDir(), "lib", packageName + ".dart");
         try {
             Files.writeString(
                     barrelPath,

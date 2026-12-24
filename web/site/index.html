@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Opigen playground</title>
+  <meta name="description" content="Generate a client SDK from an OpenAPI document in the browser. Nothing is uploaded.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self' blob:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header>
+    <h1>Opigen playground</h1>
+    <p>Generate a client SDK from an OpenAPI document, in this page. The document is not uploaded: the generator runs here, as WebAssembly.</p>
+  </header>
+
+  <p class="notice" id="notice">
+    <strong>The code is not formatted or linted.</strong>
+    The command line and the Docker image run each language's formatter on the generated files. A browser cannot run those tools, so this build skips them. Everything else is the same as the normal output. Run the formatter of your language before you commit the files.
+  </p>
+
+  <main>
+    <form id="form">
+      <div class="field grow">
+        <label for="document">OpenAPI document (JSON or YAML)</label>
+        <textarea id="document" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+        <div class="row">
+          <label class="button" for="file">Open a file</label>
+          <input id="file" type="file" accept=".json,.yaml,.yml,application/json,application/yaml">
+          <button type="button" id="example">Use the example</button>
+          <span id="source" class="muted"></span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="language">Language</label>
+        <select id="language"></select>
+      </div>
+
+      <fieldset class="field">
+        <legend>Generator options</legend>
+        <div id="options"></div>
+        <button type="button" id="add-option">Add an option</button>
+        <p class="muted">The names are on the page of each <a href="https://github.com/mridang/openapi-generator-plus/tree/master/docs/languages">language</a>, for example <code>packageName</code>.</p>
+      </fieldset>
+
+      <label class="check"><input type="checkbox" id="validate" checked> Refuse a document that does not follow the specification</label>
+
+      <div class="row">
+        <button type="submit" id="generate" class="primary" disabled>Generate</button>
+        <button type="button" id="cancel" hidden>Cancel</button>
+      </div>
+      <div id="progress" hidden>
+        <progress id="bar"></progress>
+      </div>
+      <p id="status" role="status" aria-live="polite">Loading the generator</p>
+      <pre id="error" role="alert" hidden></pre>
+    </form>
+
+    <section id="result" aria-label="Generated files" hidden>
+      <div class="row spread">
+        <h2 id="summary"></h2>
+        <button type="button" id="download" class="primary">Download all as zip</button>
+      </div>
+      <div class="files">
+        <nav id="tree" aria-label="File tree"></nav>
+        <div class="viewer">
+          <div id="path" class="path"></div>
+          <pre><code id="content" tabindex="0"></code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
