@@ -1616,6 +1616,7 @@ langpython237 | A deprecated operation is marked on the protocol as it is on the
 langpython238 | An empty object in a non-exploded form query is sent as an empty value.
 langpython239 | The contact of the document is the author in the package manifest.
 langpython240 | A success body of only white space goes to the decoder and is a serialization error.
+langpython241 | The replay after a 401 is part of the same call: it is retried under the retries of the call, like the first send.
 langruby001 | The generated YARD documentation shows operation prose without literal escape sequences
 langruby002 | The generated YARD options documentation shows prose without literal escape sequences
 langruby003 | A generated server class built from enum-valued variables resolves its URL from those values
