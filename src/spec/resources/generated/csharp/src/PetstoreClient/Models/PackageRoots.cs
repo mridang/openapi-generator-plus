@@ -76,7 +76,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
                 "beta" => KindEnum.Beta,
                 "node" => KindEnum.Node,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum KindEnum."
+                    $"Unexpected value '{value}' for enum KindEnum"
                 ),
             };
         }
@@ -95,7 +95,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
                     KindEnum.Beta => "beta",
                     KindEnum.Node => "node",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum KindEnum."
+                        $"Unexpected value '{value}' for enum KindEnum"
                     ),
                 },
                 options
@@ -130,7 +130,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
             {
                 "input" => UiControlEnum.Input,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum UiControlEnum."
+                    $"Unexpected value '{value}' for enum UiControlEnum"
                 ),
             };
         }
@@ -147,7 +147,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
                 {
                     UiControlEnum.Input => "input",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum UiControlEnum."
+                        $"Unexpected value '{value}' for enum UiControlEnum"
                     ),
                 },
                 options

@@ -44,7 +44,7 @@ public record DossierClassification
                 "confidential" => TemplateEnum.Confidential,
                 "open" => TemplateEnum.Open,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum TemplateEnum."
+                    $"Unexpected value '{value}' for enum TemplateEnum"
                 ),
             };
         }
@@ -62,7 +62,7 @@ public record DossierClassification
                     TemplateEnum.Confidential => "confidential",
                     TemplateEnum.Open => "open",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum TemplateEnum."
+                        $"Unexpected value '{value}' for enum TemplateEnum"
                     ),
                 },
                 options
