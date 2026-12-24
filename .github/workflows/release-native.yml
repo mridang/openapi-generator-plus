@@ -99,6 +99,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '9.1.0'
+          # By default only the default branch saves the cache. A repeated run of a pull request would fetch
+          # everything again on every platform, and Maven Central answers 429 to that.
+          cache-read-only: false
 
       - name: Build Binary
         run: >-
