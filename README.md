@@ -32,6 +32,8 @@ tar -xzf "${name}.tar.gz"
 
 `gh attestation verify "${name}.tar.gz" --repo mridang/openapi-generator-plus` proves which workflow run built it. The same binary is published as a small image without a JVM, `ghcr.io/mridang/openapi-generator-plus:native` or `:<version>-native`, for linux/amd64 and linux/arm64, which takes the same arguments as the image above. Both write exactly the files the JVM writes; what differs in how they are run is in [docs/how-it-works.md](docs/how-it-works.md#the-native-command-line).
 
+To try the generator without installing anything, use the [playground](docs/playground.md): it runs in the browser as WebAssembly, and the document is not uploaded. It does not format the generated code.
+
 To run the generator on a JVM without Docker you need Java 25 or later. Fetch the `codegen-plus` jar and the OpenAPI Generator CLI jar of the version that `openapiGeneratorVersion` names in [build.gradle](build.gradle), and put both on the classpath, `codegen-plus` first so that its generators are found without constructing every stock one. An older CLI jar does not work, because the generator then runs against other classes than the ones it was compiled with:
 
 ```shell
@@ -89,6 +91,7 @@ Each language has a page with its supported versions, type mapping, dependencies
 ## More documentation
 
 * [docs/how-it-works.md](docs/how-it-works.md): the pipeline, the normalizer, the generated SDK format and the checks a change must pass.
+* [docs/playground.md](docs/playground.md): the browser build and its npm package, what they skip, and their size and speed.
 * [docs/types.md](docs/types.md): how every OpenAPI type and format maps to a type in each language.
 * [docs/faq.md](docs/faq.md): common questions answered with the decision behind each, and what is still under review.
 * [docs/comparisons/](docs/comparisons/README.md): how the SDKs compare with ogen, Orval, progenitor and other generators.

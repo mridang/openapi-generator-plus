@@ -1,0 +1,39 @@
+{
+  "name": "@mridang/openapi-generator-plus-wasm",
+  "version": "0.0.0",
+  "description": "Generates client SDKs in twelve languages from an OpenAPI document, in the browser, as WebAssembly",
+  "license": "SEE LICENSE IN NOTICE.md",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mridang/openapi-generator-plus.git",
+    "directory": "web/package"
+  },
+  "homepage": "https://github.com/mridang/openapi-generator-plus/blob/master/docs/playground.md",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./*": "./*"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "worker.js",
+    "engine.js",
+    "generator.js",
+    "generator.js.wasm",
+    "NOTICE.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
