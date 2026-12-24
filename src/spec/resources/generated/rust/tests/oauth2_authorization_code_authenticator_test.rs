@@ -375,7 +375,7 @@ async fn includes_refresh_token_on_refresh() {
 
 #[tokio::test]
 /* bhv: authoauthtwoauthcode027 */
-async fn throws_before_exchange_code_called() {
+async fn a_request_made_before_the_authorization_code_is_exchanged_fails() {
     let auth = create_authenticator();
 
     // auth_headers (the infallible trait method) must NOT panic if
@@ -524,7 +524,7 @@ async fn the_refresh_grant_carries_the_client_credentials() {
 /// refresh request, and the refresh is not retried.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwoauthcode002 */
-async fn a_rejected_refresh_surfaces_the_oauth2_server_error_after_one_post() {
+async fn a_rejected_refresh_surfaces_oauth2_server_exception_after_one_post() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
         r#"{"access_token":"tok1","refresh_token":"ref1","expires_in":0}"#,

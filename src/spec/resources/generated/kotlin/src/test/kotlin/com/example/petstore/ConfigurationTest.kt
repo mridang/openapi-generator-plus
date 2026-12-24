@@ -97,7 +97,7 @@ class ConfigurationTest {
 
         @Test
         @Tag("config005")
-        @DisplayName("builder produces correct defaults")
+        @DisplayName("a configuration built with no settings has the documented defaults")
         fun builderProducesCorrectDefaults() {
             val config = Configuration.builder().build()
             assertEquals("/api/v3", config.baseUrl)
@@ -138,7 +138,7 @@ class ConfigurationTest {
     inner class BaseUrl {
         @Test
         @Tag("config011")
-        @DisplayName("builder sets base url")
+        @DisplayName("the base URL that is set is read back")
         fun builderSetsCustomBaseUrl() {
             val config =
                 Configuration
@@ -268,7 +268,7 @@ class ConfigurationTest {
 
         @Test
         @Tag("config016")
-        @DisplayName("invalid server variable enum value throws")
+        @DisplayName("a server variable value outside its enum is refused")
         fun invalidEnumValueThrows() {
             val server =
                 ServerConfiguration(
@@ -330,7 +330,7 @@ class ConfigurationTest {
 
         @Test
         @Tag("config024")
-        @DisplayName("there is no process-wide default configuration to set")
+        @DisplayName("no process wide default configuration exists so each lookup returns a fresh configuration")
         fun thereIsNoProcessWideDefaultConfigurationToSet() {
             Configuration.builder().baseUrl("https://elsewhere.example.com").build()
             assertEquals("/api/v3", Configuration.defaultConfiguration().baseUrl)

@@ -169,7 +169,7 @@ describe 'README' do
   end
 
   # bhv: examples006
-  it 'the SDK Makefile has an examples target that builds every file under examples' do
+  it 'the SDK makefile has an examples target that builds every file under examples' do
     makefile = root_file('Makefile')
     _(makefile).must_include "\nexamples: install\n"
     _(makefile).must_include "\nexamples-run: examples\n"

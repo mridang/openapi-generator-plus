@@ -106,7 +106,7 @@ class OpenIdConnectAuthenticatorTest {
 
   @Test
   @Tag("authoidc010")
-  @DisplayName("fetches discovery document")
+  @DisplayName("the OpenID Connect authenticator fetches the discovery document")
   void fetchesDiscoveryDocument() {
     AtomicReference<String> capturedMethod = new AtomicReference<>();
     AtomicReference<String> capturedUrl = new AtomicReference<>();
@@ -298,7 +298,7 @@ class OpenIdConnectAuthenticatorTest {
 
   @Test
   @Tag("authoauthtwotokenmgr030")
-  @DisplayName("throws when no api client injected")
+  @DisplayName("raises when no api client injected")
   void throwsWhenNoApiClientInjected() {
     OpenIdConnectAuthenticator auth = createAuthenticator();
 
@@ -375,7 +375,7 @@ class OpenIdConnectAuthenticatorTest {
 
   @Test
   @Tag("authoidc024")
-  @DisplayName("throws when discovery issuer does not match the discovery url")
+  @DisplayName("a discovery issuer that does not match the discovery URL is refused")
   void throwsWhenDiscoveryIssuerDoesNotMatchTheDiscoveryUrl() {
     ApiClient client =
         (method, url, headers, body) ->
@@ -603,7 +603,7 @@ class OpenIdConnectAuthenticatorTest {
 
   @Test
   @Tag("authoidc025")
-  @DisplayName("throws when discovery missing authorization endpoint")
+  @DisplayName("a discovery document without an authorization endpoint is refused")
   void throwsWhenDiscoveryMissingAuthorizationEndpoint() {
     ApiClient client =
         (method, url, headers, body) ->
@@ -626,7 +626,7 @@ class OpenIdConnectAuthenticatorTest {
 
   @Test
   @Tag("authoidc026")
-  @DisplayName("throws when discovery missing token endpoint")
+  @DisplayName("a discovery document without a token endpoint is refused")
   void throwsWhenDiscoveryMissingTokenEndpoint() {
     ApiClient client =
         (method, url, headers, body) ->

@@ -15,7 +15,7 @@ use petstore::ConfigurationException;
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authbasic011 */
-async fn valid_credentials_produce_a_basic_authorization_header() {
+async fn valid_credentials_produce_basic_header() {
     let auth = BasicAuthenticator::new("https://api.example.com", "alice", "s3cret").unwrap();
     let headers = auth.auth_headers().await;
     assert_eq!(
@@ -84,7 +84,7 @@ fn the_string_form_of_the_authenticator_masks_its_secret() {
 
 #[test]
 /* bhv: authbasic005 */
-fn password_is_not_leaked_in_default_to_string() {
+fn the_string_form_of_a_basic_authenticator_never_contains_the_password() {
     let auth = BasicAuthenticator::new("https://api.example.com", "alice", "s3cret").unwrap();
     let text = format!("{:?}", auth);
     assert!(!text.contains("s3cret"), "{}", text);
@@ -265,7 +265,7 @@ fn the_md5_answer_to_the_rfc_7616_example_challenge_has_the_expected_response_an
 /// the -sess variants hash the first value again with the nonce and the cnonce.
 #[test]
 /* bhv: authdigest701 */
-fn the_sha_256_answer_to_the_rfc_7616_example_challenge_has_the_expected_response() {
+fn the_sha_256_digest_answer_to_the_rfc_7616_example_challenge_has_the_expected_response() {
     for (algorithm, response) in [
         (
             "SHA-256",

@@ -113,4 +113,17 @@ class GeneratedProseTest {
       }
     }
   }
+
+  @Test
+  void theOpenTelemetryRecipesMapTheCancelledExceptionOfTheSdkToCancelled() throws IOException {
+    assertThat(read("ruby", "README.md")).contains("when ::Petstore::Client::Errors::CancelledException then 'cancelled'")
+        .doesNotContain("SignalException");
+    assertThat(read("elixir", "README.md"))
+        .contains("defp error_type(%{error: %PetstoreClient.Errors.CancelledException{}}), do: \"cancelled\"");
+    assertThat(read("dart", "README.md"))
+        .contains("if (error is CancelledException) {\n      return 'cancelled';\n    }")
+        .contains("`serialization_error`, `cancelled` or `_OTHER`)");
+    assertThat(read("python", "petstore_client/opentelemetry_call_hook.py"))
+        .contains("str(error) == \"The call was cancelled\"");
+  }
 }

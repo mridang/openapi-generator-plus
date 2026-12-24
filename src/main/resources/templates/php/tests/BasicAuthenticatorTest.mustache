@@ -299,7 +299,7 @@ test('a scheme authenticator fails at construction naming its variable when it i
     assertBasicWrappersRefuseEmptyVariable('username', '', 'wrapper-pass');
 })->group('authscheme003');
 
-test('an empty environment variable for the Admin Basic scheme counts as unset', function (): void {
+test('an empty environment variable for the admin basic scheme counts as unset', function (): void {
     assertBasicWrappersRefuseEmptyVariable('password', 'wrapper-user', '');
 })->group('authscheme004');
 

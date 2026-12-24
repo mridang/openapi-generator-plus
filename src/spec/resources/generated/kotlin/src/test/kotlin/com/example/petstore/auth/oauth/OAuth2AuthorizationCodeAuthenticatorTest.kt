@@ -239,7 +239,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
     @Test
     @Tag("authoauthtwoauthcode010")
-    @DisplayName("exchange code rejects empty code")
+    @DisplayName("exchanging an empty authorization code is refused")
     fun exchangeCodeRejectsEmptyCode() {
         // oauth-exchangecode-no-empty-code-guard: an empty code must be rejected
         // before the token POST, with no request sent.

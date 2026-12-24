@@ -27,7 +27,7 @@ void main() {
     });
 
     test(
-      'there is no process-wide default configuration to set',
+      'no process wide default configuration exists so each lookup returns a fresh configuration',
       tags: ['config024'],
       () {
         ConfigurationBuilder().baseUrl('https://elsewhere.example.com').build();
@@ -69,7 +69,7 @@ void main() {
       },
     );
 
-    test('builder sets base url', tags: ['config011'], () {
+    test('the base URL that is set is read back', tags: ['config011'], () {
       final config = ConfigurationBuilder()
           .baseUrl('https://custom.example.com')
           .build();
@@ -275,7 +275,7 @@ void main() {
       expect(text, contains('***'));
     });
 
-    test('invalid server variable enum value throws', tags: ['config016'], () {
+    test('invalid server variable enum value raises', tags: ['config016'], () {
       const server = ServerConfiguration(
         urlTemplate: 'https://{env}.example.com',
         variables: {
@@ -293,7 +293,7 @@ void main() {
     });
 
     test(
-      'each configuration builder setter returns the same builder',
+      'every builder setter returns the same builder so calls chain',
       tags: ['config003'],
       () {
         final builder = ConfigurationBuilder();
@@ -315,7 +315,7 @@ void main() {
       },
     );
 
-    test('configuration is immutable', tags: ['config017'], () {
+    test('a built configuration cannot be modified', tags: ['config017'], () {
       final builder = ConfigurationBuilder().defaultHeader('X-Key', 'value');
       final config = builder.build();
 

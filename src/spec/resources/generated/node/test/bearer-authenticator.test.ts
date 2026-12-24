@@ -39,7 +39,7 @@ describe("BearerAuthenticator", () => {
   });
 
   // bhv: authbearer007
-  it("lowercase bearer prefix is stripped", () => {
+  it("a lowercase bearer prefix on the token is stripped", () => {
     const auth = new BearerAuthenticator(
       "https://api.example.com",
       "bearer xyz",
@@ -195,7 +195,7 @@ describe("BearerAuthenticator", () => {
   });
 
   // bhv: authbearer011
-  it("redacts the token in toString", () => {
+  it("the string form of a bearer authenticator masks the token", () => {
     // authenticator-secret-in-default-string-repr: console.log / util.inspect
     // / JSON.stringify must never leak the live credential.
     const auth = new BearerAuthenticator(

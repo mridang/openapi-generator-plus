@@ -839,7 +839,7 @@ func pagesMethods(typ reflect.Type) []string {
 }
 
 // bhv: pagination024
-func TestPaginator_AnOperationWithAmbiguousCursorsSeveralArraysOrANonGETMethodGetsNoPagedMethod(t *testing.T) {
+func TestPaginator_AnOperationWithTwoCandidateCursorsTwoArrayPropertiesANonGETMethodOrSeveral2xxBodiesGetsNoPagedMethod(t *testing.T) {
 	t.Parallel()
 	api := reflect.TypeOf(&PetApi{})
 

@@ -71,12 +71,14 @@ public final class GenerationPool {
 
     /**
      * Returns the pool of the JVM, made on first use with one worker per processor, or as many as the
-     * {@code codegen.threads} property says.
+     * {@code codegen.threads} property says. Inside {@link #withThreads} it is the pool of that call instead.
      *
      * @return the shared pool
      */
     public static GenerationPool shared() {
-        return Shared.POOL;
+        final Scope scope = CURRENT.get();
+        final GenerationPool own = scope == null ? null : scope.pool;
+        return own == null ? Shared.POOL : own;
     }
 
     /**
@@ -257,6 +259,37 @@ public final class GenerationPool {
     }
 
     /**
+     * Runs a call on at most the given number of threads. One thread is {@link #serially}. A count the shared pool
+     * already has runs on the shared pool. Any other count runs on a pool of its own, which serves every stage of
+     * the call and is stopped when the call ends. Other runs in the JVM are not affected.
+     *
+     * @param threads the number of threads, 1 or more
+     * @param action the call
+     * @param <T> the result type
+     * @return what the call returned
+     */
+    public static <T> T withThreads(int threads, Supplier<T> action) {
+        if (threads < 1) {
+            throw new IllegalArgumentException("threads must be 1 or more, not " + threads);
+        }
+        if (threads == 1) {
+            return serially(action);
+        }
+        if (threads == Shared.POOL.parallelism()) {
+            return action.get();
+        }
+        final GenerationPool own = new GenerationPool(threads);
+        final Scope saved = CURRENT.get();
+        CURRENT.set(new Scope(saved == null ? MAIN : saved.name(), false, own));
+        try {
+            return action.get();
+        } finally {
+            restore(saved);
+            own.shutdown();
+        }
+    }
+
+    /**
      * The scope of the calling thread: the language it runs for, or the default scope on a thread that runs for
      * none.
      *
@@ -388,13 +421,21 @@ public final class GenerationPool {
         /** Whether the units run on the thread that asks for them, see {@link GenerationPool#serially}. */
         private final boolean serial;
 
+        /** The pool of a call that asked for its own size, see {@link GenerationPool#withThreads}; else null. */
+        @Nullable private final GenerationPool pool;
+
         private Scope(String name) {
-            this(name, false);
+            this(name, false, null);
         }
 
         private Scope(String name, boolean serial) {
+            this(name, serial, null);
+        }
+
+        private Scope(String name, boolean serial, @Nullable GenerationPool pool) {
             this.name = name;
             this.serial = serial;
+            this.pool = pool;
         }
 
         /**

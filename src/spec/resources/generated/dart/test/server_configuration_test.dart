@@ -162,7 +162,7 @@ void main() {
       },
     );
 
-    test('allows a null description', tags: ['servers015'], () {
+    test('a null description is allowed', tags: ['servers015'], () {
       const config = ServerConfiguration(
         urlTemplate: 'https://api.example.com',
       );

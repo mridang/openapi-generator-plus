@@ -354,7 +354,7 @@ mod admin_basic_authenticator {
 
     #[test]
     /* bhv: auth041 */
-    fn a_value_passed_explicitly_to_a_constructor_takes_precedence_over_the_same_environment_variable(
+    fn a_value_passed_to_a_constructor_takes_precedence_over_the_same_environment_variable(
     ) {
         /* The variables hold values no authenticator accepts, so the call can
          * only succeed when they were never consulted. */

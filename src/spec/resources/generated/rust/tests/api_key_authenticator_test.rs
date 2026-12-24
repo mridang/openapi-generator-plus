@@ -34,7 +34,7 @@ async fn a_valid_header_api_key_is_accepted() {
 
 #[test]
 /* bhv: authapikey016 */
-fn a_valid_query_api_key_is_accepted() {
+fn a_valid_query_api_key_is_added_to_the_query_parameters() {
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
         "api_key",
@@ -48,7 +48,7 @@ fn a_valid_query_api_key_is_accepted() {
 
 #[test]
 /* bhv: authapikey013 */
-fn a_valid_cookie_api_key_is_accepted() {
+fn a_valid_cookie_api_key_is_added_to_the_request_cookies() {
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
         "session",
@@ -108,7 +108,7 @@ fn an_empty_or_control_character_key_or_token_is_refused_however_it_is_supplied(
 /// value must be absent and a `***` redaction marker present.
 #[test]
 /* bhv: authapikey010 */
-fn the_string_form_of_the_api_key_authenticator_masks_the_key() {
+fn the_string_form_of_an_api_key_authenticator_masks_the_key() {
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
         "X-API-Key",
@@ -385,7 +385,7 @@ fn rejects_a_key_made_only_of_ascii_whitespace_such_as_a_vertical_tab() {
 
 #[test]
 /* bhv: authapikey015 */
-fn a_valid_query_api_key_is_exposed_in_the_query_parameters() {
+fn a_valid_query_api_key_is_exposed_in_the_query_parameters_and_not_in_the_headers() {
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
         "api_key",

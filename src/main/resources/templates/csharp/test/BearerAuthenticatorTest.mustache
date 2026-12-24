@@ -35,7 +35,7 @@ public class BearerAuthenticatorTest
         Assert.Equal("Bearer xyz", headers["Authorization"]);
     }
 
-    [Fact(DisplayName = "lowercase bearer prefix is stripped")]
+    [Fact(DisplayName = "a lowercase bearer prefix on the token is stripped")]
     [Trait("bhv", "authbearer007")]
     public void LowercaseBearerPrefixIsStripped()
     {

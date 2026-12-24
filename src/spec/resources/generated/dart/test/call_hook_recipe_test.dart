@@ -121,6 +121,9 @@ class _SpanObserver implements CallObserver {
     if (error is SerializationException) {
       return 'serialization_error';
     }
+    if (error is CancelledException) {
+      return 'cancelled';
+    }
     return '_OTHER';
   }
 }
@@ -197,6 +200,7 @@ void main() {
           const NetworkTimeoutException(message: 'slow'): 'timeout',
           const NetworkException(message: 'refused'): 'network_error',
           SerializationException('bad body'): 'serialization_error',
+          const CancelledException(): 'cancelled',
           StateError('anything else'): '_OTHER',
         };
 
@@ -412,7 +416,7 @@ void main() {
     );
 
     test(
-      'the span ends exactly once also when the call throws',
+      'the span ends exactly once, also when the call fails',
       tags: ['telemetry013'],
       () async {
         final setup = _Setup(status: 500, maxRetries: 0);

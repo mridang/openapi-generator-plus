@@ -36,7 +36,7 @@ import Testing
   }
 
   // bhv: headers021
-  @Test("returns true for APPLICATIONJSON in any case")
+  @Test("returns true for application/json in any case")
   func testReturnsTrueForAPPLICATIONJSONInAnyCase() {
     let hs = HeaderSelector()
 
@@ -44,7 +44,7 @@ import Testing
   }
 
   // bhv: headers023
-  @Test("select headers with single accept")
+  @Test("a single accept value is used as the Accept header")
   func testSelectHeadersWithSingleAccept() {
     let hs = HeaderSelector()
     let headers = hs.selectHeaders(
@@ -78,7 +78,7 @@ import Testing
   /* A missing content type cannot be passed (the parameter is not optional); the empty value that stands for it
      defaults to application/json. */
   // bhv: headers002
-  @Test("defaults content type to application json when nil")
+  @Test("the Content-Type defaults to application/json when none is given")
   func testDefaultsContentTypeToApplicationJsonWhenNil() {
     let headers = HeaderSelector().selectHeaders(accept: [], contentType: "", isMultipart: false)
     #expect(headers["Content-Type"] == "application/json")
@@ -95,7 +95,7 @@ import Testing
 
   /* A missing mime type cannot be passed; the empty one that stands for it is not JSON. */
   // bhv: headers015
-  @Test("returns false for nil")
+  @Test("returns false for null")
   func testReturnsFalseForNil() {
     #expect(!HeaderSelector().isJsonMime(""))
   }
@@ -176,7 +176,7 @@ import Testing
   }
 
   // bhv: headers010
-  @Test("empty entries are dropped")
+  @Test("filters out empty entries")
   func testEmptyEntriesAreDropped() {
     let hs = HeaderSelector()
     let headers = hs.selectHeaders(
@@ -189,7 +189,7 @@ import Testing
   }
 
   // bhv: headers008
-  @Test("whitespace-only entries are dropped")
+  @Test("drops whitespace only entries")
   func testWhitespaceOnlyEntriesAreDropped() {
     let hs = HeaderSelector()
     let headers = hs.selectHeaders(

@@ -112,7 +112,7 @@ class TestOAuth2ImplicitAuthenticator:
         assert headers["Authorization"] == "Bearer implicit-tok"
 
     @pytest.mark.bhv("authoauthtwoimplicit012")
-    def test_raises_when_access_token_not_set(self) -> None:
+    def test_a_request_fails_when_the_access_token_is_not_set(self) -> None:
         auth = _create_authenticator()
 
         with pytest.raises(
@@ -122,7 +122,7 @@ class TestOAuth2ImplicitAuthenticator:
         assert type(exc_info.value) is RuntimeError
 
     @pytest.mark.bhv("authoauthtwoimplicit013")
-    def test_raises_when_access_token_set_to_empty(self) -> None:
+    def test_an_empty_access_token_is_refused(self) -> None:
         auth = _create_authenticator()
         auth.set_access_token("")
 
@@ -150,7 +150,7 @@ class TestOAuth2ImplicitAuthenticator:
 
 class TestImplicitAuthorizationUrl:
     @pytest.mark.bhv("auth049")
-    def test_the_implicit_flow_builds_an_exact_authorize_url_with_response_type_token_and_percent_20_between_scopes(
+    def test_the_implicit_flow_builds_an_exact_authorize_url_with_response_type_token_and_scopes_separated_by_percent_20(
         self,
     ) -> None:
         url = _create_authenticator().build_authorization_url(state="a b")

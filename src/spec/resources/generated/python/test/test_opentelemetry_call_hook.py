@@ -252,6 +252,7 @@ class TestSpan:
         [
             (NetworkTimeoutException("budget"), "timeout"),
             (NetworkException("refused"), "network_error"),
+            (RuntimeError("The call was cancelled"), "cancelled"),
             (RuntimeError("boom"), "_OTHER"),
             (
                 ApiHttpResponse(
@@ -342,7 +343,7 @@ class TestSpan:
         assert [point.value for point in count.data.data_points] == [1]
 
     @pytest.mark.bhv("telemetry013")
-    async def test_the_span_ends_exactly_once_also_when_the_call_raises(
+    async def test_the_span_ends_exactly_once_also_when_the_call_fails(
         self, recorded: _Recorded, caplog: pytest.LogCaptureFixture
     ) -> None:
         reply = ApiHttpResponse(

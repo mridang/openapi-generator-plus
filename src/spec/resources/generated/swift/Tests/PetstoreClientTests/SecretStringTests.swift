@@ -15,7 +15,7 @@ import Testing
 @Suite final class SecretStringTests {
 
   // bhv: secretstring001
-  @Test("every print form shows the placeholder")
+  @Test("every default text form prints the placeholder and never the value")
   func testEveryPrintFormShowsThePlaceholder() {
     let value = SecretString("hunter2")
     #expect(String(describing: value) == "***")
