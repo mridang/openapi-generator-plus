@@ -277,8 +277,10 @@ final class ConstraintValidator {
     }
   }
 
-  /* A {@code $} outside a character class means the end of the whole value, as in the other SDKs:
-   * the JDK engine would also let it match before a final line feed, so it is written {@code \z}. */
+  /**
+   * A {@code $} outside a character class means the end of the whole value, as in the other SDKs:
+   * the JDK engine would also let it match before a final line feed, so it is written {@code \z}.
+   */
   static String wholeValueAnchors(String regex) {
     StringBuilder out = new StringBuilder(regex.length() + 4);
     boolean inClass = false;
