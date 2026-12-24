@@ -37,6 +37,7 @@ __all__ = [
     "ServerSentEvent",
     "SseStream",
     "StreamOptions",
+    "RequestOptions",
     "Paginator",
     "Page",
     "Configuration",
@@ -355,6 +356,7 @@ from petstore_client.json_lines_stream import JsonLinesStream as JsonLinesStream
 from petstore_client.server_sent_event import ServerSentEvent as ServerSentEvent
 from petstore_client.sse_stream import SseStream as SseStream
 from petstore_client.stream_options import StreamOptions as StreamOptions
+from petstore_client.request_options import RequestOptions as RequestOptions
 from petstore_client.paginator import Paginator as Paginator
 from petstore_client.page import Page as Page
 from petstore_client.auth.authenticator import Authenticator as Authenticator

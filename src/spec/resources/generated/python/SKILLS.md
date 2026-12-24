@@ -446,7 +446,13 @@ Cancelling the asyncio task awaiting an operation aborts that request. A `Cancel
 
 ### Per-call options
 
-Every operation takes an optional trailing `options` argument, an Options object that carries four settings for that one call: `timeout` (milliseconds, at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off) and `raw_query`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. This holds for an operation with no parameters too, so any call can be given a timeout or its own headers.
+Every operation takes an optional trailing `options` argument, an Options object that carries five settings for that one call: `timeout` (milliseconds, at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off), `raw_query` and `raw_body`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. This holds for an operation with no parameters too, so any call can be given a timeout or its own headers.
+
+### Undocumented fields and endpoints
+
+The per-call options of every operation take `raw_body`, a map of field names to any JSON value that is merged into the top level of the JSON object body after the documented properties, replacing a documented property of the same name. An operation with no request body sends the map as its whole body, and a body that is not a JSON object is refused before the request is sent.
+
+`request` on the client sends a call the specification does not describe through the same pipeline as a documented call (the authenticator, the default headers, the call hook, retries, redirects, the timeout and cancellation) and returns the same result as a `with_http_info` call. `method` is one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, `path` starts with `/` or is an absolute URL, and `body` is any JSON value sent as JSON: `await client.request('POST', '/pets/7/nickname', query={'dryRun': True}, body={'nickname': 'Rex'}, options=RequestOptions(timeout=2000))`.
 
 ### Raw responses, timeouts and the request id
 
