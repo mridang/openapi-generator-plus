@@ -69,11 +69,13 @@ jobs:
           - target: macos-arm64
             runner: macos-latest
             linkage: dynamic
-          # Best effort: GitHub and GraalVM are both ending their support of macOS on Intel. There is no windows-arm64
-          # target, because GraalVM has no native-image for it.
+          # Best effort: 25.0.1 is the last GraalVM for JDK 25 on Intel, so this binary gets no later fixes of the
+          # JDK, and GitHub is ending its Intel runners. There is no windows-arm64 target, because GraalVM has no
+          # native-image for it.
           - target: macos-x64
             runner: macos-15-intel
             linkage: dynamic
+            graalvm: '25.0.1'
             best-effort: true
 
     steps:
@@ -89,7 +91,7 @@ jobs:
       - name: Setup GraalVM
         uses: graalvm/setup-graalvm@v1
         with:
-          java-version: ${{ env.GRAALVM_VERSION }}
+          java-version: ${{ matrix.graalvm || env.GRAALVM_VERSION }}
           distribution: 'graalvm'
           native-image-musl: ${{ matrix.linkage == 'musl' }}
 
@@ -99,7 +101,10 @@ jobs:
           gradle-version: '9.1.0'
 
       - name: Build Binary
-        run: gradle nativeCompile --no-daemon -PnativeLinkage=${{ matrix.linkage }}
+        run: >-
+          gradle nativeCompile --no-daemon
+          -PnativeLinkage=${{ matrix.linkage }}
+          -PnativePolyglotVersion=${{ matrix.graalvm || env.GRAALVM_VERSION }}
 
       - name: Package Binary
         run: |

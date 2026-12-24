@@ -18,7 +18,7 @@ A pre-built Docker image is published to the GitHub Container Registry and is th
 docker pull ghcr.io/mridang/openapi-generator-plus:latest
 ```
 
-The generator is also a single native binary that needs no Java and no Docker, built with GraalVM for Linux (x64 and arm64), macOS (arm64 and, as a best effort, x64) and Windows (x64). Each release that has them carries one archive per platform with a `.sha256` file beside it:
+The generator is also a single native binary that needs no Java and no Docker, built with GraalVM for Linux (x64 and arm64), macOS (arm64 and, as a best effort with an older GraalVM, x64) and Windows (x64). Each release that has them carries one archive per platform with a `.sha256` file beside it:
 
 ```shell
 version=1.10.0

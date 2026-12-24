@@ -20,8 +20,9 @@ version = project.findProperty("version") ?: "0.0.0"
 // The one place that sets the OpenAPI Generator version: the Dockerfile gets its CLI jar from here too.
 ext {
     openapiGeneratorVersion = '7.28.0'
-    // native-image refuses a polyglot library of another release than its own, so this one follows GraalVM 25.
-    nativePolyglotVersion = '25.0.4'
+    // native-image refuses a polyglot library that is older than itself, so this one follows the GraalVM release.
+    // -PnativePolyglotVersion sets it for a build with another release.
+    nativePolyglotVersion = project.findProperty('nativePolyglotVersion') ?: '25.0.4'
 }
 
 repositories {
