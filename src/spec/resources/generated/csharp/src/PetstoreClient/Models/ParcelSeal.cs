@@ -115,7 +115,7 @@ public class ParcelSeal(object value) : IEquatable<ParcelSeal>, global::Petstore
                     raw,
                     options
                 ),
-                null => throw new JsonException("Missing discriminator property 'kind' in ParcelSeal"),
+                null => throw new JsonException("Missing discriminator property 'kind'"),
                 _ => throw new JsonException(
                     $"Unknown discriminator value for ParcelSeal: '{found}'"
                 ),

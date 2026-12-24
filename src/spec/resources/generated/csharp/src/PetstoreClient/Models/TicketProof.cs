@@ -117,7 +117,7 @@ public class TicketProof(object value)
                 "none" => global::PetstoreClient.ObjectSerializer.ReadJson<
                     Dictionary<string, object>
                 >(raw, options),
-                null => throw new JsonException("Missing discriminator property 'method' in TicketProof"),
+                null => throw new JsonException("Missing discriminator property 'method'"),
                 _ => throw new JsonException(
                     $"Unknown discriminator value for TicketProof: '{found}'"
                 ),

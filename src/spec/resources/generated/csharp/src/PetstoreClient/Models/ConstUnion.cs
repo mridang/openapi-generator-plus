@@ -30,7 +30,9 @@ public abstract record ConstUnion
             {
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
-                    throw new JsonException("Missing discriminator property 'object' in ConstUnion");
+                    throw new JsonException(
+                        "Missing discriminator property 'object' in ConstUnion"
+                    );
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {

@@ -33,7 +33,9 @@ public abstract record AdoptionResult
             {
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
-                    throw new JsonException("Missing discriminator property 'outcome' in AdoptionResult");
+                    throw new JsonException(
+                        "Missing discriminator property 'outcome' in AdoptionResult"
+                    );
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {

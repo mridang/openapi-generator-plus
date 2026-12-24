@@ -30,7 +30,9 @@ public abstract record CatalogEntry
             {
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
-                    throw new JsonException("Missing discriminator property 'type' in CatalogEntry");
+                    throw new JsonException(
+                        "Missing discriminator property 'type' in CatalogEntry"
+                    );
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {
