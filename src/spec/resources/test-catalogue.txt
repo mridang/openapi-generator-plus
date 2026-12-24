@@ -805,7 +805,7 @@ langelixir090 | A credential held by a scheme is used in preference to the clien
 langelixir091 | A mis-cased enum value raises rather than matching case-insensitively.
 langelixir092 | A byte value survives a round trip through base64 encoding and decoding.
 langelixir093 | A UUID whose segments have the wrong lengths is rejected on decode.
-langelixir094 | An object none of whose keys a variant of a union knows is refused
+langelixir094 | An anyOf keeps a variant that decodes whatever keys it knows, while a oneOf by shape refuses an object none of whose keys a variant knows
 langelixir095 | Closing an SSE stream frees its table and ends a read that is in progress
 langelixir096 | A call on the token manager waits as long as the token request in flight takes instead of exiting after five seconds
 langelixir097 | The debug text of a JSON Lines stream names its lines read and its status code
@@ -814,6 +814,31 @@ langelixir099 | The text form of a server-sent event shows its name and id and n
 langelixir100 | The helper modules of the SDK are hidden from the documentation of its public surface.
 langelixir101 | An SSE stream read after it was closed ends with no items and never raises.
 langelixir102 | A nested multipart part ends with the closing delimiter of its body and the line break that ends the part.
+langelixir103 | A discovery document that does not parse is refused with the serialization error and the text "OIDC discovery document is not valid JSON", without the parser text.
+langelixir104 | The properties of a nested multipart part are written in the declaration order of the model and are not sorted.
+langelixir105 | A line break in the name of a property of a nested multipart part is refused with the argument error.
+langelixir106 | The header collection lists its lower-cased names, reads the first value of a name, tells whether it is empty and gives a copy without some names.
+langelixir107 | A success body of only white space is decoded and refused as a body and is never read as no data.
+langelixir108 | An expired access token with no refresh token is refused with the token error and no token request is sent.
+langelixir109 | Cancelling the cancellation token of a poll for the device token ends it with the cancelled error and sends no request.
+langelixir110 | A negative or malformed interval and lifetime of a device authorization response are read as zero.
+langelixir111 | A field of an exploded object query parameter that is named like another query parameter is sent as well, in declaration order.
+langelixir112 | An anyOf composite that holds no variant is refused with the serialization error when it is written.
+langelixir113 | An anyOf keeps every variant that decodes, even when the payload shares no key with it.
+langelixir114 | A secret held by a nested struct prints as the placeholder at any depth.
+langelixir115 | The first rel parameter of a Link header names its relations, even when it is empty.
+langelixir116 | The relations of a Link header are split on any white space.
+langelixir117 | The text form of a page shows the count of its items and the status and nothing of its data.
+langelixir118 | An SSE stream tells the id of its last event, the events it delivered and whether it is closed.
+langelixir119 | A JSON Lines stream tells the lines it read and whether it is closed.
+langelixir120 | The SDK exposes its version, and the default user agent carries it.
+langelixir121 | The factory of a multipart body is hidden from the documentation of BodySource.
+langelixir122 | Several credential cookies are written in the order of the security requirement.
+langelixir123 | An empty Cookie header of the caller is read as absent in front of the credential cookie.
+langelixir124 | A renewal that fails with any error of the SDK leaves the 401 as it is, and a cancellation is not turned into it.
+langelixir125 | A custom authenticator that can drop its credential is replayed after a 401.
+langelixir126 | A 503 on the OpenID Connect discovery request is retried under the retry settings of the transport.
+langelixir127 | A proxy user name that stands alone is masked in the printable transport options.
 langgo001 | Multipart model part uses wire keys.
 langgo002 | A multipart file part takes the field name as its filename and its content type from that name's extension, application/octet-stream when it has none.
 langgo003 | Upload field accepts an io reader.
@@ -1746,6 +1771,20 @@ langrust085 | A panic in one observer's finish does not stop the other observers
 langrust087 | Configuration carries its call hook and has none by default.
 langrust094 | The operation error sorts a boxed error into the variant that names its type, and any other error into Other with its text kept
 langrust095 | A leading byte order mark stays in a UTF-8 text body.
+langrust096 | An unknown enum value fails the decode with a text that names the value and the enum
+langrust097 | A lifetime written as a string is digits with an optional fraction after a dot, and any other text is no lifetime
+langrust098 | The first rel parameter of a Link header decides the relation types of its link, even when it is empty
+langrust099 | A transport default header value with a carriage return, line feed or NUL is refused with an argument error before anything is sent
+langrust100 | A request header value with a NUL byte is refused with an argument error before anything is sent
+langrust101 | An integer bound beyond 2^53 is compared exactly, so a value one above it is refused
+langrust102 | An empty Cookie header of the call counts as no header, so a credential cookie follows no leading separator
+langrust103 | The printable transport options mask a proxy password as user:***@, a lone proxy user name as ***@, and change nothing else in the URL
+langrust104 | The text form of a page shows its item count and status code, and no item or raw body
+langrust105 | The SDK version is a public constant and is the version of the package
+langrust106 | The package manifest lists the contact of the specification as its author
+langrust107 | An anyOf wrapper that holds no variant is refused when it is written, not written as an empty object
+langrust108 | The OpenTelemetry adapter writes the trace headers through the propagator the application installed, and writes W3C headers only when none is installed
+langrust109 | A key provider that fails or returns a key its header cannot carry fails the request with an error and never sends the key
 langswift001 | An API error conforms to the platform error protocol and reports a non-empty description
 langswift002 | An OAuth2 token error's localized description is exactly its message
 langswift003 | A refused loopback connection with no response raises a network error with status zero that keeps the transport error
@@ -1834,6 +1873,23 @@ langswift094 | A positive offset keeps the instant and is written in UTC
 langswift095 | A single use request body refuses a second send with an invalid state error
 langswift096 | A negative offset keeps the instant and is written in UTC
 langswift097 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
+langswift098 | The properties of a nested multipart part follow the declaration order of the object.
+langswift099 | A renewal that fails with its own error after a 401 leaves the 401 as the answer.
+langswift100 | A cancelled renewal after a 401 is a cancellation and not the 401.
+langswift101 | An empty cookie header is treated as absent when a credential cookie is added.
+langswift102 | A default header and a per-call header that hold a line break or a NUL byte are refused before the request is sent.
+langswift103 | The first rel parameter of a link counts even when it is empty and its relation types are split on any white space.
+langswift104 | A discovery body that does not parse and one that is not a JSON object each give one fixed text with no parser detail.
+langswift105 | A negative lifetime or interval reads as zero and a string with a bare trailing point is not a number.
+langswift106 | The merged object of an anyOf is written in the order of the variants and of their properties.
+langswift107 | A union built from a value that is not one of its variants is nil.
+langswift108 | A pattern end anchor ends the whole value so a trailing line feed does not pass it.
+langswift109 | A bearer token comes from the argument, else the environment variable, and one found in neither names the variable.
+langswift110 | Basic credentials come from the arguments, else their environment variables, and one found in neither names the variable.
+langswift111 | An API key comes from the argument, else the environment variable, and one found in neither names the variable.
+langswift112 | A binary return type gets the raw bytes of a JSON body that is an array or a scalar.
+langswift113 | The printable transport options mask a proxy user name that stands alone.
+langswift114 | An additional property named like an unset declared property is not written.
 lifecycle001 | The client exposes every API group
 lifecycle002 | An API key in header mode rejects CRLF and non-ASCII characters
 lifecycle003 | The API key authenticator in query mode accepts non-ASCII characters

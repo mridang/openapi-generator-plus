@@ -44,7 +44,7 @@ impl<'de> serde::Deserialize<'de> for Rank {
             2 => Ok(Rank::MEDIUM),
             3 => Ok(Rank::HIGH),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value} for enum Rank"
+                "Unexpected value '{value}' for enum Rank"
             ))),
         }
     }

@@ -35,7 +35,7 @@ impl<'de> serde::Deserialize<'de> for LinesEntryTypeEnum {
         match value.as_str() {
             "entry" => Ok(LinesEntryTypeEnum::Entry),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum LinesEntryTypeEnum"
+                "Unexpected value '{value}' for enum LinesEntryTypeEnum"
             ))),
         }
     }

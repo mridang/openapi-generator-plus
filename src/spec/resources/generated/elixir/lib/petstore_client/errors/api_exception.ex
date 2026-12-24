@@ -159,12 +159,10 @@ defmodule PetstoreClient.Errors.ApiException do
   # counting the bytes left out, so one error never floods or forges a log line.
   defp rendered_body(body) do
     body = to_string(body)
-    excess = byte_size(body) - @max_rendered_body_bytes
+    cut = character_boundary(body, @max_rendered_body_bytes)
+    excess = byte_size(body) - cut
 
-    text =
-      if excess > 0,
-        do: body |> binary_part(0, @max_rendered_body_bytes) |> String.replace_invalid(),
-        else: String.replace_invalid(body)
+    text = body |> binary_part(0, cut) |> String.replace_invalid()
 
     text =
       Regex.replace(~r/[\x00-\x1F\x7F]/, text, fn
@@ -175,6 +173,20 @@ defmodule PetstoreClient.Errors.ApiException do
       end)
 
     if excess > 0, do: "#{text}... (#{excess} more bytes)", else: text
+  end
+
+  # The cut moved back to the start of the character it would split, so no half of a
+  # character is shown and the bytes left out are counted from there.
+  defp character_boundary(body, limit) when byte_size(body) <= limit, do: byte_size(body)
+
+  defp character_boundary(body, limit) do
+    case body do
+      <<_::binary-size(limit), 0b10::2, _::6, _::binary>> when limit > 0 ->
+        character_boundary(body, limit - 1)
+
+      _ ->
+        limit
+    end
   end
 
   # Compact JSON with the keys sorted, one rendering in every SDK. Credential

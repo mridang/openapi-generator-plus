@@ -35,7 +35,7 @@ impl<'de> serde::Deserialize<'de> for StampedRecordObjectEnum {
         match value.as_str() {
             "stamp" => Ok(StampedRecordObjectEnum::Stamp),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum StampedRecordObjectEnum"
+                "Unexpected value '{value}' for enum StampedRecordObjectEnum"
             ))),
         }
     }

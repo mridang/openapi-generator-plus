@@ -16,7 +16,7 @@ import Testing
   import FoundationNetworking
 #endif
 
-@Suite final class ApiErrorTests {
+@Suite final class ApiExceptionTests {
 
   // bhv: errors004
   @Test("exposes status code message body headers error body")

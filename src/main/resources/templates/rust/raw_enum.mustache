@@ -33,7 +33,7 @@ impl<'de> serde::Deserialize<'de> for {{typeName}} {
             return Ok({{typeName}}::{{name}});
         }
 {{/members}}
-        Err(serde::de::Error::custom(format!("unknown value {value:?} for enum {{typeName}}")))
+        Err(serde::de::Error::custom(format!("Unexpected value '{value}' for enum {{typeName}}")))
     }
 }
 

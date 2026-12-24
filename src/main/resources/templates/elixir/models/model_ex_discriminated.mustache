@@ -3,8 +3,7 @@
     klass_name = Map.get(openapi_discriminator_mapping(), to_string(discriminator_value))
 
     if is_nil(klass_name) do
-      raise {{moduleName}}.Errors.SerializationException,
-            message: "Unknown discriminator value for {{classname}}: '#{discriminator_value}'"
+      {{moduleName}}.ObjectSerializer.unknown_discriminator!(__MODULE__, discriminator_value)
     end
 
     # Gap 4.7: the discriminator mapping must point at one of the

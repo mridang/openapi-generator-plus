@@ -45,7 +45,7 @@ impl<'de> serde::Deserialize<'de> for DossierFormType {
             "DOSSIER_FORM_TYPE_SHORT" => Ok(DossierFormType::DOSSIERFORMTYPESHORT),
             "DOSSIER_FORM_TYPE_LONG" => Ok(DossierFormType::DOSSIERFORMTYPELONG),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum DossierFormType"
+                "Unexpected value '{value}' for enum DossierFormType"
             ))),
         }
     }

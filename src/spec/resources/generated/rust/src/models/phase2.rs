@@ -40,7 +40,7 @@ impl<'de> serde::Deserialize<'de> for Phase2 {
             "warmup" => Ok(Phase2::Warmup),
             "steady" => Ok(Phase2::Steady),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum Phase2"
+                "Unexpected value '{value}' for enum Phase2"
             ))),
         }
     }

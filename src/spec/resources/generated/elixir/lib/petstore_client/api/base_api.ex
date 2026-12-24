@@ -676,7 +676,7 @@ defmodule PetstoreClient.Api.BaseApi do
             # arrive as literal `%3D` and break JWT/session cookies. Validate
             # and pass through raw instead.
             cookie_str =
-              Enum.map_join(cookies, "; ", fn {k, v} ->
+              Enum.map_join(ordered_cookies(effective_auth, cookies), "; ", fn {k, v} ->
                 name = to_string(k)
                 value = to_string(v)
 
@@ -696,7 +696,7 @@ defmodule PetstoreClient.Api.BaseApi do
             existing = Map.get(headers, "Cookie")
 
             cookie_value =
-              if existing do
+              if existing not in [nil, ""] do
                 "#{existing}; #{cookie_str}"
               else
                 cookie_str
@@ -1083,17 +1083,17 @@ defmodule PetstoreClient.Api.BaseApi do
     end
   end
 
-  # Builds the request again for a replay. Only a credential that cannot be
-  # obtained again counts as a failure here; anything else is raised as before.
+  # Builds the request again for a replay. A credential that cannot be obtained again, whatever
+  # error of the SDK says so, counts as a failure here and the 401 stays; a cancellation and an
+  # error that is not the SDK's are raised as before.
   defp build_for_replay(build_request) do
     {:ok, build_request.(:replay)}
   rescue
-    _ in [
-      PetstoreClient.Errors.OAuth2ServerException,
-      PetstoreClient.Errors.OAuth2TokenException,
-      PetstoreClient.Errors.NetworkException
-    ] ->
-      :error
+    exception ->
+      if PetstoreClient.error?(exception) and
+           not match?(%PetstoreClient.Errors.CancelledException{}, exception),
+         do: :error,
+         else: reraise(exception, __STACKTRACE__)
   end
 
   # The wait before a retry. With a cancellation token it wakes every 10 ms to
@@ -1686,6 +1686,16 @@ defmodule PetstoreClient.Api.BaseApi do
 
   defp auth_credentials(_effective_auth, _callback, _context), do: nil
 
+  # The cookie credentials in the order of the security requirement, which a map does not keep: a
+  # composite of schemes lists its cookies part by part.
+  defp ordered_cookies(%{__struct__: mod} = auth, cookies) do
+    if function_exported?(mod, :cookie_pairs, 1),
+      do: mod.cookie_pairs(auth),
+      else: Enum.to_list(cookies)
+  end
+
+  defp ordered_cookies(_auth, cookies), do: Enum.to_list(cookies)
+
   # What an authenticator is told about the call: its cancellation token (the
   # call's own, else the client's). The authenticator runs in the calling
   # process, so the caller's process-local values (the process dictionary,
@@ -1947,6 +1957,20 @@ defmodule PetstoreClient.Auth.AllOfAuthenticator do
   def cookie_params(%{parts: parts}), do: merge(parts, :cookie_params)
 
   @doc false
+  # The cookies of every part as `{name, value}` pairs in the order of the parts. A name that a
+  # later part gives again keeps its place and takes the later value.
+  @spec cookie_pairs(map()) :: [{String.t(), String.t()}]
+  def cookie_pairs(%{parts: parts}) do
+    Enum.reduce(parts, [], fn part, pairs ->
+      Enum.reduce(call(part, :cookie_params) || %{}, pairs, fn {name, value}, acc ->
+        if List.keymember?(acc, name, 0),
+          do: List.keyreplace(acc, name, 0, {name, value}),
+          else: acc ++ [{name, value}]
+      end)
+    end)
+  end
+
+  @doc false
   def merge(parts, callback) do
     Enum.reduce(parts, %{}, fn part, merged -> Map.merge(merged, call(part, callback) || %{}) end)
   end
@@ -1982,6 +2006,9 @@ defmodule PetstoreClient.Auth.AllOfTokenAuthenticator do
 
   @impl true
   def cookie_params(self), do: AllOfAuthenticator.cookie_params(self)
+
+  @doc false
+  def cookie_pairs(self), do: AllOfAuthenticator.cookie_pairs(self)
 
   @doc false
   def set_api_client(%{parts: parts} = self, client) do

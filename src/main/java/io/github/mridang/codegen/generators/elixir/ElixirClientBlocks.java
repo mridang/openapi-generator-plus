@@ -324,6 +324,22 @@ public final class ElixirClientBlocks {
         return separated(list(data.get("authorList")));
     }
 
+    /** Whether the Hex package names a maintainer: an author of the options, or else the contact of the document. */
+    public boolean hasMaintainers() {
+        return isSet(data.get("hasAuthors")) || isSet(data.get("infoContactName"));
+    }
+
+    /** The Hex maintainers: the authors of the options, or else the name of the contact of the document. */
+    public List<Map<String, Object>> maintainerNames() {
+        if (isSet(data.get("hasAuthors"))) {
+            return authorNames();
+        }
+        if (!isSet(data.get("infoContactName"))) {
+            return Collections.emptyList();
+        }
+        return separated(List.of(Map.of("literal", spelling.literal.apply(String.valueOf(data.get("infoContactName"))))));
+    }
+
     /** The line that names the authors of the document, comma separated; none when it names none. */
     public List<String> authorLines() {
         if (!isSet(data.get("hasAuthors"))) {
