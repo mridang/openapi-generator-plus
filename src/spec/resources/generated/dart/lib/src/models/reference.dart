@@ -14,7 +14,7 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
-/// Reference A numeric or textual reference, with no discriminator
+/// A numeric or textual reference, with no discriminator
 class Reference {
   /// The decoded payload. For a `string`/`byte` variant this is a
   /// [Uint8List]; for an array variant a [List]; for an object variant the
@@ -52,8 +52,24 @@ class Reference {
     return v is String ? v : null;
   }
 
-  /// Converts this union type back to its JSON wire value.
-  Object? toJson() => _encodeValue(_value);
+  /// Converts this union type back to its JSON wire value. A union that holds
+  /// nothing, or a value that is not one of its variants, fails with a
+  /// [SerializationException] naming the union.
+  Object? toJson() {
+    final v = _value;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize Reference: it holds no variant',
+      );
+    }
+    if (v is Map) return wireValue(v);
+    if (!(v is int || v is String || false)) {
+      throw SerializationException(
+        'Cannot serialize Reference: ${v.runtimeType} is not a variant of Reference',
+      );
+    }
+    return _encodeValue(v);
+  }
 
   /// Creates a [Reference] from a decoded JSON value.
   ///

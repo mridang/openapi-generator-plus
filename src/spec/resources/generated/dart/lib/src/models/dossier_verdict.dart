@@ -52,8 +52,24 @@ class DossierVerdict {
     return v is String ? v : null;
   }
 
-  /// Converts this union type back to its JSON wire value.
-  Object? toJson() => _encodeValue(_value);
+  /// Converts this union type back to its JSON wire value. A union that holds
+  /// nothing, or a value that is not one of its variants, fails with a
+  /// [SerializationException] naming the union.
+  Object? toJson() {
+    final v = _value;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize DossierVerdict: it holds no variant',
+      );
+    }
+    if (v is Map) return wireValue(v);
+    if (!(v is String || false)) {
+      throw SerializationException(
+        'Cannot serialize DossierVerdict: ${v.runtimeType} is not a variant of DossierVerdict',
+      );
+    }
+    return _encodeValue(v);
+  }
 
   /// Creates a [DossierVerdict] from a decoded JSON value.
   ///

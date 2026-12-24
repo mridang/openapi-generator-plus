@@ -1642,8 +1642,8 @@ void main() {
           // Space is illegal in a URL and must still be percent-encoded even
           // when reserved characters are preserved.
           expect(encodeQueryAllowingReserved('a b:c'), equals('a%20b:c'));
-        // A percent sign is encoded like any character, so an existing triplet is not kept.
-        expect(encodeQueryAllowingReserved('a%2Fb'), equals('a%252Fb'));
+          // A percent sign is encoded like any character, so an existing triplet is not kept.
+          expect(encodeQueryAllowingReserved('a%2Fb'), equals('a%252Fb'));
         },
       );
 
@@ -2122,6 +2122,30 @@ void main() {
           () => cookiePairs('region', ['a,b'], true),
           throwsA(namesRegion),
         );
+      },
+    );
+
+    test(
+      'a number that is not finite is refused in every parameter location',
+      tags: ['langdart108'],
+      () {
+        for (final value in [
+          double.nan,
+          double.infinity,
+          double.negativeInfinity,
+        ]) {
+          for (final location in ['path', 'query', 'header']) {
+            expect(
+              () => serializeValue(value, location, 'number', ''),
+              throwsA(isA<SerializationException>()),
+            );
+          }
+          expect(
+            () => stringify(value),
+            throwsA(isA<SerializationException>()),
+          );
+        }
+        expect(serializeValue(1.5, 'query', 'number', ''), equals('1.5'));
       },
     );
 

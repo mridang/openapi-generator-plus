@@ -1,5 +1,12 @@
 {{>api_info}}
+import 'dart:math';
+
+import 'api_client.dart';
 import 'api_http_response.dart';
+import 'clock.dart';
+import 'errors/api_exception.dart';
+import 'errors/network_exception.dart';
+import 'errors/network_timeout_exception.dart';
 
 /// The longest wait a `Retry-After` header can ask for.
 const Duration maxRetryAfter = Duration(seconds: 60);
@@ -70,4 +77,93 @@ DateTime? _tryParseHttpDate(String value, DateTime now) {
     return parsed.day == day ? parsed : null;
   }
   return null;
+}
+
+/// Whether a response with [status] is worth sending again: 408, 409, 429
+/// and every 5xx but 501 (not implemented, which no retry fixes).
+bool isRetryableStatus(int status) =>
+    status == 408 ||
+    status == 409 ||
+    status == 429 ||
+    (status >= 500 && status <= 599 && status != 501);
+
+/// Whether a network [failure] is a TLS or certificate failure. The shared
+/// loop cannot name the dart:io types (the web build has none), so it matches
+/// the type name or the platform text the transport carries in the message
+/// or the cause. A TLS failure is never retried: the same peer would fail the
+/// same handshake again.
+bool isTlsFailure(ApiException failure) {
+  final text = '${failure.message} ${failure.cause}';
+  return text.contains('TlsException') ||
+      text.contains('HandshakeException') ||
+      text.contains('CERTIFICATE_VERIFY_FAILED');
+}
+
+/// The wait before retry number [retries] (0 for the first): the server's
+/// `Retry-After` (seconds or an HTTP date) capped at 60 s, else 0.5 s doubling
+/// to 8 s less up to 25% jitter.
+Duration retryDelay(int retries, ResponseHeaders headers, DateTime now, bool jitter) {
+  final retryAfter = retryAfterOf(headers, now);
+  if (retryAfter != null) {
+    return retryAfter;
+  }
+  final seconds = min(0.5 * pow(2, retries).toDouble(), 8.0);
+  final jittered = seconds * (1 - 0.25 * (jitter ? Random().nextDouble() : 0));
+  return Duration(milliseconds: (jittered * 1000).round());
+}
+
+/// Sends an idempotent request that is not an API operation, such as the
+/// OpenID Connect discovery GET, under the retry settings of [client]: the
+/// same statuses and failures are retried as for an operation, within the
+/// client's end-to-end timeout. The transport default headers are left out.
+Future<ApiHttpResponse> sendIdempotent(
+  ApiClient client,
+  String method,
+  String url,
+  Map<String, String> headers,
+) async {
+  final maxRetries = client is RetryingApiClient ? client.maxRetries : 0;
+  final budget = client is RetryingApiClient ? client.timeoutMillis : null;
+  final clocked = client is ClockedApiClient ? client as ClockedApiClient : null;
+  final clock = clocked?.clock ?? const SystemClock();
+  final started = clock.elapsed();
+  int? left() => budget == null
+      ? null
+      : budget - (clock.elapsed() - started).inMilliseconds;
+  for (var retries = 0;; retries++) {
+    ApiHttpResponse? response;
+    NetworkException? failure;
+    try {
+      response = await client.sendRequest(
+        method,
+        url,
+        headers,
+        null,
+        timeout: retries == 0 ? null : left(),
+        noDefaultHeaders: true,
+      );
+    } on NetworkTimeoutException catch (e) {
+      /* A retry runs on what is left, and the text names the whole timeout. */
+      failure = retries == 0 || budget == null
+          ? e
+          : NetworkTimeoutException(
+              message: 'Request timed out after $budget ms', cause: e);
+    } on NetworkException catch (e) {
+      failure = e;
+    }
+    final again = response != null
+        ? isRetryableStatus(response.statusCode)
+        : failure is! NetworkTimeoutException && !isTlsFailure(failure!);
+    if (again && retries < maxRetries) {
+      final delay = retryDelay(retries, response?.headers ?? ResponseHeaders.empty,
+          clock.now(), clocked?.jitter ?? true);
+      final room = left();
+      if (room == null || delay.inMilliseconds < room) {
+        await clock.sleep(delay);
+        continue;
+      }
+    }
+    if (response != null) return response;
+    throw failure!;
+  }
 }

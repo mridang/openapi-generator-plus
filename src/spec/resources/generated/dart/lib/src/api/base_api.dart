@@ -459,11 +459,14 @@ class BaseApi {
             return '${e.key}=${e.value}';
           }).toList();
           final cookieStr = cookieParts.join('; ');
-          if (headers.containsKey('Cookie')) {
-            headers['Cookie'] = '${headers["Cookie"]}; $cookieStr';
-          } else {
-            headers['Cookie'] = cookieStr;
-          }
+          /* A Cookie header of the caller, in any case, is joined with the
+             credential, which comes last; an empty one counts as absent (D404). */
+          final own = headers.keys.firstWhere(
+            (name) => name.toLowerCase() == 'cookie',
+            orElse: () => 'Cookie',
+          );
+          final existing = headers[own] ?? '';
+          headers[own] = existing.isEmpty ? cookieStr : '$existing; $cookieStr';
         }
       }
 
@@ -630,8 +633,8 @@ class BaseApi {
             }
           } else if (replayable &&
               retries < maxRetriesLeft &&
-              _isRetryableStatus(response.statusCode)) {
-            final delay = _retryDelay(
+              isRetryableStatus(response.statusCode)) {
+            final delay = retryDelay(
               retries,
               response.headers,
               timeSource.now(),
@@ -669,8 +672,8 @@ class BaseApi {
             }.contains(method.toUpperCase()) &&
             retries < maxRetriesLeft &&
             failure is! NetworkTimeoutException &&
-            !_isTlsFailure(failure!)) {
-          final delay = _retryDelay(
+            !isTlsFailure(failure!)) {
+          final delay = retryDelay(
             retries,
             ResponseHeaders.empty,
             timeSource.now(),
@@ -736,15 +739,7 @@ class BaseApi {
     if (reply.statusCode >= 200 && reply.statusCode < 300) {
       return _StreamReply(reply);
     }
-    final bytes = await reply.readBounded(_streamErrorBodyLimit);
-    final contentType = reply.headers.value('content-type') ?? '';
-    return ApiHttpResponse(
-      statusCode: reply.statusCode,
-      body: AbstractApiClient.isTextContentType(contentType)
-          ? AbstractApiClient.decodeText(bytes, contentType)
-          : base64Encode(bytes),
-      headers: reply.headers,
-    );
+    return reply.readBounded(_streamErrorBodyLimit);
   }
 
   /// The most of an error body a stream call reads before it raises the error.
@@ -1044,26 +1039,6 @@ class BaseApi {
     });
   }
 
-  /// Whether a response with [status] is worth sending again: 408, 409, 429
-  /// and every 5xx but 501 (not implemented, which no retry fixes).
-  static bool _isRetryableStatus(int status) =>
-      status == 408 ||
-      status == 409 ||
-      status == 429 ||
-      (status >= 500 && status <= 599 && status != 501);
-
-  /// Whether a network [failure] is a TLS or certificate failure. The shared
-  /// loop cannot name the dart:io types (the web build has none), so it matches
-  /// the type name or the platform text the transport carries in the message
-  /// or the cause. A TLS failure is never retried: the same peer would fail the
-  /// same handshake again.
-  static bool _isTlsFailure(ApiException failure) {
-    final text = '${failure.message} ${failure.cause}';
-    return text.contains('TlsException') ||
-        text.contains('HandshakeException') ||
-        text.contains('CERTIFICATE_VERIFY_FAILED');
-  }
-
   /// Time left of the end-to-end timeout of [budgetMs] milliseconds, never
   /// negative.
   static Duration _budgetLeft(int budgetMs, int Function() elapsedMs) {
@@ -1080,25 +1055,6 @@ class BaseApi {
   ) =>
       budgetMs == null ||
       delay.inMilliseconds < _budgetLeft(budgetMs, elapsedMs).inMilliseconds;
-
-  /// The wait before retry number [retries] (0 for the first): the server's
-  /// `Retry-After` (seconds or an HTTP date) capped at 60 s, else 0.5 s doubling
-  /// to 8 s less up to 25% jitter.
-  static Duration _retryDelay(
-    int retries,
-    ResponseHeaders headers,
-    DateTime now,
-    bool jitter,
-  ) {
-    final retryAfter = retryAfterOf(headers, now);
-    if (retryAfter != null) {
-      return retryAfter;
-    }
-    final seconds = min(0.5 * pow(2, retries).toDouble(), 8.0);
-    final jittered =
-        seconds * (1 - 0.25 * (jitter ? Random().nextDouble() : 0));
-    return Duration(milliseconds: (jittered * 1000).round());
-  }
 
   /// Invoke an API operation and return the full result including status
   /// code, headers, and raw body alongside the deserialized data.
@@ -1585,7 +1541,7 @@ class BaseApi {
       }
     }
     parts.add(utf8.encode('--$boundary--\r\n'));
-    return BodySource.multipart(parts);
+    return multipartBody(parts);
   }
 
   /// Whether a request [body] can be sent again: a single-use [BodySource]
@@ -1620,7 +1576,7 @@ class BaseApi {
       _appendUnnamedPart(parts, boundary, part);
     }
     parts.add(utf8.encode('--$boundary--\r\n'));
-    return BodySource.multipart(parts);
+    return multipartBody(parts);
   }
 
   /// Appends one unnamed part of an ordered multipart body to [parts], with the encoding of its position.

@@ -28,7 +28,8 @@ enum Separator {
   static Separator fromJson(String value) {
     return Separator.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown Separator value: $value'),
+      orElse: () =>
+          throw ArgumentError("Unexpected value '$value' for enum Separator"),
     );
   }
 

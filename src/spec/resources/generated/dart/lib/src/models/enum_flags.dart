@@ -22,8 +22,9 @@ enum EnumFlagsFlagEnum {
   static EnumFlagsFlagEnum fromJson(bool value) {
     return EnumFlagsFlagEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown EnumFlagsFlagEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum EnumFlagsFlagEnum",
+      ),
     );
   }
 
@@ -48,8 +49,9 @@ enum EnumFlagsRatioEnum {
   static EnumFlagsRatioEnum fromJson(double value) {
     return EnumFlagsRatioEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown EnumFlagsRatioEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum EnumFlagsRatioEnum",
+      ),
     );
   }
 

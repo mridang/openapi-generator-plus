@@ -509,7 +509,10 @@ void main() {
 
         await auth.exchangeCode('a');
         await auth.exchangeCode('b');
-        await expectLater(auth.authHeadersAsync(), throwsA(isA<StateError>()));
+        await expectLater(
+          auth.authHeadersAsync(),
+          throwsA(isA<OAuth2TokenException>()),
+        );
 
         expect(client.bodies, hasLength(2));
         expect(client.bodies.any((b) => b.contains('ref1')), isFalse);

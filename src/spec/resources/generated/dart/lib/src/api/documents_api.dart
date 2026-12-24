@@ -37,7 +37,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   });
 
   /// `contentTypes` The content types to match.
-  /// `options` options for query, header, form, and cookie parameters
+  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
   @override
   Future<DocumentShapes> searchDocuments(
     SearchDocumentsOptions? options,

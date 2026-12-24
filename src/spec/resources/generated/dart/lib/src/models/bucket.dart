@@ -34,7 +34,8 @@ enum Bucket {
   static Bucket fromJson(int value) {
     return Bucket.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown Bucket value: $value'),
+      orElse: () =>
+          throw ArgumentError("Unexpected value '$value' for enum Bucket"),
     );
   }
 

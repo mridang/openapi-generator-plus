@@ -25,7 +25,8 @@ enum Color {
   static Color fromJson(String value) {
     return Color.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown Color value: $value'),
+      orElse: () =>
+          throw ArgumentError("Unexpected value '$value' for enum Color"),
     );
   }
 
