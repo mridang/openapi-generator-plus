@@ -87,4 +87,13 @@ class PresenceSyntaxTest {
         assertEquals("any", defaulted.write(true, true, true, false, key -> null).get("f"));
         assertEquals("any", defaulted.write(false, true, false, false, key -> null).get("f"));
     }
+
+    @Test
+    void aThreeStateValueTakesItsOwnPatternAndOtherwiseThatOfAnOptionalNullableOne() {
+        final PresenceSyntax states = new PresenceSyntax()
+                .form("own", "*", "any").form("own", PresenceSyntax.THREE_STATE, "%{name}.held")
+                .form("shared", "*", "any").form("shared", "nullable", "null");
+        assertEquals(Map.of("own", "id.held", "shared", "null"),
+                states.writeThreeState(Map.<String, Object>of("name", "id")::get));
+    }
 }

@@ -518,9 +518,9 @@ module {{moduleName}}
       # +attributes.key?+ tells them apart.
       # @type var three_state: Hash[Symbol, bool]
       three_state = {
-        {{#names}}
+        {{#threeStateNames}}
         {{{.}}}: true,
-        {{/names}}
+        {{/threeStateNames}}
       }
       THREE_STATE = three_state.freeze
 {{/vendorExtensions.rubyM.threeStateBlocks}}

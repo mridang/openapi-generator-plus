@@ -125,10 +125,12 @@ class JavaModelDescriptorTest {
     /** The shadow list is the imported types: a new importFor entry without a shadow is a defect. */
     @Test
     void everyImportedTypeIsShadowed() {
-        assertEquals(
-                new TreeSet<>(JAVA.importFor().keySet()),
-                new TreeSet<>(JavaModelDescriptor.IMPORTED_TYPES));
-        for (String name : JAVA.importFor().keySet()) {
+        // PatchValue is imported only under threeStateOptional, and only then no model may take its name
+        // (AbstractBetterCodegenTest covers it), so a run without the option keeps a schema of that name.
+        final TreeSet<String> imported = new TreeSet<>(JAVA.importFor().keySet());
+        imported.remove(ModelDescriptor.THREE_STATE_TYPE);
+        assertEquals(imported, new TreeSet<>(JavaModelDescriptor.IMPORTED_TYPES));
+        for (String name : imported) {
             assertEquals("Model" + name, JAVA.shadowedBuiltins().get(name));
         }
     }

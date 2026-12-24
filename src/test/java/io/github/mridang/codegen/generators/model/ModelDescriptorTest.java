@@ -37,7 +37,8 @@ import org.junit.jupiter.api.Test;
 class ModelDescriptorTest {
 
     private static final Set<Class<?>> CLOSED_SET = new java.util.HashSet<>(Arrays.<Class<?>>asList(
-            String.class, boolean.class, int.class, Map.class, Set.class, List.class, ShapeCodec.class));
+            String.class, boolean.class, int.class, Map.class, Set.class, List.class, ShapeCodec.class,
+            ModelDescriptor.FieldCell.class));
 
     private static void assertRejected(ModelDescriptor.Builder b, String message) {
         IllegalStateException e = assertThrows(IllegalStateException.class, b::build);
@@ -935,5 +936,29 @@ class ModelDescriptorTest {
         assertRejected(goBuilder().defaultedFieldCell(Presence.OPTIONAL_NULLABLE,
                 new ModelDescriptor.FieldCell("Nullable", "", ModelDescriptor.IfIndirect.SKIP)),
                 "defaulted field cell pattern must contain {0}");
+    }
+
+    @Test
+    void aThreeStateFieldTakesItsOwnCellAndIsReadThroughIt() {
+        final ModelDescriptor described = javaBuilder()
+                .threeStateFieldCell(new ModelDescriptor.FieldCell("PatchValue<{0}>", "",
+                        ModelDescriptor.IfIndirect.SKIP), "{0}.value()")
+                .build();
+        assertEquals("PatchValue<{0}>", described.threeStateFieldCell().type());
+        assertEquals("name.value()", described.threeStateValue("name"));
+    }
+
+    @Test
+    void aLanguageThatTellsTheThreeStatesApartByItselfKeepsItsNullableCell() {
+        final ModelDescriptor described = javaBuilder().build();
+        assertEquals(described.fieldCell(Presence.OPTIONAL_NULLABLE).type(), described.threeStateFieldCell().type());
+        assertEquals("name", described.threeStateValue("name"));
+    }
+
+    @Test
+    void aThreeStateCellWithoutTheValueHoleIsRejected() {
+        assertRejected(goBuilder().threeStateFieldCell(
+                new ModelDescriptor.FieldCell("PatchValue", "", ModelDescriptor.IfIndirect.SKIP), "{0}"),
+                "three-state field cell pattern must contain {0}");
     }
 }

@@ -6604,4 +6604,81 @@ class AbstractBetterCodegenTest {
         .filter(message -> message.contains("declares no model"))
         .toList());
   }
+
+    private static final String PATCHED = """
+            openapi: 3.1.0
+            info: {title: Small, version: 1.0.0}
+            paths:
+              /things:
+                post:
+                  operationId: addThing
+                  requestBody:
+                    content: {application/json: {schema: {$ref: '#/components/schemas/Thing'}}}
+                  responses: {'204': {description: Added}}
+                patch:
+                  operationId: editThing
+                  requestBody:
+                    content: {application/json: {schema: {$ref: '#/components/schemas/Edit'}}}
+                  responses: {'204': {description: Edited}}
+            components:
+              schemas:
+                Thing:
+                  type: object
+                  properties: {title: {type: [string, 'null']}}
+                Edit:
+                  type: object
+                  properties: {title: {type: [string, 'null']}}
+                PatchValue:
+                  type: object
+                  properties: {title: {type: string}}
+            """;
+
+    /** The text of every generated file whose name holds the word, whatever the language's file casing. */
+    private static String filesNamed(final Map<String, byte[]> files, final String word) {
+        final StringBuilder out = new StringBuilder();
+        files.forEach((path, bytes) -> {
+            final String name = path.substring(path.lastIndexOf('/') + 1).replace("_", "").replace("-", "");
+            if (name.toLowerCase(java.util.Locale.ROOT).startsWith(word + ".") && !path.endsWith(".rbs")) {
+                out.append(new String(bytes, java.nio.charset.StandardCharsets.UTF_8));
+            }
+        });
+        return out.toString();
+    }
+
+    /** What the model of a PATCH body holds in each language only when its properties have three states (D460). */
+    private static final Map<String, String> THREE_STATE_MARKS = Map.ofEntries(
+            Map.entry("csharp", "PatchValue<string?> Title"),
+            Map.entry("dart", "PatchValue<String> title"),
+            Map.entry("elixir", "PatchValue.absent()"),
+            Map.entry("go", "Nullable[string]"),
+            Map.entry("java", "PatchValue<String> title"),
+            Map.entry("kotlin", "PatchValue<String>"),
+            Map.entry("node", "=== null) !=="),
+            Map.entry("php", "PatchValue::Absent"),
+            Map.entry("python", "in self.model_fields_set"),
+            Map.entry("ruby", "THREE_STATE"),
+            Map.entry("rust", "Option<Option<String>>"),
+            Map.entry("swift", "PatchValue<String>"));
+
+    @Test
+    @DisplayName("threeStateOptional gives only the properties of a PATCH body three states, in every language")
+    void threeStatesAreThoseOfAPatchBodyOnly() {
+        THREE_STATE_MARKS.forEach((language, mark) -> {
+            final Map<String, byte[]> files = io.github.mridang.codegen.InMemoryGenerator.generate(
+                    PATCHED, language, Map.of("threeStateOptional", "true"));
+            assertTrue(filesNamed(files, "edit").contains(mark), language + ": " + filesNamed(files, "edit"));
+            assertFalse(filesNamed(files, "thing").contains(mark), language);
+        });
+    }
+
+    @Test
+    @DisplayName("without threeStateOptional a PATCH body is like any other and a schema may be named PatchValue")
+    void noStateIsAddedByDefault() {
+        THREE_STATE_MARKS.forEach((language, mark) -> {
+            final Map<String, byte[]> files =
+                    io.github.mridang.codegen.InMemoryGenerator.generate(PATCHED, language, Map.of());
+            assertFalse(filesNamed(files, "edit").contains(mark), language + ": " + filesNamed(files, "edit"));
+            assertFalse(filesNamed(files, "patchvalue").isEmpty(), language);
+        });
+    }
 }

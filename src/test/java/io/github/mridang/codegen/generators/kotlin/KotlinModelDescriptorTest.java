@@ -301,7 +301,10 @@ class KotlinModelDescriptorTest {
     @Test
     void everyImportedTypeIsShadowed() {
         for (String name : KOTLIN.importFor().keySet()) {
-            assertEquals("Model" + name, KOTLIN.shadowedBuiltins().get(name));
+            // PatchValue is imported only under threeStateOptional, and only then no model may take its name.
+            if (!name.equals(ModelDescriptor.THREE_STATE_TYPE)) {
+                assertEquals("Model" + name, KOTLIN.shadowedBuiltins().get(name));
+            }
         }
         assertEquals("ModelDuration", NamePipeline.apply("Duration", CasingKind.TYPE, KOTLIN, "Duration"));
     }

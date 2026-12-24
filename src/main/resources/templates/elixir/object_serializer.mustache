@@ -779,12 +779,12 @@ defmodule {{moduleName}}.ObjectSerializer do
             is_nil(value) ->
               acc
 
-{{#threeStateOptional}}
+{{#threeStateSections}}
             # An absent property of a PATCH body is left out (D460).
             {{moduleName}}.{{threeStateType}}.absent?(value) ->
               acc
 
-{{/threeStateOptional}}
+{{/threeStateSections}}
             true ->
               Map.put(acc, json_key, sanitize_property(value, Map.get(types, attr), attr))
           end
@@ -1673,7 +1673,7 @@ defmodule {{moduleName}}.ObjectSerializer do
       %_{} = instance, acc ->
         instance
         |> Map.from_struct()
-        |> Enum.reject(fn {_k, v} -> is_nil(v){{#threeStateOptional}} or {{moduleName}}.{{threeStateType}}.absent?(v){{/threeStateOptional}} end)
+        |> Enum.reject(fn {_k, v} -> is_nil(v){{#threeStateSections}} or {{moduleName}}.{{threeStateType}}.absent?(v){{/threeStateSections}} end)
         |> Map.new()
         |> then(&Map.merge(acc, &1))
 
