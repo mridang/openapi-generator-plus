@@ -327,23 +327,20 @@ module Petstore::Client
     #   headers are not added. Used for the OAuth2 token and OIDC discovery
     #   requests, which go to the identity provider and must not carry the
     #   credentials meant for the API (F860).
+    # @param cancellation_token [CancellationToken, nil] cancels this call alone, in
+    #   addition to the transport's own token
     # @param on_retry [Proc, nil] called with a {RetryInfo} before the wait of
     #   each retry; an error it raises is swallowed
     # @return [ApiHttpResponse] the HTTP response
     def send_request(method, url, headers, body, no_redirect: false, retry_headers: nil, no_default_headers: false,
-                     timeout: nil, max_retries: nil, on_retry: nil)
-    # @param cancellation_token [CancellationToken, nil] cancels this call alone, in
-    #   addition to the transport's own token
-    # @return [ApiHttpResponse] the HTTP response
-    def send_request(method, url, headers, body, no_redirect: false, retry_headers: nil, no_default_headers: false,
-                     timeout: nil, max_retries: nil, cancellation_token: nil)
+                     timeout: nil, max_retries: nil, cancellation_token: nil, on_retry: nil)
       validate_header_values!(headers)
       validate_header_values!(@transport_options.default_headers) unless no_default_headers
       enter_request
       begin
         with_client_cancellation(cancellation_token) do
           perform_request(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout,
-                          max_retries, on_retry)
+                          max_retries, guarded_notice(on_retry, cancellation_token))
         end
       ensure
         leave_request
@@ -388,7 +385,7 @@ module Petstore::Client
       begin
         response = with_client_cancellation do
           perform_stream(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout,
-                         max_retries, idle_ms, on_retry)
+                         max_retries, idle_ms, guarded_notice(on_retry))
         end
         handed_over = true
         # The body is part of the call: the client-level token stays bound to it
@@ -926,21 +923,30 @@ module Petstore::Client
     end
 
     # Tells +on_retry+ that attempt number +attempt+ failed and that the next one
-    # is sent after +delay+ seconds. An error it raises is swallowed, so the call
-    # goes on, unless the client-level token was cancelled meanwhile: that
-    # interruption reaches this thread as an error too.
+    # is sent after +delay+ seconds.
     def notify_retry(on_retry, attempt, delay, response, failure)
-      begin
-        on_retry.call(
-          RetryInfo.new(
-            attempt: attempt, delay: ISO8601::Duration.new(format('PT%.9fS', delay)),
-            status_code: response ? response.status.to_i : 0, error: failure
-          )
+      on_retry.call(
+        RetryInfo.new(
+          attempt: attempt, delay: ISO8601::Duration.new(format('PT%.9fS', delay)),
+          status_code: response ? response.status.to_i : 0, error: failure
         )
-      rescue StandardError
-        nil
+      )
+    end
+
+    # +on_retry+ with every error it raises swallowed, so the call goes on. The
+    # cancellation of a token reaches this thread as an error too, so the tokens
+    # are checked afterwards: a cancelled call never starts the wait.
+    def guarded_notice(on_retry, call_token = nil)
+      return nil if on_retry.nil?
+
+      lambda do |info|
+        begin
+          on_retry.call(info)
+        rescue StandardError
+          nil
+        end
+        raise Errors::CancelledException if [@transport_options.cancellation_token, call_token].any? { |token| token&.cancelled? }
       end
-      raise Errors::CancelledException if @transport_options.cancellation_token&.cancelled?
     end
 
     # End the retrying: raise the last network failure, or hand back the last

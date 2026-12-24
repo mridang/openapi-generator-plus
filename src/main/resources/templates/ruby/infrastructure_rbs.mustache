@@ -797,6 +797,7 @@
     def release_connection: () -> void
     def transmit: (Symbol | String, String, Hash[String, String], untyped, bool, Float?, bool, Numeric?, ?StreamSpec?) -> untyped
     def transmit_with_retries: (Symbol | String, String, Hash[String, String], untyped, bool, Float?, (^() -> Hash[String, String])?, bool, Numeric?, Integer, ?StreamSpec?, ?(^(RetryInfo) -> untyped)?) -> untyped
+    def guarded_notice: ((^(RetryInfo) -> untyped)?, ?CancellationToken?) -> (^(RetryInfo) -> untyped)?
     def notify_retry: (^(RetryInfo) -> untyped, Integer, Float, untyped, Errors::NetworkException?) -> void
     def give_up: (Errors::NetworkException?, untyped) -> untyped
     def retryable_network_error?: (Errors::NetworkException) -> bool

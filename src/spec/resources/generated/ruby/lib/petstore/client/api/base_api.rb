@@ -229,11 +229,9 @@ module Petstore::Client
         headers['Content-Type'] = selected['Content-Type'] if selected['Content-Type']
         merge_call_headers(headers, @config.default_headers)
         headers.merge!(header_params)
-        merge_call_headers(headers, request_options.headers) if request_options&.headers
-        add_idempotency_key(headers, method)
-        own_headers = request_options&.headers || {}
         call_headers = option_of(request_options, :headers)
         merge_call_headers(headers, call_headers) if call_headers
+        add_idempotency_key(headers, method)
         own_headers = call_headers || {}
         # A 401 to the caller's own Authorization says nothing about the
         # authenticator's credential, so nothing is renewed and nothing is sent again.
@@ -571,6 +569,8 @@ module Petstore::Client
         return if name.nil? || headers.keys.any? { |existing| existing.casecmp?(name) }
 
         headers[name] = SecureRandom.uuid
+      end
+
       # The query of a +request+ call as the Hash the pipeline encodes: a string,
       # number or boolean value, or a list of those; a +nil+ value is left out.
       def request_query(query)
