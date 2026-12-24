@@ -976,7 +976,7 @@ describe {{moduleName}}::Api::StoreApi do
     # bhv: headers501
     it 'a declared list header reads every line of a repeated header and keeps empty items' do
       headers = {{moduleName}}::Api::Options::GetMemoResponseHeaders.from_headers(
-        { 'X-Labels' => ['a', 'b, c,'] }
+        {{moduleName}}::ResponseHeaders.new({ 'X-Labels' => ['a', 'b, c,'] })
       )
 
       _(headers.x_labels).must_equal ['a', 'b', 'c', '']

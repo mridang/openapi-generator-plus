@@ -975,7 +975,7 @@ describe Petstore::Client::Api::StoreApi do
     # bhv: headers501
     it 'a declared list header reads every line of a repeated header and keeps empty items' do
       headers = Petstore::Client::Api::Options::GetMemoResponseHeaders.from_headers(
-        { 'X-Labels' => ['a', 'b, c,'] }
+        Petstore::Client::ResponseHeaders.new({ 'X-Labels' => ['a', 'b, c,'] })
       )
 
       _(headers.x_labels).must_equal ['a', 'b', 'c', '']
