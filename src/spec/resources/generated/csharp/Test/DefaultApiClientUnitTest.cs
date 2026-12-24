@@ -1733,6 +1733,26 @@ public class DefaultApiClientUnitTest
         DefaultApiClient.ValidateMultipartFilename("file.png");
     }
 
+    [Theory(
+        DisplayName = "a multipart field name with a line break or NUL is refused with the field name text"
+    )]
+    [Trait("bhv", "langcsharp081")]
+    [InlineData("a\rb")]
+    [InlineData("a\nb")]
+    [InlineData("a\0b")]
+    public void AMultipartFieldNameWithALineBreakOrNULIsRefusedWithTheFieldNameText(string name)
+    {
+        var ex = Assert.Throws<ArgumentException>(() =>
+            DefaultApiClient.ValidateMultipartFieldName(name)
+        );
+        Assert.StartsWith(
+            "multipart field name must not contain CR, LF, or NUL characters",
+            ex.Message,
+            StringComparison.Ordinal
+        );
+        DefaultApiClient.ValidateMultipartFieldName("plain");
+    }
+
     [Fact(
         DisplayName = "a response body with a declared ISO-8859-1 charset is decoded to UTF-8 text"
     )]

@@ -1524,6 +1524,7 @@ PetstoreClient.DefaultApiClient: public bool Jitter { get; }
 PetstoreClient.DefaultApiClient: public static readonly System.Collections.Generic.IReadOnlySet<string> SensitiveHeaderNames
 PetstoreClient.DefaultApiClient: public static string BuildFilenameDirective(string filename)
 PetstoreClient.DefaultApiClient: public static string Rfc5987EncodeValue(string s)
+PetstoreClient.DefaultApiClient: public static void ValidateMultipartFieldName(string? name)
 PetstoreClient.DefaultApiClient: public static void ValidateMultipartFilename(string? filename)
 PetstoreClient.DefaultApiClient: public string? ProxyAuthorizationHeader { get; }
 PetstoreClient.DefaultApiClient: public void Dispose()

@@ -2304,6 +2304,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         );
         foreach (System.Text.Json.JsonProperty property in document.RootElement.EnumerateObject())
         {
+            ValidateMultipartFieldName(property.Name);
             _ = nested.Named.TryGetValue(property.Name, out ValueSerializer.PartEncoding? declared);
             IEnumerable<System.Text.Json.JsonElement> items =
                 property.Value.ValueKind == System.Text.Json.JsonValueKind.Array
@@ -2366,6 +2367,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         ValueSerializer.EncodedPart? encoding
     )
     {
+        ValidateMultipartFieldName(name);
         if (encoding is not null && IsNestedMultipart(encoding))
         {
             MultipartContent nestedContent = NestedPartContent(value, encoding, serializer);
@@ -2411,7 +2413,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 multipart.Add(ApplyPartEncoding(fileContent, encoding));
                 break;
             case string s:
-                ValidateMultipartFilename(name);
                 StringContent stringContent = BuildTextPart(s);
                 _ = stringContent.Headers.Remove("Content-Disposition");
                 _ = stringContent.Headers.TryAddWithoutValidation(
@@ -2428,7 +2429,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                        canonical Stringify form (true, not True; invariant
                        culture; .fff+00:00 date-times; enum wire values). Only
                        models, maps and other objects become JSON parts. */
-                    ValidateMultipartFilename(name);
                     StringContent scalarContent = BuildTextPart(ObjectSerializer.Stringify(value));
                     _ = scalarContent.Headers.Remove("Content-Disposition");
                     _ = scalarContent.Headers.TryAddWithoutValidation(
@@ -2441,7 +2441,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 }
                 else
                 {
-                    ValidateMultipartFilename(name);
                     /* Route the model part through the SDK's configured
                        ObjectSerializer rather than a bare
                        JsonSerializer.Serialize(value) call. The bare call would
@@ -2594,6 +2593,30 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 throw new ArgumentException(
                     "multipart filename must not contain CR, LF, or NUL characters",
                     nameof(filename)
+                );
+            }
+        }
+    }
+
+    /// <summary>
+    /// Rejects multipart field names that would allow Content-Disposition
+    /// header injection or smuggling. Throws <see cref="ArgumentException"/>
+    /// when the name contains CR, LF, or NUL characters.
+    /// </summary>
+    /// <param name="name">The field name to validate.</param>
+    public static void ValidateMultipartFieldName(string? name)
+    {
+        if (name is null)
+        {
+            return;
+        }
+        foreach (char c in name)
+        {
+            if (c == '\r' || c == '\n' || c == '\0')
+            {
+                throw new ArgumentException(
+                    "multipart field name must not contain CR, LF, or NUL characters",
+                    nameof(name)
                 );
             }
         }
