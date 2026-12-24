@@ -94,9 +94,10 @@ A native binary knows only the classes, members and resources it was told about 
 
 These points differ from the JVM image:
 
-* A JVM option is an argument of the binary itself: `-Xmx4g`, or `-Dformatter.parallelism=2`, `-Dcodegen.threads=1` and the other system properties of this page. `JAVA_OPTS` and `CODEGEN_NAME_CACHE_SIZE` belong to the entrypoint of the JVM image and are not read. The heap may grow to 80 % of the memory unless `-Xmx` says otherwise.
+* A JVM option is an argument of the binary itself: `-Xmx4g`, or `-Dformatter.parallelism=2`, `-Dcodegen.threads=1` and the other system properties of this page. `JAVA_OPTS` and `CODEGEN_NAME_CACHE_SIZE` belong to the entrypoint of the JVM image and are not read. So `-Dname=value` is always a system property; write `--global-property models=Pet` for the option that `-D` is short for. The heap may grow to 80 % of the memory unless `-Xmx` says otherwise.
 * The JVM options file, the AOT cache and class data sharing do not apply, because nothing is loaded or compiled at run time.
-* A `RUN_SCRIPT` script runs on the JavaScript engine in the binary. It can use the OpenAPI model classes and the public types of `java.util`, `java.util.function` and `java.util.stream`; `Java.type` finds no other class of the JDK.
+* A `RUN_SCRIPT` script runs on the JavaScript engine in the binary. It can use the OpenAPI model classes and the public types of `java.util`, `java.util.function` and `java.util.stream`; `Java.type` finds no other class of the JDK. A script that fails, for this reason or another, is reported as an error in the log and leaves the document as it was, as on the JVM.
+* A small document is generated several times faster, because nothing has to start or warm up. On a very large one (the Cloudflare document has 4,000 operations) the JVM is about a quarter faster in wall time, since it collects garbage and compiles hot methods on the other cores, while the binary uses about half the processor time.
 * The formatters run in Docker containers, as they do from the JVM. The binary starts them when it finds `docker` on the `PATH`; without it, in the native image for example, or with `SKIP_DOCKER_FORMAT=true`, it says in the log which formatter it skipped and leaves the files as the templates wrote them.
 * A generator, a template engine or a normaliser class of your own on the class path cannot be added, since there is no class path. Use the jars for that. A folder of your own templates (`--template-dir`) works.
 
