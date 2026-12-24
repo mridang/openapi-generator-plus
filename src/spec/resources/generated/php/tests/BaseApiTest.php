@@ -360,7 +360,7 @@ test('the replay after a 401 is retried under the retries of the call', function
     $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object', null, maxRetries: 1);
 
     expect(count($attempts))->toBe(3);
-})->group('retries063');
+})->group('langphp081');
 
 test('a query parameter whose value is empty or unset produces no query entry at all', function (): void {
     $client = new CapturingApiClient();

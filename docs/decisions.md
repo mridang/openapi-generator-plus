@@ -1607,3 +1607,6 @@ No text carries parser detail or the name of a class of the platform.
 ## Decision numbers in use
 
 D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D341 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+## Decision numbers in use
+
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D341 onward are free on this branch. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
