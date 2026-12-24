@@ -558,6 +558,24 @@ class TestTransportOptionsBehaviours:
                 TransportOptions(max_response_bytes=value)
             assert str(direct.value) == message
 
+    @pytest.mark.bhv("retries069")
+    def test_an_idempotency_header_is_off_by_default_and_a_name_that_is_not_a_valid_header_name_is_refused(self) -> None:
+        assert TransportOptions.builder().build().idempotency_header is None
+        assert TransportOptions().idempotency_header is None
+
+        opts = TransportOptions.builder().idempotency_header('{{idempotency.exampleHeader}}').build()
+        assert opts.idempotency_header == '{{idempotency.exampleHeader}}'
+        assert "idempotency_header='{{idempotency.exampleHeader}}'" in repr(opts)
+
+        for name in ('', 'Idempotency Key', 'Key:', 'Key\r\nX-Evil', 'Key\n', 'Clé'):
+            message = f"Invalid idempotencyHeader: must be a valid HTTP header name (got '{name}')"
+            with pytest.raises(ValueError) as exc_info:
+                TransportOptions.builder().idempotency_header(name)
+            assert str(exc_info.value) == message
+            with pytest.raises(ValueError) as direct:
+                TransportOptions(idempotency_header=name)
+            assert str(direct.value) == message
+
     @pytest.mark.bhv("transport802")
     def test_a_decoder_registered_under_a_non_token_name_or_under_identity_is_refused_naming_the_name(self) -> None:
         for name in ('', 'x reverse', 'x,reverse', 'identity', 'Identity'):
