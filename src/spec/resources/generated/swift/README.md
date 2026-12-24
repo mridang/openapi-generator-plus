@@ -389,7 +389,7 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
         }
         if let errorType = SpanObserver.errorType(of: outcome) {
             attributes["error.type"] = .string(errorType)
-            span.status = .error(description: errorType)
+            span.status = .error(description: "")
         }
         span.setAttributes(attributes)
         span.end()

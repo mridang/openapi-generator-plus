@@ -379,6 +379,18 @@ class ModelDecisionsTest {
     }
 
     @Test
+    void aPlainNumberVariantOfAGoUnionIsNamedAfterTheFloatNotTheDecimal() {
+        TypeNode.Scalar plain = new TypeNode.Scalar(TypeNode.ScalarKind.DECIMAL,
+                TypeNode.Origin.UNFORMATTED_NUMBER, TypeNode.Wire.JSON_NUMBER, null);
+        ModelGraph g = ModelGraph.of(java.util.Arrays.<Model>asList(
+                new UnionModel(ModelId.of("Seconds"), null, java.util.Arrays.asList(
+                        new Model.Variant("number", null, plain)), null)),
+                java.util.Collections.<String>emptyList());
+        assertEquals("Float64", ModelDecisions.decide(g, io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR)
+                .variantName(ModelId.of("Seconds"), 0));
+    }
+
+    @Test
     void aUnionAliasNameGivesWayToASchemaOfThatName() {
         ModelGraph g = ModelGraph.of(java.util.Arrays.<Model>asList(
                 new ObjectModel(ModelId.of("PetType"), null, java.util.Collections.<Model.Field>emptyList(), null, null, null),

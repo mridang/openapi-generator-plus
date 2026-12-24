@@ -1191,8 +1191,8 @@ func petstore/pkg/models.NewDossierParcel(int64) *petstore/pkg/models.DossierPar
 func petstore/pkg/models.NewDossierRecord(float64) *petstore/pkg/models.DossierRecord
 func petstore/pkg/models.NewDossierRemainder() *petstore/pkg/models.DossierRemainder
 func petstore/pkg/models.NewDossierSeconds(...any) petstore/pkg/models.DossierSeconds
-func petstore/pkg/models.NewDossierSecondsFromDecimal(float64) petstore/pkg/models.DossierSeconds
-func petstore/pkg/models.NewDossierSecondsFromDecimal2(float64) petstore/pkg/models.DossierSeconds
+func petstore/pkg/models.NewDossierSecondsFromFloat64(float64) petstore/pkg/models.DossierSeconds
+func petstore/pkg/models.NewDossierSecondsFromFloat642(float64) petstore/pkg/models.DossierSeconds
 func petstore/pkg/models.NewDossierSigner() *petstore/pkg/models.DossierSigner
 func petstore/pkg/models.NewDossierStanding(string) *petstore/pkg/models.DossierStanding
 func petstore/pkg/models.NewDossierStep() *petstore/pkg/models.DossierStep
@@ -3001,10 +3001,10 @@ method (petstore/pkg/models.DossierRemainder).WithoutForm() petstore/pkg/models.
 method (petstore/pkg/models.DossierRemainder).WithoutOther() petstore/pkg/models.DossierRemainder
 method (petstore/pkg/models.DossierRemainder).WithoutSeal() petstore/pkg/models.DossierRemainder
 method (petstore/pkg/models.DossierSeconds).ActualInstance() any
-method (petstore/pkg/models.DossierSeconds).AsDecimal() (float64, bool)
-method (petstore/pkg/models.DossierSeconds).AsDecimal2() (float64, bool)
-method (petstore/pkg/models.DossierSeconds).IsDecimal() bool
-method (petstore/pkg/models.DossierSeconds).IsDecimal2() bool
+method (petstore/pkg/models.DossierSeconds).AsFloat64() (float64, bool)
+method (petstore/pkg/models.DossierSeconds).AsFloat642() (float64, bool)
+method (petstore/pkg/models.DossierSeconds).IsFloat64() bool
+method (petstore/pkg/models.DossierSeconds).IsFloat642() bool
 method (petstore/pkg/models.DossierSeconds).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DossierSeconds).MatchedInstances() []any
 method (petstore/pkg/models.DossierSigner).MarshalJSON() ([]byte, error)

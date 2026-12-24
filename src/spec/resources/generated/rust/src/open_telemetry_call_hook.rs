@@ -217,8 +217,8 @@ impl CallObserver for Observer {
             ));
         }
         if let Some(error_type) = error_type {
-            span.set_attribute(KeyValue::new("error.type", error_type.clone()));
-            span.set_status(Status::error(error_type));
+            span.set_attribute(KeyValue::new("error.type", error_type));
+            span.set_status(Status::error(""));
         }
         span.end();
 

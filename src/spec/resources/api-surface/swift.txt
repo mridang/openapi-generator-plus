@@ -1745,12 +1745,12 @@ PetstoreClient.DossierSeconds: func matchedInstances() -> [Any]
 PetstoreClient.DossierSeconds: init(from: any Decoder) throws
 PetstoreClient.DossierSeconds: init?(_: [Any])
 PetstoreClient.DossierSeconds: static func == (: DossierSeconds,: DossierSeconds) -> Bool
-PetstoreClient.DossierSeconds: static func fromExactDecimal(_: Double) -> DossierSeconds
-PetstoreClient.DossierSeconds: static func fromExactDecimal2(_: Double) -> DossierSeconds
-PetstoreClient.DossierSeconds: var asExactDecimal2: Double? { get }
-PetstoreClient.DossierSeconds: var asExactDecimal: Double? { get }
-PetstoreClient.DossierSeconds: var isExactDecimal2: Bool { get }
-PetstoreClient.DossierSeconds: var isExactDecimal: Bool { get }
+PetstoreClient.DossierSeconds: static func fromDouble(_: Double) -> DossierSeconds
+PetstoreClient.DossierSeconds: static func fromDouble2(_: Double) -> DossierSeconds
+PetstoreClient.DossierSeconds: var asDouble2: Double? { get }
+PetstoreClient.DossierSeconds: var asDouble: Double? { get }
+PetstoreClient.DossierSeconds: var isDouble2: Bool { get }
+PetstoreClient.DossierSeconds: var isDouble: Bool { get }
 PetstoreClient.DossierSigner: conforms to Swift.Decodable
 PetstoreClient.DossierSigner: conforms to Swift.Encodable
 PetstoreClient.DossierSigner: conforms to Swift.Equatable

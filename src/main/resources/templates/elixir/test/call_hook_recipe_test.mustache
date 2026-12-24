@@ -225,7 +225,7 @@ defmodule {{moduleName}}.CallHookRecipeTest do
       span = next_span()
       assert span.attributes["error.type"] == Integer.to_string(status)
       assert span.attributes["http.response.status_code"] == status
-      assert {:status, :error, _message} = span.status
+      assert {:status, :error, ""} = span.status
     end
   end
 
