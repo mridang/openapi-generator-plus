@@ -29,9 +29,12 @@ defmodule {{moduleName}}.ComposedSchemaTest do
       # Python / Swift / Dart / Go / Rust.
       json = ~s({"foodType":"raw","calories":300})
 
-      assert_raise {{moduleName}}.Errors.SerializationException, fn ->
-        {{moduleName}}.ObjectSerializer.deserialize(json, "PetFood")
-      end
+      err =
+        assert_raise {{moduleName}}.Errors.SerializationException, fn ->
+          {{moduleName}}.ObjectSerializer.deserialize(json, "PetFood")
+        end
+
+      assert err.message == "Unknown discriminator value 'raw' for property 'foodType' of PetFood"
     end
 
     @tag bhv: "unions015"
@@ -41,9 +44,12 @@ defmodule {{moduleName}}.ComposedSchemaTest do
       # Aligns Elixir with Python / Swift / PHP / Ruby / Dart / Rust.
       json = ~s({"weightKg":2.5})
 
-      assert_raise {{moduleName}}.Errors.SerializationException, fn ->
-        {{moduleName}}.ObjectSerializer.deserialize(json, "PetFood")
-      end
+      err =
+        assert_raise {{moduleName}}.Errors.SerializationException, fn ->
+          {{moduleName}}.ObjectSerializer.deserialize(json, "PetFood")
+        end
+
+      assert err.message == "Missing discriminator property 'foodType' for PetFood"
     end
 
     @tag bhv: "langelixir003"
@@ -382,6 +388,19 @@ defmodule {{moduleName}}.ComposedSchemaTest do
       assert serialized =~ "Spay"
       assert serialized =~ "durationMinutes"
       assert serialized =~ "45"
+
+      # The merged object keeps the order of the variants and of their properties.
+      assert serialized == json
+    end
+
+    @tag bhv: "langelixir112"
+    test "an any Of composite that holds no variant is refused when it is serialized" do
+      error =
+        assert_raise {{moduleName}}.Errors.SerializationException, fn ->
+          {{moduleName}}.ObjectSerializer.serialize(%{{moduleName}}.AnyOfComposite{})
+        end
+
+      assert error.message == "An anyOf value that holds no variant cannot be serialized"
     end
 
     @tag bhv: "unions010"
@@ -404,6 +423,19 @@ defmodule {{moduleName}}.ComposedSchemaTest do
       refute serialized =~ "from-medication"
       # `notes` appears exactly once — no duplicate key.
       assert length(String.split(serialized, ~s("notes"))) == 2
+    end
+
+    @tag bhv: "langelixir113"
+    test "an any Of keeps every variant that decodes even when the payload shares no key with it" do
+      candidates = [
+        fn data -> {{moduleName}}.ObjectSerializer.convert_to_type(data, "Category") end,
+        fn data -> {{moduleName}}.ObjectSerializer.convert_to_type(data, "Tag") end
+      ]
+
+      assert {:ok, %{{moduleName}}.AnyOfComposite{instances: instances}} =
+               {{moduleName}}.ObjectSerializer.match_any_of(%{"unrelated" => 1}, candidates)
+
+      assert [%{{moduleName}}.Models.Category{}, %{{moduleName}}.Models.Tag{}] = instances
     end
 
     @tag bhv: "unions005"

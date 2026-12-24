@@ -3870,6 +3870,28 @@ import FoundationNetworking
         #expect(sent == 0)
     }
 
+    /* A default header and a per-call header are refused alike when they hold a line break or a NUL byte. */
+    // bhv: langswift102
+    @Test("a default header and a per call header holding a line break or a NUL byte are refused before sending")
+    func testADefaultHeaderAndAPerCallHeaderHoldingALineBreakOrANULByteAreRefusedBeforeSending() async throws {
+        var sent = 0
+        let transport = try TransportOptionsBuilder()
+            .defaultHeader(name: "X-Trace", value: "a\r\nInjected: 1").build()
+        let (client, origin) = try makeClient(transport: transport) { _ in
+            sent += 1
+            return (Data("{}".utf8), 200, [:])
+        }
+        await #expect(throws: ConfigurationException.self) {
+            _ = try await client.sendRequest(
+                method: "GET", url: origin + "/headers", headers: [:], body: nil)
+        }
+        await #expect(throws: ConfigurationException.self) {
+            _ = try await client.sendRequest(
+                method: "GET", url: origin + "/headers", headers: ["X-Trace": "a\u{0}b"], body: nil)
+        }
+        #expect(sent == 0)
+    }
+
     /* Closing while a request is in flight releases the transport only after that request finishes, once. */
     // bhv: lifecycle037
     @Test("closing during in flight requests releases resources only after the last one finishes")

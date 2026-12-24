@@ -385,7 +385,19 @@ public final class RustClientView {
 
     /** The authors of the package as the manifest lists them, when the client names any. */
     public List<String> authorsManifestLines() {
-        return OptionalBlock.of(OptionalBlock.isSet(data.get("hasAuthors")) ? "authors = [" + authorText(true) + "]" : null);
+        if (OptionalBlock.isSet(data.get("hasAuthors"))) {
+            return OptionalBlock.of("authors = [" + authorText(true) + "]");
+        }
+        return OptionalBlock.of(contactAuthor());
+    }
+
+    /** The contact of the specification as a manifest author, {@code Name <email>}, when it names one. */
+    @Nullable
+    private String contactAuthor() {
+        final String name = OptionalBlock.isSet(data.get("infoContactName")) ? RustTexts.text(data.get("infoContactName")) : "";
+        final String email = OptionalBlock.isSet(data.get("infoContactEmail")) ? RustTexts.text(data.get("infoContactEmail")) : "";
+        final String author = name.isEmpty() ? email : email.isEmpty() ? name : name + " <" + email + ">";
+        return author.isEmpty() ? null : "authors = [\"" + RustModelDescriptor.DESCRIPTOR.stringBody(author) + "\"]";
     }
 
     /** The authors of the package as the README lists them, when the client names any. */

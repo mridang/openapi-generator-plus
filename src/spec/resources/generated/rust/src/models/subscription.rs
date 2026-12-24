@@ -45,7 +45,7 @@ impl<'de> serde::Deserialize<'de> for SubscriptionIntervalEnum {
             "month" => Ok(SubscriptionIntervalEnum::MONTHLY),
             "year" => Ok(SubscriptionIntervalEnum::YEARLY),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum SubscriptionIntervalEnum"
+                "Unexpected value '{value}' for enum SubscriptionIntervalEnum"
             ))),
         }
     }

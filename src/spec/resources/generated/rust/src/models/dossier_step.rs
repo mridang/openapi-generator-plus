@@ -46,7 +46,7 @@ impl<'de> serde::Deserialize<'de> for DossierStepEffectEnum {
             "attach" => Ok(DossierStepEffectEnum::Attach),
             "detach" => Ok(DossierStepEffectEnum::Detach),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum DossierStepEffectEnum"
+                "Unexpected value '{value}' for enum DossierStepEffectEnum"
             ))),
         }
     }
