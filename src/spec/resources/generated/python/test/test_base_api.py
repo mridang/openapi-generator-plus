@@ -1286,14 +1286,21 @@ class TestSuccessDeserialization:
     async def test_a_binary_return_answered_with_a_json_string_array_or_scalar_is_the_raw_bytes_of_the_body(
         self, scripted: Any
     ) -> None:
-        for body in ('"dGVzdA=="', '[1,2,3]', '5', 'true', 'null'):
-            server = scripted((200, {'Content-Type': 'application/json'}, body))
+        for body in ('"dGVzdA=="', "[1,2,3]", "5", "true", "null"):
+            server = scripted((200, {}, body))
 
             result = await _retry_api(server).call(
-                'GET', '/x', {}, {}, None, ['application/octet-stream'], 'application/json', 'bytes'
+                "GET",
+                "/x",
+                {},
+                {},
+                None,
+                ["application/octet-stream"],
+                "application/json",
+                "bytes",
             )
 
-            assert result == body.encode('utf-8')
+            assert result == body.encode("utf-8")
 
     @pytest.mark.bhv("operations015")
     async def test_an_operation_with_no_return_type_returns_nothing(

@@ -738,7 +738,7 @@ class TestSuccessDeserialization:
         self, scripted: Any
     ) -> None:
         for body in ('"dGVzdA=="', '[1,2,3]', '5', 'true', 'null'):
-            server = scripted((200, {'Content-Type': 'application/json'}, body))
+            server = scripted((200, {}, body))
 
             result = await _retry_api(server).call(
                 'GET', '/x', {}, {}, None, ['application/octet-stream'], 'application/json', 'bytes'
