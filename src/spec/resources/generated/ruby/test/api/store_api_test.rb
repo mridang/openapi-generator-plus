@@ -972,7 +972,7 @@ describe Petstore::Client::Api::StoreApi do
       _(trailing.x_labels).must_equal ['a', 'b', '']
     end
 
-    # bhv: headers501
+    # bhv: langruby121
     it 'a declared list header reads every line of a repeated header and keeps empty items' do
       headers = Petstore::Client::Api::Options::GetMemoResponseHeaders.from_headers(
         Petstore::Client::ResponseHeaders.new({ 'X-Labels' => ['a', 'b, c,'] })

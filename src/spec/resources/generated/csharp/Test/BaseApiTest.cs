@@ -4111,7 +4111,7 @@ public class BaseApiTest
     }
 
     [Fact(DisplayName = "a text plain body that is not a string is written as the shared text")]
-    [Trait("bhv", "serializationwire024")]
+    [Trait("bhv", "langcsharp099")]
     public async global::System.Threading.Tasks.Task ATextPlainBodyThatIsNotAStringIsWrittenAsTheSharedText()
     {
         var oldCulture = System.Globalization.CultureInfo.CurrentCulture;

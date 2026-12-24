@@ -648,6 +648,7 @@ langcsharp095 | A key from a provider function is checked like a fixed key each 
 langcsharp096 | An anyOf value that matches two object variants is written in the order of the variants and their properties
 langcsharp097 | An additional property named like an unset declared property is not written
 langcsharp098 | A page prints its item count, whether a next page follows and its status and never its items
+langcsharp099 | A text/plain body that is not a string is written as its canonical text.
 langdart001 | a path or query value holding reserved punctuation is refused before any request is sent
 langdart002 | operation prose from the spec appears verbatim in the generated documentation
 langdart003 | a server variant substitutes each of its variables into the URL when selected
@@ -735,6 +736,7 @@ langdart089 | The instant of a wall clock time at a positive offset is kept and 
 langdart090 | The instant of a wall clock time at a negative offset is kept and written in UTC
 langdart091 | The public cancellation token has cancel and isCancelled only, and its cancellation future is private.
 langdart092 | A leading byte order mark stays in a UTF-8 text body.
+langdart093 | A response content type parameter whose name only ends in charset is not the charset parameter.
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
 langelixir002 | A server variable must declare a default value, and omitting it is an error.
 langelixir003 | An array body where an object is expected raises a serialization error rather than an access error.
@@ -859,6 +861,7 @@ langelixir124 | A renewal that fails with any error of the SDK leaves the 401 as
 langelixir125 | A custom authenticator that can drop its credential is replayed after a 401.
 langelixir126 | A 503 on the OpenID Connect discovery request is retried under the retry settings of the transport.
 langelixir127 | A proxy user name that stands alone is masked in the printable transport options.
+langelixir128 | An additional property named like an unset declared property is not written.
 langgo001 | Multipart model part uses wire keys.
 langgo002 | A multipart file part takes the field name as its filename and its content type from that name's extension, application/octet-stream when it has none.
 langgo003 | Upload field accepts an io reader.
@@ -983,6 +986,7 @@ langgo138 | A call that waits for the token request of another call leaves when 
 langgo139 | A request signed by a security requirement that names several schemes renews the token of the scheme that caches one when it is refused with 401, and sends the request again
 langgo140 | A call that waits for the discovery request of another call leaves when its own context ends, and the session is read and changed without waiting for that request
 langgo141 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
+langgo142 | An empty object in a non-exploded form query is sent as an empty value.
 langjava001 | Closing a client leaves a transport the caller injected open, so another client can reuse it.
 langjava002 | A default header the caller sets wins over the SDK header of the same name, whatever the case of the name.
 langjava003 | The sensitive header names the SDK masks are stored lowercased so that lookups ignore case.
@@ -1300,6 +1304,7 @@ langnode180 | Stringify writes a bigint as its decimal digits
 langnode181 | The bigint leaf reads the digits of the number, refusing a fraction and a string
 langnode182 | A pet with an int64 above 2^53 round-trips exactly through the request and the response
 langnode183 | A leading byte order mark stays in a UTF-8 text body.
+langnode184 | A declared list header reads every line of a repeated header.
 langphp001 | An object without a string form is stringified through its fallback rather than failing.
 langphp002 | A forward slash in a serialized string is written without escaping.
 langphp003 | A string leaf inside a container keeps its text and is never parsed as JSON again.
@@ -1727,6 +1732,7 @@ langruby117 | Cancelling the client-level cancellation token ends the wait of a 
 langruby118 | A binary return type gets a JSON string, array or scalar body as the bytes that arrived.
 langruby119 | A success body of only white space is a body and goes to the decoder.
 langruby120 | An OpenID Connect discovery request answered with 503 is sent again under the retry settings of the transport.
+langruby121 | A declared list header reads every line of a repeated header and keeps empty items.
 langrust001 | A body that is already serialized JSON text is sent without being serialized a second time
 langrust002 | Inserting a header replaces an existing header whose name differs only in letter case
 langrust003 | A date-time accepts every accepted ISO-8601 variant on input while only the canonical form is written
