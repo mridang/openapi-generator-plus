@@ -424,7 +424,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         cliOptions.add(CliOption.newString("sseTerminator",
                 "The data value that ends a server-sent event stream when it arrives and "
                         + "is not delivered, such as [DONE]. Printable ASCII without quotes, "
-                        + "backslashes or braces (default: none).")
+                        + "backslashes, braces, $ or # (default: none).")
                 .defaultValue(""));
 
         cliOptions.add(CliOption.newString("pagination",
@@ -4483,8 +4483,23 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toParamName(String name) {
-        return codeNames().parameterName(name, this::toVarName);
+        return codeNames().parameterName(name, this::toVarName, !isOptionsMember(name));
     }
+
+    /**
+     * Whether the parameter being built is a member of an options type and no argument of the
+     * generated method: an optional parameter that is not in the path, or an optional form field
+     * (D412). Such a name takes no suffix for a local it cannot clash with.
+     */
+    private boolean isOptionsMember(String name) {
+        return optionalNonPathParameter || (optionalFormFields != null && optionalFormFields.contains(name));
+    }
+
+    /** Set while the parent builds a parameter that is optional and not in the path. */
+    private boolean optionalNonPathParameter;
+
+    /** Set while the parent builds the fields of a form body: the names of its optional fields. */
+    private @Nullable Set<String> optionalFormFields;
 
     /** The model file, named by the shared generator ({@link CodeNames#fileName}). */
     @Override
@@ -6816,7 +6831,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public CodegenParameter fromParameter(Parameter parameter, Set<String> imports) {
-        final CodegenParameter cp = super.fromParameter(parameter, imports);
+        final Parameter named = parameter == null
+                ? null
+                : org.openapitools.codegen.utils.ModelUtils.getReferencedParameter(openAPI, parameter);
+        optionalNonPathParameter = named != null && !"path".equals(named.getIn())
+                && !Boolean.TRUE.equals(named.getRequired());
+        final CodegenParameter cp;
+        try {
+            cp = super.fromParameter(parameter, imports);
+        } finally {
+            optionalNonPathParameter = false;
+        }
         if (cp.isPathParam) {
             cp.paramName = codeNames().argumentName(cp.paramName);
         }
@@ -6915,10 +6940,40 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public List<CodegenParameter> fromRequestBodyToFormParameters(
             io.swagger.v3.oas.models.parameters.RequestBody body, Set<String> imports) {
-        final List<CodegenParameter> params = super.fromRequestBodyToFormParameters(body, imports);
+        optionalFormFields = optionalFieldsOf(body);
+        final List<CodegenParameter> params;
+        try {
+            params = super.fromRequestBodyToFormParameters(body, imports);
+        } finally {
+            optionalFormFields = null;
+        }
         FormFieldEncoding.decide(openAPI, body, params);
         addPartOptions(params, imports);
         return params;
+    }
+
+    /**
+     * The names of the optional fields of a form body, so a field that is only a member of the options
+     * type is told from one that is an argument.
+     */
+    private Set<String> optionalFieldsOf(io.swagger.v3.oas.models.parameters.RequestBody body) {
+        final Set<String> optional = new HashSet<>();
+        if (body == null || body.getContent() == null) {
+            return optional;
+        }
+        for (final io.swagger.v3.oas.models.media.MediaType media : body.getContent().values()) {
+            Schema<?> schema = media.getSchema() == null ? null : ModelUtils.getReferencedSchema(openAPI, media.getSchema());
+            if (schema == null || schema.getProperties() == null) {
+                continue;
+            }
+            final List<String> required = schema.getRequired() == null ? List.of() : schema.getRequired();
+            for (final String field : schema.getProperties().keySet()) {
+                if (!required.contains(field)) {
+                    optional.add(field);
+                }
+            }
+        }
+        return optional;
     }
 
     /**

@@ -1642,6 +1642,29 @@ No text carries parser detail or the name of a class of the platform.
 - Several cookie credentials are written in the order of the security requirement, never sorted, and an empty `Cookie` header from the caller is treated as absent.
 - The API class carries the tag description and the tag's external documentation in every SDK that has a class (Dart documents the class, not the interface), and a deprecated operation is marked on the interface member wherever the language has one (Go and Python included).
 
+## D412: A parameter has one public name in every SDK, and an Options member is never renamed
+
+**Context.** A parameter whose name equals a local of the generated method is renamed with a suffix, and each language listed its own locals, so the path parameter `path` was `pathParam` in nine SDKs and `path` in three, and the optional form parameter `url` was `urlParam` in Kotlin and C# only ([#857](https://github.com/mridang/openapi-generator-plus/issues/857)).
+
+**Decision.**
+
+- The names that two or more SDKs declare as a local or argument of a generated operation are reserved in all twelve (`CodeNames.SHARED_LOCALS`: `path`, `url`, `options`, `server`, `timeout`, `headers`, `auth`, `result` and the other names listed there). A parameter with one of those names takes the suffix of the language in every SDK, so its public name is `pathParam` or `path_param` everywhere. A name that only one language needs stays in that language's own list, which is a forced divergence of that language.
+- Only a parameter that is an argument of the generated method takes the suffix: a path parameter, a required parameter and the body. An optional query, header, cookie or form parameter is a member of the Options type, cannot clash with a local, and keeps its name in every SDK (`url` and `Url`, never `urlParam`).
+
+**Consequences.** The public names of a few parameters change in PHP, Python and Swift (`path`) and in the SDKs that did not reserve a shared name; the goldens and the API surface snapshots move with them.
+
+## D413: Rules decided for the remaining cross-language differences of the final review
+
+**Context.** Several issues of the last review round need one rule before the twelve SDKs can be made equal. The rules are decided here so that the language work has a specification; each issue names what is still to be done.
+
+**Decision.**
+
+- **Inline enum on an operation parameter ([#825](https://github.com/mridang/openapi-generator-plus/issues/825)).** The option keeps the plain wire type in all twelve SDKs, as ten of them do today. Go's typed enum (F876) and Node's unused constant are removed, and the check that the value is one of the declared values is the server's, as for a free string. A model property keeps its typed enum, because the model is what the caller reads back.
+- **A binary member beside a JSON success body ([#835](https://github.com/mridang/openapi-generator-plus/issues/835)).** The method returns the union of the success bodies, and the decoder of the union reads the member declared binary from the raw bytes of the response for its status, never from the decoded text. The shared rule `DecidedStream.of` keeps the binary kind only when no JSON success is declared beside it; it changes in the same pull request as the decoders of the twelve SDKs.
+- **The replay after a 401 ([#822](https://github.com/mridang/openapi-generator-plus/issues/822)).** The replay is part of the call: it runs under the end-to-end deadline of the call (D137) and under the retries the first send left, in every SDK, and PHP sends it through the retrying path with the per-call timeout.
+- **Package metadata options ([#864](https://github.com/mridang/openapi-generator-plus/issues/864)).** `repositoryUrl`, `homepageUrl`, `authors`, `documentationUrl`, `issueTrackerUrl` and `licenseId` are registered once in `AbstractBetterCodegen` and read once. `homepageUrl` falls back to `repositoryUrl`, `authors` is split on a comma, and an empty value counts as absent. The language pages list the same shared options.
+- **Operation documentation ([#828](https://github.com/mridang/openapi-generator-plus/issues/828), [#831](https://github.com/mridang/openapi-generator-plus/issues/831)).** The sentence for the `server` argument, the options argument (it names the per-call timeout, retry count, headers and raw query), the `WithHttpInfo` variant (the summary of the operation followed by its status code, headers and body), the parameter examples and the read-only and write-only notes is decided once in the shared Java code and printed by every template. The `WithHttpInfo` variant keeps the external documentation link of the operation.
+
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D412 and D413, which are those of the final review (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

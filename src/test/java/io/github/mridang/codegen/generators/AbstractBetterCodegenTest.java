@@ -41,6 +41,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -2808,6 +2809,37 @@ class AbstractBetterCodegenTest {
     assertEquals("optionsParam", codegen("java").toParamName("options"));
     assertEquals("petId", codegen("java").toParamName("pet_id"));
     assertEquals("petId", codegen("csharp").toParamName("pet_id"));
+  }
+
+  @Test
+  @DisplayName("a parameter named like a local that two SDKs reserve has the same public name in all twelve")
+  void aNameTwoSdksReserveIsSuffixedInEveryLanguage() {
+    for (final String language : List.of("java", "kotlin", "csharp", "php", "python", "ruby", "node", "dart", "go",
+        "rust", "swift", "elixir")) {
+      final String suffixed = codegen(language).toParamName("path");
+      assertTrue(suffixed.startsWith("path") && suffixed.length() > "path".length(),
+          language + " leaves the path parameter " + suffixed);
+      final String url = codegen(language).toParamName("url");
+      assertTrue(url.startsWith("url") && url.length() > "url".length(), language + " leaves " + url);
+    }
+  }
+
+  @Test
+  @DisplayName("an optional parameter that is no argument of the method keeps its name in every language")
+  void anOptionalOptionsMemberTakesNoSuffix() {
+    for (final String language : List.of("java", "kotlin", "csharp", "php", "python", "ruby", "node", "dart", "go",
+        "rust", "swift", "elixir")) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      codegen.setOpenAPI(new OpenAPI());
+      final CodegenParameter optional = codegen.fromParameter(
+          new io.swagger.v3.oas.models.parameters.QueryParameter().name("url")
+              .schema(new io.swagger.v3.oas.models.media.StringSchema()), new HashSet<>());
+      final CodegenParameter required = codegen.fromParameter(
+          new io.swagger.v3.oas.models.parameters.QueryParameter().name("url").required(true)
+              .schema(new io.swagger.v3.oas.models.media.StringSchema()), new HashSet<>());
+      assertEquals("url", optional.paramName, language);
+      assertTrue(required.paramName.length() > "url".length(), language + " " + required.paramName);
+    }
   }
 
   @Test

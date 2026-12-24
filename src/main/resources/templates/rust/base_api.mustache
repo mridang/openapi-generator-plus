@@ -207,9 +207,8 @@ impl Delivered {
                 response.body().to_string(),
             ),
             Delivered::Streamed(response) => {
-                let (status, mut headers, raw) = response.read_bounded(STREAM_ERROR_BODY_LIMIT).await;
-                let body = crate::default_api_client::error_body_text(&raw, &mut headers);
-                (status, headers, body)
+                let bounded = response.read_bounded(STREAM_ERROR_BODY_LIMIT).await;
+                (bounded.status_code(), bounded.headers().clone(), bounded.body().to_string())
             }
         }
     }
