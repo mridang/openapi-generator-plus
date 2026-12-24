@@ -1271,7 +1271,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     var uploaded: BodySource?
 
     if let ordered = body as? ValueSerializer.OrderedParts {
-      let boundary = UUID().uuidString
+      let boundary = UUID().uuidString.lowercased()
       let declared =
         merged.first { $0.key.caseInsensitiveCompare("Content-Type") == .orderedSame }?.value ?? ""
       merged = BaseApi.mergeHeaders(
@@ -1281,7 +1281,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         ])
       uploaded = try BaseApi.buildOrderedMultipartSource(ordered, boundary: boundary)
     } else if let formParts = BaseApi.formFields(body) {
-      let boundary = UUID().uuidString
+      let boundary = UUID().uuidString.lowercased()
       /* A multipart type the caller declared keeps its subtype; anything else is form-data. */
       let declared =
         merged.first { $0.key.caseInsensitiveCompare("Content-Type") == .orderedSame }?.value ?? ""
