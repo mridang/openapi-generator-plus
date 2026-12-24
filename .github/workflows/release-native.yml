@@ -1,0 +1,296 @@
+name: Release Native Binaries
+
+# A release that a workflow publishes with GITHUB_TOKEN does not start another workflow, so a release made by
+# release.yml needs a run by hand: gh workflow run release-native.yml -f tag=v1.2.3 -f dry-run=false
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The tag of an existing release to build and publish; empty builds the chosen branch'
+        required: false
+        type: string
+      dry-run:
+        description: 'Build and test everything, publish nothing'
+        required: false
+        type: boolean
+        default: true
+  # A change to the native build is built and smoke tested on every platform, and nothing is published.
+  pull_request:
+    paths:
+      - '.github/workflows/release-native.yml'
+      - 'Dockerfile.native'
+      - 'build.gradle'
+      - 'etc/native-smoke.sh'
+      - 'src/main/resources/META-INF/native-image/**'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: ./
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.tag || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The release GraalVM of nativePolyglotVersion in build.gradle and of the images in Dockerfile.native.
+  GRAALVM_VERSION: '25.0.4'
+  IMAGE: ghcr.io/mridang/openapi-generator-plus
+  # The tag that is built. A build of a branch or a pull request has none.
+  VERSION: ${{ github.event.release.tag_name || inputs.tag || '0.0.0-dev' }}
+
+jobs:
+  native-binary:
+    name: Binary (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    # A best effort target does not hold back the release of the others.
+    continue-on-error: ${{ matrix.best-effort || false }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # One static file that needs nothing from the system. GraalVM has the musl libraries for x64 only.
+          - target: linux-x64
+            runner: ubuntu-latest
+            linkage: musl
+          # Only glibc stays dynamic. The oldest arm64 runner is used, because the binary needs its glibc or newer.
+          - target: linux-arm64
+            runner: ubuntu-22.04-arm
+            linkage: mostly-static
+          - target: windows-x64
+            runner: windows-latest
+            linkage: dynamic
+          - target: macos-arm64
+            runner: macos-latest
+            linkage: dynamic
+          # Best effort: GitHub and GraalVM are both ending their support of macOS on Intel. There is no windows-arm64
+          # target, because GraalVM has no native-image for it.
+          - target: macos-x64
+            runner: macos-15-intel
+            linkage: dynamic
+            best-effort: true
+
+    steps:
+      - name: Runner Common Setup
+        if: runner.os == 'Linux'
+        uses: mridang/action-runner-common@v1
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag || '' }}
+
+      - name: Setup GraalVM
+        uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: ${{ env.GRAALVM_VERSION }}
+          distribution: 'graalvm'
+          native-image-musl: ${{ matrix.linkage == 'musl' }}
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.1.0'
+
+      - name: Build Binary
+        run: gradle nativeCompile --no-daemon -PnativeLinkage=${{ matrix.linkage }}
+
+      - name: Package Binary
+        run: |
+          name="openapi-generator-plus-${VERSION#v}-${{ matrix.target }}"
+          mkdir -p "dist/$name"
+          cp LICENSE README.md "dist/$name/"
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp build/native/openapi-generator-plus.exe "dist/$name/"
+            archive="$name.zip"
+            (cd dist && 7z a -bso0 "$archive" "$name")
+          else
+            cp build/native/openapi-generator-plus "dist/$name/"
+            archive="$name.tar.gz"
+            tar -czf "dist/$archive" -C dist "$name"
+          fi
+          cd dist
+          if command -v sha256sum > /dev/null; then
+            sha256sum "$archive" > "$archive.sha256"
+          else
+            shasum -a 256 "$archive" > "$archive.sha256"
+          fi
+          echo "binary=$PWD/$name/openapi-generator-plus" >> "$GITHUB_ENV"
+
+      # The packed copy, away from the libraries native-image leaves beside the one it built.
+      - name: Run Smoke Test
+        run: etc/native-smoke.sh "$binary"
+
+      - name: Upload Binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+
+  native-image:
+    name: Image (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          # A runner of its own architecture, because native-image takes hours under QEMU.
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+
+    steps:
+      - name: Runner Common Setup
+        uses: mridang/action-runner-common@v1
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag || '' }}
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build Image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile.native
+          platforms: linux/${{ matrix.arch }}
+          load: true
+          tags: native-smoke:${{ matrix.arch }}
+          cache-from: type=gha,scope=native-${{ matrix.arch }}
+          cache-to: type=gha,scope=native-${{ matrix.arch }},mode=max
+
+      - name: Run Smoke Test
+        run: etc/native-smoke.sh docker native-smoke:${{ matrix.arch }}
+
+      - name: Login to Registry
+        if: github.event_name == 'release' || (inputs.tag != '' && !inputs.dry-run)
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Every layer comes from the build above. The digest is given its tags once both architectures are there.
+      - name: Push Image
+        if: github.event_name == 'release' || (inputs.tag != '' && !inputs.dry-run)
+        id: push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile.native
+          platforms: linux/${{ matrix.arch }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=native-${{ matrix.arch }}
+
+      - name: Save Digest
+        if: steps.push.outcome == 'success'
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          mkdir -p digests
+          touch "digests/${DIGEST#sha256:}"
+
+      - name: Upload Digest
+        if: steps.push.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ matrix.arch }}
+          path: digests/*
+          if-no-files-found: error
+
+  publish-binaries:
+    name: Publish Binaries
+    needs: native-binary
+    if: github.event_name == 'release' || (inputs.tag != '' && !inputs.dry-run)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Download Binaries
+        uses: actions/download-artifact@v8
+        with:
+          pattern: native-*
+          path: dist
+          merge-multiple: true
+
+      - name: Verify Checksums
+        working-directory: dist
+        run: sha256sum --check ./*.sha256
+
+      - name: Attest Binaries
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            dist/*.tar.gz
+            dist/*.zip
+
+      - name: Attach to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$VERSION" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+
+  publish-image:
+    name: Publish Image
+    needs: native-image
+    if: github.event_name == 'release' || (inputs.tag != '' && !inputs.dry-run)
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Download Digests
+        uses: actions/download-artifact@v8
+        with:
+          pattern: digest-*
+          path: digests
+          merge-multiple: true
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The tags of the JVM image, which release.yml pushes, are the versions without a suffix.
+      - name: Push Manifest
+        id: manifest
+        working-directory: digests
+        run: |
+          mapfile -t images < <(printf "$IMAGE@sha256:%s\n" *)
+          docker buildx imagetools create --tag "$IMAGE:${VERSION#v}-native" --tag "$IMAGE:native" "${images[@]}"
+          digest="$(docker buildx imagetools inspect "$IMAGE:${VERSION#v}-native" --format '{{.Manifest.Digest}}')"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Attest Image
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.manifest.outputs.digest }}
+          push-to-registry: true
