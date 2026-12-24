@@ -32,10 +32,6 @@ public final class RustOperationView {
         return (DecidedOperationView) Objects.requireNonNull(op.vendorExtensions.get("decided"));
     }
 
-    private static List<Boolean> when(boolean printed) {
-        return OptionalBlock.when(printed);
-    }
-
     private static boolean is(@javax.annotation.Nullable Object value) {
         return OptionalBlock.isSet(value);
     }

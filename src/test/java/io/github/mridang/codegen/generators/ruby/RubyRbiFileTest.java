@@ -13,8 +13,6 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceAccessMode;
 import org.junit.jupiter.api.parallel.ResourceLock;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 /** Validates the RBI file that is written from an RBS signature file (D480). */
 class RubyRbiFileTest {
@@ -222,13 +220,14 @@ class RubyRbiFileTest {
                 """, rbi("Sdk::Client", "module Sdk\nend\n" + stubs + "module Sdk::Client\nend\n"));
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"alias old new", "class Pet : Animal", "attr_reader"})
-    void aDeclarationThatCannotBeReadFailsWithItsText(final String declaration) {
-        final IllegalArgumentException failure = assertThrows(IllegalArgumentException.class,
-                () -> rbi("Sdk", "module Sdk\n  " + declaration + "\nend\n"));
-        final String message = String.valueOf(failure.getMessage());
-        assertTrue(message.contains("\"" + declaration + "\""), message);
+    @Test
+    void aDeclarationThatCannotBeReadFailsWithItsText() {
+        for (final String declaration : List.of("alias old new", "class Pet : Animal", "attr_reader")) {
+            final IllegalArgumentException failure = assertThrows(IllegalArgumentException.class,
+                    () -> rbi("Sdk", "module Sdk\n  " + declaration + "\nend\n"));
+            final String message = String.valueOf(failure.getMessage());
+            assertTrue(message.contains("\"" + declaration + "\""), message);
+        }
     }
 
     /** Every signature file of the golden that declares the gem has an RBI file, and there is no other. */

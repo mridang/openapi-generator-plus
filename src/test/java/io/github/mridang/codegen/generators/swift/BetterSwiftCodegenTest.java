@@ -500,5 +500,9 @@ class BetterSwiftCodegenTest {
         final Map<String, Object> family = new java.util.HashMap<>(Map.of("parentIsFamily", true));
         new BetterSwiftCodegen().decorateErrorSchemaContext(family);
         assertEquals("", family.get("fixedNote"));
+        assertEquals(List.of(), fixed.get("statusCodeParameters"));
+        assertEquals(List.of(), fixed.get("statusCodeArguments"));
+        assertEquals(List.of("statusCode: Int,"), family.get("statusCodeParameters"));
+        assertEquals(List.of("statusCode: statusCode,"), family.get("statusCodeArguments"));
     }
 }

@@ -779,12 +779,12 @@ defmodule {{moduleName}}.ObjectSerializer do
             is_nil(value) ->
               acc
 
-{{#threeStateOptional}}
+{{#threeStateSections}}
             # An absent property of a PATCH body is left out (D460).
             {{moduleName}}.{{threeStateType}}.absent?(value) ->
               acc
 
-{{/threeStateOptional}}
+{{/threeStateSections}}
             true ->
               Map.put(acc, json_key, sanitize_property(value, Map.get(types, attr), attr))
           end

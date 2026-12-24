@@ -76,6 +76,7 @@ template swift/link_header.mustache
 template swift/object_serializer.mustache
 template swift/page.mustache
 template swift/paginator.mustache
+template swift/patch_value.mustache
 template swift/request_options.mustache
 template swift/server_configuration.mustache
 template swift/server_sent_event.mustache
@@ -126,6 +127,9 @@ template swift/api/options.mustache
 loop swiftHeaders
 loop descriptions
 loop examples
+loop threeStateReadLines
+loop threeStateSections
+loop threeStateWriteLines
 loop parsedListReads
 loop parsedReads
 loop params
@@ -353,7 +357,6 @@ template swift/test/fake_group_has_pages_method.mustache
 template swift/auth/scheme_environment_backed.mustache
 template swift/auth/scheme_explicit_only.mustache
 template swift/models/struct_coding.mustache
-template swift/patch_value.mustache
 loop checkTables
 loop decidedSlot.slotLines.recordedOptions
 loop decidedSlot.slotLines.recordedPath
@@ -404,9 +407,6 @@ loop schemeDeprecations
 loop statusCodeArguments
 loop statusCodeParameters
 loop textLines
-loop threeStateOptional
-loop threeStateReadLines
-loop threeStateWriteLines
 loop tupleVariantTypes
 loop voidCallLines
 loop writeLines

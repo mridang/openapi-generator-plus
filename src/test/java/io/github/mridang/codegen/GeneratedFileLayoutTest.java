@@ -157,6 +157,41 @@ class GeneratedFileLayoutTest {
             + " declared in pkg/secret and pkg/secret_string.go re-exports it as an alias (D288)");
     allow(
         ALLOWED_EXTRA,
+        "csharp",
+        "patchvalue",
+        "a T? cannot tell an absent key from a null, so a PATCH body property has a type of its own (D460)");
+    allow(
+        ALLOWED_EXTRA,
+        "dart",
+        "patchvalue",
+        "a T? cannot tell an absent key from a null, so a PATCH body property has a type of its own (D460)");
+    allow(
+        ALLOWED_EXTRA,
+        "elixir",
+        "patchvalue",
+        "nil is the null of a PATCH body property, so its absent state needs a value of its own (D460)");
+    allow(
+        ALLOWED_EXTRA,
+        "java",
+        "patchvalue",
+        "a null reference cannot tell an absent key from a null, so a PATCH body property has a type of its own (D460)");
+    allow(
+        ALLOWED_EXTRA,
+        "kotlin",
+        "patchvalue",
+        "a T? cannot tell an absent key from a null, so a PATCH body property has a type of its own (D460)");
+    allow(
+        ALLOWED_EXTRA,
+        "php",
+        "patchvalue",
+        "null is the null of a PATCH body property, so its absent state needs a value of its own (D460)");
+    allow(
+        ALLOWED_EXTRA,
+        "swift",
+        "patchvalue",
+        "a T? cannot tell an absent key from a null, so a PATCH body property has a type of its own (D460)");
+    allow(
+        ALLOWED_EXTRA,
         "php",
         "secretstringnormalizer",
         "the Symfony serializer normalizer that wraps a password string in SecretString on decode and"

@@ -335,6 +335,7 @@ loop vendorExtensions.rubyM.mappingRows
 loop vendorExtensions.rubyM.mappedBlocks
 loop vendorExtensions.rubyM.defaultedBuilds
 loop vendorExtensions.rubyM.strictBuilds
+loop vendorExtensions.rubyM.threeStateBlocks
 loop vendorExtensions.rubyM.trialBuilds
 loop vendorExtensions.rubyM.baseBlocks
 loop vendorExtensions.rubyM.baseDefaults
@@ -439,6 +440,8 @@ loop securitySchemeEnvVars
 loop operations
 loop urls
 loop streams
+loop threeStateNames
+loop threeStateSections
 loop calls
 loop fileMediaTypes
 loop sensitiveHeaderNames

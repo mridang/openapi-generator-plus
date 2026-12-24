@@ -201,8 +201,16 @@ class SwiftRequestParameterTest {
     void aValueIsSerializedAsADocumentOrByItsStyle() {
         final CodegenParameter p = parameter(true, true);
         assertEquals(1, row(p).styledValues().size());
+        assertEquals(List.of(), row(p).contentPathValues());
+        assertEquals(List.of(), row(p).contentHeaderLines());
         p.vendorExtensions.put("swiftContent", true);
-        assertEquals(1, row(p).contentValues().size());
+        p.vendorExtensions.put("wireLiteral", "X-Id");
+        assertEquals(
+                List.of("ValueSerializer.encodeStyledPathValue(try ObjectSerializer.serialize(id))"),
+                row(p).contentPathValues());
+        assertEquals(
+                List.of("headerParams[\"X-Id\"] = try ObjectSerializer.serialize(options.id)"),
+                row(p).contentHeaderLines());
         assertEquals(0, row(p).styledValues().size());
     }
 
