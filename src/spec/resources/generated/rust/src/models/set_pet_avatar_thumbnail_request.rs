@@ -29,14 +29,18 @@ impl<'de> serde::Deserialize<'de> for SetPetAvatarThumbnailRequest {
         {
             #[derive(serde::Deserialize)]
             struct Variant(#[serde(with = "super::base64_serde")] Vec<u8>);
-            if let Ok(Variant(value)) = crate::object_serializer::from_json_text::<Variant>(&text) {
+            if let Some(Variant(value)) =
+                crate::object_serializer::matching_json_text::<Variant>(&text)
+            {
                 return Ok(SetPetAvatarThumbnailRequest::VecU8(value));
             }
         }
         {
             #[derive(serde::Deserialize)]
             struct Variant(#[serde(with = "super::base64_serde::vec")] Vec<Vec<u8>>);
-            if let Ok(Variant(value)) = crate::object_serializer::from_json_text::<Variant>(&text) {
+            if let Some(Variant(value)) =
+                crate::object_serializer::matching_json_text::<Variant>(&text)
+            {
                 return Ok(SetPetAvatarThumbnailRequest::VecVecU8(value));
             }
         }

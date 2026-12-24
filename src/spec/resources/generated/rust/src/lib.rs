@@ -78,6 +78,8 @@ pub mod open_telemetry_call_hook;
 /* Serde helper that (de)serialises `format: duration` fields as protobuf-JSON
  * `google.protobuf.Duration` strings ("<seconds>s", e.g. "3600s"). */
 pub mod proto_duration;
+/* Internal: finds the path of the property that failed to decode (D407). */
+pub(crate) mod decode_path;
 /* Internal (de)serialization helpers used by the generated API modules. These
  * traffic in `serde_json` types and must not appear in the public API. */
 pub(crate) mod object_serializer;
@@ -98,7 +100,7 @@ pub use api_stream_response::{ApiStreamResponse, BodyStream};
 pub use auth::Authenticator;
 pub use body_source::BodySource;
 pub use byte_stream::ByteStream;
-pub use call_hook::{CallCancelled, CallHook, CallInfo, CallObserver, CallOutcome};
+pub use call_hook::{CallCancelled, CallHook, CallInfo, CallObserver, CallOutcome, RetryInfo};
 pub use client::Client;
 pub use client::ClientTrait;
 pub use clock::{Clock, SystemClock};

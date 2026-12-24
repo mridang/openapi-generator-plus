@@ -271,6 +271,7 @@ class GeneratedFileLayoutTest {
           "credentials",
           "credential value types for the authenticators, which other languages declare inline");
     }
+    allow(ALLOWED_EXTRA, "rust", "decodepath", "the tracker of the path of a decode error (D407), a serde deserializer of its own because serde keeps no path");
     allow(ALLOWED_EXTRA, "rust", "datetime", "rust date-time (de)serialisation helpers");
     allow(ALLOWED_EXTRA, "node", "decodepath", "the path of a decode failure (D407) in its own module, because the models and the serializer import each other");
     allow(ALLOWED_EXTRA, "node", "deepinput", "TypeScript helper that deep-freezes configuration input");

@@ -174,10 +174,13 @@ class RustModelViewTest {
     void anOpenBytesAdditionalPropertyIsDecodedFromBase64() {
         final Schema<?> open = struct(string(null));
         open.setAdditionalProperties(primitive("string", "byte"));
-        assertEquals(", deserialize_with = \"super::base64_serde::map::deserialize\"", view(open).additionalPropertiesDeserializer());
+        assertEquals(", deserialize_with = \"crate::object_serializer::extras::deserialize_base64\"", view(open).additionalPropertiesDeserializer());
         final Schema<?> plain = struct(string(null));
         plain.setAdditionalProperties(string(null));
-        assertEquals("", view(plain).additionalPropertiesDeserializer());
+        assertEquals(", deserialize_with = \"crate::object_serializer::extras::deserialize\"", view(plain).additionalPropertiesDeserializer());
+        final Schema<?> anyJson = struct(string(null));
+        anyJson.setAdditionalProperties(true);
+        assertEquals("", view(anyJson).additionalPropertiesDeserializer());
     }
 
     @Test

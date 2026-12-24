@@ -1164,8 +1164,7 @@ fn a_durations_fractional_seconds_use_the_shortest_group_of_three_six_or_nine_di
 
 #[test]
 /* bhv: misc256 */
-fn a_duration_fraction_is_never_trimmed_below_three_digits_so_1_5_seconds_is_1_500s(
-) {
+fn a_duration_fraction_is_never_trimmed_below_three_digits_so_1_5_seconds_is_1_500s() {
     use chrono::Duration;
     use petstore::proto_duration;
     assert_eq!(

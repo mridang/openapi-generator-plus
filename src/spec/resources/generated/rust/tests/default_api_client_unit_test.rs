@@ -4220,7 +4220,8 @@ async fn percent_escapes_in_a_proxy_urls_user_information_are_decoded_before_the
 /// A zstd frame that declares no decoded size is decoded in full, however far it expands.
 #[tokio::test]
 /* bhv: transport075 */
-async fn a_zstd_body_whose_frame_does_not_declare_its_size_is_decoded_whatever_the_expansion_ratio() {
+async fn a_zstd_body_whose_frame_does_not_declare_its_size_is_decoded_whatever_the_expansion_ratio()
+{
     use std::io::Write as _;
 
     let payload = format!("{}{}{}", "{\"text\":\"", "a".repeat(4 * 1024 * 1024), "\"}");
@@ -4345,8 +4346,8 @@ async fn a_redirect_refusal_in_one_request_does_not_change_the_outcome_of_concur
 /// a 301 or 302 turns a POST into a bodyless GET, while PUT, PATCH, DELETE, HEAD and GET keep their method.
 #[tokio::test]
 /* bhv: redirects048 */
-async fn a_301_or_302_turns_a_post_follow_up_into_a_get_with_no_body_and_other_methods_keep_theirs(
-) {
+async fn a_301_or_302_turns_a_post_follow_up_into_a_get_with_no_body_and_other_methods_keep_theirs()
+{
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
         .build()
@@ -5233,7 +5234,8 @@ async fn closing_a_client_returns_without_waiting_for_a_running_request_and_does
 
 #[test]
 /* bhv: misc186 */
-fn a_value_that_is_not_an_http_connection_or_a_ready_made_connection_combined_with_a_ca_bundle_is_refused_when_the_options_are_built() {
+fn a_value_that_is_not_an_http_connection_or_a_ready_made_connection_combined_with_a_ca_bundle_is_refused_when_the_options_are_built(
+) {
     let options = TransportOptions::builder()
         .verify_ssl(false)
         .build()
@@ -5995,7 +5997,8 @@ async fn a_silent_body_fails_once_the_idle_gap_has_passed_on_the_configured_cloc
 
 #[tokio::test]
 /* bhv: clock002 */
-async fn a_call_whose_credential_fetch_moves_the_injected_clock_past_its_timeout_fails_before_it_is_sent() {
+async fn a_call_whose_credential_fetch_moves_the_injected_clock_past_its_timeout_fails_before_it_is_sent(
+) {
     let base_url = start_never_answering_server();
     let clock = Arc::new(StillClock::new());
     let options = TransportOptionsBuilder::new()
@@ -6058,8 +6061,7 @@ async fn a_call_that_is_answered_before_the_clock_passes_its_timeout_is_not_canc
 
 #[tokio::test]
 /* bhv: clock006 */
-async fn the_response_header_deadline_of_a_streamed_call_is_read_on_the_injected_clock(
-) {
+async fn the_response_header_deadline_of_a_streamed_call_is_read_on_the_injected_clock() {
     let base_url = start_never_answering_server();
     let clock = Arc::new(StillClock::new());
     let options = TransportOptionsBuilder::new()

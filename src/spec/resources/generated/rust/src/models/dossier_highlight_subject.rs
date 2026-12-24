@@ -27,10 +27,10 @@ impl<'de> serde::Deserialize<'de> for DossierHighlightSubject {
     {
         use serde::de::Error as _;
         let text = crate::object_serializer::json_text(deserializer)?;
-        if let Ok(value) = crate::object_serializer::from_json_text::<DossierLetter>(&text) {
+        if let Some(value) = crate::object_serializer::matching_json_text::<DossierLetter>(&text) {
             return Ok(DossierHighlightSubject::DossierLetter(value));
         }
-        if let Ok(value) = crate::object_serializer::from_json_text::<DossierParcel>(&text) {
+        if let Some(value) = crate::object_serializer::matching_json_text::<DossierParcel>(&text) {
             return Ok(DossierHighlightSubject::DossierParcel(value));
         }
         Err(D::Error::custom(

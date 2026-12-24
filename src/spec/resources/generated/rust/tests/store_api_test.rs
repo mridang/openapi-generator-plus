@@ -1251,7 +1251,8 @@ fn a_date_time_response_header_that_is_not_rfc3339_raises_a_serialization_error(
  * declared types, and an absent one is left empty. */
 #[test]
 /* bhv: headers802 */
-fn a_header_declared_on_a_404_response_is_read_in_its_declared_type_whatever_the_case_of_its_name_and_an_absent_one_stays_empty() {
+fn a_header_declared_on_a_404_response_is_read_in_its_declared_type_whatever_the_case_of_its_name_and_an_absent_one_stays_empty(
+) {
     let raw = petstore::ResponseHeaders::from(HashMap::from([
         ("x-request-id".to_string(), "r1".to_string()),
         ("RETRY-AFTER".to_string(), "7".to_string()),
@@ -1274,7 +1275,8 @@ fn a_header_declared_on_a_404_response_is_read_in_its_declared_type_whatever_the
 /* a 5XX response header declared on get_memo is read by name, without case, and an absent one is left empty. */
 #[test]
 /* bhv: headers803 */
-fn a_header_declared_on_a_5xx_response_is_read_in_its_declared_type_and_an_absent_one_stays_empty() {
+fn a_header_declared_on_a_5xx_response_is_read_in_its_declared_type_and_an_absent_one_stays_empty()
+{
     let raw = petstore::ResponseHeaders::from(HashMap::from([(
         "X-TRACE-ID".to_string(),
         "t1".to_string(),

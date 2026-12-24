@@ -27,10 +27,10 @@ impl<'de> serde::Deserialize<'de> for LabelFilter {
     {
         use serde::de::Error as _;
         let text = crate::object_serializer::json_text(deserializer)?;
-        if let Ok(value) = crate::object_serializer::from_json_text::<LabelMatch>(&text) {
+        if let Some(value) = crate::object_serializer::matching_json_text::<LabelMatch>(&text) {
             return Ok(LabelFilter::LabelMatch(value));
         }
-        if let Ok(value) = crate::object_serializer::from_json_text::<Box<LabelNot>>(&text) {
+        if let Some(value) = crate::object_serializer::matching_json_text::<Box<LabelNot>>(&text) {
             return Ok(LabelFilter::LabelNot(value));
         }
         Err(D::Error::custom(

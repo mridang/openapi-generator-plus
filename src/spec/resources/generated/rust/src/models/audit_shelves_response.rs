@@ -28,10 +28,10 @@ impl<'de> serde::Deserialize<'de> for AuditShelvesResponse {
     {
         use serde::de::Error as _;
         let text = crate::object_serializer::json_text(deserializer)?;
-        if let Ok(value) = crate::object_serializer::from_json_text::<Vec<ShelfSlot>>(&text) {
+        if let Some(value) = crate::object_serializer::matching_json_text::<Vec<ShelfSlot>>(&text) {
             return Ok(AuditShelvesResponse::VecShelfSlot(value));
         }
-        if let Ok(value) = crate::object_serializer::from_json_text::<
+        if let Some(value) = crate::object_serializer::matching_json_text::<
             std::collections::HashMap<String, crate::json_value::JsonValue>,
         >(&text)
         {

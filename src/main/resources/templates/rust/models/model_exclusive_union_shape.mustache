@@ -117,7 +117,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         {
             #[derive(serde::Deserialize)]
             struct Variant(#[serde(with = "super::base64_serde")] {{{typeText}}});
-            if let Ok(Variant(value)) = crate::object_serializer::from_json_text::<Variant>(&text) {
+            if let Some(Variant(value)) = crate::object_serializer::matching_json_text::<Variant>(&text) {
                 return Ok({{classname}}::{{name}}(value));
             }
         }
@@ -126,13 +126,13 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         {
             #[derive(serde::Deserialize)]
             struct Variant(#[serde(with = "super::base64_serde::vec")] {{{typeText}}});
-            if let Ok(Variant(value)) = crate::object_serializer::from_json_text::<Variant>(&text) {
+            if let Some(Variant(value)) = crate::object_serializer::matching_json_text::<Variant>(&text) {
                 return Ok({{classname}}::{{name}}(value));
             }
         }
 {{/bytesList}}
 {{#plain}}
-        if let Ok(value) = crate::object_serializer::from_json_text::<{{{typeText}}}>(&text) {
+        if let Some(value) = crate::object_serializer::matching_json_text::<{{{typeText}}}>(&text) {
             return Ok({{classname}}::{{name}}(value));
         }
 {{/plain}}

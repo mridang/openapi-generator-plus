@@ -77,10 +77,12 @@ impl<'de> serde::Deserialize<'de> for DossierEnvelope {
          * serde_json::Value, so a decimal inside it keeps every digit. */
         let text = crate::object_serializer::json_text(deserializer)?;
         let mut composite = DossierEnvelope::default();
-        if let Ok(variant) = crate::object_serializer::from_json_text::<DossierLetter>(&text) {
+        if let Some(variant) = crate::object_serializer::matching_json_text::<DossierLetter>(&text)
+        {
             composite.dossier_letter = Some(variant);
         }
-        if let Ok(variant) = crate::object_serializer::from_json_text::<DossierParcel>(&text) {
+        if let Some(variant) = crate::object_serializer::matching_json_text::<DossierParcel>(&text)
+        {
             composite.dossier_parcel = Some(variant);
         }
         if !composite.matches_any() {

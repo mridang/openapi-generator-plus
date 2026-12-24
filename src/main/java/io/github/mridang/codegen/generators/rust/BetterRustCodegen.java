@@ -417,6 +417,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "constraint_validator.mustache", "src", "constraint_validator.rs");
                 filePlan.add(
                         "object_serializer.mustache", "src", "object_serializer.rs");
+                filePlan.add("decode_path.mustache", "src", "decode_path.rs");
                 filePlan.add("value_serializer.mustache", "src", "value_serializer.rs");
                 filePlan.add("utils/mod.mustache", "src/utils", "mod.rs");
                 filePlan.add(

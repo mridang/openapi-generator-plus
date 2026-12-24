@@ -17,7 +17,11 @@ pub struct Moments {
     /// Additional properties not defined in the schema. An entry whose key is
     /// the wire name of a declared property is not written: the declared
     /// property wins and the key appears once.
-    #[serde(flatten, serialize_with = "serialize_additional_properties")]
+    #[serde(
+        flatten,
+        serialize_with = "serialize_additional_properties",
+        deserialize_with = "crate::object_serializer::extras::deserialize"
+    )]
     pub additional_properties: std::collections::HashMap<String, crate::date_time::DateTime>,
 }
 

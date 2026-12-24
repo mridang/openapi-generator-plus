@@ -74,10 +74,10 @@ impl<'de> serde::Deserialize<'de> for DossierSeconds {
          * serde_json::Value, so a decimal inside it keeps every digit. */
         let text = crate::object_serializer::json_text(deserializer)?;
         let mut composite = DossierSeconds::default();
-        if let Ok(variant) = crate::object_serializer::from_json_text::<f64>(&text) {
+        if let Some(variant) = crate::object_serializer::matching_json_text::<f64>(&text) {
             composite.rust_decimal_decimal = Some(variant);
         }
-        if let Ok(variant) = crate::object_serializer::from_json_text::<f64>(&text) {
+        if let Some(variant) = crate::object_serializer::matching_json_text::<f64>(&text) {
             composite.rust_decimal_decimal2 = Some(variant);
         }
         if !composite.matches_any() {

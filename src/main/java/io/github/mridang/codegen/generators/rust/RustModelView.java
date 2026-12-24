@@ -143,15 +143,17 @@ public final class RustModelView {
         return additionalBytes();
     }
 
-    /** The deserializer of open additional properties, written only when they hold bytes or 32-bit floats. */
+    /**
+     * The deserializer of open additional properties, which reports a failure at its key. Properties of any
+     * JSON value cannot fail and take none.
+     */
     public String additionalPropertiesDeserializer() {
         if (additionalBytesAttribute()) {
-            return ", deserialize_with = \"super::base64_serde::map::deserialize\"";
+            return ", deserialize_with = \"crate::object_serializer::extras::deserialize_base64\"";
         }
         final Shape additional = model().additionalShape();
-        final boolean float32 = additional != null && additional.leaf().floating()
-                && RustTexts.text(additional.leaf().typeText()).contains("f32");
-        return float32 ? ", deserialize_with = \"crate::object_serializer::finite_float::deserialize\"" : "";
+        final boolean anyJson = additional == null || RustTexts.text(additional.typeText()).endsWith("JsonValue");
+        return anyJson ? "" : ", deserialize_with = \"crate::object_serializer::extras::deserialize\"";
     }
 
     /** The Eq and Hash derives, written only when the model is hashable. */

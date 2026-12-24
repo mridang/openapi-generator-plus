@@ -47,6 +47,9 @@ final class RustWorkspaceLayout {
     private static final Pattern NAME = Pattern.compile("[a-z_0-9]+");
     private static final String BASE64 = "base64_serde";
 
+    /** The private modules only the core reads, which the SDK crate does not import again. */
+    private static final Set<String> READ_BY_THE_CORE_ALONE = Set.of("decode_path");
+
     private RustWorkspaceLayout() {}
 
     /** One line of a module index: its visibility, whether it declares or re-exports, and the module it names. */
@@ -487,7 +490,9 @@ final class RustWorkspaceLayout {
                 final Declaration d = Declaration.of(line);
                 if (d != null && d.kind().equals("mod") && d.rest().equals(";") && moved.contains(d.name())
                         && !d.name().equals("errors")) {
-                    lines.add(d.visibility() + "use " + crateName + "_core::" + d.name() + ";");
+                    if (!READ_BY_THE_CORE_ALONE.contains(d.name())) {
+                        lines.add(d.visibility() + "use " + crateName + "_core::" + d.name() + ";");
+                    }
                 } else {
                     lines.add(line);
                 }
