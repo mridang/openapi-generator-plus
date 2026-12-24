@@ -17,10 +17,16 @@ public struct LookupAccountOptions: Sendable {
   /// written, for a parameter the specification does not declare. It may hold
   /// only URL query characters and complete percent-encodings.
   public let rawQuery: String?
+  /// Fields merged into the top level of a JSON object body after the
+  /// documented properties, for a field the specification does not declare,
+  /// added in key order. A key named like a documented property replaces its
+  /// value. On an operation with no body the map is the whole JSON body.
+  public let rawBody: [String: AnyCodable]?
 
   public init(
     passphrase: SecretString, xAccountPin: SecretString? = nil, timeout: Int? = nil,
-    headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil
+    headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil,
+    rawBody: [String: AnyCodable]? = nil
   ) {
     self.passphrase = passphrase
     self.xAccountPin = xAccountPin
@@ -28,5 +34,6 @@ public struct LookupAccountOptions: Sendable {
     self.headers = headers
     self.maxRetries = maxRetries
     self.rawQuery = rawQuery
+    self.rawBody = rawBody
   }
 }

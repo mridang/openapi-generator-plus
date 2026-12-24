@@ -419,8 +419,8 @@ class ElixirOperationBlocksTest {
 
     @Test
     void aStreamValidatesOnlyTheOptionsItTakes() {
-        final String base = ":timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, "
-                + ":max_event_bytes";
+        final String base = ":timeout, :headers, :max_retries, :raw_query, :raw_body, :cancellation_token, "
+                + ":idle_timeout, :max_event_bytes";
         assertThat(blocks().streamValidateKeys()).isEqualTo(base);
         decided.put("streamsSse", true);
         op.servers = List.of(new CodegenServer());
@@ -458,7 +458,7 @@ class ElixirOperationBlocksTest {
 
     @Test
     void aCallValidatesTheKeysOnlyItTakes() {
-        final String base = ":timeout, :headers, :max_retries, :raw_query, :cancellation_token";
+        final String base = ":timeout, :headers, :max_retries, :raw_query, :raw_body, :cancellation_token";
         assertThat(blocks().validateKeys()).isEqualTo(base);
         decorate(Map.of("streamsAny", true));
         op.servers = List.of(new CodegenServer());

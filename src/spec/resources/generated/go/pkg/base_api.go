@@ -429,6 +429,11 @@ func decodeText(text string) (string, error) { return text, nil }
 // invokeCall is the one call loop of invokeApiForResult and invokeApiForStream.
 // A stream call returns the open response and no buffered one.
 func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpResponse, *ApiStreamResponse, error) {
+	/* A rawBody is merged into a JSON object body only: a form, multipart,
+	 * binary or other non-JSON body refuses it before anything is sent. */
+	if params.settings != nil && len(params.settings.rawBody) > 0 && !b.acceptsRawBody(params) {
+		return nil, nil, ErrInvalidRawBody
+	}
 	/* With ValidateConstraints on, the body is checked before anything else:
 	 * before it is serialized, before the call hook and before any request. */
 	if params.body != nil && b.config.ValidateConstraints() {
@@ -741,6 +746,18 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 				serializedBody, err = serializeBodyOrdered(params.body, params.contentType, params.rawBody, params.order)
 				if err != nil {
 					return "", nil, fmt.Errorf("failed to serialize request body: %w", err)
+				}
+				/* The rawBody of the call goes into the serialized JSON object after the
+				 * documented properties; with no body it is the whole body. */
+				if params.settings != nil && len(params.settings.rawBody) > 0 {
+					if serializedBody == nil {
+						serializedBody, err = serialize(params.settings.rawBody)
+					} else {
+						serializedBody, err = mergeRawBody(serializedBody, params.settings.rawBody)
+					}
+					if err != nil {
+						return "", nil, err
+					}
 				}
 			}
 			bodyBuilt = true
@@ -1117,6 +1134,123 @@ func waitBeforeRetry(ctx context.Context, clk clock.Clock, budgetDeadline time.T
 		return false, fmt.Errorf("the call was cancelled: %w", err)
 	}
 	return true, nil
+}
+
+// acceptsRawBody reports whether the request body of a call can take the fields
+// of a rawBody: it is JSON, and it is not a binary value sent as it is.
+func (b *baseApi) acceptsRawBody(params invokeApiParams) bool {
+	if params.rawBody {
+		return false
+	}
+	if _, isSource := params.body.(*BodySource); isSource {
+		return false
+	}
+	return params.contentType == "" || b.headerSelector.isJSONMIME(params.contentType)
+}
+
+// requestMethods are the HTTP methods Request sends.
+var requestMethods = []string{"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE"}
+
+// requestMethod returns the method of a Request call in upper case, or the
+// refusal of a method that is not one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE.
+func requestMethod(method string) (string, error) {
+	upper := strings.ToUpper(method)
+	for _, known := range requestMethods {
+		if known == upper {
+			return upper, nil
+		}
+	}
+	return "", &requestArgumentException{text: "unsupported HTTP method '" + method + "'", kind: ErrUnsupportedMethod}
+}
+
+// requestQueryValue returns the query value of a Request call as text, or a
+// list of texts for a list; a nil value is left out (the second result is false).
+func requestQueryValue(value any) (any, bool) {
+	if value == nil {
+		return nil, false
+	}
+	if rv := reflect.ValueOf(value); (rv.Kind() == reflect.Slice || rv.Kind() == reflect.Array) && rv.Type().Elem().Kind() != reflect.Uint8 {
+		items := make([]string, 0, rv.Len())
+		for i := range rv.Len() {
+			if item := rv.Index(i).Interface(); item != nil {
+				items = append(items, stringify(item))
+			}
+		}
+		return items, true
+	}
+	return stringify(value), true
+}
+
+// request sends a request to an endpoint the specification does not describe
+// through the pipeline of a documented call: the authenticator of the client,
+// its default headers, the call hook, retries, redirects, the timeout and the
+// typed errors of the status. It returns the status, the headers, the raw body
+// and, when the response is JSON and not empty, the decoded value.
+func (b *baseApi) request(ctx context.Context, method, path string, query map[string]any, headers map[string]string, body any, options []RequestOption) (_ *ApiResult[any], callErr error) {
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(options)
+	if err != nil {
+		return nil, err
+	}
+	upper, err := requestMethod(method)
+	if err != nil {
+		return nil, err
+	}
+	if !strings.HasPrefix(path, "/") && !strings.HasPrefix(path, "http://") && !strings.HasPrefix(path, "https://") {
+		return nil, ErrInvalidRequestPath
+	}
+	keys := make([]string, 0, len(query))
+	for key := range query {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	queryParams := make(map[string]any, len(query))
+	for _, key := range keys {
+		if value, present := requestQueryValue(query[key]); present {
+			queryParams[key] = value
+		}
+	}
+	/* The headers of the call win over the default headers like the headers of
+	 * WithHeaders do, which in turn win over them. */
+	merged := make(map[string]string, len(headers))
+	mergeHeaders(merged, headers)
+	if settings.headers != nil {
+		mergeHeaders(merged, settings.headers)
+	}
+	settings.headers = merged
+	response, err := b.invokeApiForResult(invokeApiParams{
+		ctx:         ctx,
+		settings:    settings,
+		operationID: "request",
+		urlTemplate: path,
+		call:        call,
+		order:       keys,
+		method:      upper,
+		path:        path,
+		queryParams: queryParams,
+		body:        body,
+		accepts:     []string{"application/json"},
+		contentType: "application/json",
+	})
+	if err != nil {
+		return nil, err
+	}
+	result := &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}
+	if response.Body != "" && b.headerSelector.isJSONMIME(response.Headers.Get("content-type")) {
+		var data any
+		if err := deserialize([]byte(response.Body), &data); err != nil {
+			return nil, attachResponseContext(err, response, upper, path)
+		}
+		if data != nil {
+			result.Data = &data
+		}
+	}
+	return result, nil
 }
 
 // invokeApi invokes an API operation.

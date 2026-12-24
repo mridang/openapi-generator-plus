@@ -171,9 +171,14 @@ public final class SwiftClientView {
         final Object property = group instanceof Map ? ((Map<?, ?>) group).get("clientPropertyName") : null;
         final boolean returns = new SwiftOperationView(operation).returns().size() > 0;
         final String name = Objects.toString(property, "");
+        final Object decorator = operation.vendorExtensions.get("op");
+        final String optionsClass = decorator instanceof Map
+                ? Objects.toString(((Map<?, ?>) decorator).get("optionsClassName"), "")
+                : "";
         return List.of(Map.of(
                 "property", name,
                 "operationId", operation.operationId,
+                "optionsClass", optionsClass,
                 "calls", List.of(Map.of(
                         "returns", OptionalBlock.when(returns),
                         "discard", returns ? "_ = " : "",

@@ -451,7 +451,42 @@ Every operation takes a trailing `CancellationToken cancellationToken = default`
 
 ### Per-call options
 
-Every operation takes an optional options object (`<Operation>Options`) that also carries `Timeout` (milliseconds), `MaxRetries`, `Headers` and `RawQuery` for that call only; null keeps the transport's setting, and an operation with no parameters and no security has an options object with just these four. `RawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `Client.FromEnvironment()` builds a bearer client from `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` and `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` (explicit arguments win, a `tokenProvider` callback replaces the token).
+Every operation takes an optional options object (`<Operation>Options`) that also carries `Timeout` (milliseconds), `MaxRetries`, `Headers`, `RawQuery` and `RawBody` for that call only; null keeps the transport's setting, and an operation with no parameters and no security has an options object with just these five. `RawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `Client.FromEnvironment()` builds a bearer client from `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` and `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` (explicit arguments win, a `tokenProvider` callback replaces the token).
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `RawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `RequestAsync` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+```csharp file
+using PetstoreClient;
+
+public static class ExtraField
+{
+    public static async global::System.Threading.Tasks.Task SendAsync(Client client)
+    {
+        await client.Documents.SearchDocumentsAsync(
+            options: new() { RawBody = new Dictionary<string, object?> { ["note"] = "extra" } });
+    }
+}
+```
+
+```csharp file
+using PetstoreClient;
+
+public static class UndocumentedEndpoint
+{
+    public static async global::System.Threading.Tasks.Task SendAsync(Client client)
+    {
+        ApiResult<object?> result = await client.RequestAsync(
+            "POST",
+            "/widgets/search",
+            query: new Dictionary<string, object?> { ["limit"] = 10 },
+            body: new Dictionary<string, object?> { ["name"] = "bolt" },
+            options: new RequestOptions { Timeout = 5000 });
+        Console.WriteLine($"{result.StatusCode} {result.Data}");
+    }
+}
+```
 
 ### Raw responses, timeouts and the request id
 

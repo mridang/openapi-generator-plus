@@ -517,6 +517,28 @@ suspend fun searchDocumentsWithOptions(client: Client) {
 }
 ```
 
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+```kotlin file
+import com.example.petstore.Client
+import com.example.petstore.api.options.SearchDocumentsOptions
+
+suspend fun searchDocumentsWithRawBody(client: Client) {
+    client.documents.searchDocuments(options = SearchDocumentsOptions(rawBody = mapOf("extraField" to "value")))
+}
+```
+
+```kotlin statements
+import com.example.petstore.Client
+import kotlinx.coroutines.runBlocking
+
+val client = Client.withToken("https://api.example.com", "token")
+val result = runBlocking { client.request("GET", "/v1/ping", query = mapOf("verbose" to true)) }
+println("${result.statusCode} ${result.data}")
+```
+
 ### Raw responses, timeouts and the request id
 
 Every operation has a `...WithHttpInfo` variant that returns an `ApiResult` with the status code, the headers, the raw body and the decoded data; it is the way to read a response header. `timeout` on the transport options is one end-to-end budget in milliseconds for the whole call (default 60000), and a call that exceeds it fails with `NetworkTimeoutException`. `TransportOptions.builder().injectRequestId(true)` adds a unique `X-Request-ID` header to every request unless you set your own.

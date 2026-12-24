@@ -276,6 +276,7 @@ class TestDefaultApiClientUnit:
             headers = {"X-Per-Call": "yes"}
             max_retries = None
             raw_query = None
+            raw_body = None
 
         client = DefaultApiClient(
             TransportOptions.builder().default_header("X-Client", "kept").build()

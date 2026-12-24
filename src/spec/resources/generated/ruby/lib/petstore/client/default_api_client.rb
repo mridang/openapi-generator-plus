@@ -306,14 +306,16 @@ module Petstore::Client
     #   headers are not added. Used for the OAuth2 token and OIDC discovery
     #   requests, which go to the identity provider and must not carry the
     #   credentials meant for the API (F860).
+    # @param cancellation_token [CancellationToken, nil] cancels this call alone, in
+    #   addition to the transport's own token
     # @return [ApiHttpResponse] the HTTP response
     def send_request(method, url, headers, body, no_redirect: false, retry_headers: nil, no_default_headers: false,
-                     timeout: nil, max_retries: nil)
+                     timeout: nil, max_retries: nil, cancellation_token: nil)
       validate_header_values!(headers)
       validate_header_values!(@transport_options.default_headers) unless no_default_headers
       enter_request
       begin
-        with_client_cancellation do
+        with_client_cancellation(cancellation_token) do
           perform_request(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout,
                           max_retries)
         end
@@ -397,12 +399,15 @@ module Petstore::Client
     end
 
     # Runs the block so that cancelling the client-level
-    # {TransportOptions#cancellation_token} raises {Errors::CancelledException} into
-    # the thread making the call.
+    # {TransportOptions#cancellation_token}, or the token of this call alone,
+    # raises {Errors::CancelledException} into the thread making the call.
     #
     # @api private
-    def with_client_cancellation(&)
-      CancellationToken.guard(@transport_options.cancellation_token, &)
+    # @param call_token [CancellationToken, nil] the token of this call alone
+    def with_client_cancellation(call_token = nil, &block)
+      CancellationToken.guard(@transport_options.cancellation_token) do
+        CancellationToken.guard(call_token) { block.call }
+      end
     end
 
     # What is left of the options of one call after +elapsed+ seconds and

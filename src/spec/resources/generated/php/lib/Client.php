@@ -22,6 +22,7 @@ use PetstoreClient\Auth\HttpAwareAuthenticator;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
+use PetstoreClient\Api\RequestApi;
 use PetstoreClient\Api\AdoptionsApi;
 use PetstoreClient\Api\DocumentsApi;
 use PetstoreClient\Api\HealthApi;
@@ -68,6 +69,9 @@ class Client implements \PetstoreClient\ClientInterface
 
     /** @var bool Whether the SDK built the transport itself and so releases it on close(). */
     private readonly bool $sdkOwnsTransport;
+
+    /** @var RequestApi Sends the calls of {@see request()} through the pipeline of the API groups. */
+    private readonly RequestApi $requests;
 
     /** @var AdoptionsApi API operations for the AdoptionsApi group. */
     public readonly AdoptionsApi $adoptions;
@@ -312,6 +316,8 @@ class Client implements \PetstoreClient\ClientInterface
             ->callHook($callHook)
             ->build();
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $this->requests = new RequestApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $this->adoptions = new AdoptionsApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $this->documents = new DocumentsApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
@@ -374,6 +380,37 @@ class Client implements \PetstoreClient\ClientInterface
     public function getTasks(): TasksApi
     {
         return $this->tasks;
+    }
+
+    /**
+     * Sends a request to an endpoint the document does not describe. It goes through the same
+     * authentication, default headers, call hook, retries, redirects, timeout and errors as a documented
+     * call, and returns the status, the headers, the raw body and the decoded JSON of the response.
+     *
+     * @param string                     $method  GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS or TRACE, in any case
+     * @param string                     $path    a path starting with `/`, joined to the base URL, or an absolute
+     *                                            http or https URL, used as it is
+     * @param array<string, mixed>|null  $query   the query: a string, number or boolean value, or a list of them
+     *                                            (the key repeats); a null value is left out
+     * @param array<string, string>|null $headers the headers of this call, which win over the default headers
+     * @param mixed                      $body    any JSON value, sent as `application/json` unless the headers name
+     *                                            another content type; null sends no body
+     * @param RequestOptions|null        $options the timeout, the retries and the cancellation of this call
+     *
+     * @return ApiResult<mixed> the result, whose data is the decoded JSON of a JSON response, else null
+     *
+     * @throws \InvalidArgumentException when the method or the path is not accepted
+     * @throws Errors\ApiException when the server answers with a status that is not 2xx
+     */
+    public function request(
+        string $method,
+        string $path,
+        ?array $query = null,
+        ?array $headers = null,
+        mixed $body = null,
+        ?RequestOptions $options = null
+    ): ApiResult {
+        return $this->requests->send($method, $path, $query, $headers, $body, $options);
     }
 
     /**

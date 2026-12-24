@@ -2,6 +2,7 @@
         val callHeaders: Map<String, String>? = options{{{vendorExtensions.kotlinOptionsAccess}}}headers
         val callMaxRetries: Int? = options{{{vendorExtensions.kotlinOptionsAccess}}}maxRetries
         val callRawQuery: String? = options{{{vendorExtensions.kotlinOptionsAccess}}}rawQuery
+        val callRawBody: Map<String, Any?>? = options{{{vendorExtensions.kotlinOptionsAccess}}}rawBody
 {{! Query, header, form and cookie params live in options. A required one fails loud when
     absent rather than being silently dropped by the null guards below. }}
 {{#vendorExtensions.ktRequest.checks}}

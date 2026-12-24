@@ -168,6 +168,24 @@ class GeneratedFileLayoutTest {
         "the error facts of the standard errors, kept next to their trait because Rust lets only the"
             + " crate that defines a trait or a type implement the trait for the type, and a very large"
             + " SDK splits them into two crates (D300)");
+    allow(
+        ALLOWED_EXTRA,
+        "php",
+        "requestapi",
+        "the internal BaseApi subclass that Client holds so that request() goes through the same"
+            + " pipeline as an operation (D405)");
+    allow(
+        ALLOWED_MISSING,
+        "go",
+        "requestoptions",
+        "the options of Request are the RequestOption values of request_option.go, and the context"
+            + " carries the cancellation (D405)");
+    allow(
+        ALLOWED_MISSING,
+        "node",
+        "requestoptions",
+        "RequestOptions is the one per-call options type of every operation, declared in"
+            + " api-client.ts, and request() takes it as it is (D405)");
     allow(ALLOWED_EXTRA, "elixir", "streambody", "the process that owns an open response body, because Req can be read only by the process that sent the request");
     allow(ALLOWED_EXTRA, "ruby", "streambody", "the open response body fed by the producer thread that runs the Faraday request");
     allow(

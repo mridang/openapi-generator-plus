@@ -514,7 +514,7 @@ Pass a `CancellationToken` in the options of a call (`cancellationToken:`) or to
 
 ### Per-call options
 
-Every operation takes an options object as its last argument, including one with no parameters and no security scheme, and it carries `timeout` (ms), `headers`, `maxRetries` and `rawQuery` for that call only, replacing the transport settings. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+Every operation takes an options object as its last argument, including one with no parameters and no security scheme, and it carries `timeout` (ms), `headers`, `maxRetries`, `rawQuery` and `rawBody` for that call only, replacing the transport settings. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ```php file
 use PetstoreClient\Client;
@@ -524,6 +524,32 @@ use PetstoreClient\Api\Options\SearchDocumentsOptions;
 function searchDocumentsWithinTwoSeconds(Client $client): void
 {
     $client->documents->searchDocuments(new SearchDocumentsOptions(timeout: 2000, headers: ['X-Tenant' => 'acme'], maxRetries: 0));
+}
+```
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+```php file
+use PetstoreClient\Client;
+use PetstoreClient\Api\Options\SearchDocumentsOptions;
+
+function searchDocumentsWithAnExtraField(Client $client): void
+{
+    $client->documents->searchDocuments(new SearchDocumentsOptions(rawBody: ['experimental' => true]));
+}
+```
+
+```php file
+use PetstoreClient\Client;
+use PetstoreClient\RequestOptions;
+
+function sendUndocumentedRequest(Client $client): mixed
+{
+    $result = $client->request('POST', '/preview/items', ['dryRun' => true], null, ['name' => 'sample'], new RequestOptions(timeout: 2000));
+
+    return $result->data;
 }
 ```
 
