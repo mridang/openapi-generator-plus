@@ -25,7 +25,7 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   /// Reports that the service is up, with a body that names no model
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -72,7 +72,8 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: String.self)
@@ -82,7 +83,7 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - probe: The probe path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -138,7 +139,8 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
     )
 
     return try await invokeAPIForResult(params, as: String.self)

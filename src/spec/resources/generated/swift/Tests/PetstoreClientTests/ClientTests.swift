@@ -1763,6 +1763,207 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     _ = client.store
     _ = client.tasks
   }
+
+  /* The request method sends the method, the path under the base URL and the headers it was given, and returns the status, the headers, the raw body and the decoded JSON of the response. */
+  // bhv: options806
+  @Test("request sends the method and the path and the headers and returns the response")
+  func testRequestSendsTheMethodAndThePathAndTheHeadersAndReturnsTheResponse() async throws {
+    let server = try LoopbackServer { _, _ in .ok("{\"id\":7,\"tags\":[\"a\"]}") }
+    defer { server.stop() }
+    let client = try Client(host: server.origin, accessToken: "t")
+    defer { client.close() }
+
+    let result = try await client.request(
+      method: "get", path: "/things/7", headers: ["X-Trace": "abc"])
+
+    let sent = try #require(server.requests.last)
+    #expect(sent.method == "GET")
+    #expect(sent.target == "/things/7")
+    #expect(sent.header("X-Trace") == "abc")
+    #expect(result.statusCode == 200)
+    #expect(result.headers.value(forName: "content-type") == "application/json")
+    #expect(result.rawBody == #"{"id":7,"tags":["a"]}"#)
+    let decoded: [String: Any] = ["id": 7, "tags": ["a"]]
+    #expect(result.data == AnyCodable(decoded))
+  }
+
+  /* The request method sends a body as JSON with the content type application/json, repeats the key of a list query value, leaves out a null query value and sends no body for a null body. */
+  // bhv: options807
+  @Test("request sends a body as JSON and repeats list query keys and leaves out null values")
+  func testRequestSendsABodyAsJSONAndRepeatsListQueryKeysAndLeavesOutNullValues() async throws {
+    let server = try LoopbackServer { _, _ in .ok() }
+    defer { server.stop() }
+    let client = try Client(host: server.origin, accessToken: "t")
+    defer { client.close() }
+
+    let query: [String: AnyCodable] = [
+      "tags": AnyCodable(["a", "b"]),
+      "skip": AnyCodable(nil),
+      "n": AnyCodable(2),
+    ]
+    _ = try await client.request(
+      method: "POST", path: "/x", query: query, body: AnyCodable(["k": "v"]))
+    let sent = try #require(server.requests.last)
+    #expect(sent.target == "/x?n=2&tags=a&tags=b")
+    #expect(sent.header("Content-Type") == "application/json")
+    #expect(String(decoding: sent.body, as: UTF8.self) == #"{"k":"v"}"#)
+
+    _ = try await client.request(method: "POST", path: "/y", body: AnyCodable(nil))
+    let empty = try #require(server.requests.last)
+    #expect(empty.body.isEmpty)
+  }
+
+  /* The request method applies the authenticator, the default headers and the retries of the client as a documented call does, and a header it is given wins over a default header. */
+  // bhv: options808
+  @Test("request applies the authenticator and the default headers and the retries of the client")
+  func testRequestAppliesTheAuthenticatorAndTheDefaultHeadersAndTheRetriesOfTheClient()
+    async throws
+  {
+    let server = try LoopbackServer { _, position in
+      if position == 1 {
+        return LoopbackResponse(status: 503, headers: ["Retry-After-Ms": "1"])
+      }
+      return LoopbackResponse.ok()
+    }
+    defer { server.stop() }
+    let transport = try TransportOptionsBuilder()
+      .session(URLSession(configuration: .ephemeral))
+      .defaultHeader(name: "X-Default", value: "from-client")
+      .defaultHeader(name: "X-Wins", value: "default")
+      .maxRetries(2)
+      .build()
+    let client = try Client(
+      authenticator: try BearerAuthenticator(host: server.origin, token: "secret"),
+      transportOptions: transport)
+    defer { client.close() }
+
+    _ = try await client.request(method: "GET", path: "/ping", headers: ["X-Wins": "given"])
+
+    #expect(server.requests.count == 2)
+    let sent = try #require(server.requests.last)
+    #expect(sent.header("Authorization") == "Bearer secret")
+    #expect(sent.header("X-Default") == "from-client")
+    #expect(sent.header("X-Wins") == "given")
+  }
+
+  /* The request method raises the typed error of the status for a non-2xx answer, the same type a documented call raises. */
+  // bhv: options809
+  @Test("request raises the typed error of the status for a non 2xx answer")
+  func testRequestRaisesTheTypedErrorOfTheStatusForANon2xxAnswer() async throws {
+    let server = try LoopbackServer { _, _ in
+      LoopbackResponse(status: 404, body: Data("no".utf8))
+    }
+    defer { server.stop() }
+    let client = try Client(host: server.origin, accessToken: "t")
+    defer { client.close() }
+
+    let error = await #expect(throws: NotFoundException.self) {
+      _ = try await client.request(method: "GET", path: "/missing")
+    }
+
+    #expect(error?.statusCode == 404)
+    #expect(error?.responseBody == "no")
+  }
+
+  /* The request method refuses an unknown HTTP method and a path that neither starts with a slash nor is an absolute URL before any request with the canonical message. */
+  // bhv: options810
+  @Test("request refuses an unknown method and a bad path before any request")
+  func testRequestRefusesAnUnknownMethodAndABadPathBeforeAnyRequest() async throws {
+    let server = try LoopbackServer { _, _ in .ok() }
+    defer { server.stop() }
+    let client = try Client(host: server.origin, accessToken: "t")
+    defer { client.close() }
+
+    let method = await #expect(throws: ConfigurationException.self) {
+      _ = try await client.request(method: "FETCH", path: "/x")
+    }
+    #expect(method?.localizedDescription == "Unsupported HTTP method 'FETCH'")
+    let path = await #expect(throws: ConfigurationException.self) {
+      _ = try await client.request(method: "GET", path: "x/y")
+    }
+    #expect(path?.localizedDescription == "The path must start with '/' or be an absolute URL")
+    #expect(server.requests.isEmpty)
+  }
+
+  /* The request method reports the call to the call hook with the operation id request and the path as the URL template. */
+  // bhv: options811
+  @Test("request reports the call to the call hook with the operation id request and the path")
+  func testRequestReportsTheCallToTheCallHookWithTheOperationIdRequestAndThePath() async throws {
+    let server = try LoopbackServer { _, _ in .ok() }
+    defer { server.stop() }
+    let hook = InfoHook()
+    let client = try Client(
+      authenticator: try BearerAuthenticator(host: server.origin, token: "t"), callHook: hook)
+    defer { client.close() }
+
+    _ = try await client.request(method: "get", path: "/things/7")
+
+    let info = try #require(hook.infos.first)
+    #expect(hook.infos.count == 1)
+    #expect(info.operationId == "request")
+    #expect(info.urlTemplate == "/things/7")
+    #expect(info.method == "GET")
+  }
+
+  /* The request method ends a call that was cancelled before or during the request with the cancellation error of the language, and a per-call timeout shorter than the answer raises the network timeout error. */
+  // bhv: options812
+  @Test("request raises the cancellation error when cancelled and the timeout error when too slow")
+  func testRequestRaisesTheCancellationErrorWhenCancelledAndTheTimeoutErrorWhenTooSlow()
+    async throws
+  {
+    let server = try LoopbackServer { _, _ in LoopbackResponse(status: 200, delay: 5) }
+    defer { server.stop() }
+    let client = try Client(host: server.origin, accessToken: "t")
+    defer { client.close() }
+
+    let before = _Concurrency.Task { () -> ApiResult<AnyCodable> in
+      withUnsafeCurrentTask { $0?.cancel() }
+      return try await client.request(method: "GET", path: "/never")
+    }
+    await #expect(throws: CancellationError.self) {
+      _ = try await before.value
+    }
+    #expect(server.requests.isEmpty)
+
+    let during = _Concurrency.Task { try await client.request(method: "GET", path: "/slow") }
+    let deadline = Date().addingTimeInterval(10)
+    while server.requests.isEmpty && Date() < deadline {
+      try await _Concurrency.Task.sleep(nanoseconds: 20_000_000)
+    }
+    during.cancel()
+    await #expect(throws: CancellationError.self) {
+      _ = try await during.value
+    }
+
+    await #expect(throws: NetworkTimeoutException.self) {
+      _ = try await client.request(
+        method: "GET", path: "/slow", options: RequestOptions(timeout: 200, maxRetries: 0))
+    }
+  }
+
+  /* The request method sends an absolute URL as it is, and a path with a query keeps it and appends the query it was given with an ampersand. */
+  // bhv: options813
+  @Test("request sends an absolute URL as it is and appends the query to a path that has one")
+  func testRequestSendsAnAbsoluteURLAsItIsAndAppendsTheQueryToAPathThatHasOne() async throws {
+    let server = try LoopbackServer { _, _ in .ok() }
+    let other = try LoopbackServer { _, _ in .ok() }
+    defer {
+      server.stop()
+      other.stop()
+    }
+    let client = try Client(host: server.origin, accessToken: "t")
+    defer { client.close() }
+
+    _ = try await client.request(
+      method: "GET", path: other.origin + "/abs?x=1", query: ["y": AnyCodable(2)])
+    #expect(server.requests.isEmpty)
+    let absolute = try #require(other.requests.last)
+    #expect(absolute.target == "/abs?x=1&y=2")
+
+    _ = try await client.request(method: "GET", path: "/rel?a=b", query: ["c": AnyCodable("d")])
+    let relative = try #require(server.requests.last)
+    #expect(relative.target == "/rel?a=b&c=d")
+  }
 }
 
 /* Sets a header and counts how often it is started and finished. */
@@ -1790,6 +1991,19 @@ private final class ClientHook: CallHook, @unchecked Sendable {
     func finish(_ outcome: CallOutcome) throws {
       hook.finish()
     }
+  }
+}
+
+/* Records the description of every call it is started for. */
+private final class InfoHook: CallHook, @unchecked Sendable {
+  private let lock = NSLock()
+  private var seen: [CallInfo] = []
+
+  var infos: [CallInfo] { lock.withLock { seen } }
+
+  func start(info: CallInfo, headers: inout [String: String]) throws -> (any CallObserver)? {
+    lock.withLock { seen.append(info) }
+    return nil
   }
 }
 
