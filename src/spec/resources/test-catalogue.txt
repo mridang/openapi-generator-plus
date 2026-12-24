@@ -1305,6 +1305,7 @@ langnode181 | The bigint leaf reads the digits of the number, refusing a fractio
 langnode182 | A pet with an int64 above 2^53 round-trips exactly through the request and the response
 langnode183 | A leading byte order mark stays in a UTF-8 text body.
 langnode184 | A declared list header reads every line of a repeated header.
+langnode185 | A plain number query parameter is an exact Decimal.
 langphp001 | An object without a string form is stringified through its fallback rather than failing.
 langphp002 | A forward slash in a serialized string is written without escaping.
 langphp003 | A string leaf inside a container keeps its text and is never parsed as JSON again.
@@ -1939,6 +1940,9 @@ langswift111 | An API key comes from the argument, else the environment variable
 langswift112 | A binary return type gets the raw bytes of a JSON body that is an array or a scalar.
 langswift113 | The printable transport options mask a proxy user name that stands alone.
 langswift114 | An additional property named like an unset declared property is not written.
+langswift115 | The API key query wrapper joins its key with an ampersand when the path already has a query.
+langswift116 | A byte field of a form urlencoded body is written as its base64 text.
+langswift117 | An allow reserved object parameter writes each field with its reserved characters literal.
 lifecycle001 | The client exposes every API group
 lifecycle002 | An API key in header mode rejects CRLF and non-ASCII characters
 lifecycle003 | The API key authenticator in query mode accepts non-ASCII characters
