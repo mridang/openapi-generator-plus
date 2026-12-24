@@ -1,5 +1,6 @@
 
 use std::any::Any;
+use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::{LazyLock, Mutex};
 
@@ -25,18 +26,21 @@ enum Kind {
 }
 
 /// One keyword of one property: its kind, its limit, its pattern and the rule
-/// text of the message.
+/// text of the message. A bound of an integer property beyond 2^53 is also kept
+/// as an integer, so a value one above it is not rounded onto it.
 struct Check {
     kind: Kind,
     limit: f64,
+    integer_limit: Option<i128>,
     pattern: &'static str,
     rule: &'static str,
 }
 
-/// What a check reads from a value: its text, its number or its size.
+/// What a check reads from a value: its text, its number, its integer or its size.
 enum View<'a> {
     Text(&'a str),
     Number(f64),
+    Integer(i128),
     Size(usize),
 }
 
@@ -56,7 +60,7 @@ macro_rules! constrained_integer {
     ($($t:ty),*) => {
         $(impl Constrained for $t {
             fn view(&self) -> Option<View<'_>> {
-                Some(View::Number(*self as f64))
+                Some(View::Integer(*self as i128))
             }
         })*
     };
@@ -184,6 +188,21 @@ fn pattern_matches(pattern: &'static str, text: &str) -> bool {
     compiled.is_none_or(|regex| regex.is_match(text))
 }
 
+/// Orders an integer against the limit of a check: exactly when the check holds
+/// an integer limit, otherwise on the `f64` scale like any other number.
+fn order_integer(value: i128, check: &Check) -> Option<Ordering> {
+    match check.integer_limit {
+        Some(limit) => Some(value.cmp(&limit)),
+        None => (value as f64).partial_cmp(&check.limit),
+    }
+}
+
+/// Whether a number is a whole multiple of `limit`, within rounding error.
+fn is_multiple(number: f64, limit: f64) -> bool {
+    let quotient = number / limit;
+    (quotient - quotient.round()).abs() < 1e-9
+}
+
 /// Whether a view meets one check; a check that does not apply to the kind of
 /// the value holds. Lengths count code points.
 fn holds(view: &View<'_>, check: &Check) -> bool {
@@ -195,10 +214,20 @@ fn holds(view: &View<'_>, check: &Check) -> bool {
         (Kind::Maximum, View::Number(number)) => *number <= check.limit,
         (Kind::ExclusiveMinimum, View::Number(number)) => *number > check.limit,
         (Kind::ExclusiveMaximum, View::Number(number)) => *number < check.limit,
-        (Kind::MultipleOf, View::Number(number)) => {
-            let quotient = *number / check.limit;
-            (quotient - quotient.round()).abs() < 1e-9
+        (Kind::Minimum, View::Integer(value)) => {
+            order_integer(*value, check).is_some_and(Ordering::is_ge)
         }
+        (Kind::Maximum, View::Integer(value)) => {
+            order_integer(*value, check).is_some_and(Ordering::is_le)
+        }
+        (Kind::ExclusiveMinimum, View::Integer(value)) => {
+            order_integer(*value, check).is_some_and(Ordering::is_gt)
+        }
+        (Kind::ExclusiveMaximum, View::Integer(value)) => {
+            order_integer(*value, check).is_some_and(Ordering::is_lt)
+        }
+        (Kind::MultipleOf, View::Number(number)) => is_multiple(*number, check.limit),
+        (Kind::MultipleOf, View::Integer(value)) => is_multiple(*value as f64, check.limit),
         (Kind::MinItems | Kind::MinProperties, View::Size(size)) => *size as f64 >= check.limit,
         (Kind::MaxItems | Kind::MaxProperties, View::Size(size)) => *size as f64 <= check.limit,
         _ => true,
@@ -236,6 +265,7 @@ const CHECKS_{{tableId}}: &[Check] = &[
     Check {
         kind: Kind::{{checkKind}},
         limit: {{{checkLimit}}},
+        integer_limit: {{{checkIntegerLimit}}},
         pattern: "{{{patternInString}}}",
         rule: "{{{ruleInString}}}",
     },

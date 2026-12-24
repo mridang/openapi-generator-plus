@@ -5462,6 +5462,8 @@ class ObjectSerializerTest {
                 com.example.petstore.models
                     .Account(username = "u", password = SecretString("hunter2"))
             assertFalse(user.toString().contains("hunter2"), user.toString())
+        assertTrue(user.toString().contains("password=***"), user.toString())
+        assertTrue(com.example.petstore.models.Account(username = "u").toString().contains("password=null"))
             assertTrue(serializer.serialize(user).contains("hunter2"))
         }
 

@@ -410,12 +410,20 @@ class DartSupportViewsTest {
         "securitySchemeDescriptions", List.of(Map.of("schemeId", "key", "description", "A key")),
         "apiInfo", Map.of("apis", List.of(api("pets", scoped, open), Map.of()))));
     assertThat(data).containsEntry("dartSchemeDescriptions", List.of(Map.of(
-        "schemes", List.of(Map.of("schemeId", "key", "text", "l:A key")),
-        "operations", List.of(
-            Map.of("operationId", "find", "httpMethod", "GET", "path", "/pets",
-                "scopeText", "read"),
-            Map.of("operationId", "ping", "httpMethod", "GET", "path", "/pets",
-                "scopeText", "none")))));
+        "schemes", List.of(Map.of("schemeId", "key", "text", "l:A key")))));
+    assertThat(data).containsEntry("dartScopeRows", List.of(
+        Map.of("operationId", "find", "httpMethod", "GET", "path", "/pets", "scopeText", "read"),
+        Map.of("operationId", "ping", "httpMethod", "GET", "path", "/pets", "scopeText", "none")));
+  }
+
+  @Test
+  void theScopeTableIsListedEvenWhenNoSchemeHasADescription() {
+    CodegenOperation scoped = operation("find", "Pet", Map.of("hasScopeSummary", true));
+    scoped.vendorExtensions.put("op", Map.of("scopeSummary", "read"));
+    Map<String, Object> data = decided(Map.of("apiInfo", Map.of("apis", List.of(api("pets", scoped)))));
+    assertThat((List<?>) data.get("dartSchemeDescriptions")).isEmpty();
+    assertThat(data).containsEntry("dartScopeRows", List.of(
+        Map.of("operationId", "find", "httpMethod", "GET", "path", "/pets", "scopeText", "read")));
   }
 
   @Test

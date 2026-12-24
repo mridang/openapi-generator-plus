@@ -124,6 +124,11 @@ module {{moduleName}}
       @parser = EventStream::SseParser.new(first, @max_event_bytes, last_event_id)
     end
 
+    # @return [String] the id of the last event received, or the one the call
+    #   started from, to resume with {StreamOptions#last_event_id} later; an
+    #   empty string when there is none
+    attr_reader :last_event_id
+
     # @return [Integer] the HTTP status code of the current connection
     def status_code
       @current.status_code

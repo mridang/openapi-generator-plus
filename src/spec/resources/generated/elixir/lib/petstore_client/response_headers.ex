@@ -49,6 +49,10 @@ defmodule PetstoreClient.ResponseHeaders do
   @spec get_all(t() | map() | nil, String.t()) :: [String.t()]
   def get_all(headers, name), do: lines_of(headers, normalize_name(name))
 
+  @doc "The lower-cased names of the headers, in alphabetical order."
+  @spec names(t() | map() | nil) :: [String.t()]
+  def names(headers), do: headers |> new() |> Map.fetch!(:lines) |> Map.keys() |> Enum.sort()
+
   @doc "Whether the headers carry no line at all."
   @spec empty?(t() | map() | nil) :: boolean()
   def empty?(headers), do: names(headers) == []
@@ -72,8 +76,6 @@ defmodule PetstoreClient.ResponseHeaders do
       end
     end)
   end
-
-  defp names(headers), do: Map.keys(new(headers).lines)
 
   defp lines_of(headers, key), do: Map.get(new(headers).lines, key, [])
 

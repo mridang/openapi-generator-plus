@@ -14,6 +14,9 @@ import java.util.Objects;
  */
 public final class PythonSchemeFileView {
 
+    /** The argument that carries the key of an API key scheme. */
+    private static final String API_KEY = "api_key";
+
     private final Map<String, Object> context;
 
     PythonSchemeFileView(Map<String, Object> context) {
@@ -22,7 +25,7 @@ public final class PythonSchemeFileView {
 
     /** The names the scheme module imports from typing ahead of Optional, each with its comma, or none. */
     public String typingImports() {
-        return (OptionalBlock.isSet(context.get("isBearer")) ? "Callable, " : "")
+        return (OptionalBlock.isSet(context.get("isBearer")) || takesApiKey() ? "Callable, " : "")
                 + (OptionalBlock.isSet(context.get("hasOAuth2MetadataUrl")) ? "ClassVar, " : "");
     }
 
@@ -33,7 +36,9 @@ public final class PythonSchemeFileView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(context);
+        final Map<String, Object> flags = new HashMap<>(context);
+        flags.put("isApiKey", takesApiKey());
+        return io.github.mridang.codegen.generators.DecidedFlags.when(flags);
     }
 
 
@@ -65,12 +70,19 @@ public final class PythonSchemeFileView {
         return OptionalBlock.when(OptionalBlock.isSet(context.get("isBearer")));
     }
 
+    private boolean takesApiKey() {
+        return list("superArgs").contains(API_KEY);
+    }
+
     /** The text of a value of the context, or empty text when it has none. */
     private String text(String key) {
         return Objects.toString(context.get(key), "");
     }
 
-    /** The constructor parameters, each marked by whether an environment variable can supply it. */
+    /**
+     * The constructor parameters, each marked by whether an environment variable can supply it. An API key
+     * scheme also takes the function that returns its key.
+     */
     public List<Map<String, Object>> parameters() {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Object item : list("constructorParams")) {
@@ -80,6 +92,13 @@ public final class PythonSchemeFileView {
             row.put("pyEnv", OptionalBlock.when(env));
             row.put("pyNoEnv", OptionalBlock.when(!env));
             out.add(row);
+        }
+        if (takesApiKey()) {
+            out.add(Map.of(
+                    "name", "api_key_provider",
+                    "type", "Optional[Callable[[], str]] = None",
+                    "pyEnv", OptionalBlock.when(false),
+                    "pyNoEnv", OptionalBlock.when(true)));
         }
         return out;
     }

@@ -24,7 +24,13 @@ implementation 'com.example.petstore:petstore-client:2.4.1'
 import com.example.petstore.Client;
 
 String host = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL");
+if (host == null) {
+    throw new IllegalStateException("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL is not set");
+}
 String token = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN");
+if (token == null) {
+    throw new IllegalStateException("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set");
+}
 try (Client client = Client.withToken(host, token)) {
     var result = client.documents.searchDocuments();
     System.out.println(result);

@@ -120,6 +120,8 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
                 {
                     found = found[1..^1];
                 }
+
+                break;
             }
         }
         _boundary = found.Length == 0 ? null : found;

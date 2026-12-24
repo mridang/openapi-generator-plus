@@ -44,6 +44,11 @@ impl serde::Serialize for Model2faSettingsValueValue {
                 other => return other.serialize(serializer),
             }
         }
+        if !self.matches_any() {
+            return Err(S::Error::custom(
+                "Model2faSettingsValueValue has no instance to serialize",
+            ));
+        }
         serde_json::Value::Object(merged).serialize(serializer)
     }
 }

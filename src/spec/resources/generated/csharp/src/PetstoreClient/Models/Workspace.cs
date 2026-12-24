@@ -44,7 +44,7 @@ public record Workspace
                 "reserved_name" => OutcomeEnum.ReservedName,
                 "invalid_profile" => OutcomeEnum.InvalidProfile,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum OutcomeEnum."
+                    $"Unexpected value '{value}' for enum OutcomeEnum"
                 ),
             };
         }
@@ -62,7 +62,7 @@ public record Workspace
                     OutcomeEnum.ReservedName => "reserved_name",
                     OutcomeEnum.InvalidProfile => "invalid_profile",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum OutcomeEnum."
+                        $"Unexpected value '{value}' for enum OutcomeEnum"
                     ),
                 },
                 options

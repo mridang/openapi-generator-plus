@@ -27,8 +27,6 @@ import 'options/get_range_options.dart';
 import 'options/get_upstream_options.dart';
 import 'options/take_lock_options.dart';
 
-/// ProblemsApi provides methods for the Problems API group.
-/// Operations that declare typed error responses
 /// The contract of [ProblemsApi]: every operation of the Problems API group and its
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
@@ -71,6 +69,8 @@ abstract interface class ProblemsApiInterface {
   );
 }
 
+/// ProblemsApi provides methods for the Problems API group.
+/// Operations that declare typed error responses
 class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   ProblemsApi({
     super.apiClient,

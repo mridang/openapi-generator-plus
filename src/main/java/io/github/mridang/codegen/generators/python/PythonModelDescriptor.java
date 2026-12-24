@@ -60,12 +60,18 @@ public final class PythonModelDescriptor {
             .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/python.txt"))
             .escape(ModelDescriptor.EscapeRule.SUFFIX, "_")
             .digitPrefix("n")
+            // A leading underscore makes a pydantic v2 attribute private, and it refuses to register one:
+            // _id is the field id, read from the alias _id.
+            .fieldsDropLeadingUnderscore()
             // The pydantic BaseModel members a model inherits (its deprecated v1-style classmethods and
             // methods), plus object, which the class body uses as a type: a field named schema or json
             // shadows the inherited method, and mypy reports an incompatible assignment.
             .inheritedMembers(Set.of(
                     "construct", "copy", "dict", "from_orm", "json", "object", "parse_file", "parse_obj",
-                    "parse_raw", "schema", "schema_json", "update_forward_refs", "validate"))
+                    "parse_raw", "schema", "schema_json", "update_forward_refs", "validate",
+                    "model_computed_fields", "model_config", "model_construct", "model_copy", "model_dump",
+                    "model_dump_json", "model_extra", "model_fields", "model_fields_set", "model_json_schema",
+                    "model_post_init", "model_rebuild", "model_validate", "model_validate_json"))
             // A field named like one of these binds the name in the class scope, so the annotation
             // after it (Optional[int]) fails to type-check; such a field takes a numeric suffix.
             .reservedMembers(Set.of(

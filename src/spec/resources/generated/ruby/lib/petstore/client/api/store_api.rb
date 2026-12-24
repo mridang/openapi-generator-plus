@@ -834,7 +834,7 @@ module Petstore::Client
       # @param options [GetMemoOptions] per-call options: the optional timeout, headers and max_retries
       #
       # Response 200 example: A short memo
-      # <tt>{"memoId":"m1","text":"Restock</tt> on <tt>Friday"}</tt>
+      # <tt>{"memoId":"m1","text":"Restock on Friday"}</tt>
       #
       # Extension x-audience: internal-tools
       # @return [Memo]
@@ -1666,13 +1666,13 @@ module Petstore::Client
       # @param options [PatchMemoOptions] per-call options: the optional timeout, headers and max_retries
       #
       # Request body example: A short memo
-      # <tt>{"memoId":"m1","text":"Restock</tt> on <tt>Friday"}</tt>
+      # <tt>{"memoId":"m1","text":"Restock on Friday"}</tt>
       # Request body example: A memo kept as a file
       # https://example.com/memos/m1.json
       # Request body example: A memo that names C:\users\Nina and */*
       # C:\users\Nina\*/*
       # Response 200 example: A short memo
-      # <tt>{"memoId":"m1","text":"Restock</tt> on <tt>Friday"}</tt>
+      # <tt>{"memoId":"m1","text":"Restock on Friday"}</tt>
       # @return [Memo]
       # @raise [ApiException] if fails to make API call
       def patch_memo(memo_id, memo, options = nil)

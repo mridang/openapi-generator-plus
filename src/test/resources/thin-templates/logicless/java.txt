@@ -18,7 +18,7 @@ template java/api/operation_prelude.mustache
 template java/api/options.mustache
 template java/api/response_headers.mustache
 template java/api_client.mustache
-template java/api_error.mustache
+template java/api_exception.mustache
 template java/api_info.mustache
 template java/api_response.mustache
 template java/api_result.mustache

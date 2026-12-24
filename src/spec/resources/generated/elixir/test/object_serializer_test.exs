@@ -641,9 +641,13 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "langelixir094"
-    test "still refuses an object none of whose keys a variant knows" do
+    test "an anyOf keeps a variant that decodes whatever keys it knows and a oneOf by shape refuses it" do
+      candidates = [fn _ -> %URI{} end]
+
+      assert PetstoreClient.ObjectSerializer.resolve_any_of(%{"zzz" => 1}, candidates) == %URI{}
+
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
-        PetstoreClient.ObjectSerializer.resolve_any_of(%{"zzz" => 1}, [fn _ -> %URI{} end])
+        PetstoreClient.ObjectSerializer.resolve_one_of(%{"zzz" => 1}, candidates)
       end
     end
   end
@@ -981,8 +985,18 @@ defmodule PetstoreClient.ObjectSerializerTest do
           PetstoreClient.ObjectSerializer.serialize(pet)
         end
 
-      assert err.message ==
-               ~s(Unknown enum value "bogus"; allowed values: ["available", "pending", "sold"])
+      assert err.message == "Unexpected value 'bogus' for enum status"
+    end
+
+    @tag bhv: "langelixir107"
+    test "a body of only white space is decoded and refused as a body, not read as no data" do
+      for body <- ["\n", " \t\r\n"] do
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(body, "Pet")
+        end
+      end
+
+      assert PetstoreClient.ObjectSerializer.deserialize("", "Pet") == nil
     end
 
     @tag bhv: "errors076"
@@ -994,8 +1008,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
           PetstoreClient.ObjectSerializer.serialize(item)
         end
 
-      assert err.message ==
-               "Unknown enum value :bogus for PetstoreClient.Models.Priority"
+      assert err.message == "Unexpected value 'bogus' for enum Priority"
     end
 
     @tag bhv: "langelixir064"
@@ -1085,8 +1098,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
           PetstoreClient.ObjectSerializer.deserialize(~s({"phase":"on_hold"}), "EdgeCases")
         end
 
-      assert err.message ==
-               ~s(Unknown enum value "on_hold"; allowed values: ["In-Stock", "on-hold", "OUT_OF_STOCK"])
+      assert err.message == "Unexpected value 'on_hold' for enum phase"
     end
   end
 
@@ -2098,10 +2110,22 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
     @tag bhv: "models018"
     test "models whose decimal fields are numerically equal compare equal whatever their trailing zeros" do
-      first = PetstoreClient.ObjectSerializer.deserialize(~s({"weightKg":2.5}), "DryFood")
-      second = PetstoreClient.ObjectSerializer.deserialize(~s({"weightKg":2.50}), "DryFood")
+      first =
+        PetstoreClient.ObjectSerializer.deserialize(
+          ~s({"weightKg":2.5,"pricePerKg":1.5}),
+          "DryFood"
+        )
 
-      assert first == second
+      second =
+        PetstoreClient.ObjectSerializer.deserialize(
+          ~s({"weightKg":2.50,"pricePerKg":1.50}),
+          "DryFood"
+        )
+
+      other = %{second | price_per_kg: Decimal.new("1.6")}
+
+      assert PetstoreClient.ObjectSerializer.equal?(first, second)
+      refute PetstoreClient.ObjectSerializer.equal?(first, other)
       assert %PetstoreClient.Models.DryFood{weight_kg: 2.5} = second
     end
 
@@ -2398,7 +2422,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     # property MUST raise rather than wrap the raw map in a union container.
     # python/php wrap (silent contract violation); the other 10 (elixir among
     # them) throw. Canonical = throw. GREEN in elixir — PetFood.build raises
-    # SerializationException ("Missing discriminator 'foodType' for PetFood") when
+    # SerializationException ("Missing discriminator property 'foodType' for PetFood") when
     # the discriminator value is absent, before any subtype can be resolved.
     @tag bhv: "serializationobject085"
     test "a model decoded from JSON without its discriminator property raises a serialization error" do

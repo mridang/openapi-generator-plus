@@ -16,8 +16,16 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Models;
 
-class DossierSeconds implements \Ds\Hashable
+class DossierSeconds implements \Ds\Hashable, \Stringable
 {
+    /**
+     * The types of the variants, which the serializer refuses any other value by; null when one of
+     * them has no type that tells it from the others.
+     *
+     * @var list<string>|null
+     */
+    protected const ?array VARIANT_TYPES = ['float'];
+
     /** @return array<callable> */
     private static function anyOfCandidates(): array
     {
@@ -105,21 +113,63 @@ class DossierSeconds implements \Ds\Hashable
         return null;
     }
 
+    /**
+     * Creates this union holding a Float.
+     */
+    public static function fromFloat2(float $value): self
+    {
+        return new self([$value]);
+    }
+
+    /**
+     * Whether a matched variant is a Float.
+     */
+    public function isFloat2(): bool
+    {
+        return $this->asFloat2() !== null;
+    }
+
+    /**
+     * The first matched Float, or null when no matched variant is one.
+     */
+    public function asFloat2(): ?float
+    {
+        foreach ($this->matchedInstances as $value) {
+            if (is_float($value)) {
+                return $value;
+            }
+        }
+
+        return null;
+    }
+
     public static function build(mixed $data): self
     {
         return new self(\PetstoreClient\ObjectSerializer::resolveAnyOfAll($data, self::anyOfCandidates()));
     }
 
     /**
-     * Whether $other holds the same content: every property is compared structurally, so nested
-     * models, lists, maps and date-times are compared by value. A value of another class, or null,
-     * is never equal.
+     * The name of this union and the value it holds, shown as a model shows a property.
+     */
+    public function __toString(): string
+    {
+        return \PetstoreClient\ObjectSerializer::describeUnion($this, $this->matchedInstances);
+    }
+
+    /**
+     * Whether $other holds the same content: the same variants, or variants that are written as the
+     * same JSON, so a decoded value equals the value a factory builds. A value of another class, or
+     * null, is never equal.
      */
     public function equals(mixed $other): bool
     {
-        return is_object($other)
-            && $other::class === static::class
-            && \PetstoreClient\ObjectSerializer::valuesEqual(get_object_vars($this), get_object_vars($other));
+        return $other instanceof self
+            && \PetstoreClient\ObjectSerializer::anyOfEqual(
+                $this,
+                $this->matchedInstances,
+                $other,
+                $other->matchedInstances
+            );
     }
 
     /**

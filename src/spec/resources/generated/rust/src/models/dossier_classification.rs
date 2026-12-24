@@ -40,7 +40,7 @@ impl<'de> serde::Deserialize<'de> for DossierClassificationTemplateEnum {
             "confidential" => Ok(DossierClassificationTemplateEnum::Confidential),
             "open" => Ok(DossierClassificationTemplateEnum::Open),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum DossierClassificationTemplateEnum"
+                "Unexpected value '{value}' for enum DossierClassificationTemplateEnum"
             ))),
         }
     }

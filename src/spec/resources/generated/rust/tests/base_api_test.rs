@@ -1215,6 +1215,25 @@ async fn authentication_cookies_are_sent_in_the_cookie_header() {
     );
 }
 
+#[tokio::test]
+/* bhv: langrust102 */
+async fn an_empty_cookie_header_of_the_call_is_no_header_and_leaves_no_leading_separator() {
+    let client = Arc::new(CapturingApiClient::new());
+    let config = ConfigurationBuilder::new()
+        .base_url("http://localhost")
+        .build();
+    let api = PetApi::new(client.clone(), config, Some(Arc::new(CookieAuthenticator)));
+    let pet = Pet::new("TestPet".to_string(), HashSet::new());
+    let _ = api
+        .add_pet(pet, Some(&AddPetOptions::new().header("Cookie", "")))
+        .await;
+    let headers = client.captured_headers.lock().unwrap();
+    assert_eq!(
+        Some("session=abc123"),
+        headers.get("Cookie").map(|s| s.as_str())
+    );
+}
+
 struct ManyCookiesAuthenticator;
 
 impl petstore::auth::Authenticator for ManyCookiesAuthenticator {
@@ -1951,7 +1970,7 @@ async fn a_text_plain_body_for_a_model_return_is_rejected_naming_the_content_typ
         .downcast_ref::<SerializationException>()
         .unwrap_or_else(|| panic!("expected a SerializationException, got {err}"));
     assert_eq!(
-        "Unexpected response Content-Type 'text/plain' for PetApi.get_pet_by_id",
+        "Unexpected response Content-Type 'text/plain' for PetApi.get_pet_by_id: expected a JSON body",
         serialization.message()
     );
 }
@@ -1977,7 +1996,7 @@ async fn an_unexpected_content_type_error_names_the_operation_rather_than_the_ht
     assert!(
         serialization
             .message()
-            .ends_with("for PetApi.get_pet_by_id"),
+            .ends_with("for PetApi.get_pet_by_id: expected a JSON body"),
         "the error must name the operation, got: {}",
         serialization.message()
     );
@@ -7199,6 +7218,21 @@ async fn pages_yield_one_page_per_response_with_its_items_status_headers_body_an
 }
 
 #[tokio::test]
+/* bhv: langrust104 */
+async fn the_text_form_of_a_page_shows_its_item_count_and_status_and_no_item() {
+    let server = catalog_server(1, 2);
+
+    let pages: Vec<_> = paged_api(&server, 0)
+        .list_pet_catalog_pages(None)
+        .pages()
+        .map(|page| page.expect("a page"))
+        .collect()
+        .await;
+
+    assert_eq!("Page(items: 2, statusCode: 200)", format!("{:?}", pages[0]));
+}
+
+#[tokio::test]
 /* bhv: pagination011 */
 async fn the_cursor_passed_to_the_paged_method_is_the_starting_position_and_the_first_request_sends_it(
 ) {
@@ -8186,6 +8220,29 @@ async fn base_api_constraint_validation_names_the_path_of_a_held_model() {
             .await;
         assert_constraint_refused(&client, result, message);
     }
+}
+
+#[tokio::test]
+/* bhv: langrust101 */
+async fn base_api_constraint_validation_compares_an_integer_bound_beyond_two_to_the_53_exactly() {
+    let client = Arc::new(CapturingApiClient::new());
+    let allowance = Allowance::new().with_tier(AllowanceTier::new().with_serial(18014398509481984));
+    let result = constraint_api(&client, true)
+        .submit_allowance(allowance, None)
+        .await;
+    assert_constraint_refused(
+        &client,
+        result,
+        "Invalid request body: tier.serial must be less than or equal to 18014398509481983",
+    );
+    let client = Arc::new(CapturingApiClient::new());
+    let at_the_bound =
+        Allowance::new().with_tier(AllowanceTier::new().with_serial(18014398509481983));
+    constraint_api(&client, true)
+        .submit_allowance(at_the_bound, None)
+        .await
+        .expect("a value equal to the bound is sent");
+    assert_eq!(*client.calls.lock().unwrap(), 1);
 }
 
 #[tokio::test]

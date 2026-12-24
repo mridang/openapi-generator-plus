@@ -1,8 +1,9 @@
-            {{varName}}: headers
-                .get("{{{wireLiteral}}}")
-                .as_deref()
-                .map(|raw| {
-                    raw.split(',')
+            {{varName}}: Some(headers.get_all("{{{wireLiteral}}}"))
+                .filter(|lines| !lines.is_empty())
+                .map(|lines| {
+                    lines
+                        .iter()
+                        .flat_map(|line| line.split(','))
                         .map(|item| {
                             let item = item.trim();
 {{#parseFromTextLines}}

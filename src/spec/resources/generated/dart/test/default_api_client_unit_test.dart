@@ -173,6 +173,17 @@ final Matcher _cancelled = isA<CancelledException>()
 
 void main() {
   group('DefaultApiClientUnit', () {
+    test('a negative body length is refused with one text and the argument error', tags: ['streaming046'], () {
+      expect(
+        () => BodySource.once(const Stream<List<int>>.empty(), length: -5),
+        throwsA(isA<ArgumentError>().having(
+          (error) => error.message,
+          'message',
+          'The length of a body cannot be negative',
+        )),
+      );
+    });
+
     test(
       'injected http client receives the request with sdk defaults applied',
       tags: ['transport040'],
@@ -6034,6 +6045,49 @@ void main() {
         );
 
         expect(response.body, equals('é'));
+      },
+    );
+
+    test(
+      'a leading byte order mark stays in a UTF-8 text body',
+      tags: ['langdart092'],
+      () {
+        final bytes = Uint8List.fromList([0xEF, 0xBB, 0xBF, 0x68, 0x69]);
+
+        expect(
+          AbstractApiClient.decodeText(bytes, 'text/plain'),
+          equals('\uFEFFhi'),
+        );
+        expect(
+          AbstractApiClient.decodeText(bytes, 'text/plain; charset=utf-8'),
+          equals('\uFEFFhi'),
+        );
+      },
+    );
+
+    test(
+      'a parameter whose name only ends in charset is not the charset parameter',
+      tags: ['langdart093'],
+      () async {
+        final mock = MockClient(
+          (_) async => http.Response.bytes(
+            [0xE9],
+            200,
+            headers: {'content-type': 'text/plain; xcharset=iso-8859-1'},
+          ),
+        );
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder().httpClient(mock).build(),
+        );
+
+        final response = await client.sendRequest(
+          'GET',
+          'http://example.com/text',
+          {},
+          null,
+        );
+
+        expect(response.body, isNot(equals('é')));
       },
     );
   });

@@ -125,14 +125,20 @@ class Metadata(ApiModel):
         round-trip-faithful flat form `{"fieldName": ..., "foo": "bar"}`.
         We run the default serializer, lift the captured extras out of the
         `additional_properties` key, and merge them back at the top level.
-        Declared fields win on key collisions so an explicit field is never
-        clobbered by a stale extra.
+        An extra that is named like a declared field is dropped, whether that
+        field is set or not, so an explicit field is never clobbered and an
+        unset one never gets a value its type did not check (D63).
         """
         data = handler(self)
         extras = data.pop("additional_properties", None)
+        declared = {
+            field.alias or name
+            for name, field in type(self).model_fields.items()
+            if name != "additional_properties"
+        }
         if isinstance(extras, dict):
             for key, value in extras.items():
-                if key not in data:
+                if key not in data and key not in declared:
                     data[key] = value
         return data
 

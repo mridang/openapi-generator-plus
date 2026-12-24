@@ -70,7 +70,7 @@ class {{serverVariantTypeName}}({{serverTypeName}}):
 {{/pyFile.serverTypes}}
 
 class {{apiInterfaceName}}(Protocol):
-    """The contract of :class:`{{classname}}`: every operation of the {{baseName}} API group and its
+    """The contract of :class:`{{classname}}`: every operation of the {{pyFile.tagName}} API group and its
     ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
@@ -86,7 +86,7 @@ class {{apiInterfaceName}}(Protocol):
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.py.contentTypeParameter}}
     ) -> {{{vendorExtensions.decided.callReturnOrNone}}}:
-        """The ``{{operationId}}`` operation."""
+        """The ``{{operationId}}`` operation.{{{vendorExtensions.py.deprecatedSentence}}}"""
         ...
 
     async def {{vendorExtensions.op.httpInfoName}}(
@@ -98,7 +98,7 @@ class {{apiInterfaceName}}(Protocol):
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.py.contentTypeParameter}}
     ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
-        """The ``{{operationId}}`` operation with its status code, headers and body."""
+        """The ``{{operationId}}`` operation with its status code, headers and body.{{{vendorExtensions.py.deprecatedSentence}}}"""
         ...
 {{/vendorExtensions.py.when.standard}}
 {{#vendorExtensions.py.when.streamOnly}}
@@ -107,7 +107,7 @@ class {{apiInterfaceName}}(Protocol):
         self,
 {{>api/operation_args}}        stream_options: Optional[StreamOptions] = None,
     ) -> {{{returnType}}}:
-        """The ``{{vendorExtensions.op.streamMethodName}}`` operation: its {{{vendorExtensions.py.sseText}}}{{{vendorExtensions.py.jsonLinesText}}} as a stream."""
+        """The ``{{vendorExtensions.op.streamMethodName}}`` operation: its {{{vendorExtensions.py.sseText}}}{{{vendorExtensions.py.jsonLinesText}}} as a stream.{{{vendorExtensions.py.deprecatedSentence}}}"""
         ...
 {{/vendorExtensions.py.when.streamOnly}}
 {{#vendorExtensions.py.when.paginated}}
@@ -117,7 +117,7 @@ class {{apiInterfaceName}}(Protocol):
 
 
 class {{classname}}(BaseApi):
-    r"""{{classname}} provides methods for the {{baseName}} API group.
+    r"""{{classname}} provides methods for the {{pyFile.tagName}} API group.
 {{#pyFile.tagSummaryLines}}
     {{{.}}}
 {{/pyFile.tagSummaryLines}}

@@ -251,7 +251,7 @@ class GetStagingPetInfoServerStagingServer(GetStagingPetInfoServer):
 
 
 class PetApiProtocol(Protocol):
-    """The contract of :class:`PetApi`: every operation of the pet API group and its
+    """The contract of :class:`PetApi`: every operation of the Pet API group and its
     ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
@@ -458,14 +458,14 @@ class PetApiProtocol(Protocol):
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> List[Pet]:
-        """The ``find_pets_by_status`` operation."""
+        """The ``find_pets_by_status`` operation. This operation is deprecated."""
         ...
 
     async def find_pets_by_status_with_http_info(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> "ApiResult[List[Pet]]":
-        """The ``find_pets_by_status`` operation with its status code, headers and body."""
+        """The ``find_pets_by_status`` operation with its status code, headers and body. This operation is deprecated."""
         ...
 
     async def get_external_pet_info(
@@ -542,7 +542,7 @@ class PetApiProtocol(Protocol):
         server: Optional["GetPetByIdServer"] = None,
         options: Optional[GetPetByIdOptions] = None,
     ) -> Pet:
-        """The ``get_pet_by_id`` operation."""
+        """The ``get_pet_by_id`` operation. This operation is deprecated."""
         ...
 
     async def get_pet_by_id_with_http_info(
@@ -551,7 +551,7 @@ class PetApiProtocol(Protocol):
         server: Optional["GetPetByIdServer"] = None,
         options: Optional[GetPetByIdOptions] = None,
     ) -> "ApiResult[Pet]":
-        """The ``get_pet_by_id`` operation with its status code, headers and body."""
+        """The ``get_pet_by_id`` operation with its status code, headers and body. This operation is deprecated."""
         ...
 
     async def get_pet_by_name(
@@ -1203,7 +1203,7 @@ class PetApiProtocol(Protocol):
 
 
 class PetApi(BaseApi):
-    r"""PetApi provides methods for the pet API group.
+    r"""PetApi provides methods for the Pet API group.
     Everything about your Pets (globs like /pets/\* and /pets/\*\*/ and an id of #{petId}) # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \*/ early, and one that holds \\"\\"\\" triple quotes.
 
     .. seealso::

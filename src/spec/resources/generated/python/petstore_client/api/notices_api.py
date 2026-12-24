@@ -26,7 +26,7 @@ from .options.attach_notice_image_options import AttachNoticeImageOptions
 
 
 class NoticesApiProtocol(Protocol):
-    """The contract of :class:`NoticesApi`: every operation of the notices API group and its
+    """The contract of :class:`NoticesApi`: every operation of the Notices API group and its
     ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
@@ -65,7 +65,7 @@ class NoticesApiProtocol(Protocol):
 
 
 class NoticesApi(BaseApi):
-    r"""NoticesApi provides methods for the notices API group."""
+    r"""NoticesApi provides methods for the Notices API group."""
 
     def __init__(
         self,

@@ -17,20 +17,19 @@ and is never imported by the rest of the package.
 import asyncio
 from typing import Dict, Optional
 
-from opentelemetry import metrics, trace
+from opentelemetry import metrics, propagate, trace
 from opentelemetry.metrics import MeterProvider
+from opentelemetry.propagators.textmap import TextMapPropagator
 from opentelemetry.trace import SpanKind, Status, StatusCode, TracerProvider
-from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 from opentelemetry.util.types import AttributeValue
 
+from petstore_client import __version__
 from petstore_client.call_hook import CallInfo, CallObserver, CallOutcome
 from petstore_client.errors import NetworkException, NetworkTimeoutException
 from petstore_client.errors.serialization_exception import SerializationException
 
 _SCOPE_NAME = "petstore-client"
-_SCOPE_VERSION = "2.4.1"
-
-_PROPAGATOR = TraceContextTextMapPropagator()
+_SCOPE_VERSION = __version__
 
 
 def _error_type(outcome: CallOutcome) -> Optional[str]:
@@ -96,13 +95,16 @@ class OpenTelemetryCallHook:
     Args:
         tracer_provider: The tracer provider to use instead of the global one.
         meter_provider: The meter provider to use instead of the global one.
+        propagator: The propagator that writes the trace headers instead of the global one.
     """
 
     def __init__(
         self,
         tracer_provider: Optional[TracerProvider] = None,
         meter_provider: Optional[MeterProvider] = None,
+        propagator: Optional[TextMapPropagator] = None,
     ) -> None:
+        self._propagator = propagator
         if tracer_provider is not None:
             self._tracer = tracer_provider.get_tracer(_SCOPE_NAME, _SCOPE_VERSION)
         else:
@@ -127,5 +129,9 @@ class OpenTelemetryCallHook:
         span = self._tracer.start_span(
             info.operation_id, kind=SpanKind.CLIENT, attributes=attributes
         )
-        _PROPAGATOR.inject(headers, trace.set_span_in_context(span))
+        context = trace.set_span_in_context(span)
+        if self._propagator is not None:
+            self._propagator.inject(headers, context=context)
+        else:
+            propagate.inject(headers, context=context)
         return _Observer(self, span, attributes)

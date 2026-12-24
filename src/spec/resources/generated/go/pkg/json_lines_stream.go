@@ -193,7 +193,11 @@ func (s *JsonLinesStream[T]) chooseMode() {
 	for _, segment := range segments[1:] {
 		name, value, found := strings.Cut(segment, "=")
 		if found && strings.EqualFold(strings.TrimSpace(name), "boundary") {
-			s.boundary = strings.Trim(strings.TrimSpace(value), "\"")
+			boundary := strings.TrimSpace(value)
+			if len(boundary) >= 2 && strings.HasPrefix(boundary, "\"") && strings.HasSuffix(boundary, "\"") {
+				boundary = boundary[1 : len(boundary)-1]
+			}
+			s.boundary = boundary
 			return
 		}
 	}

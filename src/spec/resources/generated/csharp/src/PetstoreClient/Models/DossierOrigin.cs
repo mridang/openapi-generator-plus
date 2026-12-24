@@ -69,7 +69,7 @@ public record DossierOrigin
                 "portal" => SystemEnum.Portal,
                 "courier" => SystemEnum.Courier,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum SystemEnum."
+                    $"Unexpected value '{value}' for enum SystemEnum"
                 ),
             };
         }
@@ -87,7 +87,7 @@ public record DossierOrigin
                     SystemEnum.Portal => "portal",
                     SystemEnum.Courier => "courier",
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum SystemEnum."
+                        $"Unexpected value '{value}' for enum SystemEnum"
                     ),
                 },
                 options

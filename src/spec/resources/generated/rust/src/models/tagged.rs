@@ -40,7 +40,7 @@ impl<'de> serde::Deserialize<'de> for TaggedModesEnum {
             "low" => Ok(TaggedModesEnum::Low),
             "high" => Ok(TaggedModesEnum::High),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum TaggedModesEnum"
+                "Unexpected value '{value}' for enum TaggedModesEnum"
             ))),
         }
     }

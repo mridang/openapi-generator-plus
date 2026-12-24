@@ -66,7 +66,7 @@ public record EnumFlags
             {
                 true => FlagEnum.True,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum FlagEnum."
+                    $"Unexpected value '{value}' for enum FlagEnum"
                 ),
             };
         }
@@ -83,7 +83,7 @@ public record EnumFlags
                 {
                     FlagEnum.True => true,
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum FlagEnum."
+                        $"Unexpected value '{value}' for enum FlagEnum"
                     ),
                 },
                 options
@@ -121,7 +121,7 @@ public record EnumFlags
                 1.5 => RatioEnum.Number1Dot5,
                 2.5 => RatioEnum.Number2Dot5,
                 _ => throw new global::System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum RatioEnum."
+                    $"Unexpected value '{value}' for enum RatioEnum"
                 ),
             };
         }
@@ -139,7 +139,7 @@ public record EnumFlags
                     RatioEnum.Number1Dot5 => 1.5,
                     RatioEnum.Number2Dot5 => 2.5,
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum RatioEnum."
+                        $"Unexpected value '{value}' for enum RatioEnum"
                     ),
                 },
                 options

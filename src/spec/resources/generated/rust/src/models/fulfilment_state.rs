@@ -40,7 +40,7 @@ impl<'de> serde::Deserialize<'de> for FulfilmentState {
             "pending" => Ok(FulfilmentState::Pending),
             "shipped" => Ok(FulfilmentState::Shipped),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum FulfilmentState"
+                "Unexpected value '{value}' for enum FulfilmentState"
             ))),
         }
     }

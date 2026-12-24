@@ -23,15 +23,23 @@ public struct ReadingInlineLevel: Codable, @unchecked Sendable {
   /// the multi-instance constructors the other SDKs expose (e.g. Java's
   /// `List<Object>` form and Kotlin's `matchedInstances = …`) so a co-satisfying
   /// value can be built in code, not only decoded. An empty list wraps no variant,
-  /// so it yields `nil` instead of an instance that traps when it is read.
+  /// so it yields `nil` instead of an instance that traps when it is read, and so does
+  /// a list that holds a value that is not one of the variants.
   public init?(_ values: [Any]) {
-    guard !values.isEmpty else { return nil }
+    guard !values.isEmpty, values.allSatisfy({ Self.isVariant($0) }) else { return nil }
     self._values = values
   }
 
   /// The non-failable form of `init?(_:)` for a value that is known to hold one variant (D235).
   private init(unchecked values: [Any]) {
     self._values = values
+  }
+
+  /// Whether a value is one of the variants of this anyOf.
+  private static func isVariant(_ value: Any) -> Bool {
+    if value is String { return true }
+    if value is Int64 { return true }
+    return false
   }
 
   /// Wraps a `String` as this anyOf, without the failable initialiser: a single variant is never empty.
@@ -117,8 +125,9 @@ public struct ReadingInlineLevel: Codable, @unchecked Sendable {
        clobber earlier shared keys, so a collision resolves to the last
        member's value and the key is emitted exactly once. Scalar
        (non-object) variants are kept as a fallback only when no object
-       variant produced a merge. */
-    var merged: [String: AnyCodable] = [:]
+       variant produced a merge. The merged object is written in the order of the variants and of
+       their properties. */
+    var merged: [(key: String, value: AnyCodable)] = []
     var scalarFallback: Any?
     var sawObject = false
     for variant in _values {
@@ -128,8 +137,18 @@ public struct ReadingInlineLevel: Codable, @unchecked Sendable {
         variantData, as: [String: AnyCodable].self)
       {
         sawObject = true
-        for (key, value) in object {
-          merged[key] = value
+        /* The keys keep the order the variant wrote them in; a later variant replaces a shared key
+           where it already stands. */
+        let written = ObjectSerializer.topLevelKeyOrder(
+          String(decoding: variantData, as: UTF8.self))
+        let unwritten = object.keys.filter { !written.contains($0) }.sorted()
+        for key in written + unwritten {
+          guard let value = object[key] else { continue }
+          if let at = merged.firstIndex(where: { $0.key == key }) {
+            merged[at].value = value
+          } else {
+            merged.append((key: key, value: value))
+          }
         }
       } else if let scalar = try? ObjectSerializer.decodeFromData(variantData, as: AnyCodable.self)
       {
@@ -140,7 +159,7 @@ public struct ReadingInlineLevel: Codable, @unchecked Sendable {
     var container = encoder.singleValueContainer()
     /* An object variant with no fields (an empty map) is still written, as {}. */
     if sawObject || !merged.isEmpty {
-      try container.encode(merged)
+      try container.encode(ObjectSerializer.OrderedObject(entries: merged))
     } else if let scalar = scalarFallback {
       try container.encode(AnyCodable(scalar))
     } else {

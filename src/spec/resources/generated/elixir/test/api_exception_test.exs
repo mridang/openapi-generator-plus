@@ -1,4 +1,4 @@
-defmodule PetstoreClient.ApiErrorTest do
+defmodule PetstoreClient.ApiExceptionTest do
   use ExUnit.Case, async: true
 
   @tag bhv: "errors004"
@@ -295,10 +295,10 @@ defmodule PetstoreClient.ApiErrorTest do
 
   @tag bhv: "errors075"
   test "a rendered error body cut at its size limit never splits a multi byte character" do
-    # 1023 ASCII bytes and then a two-byte character: the 1 KiB cut lands on its
-    # first byte, which renders as a replacement character, so the message stays
-    # valid UTF-8 and counts the five bytes left out.
-    body = String.duplicate("x", 1_023) <> "é" <> "tail"
+    # 1023 ASCII bytes and then a four-byte character: the 1 KiB cut would fall inside it, so
+    # it steps back to the start of the character, shows no half of it and counts the eight
+    # bytes left out from there.
+    body = String.duplicate("x", 1_023) <> "😀" <> "tail"
 
     err =
       PetstoreClient.Errors.ApiException.exception(
@@ -313,7 +313,7 @@ defmodule PetstoreClient.ApiErrorTest do
 
     assert message ==
              "boom\nHTTP status code: 500\nResponse body: " <>
-               String.duplicate("x", 1_023) <> "\uFFFD... (5 more bytes)"
+               String.duplicate("x", 1_023) <> "... (8 more bytes)"
   end
 
   @tag bhv: "errors079"

@@ -1019,6 +1019,24 @@ import Testing
         #expect(OAuth2TokenManager.parseExpiresIn(json?["expires_in"]) == seconds)
     }
 
+    /* A negative lifetime or interval reads as zero, and a string with a bare trailing point is not a number. */
+    @Test(arguments: [
+        ("-1", 0),
+        ("-9223372036854775808", 0),
+        ("-1e30", 0),
+        ("-0.5", 0),
+        ("\"-1\"", 0),
+        ("\"3600.\"", 0),
+        ("\".5\"", 0),
+        ("\"3600.5\"", 3600),
+        ("3600", 3600),
+    ])
+    // bhv: langswift105
+    func testANegativeLifetimeReadsAsZeroAndAStringWithABareTrailingPointIsNotANumber(literal: String, seconds: Int) throws {
+        let json = try JSONSerialization.jsonObject(with: Data("{\"expires_in\":\(literal)}".utf8)) as? [String: Any]
+        #expect(OAuth2TokenManager.parseExpiresIn(json?["expires_in"]) == seconds)
+    }
+
     // bhv: langswift054
     @Test("a token with a huge lifetime is cached rather than refetched")
     func testATokenWithAHugeLifetimeIsCachedRatherThanRefetched() async throws {

@@ -45,7 +45,9 @@ class GetMemo404ResponseHeaders {
     final parsed = RegExp(r'^[+-]?[0-9]+$').hasMatch(value)
         ? int.tryParse(value, radix: 10)
         : null;
-    if (parsed == null) {
+    /* A plain integer is 32 bits wide in every SDK; a long is 64 bits. */
+    if (parsed == null ||
+        (kind == 'integer' && (parsed < -2147483648 || parsed > 2147483647))) {
       throw SerializationException(
         "Response header '$name' is not a valid $kind: '$value'",
       );

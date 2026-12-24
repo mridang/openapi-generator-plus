@@ -70,19 +70,6 @@ class {{serverVariantTypeName}} extends {{serverTypeName}} {
 {{/variants}}
 {{/serverTypeDefs}}
 
-/// {{classname}} provides methods for the {{baseName}} API group.
-{{#dartTagSummaries}}
-/// {{{.}}}
-{{/dartTagSummaries}}
-{{#dartTagDescriptions}}
-/// {{{.}}}
-{{/dartTagDescriptions}}
-{{#dartTagParents}}
-/// It belongs to the {{{.}}} API group.
-{{/dartTagParents}}
-{{#dartTagExternalDocs}}
-/// See <{{{url}}}> {{{text}}}
-{{/dartTagExternalDocs}}
 /// The contract of [{{classname}}]: every operation of the {{baseName}} API group and its
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
@@ -100,6 +87,19 @@ abstract interface class {{apiInterfaceName}} {
 {{/operation}}
 }
 
+/// {{classname}} provides methods for the {{baseName}} API group.
+{{#dartTagSummaries}}
+/// {{{.}}}
+{{/dartTagSummaries}}
+{{#dartTagDescriptions}}
+/// {{{.}}}
+{{/dartTagDescriptions}}
+{{#dartTagParents}}
+/// It belongs to the {{{.}}} API group.
+{{/dartTagParents}}
+{{#dartTagExternalDocs}}
+/// See <{{{url}}}> {{{text}}}
+{{/dartTagExternalDocs}}
 class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
   {{classname}}({
     ApiClient? apiClient,

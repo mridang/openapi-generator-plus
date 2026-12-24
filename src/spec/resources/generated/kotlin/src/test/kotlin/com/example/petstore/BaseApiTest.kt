@@ -5592,5 +5592,20 @@ class BaseApiTest {
                 )
                 assertEquals(3, client.sentHeaders.size)
             }
+
+        @Test
+        @Tag("langkotlin058")
+        @DisplayName("with constraint validation on an integer one past a bound above 2 to the power 53 is refused")
+        fun anIntegerOnePastABoundAbove2To53IsRefusedAndTheBoundItselfPasses() {
+            val client = ScriptedApiClient(listOf(204))
+            val api = storeApi(client, true)
+            runBlocking { api.submitAllowance(valid.copy(tier = tier.copy(serial = 18014398509481983L))) }
+            val refused =
+                assertThrowsExactly(IllegalArgumentException::class.java) {
+                    runBlocking { api.submitAllowance(valid.copy(tier = tier.copy(serial = 18014398509481984L))) }
+                }
+            assertEquals("Invalid request body: tier.serial must be less than or equal to 18014398509481983", refused.message)
+            assertEquals(1, client.sentHeaders.size)
+        }
     }
 }
