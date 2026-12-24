@@ -56,6 +56,9 @@ public final class SpecDocuments {
     /** One mapper per code-point limit; there is one limit in a run. */
     private static final ConcurrentMap<Integer, ObjectMapper> MAPPERS = new ConcurrentHashMap<>();
 
+    /** The mapper a document that starts with a brace is parsed with, which is several times faster than the YAML one. */
+    private static final ObjectMapper JSON = ObjectMapperFactory.createJson();
+
     private SpecDocuments() {}
 
     /**
@@ -89,6 +92,39 @@ public final class SpecDocuments {
     @Nullable public static byte[] given(final String location) {
         final byte[] content = GIVEN.get(location);
         return content == null ? null : content.clone();
+    }
+
+    /**
+     * Parses a document as written. A document that starts with a brace is JSON and is read by the JSON parser,
+     * which reads a 30 MB document in a fraction of the time SnakeYAML needs for the same text; if it cannot
+     * read the document (a limit of the JSON parser, a construct only YAML has) the YAML parser reads it, as it
+     * did before.
+     *
+     * @param content the document as written
+     * @return the tree
+     * @throws IOException when neither parser can read the document
+     */
+    static JsonNode parse(final byte[] content) throws IOException {
+        if (startsWithBrace(content)) {
+            try {
+                return JSON.readTree(content);
+            } catch (IOException | RuntimeException e) {
+                // The YAML parser reads it below.
+            }
+        }
+        return yaml().readTree(content);
+    }
+
+    private static boolean startsWithBrace(final byte[] content) {
+        for (final byte b : content) {
+            if (b == '{') {
+                return true;
+            }
+            if (b != ' ' && b != '\t' && b != '\n' && b != '\r') {
+                return false;
+            }
+        }
+        return false;
     }
 
     /**
@@ -290,7 +326,7 @@ public final class SpecDocuments {
                         .computeIfAbsent(file.toFile().getAbsolutePath(), key -> new AtomicLong())
                         .incrementAndGet();
                 try {
-                    kept = yaml().readTree(content);
+                    kept = parse(content);
                 } catch (IOException | RuntimeException e) {
                     unparsable = true;
                     throw e;

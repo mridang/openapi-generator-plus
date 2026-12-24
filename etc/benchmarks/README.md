@@ -48,3 +48,5 @@ Required first step for a baseline: the oracle is only trustworthy if the same t
 Generated output is deterministic and path-free only if the self-check says so: grep the baseline for the spec cache path and the snapshot root before trusting a diff, because a path that is written into the output would differ between two roots.
 
 The petstore fixture is read from the repository, so its snapshot needs no download. Every other spec needs its cache file or the network on the first run.
+
+run.sh starts the generator with `etc/benchmarks/logback-quiet.xml`, which logs warnings and errors only. Without a logging configuration logback logs at DEBUG, and for the Cloudflare document swagger-parser then writes the whole raw spec and every file name to the log: 10 million lines and 886 MB, about 6 s of a 26 s Go run. Pass `-Dlogback.configurationFile=<file>` to use another configuration.

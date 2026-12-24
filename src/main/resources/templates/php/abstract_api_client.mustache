@@ -1056,7 +1056,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             } finally {
                 $this->retryDeadline = null;
             }
-            if ($failure === null && !self::isRetryableStatus($response->statusCode)) {
+            if ($failure === null && !$this->shouldRetry($response)) {
                 return $response;
             }
             if ($attempt >= $maxRetries) {
@@ -1064,7 +1064,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             }
             $delay = $response === null
                 ? null
-                : self::retryAfterSeconds($response->headers->getFirstHeader('retry-after'), $this->clock->now()->getTimestamp());
+                : $this->serverDelaySeconds($response);
             $delay ??= self::backoffSeconds($attempt, $this->jitter());
             if ($budgetEnd !== null && $this->monotonic() + $delay >= $budgetEnd) {
                 break;
@@ -1124,6 +1124,27 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
+     * Whether a response is worth another attempt. An `X-Should-Retry` header of `true` or `false`
+     * decides for a status of 400 or more; without it, or with another value, the status decides
+     * ({@see self::isRetryableStatus()}). A status below 400 is never retried.
+     */
+    private function shouldRetry(ApiHttpResponse|ByteStream $response): bool
+    {
+        if ($response->statusCode < 400) {
+            return false;
+        }
+        $hint = strtolower(trim($response->headers->getFirstHeader('x-should-retry') ?? ''));
+        if ($hint === 'true') {
+            return true;
+        }
+        if ($hint === 'false') {
+            return false;
+        }
+
+        return $this->isRetryableStatus($response->statusCode);
+    }
+
+    /**
      * Whether a method may be sent again after a dropped connection: the
      * RFC 9110 idempotent methods plus QUERY. POST and PATCH are not.
      */
@@ -1160,6 +1181,23 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     /** The month and the time of day as the three forms of an HTTP date write them. */
     private const string HTTP_MONTH = '(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)';
     private const string HTTP_TIME = '([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])';
+
+    /**
+     * Seconds the server asks to wait: its `Retry-After-Ms` header (milliseconds, digits with an optional
+     * fraction), else its `Retry-After` header, capped at 60, or null when neither is usable.
+     */
+    private function serverDelaySeconds(ApiHttpResponse|ByteStream $response): ?float
+    {
+        $millis = trim($response->headers->getFirstHeader('retry-after-ms') ?? '');
+        if (preg_match('/\A[0-9]+(\.[0-9]+)?\z/', $millis) === 1) {
+            return min(60.0, floor((float) $millis) / 1000.0);
+        }
+
+        return self::retryAfterSeconds(
+            $response->headers->getFirstHeader('retry-after'),
+            $this->clock->now()->getTimestamp(),
+        );
+    }
 
     /**
      * Seconds a `Retry-After` value asks for (digits with an optional fraction, or an HTTP date in one of

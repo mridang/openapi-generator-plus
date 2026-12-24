@@ -436,6 +436,39 @@ module Petstore::Client
       encodings
     end
 
+    # Whether a response is worth another attempt. An +X-Should-Retry+ header of
+    # +true+ or +false+ decides for a status of 400 or more; without it, or with
+    # another value, the status decides (408, 409, 429 and 500 to 599 except 501).
+    # A status below 400 is never retried.
+    #
+    # @api private
+    # @param status [Integer] the response status
+    # @param hint [String, nil] the +X-Should-Retry+ header value
+    # @return [Boolean]
+    def self.should_retry?(status, hint)
+      return false if status < 400
+
+      case hint.to_s.strip.downcase
+      when 'true' then true
+      when 'false' then false
+      else RETRYABLE_STATUS_CODES.include?(status)
+      end
+    end
+
+    # The seconds a +Retry-After-Ms+ value asks to wait, capped: milliseconds as
+    # digits with an optional fraction. +nil+ when the header is absent or anything
+    # else.
+    #
+    # @api private
+    # @param value [String, nil] the header value
+    # @return [Float, nil]
+    def self.retry_after_ms_seconds(value)
+      text = value.to_s.strip
+      return nil unless text.match?(/\A[0-9]+(?:\.[0-9]+)?\z/)
+
+      (text.to_f.floor / 1000.0).clamp(0.0, RETRY_AFTER_CAP_S)
+    end
+
     # The seconds a +Retry-After+ value asks to wait, capped: digits with an
     # optional fraction, or an HTTP date in one of its three forms. +nil+ when
     # the header is absent or anything else.
@@ -829,7 +862,7 @@ module Petstore::Client
         response = nil
         begin
           response = transmit(method, url, current_headers, body, no_redirect, deadline, no_default_headers, timeout_ms, stream)
-          return response unless attempt < max_retries && RETRYABLE_STATUS_CODES.include?(response.status.to_i)
+          return response unless attempt < max_retries && retry_response?(response)
         rescue Errors::NetworkException => e
           raise unless attempt < max_retries && retryable_network_error?(e) &&
                        IDEMPOTENT_METHODS.include?(method.to_s.upcase)
@@ -904,15 +937,27 @@ module Petstore::Client
       end
     end
 
-    # The seconds to wait before retry number +attempt+ + 1: the +Retry-After+
-    # header of +response+ when it carries a usable one, else an exponential
-    # backoff with jitter.
+    # Whether +response+ is worth another attempt: see {.should_retry?}.
+    def retry_response?(response)
+      self.class.should_retry?(response.status.to_i, ResponseHeaders.wrap(response.headers)&.get('x-should-retry'))
+    end
+
+    # The seconds to wait before retry number +attempt+ + 1: the +Retry-After-Ms+
+    # header of +response+, else its +Retry-After+ header, when it carries a usable
+    # one, else an exponential backoff with jitter.
     def retry_delay(attempt, response)
-      asked = response && self.class.retry_after_seconds(ResponseHeaders.wrap(response.headers)&.get('retry-after'), @clock.now)
+      asked = response && server_delay(ResponseHeaders.wrap(response.headers))
       return asked if asked
 
       backoff = [RETRY_BASE_DELAY_S * (2**attempt), RETRY_MAX_DELAY_S].min.to_f
       backoff * (1.0 - (RETRY_JITTER * jitter_sample))
+    end
+
+    # The seconds the server asks to wait: its +Retry-After-Ms+ header, else its
+    # +Retry-After+ header, or +nil+ when neither is usable.
+    def server_delay(headers)
+      self.class.retry_after_ms_seconds(headers&.get('retry-after-ms')) ||
+        self.class.retry_after_seconds(headers&.get('retry-after'), @clock.now)
     end
 
     # The sample in [0, 1) that the backoff of +retry_delay+ is scaled by, or

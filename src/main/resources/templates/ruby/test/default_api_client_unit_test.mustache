@@ -3584,6 +3584,41 @@ describe 'DefaultApiClientUnit' do
     end
   end
 
+  # bhv: retries064
+  it 'an X-Should-Retry header decides whether an error response is retried' do
+    client = {{moduleName}}::DefaultApiClient
+    _(client.should_retry?(400, 'true')).must_equal true
+    _(client.should_retry?(503, ' TRUE ')).must_equal true
+    _(client.should_retry?(503, 'false')).must_equal false
+    _(client.should_retry?(429, 'False')).must_equal false
+    _(client.should_retry?(503, 'maybe')).must_equal true
+    _(client.should_retry?(400, 'maybe')).must_equal false
+    _(client.should_retry?(200, 'true')).must_equal false
+    forced, envs, = run_retry_probe(random: 0.0, &ok_after(1, [400, { 'x-should-retry' => 'true' }, 'again']))
+    _(forced.status_code).must_equal 200
+    _(envs.length).must_equal 2
+    stopped, envs, = run_retry_probe(random: 0.0, &ok_after(1, [503, { 'x-should-retry' => 'false' }, 'no']))
+    _(stopped.status_code).must_equal 503
+    _(envs.length).must_equal 1
+  end
+
+  # bhv: retries065
+  it 'a Retry-After-Ms header in milliseconds wins over Retry-After' do
+    client = {{moduleName}}::DefaultApiClient
+    _(client.retry_after_ms_seconds('250')).must_equal 0.25
+    _(client.retry_after_ms_seconds('12.5')).must_equal 0.012
+    _(client.retry_after_ms_seconds('900000')).must_equal 60.0
+    _(client.retry_after_ms_seconds('soon')).must_be_nil
+    _(client.retry_after_ms_seconds('-5')).must_be_nil
+    _(client.retry_after_ms_seconds(nil)).must_be_nil
+    _outcome, _envs, delays = run_retry_probe(random: 0.0, &ok_after(1, [503, { 'retry-after-ms' => '250', 'retry-after' => '7' }, 'later']))
+    _(delays).must_equal [0.25]
+    _outcome, _envs, delays = run_retry_probe(random: 0.0, &ok_after(1, [503, { 'retry-after-ms' => 'soon', 'retry-after' => '7' }, 'later']))
+    _(delays).must_equal [7.0]
+    _outcome, _envs, delays = run_retry_probe(random: 0.0, &ok_after(1, [503, { 'retry-after-ms' => '-5' }, 'later']))
+    _(delays).must_equal [0.5]
+  end
+
   # bhv: misc227
   it 'a network error before any response is retried so a dropped connection sends again' do
     flaky = lambda do |attempt|

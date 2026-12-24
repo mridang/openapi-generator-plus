@@ -5151,6 +5151,63 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     }
   });
 
+  // bhv: retries064
+  it("an X-Should-Retry header decides whether an error response is retried", async () => {
+    expect(DefaultApiClient.shouldRetry(400, "true")).toBe(true);
+    expect(DefaultApiClient.shouldRetry(503, " TRUE ")).toBe(true);
+    expect(DefaultApiClient.shouldRetry(503, "false")).toBe(false);
+    expect(DefaultApiClient.shouldRetry(429, "False")).toBe(false);
+    expect(DefaultApiClient.shouldRetry(503, "maybe")).toBe(true);
+    expect(DefaultApiClient.shouldRetry(400, "maybe")).toBe(false);
+    expect(DefaultApiClient.shouldRetry(200, "true")).toBe(false);
+
+    const forced = await send(
+      clientPlaying(
+        [reply(400, { "X-Should-Retry": "true" }), reply(200)],
+        (builder) => builder.jitter(false),
+      ),
+    );
+    expect(forced.statusCode).toBe(200);
+    expect(calls).toHaveLength(2);
+
+    calls.length = 0;
+    const stopped = await send(
+      clientPlaying(
+        [reply(503, { "X-Should-Retry": "false" }), reply(200)],
+        (builder) => builder.jitter(false),
+      ),
+    );
+    expect(stopped.statusCode).toBe(503);
+    expect(calls).toHaveLength(1);
+  });
+
+  // bhv: retries065
+  it("a Retry-After-Ms header in milliseconds wins over Retry-After", async () => {
+    expect(DefaultApiClient.retryAfterMsMillis("250")).toBe(250);
+    expect(DefaultApiClient.retryAfterMsMillis("12.5")).toBe(12);
+    expect(DefaultApiClient.retryAfterMsMillis("900000")).toBe(60000);
+    expect(DefaultApiClient.retryAfterMsMillis("soon")).toBeNull();
+    expect(DefaultApiClient.retryAfterMsMillis("-5")).toBeNull();
+    expect(DefaultApiClient.retryAfterMsMillis(undefined)).toBeNull();
+
+    const cases: Array<[Record<string, string>, number]> = [
+      [{ "Retry-After-Ms": "250", "Retry-After": "7" }, 250],
+      [{ "Retry-After": "7" }, 7000],
+      [{ "Retry-After-Ms": "soon", "Retry-After": "7" }, 7000],
+      [{ "Retry-After-Ms": "-5" }, 500],
+    ];
+    for (const [headers, millis] of cases) {
+      delays.length = 0;
+      calls.length = 0;
+      await send(
+        clientPlaying([reply(503, headers), reply(200)], (builder) =>
+          builder.jitter(false),
+        ),
+      );
+      expect([headers, ...delays]).toEqual([headers, millis]);
+    }
+  });
+
   // bhv: retries047
   it("all attempts and their waits stay within the callers timeout and an overrunning wait is skipped", async () => {
     const response = await send(

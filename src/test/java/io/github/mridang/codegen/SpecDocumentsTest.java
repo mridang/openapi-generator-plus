@@ -64,6 +64,37 @@ class SpecDocumentsTest {
     }
 
     @Test
+    @DisplayName("a JSON document gives the tree the YAML parser gives for the same text")
+    void aJsonDocumentGivesTheTreeOfTheYamlParser(@TempDir final Path dir) throws IOException {
+        final String text = "  {\"openapi\": \"3.1.0\", \"n\": [1, 2.50, 9007199254740993, true, null],"
+                + " \"s\": \"ab\\u00e9\", \"o\": {\"k\": {}}}\n";
+        final Path file = write(dir, text);
+
+        assertEquals(SpecDocuments.yaml().readTree(text), SpecDocuments.tree(file));
+        assertEquals(1, SpecDocuments.treeParses(file));
+    }
+
+    @Test
+    @DisplayName("a document that starts with a brace but is not JSON is read as YAML")
+    void aBraceDocumentThatIsNotJsonIsReadAsYaml(@TempDir final Path dir) throws IOException {
+        final Path file = write(dir, "{openapi: 3.1.0, info: {title: T}}\n");
+
+        final JsonNode tree = java.util.Objects.requireNonNull(SpecDocuments.tree(file));
+
+        assertEquals("T", tree.get("info").get("title").asText());
+    }
+
+    @Test
+    @DisplayName("a JSON document with a slash escape is read, which the YAML parser refuses")
+    void aJsonDocumentWithASlashEscapeIsRead(@TempDir final Path dir) throws IOException {
+        final Path file = write(dir, "{\"url\": \"http:\\/\\/example.com\"}\n");
+
+        final JsonNode tree = java.util.Objects.requireNonNull(SpecDocuments.tree(file));
+
+        assertEquals("http://example.com", tree.get("url").asText());
+    }
+
+    @Test
     @DisplayName("an edited file is read and parsed again")
     void readsAnEditedFileAgain(@TempDir final Path dir) throws IOException {
         final Path file = write(dir, "openapi: 3.1.0\n");
