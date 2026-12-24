@@ -142,11 +142,11 @@ public final class GetInventoryOptions {
   /**
    * Returns the per-call raw body fields.
    *
-   * @return the fields, or {@code null} when none were set
+   * @return a copy of the fields in their order, or {@code null} when none were set
    */
   @Nullable
   public Map<String, Object> rawBody() {
-    return rawBody;
+    return rawBody == null ? null : new java.util.LinkedHashMap<>(rawBody);
   }
 
   /* RFC 3986 query characters: ASCII letters, digits, -._~, !$&'()*+,;=, :@/? and a percent
