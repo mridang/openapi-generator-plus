@@ -196,7 +196,9 @@ public class OnceWritingGenerator extends DefaultGenerator {
         }
         cleaning.config.startRoundTrips(allModels);
         cleaning.startEach = true;
+        cleaning.config.writeSideFilesInBackground(true);
         super.generateApis(files, allOperations, allModels);
+        cleaning.config.writeSideFilesInBackground(false);
         cleaning.startEach = false;
         cleaning.inBackground = false;
         cleaning.config.finishPendingFiles();

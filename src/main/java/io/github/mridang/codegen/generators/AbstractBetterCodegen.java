@@ -9616,6 +9616,28 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
+    /** The version of the client's data whose entries have their documentation views, compared by identity. */
+    @Nullable
+    private Map<String, Object> clientWithDocViews;
+
+    /**
+     * Completes the data of a side file with the client's data and attaches the documentation views. The client's data
+     * is walked once per version: it is the same for thousands of side files.
+     *
+     * @param context the entries of the side file, which win over the client's
+     */
+    @SuppressWarnings("ReferenceEquality")
+    private void completeSideFileContext(final Map<String, Object> context) {
+        attachDocViews(context);
+        final Map<String, Object> client = additionalProperties instanceof SharedData shared
+                ? shared.version() : additionalProperties;
+        if (client != clientWithDocViews || !(additionalProperties instanceof SharedData)) {
+            attachDocViews(new HashMap<>(client));
+            clientWithDocViews = client;
+        }
+        client.forEach(context::putIfAbsent);
+    }
+
     /** The key of the error types of the document in the template data. */
     private static final String ERROR_SCHEMAS = "errorSchemas";
 
@@ -9626,10 +9648,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * apiTemplateFiles mechanism cannot produce per-operation files.
      */
     protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
-        for (Map.Entry<String, Object> entry : additionalProperties.entrySet()) {
-            context.putIfAbsent(entry.getKey(), entry.getValue());
-        }
-        attachDocViews(context);
+        completeSideFileContext(context);
         final String templatePath = embeddedTemplateDir + "/" + templateName;
         try {
             Template template = compiledOptionsTemplates.get(templatePath);
@@ -10356,11 +10375,30 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         pendingFiles.abandon(cause);
     }
 
-    /** Writes a rendered text to a file of its own, once, and finishes the file as upstream does its own. */
+    /** Whether {@link #writeCleanFile} leaves the writing to the pool. */
+    private boolean sideFilesInBackground;
+
+    /**
+     * Sets whether the files of single operations are written on the pool, with the file of the API they belong to.
+     *
+     * @param inBackground true from the first API until {@link #finishPendingFiles} is about to be called
+     */
+    public final void writeSideFilesInBackground(final boolean inBackground) {
+        sideFilesInBackground = inBackground;
+    }
+
+    /**
+     * Writes a rendered text to a file of its own, once, and finishes the file as upstream does its own. The text is
+     * complete, so while the APIs are decided it is cleaned and written on the pool ({@link #addPendingFile}).
+     */
     protected final void writeCleanFile(final String filePath, final String content) {
         final File file = Path.of(filePath).toFile();
-        writeFile(filePath, cleanText(file.getName(), content));
-        wroteClean(file);
+        if (sideFilesInBackground) {
+            addPendingFile(file, () -> writeFile(filePath, cleanText(file.getName(), content)));
+        } else {
+            writeFile(filePath, cleanText(file.getName(), content));
+            wroteClean(file);
+        }
         postProcessFile(file, "source");
     }
 
