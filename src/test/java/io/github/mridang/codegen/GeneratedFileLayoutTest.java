@@ -242,6 +242,9 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "swift", "sdkclock", "the injectable clock (D232), named SDKClock so it does not shadow Swift's Clock");
     allow(ALLOWED_EXTRA, "java", "retryinfo", "the description of a retry (D406) in its own file, one public type per Java file");
     allow(ALLOWED_EXTRA, "ruby", "retryinfo", "the description of a retry (D406) in its own file, one constant per Ruby file");
+    allow(ALLOWED_EXTRA, "csharp", "retryinfo", "the description of a retry (D406) in its own file, one public type per C# file");
+    allow(ALLOWED_EXTRA, "php", "retryinfo", "the description of a retry (D406) in its own file, one class per PHP file");
+    allow(ALLOWED_EXTRA, "php", "retryobserver", "PHP interfaces have no default methods, so the retry notification (D406) is a second interface");
     allow(ALLOWED_EXTRA, "dart", "retryinfo", "the description of a retry (D406) in its own file, as the other hook types of Dart");
     allow(ALLOWED_EXTRA, "java", "systemclock", "the default clock (D232) in its own file, one public type per Java file");
     allow(ALLOWED_EXTRA, "kotlin", "systemclock", "the default clock (D232) object, one public type per file as in Java");
