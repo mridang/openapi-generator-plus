@@ -186,7 +186,7 @@ module {{moduleName}}
     # @return [Hash] a new object
     # @raise [ArgumentError] if +tree+ is not a JSON object
     def self.merge_raw_body(tree, raw_body)
-      tree = {} if tree.nil?
+      tree ||= {} #: Hash[untyped, untyped]
       raise ArgumentError, '{{{undocumented.rawBodyMessage}}}' unless tree.is_a?(Hash)
 
       merged = tree.dup
