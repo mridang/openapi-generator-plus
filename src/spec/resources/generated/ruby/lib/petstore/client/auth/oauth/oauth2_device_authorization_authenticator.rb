@@ -66,6 +66,7 @@ module Petstore::Client
           @token_url = token_url
           @refresh_url = refresh_url || token_url
           @scopes = scopes.freeze
+          @api_client = nil
           @token_manager = OAuth2TokenManager.new
           @clock = ::Petstore::Client::SystemClock.new
         end
@@ -94,6 +95,7 @@ module Petstore::Client
         # @param client [ApiClient] the shared API client instance
         # @return [void]
         def api_client=(client)
+          @api_client = client
           @token_manager.api_client = client
           @clock = ::Petstore::Client.clock_of(client)
         end
@@ -113,34 +115,23 @@ module Petstore::Client
         # Poll the token endpoint until the user approves the device
         # authorization (RFC 8628 section 3.4), then replace the session with
         # the token it issued. +authorization_pending+ keeps polling and
-        # +slow_down+ adds five seconds to the interval.
+        # +slow_down+ adds five seconds to the interval. Cancelling
+        # +cancellation_token+, or the token of the client, ends the wait at once,
+        # and so does raising into the thread that polls.
         #
         # @param authorization [DeviceAuthorization] the value {#request_device_authorization} returned
+        # @param cancellation_token [CancellationToken, nil] cancels this poll alone
         # @return [void]
+        # @raise [::Petstore::Client::Errors::CancelledException] if a token is cancelled
         # @raise [::Petstore::Client::Errors::OAuth2ServerException] if the server ends the flow with any other error
         # @raise [::Petstore::Client::Errors::OAuth2TokenException] if the device code expires before the user approves it
-        def poll_for_token(authorization)
-          interval = authorization.interval
-          started = @clock.monotonic
-          params = {
-            'grant_type' => DEVICE_CODE_GRANT_TYPE,
-            'client_id' => @client_id,
-            'device_code' => authorization.device_code
-          }
-          loop do
-            raise ::Petstore::Client::Errors::OAuth2TokenException, 'Device authorization expired before the user approved it' if @clock.monotonic - started + interval > authorization.expires_in
-
-            @clock.sleep(interval)
-            begin
-              @token_manager.exchange(@token_url, params)
-              @token_manager.mark_exchanged
-              return
-            rescue ::Petstore::Client::Errors::OAuth2ServerException => e
-              case e.code
-              when 'authorization_pending' then next
-              when 'slow_down' then interval += SLOW_DOWN_S
-              else raise
-              end
+        def poll_for_token(authorization, cancellation_token: nil)
+          ::Petstore::Client::CancellationToken.guard(cancellation_token) do
+            client = @api_client
+            if client.is_a?(::Petstore::Client::DefaultApiClient)
+              client.with_client_cancellation { poll(authorization) }
+            else
+              poll(authorization)
             end
           end
         end
@@ -165,6 +156,33 @@ module Petstore::Client
         alias to_s inspect
 
         private
+
+        # The body of {#poll_for_token}.
+        def poll(authorization)
+          interval = authorization.interval
+          started = @clock.monotonic
+          params = {
+            'grant_type' => DEVICE_CODE_GRANT_TYPE,
+            'client_id' => @client_id,
+            'device_code' => authorization.device_code
+          }
+          loop do
+            raise ::Petstore::Client::Errors::OAuth2TokenException, 'Device authorization expired before the user approved it' if @clock.monotonic - started + interval > authorization.expires_in
+
+            @clock.sleep(interval)
+            begin
+              @token_manager.exchange(@token_url, params)
+              @token_manager.mark_exchanged
+              return
+            rescue ::Petstore::Client::Errors::OAuth2ServerException => e
+              case e.code
+              when 'authorization_pending' then next
+              when 'slow_down' then interval += SLOW_DOWN_S
+              else raise
+              end
+            end
+          end
+        end
 
         # A device authorization response that is not a JSON object, or lacks
         # a code or the verification URI, cannot be shown to the user. The

@@ -196,7 +196,8 @@ module Petstore::Client
 
         # A lifetime in whole seconds read like a token response's
         # +expires_in+: an integer, a floored float or a plain decimal string;
-        # anything else is 0, and a value past one year is one year.
+        # anything else, a negative number included, is 0, and a value past
+        # one year is one year.
         #
         # @api private
         # @param raw [Object] the JSON value
@@ -408,15 +409,13 @@ module Petstore::Client
           # parse digit strings; on anything unparseable or non-positive,
           # mark the token as immediately stale so the next call refetches
           # (preferable to caching a token of unknown lifetime forever).
-          expires_in = parse_expires_in(raw)
-
-          lifetime = [expires_in, 0].max
+          lifetime = parse_expires_in(raw)
           @token_expiry = @clock.now.to_f + lifetime
           @token_margin = [EXPIRY_SAFETY_MARGIN_S, (lifetime + 1) / 2].min
         end
 
         def parse_expires_in(raw)
-          [parse_raw_expires_in(raw), MAX_EXPIRES_IN_S].min
+          parse_raw_expires_in(raw).clamp(0, MAX_EXPIRES_IN_S)
         end
 
         def parse_raw_expires_in(raw)

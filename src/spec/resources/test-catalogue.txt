@@ -1642,6 +1642,23 @@ langruby100 | A body shorter than its Content-Length on a kept-alive connection 
 langruby101 | The gemspec does not depend on the set gem, because Set is a core class.
 langruby102 | The gemspec requires Ruby 4.0 or later and refuses Ruby 3.4.
 langruby103 | The native serialisation of a secret is refused, so the value is never written by Marshal.dump.
+langruby104 | An API key and an API key provider passed together are refused, and a key the provider returns is checked like a given one.
+langruby105 | An anyOf value that holds no variant is refused when it is serialized and is not written as an empty object.
+langruby106 | A number that is NaN or infinite breaks every numeric validation keyword of the constraint validator.
+langruby107 | The text form of a page shows the number of items and the status, and never an item, the cursor or the body.
+langruby108 | The last event id of a server-sent event stream can be read from the stream, to resume later.
+langruby109 | The response headers list the names of the headers, lower-cased and in the order they arrived.
+langruby110 | The first rel parameter of a link decides its relation types, even when it is empty, and a later rel is ignored.
+langruby111 | Cancelling the token given to a device flow poll ends its wait with the cancelled error and sends no further request.
+langruby112 | The replay after a 401 goes on with the timeout and the retry count that the first request of the call left.
+langruby113 | Several credential cookies are written in the order of the security requirement, and an empty Cookie header counts as absent.
+langruby114 | A float parameter that is NaN or infinite is refused in every location before anything is sent.
+langruby115 | The replay after a 401 depends on whether the authenticator can invalidate its token, not on its type.
+langruby116 | A negative or malformed interval or expires_in in a device authorization response is read as zero seconds.
+langruby117 | Cancelling the client-level cancellation token ends the wait of a device flow poll.
+langruby118 | A binary return type gets a JSON string, array or scalar body as the bytes that arrived.
+langruby119 | A success body of only white space is a body and goes to the decoder.
+langruby120 | An OpenID Connect discovery request answered with 503 is sent again under the retry settings of the transport.
 langrust001 | A body that is already serialized JSON text is sent without being serialized a second time
 langrust002 | Inserting a header replaces an existing header whose name differs only in letter case
 langrust003 | A date-time accepts every accepted ISO-8601 variant on input while only the canonical form is written
