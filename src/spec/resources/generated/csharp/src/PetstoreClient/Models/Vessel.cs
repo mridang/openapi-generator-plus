@@ -60,12 +60,12 @@ public abstract record Vessel : global::System.Text.Json.Serialization.IJsonOnDe
                         options
                     ),
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown discriminator value for Vessel: '{discValue}'"
+                        $"Unknown discriminator value '{discValue}' for Vessel"
                     ),
                 };
             }
             throw new global::System.Text.Json.JsonException(
-                "Missing discriminator property 'vesselType'"
+                "Missing discriminator property 'vesselType' in Vessel"
             );
         }
 

@@ -5137,7 +5137,7 @@ async fn closing_a_stream_twice_is_safe_and_aborts_the_connection() {
         matches!(
             refused.downcast_ref::<ConfigurationException>(),
             Some(ConfigurationException::InvalidState(reason))
-                if reason == "ByteStream has been closed and can no longer be read"
+                if reason == "The byte stream is closed"
         ),
         "expected ConfigurationException::InvalidState, got: {refused}"
     );

@@ -48,22 +48,25 @@ describe 'Composed Schema' do
       # raises SerializationException instead of falling through to the
       # base type. Aligns Ruby with Python / Swift / Dart / Go / Rust.
       json = '{"foodType":"raw","calories":300}'
-      _ { Petstore::Client::ObjectSerializer.deserialize(json, 'PetFood') }
-        .must_raise Petstore::Client::Errors::SerializationException
+      err = _ { Petstore::Client::ObjectSerializer.deserialize(json, 'PetFood') }
+            .must_raise Petstore::Client::Errors::SerializationException
+      _(err.message).must_include("Unknown discriminator value 'raw' for PetFood")
     end
 
     # bhv: serialization082
     it 'a missing or null discriminator property makes decoding fail naming the missing key' do
       json = '{"weightKg":2.5}'
-      _ { Petstore::Client::ObjectSerializer.deserialize(json, 'PetFood') }
-        .must_raise Petstore::Client::Errors::SerializationException
+      err = _ { Petstore::Client::ObjectSerializer.deserialize(json, 'PetFood') }
+            .must_raise Petstore::Client::Errors::SerializationException
+      _(err.message).must_include("Missing discriminator property 'foodType' in PetFood")
     end
 
     # bhv: unions015
     it 'a missing discriminator raises a serialization error' do
       json = '{"weightKg":2.5}'
-      _ { Petstore::Client::ObjectSerializer.deserialize(json, 'PetFood') }
-        .must_raise Petstore::Client::Errors::SerializationException
+      err = _ { Petstore::Client::ObjectSerializer.deserialize(json, 'PetFood') }
+            .must_raise Petstore::Client::Errors::SerializationException
+      _(err.message).must_include("Missing discriminator property 'foodType' in PetFood")
     end
 
     # bhv: unions024
@@ -82,7 +85,7 @@ describe 'Composed Schema' do
       json = '{"foodType":"raw","calories":300}'
       err = _ { Petstore::Client::ObjectSerializer.deserialize(json, 'PetFood') }
             .must_raise Petstore::Client::Errors::SerializationException
-      _(err.message).must_include('raw')
+      _(err.message).must_include("Unknown discriminator value 'raw' for PetFood")
     end
 
     # bhv: serializationobject128
@@ -736,13 +739,14 @@ describe 'Composed Schema' do
       json = '{"vehicleType":"boat","plate":"B-1"}'
       err = _ { Petstore::Client::ObjectSerializer.deserialize(json, 'Vehicle') }
             .must_raise Petstore::Client::Errors::SerializationException
-      _(err.message).must_include('boat')
+      _(err.message).must_include("Unknown discriminator value 'boat' for Vehicle")
     end
 
     # bhv: unions304
     it 'an allOf base payload without its discriminator fails' do
-      _ { Petstore::Client::ObjectSerializer.deserialize('{"plate":"AB-12"}', 'Vehicle') }
-        .must_raise Petstore::Client::Errors::SerializationException
+      err = _ { Petstore::Client::ObjectSerializer.deserialize('{"plate":"AB-12"}', 'Vehicle') }
+            .must_raise Petstore::Client::Errors::SerializationException
+      _(err.message).must_include("Missing discriminator property 'vehicleType' in Vehicle")
     end
 
     # bhv: serializationobject301

@@ -107,9 +107,9 @@ func (o *CatalogEntry) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 	if discriminator == "" {
-		return fmt.Errorf("missing discriminator property '%s' in CatalogEntry", "type")
+		return fmt.Errorf("Missing discriminator property '%s' in CatalogEntry", "type")
 	}
-	return fmt.Errorf("unknown discriminator value '%s' for CatalogEntry", discriminator)
+	return fmt.Errorf("Unknown discriminator value '%s' for CatalogEntry", discriminator)
 }
 
 // ActualInstance returns the matched variant of the union type.

@@ -83,9 +83,9 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 {{/vendorExtensions.go.defaultVariants}}
 {{#vendorExtensions.go.when.strictDiscriminators}}
 	if discriminator == "" {
-		return fmt.Errorf("missing discriminator property '%s' in {{classname}}", "{{{vendorExtensions.decided.discriminatorLiteral}}}")
+		return fmt.Errorf("Missing discriminator property '%s' in {{classname}}", "{{{vendorExtensions.decided.discriminatorLiteral}}}")
 	}
-	return fmt.Errorf("unknown discriminator value '%s' for {{classname}}", discriminator)
+	return fmt.Errorf("Unknown discriminator value '%s' for {{classname}}", discriminator)
 {{/vendorExtensions.go.when.strictDiscriminators}}
 {{/vendorExtensions.go.discriminatedLines}}
 {{#vendorExtensions.go.oneOfTryLines}}

@@ -213,7 +213,7 @@ final class ByteStream implements StreamInterface
             throw new \LogicException(ClientLifecycle::CLOSED_MESSAGE);
         }
         if ($this->closed) {
-            throw new \RuntimeException('The stream is closed');
+            throw new \RuntimeException('The byte stream is closed');
         }
         if ($length <= 0) {
             return '';

@@ -289,7 +289,8 @@ class ComposedSchemaTest {
                 while (root.getCause() != null) {
                   root = root.getCause();
                 }
-                assertThat(root.getMessage()).contains("boat");
+                        assertThat(((com.fasterxml.jackson.core.JsonProcessingException) root).getOriginalMessage())
+                                .isEqualTo("Unknown discriminator value 'boat' for Vehicle");
               });
     }
 
@@ -299,7 +300,15 @@ class ComposedSchemaTest {
     void anAllOfBasePayloadWithoutItsDiscriminatorFails() {
       String json = "{\"plate\":\"AB-12\"}";
       assertThatThrownBy(() -> serializer.deserialize(json, VEHICLE_TYPE))
-          .isExactlyInstanceOf(SerializationException.class);
+                    .isExactlyInstanceOf(SerializationException.class)
+                    .satisfies(thrown -> {
+                        Throwable root = thrown;
+                        while (root.getCause() != null) {
+                            root = root.getCause();
+                        }
+                        assertThat(((com.fasterxml.jackson.core.JsonProcessingException) root).getOriginalMessage())
+                                .isEqualTo("Missing discriminator property 'vehicleType' in Vehicle");
+                    });
     }
 
     @Test
@@ -381,7 +390,15 @@ class ComposedSchemaTest {
       // fails. Aligns Java with Python / Swift / PHP / Ruby / Dart / Rust.
       String json = "{\"weightKg\":2.5}";
       assertThatThrownBy(() -> serializer.deserialize(json, PET_FOOD_TYPE))
-          .isExactlyInstanceOf(SerializationException.class);
+                    .isExactlyInstanceOf(SerializationException.class)
+                    .satisfies(thrown -> {
+                        Throwable root = thrown;
+                        while (root.getCause() != null) {
+                            root = root.getCause();
+                        }
+                        assertThat(((com.fasterxml.jackson.core.JsonProcessingException) root).getOriginalMessage())
+                                .isEqualTo("Missing discriminator property 'foodType' in PetFood");
+                    });
     }
 
     @Test
@@ -412,7 +429,8 @@ class ComposedSchemaTest {
                 while (root.getCause() != null) {
                   root = root.getCause();
                 }
-                assertThat(root.getMessage()).contains("raw");
+                        assertThat(((com.fasterxml.jackson.core.JsonProcessingException) root).getOriginalMessage())
+                                .isEqualTo("Unknown discriminator value 'raw' for PetFood");
               });
     }
 

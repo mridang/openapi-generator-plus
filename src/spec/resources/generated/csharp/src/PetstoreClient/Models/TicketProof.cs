@@ -112,7 +112,7 @@ public class TicketProof(object value)
             {
                 "key" => JsonSerializer.Deserialize<TicketKeyProof>(raw, options),
                 "none" => JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options),
-                null => throw new JsonException("Missing discriminator property 'method'"),
+                null => throw new JsonException("Missing discriminator property 'method' in TicketProof"),
                 _ => throw new JsonException(
                     $"Unknown discriminator value for TicketProof: '{found}'"
                 ),

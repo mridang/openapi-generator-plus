@@ -1457,17 +1457,15 @@ defmodule PetstoreClient.ObjectSerializer do
     property = module.openapi_discriminator_name()
 
     raise PetstoreClient.Errors.SerializationException,
-      message: "Missing discriminator property '#{property}' for #{short_name(module)}"
+      message: "Missing discriminator property '#{property}' in #{short_name(module)}"
   end
 
   @doc false
   @spec unknown_discriminator!(module(), term()) :: no_return()
   def unknown_discriminator!(module, value) do
-    property = module.openapi_discriminator_name()
-
     raise PetstoreClient.Errors.SerializationException,
       message:
-        "Unknown discriminator value '#{value}' for property '#{property}' of #{short_name(module)}"
+        "Unknown discriminator value '#{value}' for #{short_name(module)}"
   end
 
   # Parses the body of an inline-enum sentinel ("name=wire,...>") into

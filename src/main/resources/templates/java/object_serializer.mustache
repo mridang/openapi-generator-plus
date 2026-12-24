@@ -28,6 +28,9 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.cfg.CoercionAction;
 import com.fasterxml.jackson.databind.cfg.CoercionInputShape;
 import com.fasterxml.jackson.databind.deser.BeanDeserializerModifier;
+import com.fasterxml.jackson.databind.deser.DeserializationProblemHandler;
+import com.fasterxml.jackson.databind.exc.InvalidTypeIdException;
+import com.fasterxml.jackson.databind.jsontype.TypeIdResolver;
 import com.fasterxml.jackson.databind.deser.std.DelegatingDeserializer;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.type.CollectionType;
@@ -690,11 +693,59 @@ public final class ObjectSerializer {
                 /* A null element in an array or map of models fails the decode
                    instead of reaching the caller as a null entry. */
                 .addModule(nullModelElementModule())
+                /* A union payload without its discriminator property, or with a value that
+                   maps to no variant, fails with the one text of every SDK (D402). */
+                .addHandler(discriminatorProblemHandler())
                 {{#decided.clientWhen.openApiNullable}}
                 .addModule(new JsonNullableModule())
                 {{/decided.clientWhen.openApiNullable}}
                 .defaultDateFormat(new StdDateFormat().withColonInTimeZone(true))
                 .build();
+    }
+
+    /**
+     * The handler that words the two refusals of a discriminated union: a missing property reads
+     * {@code Missing discriminator property 'p' in M} and a value that maps to no variant reads
+     * {@code Unknown discriminator value 'v' for M} (D402).
+     *
+     * @return the problem handler
+     */
+    private static DeserializationProblemHandler discriminatorProblemHandler() {
+        return new DeserializationProblemHandler() {
+            @Override
+            public JavaType handleMissingTypeId(
+                    DeserializationContext ctxt, JavaType baseType, TypeIdResolver idResolver, String failureMsg)
+                    throws IOException {
+                int open = failureMsg.indexOf('\'');
+                int close = failureMsg.indexOf('\'', open + 1);
+                if (open < 0 || close < 0) {
+                    return null;
+                }
+                String property = failureMsg.substring(open + 1, close);
+                throw InvalidTypeIdException.from(
+                        ctxt.getParser(),
+                        "Missing discriminator property '" + property + "' in "
+                                + baseType.getRawClass().getSimpleName(),
+                        baseType,
+                        null);
+            }
+
+            @Override
+            public JavaType handleUnknownTypeId(
+                    DeserializationContext ctxt,
+                    JavaType baseType,
+                    String subTypeId,
+                    TypeIdResolver idResolver,
+                    String failureMsg)
+                    throws IOException {
+                throw InvalidTypeIdException.from(
+                        ctxt.getParser(),
+                        "Unknown discriminator value '" + subTypeId + "' for "
+                                + baseType.getRawClass().getSimpleName(),
+                        baseType,
+                        subTypeId);
+            }
+        };
     }
 
     /**

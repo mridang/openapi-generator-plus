@@ -158,7 +158,7 @@ class ConstUnion(
                         as? kotlinx.serialization.json.JsonPrimitive
                 )?.content
                     ?: throw kotlinx.serialization.SerializationException(
-                        "ConstUnion is missing the 'object' discriminator property",
+                        "Missing discriminator property 'object' in ConstUnion",
                     )
             // Resolve the variant from the discriminator value, then decode the
             // matching concrete type. An unknown value fails loud rather than
@@ -170,7 +170,7 @@ class ConstUnion(
                     "thread_item" ->
                         jsonDecoder.json.decodeFromJsonElement(ConstChildA.serializer(), obj)
                     else -> throw kotlinx.serialization.SerializationException(
-                        "Unknown ConstUnion discriminator value: '$discriminator'",
+                        "Unknown discriminator value '$discriminator' for ConstUnion",
                     )
                 }
             return ConstUnion(instance)

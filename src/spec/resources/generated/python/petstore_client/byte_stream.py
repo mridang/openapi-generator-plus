@@ -82,7 +82,7 @@ class ByteStream:
             StreamException: If the connection broke, or the body ended before its declared length.
         """
         if self._closed:
-            raise ValueError("I/O operation on a closed ByteStream")
+            raise ValueError("The byte stream is closed")
         if size == 0:
             return b""
         try:
@@ -92,7 +92,7 @@ class ByteStream:
             raise
         except Exception:
             if self._closed:
-                raise ValueError("I/O operation on a closed ByteStream") from None
+                raise ValueError("The byte stream is closed") from None
             raise
         self._delivered += len(data)
         return data

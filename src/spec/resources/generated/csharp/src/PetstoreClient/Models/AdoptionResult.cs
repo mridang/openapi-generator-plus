@@ -33,7 +33,7 @@ public abstract record AdoptionResult
             {
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
-                    throw new JsonException("Missing discriminator property 'outcome'");
+                    throw new JsonException("Missing discriminator property 'outcome' in AdoptionResult");
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {
@@ -47,11 +47,11 @@ public abstract record AdoptionResult
                     "approved" => JsonSerializer.Deserialize<ApprovedAdoption>(raw, options),
                     "rejected" => JsonSerializer.Deserialize<RejectedAdoption>(raw, options),
                     _ => throw new JsonException(
-                        $"Unknown discriminator value for AdoptionResult: '{discValue}'"
+                        $"Unknown discriminator value '{discValue}' for AdoptionResult"
                     ),
                 };
             }
-            throw new JsonException("Missing discriminator property 'outcome'");
+            throw new JsonException("Missing discriminator property 'outcome' in AdoptionResult");
         }
 
         public override void Write(

@@ -44,7 +44,7 @@ impl<'de> serde::Deserialize<'de> for ParcelSeal {
         let value: serde_json::Value = serde_json::from_str(&text).map_err(D::Error::custom)?;
         let found = value.get("kind").and_then(|v| v.as_str());
         let discriminator = found.ok_or_else(|| {
-            D::Error::custom("missing discriminator field `kind` for ParcelSeal".to_string())
+            D::Error::custom("Missing discriminator property 'kind' in ParcelSeal".to_string())
         })?;
         match discriminator {
             "bare" => {
@@ -56,7 +56,7 @@ impl<'de> serde::Deserialize<'de> for ParcelSeal {
                 .map(ParcelSeal::ParcelSealKeyed)
                 .map_err(D::Error::custom),
             other => Err(D::Error::custom(format!(
-                "unknown discriminator value `{}` for ParcelSeal",
+                "Unknown discriminator value '{}' for ParcelSeal",
                 other
             ))),
         }

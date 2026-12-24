@@ -45,7 +45,7 @@ impl<'de> serde::Deserialize<'de> for ConstUnion {
         let value: serde_json::Value = serde_json::from_str(&text).map_err(D::Error::custom)?;
         let found = value.get("object").and_then(|v| v.as_str());
         let discriminator = found.ok_or_else(|| {
-            D::Error::custom("missing discriminator field `object` for ConstUnion".to_string())
+            D::Error::custom("Missing discriminator property 'object' in ConstUnion".to_string())
         })?;
         match discriminator {
             "other_item" => crate::object_serializer::from_json_text::<ConstChildB>(&text)
@@ -55,7 +55,7 @@ impl<'de> serde::Deserialize<'de> for ConstUnion {
                 .map(ConstUnion::ConstChildA)
                 .map_err(D::Error::custom),
             other => Err(D::Error::custom(format!(
-                "unknown discriminator value `{}` for ConstUnion",
+                "Unknown discriminator value '{}' for ConstUnion",
                 other
             ))),
         }
