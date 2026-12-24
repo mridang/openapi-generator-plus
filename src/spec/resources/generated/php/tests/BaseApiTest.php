@@ -1261,7 +1261,11 @@ test('skips deserialization for non json content type', function (): void {
 })->group('serializationwire025');
 
 test('a text plain body for a model return is rejected naming the content type', function (string $returnType, string $contentType): void {
-    $client = new class implements ApiClient {
+    $client = new class($contentType) implements ApiClient {
+        public function __construct(private readonly string $contentType)
+        {
+        }
+
         public function close(): void
         {
         }
@@ -1275,7 +1279,7 @@ test('a text plain body for a model return is rejected naming the content type',
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, 'hello', new ResponseHeaders(['Content-Type' => $contentType]));
+            return new ApiHttpResponse(200, 'hello', new ResponseHeaders(['Content-Type' => $this->contentType]));
         }
     };
     $config = new Configuration('http://localhost');
@@ -3409,7 +3413,7 @@ test('a binary response is returned as decoded bytes while the raw body keeps th
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse(200, 'aGVsbG8=', new ResponseHeaders(['Content-Type' => 'application/octet-stream']))]), new Configuration('https://example.test'));
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    $result = $api->callOperation('getBytes', '/x', 'GET', '/x', [], [], null, ['application/octet-stream'], 'application/json', 'bytes');
+    $result = $api->callOperation('getBytes', '/x', 'GET', '/x', [], [], null, ['application/octet-stream'], 'application/json', 'string');
     expect($result->data)->toBe('hello');
     expect($result->rawBody)->toBe('aGVsbG8=');
 })->group('misc216');

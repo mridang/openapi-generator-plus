@@ -372,7 +372,7 @@ defmodule PetstoreClient.ObjectSerializer do
 
   This is the canonical type-conversion function used by all parameter
   encoding helpers (`to_path_value`, `to_query_value`, etc.) and by
-  `#{inspect(PetstoreClient.ValueSerializer)}` for transport formatting.
+  the value serializer for transport formatting.
 
   ## Parameters
 

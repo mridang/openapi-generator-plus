@@ -3895,7 +3895,6 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: serialization055
-  it 'the charset in a response content type  # bhv: serialization055
   it 'the charset in a response content type is honoured matched by parameter name only' do
     client = Petstore::Client::DefaultApiClient.new
     _(client.send(:detect_encoding, 'text/plain; Charset = "ISO-8859-1"')).must_equal Encoding::ISO_8859_1

@@ -4008,7 +4008,7 @@ class DefaultApiClientUnitTest {
   @Test
   @Tag("streaming046")
   @DisplayName("a negative body length is refused with one text and the argument error")
-  void aNegativeBodyLengthIsRefusedWithOneTextAndTheArgumentError() {
+  void negativeBodyLengthIsRefusedWithOneTextAndTheArgumentError() {
     var stream = new java.io.ByteArrayInputStream(new byte[0]);
     var error =
         org.junit.jupiter.api.Assertions.assertThrows(

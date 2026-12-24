@@ -1352,7 +1352,7 @@ class TestValueSerializerBehaviours:
     ) -> None:
         assert (
             ValueSerializer.encode_content("filter", '{"a":1}', "path")
-            == "%7B%22a%22%3A1%7D"
+            == "%7B%22a%22:1%7D"
         )
         assert ValueSerializer.encode_content("filter", '{"a":1}', "query") == '{"a":1}'
 

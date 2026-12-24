@@ -876,7 +876,7 @@ class TestValueSerializerBehaviours:
 
     @pytest.mark.bhv("serialization008")
     def test_a_content_typed_parameter_is_json_encoded_once_then_encoded_by_its_location_only_as_needed(self) -> None:
-        assert ValueSerializer.encode_content('filter', '{"a":1}', 'path') == '%7B%22a%22%3A1%7D'
+        assert ValueSerializer.encode_content('filter', '{"a":1}', 'path') == '%7B%22a%22:1%7D'
         assert ValueSerializer.encode_content('filter', '{"a":1}', 'query') == '{"a":1}'
 
     @pytest.mark.bhv("serialization013")

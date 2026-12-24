@@ -32,6 +32,7 @@ module Petstore::Client
     def inspect: () -> String
     def to_json: (*untyped) -> String
     def pretty_print: (untyped) -> void
+    def marshal_dump: () -> bot
   end
 
   interface _CallObserver
