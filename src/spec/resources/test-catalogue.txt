@@ -3454,6 +3454,12 @@ telemetry011 | A provider handed to the adapter is used instead of the global on
 telemetry012 | With no provider configured the adapter does nothing and the call is unchanged
 telemetry013 | The span ends exactly once, also when the call fails
 telemetry014 | No attribute carries a query string, a header value or a credential
+threestate001 | A PATCH body property that is left out is not written, and no schema default is written for it
+threestate002 | A PATCH body property set to null is written as null
+threestate003 | A PATCH body property set to a value is written as that value in its wire form
+threestate004 | A PATCH body reads an absent key, a null and a value as three states and writes each back as it was
+threestate005 | A PATCH body with a null property is not equal to one with that property absent
+threestate006 | A copy of a PATCH body can clear one property and keeps the absent ones absent
 tracing001 | Does not inject traceparent without OTel
 tracing002 | Does not inject tracestate without OTel
 tracing003 | Empty headers are accepted

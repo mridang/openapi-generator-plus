@@ -4927,6 +4927,71 @@ public static class ObjectSerializerTest
             Assert.Contains("\"measure\":7", json, StringComparison.Ordinal);
         }
 
+        [Fact(DisplayName = "a PATCH body property that is left out is not written and takes no schema default")]
+        [Trait("bhv", "threestate001")]
+        public void APatchBodyPropertyThatIsLeftOutIsNotWrittenAndTakesNoSchemaDefault()
+        {
+            Assert.Equal("{}", _serializer.Serialize(new PetProfileUpdate()));
+        }
+
+        [Fact(DisplayName = "a PATCH body property set to null is written as null")]
+        [Trait("bhv", "threestate002")]
+        public void APatchBodyPropertySetToNullIsWrittenAsNull()
+        {
+            var update = new PetProfileUpdate { Nickname = null, Motto = null };
+            Assert.Equal("{\"nickname\":null,\"motto\":null}", _serializer.Serialize(update));
+        }
+
+        [Fact(DisplayName = "a PATCH body property set to a value is written as that value")]
+        [Trait("bhv", "threestate003")]
+        public void APatchBodyPropertySetToAValueIsWrittenAsThatValue()
+        {
+            var update = new PetProfileUpdate
+            {
+                Nickname = "Rex",
+                Birthday = new DateOnly(2024, 2, 29),
+                Aliases = new List<string> { "Rexy" },
+                AccessCode = new {{secretTypeName}}("1234"),
+                Keeper = new PetKeeperUpdate { Phone = null },
+            };
+            Assert.Equal(
+                "{\"nickname\":\"Rex\",\"birthday\":\"2024-02-29\",\"aliases\":[\"Rexy\"],\"accessCode\":\"1234\",\"keeper\":{\"phone\":null}}",
+                _serializer.Serialize(update));
+            Assert.DoesNotContain("1234", update.ToString(), StringComparison.Ordinal);
+        }
+
+        [Fact(DisplayName = "a PATCH body reads an absent key, a null and a value as three states and writes each back")]
+        [Trait("bhv", "threestate004")]
+        public void APatchBodyReadsAnAbsentKeyANullAndAValueAsThreeStatesAndWritesEachBack()
+        {
+            const string json = "{\"nickname\":null,\"weight\":4.5,\"temperament\":\"calm\",\"keeper\":{\"phone\":null}}";
+            var update = _serializer.Deserialize<PetProfileUpdate>(json)!;
+            Assert.True(update.Nickname.IsNull);
+            Assert.Equal(4.5, update.Weight.Value);
+            Assert.True(update.Motto.IsAbsent);
+            Assert.True(update.Keeper.Value!.Phone.IsNull);
+            Assert.Equal(json, _serializer.Serialize(update));
+        }
+
+        [Fact(DisplayName = "a PATCH body with a null property is not equal to one with that property absent")]
+        [Trait("bhv", "threestate005")]
+        public void APatchBodyWithANullPropertyIsNotEqualToOneWithThatPropertyAbsent()
+        {
+            var cleared = new PetProfileUpdate { Nickname = null };
+            Assert.NotEqual(new PetProfileUpdate(), cleared);
+            Assert.Equal(new PetProfileUpdate { Nickname = null }, cleared);
+        }
+
+        [Fact(DisplayName = "a copy of a PATCH body can clear one property and keeps the absent ones absent")]
+        [Trait("bhv", "threestate006")]
+        public void ACopyOfAPatchBodyCanClearOnePropertyAndKeepsTheAbsentOnesAbsent()
+        {
+            var update = new PetProfileUpdate { Nickname = "Rex" };
+            var cleared = update with { Nickname = null };
+            Assert.Equal("{\"nickname\":null}", _serializer.Serialize(cleared));
+            Assert.Equal("{\"nickname\":\"Rex\"}", _serializer.Serialize(update));
+        }
+
         [Fact(DisplayName = "a nullable property with a default that is null is written as null and reads back as null")]
         [Trait("bhv", "serialization851")]
         public void ANullablePropertyWithADefaultThatIsNullIsWrittenAsNull()

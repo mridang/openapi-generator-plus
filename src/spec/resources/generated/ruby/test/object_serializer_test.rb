@@ -5091,6 +5091,58 @@ module RoundTripFaker
   end
 end
 
+describe Petstore::Client::ObjectSerializer, 'three states of a PATCH body' do
+  # bhv: threestate001
+  it 'a PATCH body property that is left out is not written and takes no schema default' do
+    _(Petstore::Client::ObjectSerializer.serialize(Petstore::Client::Models::PetProfileUpdate.new)).must_equal '{}'
+  end
+
+  # bhv: threestate002
+  it 'a PATCH body property set to null is written as null' do
+    update = Petstore::Client::Models::PetProfileUpdate.new(nickname: nil, motto: nil)
+    assert_equal({ 'nickname' => nil, 'motto' => nil }, JSON.parse(Petstore::Client::ObjectSerializer.serialize(update)))
+  end
+
+  # bhv: threestate003
+  it 'a PATCH body property set to a value is written as that value' do
+    update = Petstore::Client::Models::PetProfileUpdate.new(
+      nickname: 'Rex',
+      birthday: Date.new(2024, 2, 29),
+      aliases: ['Rexy'],
+      access_code: Petstore::Client::SecretString.new('1234'),
+      keeper: Petstore::Client::Models::PetKeeperUpdate.new(phone: nil)
+    )
+    expected = '{"nickname":"Rex","birthday":"2024-02-29","aliases":["Rexy"],"accessCode":"1234","keeper":{"phone":null}}'
+    assert_equal JSON.parse(expected), JSON.parse(Petstore::Client::ObjectSerializer.serialize(update))
+  end
+
+  # bhv: threestate004
+  it 'a PATCH body reads an absent key, a null and a value as three states and writes each back' do
+    json = '{"nickname":null,"weight":4.5,"temperament":"calm","keeper":{"phone":null}}'
+    update = Petstore::Client::ObjectSerializer.deserialize(json, 'PetProfileUpdate')
+    _(update.nickname).must_be_nil
+    _(update.attributes.key?(:nickname)).must_equal true
+    _(update.weight).must_equal 4.5
+    _(update.attributes.key?(:motto)).must_equal false
+    _(update.keeper.attributes.key?(:phone)).must_equal true
+    assert_equal JSON.parse(json), JSON.parse(Petstore::Client::ObjectSerializer.serialize(update))
+  end
+
+  # bhv: threestate005
+  it 'a PATCH body with a null property is not equal to one with that property absent' do
+    cleared = Petstore::Client::Models::PetProfileUpdate.new(nickname: nil)
+    refute_equal Petstore::Client::Models::PetProfileUpdate.new, cleared
+    assert_equal Petstore::Client::Models::PetProfileUpdate.new(nickname: nil), cleared
+  end
+
+  # bhv: threestate006
+  it 'a copy of a PATCH body can clear one property and keeps the absent ones absent' do
+    update = Petstore::Client::Models::PetProfileUpdate.new(nickname: 'Rex')
+    _(Petstore::Client::ObjectSerializer.serialize(update.with(nickname: nil))).must_equal '{"nickname":null}'
+    _(Petstore::Client::ObjectSerializer.serialize(update)).must_equal '{"nickname":"Rex"}'
+  end
+end
+
 describe Petstore::Client::ObjectSerializer, 'round trip of every model' do
   # bhv: serialization851
   it 'a nullable property with a default that is null is written as null and reads back as null' do
