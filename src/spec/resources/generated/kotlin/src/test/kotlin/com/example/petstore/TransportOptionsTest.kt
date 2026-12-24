@@ -942,6 +942,31 @@ class TransportOptionsTest {
     }
 
     @Test
+    @Tag("retries069")
+    @DisplayName("an idempotency header name that is not a valid header name is refused")
+    fun anIdempotencyHeaderNameThatIsNotAValidHeaderNameIsRefused() {
+        assertNull(TransportOptions.builder().build().idempotencyHeader)
+        val named = TransportOptions.builder().idempotencyHeader("Idempotency-Key").build()
+        assertEquals("Idempotency-Key", named.idempotencyHeader)
+        assertTrue(named.toString().contains("idempotencyHeader=Idempotency-Key"), named.toString())
+        assertNull(
+            TransportOptions
+                .builder()
+                .idempotencyHeader("X-Key")
+                .idempotencyHeader(null)
+                .build()
+                .idempotencyHeader,
+        )
+        for (name in listOf("", " ", "Idempotency Key", "Key:", "Key\r\nX-Evil", "Schl\u00fcssel")) {
+            val ex =
+                assertThrowsExactly(IllegalArgumentException::class.java) {
+                    TransportOptions.builder().idempotencyHeader(name)
+                }
+            assertEquals("Invalid idempotencyHeader: must be a valid HTTP header name (got '$name')", ex.message)
+        }
+    }
+
+    @Test
     @Tag("transport802")
     @DisplayName("a decoder registered under a non token name or under identity is refused naming the name")
     fun aDecoderRegisteredUnderANonTokenNameOrUnderIdentityIsRefusedNamingTheName() {

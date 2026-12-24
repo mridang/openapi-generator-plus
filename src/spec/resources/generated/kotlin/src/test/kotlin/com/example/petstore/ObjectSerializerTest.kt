@@ -643,6 +643,112 @@ class ObjectSerializerTest {
     }
 
     @Nested
+    @DisplayName("path of a decode error")
+    inner class DecodePathTests {
+        private inline fun <reified T> failureOf(body: String): String {
+            val ex = assertThrowsExactly(SerializationException::class.java, { serializer.deserialize<T>(body) }, body)
+            return ex.message.orEmpty()
+        }
+
+        private inline fun <reified T> assertPath(
+            path: String,
+            body: String,
+        ) {
+            val message = failureOf<T>(body)
+            assertTrue(message.startsWith("Failed to deserialize"), message)
+            assertTrue(message.endsWith(" (at $path)"), "expected $path in: $message")
+            assertEquals(1, message.split(" (at ").size - 1, message)
+        }
+
+        @Test
+        @Tag("errors206")
+        @DisplayName("a body that fails to decode inside a nested property names the path of that property")
+        fun aBodyThatFailsToDecodeInsideANestedPropertyNamesThePathOfThatProperty() {
+            val pet = "\"name\":\"x\",\"photoUrls\":[]"
+            // A property of the body, of a nested object, of a list item and of a map value.
+            assertPath<com.example.petstore.models.Order>("status", "{\"status\":\"banana\"}")
+            assertPath<com.example.petstore.models.Pet>("category.name", "{$pet,\"category\":{\"id\":1,\"name\":[]}}")
+            assertPath<com.example.petstore.models.Pet>("tags[1].id", "{$pet,\"tags\":[{\"id\":1},{\"id\":\"7\"}]}")
+            assertPath<com.example.petstore.models.PlanShelvesRequest>("slots.A-1.aisle", "{\"slots\":{\"B_2\":{},\"A-1\":{\"aisle\":{}}}}")
+            assertPath<com.example.petstore.models.PetOffsetPage>("items[2].weightKg", "{\"items\":[{$pet},{$pet},{$pet,\"weightKg\":\"1\"}]}")
+            assertPath<com.example.petstore.models.StockItem>("matrix[1][0]", "{\"matrix\":[[1],[1.5]]}")
+            // A list and a map as the body.
+            assertPath<List<com.example.petstore.models.Category>>("[0].id", "[{\"id\":\"7\"}]")
+            assertPath<Map<String, com.example.petstore.models.Category>>("a.id", "{\"a\":{\"id\":true}}")
+            // The errors the SDK raises itself: an unknown enum value, a bad date, a number out of range,
+            // a missing and an unknown discriminator, and a variant that does not decode.
+            assertPath<com.example.petstore.models.Quota>("history[0].roles.x", "{\"history\":[{\"roles\":{\"x\":\"root\"}}]}")
+            assertPath<com.example.petstore.models.StockItem>("priority", "{\"priority\":99}")
+            assertPath<List<com.example.petstore.models.Order>>("[1].shipDate", "[{},{\"shipDate\":\"soon\"}]")
+            assertPath<List<com.example.petstore.models.Category>>("[0].id", "[{\"id\":9223372036854775808}]")
+            assertPath<List<com.example.petstore.models.PetFood>>("[1]", "[{\"foodType\":\"dry\",\"weightKg\":1},{}]")
+            assertPath<List<com.example.petstore.models.PetFood>>("[0]", "[{\"foodType\":\"fish\"}]")
+            assertPath<List<com.example.petstore.models.PetFood>>("[0].weightKg", "[{\"foodType\":\"dry\",\"weightKg\":[]}]")
+            // A required property that is missing is a failure of the object it is missing from, which the text names.
+            assertPath<com.example.petstore.models.PetOffsetPage>("items[0]", "{\"items\":[{\"name\":\"x\"}]}")
+            assertTrue(failureOf<com.example.petstore.models.PetOffsetPage>("{\"items\":[{\"name\":\"x\"}]}").contains("photoUrls"))
+            // An explicit null for it is a failure of the property, and a property a strict model does not know one of the model.
+            assertPath<com.example.petstore.models.PetOffsetPage>("items[0].name", "{\"items\":[{\"name\":null,\"photoUrls\":[]}]}")
+            assertEquals(
+                "Unknown property 'unexpected' on StrictTag (unevaluatedProperties:false) (at [0])",
+                failureOf<List<com.example.petstore.models.StrictTag>>("[{\"unexpected\":1}]"),
+            )
+            // A union that no variant matches is named itself, and a tuple names the item by its index.
+            assertPath<List<com.example.petstore.models.IdOrCode>>("[0]", "[{}]")
+            assertPath<com.example.petstore.models.Pet>("location[1]", "{$pet,\"location\":[1.5,\"x\",\"a\"]}")
+            // A refused scalar names its place once, at the end.
+            assertEquals(
+                "Failed to deserialize JSON: invalid int: 1.5 (at matrix[1][0])",
+                failureOf<com.example.petstore.models.StockItem>("{\"matrix\":[[1],[1.5]]}"),
+            )
+            // A typed additional property, also in a model below a list.
+            assertPath<com.example.petstore.models.Counters>("cats", "{\"cats\":\"3\"}")
+            assertPath<List<com.example.petstore.models.Roster>>("[0].lead.id", "[{\"lead\":{\"id\":\"3\"}}]")
+            // With two failures the path is the one of the failure the text describes, the first in the body.
+            val both = failureOf<com.example.petstore.models.Pet>("{\"nickname\":{},$pet,\"homepageUrl\":\"nope\"}")
+            assertTrue(both.endsWith(" (at nickname)"), both)
+            // The cause stays the error of the library.
+            val ex =
+                assertThrowsExactly(SerializationException::class.java) {
+                    serializer.deserialize<com.example.petstore.models.Order>("{\"status\":\"banana\"}")
+                }
+            assertInstanceOf(kotlinx.serialization.SerializationException::class.java, ex.cause)
+        }
+
+        @Test
+        @Tag("errors207")
+        @DisplayName("a name outside letters digits underscore and hyphen is a quoted key in the path of a decode error")
+        fun aNameOutsideLettersDigitsUnderscoreAndHyphenIsAQuotedKeyInThePathOfADecodeError() {
+            val bad = "{\"aisle\":[]}"
+            assertPath<com.example.petstore.models.PlanShelvesRequest>("slots[\"a.b\"].aisle", "{\"slots\":{\"a.b\":$bad}}")
+            assertPath<com.example.petstore.models.PlanShelvesRequest>("slots[\"\"].aisle", "{\"slots\":{\"\":$bad}}")
+            assertPath<com.example.petstore.models.PlanShelvesRequest>("slots[\"\u00e9 1\"].aisle", "{\"slots\":{\"\u00e9 1\":$bad}}")
+            assertPath<com.example.petstore.models.PlanShelvesRequest>("slots[\"q\\\"\\\\\"].aisle", "{\"slots\":{\"q\\\"\\\\\":$bad}}")
+            assertPath<Map<String, com.example.petstore.models.Category>>("[\"a b\"].id", "{\"a b\":{\"id\":true}}")
+            assertPath<Map<String, com.example.petstore.models.Category>>("7.id", "{\"7\":{\"id\":true}}")
+            assertPath<com.example.petstore.models.Counters>("[\"a/b\"]", "{\"a/b\":\"3\"}")
+        }
+
+        @Test
+        @Tag("errors208")
+        @DisplayName("a decode failure of the whole body carries no path and keeps its text")
+        fun aDecodeFailureOfTheWholeBodyCarriesNoPathAndKeepsItsText() {
+            for (body in listOf("[]", "42", "\"x\"", "{", "{\"id\":1}")) {
+                val message = failureOf<com.example.petstore.models.Pet>(body)
+                assertFalse(message.contains(" (at "), message)
+            }
+            assertEquals("Failed to deserialize JSON: Unknown PetFood discriminator value: 'fish'", failureOf<com.example.petstore.models.PetFood>("{\"foodType\":\"fish\"}"))
+            // The same failure one level down has the same text with the path after it.
+            assertEquals(
+                "Failed to deserialize JSON: Unknown PetFood discriminator value: 'fish' (at [0])",
+                failureOf<List<com.example.petstore.models.PetFood>>("[{\"foodType\":\"fish\"}]"),
+            )
+            assertEquals("Failed to deserialize JSON: invalid int at $: \"3\"", failureOf<Int>("\"3\""))
+            assertEquals("Failed to deserialize JSON: unexpected token nope", failureOf<com.example.petstore.models.Pet>("nope"))
+        }
+    }
+
+    @Nested
     @DisplayName("serialize")
     inner class SerializeTests {
         @Test
@@ -5462,8 +5568,13 @@ class ObjectSerializerTest {
                 com.example.petstore.models
                     .Account(username = "u", password = SecretString("hunter2"))
             assertFalse(user.toString().contains("hunter2"), user.toString())
-        assertTrue(user.toString().contains("password=***"), user.toString())
-        assertTrue(com.example.petstore.models.Account(username = "u").toString().contains("password=null"))
+            assertTrue(user.toString().contains("password=***"), user.toString())
+            assertTrue(
+                com.example.petstore.models
+                    .Account(username = "u")
+                    .toString()
+                    .contains("password=null"),
+            )
             assertTrue(serializer.serialize(user).contains("hunter2"))
         }
 

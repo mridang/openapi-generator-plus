@@ -166,9 +166,11 @@ class CatalogEntry(
             val instance: Any =
                 when (discriminator) {
                     "episode" ->
-                        jsonDecoder.json.decodeFromJsonElement(EpisodeEntry.serializer(), obj)
+                        com.example.petstore.ObjectSerializer
+                            .decodeVariant(jsonDecoder, EpisodeEntry.serializer(), obj)
                     "track" ->
-                        jsonDecoder.json.decodeFromJsonElement(TrackEntry.serializer(), obj)
+                        com.example.petstore.ObjectSerializer
+                            .decodeVariant(jsonDecoder, TrackEntry.serializer(), obj)
                     else -> throw kotlinx.serialization.SerializationException(
                         "Unknown CatalogEntry discriminator value: '$discriminator'",
                     )

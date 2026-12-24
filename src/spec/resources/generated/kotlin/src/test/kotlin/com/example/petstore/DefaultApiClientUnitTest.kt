@@ -2261,15 +2261,21 @@ class DefaultApiClientUnitTest {
         @DisplayName("a retryable answer after a redirect starts the call again from its first URL with one retry count")
         fun aRetryableAnswerAfterARedirectStartsTheCallAgainFromItsFirstUrl() {
             val seen = mutableListOf<String>()
-            val engine = FakeEngine { request ->
-                seen.add(request.url.encodedPath)
-                if (request.url.encodedPath == "/a") {
-                    respond("", HttpStatusCode.Found, headersOf("Location", "http://localhost/b"))
-                } else {
-                    respond("", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "0"))
+            val engine =
+                FakeEngine { request ->
+                    seen.add(request.url.encodedPath)
+                    if (request.url.encodedPath == "/a") {
+                        respond("", HttpStatusCode.Found, headersOf("Location", "http://localhost/b"))
+                    } else {
+                        respond("", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "0"))
+                    }
                 }
-            }
-            val transport = TransportOptions.builder().followRedirects(true).maxRetries(2).build()
+            val transport =
+                TransportOptions
+                    .builder()
+                    .followRedirects(true)
+                    .maxRetries(2)
+                    .build()
             val apiClient = DefaultApiClient(HttpClient(engine) { followRedirects = false }, transport)
             val response = runBlocking { apiClient.sendRequest("GET", "http://localhost/a", emptyMap(), null) }
             assertEquals(503, response.statusCode)

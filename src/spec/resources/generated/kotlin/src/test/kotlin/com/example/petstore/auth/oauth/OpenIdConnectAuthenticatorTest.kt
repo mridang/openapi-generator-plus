@@ -181,18 +181,19 @@ class OpenIdConnectAuthenticatorTest {
     @DisplayName("discovery follows a redirect and carries none of the transport default headers")
     fun discoveryFollowsARedirectAndCarriesNoneOfTheTransportDefaultHeaders() {
         val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
-        val engine = FakeEngine { request ->
-            seen.add(request)
-            if (request.url.encodedPath == "/.well-known/openid-configuration") {
-                respond("", HttpStatusCode.Found, headersOf("Location", "https://auth.example.com/discovery/v2"))
-            } else {
-                respond(
-                    """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
-                    HttpStatusCode.OK,
-                    headersOf("Content-Type", "application/json"),
-                )
+        val engine =
+            FakeEngine { request ->
+                seen.add(request)
+                if (request.url.encodedPath == "/.well-known/openid-configuration") {
+                    respond("", HttpStatusCode.Found, headersOf("Location", "https://auth.example.com/discovery/v2"))
+                } else {
+                    respond(
+                        """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
+                        HttpStatusCode.OK,
+                        headersOf("Content-Type", "application/json"),
+                    )
+                }
             }
-        }
         val transport = TransportOptions.builder().defaultHeader("Authorization", "Bearer api-key").build()
         val auth = createAuthenticator()
         auth.setApiClient(DefaultApiClient(HttpClient(engine) { followRedirects = false }, transport))

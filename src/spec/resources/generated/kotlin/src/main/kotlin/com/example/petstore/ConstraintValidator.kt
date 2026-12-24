@@ -182,7 +182,7 @@ internal object ConstraintValidator {
         }
     }
 
-    /* An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound. */
+    // An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound.
     fun minimumExact(
         value: Number?,
         limit: String,
@@ -195,7 +195,7 @@ internal object ConstraintValidator {
         }
     }
 
-    /* An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound. */
+    // An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound.
     fun maximumExact(
         value: Number?,
         limit: String,
@@ -208,7 +208,7 @@ internal object ConstraintValidator {
         }
     }
 
-    /* An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound. */
+    // An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound.
     fun exclusiveMinimumExact(
         value: Number?,
         limit: String,
@@ -221,7 +221,7 @@ internal object ConstraintValidator {
         }
     }
 
-    /* An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound. */
+    // An integer bound is compared with the integer value exactly, so a value one past 2^53 is not rounded onto the bound.
     fun exclusiveMaximumExact(
         value: Number?,
         limit: String,

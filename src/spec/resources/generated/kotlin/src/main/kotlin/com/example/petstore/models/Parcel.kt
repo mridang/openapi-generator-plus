@@ -164,11 +164,15 @@ class Parcel(
             val instance: Any =
                 when (discriminator) {
                     "letter" ->
-                        jsonDecoder.json.decodeFromJsonElement(Letter.serializer(), obj)
+                        com.example.petstore.ObjectSerializer
+                            .decodeVariant(jsonDecoder, Letter.serializer(), obj)
                     "packet" ->
-                        jsonDecoder.json.decodeFromJsonElement(Packet.serializer(), obj)
+                        com.example.petstore.ObjectSerializer
+                            .decodeVariant(jsonDecoder, Packet.serializer(), obj)
                     // defaultMapping (D187): a missing or unlisted value is the default variant.
-                    else -> jsonDecoder.json.decodeFromJsonElement(Letter.serializer(), obj)
+                    else ->
+                        com.example.petstore.ObjectSerializer
+                            .decodeVariant(jsonDecoder, Letter.serializer(), obj)
                 }
             return Parcel(instance)
         }

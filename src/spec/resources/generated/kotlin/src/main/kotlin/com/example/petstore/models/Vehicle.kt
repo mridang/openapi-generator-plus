@@ -82,9 +82,11 @@ sealed interface Vehicle {
                     )
             return when (discriminator) {
                 "car" ->
-                    jsonDecoder.json.decodeFromJsonElement(Car.serializer(), obj)
+                    com.example.petstore.ObjectSerializer
+                        .decodeVariant(jsonDecoder, Car.serializer(), obj)
                 "truck" ->
-                    jsonDecoder.json.decodeFromJsonElement(Truck.serializer(), obj)
+                    com.example.petstore.ObjectSerializer
+                        .decodeVariant(jsonDecoder, Truck.serializer(), obj)
                 else -> throw kotlinx.serialization.SerializationException(
                     "Unknown Vehicle discriminator value: '$discriminator'",
                 )

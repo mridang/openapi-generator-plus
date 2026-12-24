@@ -158,7 +158,8 @@ class TicketProof(
             val instance: Any =
                 when (discriminator) {
                     "key" ->
-                        jsonDecoder.json.decodeFromJsonElement(TicketKeyProof.serializer(), obj)
+                        com.example.petstore.ObjectSerializer
+                            .decodeVariant(jsonDecoder, TicketKeyProof.serializer(), obj)
                     "none" ->
                         jsonDecoder.json.decodeFromJsonElement(jsonDecoder.json.serializersModule.getContextual(Any::class)!!, obj)
                     else -> throw kotlinx.serialization.SerializationException(

@@ -1,5 +1,6 @@
 com/example/petstore/ApiClient$DefaultImpls: public static fun close (Lcom/example/petstore/ApiClient;)V
 com/example/petstore/ApiClient$DefaultImpls: public static fun getClock (Lcom/example/petstore/ApiClient;)Lcom/example/petstore/Clock;
+com/example/petstore/ApiClient$DefaultImpls: public static fun getIdempotencyHeader (Lcom/example/petstore/ApiClient;)Ljava/lang/String;
 com/example/petstore/ApiClient$DefaultImpls: public static fun getJitter (Lcom/example/petstore/ApiClient;)Z
 com/example/petstore/ApiClient$DefaultImpls: public static fun sendRequest (Lcom/example/petstore/ApiClient;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient$DefaultImpls: public static fun sendStreaming (Lcom/example/petstore/ApiClient;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -7,6 +8,7 @@ com/example/petstore/ApiClient$DefaultImpls: public static fun sendTokenRequest 
 com/example/petstore/ApiClient: public abstract fun sendRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient: public fun close ()V
 com/example/petstore/ApiClient: public fun getClock ()Lcom/example/petstore/Clock;
+com/example/petstore/ApiClient: public fun getIdempotencyHeader ()Ljava/lang/String;
 com/example/petstore/ApiClient: public fun getJitter ()Z
 com/example/petstore/ApiClient: public fun sendRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient: public fun sendStreaming (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -85,7 +87,9 @@ com/example/petstore/CallInfo: public fun <init> (Ljava/lang/String;Ljava/lang/S
 com/example/petstore/CallInfo: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/CallInfo: public fun hashCode ()I
 com/example/petstore/CallInfo: public fun toString ()Ljava/lang/String;
+com/example/petstore/CallObserver$DefaultImpls: public static fun retry (Lcom/example/petstore/CallObserver;Lcom/example/petstore/RetryInfo;)V
 com/example/petstore/CallObserver: public abstract fun finish (Lcom/example/petstore/CallOutcome;)V
+com/example/petstore/CallObserver: public fun retry (Lcom/example/petstore/RetryInfo;)V
 com/example/petstore/CallOutcome: public final fun component1 ()I
 com/example/petstore/CallOutcome: public final fun component2 ()Lcom/example/petstore/ResponseHeaders;
 com/example/petstore/CallOutcome: public final fun component3 ()Ljava/lang/Throwable;
@@ -150,6 +154,7 @@ com/example/petstore/DefaultApiClient: public fun <init> ()V
 com/example/petstore/DefaultApiClient: public fun <init> (Lcom/example/petstore/TransportOptions;)V
 com/example/petstore/DefaultApiClient: public fun close ()V
 com/example/petstore/DefaultApiClient: public fun getClock ()Lcom/example/petstore/Clock;
+com/example/petstore/DefaultApiClient: public fun getIdempotencyHeader ()Ljava/lang/String;
 com/example/petstore/DefaultApiClient: public fun getJitter ()Z
 com/example/petstore/DefaultApiClient: public fun sendRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/DefaultApiClient: public fun sendRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -170,6 +175,7 @@ com/example/petstore/JsonLinesStream: public static final field RECORD_SEPARATOR
 com/example/petstore/ObjectSerializer$Companion: public final fun getContextualSerializersModule ()Lkotlinx/serialization/modules/SerializersModule;
 com/example/petstore/ObjectSerializer$Companion: public final fun jsonMaxDepth (Ljava/lang/String;)I
 com/example/petstore/ObjectSerializer: public final fun contextualSerializer (Lkotlin/reflect/KClass;)Lkotlinx/serialization/KSerializer;
+com/example/petstore/ObjectSerializer: public final fun decodeText (Lkotlinx/serialization/KSerializer;Ljava/lang/String;)Ljava/lang/Object;
 com/example/petstore/ObjectSerializer: public final fun getJson ()Lkotlinx/serialization/json/Json;
 com/example/petstore/ObjectSerializer: public final fun parseToJsonElement (Ljava/lang/String;)Lkotlinx/serialization/json/JsonElement;
 com/example/petstore/ObjectSerializer: public final fun populateAdditionalProperties (Ljava/lang/Object;Ljava/lang/String;)V
@@ -187,9 +193,6 @@ com/example/petstore/ObjectSerializer: public fun <init> ()V
 com/example/petstore/ObjectSerializer: public fun <init> (Lkotlinx/serialization/json/Json;)V
 com/example/petstore/ObjectSerializer: public static final field Companion Lcom/example/petstore/ObjectSerializer$Companion;
 com/example/petstore/ObjectSerializer: public static final field MAX_JSON_DEPTH I
-com/example/petstore/ObjectSerializerKt: public static final fun rejectMalformedLiterals (Lkotlinx/serialization/json/JsonElement;)V
-com/example/petstore/ObjectSerializerKt: public static final fun rejectUnevaluatedKeys (Lkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
-com/example/petstore/ObjectSerializerKt: public static final fun validateScalarLeaves (Lkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Ljava/lang/String;)V
 com/example/petstore/OpenTelemetryCallHook$Companion: public final fun create ()Lcom/example/petstore/OpenTelemetryCallHook;
 com/example/petstore/OpenTelemetryCallHook$Companion: public final fun create (Lio/opentelemetry/api/OpenTelemetry;)Lcom/example/petstore/OpenTelemetryCallHook;
 com/example/petstore/OpenTelemetryCallHook: public fun start (Lcom/example/petstore/CallInfo;Ljava/util/Map;)Lcom/example/petstore/CallObserver;
@@ -211,6 +214,19 @@ com/example/petstore/ResponseHeaders: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/ResponseHeaders: public fun hashCode ()I
 com/example/petstore/ResponseHeaders: public fun toString ()Ljava/lang/String;
 com/example/petstore/ResponseHeaders: public static final field Companion Lcom/example/petstore/ResponseHeaders$Companion;
+com/example/petstore/RetryInfo: public final fun component1 ()I
+com/example/petstore/RetryInfo: public final fun component2 ()Ljava/time/Duration;
+com/example/petstore/RetryInfo: public final fun component3 ()I
+com/example/petstore/RetryInfo: public final fun component4 ()Ljava/lang/Throwable;
+com/example/petstore/RetryInfo: public final fun copy (ILjava/time/Duration;ILjava/lang/Throwable;)Lcom/example/petstore/RetryInfo;
+com/example/petstore/RetryInfo: public final fun getAttempt ()I
+com/example/petstore/RetryInfo: public final fun getDelay ()Ljava/time/Duration;
+com/example/petstore/RetryInfo: public final fun getError ()Ljava/lang/Throwable;
+com/example/petstore/RetryInfo: public final fun getStatusCode ()I
+com/example/petstore/RetryInfo: public fun <init> (ILjava/time/Duration;ILjava/lang/Throwable;)V
+com/example/petstore/RetryInfo: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/RetryInfo: public fun hashCode ()I
+com/example/petstore/RetryInfo: public fun toString ()Ljava/lang/String;
 com/example/petstore/SecretString: public final fun expose ()Ljava/lang/String;
 com/example/petstore/SecretString: public fun <init> (Ljava/lang/String;)V
 com/example/petstore/SecretString: public fun equals (Ljava/lang/Object;)Z
@@ -287,6 +303,7 @@ com/example/petstore/TransportOptions$Builder: public final fun defaultHeader (L
 com/example/petstore/TransportOptions$Builder: public final fun defaultHeaders (Ljava/util/Map;)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun followRedirects (Z)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun httpClient (Lio/ktor/client/HttpClient;)Lcom/example/petstore/TransportOptions$Builder;
+com/example/petstore/TransportOptions$Builder: public final fun idempotencyHeader (Ljava/lang/String;)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun idleTimeout (Ljava/lang/Long;)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun injectRequestId (Z)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun jitter (Z)Lcom/example/petstore/TransportOptions$Builder;
@@ -306,6 +323,7 @@ com/example/petstore/TransportOptions: public final fun getContentDecoders ()Lja
 com/example/petstore/TransportOptions: public final fun getDefaultHeaders ()Ljava/util/Map;
 com/example/petstore/TransportOptions: public final fun getFollowRedirects ()Z
 com/example/petstore/TransportOptions: public final fun getHttpClient ()Lio/ktor/client/HttpClient;
+com/example/petstore/TransportOptions: public final fun getIdempotencyHeader ()Ljava/lang/String;
 com/example/petstore/TransportOptions: public final fun getIdleTimeout ()Ljava/lang/Long;
 com/example/petstore/TransportOptions: public final fun getInjectRequestId ()Z
 com/example/petstore/TransportOptions: public final fun getJitter ()Z
@@ -5727,6 +5745,7 @@ public final class com/example/petstore/BodySource$Companion
 public final class com/example/petstore/ByteStream : java/lang/AutoCloseable
 public final class com/example/petstore/CallHook$Companion
 public final class com/example/petstore/CallInfo
+public final class com/example/petstore/CallObserver$DefaultImpls
 public final class com/example/petstore/CallOutcome
 public final class com/example/petstore/CallTracker
 public final class com/example/petstore/Client : com/example/petstore/ClientInterface
@@ -5739,13 +5758,13 @@ public final class com/example/petstore/HeaderSelector
 public final class com/example/petstore/JsonLinesStream : java/lang/AutoCloseable
 public final class com/example/petstore/ObjectSerializer
 public final class com/example/petstore/ObjectSerializer$Companion
-public final class com/example/petstore/ObjectSerializerKt
 public final class com/example/petstore/OpenTelemetryCallHook : com/example/petstore/CallHook
 public final class com/example/petstore/OpenTelemetryCallHook$Companion
 public final class com/example/petstore/Page
 public final class com/example/petstore/Paginator
 public final class com/example/petstore/ResponseHeaders
 public final class com/example/petstore/ResponseHeaders$Companion
+public final class com/example/petstore/RetryInfo
 public final class com/example/petstore/SecretString
 public final class com/example/petstore/ServerConfiguration
 public final class com/example/petstore/ServerSentEvent
