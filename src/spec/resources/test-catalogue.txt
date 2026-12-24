@@ -3,7 +3,7 @@ auth001 | A synchronous header call on a credential that needs an asynchronous s
 auth002 | Invalidating the access token before any discovery or token exchange has happened raises nothing and sends no request.
 auth003 | An empty or unset environment variable counts as no value, so the next source is used or construction fails.
 auth004 | An authenticator built with no argument, no environment value and no provider, or with a nil provider, is refused at construction.
-auth005 | A key supplied through a provider function is obtained again for each request, whichever location the key is sent in.
+auth005 | A key supplied through a provider function is obtained again for each request, whichever location the key is sent in. | multi
 auth006 | An API key sent in a header appears under the header name that the spec declares.
 auth007 | An authenticator reads only the environment variables it is told to read, and a generic authenticator built without credentials reads none and fails.
 auth008 | The S256 PKCE challenge for the RFC 7636 appendix B verifier equals the published challenge value, base64url encoded with no padding.
@@ -649,6 +649,7 @@ langcsharp096 | An anyOf value that matches two object variants is written in th
 langcsharp097 | An additional property named like an unset declared property is not written
 langcsharp098 | A page prints its item count, whether a next page follows and its status and never its items
 langcsharp099 | A text/plain body that is not a string is written as its canonical text.
+langcsharp100 | A key from a provider function is obtained again for each request a client makes.
 langdart001 | a path or query value holding reserved punctuation is refused before any request is sent
 langdart002 | operation prose from the spec appears verbatim in the generated documentation
 langdart003 | a server variant substitutes each of its variables into the URL when selected
