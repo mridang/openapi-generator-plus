@@ -696,12 +696,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             final List<CodegenOperation> ops =
                     (List<CodegenOperation>) operations.get("operation");
             if (ops != null) {
-                if (wrapperSource != allModels || wrapperSourceSize != allModels.size()) {
-                    wrapperNames = wrapperNamesOf(allModels);
-                    wrapperSource = allModels;
-                    wrapperSourceSize = allModels.size();
-                }
-                markWrappedSuccessResponses(ops, wrapperNames);
+                markWrappedSuccessResponses(ops, wrapperNames(allModels));
                 printSuccessMemberDecoders(ops, sharedModels());
                 boolean hasEnums = false;
                 boolean hasBinaryStream = false;
@@ -840,6 +835,17 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     private int wrapperSourceSize = -1;
 
     private Set<String> wrapperNames = Set.of();
+
+    /** The names {@link #wrapperNamesOf} finds, read again only for another list or one that grew. */
+    @SuppressWarnings("ReferenceEquality")
+    private Set<String> wrapperNames(final List<ModelMap> allModels) {
+        if (wrapperSource != allModels || wrapperSourceSize != allModels.size()) {
+            wrapperNames = wrapperNamesOf(allModels);
+            wrapperSource = allModels;
+            wrapperSourceSize = allModels.size();
+        }
+        return wrapperNames;
+    }
 
     /** The class names of the models that are written as a oneOf wrapper class. */
     private static Set<String> wrapperNamesOf(final List<ModelMap> allModels) {

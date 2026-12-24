@@ -107,9 +107,6 @@ public enum NamingConvention {
 
     /** The name a pure function gives an input, remembered while there is room. */
     private static String remember(Map<String, String> names, String input, UnaryOperator<String> function) {
-        if (input == null) {
-            return function.apply(input);
-        }
         final String known = names.get(input);
         if (known != null) {
             return known;

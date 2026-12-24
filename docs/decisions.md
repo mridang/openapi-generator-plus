@@ -1436,6 +1436,16 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** The options apply to the image and to `etc/benchmarks/run.sh`, and not to a program that embeds the generator, which chooses its own. `JAVA_OPTS` still overrides each of them.
 
+## D347: The languages of a run share the normalised document
+
+**Context.** Every language of a run normalised its own copy of the parsed document and moved its inline schemas into components, twelve times with the same result ([#569](https://github.com/mridang/openapi-generator-plus/issues/569)).
+
+**Options.** (1) Keep the stages per language. (2) Run them once and give each language a copy of the result. (3) Also share the stages after them (`preprocessOpenAPI`, the model graph).
+
+**Decision.** Option 2, in `PreparedDocuments`. The result is shared by the languages whose options for the two stages are equal; a language with a normaliser rule or an inline schema option of its own gets a result of its own. Option 3 is not possible as it is: from `preprocessOpenAPI` on, the document is changed by names that the language decides.
+
+**Consequences.** The normaliser logs the warnings of the document once for each set of options and not once for each language. The output is the same as that of a language that runs alone (`PreparedDocumentsTest`, `GenerationRunTest`). A run of one language prepares its document as before.
+
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D341 to D344 and D347 onward are free on this branch. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D341 to D344 and D348 onward are free on this branch. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

@@ -1,13 +1,13 @@
 package org.openapitools.codegen;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.DocumentCopier;
 import io.github.mridang.codegen.generators.files.GenerationPool;
 import io.swagger.v3.oas.models.OpenAPI;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.FutureTask;
+import java.util.function.Supplier;
 import org.openapitools.codegen.utils.ModelUtils;
 import org.openapitools.codegen.utils.SemVer;
 import org.slf4j.Logger;
@@ -29,13 +29,14 @@ public final class PreparedDocuments {
 
     private final OpenAPI parsed;
 
-    private final Map<Options, FutureTask<OpenAPI>> prepared = new ConcurrentHashMap<>();
+    private final Map<Options, Supplier<OpenAPI>> prepared = new ConcurrentHashMap<>();
 
     /**
      * The documents of a run.
      *
      * @param parsed the document as the parser left it; it is only read
      */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "The document is only read, and a copy would hold it twice")
     public PreparedDocuments(OpenAPI parsed) {
         this.parsed = parsed;
     }
@@ -60,30 +61,10 @@ public final class PreparedDocuments {
      * @return a document no other language has
      */
     OpenAPI preparedFor(CodegenConfig config) {
-        final Options options = Options.of(config);
-        final FutureTask<OpenAPI> mine = new FutureTask<>(() -> prepare(DocumentCopier.copy(parsed), options));
-        final FutureTask<OpenAPI> first = prepared.putIfAbsent(options, mine);
-        if (first == null) {
-            mine.run();
-        }
-        return DocumentCopier.copy(resultOf(first == null ? mine : first));
-    }
-
-    /** Waits for the language that prepares the document. Its failure is the failure of each that shares it. */
-    private static OpenAPI resultOf(FutureTask<OpenAPI> preparing) {
-        return GenerationPool.blocking(() -> {
-            try {
-                return preparing.get();
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new IllegalStateException("Interrupted while another language prepares the document", e);
-            } catch (ExecutionException e) {
-                if (e.getCause() instanceof RuntimeException failure) {
-                    throw failure;
-                }
-                throw new IllegalStateException("The document could not be prepared", e.getCause());
-            }
-        });
+        // The pool runs the stages, and the language that waits takes part. A failure of them is the failure of each
+        // language that shares the result.
+        return DocumentCopier.copy(prepared.computeIfAbsent(Options.of(config), options -> GenerationPool.shared()
+                .start(() -> prepare(DocumentCopier.copy(parsed), options))).get());
     }
 
     /** The two stages as upstream runs them in {@code configureGeneratorProperties}, a failed normaliser included. */
