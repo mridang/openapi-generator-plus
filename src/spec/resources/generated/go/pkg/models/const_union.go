@@ -107,9 +107,9 @@ func (o *ConstUnion) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 	if discriminator == "" {
-		return fmt.Errorf("Missing discriminator property '%s' in ConstUnion", "object")
+		return fmt.Errorf("missing discriminator property '%s' in ConstUnion", "object")
 	}
-	return fmt.Errorf("Unknown discriminator value '%s' for ConstUnion", discriminator)
+	return fmt.Errorf("unknown discriminator value '%s' for ConstUnion", discriminator)
 }
 
 // ActualInstance returns the matched variant of the union type.

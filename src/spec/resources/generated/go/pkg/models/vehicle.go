@@ -107,9 +107,9 @@ func (o *Vehicle) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 	if discriminator == "" {
-		return fmt.Errorf("Missing discriminator property '%s' in Vehicle", "vehicleType")
+		return fmt.Errorf("missing discriminator property '%s' in Vehicle", "vehicleType")
 	}
-	return fmt.Errorf("Unknown discriminator value '%s' for Vehicle", discriminator)
+	return fmt.Errorf("unknown discriminator value '%s' for Vehicle", discriminator)
 }
 
 // ActualInstance returns the matched variant of the union type.

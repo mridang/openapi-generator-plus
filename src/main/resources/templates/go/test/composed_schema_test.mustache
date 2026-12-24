@@ -240,7 +240,7 @@ func TestComposedSchema_AnUnknownDiscriminatorValueRaisesASerializationError(t *
 	if err == nil {
 		t.Fatalf("expected error for unknown discriminator value 'raw', got nil")
 	}
-	if err.Error() != "Unknown discriminator value 'raw' for PetFood" {
+	if err.Error() != "unknown discriminator value 'raw' for PetFood" {
 		t.Errorf("expected the model and the unknown value named in the error message, got: %v", err)
 	}
 }
@@ -258,7 +258,7 @@ func TestComposedSchema_AMissingDiscriminatorRaisesASerializationError(t *testin
 	if err == nil {
 		t.Fatalf("expected error for missing discriminator field, got nil")
 	}
-	if err.Error() != "Missing discriminator property 'foodType' in PetFood" {
+	if err.Error() != "missing discriminator property 'foodType' in PetFood" {
 		t.Errorf("expected the property and the model named in the error message, got: %v", err)
 	}
 }

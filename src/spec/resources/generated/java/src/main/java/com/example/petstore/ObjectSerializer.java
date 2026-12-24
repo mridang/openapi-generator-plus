@@ -731,7 +731,7 @@ public final class ObjectSerializer {
   private static DeserializationProblemHandler discriminatorProblemHandler() {
     return new DeserializationProblemHandler() {
       @Override
-      public JavaType handleMissingTypeId(
+      public @Nullable JavaType handleMissingTypeId(
           DeserializationContext ctxt,
           JavaType baseType,
           TypeIdResolver idResolver,
