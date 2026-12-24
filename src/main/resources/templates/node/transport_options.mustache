@@ -1,5 +1,7 @@
 {{>api_info}}
 
+import { VERSION } from './version{{importFileExtension}}';
+
 /**
  * Render a proxy URL for an error message or a printed form with any userinfo, a
  * user name that stands alone included, replaced by `{{secretPlaceholder}}@`. The rest of the
@@ -483,7 +485,7 @@ export class TransportOptionsBuilder {
   private _idleTimeout: number | null = {{transportDefaults.timeoutMillis}};
   private _maxResponseBytes: number | null = null;
   private _contentDecoders: Map<string, ContentDecoder> = new Map();
-  private _userAgent: string | null = '{{userAgentDefault}}';
+  private _userAgent: string | null = {{{userAgentExpression}}};
   private _defaultHeaders: Record<string, string> = {};
   private _injectRequestId: boolean = false;
   private _fetch: typeof fetch | null = null;

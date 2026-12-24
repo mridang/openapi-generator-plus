@@ -748,13 +748,8 @@ export abstract class BaseApi {
         if (opened.statusCode < 200 || opened.statusCode >= 300) {
           /* The error body is read up to a bound and the connection closed, so a
            * failing call never hands out a stream. */
-          const failedBytes = await opened.readBounded(BaseApi.STREAM_ERROR_BODY_LIMIT);
           this.throwApiException(
-            {
-              statusCode: opened.statusCode,
-              headers: opened.headers,
-              body: AbstractApiClient.textOrBase64(failedBytes, opened.headers.get('content-type') ?? '')
-            },
+            await opened.readBounded(BaseApi.STREAM_ERROR_BODY_LIMIT),
             method,
             url,
             errorSchemas

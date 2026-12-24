@@ -575,6 +575,40 @@ describe("OpenIdConnectAuthenticator", () => {
     expect((error as Error).cause).toBeUndefined();
   });
 
+  // bhv: langnode206
+  test("the discovery request is retried under the retry settings of the transport", async () => {
+    const answers = [
+      { status: 503, body: "busy" },
+      {
+        status: 200,
+        body: JSON.stringify({
+          issuer: "https://auth.example.com",
+          authorization_endpoint: "https://auth.example.com/authorize",
+          token_endpoint: "https://auth.example.com/token",
+        }),
+      },
+    ];
+    let sent = 0;
+    const stub = (async () => {
+      const answer = answers[Math.min(sent++, answers.length - 1)]!;
+      return new Response(answer.body, {
+        status: answer.status,
+        headers: { "content-type": "application/json" },
+      });
+    }) as typeof fetch;
+    authenticator.setApiClient(
+      new DefaultApiClient(
+        TransportOptions.builder().fetch(stub).build(),
+        testClock,
+      ),
+    );
+
+    expect(await authenticator.buildAuthorizationUrl()).toContain(
+      "https://auth.example.com/authorize",
+    );
+    expect(sent).toBe(2);
+  });
+
   // bhv: authoauthtwotokenmgr030
   test("throws when no api client injected", async () => {
     const auth = new OpenIdConnectAuthenticator(

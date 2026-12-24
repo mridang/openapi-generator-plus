@@ -40,6 +40,7 @@ interface Point {
   readonly scope: string;
   readonly version: string | undefined;
   readonly name: string;
+  readonly description: string;
   readonly unit: string;
   readonly attributes: Record<string, unknown>;
   readonly value: unknown;
@@ -88,6 +89,7 @@ function telemetry() {
           scope: scope.scope.name,
           version: scope.scope.version,
           name: metric.descriptor.name,
+          description: metric.descriptor.description,
           unit: metric.descriptor.unit,
           attributes: point.attributes as Record<string, unknown>,
           value: point.value
@@ -170,6 +172,16 @@ describe('OpenTelemetryCallHook', () => {
       expect(span!.attributes['http.response.status_code']).toBe(status);
       expect(span!.status.code).toBe(SpanStatusCode.ERROR);
     }
+  });
+
+  // bhv: langnode205
+  test('the instruments and an error span carry no description', async () => {
+    const { hook, exporter, points } = telemetry();
+
+    run(hook, { statusCode: 503, headers: new ResponseHeaders(), error: new Error('status') });
+
+    expect(exporter.getFinishedSpans()[0]!.status.message).toBeUndefined();
+    expect((await points()).map((point) => point.description)).toEqual(['', '']);
   });
 
   // bhv: telemetry004

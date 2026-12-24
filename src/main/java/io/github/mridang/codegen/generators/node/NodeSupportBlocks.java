@@ -220,6 +220,10 @@ final class NodeSupportBlocks {
         for (final String key : List.of("authorsJson", "homepageUrlJson", "repositoryUrlJson", "issueTrackerUrlJson")) {
             data.put(key + "Lines", NodeTemplateBlocks.text(data.get(key), UnaryOperator.identity()));
         }
+        if (!on(data.get("authorsJson"))) {
+            // The contact of the document is the author when the authors option names none.
+            data.put("authorsJsonLines", NodeTemplateBlocks.text(data.get("contactPersonJson"), UnaryOperator.identity()));
+        }
     }
 
     /** Puts the lists of the constraint validator on its models, properties and checks. */

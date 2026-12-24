@@ -113,6 +113,16 @@ export class ByteStream extends ReadableStream<Uint8Array> {
     return concatBytes(chunks);
   }
 
+  /** The number of bytes of the body delivered so far. */
+  get bytesDelivered(): number {
+    return this.state.delivered;
+  }
+
+  /** Whether the stream was closed, by {@link close} or by cancelling it. */
+  get closed(): boolean {
+    return this.state.closed;
+  }
+
   /** Closes the stream and aborts the connection; later calls do nothing. */
   async close(): Promise<void> {
     if (this.state.closed) {

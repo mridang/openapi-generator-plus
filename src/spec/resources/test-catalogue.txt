@@ -1250,6 +1250,13 @@ langnode196 | A number that is not finite breaks no constraint and is refused by
 langnode197 | An integer at a bound above 2^53 is sent
 langnode198 | A number has the shortest round-trip text in every location, and one that is not finite is refused
 langnode199 | A line break in a multipart name is refused at every depth
+langnode200 | The manifest names the contact of the specification as its author
+langnode201 | One exported version constant is the version of the manifest and of the default user agent
+langnode202 | The Makefile has the shared target names
+langnode203 | A bounded read of a stream response gives a buffered response
+langnode204 | A stream exposes its counters, its closed flag and its last event id
+langnode205 | The metric instruments have a name and a unit and no description, and an error span has no status description
+langnode206 | The discovery request is retried under the retry settings of the transport
 langphp001 | An object without a string form is stringified through its fallback rather than failing.
 langphp002 | A forward slash in a serialized string is written without escaping.
 langphp003 | A string leaf inside a container keeps its text and is never parsed as JSON again.

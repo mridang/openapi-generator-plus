@@ -16,6 +16,8 @@ import * as util from "node:util";
 import { Readable } from "node:stream";
 import * as zlib from "node:zlib";
 import { BodySource } from "../src/body-source.js";
+import { ApiStreamResponse } from "../src/api-stream-response.js";
+import { ResponseHeaders } from "../src/response-headers.js";
 import { ByteStream } from "../src/byte-stream.js";
 import { JsonLinesStream } from "../src/json-lines-stream.js";
 import { SseStream } from "../src/sse-stream.js";
@@ -7435,6 +7437,11 @@ describe("DefaultApiClient streaming", () => {
       expect(shown).not.toContain("items");
     }
     expect(String(stream)).toBe("ByteStream{statusCode=200, bytesDelivered=7}");
+    expect(stream.bytesDelivered).toBe(7);
+    expect(stream.closed).toBe(false);
+    reader.releaseLock();
+    await stream.close();
+    expect(stream.closed).toBe(true);
   });
 
   // bhv: streaming029
@@ -7456,6 +7463,33 @@ describe("DefaultApiClient streaming", () => {
     );
     expect((await stream.readAll()).length).toBe(0);
     await expect(stream.close()).resolves.toBeUndefined();
+  });
+
+  // bhv: langnode203
+  it("a bounded read of a stream response gives a buffered response", async () => {
+    const server = await serve((_self, socket) => {
+      rawHead(socket, 503, "Content-Length: 7", "Content-Type: text/plain");
+      socket.end("payload");
+    });
+
+    const response = await clientOf().sendStreaming(
+      "GET",
+      server.url("/items/blob"),
+      {},
+      null,
+      { maxRetries: 0 },
+    );
+    const bounded = await response.readBounded(4);
+
+    expect(bounded.statusCode).toBe(503);
+    expect(bounded.body).toBe("payl");
+    expect(bounded.headers.get("content-type")).toBe("text/plain");
+    const binary = new ApiStreamResponse(
+      200,
+      new ResponseHeaders({ "content-type": "application/octet-stream" }),
+      new Blob([new Uint8Array([0, 255])]).stream(),
+    );
+    expect((await binary.readBounded(10)).body).toBe("AP8=");
   });
 
   // bhv: streaming031

@@ -1,5 +1,7 @@
 {{>api_info}}
 
+import { AbstractApiClient } from './abstract-api-client{{importFileExtension}}';
+import type { ApiHttpResponse } from './api-http-response{{importFileExtension}}';
 import type { ResponseHeaders } from './response-headers{{importFileExtension}}';
 import { concatBytes } from './bytes{{importFileExtension}}';
 
@@ -37,14 +39,16 @@ export class ApiStreamResponse {
   }
 
   /**
-   * Reads at most `maxBytes` of the body and closes it, so the same typed
-   * error as a buffered call can be raised from the bytes. A body that fails
-   * while it is read yields the bytes that arrived before the failure.
+   * Reads at most `maxBytes` of the body, closes it and returns the result as
+   * a buffered response, so the same typed error as a buffered call can be
+   * raised from it. The body text is decoded for a text content type and is
+   * Base64 text otherwise, as a buffered response is. A body that fails while
+   * it is read yields the part that arrived before the failure.
    *
    * @param maxBytes the most bytes to read
-   * @returns the bytes read, at most `maxBytes`
+   * @returns the buffered response
    */
-  async readBounded(maxBytes: number): Promise<Uint8Array> {
+  async readBounded(maxBytes: number): Promise<ApiHttpResponse> {
     const chunks: Uint8Array[] = [];
     let total = 0;
     const reader = this.body.getReader();
@@ -62,7 +66,12 @@ export class ApiStreamResponse {
     } finally {
       await reader.cancel().catch(() => undefined);
     }
-    return concatBytes(chunks).subarray(0, maxBytes);
+    const bytes = concatBytes(chunks).subarray(0, maxBytes);
+    return {
+      statusCode: this.statusCode,
+      headers: this.headers,
+      body: AbstractApiClient.textOrBase64(bytes, this.headers.get('content-type') ?? '')
+    };
   }
 
   /** Closes the body, which aborts the connection. Never throws and can be called again. */

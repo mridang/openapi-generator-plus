@@ -5,6 +5,7 @@ import * as util from 'node:util';
 import * as path from 'node:path';
 import { ObjectSerializer, reattachAdditionalProperties } from '../src/object-serializer{{importFileExtension}}';
 import { SerializationException } from '../src/errors/index{{importFileExtension}}';
+import { TransportOptions, VERSION } from '../src/index{{importFileExtension}}';
 import { Blobs, Category, Counters, Freeform, Metadata, Moments, Pet, Roster, Sensors, Sparse, WarehouseStockEntryCafe } from '../src/models/index{{importFileExtension}}';
 
 describe('Metadata', () => {
@@ -18,6 +19,30 @@ describe('Metadata', () => {
       const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8')) as { description?: string };
       expect(typeof pkg.description).toBe('string');
       expect(pkg.description!.length).toBeGreaterThan(0);
+    });
+
+    // bhv: langnode200
+    test('the manifest names the contact of the specification as its author', () => {
+      const pkgPath = path.resolve(__dirname, '..', 'package.json');
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8')) as { author?: string };
+      expect(pkg.author).toBe('Petstore API support <support@example.com> (https://example.com/support)');
+    });
+
+    // bhv: langnode201
+    test('one exported version constant is the version of the manifest and of the default user agent', () => {
+      const pkgPath = path.resolve(__dirname, '..', 'package.json');
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8')) as { name: string; version: string };
+      expect(VERSION).toBe(pkg.version);
+      expect(TransportOptions.builder().build().userAgent).toBe(`${pkg.name}/${VERSION} (node)`);
+    });
+
+    // bhv: langnode202
+    test('the Makefile has the shared targets', () => {
+      const makefile = fs.readFileSync(path.resolve(__dirname, '..', 'Makefile'), 'utf-8');
+      const targets = [...makefile.matchAll(/^([a-z-]+):/gm)].map((match) => match[1]);
+      expect(targets).toEqual(
+        expect.arrayContaining(['install', 'build', 'test', 'lint', 'format', 'analyze', 'audit', 'docs', 'clean'])
+      );
     });
 
     // bhv: metadata001

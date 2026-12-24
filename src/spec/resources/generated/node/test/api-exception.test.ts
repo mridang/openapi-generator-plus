@@ -44,7 +44,7 @@ import {
 } from "../src/errors/index.js";
 import { Category } from "../src/models/index.js";
 
-describe("ApiError", () => {
+describe("ApiException", () => {
   describe("basic shape", () => {
     // bhv: errors090
     test("an error with no response data keeps its body and headers as null rather than empty values", () => {
@@ -1307,7 +1307,7 @@ describe("ApiError", () => {
   });
 });
 
-describe("ApiError typed errors", () => {
+describe("ApiException typed errors", () => {
   // bhv: errors201
   test("an error is retryable exactly for the statuses the client retries", () => {
     for (const [status, retryable] of [
@@ -1424,7 +1424,7 @@ describe("ApiError typed errors", () => {
   });
 });
 
-describe("ApiError misc behaviours", () => {
+describe("ApiException misc behaviours", () => {
   // bhv: misc015
   test("a typed error body that is valid JSON but not an object is refused with a serialization error", () => {
     const err = ApiException.fromResponse(400, new ResponseHeaders(), "[1,2]");
@@ -1478,7 +1478,7 @@ describe("ApiError misc behaviours", () => {
   });
 });
 
-describe("ApiError misc status mapping", () => {
+describe("ApiException misc status mapping", () => {
   // bhv: misc281
   test("headers from a received response are copied onto the error raised for that response", () => {
     const err = ApiException.fromResponse(
