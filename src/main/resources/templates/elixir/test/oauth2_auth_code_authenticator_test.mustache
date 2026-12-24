@@ -445,12 +445,12 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
                "https://auth.example.com/authorize?response_type=code&client_id=my-client-id" <>
                  "&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback&scope=read%20write&state=s"
 
+      verifier = {{moduleName}}.Auth.OAuth.OAuth2TokenManager.code_verifier(auth.token_manager)
+
       auth = {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.exchange_code(auth, "C")
       {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.auth_headers(auth)
 
       assert [{_, exchange}, {_, refresh}] = FakeApiClient.requests(fake_client)
-
-      verifier = {{moduleName}}.Auth.OAuth.OAuth2TokenManager.code_verifier(auth.token_manager)
 
       assert exchange ==
                "grant_type=authorization_code&code=C&client_id=my-client-id&client_secret=my-client-secret" <>

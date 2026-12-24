@@ -999,7 +999,8 @@ langjava063 | A 3xx response with an unusable or missing Location is returned to
 langjava064 | A null path parameter beside a null required options object is the first violation reported.
 langjava065 | A key made only of control characters reports as empty, not as a control-character failure.
 langjava066 | A client credentials wrapper reads both of its credentials from its own environment variables when none are passed.
-langjava067 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
+langjava067 | A renewal that fails after a 401 leaves the 401 as the answer instead of raising the renewal error.
+langjava068 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
 langkotlin001 | The generated scheme wrapper reads each of its credentials from its own environment variable
 langkotlin002 | A generated scheme wrapper with no credential of its own falls back to the authenticator it was built with
 langkotlin003 | An API key containing a line break or a NUL character is refused when the authenticator is built
@@ -1303,7 +1304,8 @@ langphp077 | A format byte model field holding malformed base64 fails decoding w
 langphp078 | A format byte list element of a model holding malformed base64 fails decoding with a serialization error.
 langphp079 | A format byte model field holding url-safe base64 fails decoding with a serialization error.
 langphp080 | A request signed by a security requirement that names several schemes renews the token of the scheme that caches one when it is refused with 401, and sends the request again
-langphp081 | The native serialisation of a secret is refused, so the value is never written by serialize().
+langphp081 | The replay after a 401 is part of the same call: it is retried under the retries of the call, like the first send.
+langphp082 | The native serialisation of a secret is refused, so the value is never written by serialize().
 langpython001 | Operation prose reaches the docstring verbatim.
 langpython002 | Path parameter doc carries the required label.
 langpython003 | Every constructor chains the given cause.
@@ -2543,7 +2545,6 @@ retries052 | Retry-After is digits with an optional fraction or one of the three
 retries060 | A request id that the caller sends stays the same on every retry, also when the client injects request ids
 retries061 | A retryable answer after a redirect starts the call again from its first URL with one retry count
 retries062 | A retry after a wait sends the authentication headers the authenticator gives then
-retries063 | The replay after a 401 is part of the same call: it is retried under the retries of the call, like the first send.
 secretparam001 | A password parameter is sent as its plain value and shows the placeholder in its text
 secretstring001 | Every default text form of a secret prints the placeholder and never the value | multi
 secretstring002 | Only the accessor reveals the value of a secret | multi
