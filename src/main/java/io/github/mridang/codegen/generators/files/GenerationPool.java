@@ -10,6 +10,7 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinTask;
 import java.util.concurrent.ForkJoinWorkerThread;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -155,6 +156,54 @@ public final class GenerationPool {
      */
     public <T, R> List<Outcome<R>> mapSettled(List<T> items, Function<? super T, ? extends R> function) {
         return run(items, function, currentScope(), false);
+    }
+
+    /**
+     * Like {@link #mapSettled}, but at most {@code limit} elements are started and not yet ended at any time. The pool
+     * runs units of one call inside other units, and a worker that waits for its own units picks up any unit that
+     * waits in the pool, so a plain {@link #mapSettled} over twelve large jobs starts all twelve and they all hold
+     * their data at the same time. Here the next element is handed to the pool only when an earlier one ended, so
+     * the others cannot be picked up early. The results stay in the order of the input.
+     *
+     * @param items the elements; the list is only read
+     * @param limit how many elements may be under way together, 1 or more
+     * @param function a function of one element
+     * @param <T> the element type
+     * @param <R> the result type
+     * @return one outcome per element, in the order of {@code items}
+     */
+    public <T, R> List<Outcome<R>> mapSettledAtMost(List<T> items, int limit,
+            Function<? super T, ? extends R> function) {
+        if (limit < 1) {
+            throw new IllegalArgumentException("limit must be 1 or more, not " + limit);
+        }
+        final Scope scope = currentScope();
+        if (limit >= items.size() || scope.serial) {
+            return run(items, function, scope, false);
+        }
+        final Properties settings = SETTINGS.get();
+        final AtomicInteger noFailure = new AtomicInteger(Integer.MAX_VALUE);
+        final Semaphore gate = new Semaphore(limit);
+        final List<ForkJoinTask<Outcome<R>>> tasks = new ArrayList<>(items.size());
+        for (int i = 0; i < items.size(); i++) {
+            final int index = i;
+            blocking(() -> {
+                gate.acquireUninterruptibly();
+                return null;
+            });
+            tasks.add(pool.submit(() -> {
+                try {
+                    return unit(items.get(index), index, function, scope, settings, noFailure, false);
+                } finally {
+                    gate.release();
+                }
+            }));
+        }
+        final List<Outcome<R>> outcomes = new ArrayList<>(items.size());
+        for (ForkJoinTask<Outcome<R>> task : tasks) {
+            outcomes.add(task.join());
+        }
+        return Collections.unmodifiableList(outcomes);
     }
 
     /**

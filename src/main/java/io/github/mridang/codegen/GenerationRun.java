@@ -1,6 +1,7 @@
 package io.github.mridang.codegen;
 
 import io.github.mridang.codegen.generators.files.GenerationPool;
+import io.github.mridang.codegen.generators.files.GenerationThreads;
 import java.io.File;
 import io.swagger.parser.OpenAPIParser;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -278,8 +279,8 @@ public final class GenerationRun {
                 Files.writeString(stub, STUB_DOCUMENT);
             }
             final Shared shared = new Shared(spec, master, stub == null ? null : stub.toString());
-            return finish(jobs, GenerationPool.shared().mapSettled(jobs,
-                    job -> GenerationPool.isolated(job.name(), () -> generate(shared, job, options))));
+            return finish(jobs, GenerationPool.shared().mapSettledAtMost(jobs,
+                    GenerationThreads.languagesAtOnce(), job -> GenerationPool.isolated(job.name(), () -> generate(shared, job, options))));
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot prepare the run of " + spec, e);
         } finally {

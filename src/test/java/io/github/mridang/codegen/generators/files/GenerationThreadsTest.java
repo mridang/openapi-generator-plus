@@ -9,11 +9,13 @@ import org.junit.jupiter.api.parallel.ResourceAccessMode;
 import org.junit.jupiter.api.parallel.ResourceLock;
 
 @ResourceLock(value = "system-property-codegen.threads", mode = ResourceAccessMode.READ_WRITE)
+@ResourceLock(value = "system-property-codegen.languages", mode = ResourceAccessMode.READ_WRITE)
 class GenerationThreadsTest {
 
     @AfterEach
     void clear() {
         System.clearProperty(GenerationThreads.PROPERTY);
+        System.clearProperty(GenerationThreads.LANGUAGES_PROPERTY);
     }
 
     @Test
@@ -40,5 +42,31 @@ class GenerationThreadsTest {
         assertThrows(IllegalArgumentException.class, () -> GenerationThreads.resolve("0"));
         assertThrows(IllegalArgumentException.class, () -> GenerationThreads.resolve("-2"));
         assertThrows(IllegalArgumentException.class, () -> GenerationThreads.resolve("many"));
+    }
+
+    @Test
+    void withNothingSetTwoLanguagesRunAtOnce() {
+        System.setProperty(GenerationThreads.PROPERTY, "8");
+        assertEquals(2, GenerationThreads.languagesAtOnce());
+    }
+
+    @Test
+    void fewerThreadsThanTwoLimitTheLanguagesToTheThreads() {
+        System.setProperty(GenerationThreads.PROPERTY, "1");
+        assertEquals(1, GenerationThreads.languagesAtOnce());
+    }
+
+    @Test
+    void thePropertyOfLanguagesWinsOverTheDefault() {
+        System.setProperty(GenerationThreads.LANGUAGES_PROPERTY, " 5 ");
+        assertEquals(5, GenerationThreads.languagesAtOnce());
+    }
+
+    @Test
+    void aLanguageCountThatIsNotAPositiveWholeNumberIsRefused() {
+        System.setProperty(GenerationThreads.LANGUAGES_PROPERTY, "0");
+        assertThrows(IllegalArgumentException.class, GenerationThreads::languagesAtOnce);
+        System.setProperty(GenerationThreads.LANGUAGES_PROPERTY, "all");
+        assertThrows(IllegalArgumentException.class, GenerationThreads::languagesAtOnce);
     }
 }
