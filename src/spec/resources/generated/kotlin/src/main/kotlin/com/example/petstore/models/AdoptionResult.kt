@@ -167,9 +167,11 @@ class AdoptionResult(
             val instance: Any =
                 when (discriminator) {
                     "approved" ->
-                        jsonDecoder.json.decodeFromJsonElement(ApprovedAdoption.serializer(), obj)
+                        com.example.petstore.ObjectSerializer
+                            .decodeVariant(jsonDecoder, ApprovedAdoption.serializer(), obj)
                     "rejected" ->
-                        jsonDecoder.json.decodeFromJsonElement(RejectedAdoption.serializer(), obj)
+                        com.example.petstore.ObjectSerializer
+                            .decodeVariant(jsonDecoder, RejectedAdoption.serializer(), obj)
                     else -> throw kotlinx.serialization.SerializationException(
                         "Unknown AdoptionResult discriminator value: '$discriminator'",
                     )

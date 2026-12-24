@@ -33,6 +33,7 @@ import com.example.petstore.auth.DigestAuthenticator
 import com.example.petstore.auth.HttpAwareAuthenticator
 import com.example.petstore.auth.NoAuth
 import com.example.petstore.errors.ApiException
+import com.example.petstore.generateRequestId
 import com.example.petstore.isReplayableRequestBody
 import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.withContext
@@ -42,6 +43,15 @@ private const val STREAM_ERROR_BODY_LIMIT = 64 * 1024
 
 /** The most bytes one line or event of a JSON Lines or server-sent events stream may have. */
 private const val DEFAULT_MAX_EVENT_BYTES = 1024 * 1024
+
+/** The methods that are safe to repeat, so a call with one of them never gets a generated idempotency key. */
+private val SAFE_METHODS =
+    setOf(
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "TRACE",
+    )
 
 /** The punctuation RFC 3986 allows in a query besides letters, digits and percent-encodings. */
 private const val RAW_QUERY_MARKS = "-._~!\$&'()*+,;=:@/?"
@@ -520,6 +530,8 @@ abstract class BaseApi {
             }
         }
 
+        addIdempotencyKey(method, headers)
+
         // What the call hook changes is kept by a retry, as the per-call headers are.
         val beforeHook = headers.toMap()
         tracker.start({ callInfo(method, operationId, urlTemplate, url) }, headers)
@@ -612,7 +624,12 @@ abstract class BaseApi {
                         (callHeaders?.keys.orEmpty() + (beforeHook.keys + finalHeaders.keys).filter { beforeHook[it] != finalHeaders[it] })
                             .map { it.lowercase(java.util.Locale.ROOT) }
                             .toSet()
-                    val authNames = authHeaders.orEmpty().keys.map { it.lowercase(java.util.Locale.ROOT) }.toSet()
+                    val authNames =
+                        authHeaders
+                            .orEmpty()
+                            .keys
+                            .map { it.lowercase(java.util.Locale.ROOT) }
+                            .toSet()
                     suspend {
                         val fresh = withContext(CallSettings(null, null, null)) { effectiveAuth.getAuthHeaders() }
                         val rebuilt = finalHeaders.toMutableMap()
@@ -631,9 +648,10 @@ abstract class BaseApi {
                 } else {
                     null
                 }
+            val retryListener = tracker.retryListener
             val callSettings =
-                if (callTimeout != null || callMaxRetries != null || idleTimeout != null || retryHeaders != null) {
-                    CallSettings(callTimeout, callMaxRetries, idleTimeout, retryHeaders)
+                if (callTimeout != null || callMaxRetries != null || idleTimeout != null || retryHeaders != null || retryListener != null) {
+                    CallSettings(callTimeout, callMaxRetries, idleTimeout, retryHeaders, retryListener)
                 } else {
                     null
                 }
@@ -729,6 +747,22 @@ abstract class BaseApi {
             tracker.finishError(e)
             throw e
         }
+    }
+
+    /**
+     * Gives the call its one idempotency key when the transport names a header for it, the method is
+     * not a safe one and the caller sent no such header (D405). The key is set once, on the headers
+     * of the call, so every retry, redirect hop and replay repeats it.
+     */
+    private fun addIdempotencyKey(
+        method: String,
+        headers: MutableMap<String, String>,
+    ) {
+        val name = apiClient.idempotencyHeader ?: return
+        if (method.uppercase(java.util.Locale.ROOT) in SAFE_METHODS || headers.keys.any { it.equals(name, ignoreCase = true) }) {
+            return
+        }
+        headers[name] = generateRequestId()
     }
 
     /** What the hook is told about the call: the operation, the method, the URL and its host. */

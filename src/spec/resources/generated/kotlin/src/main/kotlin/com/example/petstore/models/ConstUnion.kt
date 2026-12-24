@@ -166,9 +166,11 @@ class ConstUnion(
             val instance: Any =
                 when (discriminator) {
                     "other_item" ->
-                        jsonDecoder.json.decodeFromJsonElement(ConstChildB.serializer(), obj)
+                        com.example.petstore.ObjectSerializer
+                            .decodeVariant(jsonDecoder, ConstChildB.serializer(), obj)
                     "thread_item" ->
-                        jsonDecoder.json.decodeFromJsonElement(ConstChildA.serializer(), obj)
+                        com.example.petstore.ObjectSerializer
+                            .decodeVariant(jsonDecoder, ConstChildA.serializer(), obj)
                     else -> throw kotlinx.serialization.SerializationException(
                         "Unknown ConstUnion discriminator value: '$discriminator'",
                     )

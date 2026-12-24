@@ -126,4 +126,12 @@ interface ApiClient : AutoCloseable {
     /** Whether retry and reconnect waits are reduced by up to 25% of jitter; [DefaultApiClient] returns [TransportOptions.jitter]. */
     val jitter: Boolean
         get() = true
+
+    /**
+     * The name of the header a generated idempotency key is sent in, or `null` when no key is added.
+     * [DefaultApiClient] returns [TransportOptions.idempotencyHeader], unless its default headers
+     * already carry a header of that name.
+     */
+    val idempotencyHeader: String?
+        get() = null
 }

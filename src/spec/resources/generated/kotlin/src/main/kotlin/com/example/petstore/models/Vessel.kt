@@ -82,9 +82,11 @@ sealed interface Vessel {
                     )
             return when (discriminator) {
                 "boat" ->
-                    jsonDecoder.json.decodeFromJsonElement(Boat.serializer(), obj)
+                    com.example.petstore.ObjectSerializer
+                        .decodeVariant(jsonDecoder, Boat.serializer(), obj)
                 "ship" ->
-                    jsonDecoder.json.decodeFromJsonElement(Ship.serializer(), obj)
+                    com.example.petstore.ObjectSerializer
+                        .decodeVariant(jsonDecoder, Ship.serializer(), obj)
                 else -> throw kotlinx.serialization.SerializationException(
                     "Unknown Vessel discriminator value: '$discriminator'",
                 )

@@ -85,9 +85,9 @@ data class GeoPoint(
                 )
             }
             return GeoPoint(
-                decodeItem<Double>(jsonDecoder.json, array[0]),
-                decodeItem<Double>(jsonDecoder.json, array[1]),
-                decodeItem<String>(jsonDecoder.json, array[2]),
+                decodeItem<Double>(jsonDecoder, array[0], 0),
+                decodeItem<Double>(jsonDecoder, array[1], 1),
+                decodeItem<String>(jsonDecoder, array[2], 2),
             )
         }
 
@@ -97,8 +97,15 @@ data class GeoPoint(
         ): kotlinx.serialization.json.JsonElement = json.encodeToJsonElement(json.serializersModule.serializer(kotlin.reflect.typeOf<T>()), value)
 
         private inline fun <reified T> decodeItem(
-            json: kotlinx.serialization.json.Json,
+            decoder: kotlinx.serialization.json.JsonDecoder,
             element: kotlinx.serialization.json.JsonElement,
-        ): T = json.decodeFromJsonElement(json.serializersModule.serializer(kotlin.reflect.typeOf<T>()), element) as T
+            index: Int,
+        ): T =
+            com.example.petstore.ObjectSerializer.decodeItem(
+                decoder,
+                decoder.serializersModule.serializer(kotlin.reflect.typeOf<T>()),
+                element,
+                index,
+            ) as T
     }
 }

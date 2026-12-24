@@ -319,20 +319,21 @@ class BaseApiTest {
     @DisplayName("a retry after a wait sends the authentication headers the authenticator gives then")
     fun aRetryAfterAWaitSendsTheAuthenticationHeadersTheAuthenticatorGivesThen() {
         val seen = mutableListOf<String?>()
-        val engine = FakeEngine { request ->
-            seen.add(request.headers["Authorization"])
-            if (seen.size == 1) {
-                respond("", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "0"))
-            } else {
-                respond("{}", HttpStatusCode.OK, headersOf("Content-Type", "application/json"))
+        val engine =
+            FakeEngine { request ->
+                seen.add(request.headers["Authorization"])
+                if (seen.size == 1) {
+                    respond("", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "0"))
+                } else {
+                    respond("{}", HttpStatusCode.OK, headersOf("Content-Type", "application/json"))
+                }
             }
-        }
         val client = DefaultApiClient(HttpClient(engine), TransportOptions.builder().maxRetries(1).build())
         val auth = RotatingOAuthAuthenticator()
-        val api = object : com.example.petstore.api.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
-            suspend fun call() =
-                invokeApi("GET", "/items", mutableMapOf(), mutableMapOf(), null, arrayOf("application/json"), "application/json", auth)
-        }
+        val api =
+            object : com.example.petstore.api.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
+                suspend fun call() = invokeApi("GET", "/items", mutableMapOf(), mutableMapOf(), null, arrayOf("application/json"), "application/json", auth)
+            }
 
         runBlocking { api.call() }
 
@@ -1005,6 +1006,125 @@ class BaseApiTest {
             }
         val client = DefaultApiClient(HttpClient(engine), TransportOptions.builder().clock(clock).build())
         return Pair(client, seen)
+    }
+
+    private fun anyMethodAnswers(
+        statuses: List<Int>,
+        settings: TransportOptions.Builder.() -> Unit = {},
+    ): Pair<DefaultApiClient, MutableList<io.ktor.client.request.HttpRequestData>> {
+        val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
+        val engine =
+            FakeEngine { request ->
+                seen.add(request)
+                val status = statuses[minOf(seen.size - 1, statuses.size - 1)]
+                val headers =
+                    if (status == 307) {
+                        headersOf("Location" to listOf("https://other.example.com/items"))
+                    } else {
+                        headersOf("Content-Type", "application/json")
+                    }
+                respond("{}", HttpStatusCode.fromValue(status), headers)
+            }
+        val http = HttpClient(engine) { followRedirects = false }
+        val transport =
+            TransportOptions
+                .builder()
+                .httpClient(http)
+                .timeout(null)
+                .clock(FakeClock())
+                .jitter(false)
+                .apply(settings)
+                .build()
+        return Pair(DefaultApiClient(transport), seen)
+    }
+
+    private fun keysOf(seen: List<io.ktor.client.request.HttpRequestData>): List<String?> = seen.map { it.headers["Idempotency-Key"] }
+
+    @Nested
+    @DisplayName("idempotency key")
+    inner class IdempotencyKeyTests {
+        private val uuid4 = Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
+
+        @Test
+        @Tag("retries066")
+        @DisplayName("a call that is not safe gets one generated idempotency key and every retry sends the same key")
+        fun aCallThatIsNotSafeGetsOneGeneratedIdempotencyKeyAndEveryRetrySendsTheSameKey() {
+            for (method in listOf("POST", "patch", "PUT", "DELETE")) {
+                val (client, seen) = anyMethodAnswers(listOf(503, 503, 200)) { idempotencyHeader("Idempotency-Key").injectRequestId(true) }
+                runBlocking { PerCallApi(client).call(method = method) }
+                assertEquals(3, seen.size)
+                val keys = keysOf(seen)
+                assertTrue(uuid4.matches(keys[0].orEmpty()), "$method: $keys")
+                assertEquals(1, keys.toSet().size, "$method: $keys")
+                assertEquals(3, seen.map { it.headers["X-Request-ID"] }.toSet().size)
+            }
+
+            // The hook sees the key, and a redirect to another origin still carries it.
+            val hook = RecordingHook()
+            val (redirected, hops) = anyMethodAnswers(listOf(307, 200)) { idempotencyHeader("Idempotency-Key") }
+            runBlocking { HookedApi(redirected, hook).call(method = "POST") }
+            assertEquals(2, hops.size)
+            assertEquals("other.example.com", hops[1].url.host)
+            assertEquals(List(2) { hook.seen.single()["Idempotency-Key"] }, keysOf(hops))
+            assertNotNull(keysOf(hops)[0])
+
+            // The replay after a 401 and the retries of the replay repeat the key too.
+            val (replayed, sends) = anyMethodAnswers(listOf(503, 401, 503, 200)) { idempotencyHeader("Idempotency-Key") }
+            runBlocking { PerCallApi(replayed).call(method = "POST", auth = RotatingOAuthAuthenticator()) }
+            assertEquals(4, sends.size)
+            assertEquals(1, keysOf(sends).toSet().size)
+            assertNotNull(keysOf(sends)[0])
+        }
+
+        @Test
+        @Tag("retries067")
+        @DisplayName("an idempotency key the caller sends is kept whatever the case of its name and is repeated on every retry")
+        fun anIdempotencyKeyTheCallerSendsIsKeptWhateverTheCaseOfItsNameAndIsRepeatedOnEveryRetry() {
+            val name = "Idempotency-Key".uppercase()
+            val (perCall, seen) = anyMethodAnswers(listOf(503, 200)) { idempotencyHeader("Idempotency-Key") }
+            runBlocking { PerCallApi(perCall).call(method = "POST", callHeaders = mapOf(name to "mine")) }
+            assertEquals(listOf("mine", "mine"), keysOf(seen))
+            assertEquals(listOf("mine"), seen[0].headers.getAll("Idempotency-Key"))
+
+            val (byDefault, seenDefault) =
+                anyMethodAnswers(listOf(503, 200)) {
+                    idempotencyHeader("Idempotency-Key").defaultHeader(name, "default")
+                }
+            runBlocking { PerCallApi(byDefault).call(method = "POST") }
+            assertEquals(listOf("default", "default"), keysOf(seenDefault))
+            assertEquals(listOf("default"), seenDefault[0].headers.getAll("Idempotency-Key"))
+
+            val (configured, seenConfigured) = anyMethodAnswers(listOf(503, 200)) { idempotencyHeader("x-layer") }
+            runBlocking { PerCallApi(configured).call(method = "POST") }
+            assertEquals(listOf(listOf("config"), listOf("config")), seenConfigured.map { it.headers.getAll("X-Layer") })
+
+            // A call of the same client without a header of that name gets a key of its own.
+            seen.clear()
+            runBlocking { PerCallApi(perCall).call(method = "POST", callHeaders = mapOf("X-Other" to "mine")) }
+            assertTrue(uuid4.matches(keysOf(seen).toSet().single().orEmpty()), keysOf(seen).toString())
+        }
+
+        @Test
+        @Tag("retries068")
+        @DisplayName("no idempotency key is added without the option or for a safe method and a second call gets a new key")
+        fun noIdempotencyKeyIsAddedWithoutTheOptionOrForASafeMethodAndASecondCallGetsANewKey() {
+            val (unset, seenUnset) = anyMethodAnswers(listOf(200))
+            runBlocking { PerCallApi(unset).call(method = "POST") }
+            assertEquals(listOf<String?>(null), keysOf(seenUnset))
+
+            val (client, seen) = anyMethodAnswers(listOf(200)) { idempotencyHeader("Idempotency-Key") }
+            val api = PerCallApi(client)
+            for (method in listOf("GET", "HEAD", "OPTIONS", "TRACE", "get")) {
+                runBlocking { api.call(method = method) }
+            }
+            assertEquals(List<String?>(5) { null }, keysOf(seen))
+            seen.clear()
+            runBlocking {
+                api.call(method = "POST")
+                api.call(method = "POST")
+            }
+            assertEquals(2, keysOf(seen).filterNotNull().toSet().size)
+        }
     }
 
     @Nested
@@ -3563,9 +3683,10 @@ class BaseApiTest {
             contentType: String = "application/json",
             auth: Authenticator? = null,
             callTimeout: Long? = null,
+            method: String = "get",
         ): ApiHttpResponse =
             invokeApi(
-                "get",
+                method,
                 path,
                 queryParams,
                 mutableMapOf(),
@@ -3661,9 +3782,146 @@ class BaseApiTest {
         return Pair(client, seen)
     }
 
+    // A hook whose observer writes down each retry, the end of the call and what it is told.
+    private class RetryRecordingHook(
+        private val failing: Boolean = false,
+    ) : CallHook {
+        val log = mutableListOf<String>()
+        val retries = mutableListOf<RetryInfo>()
+
+        override fun start(
+            info: CallInfo,
+            headers: MutableMap<String, String>,
+        ): CallObserver =
+            object : CallObserver {
+                override fun finish(outcome: CallOutcome) {
+                    log.add("finish ${outcome.statusCode}")
+                }
+
+                override fun retry(info: RetryInfo) {
+                    log.add("retry ${info.attempt}")
+                    retries.add(info)
+                    if (failing) {
+                        throw IllegalStateException("observer")
+                    }
+                }
+            }
+    }
+
     @Nested
     @DisplayName("call hook")
     inner class CallHookTests {
+        @Test
+        @Tag("hooks026")
+        @DisplayName("the observer is told of each retry before its wait with the attempt the wait the status code and the error")
+        fun theObserverIsToldOfEachRetryBeforeItsWaitWithTheAttemptTheWaitTheStatusCodeAndTheError() {
+            val clock = FakeClock()
+            val startedAt = clock.now()
+            val toldAt = mutableListOf<Duration>()
+            val hook = RetryRecordingHook()
+            val timed =
+                CallHook { info, headers ->
+                    val observer = hook.start(info, headers)
+                    object : CallObserver by observer {
+                        override fun retry(info: RetryInfo) {
+                            toldAt.add(clock.now() - startedAt)
+                            observer.retry(info)
+                        }
+                    }
+                }
+            val sends =
+                java.util.concurrent.atomic
+                    .AtomicInteger()
+            val engine =
+                FakeEngine {
+                    when (sends.incrementAndGet()) {
+                        1 -> respond("{}", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After-Ms", "1500"))
+                        2 -> throw java.io.IOException("connection reset")
+                        else -> respond("{}", HttpStatusCode.OK, headersOf("Content-Type", "application/json"))
+                    }
+                }
+            val transport =
+                TransportOptions
+                    .builder()
+                    .httpClient(HttpClient(engine) { followRedirects = false })
+                    .clock(clock)
+                    .jitter(false)
+                    .build()
+            runBlocking { HookedApi(DefaultApiClient(transport), timed).call() }
+
+            assertEquals(3, sends.get())
+            assertEquals(listOf("retry 1", "retry 2", "finish 200"), hook.log)
+            assertEquals(RetryInfo(1, java.time.Duration.ofMillis(1500), 503, null), hook.retries[0])
+            val second = hook.retries[1]
+            assertEquals(2, second.attempt)
+            assertEquals(java.time.Duration.ofMillis(1000), second.delay)
+            assertEquals(0, second.statusCode)
+            assertInstanceOf(NetworkException::class.java, second.error)
+            // The first wait has not started when the first retry is told, and is over when the second one is.
+            assertEquals(listOf(Duration.ZERO, 1500.milliseconds), toldAt)
+        }
+
+        @Test
+        @Tag("hooks027")
+        @DisplayName("a call that is not retried a replay after a 401 a redirect and a refused retry give no retry notification")
+        fun aCallThatIsNotRetriedAReplayAfterA401ARedirectAndARefusedRetryGiveNoRetryNotification() {
+            fun retriesOf(
+                statuses: List<Int>,
+                maxRetries: Int,
+                sends: Int,
+                auth: Authenticator? = null,
+                budget: Long? = null,
+            ): List<Int> {
+                val hook = RetryRecordingHook()
+                val (client, seen) = anyMethodAnswers(statuses) { maxRetries(maxRetries).timeout(budget) }
+                runCatching { runBlocking { HookedApi(client, hook, authenticator = auth).call() } }
+                assertEquals(sends, seen.size, "sends for $statuses")
+                assertEquals(1, hook.log.count { it.startsWith("finish") })
+                return hook.retries.map { it.attempt }
+            }
+            assertEquals(emptyList<Int>(), retriesOf(listOf(200), 2, sends = 1))
+            assertEquals(emptyList<Int>(), retriesOf(listOf(404), 2, sends = 1))
+            assertEquals(emptyList<Int>(), retriesOf(listOf(503), 0, sends = 1))
+            assertEquals(emptyList<Int>(), retriesOf(listOf(307, 200), 2, sends = 2))
+            assertEquals(emptyList<Int>(), retriesOf(listOf(401, 200), 2, sends = 2, auth = RotatingOAuthAuthenticator()))
+            // The backoff of half a second does not fit in what is left of the budget.
+            assertEquals(emptyList<Int>(), retriesOf(listOf(503), 2, sends = 1, budget = 400L))
+            // The last attempt fails like the others and is not told.
+            assertEquals(listOf(1, 2), retriesOf(listOf(503), 2, sends = 3))
+        }
+
+        @Test
+        @Tag("hooks028")
+        @DisplayName("an error thrown by the retry notification is swallowed and chain tells the observers in the order of the hooks")
+        fun anErrorThrownByTheRetryNotificationIsSwallowedAndChainTellsTheObserversInTheOrderOfTheHooks() {
+            val (alone, sent) = anyMethodAnswers(listOf(503, 200))
+            val failing = RetryRecordingHook(failing = true)
+            assertEquals(200, runBlocking { HookedApi(alone, failing).call() }.statusCode)
+            assertEquals(2, sent.size)
+            assertEquals(listOf("retry 1", "finish 200"), failing.log)
+
+            val order = mutableListOf<String>()
+
+            fun named(name: String) =
+                CallHook { _, _ ->
+                    object : CallObserver {
+                        override fun finish(outcome: CallOutcome) {
+                            order.add("finish $name")
+                        }
+
+                        override fun retry(info: RetryInfo) {
+                            order.add("retry $name")
+                            throw IllegalStateException(name)
+                        }
+                    }
+                }
+            // An observer that only knows finish stays silent on a retry.
+            val finishOnly = CallHook { _, _ -> CallObserver { order.add("finish only") } }
+            val (chained, _) = anyMethodAnswers(listOf(503, 200))
+            runBlocking { HookedApi(chained, CallHook.chain(named("a"), finishOnly, named("b"))).call() }
+            assertEquals(listOf("retry a", "retry b", "finish b", "finish only", "finish a"), order)
+        }
+
         @Test
         @Tag("hooks001")
         @DisplayName("without a hook set a call sends the same headers and returns the same result as before")
