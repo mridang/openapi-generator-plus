@@ -4,9 +4,17 @@ module Dry
   module Types
     class CoercionError < StandardError
     end
+
+    # The failure of one attribute of a struct, by its name.
+    class SchemaError < CoercionError
+      attr_reader key: Symbol
+    end
   end
 
   class Struct
+    class Error < Types::CoercionError
+    end
+
     def self.attribute: (Symbol, untyped) -> void
     def self.transform_keys: () { (untyped) -> untyped } -> void
 
