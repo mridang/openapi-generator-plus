@@ -1671,8 +1671,8 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  @Tag("misc043")
-  @DisplayName("a user agent that is explicitly cleared is omitted from the request entirely")
+  @Tag("langjava085")
+  @DisplayName("a cleared user agent leaves the User-Agent header of the SDK out of the request it hands to the JDK client")
   void userAgentThatIsExplicitlyClearedIsOmittedFromTheRequestEntirely() throws Exception {
     RecordingHttpClient recorder = new RecordingHttpClient();
     DefaultApiClient client =
@@ -1968,11 +1968,9 @@ class DefaultApiClientUnitTest {
         TransportOptions.builder().caCertPath(bogus.getAbsolutePath()).build();
     IllegalArgumentException ex =
         assertThrows(IllegalArgumentException.class, () -> new DefaultApiClient(transport));
-    assertTrue(
-        String.valueOf(ex.getMessage())
-            .startsWith(
-                "failed to parse CA certificate from \"" + bogus.getAbsolutePath() + "\": "),
-        "message should be the canonical parse failure, was: " + ex.getMessage());
+    assertEquals(
+        "failed to parse CA certificate from \"" + bogus.getAbsolutePath() + "\": no PEM blocks found",
+        ex.getMessage());
   }
 
   @Test
@@ -1989,7 +1987,7 @@ class DefaultApiClientUnitTest {
     assertEquals(
         "failed to parse CA certificate from \""
             + empty.getAbsolutePath()
-            + "\": no PEM blocks found or unparseable",
+            + "\": no PEM blocks found",
         ex.getMessage());
   }
 
@@ -6730,7 +6728,8 @@ class DefaultApiClientUnitTest {
       assertTrue(
           server.clientGone.await(10, java.util.concurrent.TimeUnit.SECONDS),
           "the server saw the connection dropped and was not made to finish the body");
-      assertThrows(IOException.class, stream::read);
+      assertEquals(
+          "The byte stream is closed", assertThrows(IOException.class, stream::read).getMessage());
     }
   }
 

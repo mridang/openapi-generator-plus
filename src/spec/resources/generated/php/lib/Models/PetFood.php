@@ -115,8 +115,8 @@ class PetFood implements \Ds\Hashable, \Stringable
          * throw — PHP now matches. */
         if (!is_array($data) || !isset($data[self::DISCRIMINATOR_PROPERTY])) {
             throw new \InvalidArgumentException(
-                "Missing discriminator field '" . self::DISCRIMINATOR_PROPERTY
-                . "' in " . self::class . " payload"
+                "Missing discriminator property '" . self::DISCRIMINATOR_PROPERTY
+                . "' in PetFood"
             );
         }
         if (!is_string($data[self::DISCRIMINATOR_PROPERTY])) {
@@ -129,7 +129,7 @@ class PetFood implements \Ds\Hashable, \Stringable
         $class = self::DISCRIMINATOR_MAPPING[$discValue] ?? null;
         if ($class === null) {
             throw new \InvalidArgumentException(
-                "Unknown discriminator value '$discValue' for " . self::class
+                "Unknown discriminator value '$discValue' for PetFood"
             );
         }
         return new self(\PetstoreClient\ObjectSerializer::deserialize($data, $class));

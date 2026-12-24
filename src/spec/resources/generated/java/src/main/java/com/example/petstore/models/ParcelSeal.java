@@ -141,8 +141,8 @@ public class ParcelSeal {
             p,
             ParcelSeal.class,
             found == null
-                ? "Missing discriminator property 'kind'"
-                : "Unknown discriminator value for ParcelSeal: '" + found + "'");
+                ? "Missing discriminator property 'kind' in ParcelSeal"
+                : "Unknown discriminator value '" + found + "' for ParcelSeal");
       }
       Object variant = ctxt.readTreeAsValue(node, ctxt.getTypeFactory().constructType(selected));
       return new ParcelSeal(variant);

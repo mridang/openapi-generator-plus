@@ -60,8 +60,8 @@ class Vehicle(ApiModel):
         """
         if cls.__discriminator_property_name not in obj:
             raise ValueError(
-                f"Missing discriminator field '{cls.__discriminator_property_name}' "
-                f"in Vehicle payload"
+                f"Missing discriminator property '{cls.__discriminator_property_name}' "
+                f"in Vehicle"
             )
         discriminator_value = obj[cls.__discriminator_property_name]
         if discriminator_value:

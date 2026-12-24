@@ -201,7 +201,7 @@ import Testing
       _ = try ObjectSerializer.deserialize("{\"foodType\":\"raw\"}", as: PetFood.self)
     }
     let cause = String(describing: error?.cause)
-    #expect(cause.contains("Unknown discriminator value: raw"))
+        #expect(cause.replacingOccurrences(of: "\\'", with: "'").contains("Unknown discriminator value 'raw' for PetFood"))
   }
 
   // bhv: unions020
