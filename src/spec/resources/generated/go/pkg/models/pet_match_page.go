@@ -98,17 +98,17 @@ func (o *PetMatchPage) UnmarshalJSON(data []byte) error {
 	}
 	var out PetMatchPage
 	if value, ok := members["pets"]; ok {
-		if err := unmarshalValue(value, &out.Pets); err != nil {
+		if err := decodeProperty(value, &out.Pets, "pets"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["owners"]; ok {
-		if err := unmarshalValue(value, &out.Owners); err != nil {
+		if err := decodeProperty(value, &out.Owners, "owners"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["next_cursor"]; ok {
-		if err := unmarshalValue(value, &out.NextCursor); err != nil {
+		if err := decodeProperty(value, &out.NextCursor, "next_cursor"); err != nil {
 			return err
 		}
 	}

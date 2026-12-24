@@ -28,6 +28,8 @@ import (
 	"sort"
 
 	"github.com/shopspring/decimal"
+
+	"petstore/pkg/internal/decodepath"
 )
 
 // decimalType is the reflect type of a decimal.Decimal.
@@ -127,16 +129,16 @@ func checkDecoded(key string, value any, quoted bool) error {
 	case nil:
 		return nil
 	case []any:
-		for _, item := range v {
+		for i, item := range v {
 			if err := checkDecoded(key, item, quoted); err != nil {
-				return err
+				return decodepath.AtIndex(err, i)
 			}
 		}
 		return nil
 	case map[string]any:
-		for _, item := range v {
-			if err := checkDecoded(key, item, quoted); err != nil {
-				return err
+		for _, name := range decodepath.SortedNames(v) {
+			if err := checkDecoded(key, v[name], quoted); err != nil {
+				return decodepath.AtName(err, name)
 			}
 		}
 		return nil

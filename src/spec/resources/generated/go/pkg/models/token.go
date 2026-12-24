@@ -72,7 +72,7 @@ func (o *Token) UnmarshalJSON(data []byte) error {
 	}
 	var out Token
 	if value, ok := members["token"]; ok {
-		if err := unmarshalValue(value, &out.Token); err != nil {
+		if err := decodeProperty(value, &out.Token, "token"); err != nil {
 			return err
 		}
 	}

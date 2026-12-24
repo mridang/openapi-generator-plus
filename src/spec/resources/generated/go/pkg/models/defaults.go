@@ -624,92 +624,92 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 	}
 	var out Defaults
 	if value, ok := members["retries"]; ok {
-		if err := unmarshalValue(value, &out.Retries); err != nil {
+		if err := decodeProperty(value, &out.Retries, "retries"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["mode"]; ok {
-		if err := unmarshalValue(value, &out.Mode); err != nil {
+		if err := decodeProperty(value, &out.Mode, "mode"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["label"]; ok {
-		if err := unmarshalValue(value, &out.Label); err != nil {
+		if err := decodeProperty(value, &out.Label, "label"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["greeting"]; ok {
-		if err := unmarshalValue(value, &out.Greeting); err != nil {
+		if err := decodeProperty(value, &out.Greeting, "greeting"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["swatch"]; ok {
-		if err := unmarshalValue(value, &out.Swatch); err != nil {
+		if err := decodeProperty(value, &out.Swatch, "swatch"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["ratio"]; ok {
-		if err := unmarshalValue(value, &out.Ratio); err != nil {
+		if err := decodeProperty(value, &out.Ratio, "ratio"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["scale"]; ok {
-		if err := unmarshalValue(value, &out.Scale); err != nil {
+		if err := decodeProperty(value, &out.Scale, "scale"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["weight"]; ok {
-		if err := unmarshalValue(value, &out.Weight); err != nil {
+		if err := decodeProperty(value, &out.Weight, "weight"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["ceiling"]; ok {
-		if err := unmarshalValue(value, &out.Ceiling); err != nil {
+		if err := decodeProperty(value, &out.Ceiling, "ceiling"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["enabled"]; ok {
-		if err := unmarshalValue(value, &out.Enabled); err != nil {
+		if err := decodeProperty(value, &out.Enabled, "enabled"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["tags"]; ok {
-		if err := unmarshalValue(value, &out.Tags); err != nil {
+		if err := decodeProperty(value, &out.Tags, "tags"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["limits"]; ok {
-		if err := unmarshalValue(value, &out.Limits); err != nil {
+		if err := decodeProperty(value, &out.Limits, "limits"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["since"]; ok {
-		if err := unmarshalValue(value, &out.Since); err != nil {
+		if err := decodeProperty(value, &out.Since, "since"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["swatches"]; ok {
-		if err := unmarshalValue(value, &out.Swatches); err != nil {
+		if err := decodeProperty(value, &out.Swatches, "swatches"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["dates"]; ok {
-		if err := unmarshalValue(value, &out.Dates); err != nil {
+		if err := decodeProperty(value, &out.Dates, "dates"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["stamps"]; ok {
-		if err := unmarshalValue(value, &out.Stamps); err != nil {
+		if err := decodeProperty(value, &out.Stamps, "stamps"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["categories"]; ok {
-		if err := unmarshalValue(value, &out.Categories); err != nil {
+		if err := decodeProperty(value, &out.Categories, "categories"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["modes"]; ok {
-		if err := unmarshalValue(value, &out.Modes); err != nil {
+		if err := decodeProperty(value, &out.Modes, "modes"); err != nil {
 			return err
 		}
 	}
@@ -719,12 +719,12 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 		}
 	}
 	if value, ok := members["measure"]; ok {
-		if err := unmarshalValue(value, &out.Measure); err != nil {
+		if err := decodeProperty(value, &out.Measure, "measure"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["readings"]; ok {
-		if err := unmarshalValue(value, &out.Readings); err != nil {
+		if err := decodeProperty(value, &out.Readings, "readings"); err != nil {
 			return err
 		}
 	}

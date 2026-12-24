@@ -86,14 +86,14 @@ func (o *DossierParcel) UnmarshalJSON(data []byte) error {
 	var out DossierParcel
 	if value, ok := members["grams"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'grams' must not be null in DossierParcel")
+			return atProperty(fmt.Errorf("required field 'grams' must not be null in DossierParcel"), "grams")
 		}
-		if err := unmarshalValue(value, &out.Grams); err != nil {
+		if err := decodeProperty(value, &out.Grams, "grams"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["signer"]; ok {
-		if err := unmarshalValue(value, &out.Signer); err != nil {
+		if err := decodeProperty(value, &out.Signer, "signer"); err != nil {
 			return err
 		}
 	}

@@ -1216,3 +1216,34 @@ func TestTransportOptions_ACancellationHandleGivenToTheBuilderIsStoredOnTheBuilt
 		t.Errorf("expected the builder to store the client-level context")
 	}
 }
+
+// bhv: retries069
+func TestTransportOptions_AnIdempotencyHeaderIsOffByDefaultAndANameThatIsNotAValidHeaderNameIsRefused(t *testing.T) {
+	t.Parallel()
+	off, err := petstore.NewTransportOptionsBuilder().Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if off.IdempotencyHeader() != "" {
+		t.Errorf("expected no idempotency header by default, got %q", off.IdempotencyHeader())
+	}
+	on, err := petstore.NewTransportOptionsBuilder().IdempotencyHeader("Idempotency-Key").Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if on.IdempotencyHeader() != "Idempotency-Key" {
+		t.Errorf("expected the name that was set, got %q", on.IdempotencyHeader())
+	}
+	if text := on.String(); !strings.Contains(text, `idempotencyHeader: "Idempotency-Key"`) {
+		t.Errorf("expected the name in the string form, got %s", text)
+	}
+	for _, name := range []string{"", "Idempotency Key", "Key:", "Key\r\nX-Evil", "Key\n", "Cl\u00e9"} {
+		_, err := petstore.NewTransportOptionsBuilder().IdempotencyHeader(name).Build()
+		if !errors.Is(err, petstore.ErrInvalidIdempotencyHeader) {
+			t.Fatalf("%q: expected ErrInvalidIdempotencyHeader, got %v", name, err)
+		}
+		if want := "invalid idempotencyHeader: must be a valid HTTP header name (got '" + name + "')"; err.Error() != want {
+			t.Errorf("expected %q, got %q", want, err.Error())
+		}
+	}
+}

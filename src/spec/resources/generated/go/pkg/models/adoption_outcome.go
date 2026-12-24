@@ -73,9 +73,9 @@ func (o *AdoptionOutcome) UnmarshalJSON(data []byte) error {
 	var out AdoptionOutcome
 	if value, ok := members["result"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'result' must not be null in AdoptionOutcome")
+			return atProperty(fmt.Errorf("required field 'result' must not be null in AdoptionOutcome"), "result")
 		}
-		if err := unmarshalValue(value, &out.Result); err != nil {
+		if err := decodeProperty(value, &out.Result, "result"); err != nil {
 			return err
 		}
 	}

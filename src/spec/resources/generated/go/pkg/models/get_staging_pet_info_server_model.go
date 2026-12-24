@@ -72,7 +72,7 @@ func (o *GetStagingPetInfoServerModel) UnmarshalJSON(data []byte) error {
 	}
 	var out GetStagingPetInfoServerModel
 	if value, ok := members["region"]; ok {
-		if err := unmarshalValue(value, &out.Region); err != nil {
+		if err := decodeProperty(value, &out.Region, "region"); err != nil {
 			return err
 		}
 	}

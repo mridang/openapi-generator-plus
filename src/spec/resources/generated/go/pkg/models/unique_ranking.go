@@ -85,12 +85,12 @@ func (o *UniqueRanking) UnmarshalJSON(data []byte) error {
 	}
 	var out UniqueRanking
 	if value, ok := members["measurements"]; ok {
-		if err := unmarshalValue(value, &out.Measurements); err != nil {
+		if err := decodeProperty(value, &out.Measurements, "measurements"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["labels"]; ok {
-		if err := unmarshalValue(value, &out.Labels); err != nil {
+		if err := decodeProperty(value, &out.Labels, "labels"); err != nil {
 			return err
 		}
 	}

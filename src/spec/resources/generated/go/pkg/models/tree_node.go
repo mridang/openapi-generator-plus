@@ -86,14 +86,14 @@ func (o *TreeNode) UnmarshalJSON(data []byte) error {
 	var out TreeNode
 	if value, ok := members["value"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'value' must not be null in TreeNode")
+			return atProperty(fmt.Errorf("required field 'value' must not be null in TreeNode"), "value")
 		}
-		if err := unmarshalValue(value, &out.Value); err != nil {
+		if err := decodeProperty(value, &out.Value, "value"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["child"]; ok {
-		if err := unmarshalValue(value, &out.Child); err != nil {
+		if err := decodeProperty(value, &out.Child, "child"); err != nil {
 			return err
 		}
 	}

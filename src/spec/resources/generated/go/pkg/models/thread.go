@@ -72,7 +72,7 @@ func (o *Thread) UnmarshalJSON(data []byte) error {
 	}
 	var out Thread
 	if value, ok := members["topic"]; ok {
-		if err := unmarshalValue(value, &out.Topic); err != nil {
+		if err := decodeProperty(value, &out.Topic, "topic"); err != nil {
 			return err
 		}
 	}

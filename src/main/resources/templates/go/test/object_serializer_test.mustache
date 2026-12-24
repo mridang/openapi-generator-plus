@@ -6569,3 +6569,127 @@ func TestObjectSerializer_ANanosecondPrecisionDurationIsWrittenWithANineDigitFra
 		t.Errorf("expected a nine-digit fraction, got %s", data)
 	}
 }
+
+// decodeFailureText is the text of the error a JSON body fails to decode with.
+func decodeFailureText(t *testing.T, body string, target any) string {
+	t.Helper()
+	var failure *SerializationException
+	if err := deserialize([]byte(body), target); !errors.As(err, &failure) {
+		t.Fatalf("%s: expected a *SerializationException, got %T: %v", body, err, err)
+	}
+	return failure.Message()
+}
+
+// bhv: errors206
+func TestObjectSerializer_ADecodeFailureInsideANestedValueEndsWithThePathOfThatValue(t *testing.T) {
+	t.Parallel()
+	for _, test := range []struct {
+		name   string
+		body   string
+		target any
+		path   string
+	}{
+		{"a property", `{"id":"x"}`, new(models.Category), "id"},
+		{"a property of a nested model", `{"name":"a","photoUrls":[],"category":{"id":"x"}}`, new(models.Pet), "category.id"},
+		{"a nested model twice down", `{"value":"a","child":{"value":"b","child":{"value":3}}}`, new(models.TreeNode), "child.child.value"},
+		{"a list of models", `[{"id":1},{"id":"x"}]`, new([]models.Tag), "[1].id"},
+		{"a list property", `{"name":"a","photoUrls":[],"tags":[{},{},{"id":"x"}]}`, new(models.Pet), "tags[2].id"},
+		{"a unique list of models", `{"rosters":[{"names":["a"]},{"names":[1]}]}`, new(models.UniqueRosters), "rosters[1].names[0]"},
+		{"a list of lists", `{"priority":3,"matrix":[[1],[2,3,1.5]]}`, new(models.StockItem), "matrix[1][2]"},
+		{"a map of models", `{"a":{"id":1},"b":{"id":"x"}}`, new(map[string]models.Tag), "b.id"},
+		{"a map of numbers", `{"a":1,"b":2147483648}`, new(map[string]int32), "b"},
+		{"a map of maps", `{"scopes":{"one":{"two":{"id":"x"}}}}`, new(models.NestedMapHolder), "scopes.one.two.id"},
+		{"an unknown enum value", `{"name":"a","photoUrls":[],"status":"gone"}`, new(models.Pet), "status"},
+		{"an unknown enum value in a list", `[{"name":"a","photoUrls":[],"status":"gone"}]`, new([]models.Pet), "[0].status"},
+		{"a null in a list of models", `[{},null]`, new([]models.Tag), "[1]"},
+		{"a null for a required property", `[{"name":null,"photoUrls":[]}]`, new([]models.Pet), "[0].name"},
+		{"a missing property is reported at its model", `[{"name":"a","photoUrls":[]},{"photoUrls":[]}]`, new([]models.Pet), "[1]"},
+		{"an unknown property is reported at its model", `[{"color":"red"}]`, new([]models.StrictTag), "[0]"},
+		{"a missing discriminator is reported at its model", `[{"size":1}]`, new([]models.PetFood), "[0]"},
+		{"an unknown discriminator is reported at its model", `[{"foodType":"air"}]`, new([]models.PetFood), "[0]"},
+		{"inside a discriminated variant", `[{"kind":"letter","route":["depot","x"]}]`, new([]models.Parcel), "[0].route[1]"},
+		{"a union that matches no variant", `{"readings":[1,true]}`, new(models.Defaults), "readings[1]"},
+		{"an int32 out of range", `[{"quantity":2147483648}]`, new([]models.Order), "[0].quantity"},
+		{"a bad uuid", `{"trackingId":"x"}`, new(models.Order), "trackingId"},
+		{"a bad date-time", `{"shipDate":"tomorrow"}`, new(models.Order), "shipDate"},
+		{"a bad date in a list", `{"dates":["2024-01-01","2024-02-31"]}`, new(models.Defaults), "dates[1]"},
+		{"a bad duration", `{"wait":"1h"}`, new(models.NativeValues), "wait"},
+		{"a bad duration in a map", `{"a":"1s","b":"1h"}`, new(map[string]time.Duration), "b"},
+		{"a bad decimal in a list", `{"amounts":[1.5,"x"]}`, new(models.DecimalContainers), "amounts[1]"},
+		{"a bad decimal in a map", `{"amountsByName":{"a":1,"b":true}}`, new(models.DecimalContainers), "amountsByName.b"},
+		{"bad base64 in a list", `{"scans":["AA==","A"]}`, new(models.PetPassport), "scans[1]"},
+		{"bad base64 in a map", `{"a":"AA==","b":"A"}`, new(map[string][]byte), "b"},
+		{"a tuple element", `{"name":"x","photoUrls":[],"location":[1.5,"a","x"]}`, new(models.Pet), "location[1]"},
+		{"a null tuple element", `{"name":"x","photoUrls":[],"location":[1.5,null,"x"]}`, new(models.Pet), "location[1]"},
+		{"an additional property", `{"a":1,"b":"x"}`, new(models.Counters), "b"},
+		{"a null additional property", `{"a":1,"b":null}`, new(models.Counters), "b"},
+		{"inside an additional property", `{"a":{"id":"x"}}`, new(models.Roster), "a.id"},
+		{"a value that is not an absolute URI", `{"items":[{"name":"a","photoUrls":[],"homepageUrl":"/x"}]}`, new(models.PetOffsetPage), "items[0].homepageUrl"},
+	} {
+		text := decodeFailureText(t, test.body, test.target)
+		if !strings.HasSuffix(text, "{{{decodePath.open}}}"+test.path+"{{{decodePath.close}}}") {
+			t.Errorf("%s: expected the path %s at the end of %q", test.name, test.path, text)
+		}
+		if strings.Count(text, "{{{decodePath.open}}}") != 1 {
+			t.Errorf("%s: expected one path in %q", test.name, text)
+		}
+	}
+
+	/* The error the decoder raised stays reachable below the path, and the error string ends with it too. */
+	err := deserialize([]byte(`[{"id":"x"}]`), new([]models.Tag))
+	var mismatch *json.UnmarshalTypeError
+	if !errors.As(err, &mismatch) {
+		t.Errorf("expected the *json.UnmarshalTypeError as a cause, got %v", err)
+	}
+	if err == nil || !strings.HasSuffix(err.Error(), "{{{decodePath.open}}}[0].id{{{decodePath.close}}}") {
+		t.Errorf("expected the path at the end of %v", err)
+	}
+}
+
+// bhv: errors207
+func TestObjectSerializer_ANameOutsideLettersDigitsUnderscoreAndHyphenIsAQuotedKeyInThePath(t *testing.T) {
+	t.Parallel()
+	for _, test := range []struct {
+		body   string
+		target any
+		path   string
+	}{
+		{`{"a.b":{"id":"x"}}`, new(map[string]models.Tag), `["a.b"].id`},
+		{`{"scopes":{"a.b":{"c d":{"id":"x"}}}}`, new(models.NestedMapHolder), `scopes["a.b"]["c d"].id`},
+		{`{"q\"\\":{"id":"x"}}`, new(map[string]models.Tag), `["q\"\\"].id`},
+		{`{"":{"id":"x"}}`, new(map[string]models.Tag), `[""].id`},
+		{`{"\u00e9":{"id":"x"}}`, new(map[string]models.Tag), "[\"\u00e9\"].id"},
+		{`{"scopes":{"0":{"7":{"id":"x"}}}}`, new(models.NestedMapHolder), "scopes.0.7.id"},
+		{`{"pet-name_1":{"id":"x"}}`, new(map[string]models.Tag), "pet-name_1.id"},
+	} {
+		if text := decodeFailureText(t, test.body, test.target); !strings.HasSuffix(text, "{{{decodePath.open}}}"+test.path+"{{{decodePath.close}}}") {
+			t.Errorf("expected the path %s at the end of %q", test.path, text)
+		}
+	}
+}
+
+// bhv: errors208
+func TestObjectSerializer_ADecodeFailureOfTheWholeBodyCarriesNoPathAndKeepsItsText(t *testing.T) {
+	t.Parallel()
+	for _, test := range []struct {
+		body   string
+		target any
+		text   string
+	}{
+		{`[1]`, new(int64), "failed to deserialize JSON: json: cannot unmarshal array into Go value of type int64"},
+		{`5`, new(models.Tag), "failed to deserialize JSON: cannot unmarshal a JSON number into Tag: expected an object"},
+		{`5`, new([]models.Tag), "failed to deserialize JSON: json: cannot unmarshal number into Go value of type []models.Tag"},
+		{`[{"id":1}, 2`, new([]models.Tag), "failed to deserialize JSON: unexpected end of JSON input"},
+		{`{"photoUrls":[]}`, new(models.Pet), "failed to deserialize JSON: required field 'name' is missing in Pet"},
+	} {
+		if text := decodeFailureText(t, test.body, test.target); text != test.text {
+			t.Errorf("%s: expected %q, got %q", test.body, test.text, text)
+		}
+	}
+
+	/* The text of a failure is the same once its body is an element, with the path after it. */
+	whole := decodeFailureText(t, `5`, new(models.Tag))
+	if element := decodeFailureText(t, `[5]`, new([]models.Tag)); element != whole+"{{{decodePath.open}}}[0]{{{decodePath.close}}}" {
+		t.Errorf("expected %q and the path [0], got %q", whole, element)
+	}
+}

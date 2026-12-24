@@ -306,72 +306,72 @@ func (o *Workspace) UnmarshalJSON(data []byte) error {
 	}
 	var out Workspace
 	if value, ok := members["accept"]; ok {
-		if err := unmarshalValue(value, &out.Accept); err != nil {
+		if err := decodeProperty(value, &out.Accept, "accept"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["attachment"]; ok {
-		if err := unmarshalValue(value, &out.Attachment); err != nil {
+		if err := decodeProperty(value, &out.Attachment, "attachment"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["worker"]; ok {
-		if err := unmarshalValue(value, &out.Worker); err != nil {
+		if err := decodeProperty(value, &out.Worker, "worker"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["stage"]; ok {
-		if err := unmarshalValue(value, &out.Stage); err != nil {
+		if err := decodeProperty(value, &out.Stage, "stage"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["fallback"]; ok {
-		if err := unmarshalValue(value, &out.Fallback); err != nil {
+		if err := decodeProperty(value, &out.Fallback, "fallback"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["channels"]; ok {
-		if err := unmarshalValue(value, &out.Channels); err != nil {
+		if err := decodeProperty(value, &out.Channels, "channels"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["span"]; ok {
-		if err := unmarshalValue(value, &out.Span); err != nil {
+		if err := decodeProperty(value, &out.Span, "span"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["route"]; ok {
-		if err := unmarshalValue(value, &out.Route); err != nil {
+		if err := decodeProperty(value, &out.Route, "route"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["parcels"]; ok {
-		if err := unmarshalValue(value, &out.Parcels); err != nil {
+		if err := decodeProperty(value, &out.Parcels, "parcels"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["seal"]; ok {
-		if err := unmarshalValue(value, &out.Seal); err != nil {
+		if err := decodeProperty(value, &out.Seal, "seal"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["engine"]; ok {
-		if err := unmarshalValue(value, &out.Engine); err != nil {
+		if err := decodeProperty(value, &out.Engine, "engine"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["host"]; ok {
-		if err := unmarshalValue(value, &out.Host); err != nil {
+		if err := decodeProperty(value, &out.Host, "host"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["IPAM"]; ok {
-		if err := unmarshalValue(value, &out.IPAM); err != nil {
+		if err := decodeProperty(value, &out.IPAM, "IPAM"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["outcome"]; ok {
-		if err := unmarshalValue(value, &out.Outcome); err != nil {
+		if err := decodeProperty(value, &out.Outcome, "outcome"); err != nil {
 			return err
 		}
 	}

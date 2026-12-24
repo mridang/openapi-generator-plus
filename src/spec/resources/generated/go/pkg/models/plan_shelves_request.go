@@ -73,9 +73,9 @@ func (o *PlanShelvesRequest) UnmarshalJSON(data []byte) error {
 	var out PlanShelvesRequest
 	if value, ok := members["slots"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'slots' must not be null in PlanShelvesRequest")
+			return atProperty(fmt.Errorf("required field 'slots' must not be null in PlanShelvesRequest"), "slots")
 		}
-		if err := unmarshalValue(value, &out.Slots); err != nil {
+		if err := decodeProperty(value, &out.Slots, "slots"); err != nil {
 			return err
 		}
 	}

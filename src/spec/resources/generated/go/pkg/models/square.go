@@ -95,22 +95,22 @@ func (o *Square) UnmarshalJSON(data []byte) error {
 	var out Square
 	if value, ok := members["shapeType"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'shapeType' must not be null in Square")
+			return atProperty(fmt.Errorf("required field 'shapeType' must not be null in Square"), "shapeType")
 		}
-		if err := unmarshalValue(value, &out.ShapeType); err != nil {
+		if err := decodeProperty(value, &out.ShapeType, "shapeType"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["label"]; ok {
-		if err := unmarshalValue(value, &out.Label); err != nil {
+		if err := decodeProperty(value, &out.Label, "label"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["side"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'side' must not be null in Square")
+			return atProperty(fmt.Errorf("required field 'side' must not be null in Square"), "side")
 		}
-		if err := unmarshalValue(value, &out.Side); err != nil {
+		if err := decodeProperty(value, &out.Side, "side"); err != nil {
 			return err
 		}
 	}

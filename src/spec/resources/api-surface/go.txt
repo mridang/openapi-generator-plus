@@ -11,6 +11,7 @@ const petstore/pkg.GetStagingPetInfoServerEnvironmentSANDBOX petstore/pkg.GetSta
 const petstore/pkg.GetStagingPetInfoServerEnvironmentSTAGING petstore/pkg.GetStagingPetInfoServerEnvironment = "staging"
 const petstore/pkg.GetStagingPetInfoServerVersionV2 petstore/pkg.GetStagingPetInfoServerVersion = "v2"
 const petstore/pkg.GetStagingPetInfoServerVersionV3 petstore/pkg.GetStagingPetInfoServerVersion = "v3"
+const petstore/pkg.Version untyped string = "2.4.1"
 const petstore/pkg/auth.ApiKeyLocationCookie petstore/pkg/auth.ApiKeyLocation = 2
 const petstore/pkg/auth.ApiKeyLocationHeader petstore/pkg/auth.ApiKeyLocation = 0
 const petstore/pkg/auth.ApiKeyLocationQuery petstore/pkg/auth.ApiKeyLocation = 1
@@ -160,6 +161,7 @@ const petstore/pkg/options.UploadPetDocumentDocumentTypeMicrochipRecord petstore
 const petstore/pkg/options.UploadPetDocumentDocumentTypeVaccinationRecord petstore/pkg/options.UploadPetDocumentDocumentType = "vaccination_record"
 const petstore/pkg/otelhook.ScopeName untyped string = "petstore"
 const petstore/pkg/otelhook.ScopeVersion untyped string = "2.4.1"
+embeds petstore/pkg.RetryObserver petstore/pkg.CallObserver
 embeds petstore/pkg/errors.OpenAPIException error
 field petstore/pkg.ApiHttpResponse.Body string
 field petstore/pkg.ApiHttpResponse.Headers petstore/pkg.ResponseHeaders
@@ -222,6 +224,10 @@ field petstore/pkg.RequestOptions.IdleTimeout *time.Duration
 field petstore/pkg.RequestOptions.NoDefaultHeaders bool
 field petstore/pkg.RequestOptions.NoRedirect bool
 field petstore/pkg.RequestOptions.Timeout *time.Duration
+field petstore/pkg.RetryInfo.Attempt int
+field petstore/pkg.RetryInfo.Delay time.Duration
+field petstore/pkg.RetryInfo.Error error
+field petstore/pkg.RetryInfo.StatusCode int
 field petstore/pkg.ServerSentEvent.Data T
 field petstore/pkg.ServerSentEvent.Event string
 field petstore/pkg.ServerSentEvent.ID string
@@ -1634,6 +1640,7 @@ method (*petstore/pkg.SseStream).All() iter.Seq2[petstore/pkg.ServerSentEvent[T]
 method (*petstore/pkg.SseStream).Close() error
 method (*petstore/pkg.SseStream).GoString() string
 method (*petstore/pkg.SseStream).Headers() petstore/pkg.ResponseHeaders
+method (*petstore/pkg.SseStream).LastEventID() string
 method (*petstore/pkg.SseStream).StatusCode() int
 method (*petstore/pkg.SseStream).String() string
 method (*petstore/pkg.StoreApi).AUDITR153(context.Context, ...petstore/pkg.RequestOption) error
@@ -1729,6 +1736,7 @@ method (*petstore/pkg.TransportOptions).ContentDecoders() map[string]petstore/pk
 method (*petstore/pkg.TransportOptions).Context() context.Context
 method (*petstore/pkg.TransportOptions).DefaultHeaders() map[string]string
 method (*petstore/pkg.TransportOptions).FollowRedirects() bool
+method (*petstore/pkg.TransportOptions).IdempotencyHeader() string
 method (*petstore/pkg.TransportOptions).IdleTimeout() *int
 method (*petstore/pkg.TransportOptions).InjectRequestID() bool
 method (*petstore/pkg.TransportOptions).Jitter() bool
@@ -1748,6 +1756,7 @@ method (*petstore/pkg.TransportOptionsBuilder).DefaultHeader(string, string) *pe
 method (*petstore/pkg.TransportOptionsBuilder).DefaultHeaders(map[string]string) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).FollowRedirects(bool) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).HttpClient(petstore/pkg.HttpDoer) *petstore/pkg.TransportOptionsBuilder
+method (*petstore/pkg.TransportOptionsBuilder).IdempotencyHeader(string) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).IdleTimeout(*int) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).InjectRequestID(bool) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).Jitter(bool) *petstore/pkg.TransportOptionsBuilder
@@ -1807,7 +1816,9 @@ method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).Host() 
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).InvalidateAccessToken()
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).InvalidateRefusedToken(string)
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).PollForToken(petstore/pkg/auth/oauth.DeviceAuthorization) error
+method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).PollForTokenContext(context.Context, petstore/pkg/auth/oauth.DeviceAuthorization) error
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RequestDeviceAuthorization() (*petstore/pkg/auth/oauth.DeviceAuthorization, error)
+method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RequestDeviceAuthorizationContext(context.Context) (*petstore/pkg/auth/oauth.DeviceAuthorization, error)
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).String() string
 method (*petstore/pkg/auth/oauth.OAuth2ImplicitAuthenticator).AuthHeaders() map[string]string
@@ -2455,6 +2466,8 @@ method (petstore/pkg.GetMultiServerPetInfoServerPrimary).GetUrl() string
 method (petstore/pkg.GetMultiServerPetInfoServerRegional).GetUrl() string
 method (petstore/pkg.GetPetByIdServerCDNBackedReadEndpointForPetDetails).GetUrl() string
 method (petstore/pkg.GetStagingPetInfoServerStagingServer).GetUrl() string
+method (petstore/pkg.Page).GoString() string
+method (petstore/pkg.Page).String() string
 method (petstore/pkg.ServerSentEvent).String() string
 method (petstore/pkg.ServerVariable).DefaultValue() string
 method (petstore/pkg.ServerVariable).Description() string
@@ -2517,8 +2530,10 @@ method (petstore/pkg/auth/oauth.SsoAuthAuthenticator).String() string
 method (petstore/pkg/auth/oauth.UserAuthAuthorizationCodeAuthenticator).GoString() string
 method (petstore/pkg/auth/oauth.UserAuthAuthorizationCodeAuthenticator).String() string
 method (petstore/pkg/errors.ResponseHeaders).Get(string) string
+method (petstore/pkg/errors.ResponseHeaders).IsEmpty() bool
 method (petstore/pkg/errors.ResponseHeaders).Names() []string
 method (petstore/pkg/errors.ResponseHeaders).Values(string) []string
+method (petstore/pkg/errors.ResponseHeaders).Without(...string) petstore/pkg/errors.ResponseHeaders
 method (petstore/pkg/models.AccessRefusal).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.AccessRefusal).String() string
 method (petstore/pkg/models.AccessRefusal).WithError(petstore/pkg/models.AccessRefusalError) petstore/pkg/models.AccessRefusal
@@ -2570,6 +2585,7 @@ method (petstore/pkg/models.AdoptionResult).AsRejectedAdoption() (petstore/pkg/m
 method (petstore/pkg/models.AdoptionResult).IsApprovedAdoption() bool
 method (petstore/pkg/models.AdoptionResult).IsRejectedAdoption() bool
 method (petstore/pkg/models.AdoptionResult).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.AdoptionResult).String() string
 method (petstore/pkg/models.AdoptionStatusEnum).IsValid() bool
 method (petstore/pkg/models.AdoptionStatusEnum).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.AdoptionStatusEnum).String() string
@@ -2601,6 +2617,7 @@ method (petstore/pkg/models.AliasOfUnion).AsString() (string, bool)
 method (petstore/pkg/models.AliasOfUnion).IsNote() bool
 method (petstore/pkg/models.AliasOfUnion).IsString() bool
 method (petstore/pkg/models.AliasOfUnion).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.AliasOfUnion).String() string
 method (petstore/pkg/models.Allowance).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Allowance).String() string
 method (petstore/pkg/models.Allowance).WithBadges(petstore/pkg/models.Set[petstore/pkg/models.AllowanceBadge]) petstore/pkg/models.Allowance
@@ -2714,6 +2731,7 @@ method (petstore/pkg/models.AuditShelvesResponse).AsShelfSlotSlice() ([]petstore
 method (petstore/pkg/models.AuditShelvesResponse).IsAnyMap() bool
 method (petstore/pkg/models.AuditShelvesResponse).IsShelfSlotSlice() bool
 method (petstore/pkg/models.AuditShelvesResponse).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.AuditShelvesResponse).String() string
 method (petstore/pkg/models.Availability).IsValid() bool
 method (petstore/pkg/models.Availability).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Availability).String() string
@@ -2752,6 +2770,7 @@ method (petstore/pkg/models.CatalogEntry).AsTrackEntry() (petstore/pkg/models.Tr
 method (petstore/pkg/models.CatalogEntry).IsEpisodeEntry() bool
 method (petstore/pkg/models.CatalogEntry).IsTrackEntry() bool
 method (petstore/pkg/models.CatalogEntry).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.CatalogEntry).String() string
 method (petstore/pkg/models.CatalogEntryBase).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.CatalogEntryBase).String() string
 method (petstore/pkg/models.CatalogEntryBase).WithLegacyCode(string) petstore/pkg/models.CatalogEntryBase
@@ -2800,12 +2819,14 @@ method (petstore/pkg/models.ConstUnion).AsConstChildB() (petstore/pkg/models.Con
 method (petstore/pkg/models.ConstUnion).IsConstChildA() bool
 method (petstore/pkg/models.ConstUnion).IsConstChildB() bool
 method (petstore/pkg/models.ConstUnion).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.ConstUnion).String() string
 method (petstore/pkg/models.CountShelvesResponse).ActualInstance() any
 method (petstore/pkg/models.CountShelvesResponse).AsShelfCounts() (petstore/pkg/models.ShelfCounts, bool)
 method (petstore/pkg/models.CountShelvesResponse).AsShelfSlotMap() (map[string]petstore/pkg/models.ShelfSlot, bool)
 method (petstore/pkg/models.CountShelvesResponse).IsShelfCounts() bool
 method (petstore/pkg/models.CountShelvesResponse).IsShelfSlotMap() bool
 method (petstore/pkg/models.CountShelvesResponse).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.CountShelvesResponse).String() string
 method (petstore/pkg/models.Counters).GetAdditionalProperties() map[string]int32
 method (petstore/pkg/models.Counters).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Counters).String() string
@@ -2889,6 +2910,7 @@ method (petstore/pkg/models.DefaultsMeasure).IsInt64() bool
 method (petstore/pkg/models.DefaultsMeasure).IsString() bool
 method (petstore/pkg/models.DefaultsMeasure).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DefaultsMeasure).MatchedInstances() []any
+method (petstore/pkg/models.DefaultsMeasure).String() string
 method (petstore/pkg/models.DefaultsModeEnum).IsValid() bool
 method (petstore/pkg/models.DefaultsModeEnum).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DefaultsModeEnum).String() string
@@ -2933,6 +2955,7 @@ method (petstore/pkg/models.DossierEither).IsDossierLetter() bool
 method (petstore/pkg/models.DossierEither).IsDossierParcel() bool
 method (petstore/pkg/models.DossierEither).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DossierEither).MatchedInstances() []any
+method (petstore/pkg/models.DossierEither).String() string
 method (petstore/pkg/models.DossierEnvelope).ActualInstance() any
 method (petstore/pkg/models.DossierEnvelope).AsDossierLetter() (petstore/pkg/models.DossierLetter, bool)
 method (petstore/pkg/models.DossierEnvelope).AsDossierParcel() (petstore/pkg/models.DossierParcel, bool)
@@ -2940,6 +2963,7 @@ method (petstore/pkg/models.DossierEnvelope).IsDossierLetter() bool
 method (petstore/pkg/models.DossierEnvelope).IsDossierParcel() bool
 method (petstore/pkg/models.DossierEnvelope).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DossierEnvelope).MatchedInstances() []any
+method (petstore/pkg/models.DossierEnvelope).String() string
 method (petstore/pkg/models.DossierFormType).IsValid() bool
 method (petstore/pkg/models.DossierFormType).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DossierFormType).String() string
@@ -2953,6 +2977,7 @@ method (petstore/pkg/models.DossierHighlightSubject).AsDossierParcel() (petstore
 method (petstore/pkg/models.DossierHighlightSubject).IsDossierLetter() bool
 method (petstore/pkg/models.DossierHighlightSubject).IsDossierParcel() bool
 method (petstore/pkg/models.DossierHighlightSubject).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.DossierHighlightSubject).String() string
 method (petstore/pkg/models.DossierLetter).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DossierLetter).String() string
 method (petstore/pkg/models.DossierLetter).WithSheets(int64) petstore/pkg/models.DossierLetter
@@ -3005,6 +3030,7 @@ method (petstore/pkg/models.DossierSeconds).IsDecimal() bool
 method (petstore/pkg/models.DossierSeconds).IsDecimal2() bool
 method (petstore/pkg/models.DossierSeconds).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DossierSeconds).MatchedInstances() []any
+method (petstore/pkg/models.DossierSeconds).String() string
 method (petstore/pkg/models.DossierSigner).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DossierSigner).String() string
 method (petstore/pkg/models.DossierSigner).WithInitials(string) petstore/pkg/models.DossierSigner
@@ -3052,6 +3078,7 @@ method (petstore/pkg/models.DossierVerdict).AsString2() (string, bool)
 method (petstore/pkg/models.DossierVerdict).IsString() bool
 method (petstore/pkg/models.DossierVerdict).IsString2() bool
 method (petstore/pkg/models.DossierVerdict).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.DossierVerdict).String() string
 method (petstore/pkg/models.DryFood).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DryFood).String() string
 method (petstore/pkg/models.DryFood).WithFoodType(string) petstore/pkg/models.DryFood
@@ -3196,6 +3223,7 @@ method (petstore/pkg/models.IdOrCode).AsString2() (string, bool)
 method (petstore/pkg/models.IdOrCode).IsString() bool
 method (petstore/pkg/models.IdOrCode).IsString2() bool
 method (petstore/pkg/models.IdOrCode).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.IdOrCode).String() string
 method (petstore/pkg/models.JournalEntry).ActualInstance() any
 method (petstore/pkg/models.JournalEntry).AsLinesEntry() (petstore/pkg/models.LinesEntry, bool)
 method (petstore/pkg/models.JournalEntry).AsTextEntry() (petstore/pkg/models.TextEntry, bool)
@@ -3203,6 +3231,7 @@ method (petstore/pkg/models.JournalEntry).IsLinesEntry() bool
 method (petstore/pkg/models.JournalEntry).IsTextEntry() bool
 method (petstore/pkg/models.JournalEntry).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.JournalEntry).MatchedInstances() []any
+method (petstore/pkg/models.JournalEntry).String() string
 method (petstore/pkg/models.Label).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Label).String() string
 method (petstore/pkg/models.Label).WithText(string) petstore/pkg/models.Label
@@ -3213,6 +3242,7 @@ method (petstore/pkg/models.LabelFilter).AsLabelNot() (petstore/pkg/models.Label
 method (petstore/pkg/models.LabelFilter).IsLabelMatch() bool
 method (petstore/pkg/models.LabelFilter).IsLabelNot() bool
 method (petstore/pkg/models.LabelFilter).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.LabelFilter).String() string
 method (petstore/pkg/models.LabelMatch).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.LabelMatch).String() string
 method (petstore/pkg/models.LabelMatch).WithLabel(string) petstore/pkg/models.LabelMatch
@@ -3225,6 +3255,7 @@ method (petstore/pkg/models.LabelOrNote).AsString() (string, bool)
 method (petstore/pkg/models.LabelOrNote).IsNote() bool
 method (petstore/pkg/models.LabelOrNote).IsString() bool
 method (petstore/pkg/models.LabelOrNote).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.LabelOrNote).String() string
 method (petstore/pkg/models.Ledger).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Ledger).String() string
 method (petstore/pkg/models.Ledger).WithEntryId(int64) petstore/pkg/models.Ledger
@@ -3287,6 +3318,7 @@ method (petstore/pkg/models.Model2faSettingsValueValue).IsNote() bool
 method (petstore/pkg/models.Model2faSettingsValueValue).IsTagged() bool
 method (petstore/pkg/models.Model2faSettingsValueValue).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Model2faSettingsValueValue).MatchedInstances() []any
+method (petstore/pkg/models.Model2faSettingsValueValue).String() string
 method (petstore/pkg/models.ModelDefault).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.ModelDefault).String() string
 method (petstore/pkg/models.ModelDefault).WithKind(string) petstore/pkg/models.ModelDefault
@@ -3414,6 +3446,7 @@ method (petstore/pkg/models.Parcel).AsPacket() (petstore/pkg/models.Packet, bool
 method (petstore/pkg/models.Parcel).IsLetter() bool
 method (petstore/pkg/models.Parcel).IsPacket() bool
 method (petstore/pkg/models.Parcel).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.Parcel).String() string
 method (petstore/pkg/models.ParcelList).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.ParcelList).String() string
 method (petstore/pkg/models.ParcelList).WithPageSize(int64) petstore/pkg/models.ParcelList
@@ -3432,6 +3465,7 @@ method (petstore/pkg/models.ParcelSeal).AsParcelSealKeyed() (petstore/pkg/models
 method (petstore/pkg/models.ParcelSeal).IsAny() bool
 method (petstore/pkg/models.ParcelSeal).IsParcelSealKeyed() bool
 method (petstore/pkg/models.ParcelSeal).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.ParcelSeal).String() string
 method (petstore/pkg/models.ParcelSealKeyed).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.ParcelSealKeyed).String() string
 method (petstore/pkg/models.ParcelSealKeyed).WithKey(string) petstore/pkg/models.ParcelSealKeyed
@@ -3502,6 +3536,7 @@ method (petstore/pkg/models.PetFood).AsWetFood() (petstore/pkg/models.WetFood, b
 method (petstore/pkg/models.PetFood).IsDryFood() bool
 method (petstore/pkg/models.PetFood).IsWetFood() bool
 method (petstore/pkg/models.PetFood).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.PetFood).String() string
 method (petstore/pkg/models.PetFoodType).IsValid() bool
 method (petstore/pkg/models.PetFoodType).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.PetFoodType).String() string
@@ -3572,6 +3607,7 @@ method (petstore/pkg/models.PetTreatment).IsMedication() bool
 method (petstore/pkg/models.PetTreatment).IsSurgery() bool
 method (petstore/pkg/models.PetTreatment).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.PetTreatment).MatchedInstances() []any
+method (petstore/pkg/models.PetTreatment).String() string
 method (petstore/pkg/models.PetWithOwner).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.PetWithOwner).String() string
 method (petstore/pkg/models.PetWithOwner).WithCategory(petstore/pkg/models.Category) petstore/pkg/models.PetWithOwner
@@ -3665,6 +3701,7 @@ method (petstore/pkg/models.ProbeHealthProbeParameter).AsString() (string, bool)
 method (petstore/pkg/models.ProbeHealthProbeParameter).IsInt64() bool
 method (petstore/pkg/models.ProbeHealthProbeParameter).IsString() bool
 method (petstore/pkg/models.ProbeHealthProbeParameter).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.ProbeHealthProbeParameter).String() string
 method (petstore/pkg/models.ProjectNotFound).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.ProjectNotFound).String() string
 method (petstore/pkg/models.ProjectNotFound).WithCode(int32) petstore/pkg/models.ProjectNotFound
@@ -3701,6 +3738,7 @@ method (petstore/pkg/models.ReadingInlineLevel).IsInt64() bool
 method (petstore/pkg/models.ReadingInlineLevel).IsString() bool
 method (petstore/pkg/models.ReadingInlineLevel).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.ReadingInlineLevel).MatchedInstances() []any
+method (petstore/pkg/models.ReadingInlineLevel).String() string
 method (petstore/pkg/models.ReadingLevel).ActualInstance() any
 method (petstore/pkg/models.ReadingLevel).AsInt64() (int64, bool)
 method (petstore/pkg/models.ReadingLevel).AsString() (string, bool)
@@ -3708,6 +3746,7 @@ method (petstore/pkg/models.ReadingLevel).IsInt64() bool
 method (petstore/pkg/models.ReadingLevel).IsString() bool
 method (petstore/pkg/models.ReadingLevel).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.ReadingLevel).MatchedInstances() []any
+method (petstore/pkg/models.ReadingLevel).String() string
 method (petstore/pkg/models.ReadingShape).ActualInstance() any
 method (petstore/pkg/models.ReadingShape).AsStringMap() (map[string]string, bool)
 method (petstore/pkg/models.ReadingShape).AsStringSlice() ([]string, bool)
@@ -3715,12 +3754,14 @@ method (petstore/pkg/models.ReadingShape).IsStringMap() bool
 method (petstore/pkg/models.ReadingShape).IsStringSlice() bool
 method (petstore/pkg/models.ReadingShape).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.ReadingShape).MatchedInstances() []any
+method (petstore/pkg/models.ReadingShape).String() string
 method (petstore/pkg/models.Reference).ActualInstance() any
 method (petstore/pkg/models.Reference).AsInt64() (int64, bool)
 method (petstore/pkg/models.Reference).AsString() (string, bool)
 method (petstore/pkg/models.Reference).IsInt64() bool
 method (petstore/pkg/models.Reference).IsString() bool
 method (petstore/pkg/models.Reference).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.Reference).String() string
 method (petstore/pkg/models.RegisterPetWebhookRequest).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.RegisterPetWebhookRequest).String() string
 method (petstore/pkg/models.RegisterPetWebhookRequest).WithUrl(string) petstore/pkg/models.RegisterPetWebhookRequest
@@ -3755,6 +3796,7 @@ method (petstore/pkg/models.ReserveStockResponse).AsReservationReceipt() (petsto
 method (petstore/pkg/models.ReserveStockResponse).IsReservation() bool
 method (petstore/pkg/models.ReserveStockResponse).IsReservationReceipt() bool
 method (petstore/pkg/models.ReserveStockResponse).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.ReserveStockResponse).String() string
 method (petstore/pkg/models.ReservedWordFields).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.ReservedWordFields).String() string
 method (petstore/pkg/models.ReservedWordFields).WithDefault(string) petstore/pkg/models.ReservedWordFields
@@ -3776,6 +3818,7 @@ method (petstore/pkg/models.RetentionLength).AsString2() (string, bool)
 method (petstore/pkg/models.RetentionLength).IsString() bool
 method (petstore/pkg/models.RetentionLength).IsString2() bool
 method (petstore/pkg/models.RetentionLength).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.RetentionLength).String() string
 method (petstore/pkg/models.Roster).GetAdditionalProperties() map[string]petstore/pkg/models.Category
 method (petstore/pkg/models.Roster).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Roster).String() string
@@ -3806,6 +3849,7 @@ method (petstore/pkg/models.SetPetAvatarThumbnailRequest).AsByteSliceSlice() ([]
 method (petstore/pkg/models.SetPetAvatarThumbnailRequest).IsByteSlice() bool
 method (petstore/pkg/models.SetPetAvatarThumbnailRequest).IsByteSliceSlice() bool
 method (petstore/pkg/models.SetPetAvatarThumbnailRequest).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.SetPetAvatarThumbnailRequest).String() string
 method (petstore/pkg/models.SetPetPreferencesRequest).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.SetPetPreferencesRequest).String() string
 method (petstore/pkg/models.SetPetPreferencesRequest).WithAliases([]string) petstore/pkg/models.SetPetPreferencesRequest
@@ -3839,6 +3883,7 @@ method (petstore/pkg/models.Shape).AsSquare() (petstore/pkg/models.Square, bool)
 method (petstore/pkg/models.Shape).IsCircle() bool
 method (petstore/pkg/models.Shape).IsSquare() bool
 method (petstore/pkg/models.Shape).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.Shape).String() string
 method (petstore/pkg/models.ShelfCounts).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.ShelfCounts).String() string
 method (petstore/pkg/models.ShelfCounts).WithByBin(map[string]int64) petstore/pkg/models.ShelfCounts
@@ -3876,6 +3921,7 @@ method (petstore/pkg/models.SlotChoice).AsTextChoice() (petstore/pkg/models.Text
 method (petstore/pkg/models.SlotChoice).IsNumberChoice() bool
 method (petstore/pkg/models.SlotChoice).IsTextChoice() bool
 method (petstore/pkg/models.SlotChoice).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.SlotChoice).String() string
 method (petstore/pkg/models.SlotChoice2).ActualInstance() any
 method (petstore/pkg/models.SlotChoice2).AsAny() (any, bool)
 method (petstore/pkg/models.SlotChoice2).AsSlotChoice() (petstore/pkg/models.SlotChoice, bool)
@@ -3883,6 +3929,7 @@ method (petstore/pkg/models.SlotChoice2).IsAny() bool
 method (petstore/pkg/models.SlotChoice2).IsSlotChoice() bool
 method (petstore/pkg/models.SlotChoice2).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.SlotChoice2).MatchedInstances() []any
+method (petstore/pkg/models.SlotChoice2).String() string
 method (petstore/pkg/models.Sparse).GetAdditionalProperties() map[string]*string
 method (petstore/pkg/models.Sparse).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Sparse).String() string
@@ -3984,6 +4031,7 @@ method (petstore/pkg/models.Tally).AsMedication() (petstore/pkg/models.Medicatio
 method (petstore/pkg/models.Tally).IsInt32Map() bool
 method (petstore/pkg/models.Tally).IsMedication() bool
 method (petstore/pkg/models.Tally).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.Tally).String() string
 method (petstore/pkg/models.Task).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Task).String() string
 method (petstore/pkg/models.Task).WithTitle(string) petstore/pkg/models.Task
@@ -4016,6 +4064,7 @@ method (petstore/pkg/models.TicketProof).AsTicketKeyProof() (petstore/pkg/models
 method (petstore/pkg/models.TicketProof).IsAny() bool
 method (petstore/pkg/models.TicketProof).IsTicketKeyProof() bool
 method (petstore/pkg/models.TicketProof).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.TicketProof).String() string
 method (petstore/pkg/models.TicketSettings).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.TicketSettings).String() string
 method (petstore/pkg/models.TicketSettings).WithOptions(petstore/pkg/models.SubmitTicketOptionsModel) petstore/pkg/models.TicketSettings
@@ -4032,6 +4081,7 @@ method (petstore/pkg/models.TicketSettingsPace).AsTicketTempo() (petstore/pkg/mo
 method (petstore/pkg/models.TicketSettingsPace).IsTicketMood() bool
 method (petstore/pkg/models.TicketSettingsPace).IsTicketTempo() bool
 method (petstore/pkg/models.TicketSettingsPace).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.TicketSettingsPace).String() string
 method (petstore/pkg/models.TicketTempo).IsValid() bool
 method (petstore/pkg/models.TicketTempo).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.TicketTempo).String() string
@@ -4044,12 +4094,14 @@ method (petstore/pkg/models.TitledDiscriminatedMembers).AsWetFood() (petstore/pk
 method (petstore/pkg/models.TitledDiscriminatedMembers).IsDryFood() bool
 method (petstore/pkg/models.TitledDiscriminatedMembers).IsWetFood() bool
 method (petstore/pkg/models.TitledDiscriminatedMembers).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.TitledDiscriminatedMembers).String() string
 method (petstore/pkg/models.TitledMembers).ActualInstance() any
 method (petstore/pkg/models.TitledMembers).AsNote() (petstore/pkg/models.Note, bool)
 method (petstore/pkg/models.TitledMembers).AsTagged() (petstore/pkg/models.Tagged, bool)
 method (petstore/pkg/models.TitledMembers).IsNote() bool
 method (petstore/pkg/models.TitledMembers).IsTagged() bool
 method (petstore/pkg/models.TitledMembers).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.TitledMembers).String() string
 method (petstore/pkg/models.Token).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Token).String() string
 method (petstore/pkg/models.Token).WithToken(string) petstore/pkg/models.Token
@@ -4060,6 +4112,7 @@ method (petstore/pkg/models.TracingConfiguration).AsTracingConfiguration2() (pet
 method (petstore/pkg/models.TracingConfiguration).IsString() bool
 method (petstore/pkg/models.TracingConfiguration).IsTracingConfiguration2() bool
 method (petstore/pkg/models.TracingConfiguration).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.TracingConfiguration).String() string
 method (petstore/pkg/models.TracingConfiguration2).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.TracingConfiguration2).String() string
 method (petstore/pkg/models.TracingConfiguration2).WithTeamKey(string) petstore/pkg/models.TracingConfiguration2
@@ -4084,6 +4137,7 @@ method (petstore/pkg/models.TreatmentChoice).AsSurgery() (petstore/pkg/models.Su
 method (petstore/pkg/models.TreatmentChoice).IsMedication() bool
 method (petstore/pkg/models.TreatmentChoice).IsSurgery() bool
 method (petstore/pkg/models.TreatmentChoice).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.TreatmentChoice).String() string
 method (petstore/pkg/models.TreatmentRecord).ActualInstance() any
 method (petstore/pkg/models.TreatmentRecord).AsMedication() (petstore/pkg/models.Medication, bool)
 method (petstore/pkg/models.TreatmentRecord).AsSurgery() (petstore/pkg/models.Surgery, bool)
@@ -4091,6 +4145,7 @@ method (petstore/pkg/models.TreatmentRecord).IsMedication() bool
 method (petstore/pkg/models.TreatmentRecord).IsSurgery() bool
 method (petstore/pkg/models.TreatmentRecord).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.TreatmentRecord).MatchedInstances() []any
+method (petstore/pkg/models.TreatmentRecord).String() string
 method (petstore/pkg/models.TreeNode).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.TreeNode).String() string
 method (petstore/pkg/models.TreeNode).WithChild(petstore/pkg/models.TreeNode) petstore/pkg/models.TreeNode
@@ -4151,12 +4206,14 @@ method (petstore/pkg/models.Vehicle).AsTruck() (petstore/pkg/models.Truck, bool)
 method (petstore/pkg/models.Vehicle).IsCar() bool
 method (petstore/pkg/models.Vehicle).IsTruck() bool
 method (petstore/pkg/models.Vehicle).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.Vehicle).String() string
 method (petstore/pkg/models.Vessel).ActualInstance() any
 method (petstore/pkg/models.Vessel).AsBoat() (petstore/pkg/models.Boat, bool)
 method (petstore/pkg/models.Vessel).AsShip() (petstore/pkg/models.Ship, bool)
 method (petstore/pkg/models.Vessel).IsBoat() bool
 method (petstore/pkg/models.Vessel).IsShip() bool
 method (petstore/pkg/models.Vessel).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.Vessel).String() string
 method (petstore/pkg/models.WarehouseStockEntryCafe).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.WarehouseStockEntryCafe).String() string
 method (petstore/pkg/models.WarehouseStockEntryCafe).WithLabel(string) petstore/pkg/models.WarehouseStockEntryCafe
@@ -4216,6 +4273,7 @@ method (petstore/pkg/models.WorkspaceChannels).IsBool() bool
 method (petstore/pkg/models.WorkspaceChannels).IsStringSlice() bool
 method (petstore/pkg/models.WorkspaceChannels).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.WorkspaceChannels).MatchedInstances() []any
+method (petstore/pkg/models.WorkspaceChannels).String() string
 method (petstore/pkg/models.WorkspaceOutcomeEnum).IsValid() bool
 method (petstore/pkg/models.WorkspaceOutcomeEnum).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.WorkspaceOutcomeEnum).String() string
@@ -4419,6 +4477,7 @@ method petstore/pkg.ProblemsApiInterface.GetUpstream(context.Context, string, ..
 method petstore/pkg.ProblemsApiInterface.GetUpstreamWithHTTPInfo(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Result], error)
 method petstore/pkg.ProblemsApiInterface.TakeLock(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Result, error)
 method petstore/pkg.ProblemsApiInterface.TakeLockWithHTTPInfo(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Result], error)
+method petstore/pkg.RetryObserver.Retry(petstore/pkg.RetryInfo)
 method petstore/pkg.StoreApiInterface.AUDITR153(context.Context, ...petstore/pkg.RequestOption) error
 method petstore/pkg.StoreApiInterface.AUDITR153WithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method petstore/pkg.StoreApiInterface.AuditShelves(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.AuditShelvesResponse, error)
@@ -4608,6 +4667,8 @@ type petstore/pkg.RequestTimeoutException = petstore/pkg/errors.RequestTimeoutEx
 type petstore/pkg.ResponseHeaders = petstore/pkg/errors.ResponseHeaders
 type petstore/pkg.ResponseTooLargeException = petstore/pkg/errors.ResponseTooLargeException
 type petstore/pkg.ResponseTooLargeModelException = petstore/pkg/errors.ResponseTooLargeModelException
+type petstore/pkg.RetryInfo struct
+type petstore/pkg.RetryObserver interface
 type petstore/pkg.SecretString = petstore/pkg/secret.SecretString
 type petstore/pkg.SerializationException = petstore/pkg/errors.SerializationException
 type petstore/pkg.ServerConfiguration struct
@@ -5075,6 +5136,7 @@ var petstore/pkg.ErrClientClosed error
 var petstore/pkg.ErrInvalidCACertificate error
 var petstore/pkg.ErrInvalidContentDecoderName error
 var petstore/pkg.ErrInvalidCookie error
+var petstore/pkg.ErrInvalidIdempotencyHeader error
 var petstore/pkg.ErrInvalidIdleTimeout error
 var petstore/pkg.ErrInvalidMaxRedirects error
 var petstore/pkg.ErrInvalidMaxResponseBytes error
@@ -5118,59 +5180,8 @@ var petstore/pkg/auth.ErrInvalidBearerToken error
 var petstore/pkg/auth.ErrMissingCredential error
 var petstore/pkg/auth/oauth.ErrAccessTokenNotSet error
 var petstore/pkg/auth/oauth.ErrApiClientNotInjected error
-var petstore/pkg/auth/oauth.ErrInsecureDiscoveryURL error
 var petstore/pkg/auth/oauth.ErrAuthCodeEmpty error
 var petstore/pkg/auth/oauth.ErrAuthCodeNotExchanged error
 var petstore/pkg/auth/oauth.ErrDeviceTokenNotPolled error
+var petstore/pkg/auth/oauth.ErrInsecureDiscoveryURL error
 var petstore/pkg/auth/oauth.ErrInvalidAccessToken error
-const petstore/pkg.Version untyped string = "2.4.1"
-method (*petstore/pkg.SseStream).LastEventID() string
-method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).PollForTokenContext(context.Context, petstore/pkg/auth/oauth.DeviceAuthorization) error
-method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RequestDeviceAuthorizationContext(context.Context) (*petstore/pkg/auth/oauth.DeviceAuthorization, error)
-method (petstore/pkg.Page).GoString() string
-method (petstore/pkg.Page).String() string
-method (petstore/pkg/errors.ResponseHeaders).IsEmpty() bool
-method (petstore/pkg/errors.ResponseHeaders).Without(...string) petstore/pkg/errors.ResponseHeaders
-method (petstore/pkg/models.AdoptionResult).String() string
-method (petstore/pkg/models.AliasOfUnion).String() string
-method (petstore/pkg/models.AuditShelvesResponse).String() string
-method (petstore/pkg/models.CatalogEntry).String() string
-method (petstore/pkg/models.ConstUnion).String() string
-method (petstore/pkg/models.CountShelvesResponse).String() string
-method (petstore/pkg/models.DefaultsMeasure).String() string
-method (petstore/pkg/models.DossierEither).String() string
-method (petstore/pkg/models.DossierEnvelope).String() string
-method (petstore/pkg/models.DossierHighlightSubject).String() string
-method (petstore/pkg/models.DossierSeconds).String() string
-method (petstore/pkg/models.DossierVerdict).String() string
-method (petstore/pkg/models.IdOrCode).String() string
-method (petstore/pkg/models.JournalEntry).String() string
-method (petstore/pkg/models.LabelFilter).String() string
-method (petstore/pkg/models.LabelOrNote).String() string
-method (petstore/pkg/models.Model2faSettingsValueValue).String() string
-method (petstore/pkg/models.Parcel).String() string
-method (petstore/pkg/models.ParcelSeal).String() string
-method (petstore/pkg/models.PetFood).String() string
-method (petstore/pkg/models.PetTreatment).String() string
-method (petstore/pkg/models.ProbeHealthProbeParameter).String() string
-method (petstore/pkg/models.ReadingInlineLevel).String() string
-method (petstore/pkg/models.ReadingLevel).String() string
-method (petstore/pkg/models.ReadingShape).String() string
-method (petstore/pkg/models.Reference).String() string
-method (petstore/pkg/models.ReserveStockResponse).String() string
-method (petstore/pkg/models.RetentionLength).String() string
-method (petstore/pkg/models.SetPetAvatarThumbnailRequest).String() string
-method (petstore/pkg/models.Shape).String() string
-method (petstore/pkg/models.SlotChoice).String() string
-method (petstore/pkg/models.SlotChoice2).String() string
-method (petstore/pkg/models.Tally).String() string
-method (petstore/pkg/models.TicketProof).String() string
-method (petstore/pkg/models.TicketSettingsPace).String() string
-method (petstore/pkg/models.TitledDiscriminatedMembers).String() string
-method (petstore/pkg/models.TitledMembers).String() string
-method (petstore/pkg/models.TracingConfiguration).String() string
-method (petstore/pkg/models.TreatmentChoice).String() string
-method (petstore/pkg/models.TreatmentRecord).String() string
-method (petstore/pkg/models.Vehicle).String() string
-method (petstore/pkg/models.Vessel).String() string
-method (petstore/pkg/models.WorkspaceChannels).String() string

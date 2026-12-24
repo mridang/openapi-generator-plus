@@ -351,6 +351,7 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_FILE, "elixir", "lib/petstore_client/models/models_module.ex", "namespace module of the models");
     allow(ALLOWED_FILE, "go", "pkg/models/date_time.go", "go date-time model helper");
     allow(ALLOWED_FILE, "go", "internal/digestseam/digestseam.go", "go digest test seam, internal to the module");
+    allow(ALLOWED_EXTRA, "go", "decodepath", "go decoder that names the value that failed (D407), internal to the module");
     allow(ALLOWED_EXTRA, "go", "protoduration", "go protobuf-JSON duration codec, internal to the module");
     allow(ALLOWED_EXTRA, "go", "exactdecimal", "go exact decimal codec, internal to the module");
     allow(ALLOWED_EXTRA, "go", "tuple", "go generic TupleN types in the public pkg/tuple package, with a JSON array codec; go has no native tuple (#85)");

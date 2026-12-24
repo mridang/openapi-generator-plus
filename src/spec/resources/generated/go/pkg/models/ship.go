@@ -100,23 +100,23 @@ func (o *Ship) UnmarshalJSON(data []byte) error {
 	}
 	var out Ship
 	if value, ok := members["vesselType"]; ok {
-		if err := unmarshalValue(value, &out.VesselType); err != nil {
+		if err := decodeProperty(value, &out.VesselType, "vesselType"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["registration"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'registration' must not be null in Ship")
+			return atProperty(fmt.Errorf("required field 'registration' must not be null in Ship"), "registration")
 		}
-		if err := unmarshalValue(value, &out.Registration); err != nil {
+		if err := decodeProperty(value, &out.Registration, "registration"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["tonnage"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'tonnage' must not be null in Ship")
+			return atProperty(fmt.Errorf("required field 'tonnage' must not be null in Ship"), "tonnage")
 		}
-		if err := unmarshalValue(value, &out.Tonnage); err != nil {
+		if err := decodeProperty(value, &out.Tonnage, "tonnage"); err != nil {
 			return err
 		}
 	}

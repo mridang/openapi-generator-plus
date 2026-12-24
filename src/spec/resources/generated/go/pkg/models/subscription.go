@@ -194,30 +194,30 @@ func (o *Subscription) UnmarshalJSON(data []byte) error {
 	}
 	var out Subscription
 	if value, ok := members["tier"]; ok {
-		if err := unmarshalValue(value, &out.Tier); err != nil {
+		if err := decodeProperty(value, &out.Tier, "tier"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["rank"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'rank' must not be null in Subscription")
+			return atProperty(fmt.Errorf("required field 'rank' must not be null in Subscription"), "rank")
 		}
-		if err := unmarshalValue(value, &out.Rank); err != nil {
+		if err := decodeProperty(value, &out.Rank, "rank"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["stage"]; ok {
-		if err := unmarshalValue(value, &out.Stage); err != nil {
+		if err := decodeProperty(value, &out.Stage, "stage"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["bucket"]; ok {
-		if err := unmarshalValue(value, &out.Bucket); err != nil {
+		if err := decodeProperty(value, &out.Bucket, "bucket"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["interval"]; ok {
-		if err := unmarshalValue(value, &out.Interval); err != nil {
+		if err := decodeProperty(value, &out.Interval, "interval"); err != nil {
 			return err
 		}
 	}

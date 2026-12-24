@@ -50,7 +50,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	}
 	var out {{classname}}
 {{#fields}}
-	if err := unmarshalValue(elements[{{index}}], &out.{{name}}); err != nil {
+	if err := decodeElement(elements[{{index}}], &out.{{name}}, {{index}}); err != nil {
 		return err
 	}
 {{/fields}}

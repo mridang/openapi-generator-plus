@@ -74,9 +74,9 @@ func (o *UploadPetCertificateRequest) UnmarshalJSON(data []byte) error {
 	var out UploadPetCertificateRequest
 	if value, ok := members["file"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'file' must not be null in UploadPetCertificateRequest")
+			return atProperty(fmt.Errorf("required field 'file' must not be null in UploadPetCertificateRequest"), "file")
 		}
-		if err := unmarshalValue(value, &out.File); err != nil {
+		if err := decodeProperty(value, &out.File, "file"); err != nil {
 			return err
 		}
 	}

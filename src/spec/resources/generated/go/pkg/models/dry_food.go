@@ -107,17 +107,17 @@ func (o *DryFood) UnmarshalJSON(data []byte) error {
 	var out DryFood
 	if value, ok := members["foodType"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'foodType' must not be null in DryFood")
+			return atProperty(fmt.Errorf("required field 'foodType' must not be null in DryFood"), "foodType")
 		}
-		if err := unmarshalValue(value, &out.FoodType); err != nil {
+		if err := decodeProperty(value, &out.FoodType, "foodType"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["weightKg"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'weightKg' must not be null in DryFood")
+			return atProperty(fmt.Errorf("required field 'weightKg' must not be null in DryFood"), "weightKg")
 		}
-		if err := unmarshalValue(value, &out.WeightKg); err != nil {
+		if err := decodeProperty(value, &out.WeightKg, "weightKg"); err != nil {
 			return err
 		}
 	}

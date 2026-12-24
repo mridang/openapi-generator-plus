@@ -82,17 +82,17 @@ func (o *ParcelSealKeyed) UnmarshalJSON(data []byte) error {
 	var out ParcelSealKeyed
 	if value, ok := members["kind"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'kind' must not be null in ParcelSealKeyed")
+			return atProperty(fmt.Errorf("required field 'kind' must not be null in ParcelSealKeyed"), "kind")
 		}
-		if err := unmarshalValue(value, &out.Kind); err != nil {
+		if err := decodeProperty(value, &out.Kind, "kind"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["key"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'key' must not be null in ParcelSealKeyed")
+			return atProperty(fmt.Errorf("required field 'key' must not be null in ParcelSealKeyed"), "key")
 		}
-		if err := unmarshalValue(value, &out.Key); err != nil {
+		if err := decodeProperty(value, &out.Key, "key"); err != nil {
 			return err
 		}
 	}

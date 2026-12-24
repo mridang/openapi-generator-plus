@@ -140,17 +140,17 @@ func (o *LinesEntry) UnmarshalJSON(data []byte) error {
 	var out LinesEntry
 	if value, ok := members["type"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'type' must not be null in LinesEntry")
+			return atProperty(fmt.Errorf("required field 'type' must not be null in LinesEntry"), "type")
 		}
-		if err := unmarshalValue(value, &out.Type); err != nil {
+		if err := decodeProperty(value, &out.Type, "type"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["lines"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'lines' must not be null in LinesEntry")
+			return atProperty(fmt.Errorf("required field 'lines' must not be null in LinesEntry"), "lines")
 		}
-		if err := unmarshalValue(value, &out.Lines); err != nil {
+		if err := decodeProperty(value, &out.Lines, "lines"); err != nil {
 			return err
 		}
 	}

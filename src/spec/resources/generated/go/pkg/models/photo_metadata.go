@@ -111,22 +111,22 @@ func (o *PhotoMetadata) UnmarshalJSON(data []byte) error {
 	}
 	var out PhotoMetadata
 	if value, ok := members["caption"]; ok {
-		if err := unmarshalValue(value, &out.Caption); err != nil {
+		if err := decodeProperty(value, &out.Caption, "caption"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["isPrimary"]; ok {
-		if err := unmarshalValue(value, &out.IsPrimary); err != nil {
+		if err := decodeProperty(value, &out.IsPrimary, "isPrimary"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["takenAt"]; ok {
-		if err := unmarshalValue(value, &out.TakenAt); err != nil {
+		if err := decodeProperty(value, &out.TakenAt, "takenAt"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["location"]; ok {
-		if err := unmarshalValue(value, &out.Location); err != nil {
+		if err := decodeProperty(value, &out.Location, "location"); err != nil {
 			return err
 		}
 	}

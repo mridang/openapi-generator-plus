@@ -72,7 +72,7 @@ func (o *Wrapper) UnmarshalJSON(data []byte) error {
 	}
 	var out Wrapper
 	if value, ok := members["inner"]; ok {
-		if err := unmarshalValue(value, &out.Inner); err != nil {
+		if err := decodeProperty(value, &out.Inner, "inner"); err != nil {
 			return err
 		}
 	}

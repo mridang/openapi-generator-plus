@@ -73,9 +73,9 @@ func (o *ReservedWordFields) UnmarshalJSON(data []byte) error {
 	var out ReservedWordFields
 	if value, ok := members["default"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'default' must not be null in ReservedWordFields")
+			return atProperty(fmt.Errorf("required field 'default' must not be null in ReservedWordFields"), "default")
 		}
-		if err := unmarshalValue(value, &out.Default); err != nil {
+		if err := decodeProperty(value, &out.Default, "default"); err != nil {
 			return err
 		}
 	}

@@ -73,7 +73,7 @@ func (o *RegisterPetWebhookRequest) UnmarshalJSON(data []byte) error {
 	var out RegisterPetWebhookRequest
 	if value, ok := members["Url"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'Url' must not be null in RegisterPetWebhookRequest")
+			return atProperty(fmt.Errorf("required field 'Url' must not be null in RegisterPetWebhookRequest"), "Url")
 		}
 		if err := decodeChecked(value, &out.Url, "Url", checkAbsoluteURI); err != nil {
 			return err

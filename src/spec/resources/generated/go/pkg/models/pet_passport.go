@@ -128,7 +128,7 @@ func (o *PetPassport) UnmarshalJSON(data []byte) error {
 	}
 	var out PetPassport
 	if value, ok := members["pet"]; ok {
-		if err := unmarshalValue(value, &out.Pet); err != nil {
+		if err := decodeProperty(value, &out.Pet, "pet"); err != nil {
 			return err
 		}
 	}
@@ -143,7 +143,7 @@ func (o *PetPassport) UnmarshalJSON(data []byte) error {
 		}
 	}
 	if value, ok := members["issuedAt"]; ok {
-		if err := unmarshalValue(value, &out.IssuedAt); err != nil {
+		if err := decodeProperty(value, &out.IssuedAt, "issuedAt"); err != nil {
 			return err
 		}
 	}

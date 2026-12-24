@@ -100,17 +100,17 @@ func (o *PetAfterPage) UnmarshalJSON(data []byte) error {
 	}
 	var out PetAfterPage
 	if value, ok := members["data"]; ok {
-		if err := unmarshalValue(value, &out.Data); err != nil {
+		if err := decodeProperty(value, &out.Data, "data"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["has_more"]; ok {
-		if err := unmarshalValue(value, &out.HasMore); err != nil {
+		if err := decodeProperty(value, &out.HasMore, "has_more"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["last_id"]; ok {
-		if err := unmarshalValue(value, &out.LastId); err != nil {
+		if err := decodeProperty(value, &out.LastId, "last_id"); err != nil {
 			return err
 		}
 	}

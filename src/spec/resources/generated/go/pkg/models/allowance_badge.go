@@ -72,7 +72,7 @@ func (o *AllowanceBadge) UnmarshalJSON(data []byte) error {
 	}
 	var out AllowanceBadge
 	if value, ok := members["code"]; ok {
-		if err := unmarshalValue(value, &out.Code); err != nil {
+		if err := decodeProperty(value, &out.Code, "code"); err != nil {
 			return err
 		}
 	}

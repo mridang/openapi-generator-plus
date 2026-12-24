@@ -22,7 +22,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	if value, ok := members["{{{wireLiteral}}}"]; ok {
 {{#when.nullRefusals}}
 		if isJSONNull(value) {
-			return fmt.Errorf("required field '{{{wireLiteral}}}' must not be null in {{classname}}")
+			return atProperty(fmt.Errorf("required field '{{{wireLiteral}}}' must not be null in {{classname}}"), "{{{wireLiteral}}}")
 		}
 {{/when.nullRefusals}}
 {{#opt.wireChecks}}
@@ -31,7 +31,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 		}
 {{/opt.wireChecks}}
 {{#unchecked}}
-		if err := unmarshalValue(value, &out.{{name}}); err != nil {
+		if err := decodeProperty(value, &out.{{name}}, "{{{wireLiteral}}}"); err != nil {
 			return err
 		}
 {{/unchecked}}

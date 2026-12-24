@@ -125,7 +125,7 @@ func (o *Blobs) UnmarshalJSON(data []byte) error {
 	}
 	var out Blobs
 	if value, ok := members["label"]; ok {
-		if err := unmarshalValue(value, &out.Label); err != nil {
+		if err := decodeProperty(value, &out.Label, "label"); err != nil {
 			return err
 		}
 	}
@@ -134,13 +134,13 @@ func (o *Blobs) UnmarshalJSON(data []byte) error {
 		/* A typed extra decodes like an element of a map of the same type:
 		 * a null is rejected unless the value schema is nullable. */
 		if isJSONNull(value) {
-			return fmt.Errorf("additional property '%s' must not be null in Blobs", key)
+			return atProperty(fmt.Errorf("additional property '%s' must not be null in Blobs", key), key)
 		}
 		if err := checkBase64(key, value); err != nil {
-			return err
+			return atProperty(err, key)
 		}
 		var extra []byte
-		if err := unmarshalValue(value, &extra); err != nil {
+		if err := decodeProperty(value, &extra, key); err != nil {
 			return err
 		}
 		if out.AdditionalProperties == nil {

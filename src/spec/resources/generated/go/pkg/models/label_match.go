@@ -73,9 +73,9 @@ func (o *LabelMatch) UnmarshalJSON(data []byte) error {
 	var out LabelMatch
 	if value, ok := members["label"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'label' must not be null in LabelMatch")
+			return atProperty(fmt.Errorf("required field 'label' must not be null in LabelMatch"), "label")
 		}
-		if err := unmarshalValue(value, &out.Label); err != nil {
+		if err := decodeProperty(value, &out.Label, "label"); err != nil {
 			return err
 		}
 	}

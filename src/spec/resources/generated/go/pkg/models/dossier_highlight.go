@@ -72,7 +72,7 @@ func (o *DossierHighlight) UnmarshalJSON(data []byte) error {
 	}
 	var out DossierHighlight
 	if value, ok := members["subject"]; ok {
-		if err := unmarshalValue(value, &out.Subject); err != nil {
+		if err := decodeProperty(value, &out.Subject, "subject"); err != nil {
 			return err
 		}
 	}

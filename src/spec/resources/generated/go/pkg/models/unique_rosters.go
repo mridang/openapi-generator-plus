@@ -72,7 +72,7 @@ func (o *UniqueRosters) UnmarshalJSON(data []byte) error {
 	}
 	var out UniqueRosters
 	if value, ok := members["rosters"]; ok {
-		if err := unmarshalValue(value, &out.Rosters); err != nil {
+		if err := decodeProperty(value, &out.Rosters, "rosters"); err != nil {
 			return err
 		}
 	}

@@ -82,17 +82,17 @@ func (o *WetFood) UnmarshalJSON(data []byte) error {
 	var out WetFood
 	if value, ok := members["foodType"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'foodType' must not be null in WetFood")
+			return atProperty(fmt.Errorf("required field 'foodType' must not be null in WetFood"), "foodType")
 		}
-		if err := unmarshalValue(value, &out.FoodType); err != nil {
+		if err := decodeProperty(value, &out.FoodType, "foodType"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["volumeMl"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'volumeMl' must not be null in WetFood")
+			return atProperty(fmt.Errorf("required field 'volumeMl' must not be null in WetFood"), "volumeMl")
 		}
-		if err := unmarshalValue(value, &out.VolumeMl); err != nil {
+		if err := decodeProperty(value, &out.VolumeMl, "volumeMl"); err != nil {
 			return err
 		}
 	}

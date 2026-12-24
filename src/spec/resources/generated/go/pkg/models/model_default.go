@@ -72,7 +72,7 @@ func (o *ModelDefault) UnmarshalJSON(data []byte) error {
 	}
 	var out ModelDefault
 	if value, ok := members["kind"]; ok {
-		if err := unmarshalValue(value, &out.Kind); err != nil {
+		if err := decodeProperty(value, &out.Kind, "kind"); err != nil {
 			return err
 		}
 	}

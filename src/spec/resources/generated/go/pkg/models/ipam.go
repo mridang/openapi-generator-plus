@@ -72,7 +72,7 @@ func (o *IPAM) UnmarshalJSON(data []byte) error {
 	}
 	var out IPAM
 	if value, ok := members["driver"]; ok {
-		if err := unmarshalValue(value, &out.Driver); err != nil {
+		if err := decodeProperty(value, &out.Driver, "driver"); err != nil {
 			return err
 		}
 	}

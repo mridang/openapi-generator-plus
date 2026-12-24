@@ -19,12 +19,12 @@ import (
 	"math"
 	"reflect"
 	"regexp"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
 
 	errors_pkg "petstore/pkg/errors"
+	"petstore/pkg/internal/decodepath"
 	"petstore/pkg/internal/exactdecimal"
 	"petstore/pkg/internal/protoduration"
 	"petstore/pkg/models"
@@ -223,7 +223,8 @@ const maxJSONDepth = 1000
 // deserialize parses a JSON byte slice into the target value.
 //
 // An empty slice leaves the target untouched. Returns a *SerializationException if
-// the nesting depth limit is exceeded or parsing fails.
+// the nesting depth limit is exceeded or parsing fails. A failure inside a
+// property, a list or a map ends with the path of the value (D407).
 func deserialize(data []byte, target any) error {
 	if len(data) == 0 {
 		return nil
@@ -245,7 +246,7 @@ func deserialize(data []byte, target any) error {
 	}
 
 	if err := checkNullElements(data, reflect.TypeOf(target)); err != nil {
-		return err
+		return newSerializationException(fmt.Sprintf("failed to deserialize JSON: %v", err), nil)
 	}
 
 	if holdsBytes(reflect.TypeOf(target)) {
@@ -265,7 +266,7 @@ func deserialize(data []byte, target any) error {
 		data = decoded
 	}
 
-	if err := json.Unmarshal(data, target); err != nil {
+	if err := decodepath.Decode(data, target); err != nil {
 		return newSerializationException(
 			fmt.Sprintf("failed to deserialize JSON: %v", err),
 			err,
@@ -337,22 +338,22 @@ func checkBase64Value(value any) error {
 			return fmt.Errorf("%q is not valid base64 (RFC 4648 standard alphabet with padding)", v)
 		}
 	case []any:
-		for _, item := range v {
+		for i, item := range v {
 			if err := checkBase64Value(item); err != nil {
-				return err
+				return decodepath.AtIndex(err, i)
 			}
 		}
 	case map[string]any:
-		for _, item := range v {
-			if err := checkBase64Value(item); err != nil {
-				return err
+		for _, name := range decodepath.SortedNames(v) {
+			if err := checkBase64Value(v[name]); err != nil {
+				return decodepath.AtName(err, name)
 			}
 		}
 	}
 	return nil
 }
 
-/* checkNullElements fails with a *SerializationException when the target is a slice,
+/* checkNullElements fails, naming the element, when the target is a slice,
  * array or map whose element type cannot hold nil and the JSON carries a null
  * for one of its elements. encoding/json decodes such a null as the element's
  * zero value without an error, which the other SDKs reject. A null container
@@ -373,7 +374,7 @@ func checkNullElements(data []byte, t reflect.Type) error {
 		}
 		for i, item := range items {
 			if err := checkNullElement(item, t.Elem(), fmt.Sprintf("at index %d", i)); err != nil {
-				return err
+				return decodepath.AtIndex(err, i)
 			}
 		}
 	case reflect.Map:
@@ -381,14 +382,9 @@ func checkNullElements(data []byte, t reflect.Type) error {
 		if json.Unmarshal(trimmed, &entries) != nil {
 			return nil
 		}
-		keys := make([]string, 0, len(entries))
-		for key := range entries {
-			keys = append(keys, key)
-		}
-		sort.Strings(keys)
-		for _, key := range keys {
+		for _, key := range decodepath.SortedNames(entries) {
 			if err := checkNullElement(entries[key], t.Elem(), fmt.Sprintf("for key %q", key)); err != nil {
-				return err
+				return decodepath.AtName(err, key)
 			}
 		}
 	}
@@ -404,10 +400,7 @@ func checkNullElement(item json.RawMessage, elem reflect.Type, where string) err
 		case reflect.Pointer, reflect.Interface:
 			return nil
 		}
-		return newSerializationException(
-			fmt.Sprintf("failed to deserialize JSON: null element %s", where),
-			nil,
-		)
+		return fmt.Errorf("null element %s", where)
 	}
 	return checkNullElements(item, elem)
 }

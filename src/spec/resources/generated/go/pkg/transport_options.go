@@ -57,6 +57,10 @@ var ErrInvalidIdleTimeout = errors.New("invalid idleTimeout")
 // Match it with errors.Is.
 var ErrInvalidMaxRetries = errors.New("invalid maxRetries")
 
+// ErrInvalidIdempotencyHeader is returned by Build when the name of the
+// idempotency header is not a valid HTTP header name. Match it with errors.Is.
+var ErrInvalidIdempotencyHeader = errors.New("invalid idempotencyHeader")
+
 // ErrInvalidMaxRedirects is returned by Build when the redirect limit is
 // negative. Match it with errors.Is.
 var ErrInvalidMaxRedirects = errors.New("invalid maxRedirects")
@@ -116,25 +120,26 @@ var ErrTransportConflict = errors.New("conflicting transport options")
 //		// ErrInvalidProxyURL or ErrInvalidCACertificate
 //	}
 type TransportOptions struct {
-	verifySsl        bool
-	caCertPath       string
-	caCertPool       *x509.CertPool // certificates read from caCertPath by Build; nil when none
-	proxy            *url.URL
-	timeout          *int
-	followRedirects  bool
-	maxRedirects     *int
-	userAgent        *string
-	defaultHeaders   map[string]string
-	injectRequestID  bool
-	maxRetries       int
-	jitter           bool
-	idleTimeout      *int
-	maxResponseBytes *int64
-	contentDecoders  map[string]ContentDecoder
-	decoderNames     []string // the keys of contentDecoders in registration order
-	httpClient       HttpDoer
-	roundTripper     http.RoundTripper
-	ctx              context.Context
+	verifySsl         bool
+	caCertPath        string
+	caCertPool        *x509.CertPool // certificates read from caCertPath by Build; nil when none
+	proxy             *url.URL
+	timeout           *int
+	followRedirects   bool
+	maxRedirects      *int
+	userAgent         *string
+	defaultHeaders    map[string]string
+	injectRequestID   bool
+	idempotencyHeader string // empty when the option is off
+	maxRetries        int
+	jitter            bool
+	idleTimeout       *int
+	maxResponseBytes  *int64
+	contentDecoders   map[string]ContentDecoder
+	decoderNames      []string // the keys of contentDecoders in registration order
+	httpClient        HttpDoer
+	roundTripper      http.RoundTripper
+	ctx               context.Context
 }
 
 // DefaultIdleTimeout is the longest, in milliseconds, a streamed response body
@@ -148,6 +153,7 @@ const DefaultIdleTimeout = 60000
 //   - verifySsl: true
 //   - followRedirects: true
 //   - injectRequestID: false
+//   - idempotencyHeader: empty (no key is added); call IdempotencyHeader to name one
 //   - maxRetries: 2 (DefaultMaxRetries); call MaxRetries(0) to disable retries
 //   - timeout: 60000 (60 seconds); call Timeout with an explicit value to
 //     override it, or with nil for no timeout
@@ -243,6 +249,15 @@ func (t *TransportOptions) DefaultHeaders() map[string]string {
 // injected if the caller has not already set one.
 func (t *TransportOptions) InjectRequestID() bool { return t.injectRequestID }
 
+// IdempotencyHeader returns the name of the header that carries the generated
+// idempotency key, or an empty string when no key is added (the default).
+//
+// A call whose method is not GET, HEAD, OPTIONS or TRACE and that has no
+// header of this name, in any case, in the default or the per-call headers gets
+// one random UUID under it. The key is made once per call: every retry, every
+// redirect and the replay after a 401 sends the same value.
+func (t *TransportOptions) IdempotencyHeader() string { return t.idempotencyHeader }
+
 // MaxRetries returns how many times a failed request is retried.
 //
 // A request is retried after a network error that happened before a response
@@ -301,26 +316,27 @@ func (t *TransportOptions) Context() context.Context { return t.ctx }
 
 // TransportOptionsBuilder builds immutable TransportOptions instances.
 type TransportOptionsBuilder struct {
-	verifySsl        bool
-	caCertPath       string
-	proxy            *url.URL
-	proxyErr         error
-	timeout          *int
-	followRedirects  bool
-	maxRedirects     *int
-	userAgent        *string
-	defaultHeaders   map[string]string
-	injectRequestID  bool
-	maxRetries       int
-	jitter           bool
-	idleTimeout      *int
-	maxResponseBytes *int64
-	contentDecoders  map[string]ContentDecoder
-	decoderNames     []string
-	decoderErr       error
-	httpClient       HttpDoer
-	roundTripper     http.RoundTripper
-	ctx              context.Context
+	verifySsl         bool
+	caCertPath        string
+	proxy             *url.URL
+	proxyErr          error
+	timeout           *int
+	followRedirects   bool
+	maxRedirects      *int
+	userAgent         *string
+	defaultHeaders    map[string]string
+	injectRequestID   bool
+	idempotencyHeader *string // nil when the option is off
+	maxRetries        int
+	jitter            bool
+	idleTimeout       *int
+	maxResponseBytes  *int64
+	contentDecoders   map[string]ContentDecoder
+	decoderNames      []string
+	decoderErr        error
+	httpClient        HttpDoer
+	roundTripper      http.RoundTripper
+	ctx               context.Context
 }
 
 // HttpClient routes every request through the caller's own HTTP client (any
@@ -472,6 +488,16 @@ func (b *TransportOptionsBuilder) InjectRequestID(val bool) *TransportOptionsBui
 	return b
 }
 
+// IdempotencyHeader names the header that carries one generated key per call
+// (see TransportOptions.IdempotencyHeader), such as "Idempotency-Key".
+//
+// Do not call it to send no generated key (the default). Build rejects a name
+// that is not a valid HTTP header name with ErrInvalidIdempotencyHeader.
+func (b *TransportOptionsBuilder) IdempotencyHeader(name string) *TransportOptionsBuilder {
+	b.idempotencyHeader = &name
+	return b
+}
+
 // MaxRetries sets how many times a failed request is retried (see
 // TransportOptions.MaxRetries for what is retried and how long it waits).
 //
@@ -534,10 +560,15 @@ func (b *TransportOptionsBuilder) ContentDecoder(encoding string, decoder Conten
 // isContentDecoderName reports whether encoding is an RFC 9110 token other
 // than identity.
 func isContentDecoderName(encoding string) bool {
-	if encoding == "" || strings.EqualFold(encoding, "identity") {
+	return isHTTPToken(encoding) && !strings.EqualFold(encoding, "identity")
+}
+
+// isHTTPToken reports whether text is an RFC 9110 token, the form of a header name.
+func isHTTPToken(text string) bool {
+	if text == "" {
 		return false
 	}
-	for _, c := range encoding {
+	for _, c := range text {
 		alphanumeric := (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
 		if !alphanumeric && !strings.ContainsRune("!#$%&'*+-.^_`|~", c) {
 			return false
@@ -574,6 +605,13 @@ func (b *TransportOptionsBuilder) Build() (*TransportOptions, error) {
 	}
 	if b.decoderErr != nil {
 		return nil, b.decoderErr
+	}
+	idempotencyHeader := ""
+	if b.idempotencyHeader != nil {
+		idempotencyHeader = *b.idempotencyHeader
+		if !isHTTPToken(idempotencyHeader) {
+			return nil, fmt.Errorf("%w: must be a valid HTTP header name (got '%s')", ErrInvalidIdempotencyHeader, idempotencyHeader)
+		}
 	}
 	if b.maxRetries < 0 {
 		return nil, fmt.Errorf("%w: must be a non-negative integer (got %d)", ErrInvalidMaxRetries, b.maxRetries)
@@ -631,25 +669,26 @@ func (b *TransportOptionsBuilder) Build() (*TransportOptions, error) {
 		decoders[name] = decoder
 	}
 	return &TransportOptions{
-		verifySsl:        b.verifySsl,
-		caCertPath:       b.caCertPath,
-		caCertPool:       caCertPool,
-		proxy:            b.proxy,
-		timeout:          b.timeout,
-		followRedirects:  b.followRedirects,
-		maxRedirects:     b.maxRedirects,
-		userAgent:        b.userAgent,
-		defaultHeaders:   headers,
-		injectRequestID:  b.injectRequestID,
-		maxRetries:       b.maxRetries,
-		jitter:           b.jitter,
-		idleTimeout:      idleTimeout,
-		maxResponseBytes: maxResponseBytes,
-		contentDecoders:  decoders,
-		decoderNames:     append([]string(nil), b.decoderNames...),
-		httpClient:       b.httpClient,
-		roundTripper:     b.roundTripper,
-		ctx:              b.ctx,
+		verifySsl:         b.verifySsl,
+		caCertPath:        b.caCertPath,
+		caCertPool:        caCertPool,
+		proxy:             b.proxy,
+		timeout:           b.timeout,
+		followRedirects:   b.followRedirects,
+		maxRedirects:      b.maxRedirects,
+		userAgent:         b.userAgent,
+		defaultHeaders:    headers,
+		injectRequestID:   b.injectRequestID,
+		idempotencyHeader: idempotencyHeader,
+		maxRetries:        b.maxRetries,
+		jitter:            b.jitter,
+		idleTimeout:       idleTimeout,
+		maxResponseBytes:  maxResponseBytes,
+		contentDecoders:   decoders,
+		decoderNames:      append([]string(nil), b.decoderNames...),
+		httpClient:        b.httpClient,
+		roundTripper:      b.roundTripper,
+		ctx:               b.ctx,
 	}, nil
 }
 
@@ -664,8 +703,8 @@ func defaultTransportOptions() *TransportOptions {
 // secrets held in the default headers, so credentials never leak into logs.
 func (t TransportOptions) String() string {
 	return fmt.Sprintf(
-		"TransportOptions{verifySsl: %t, caCertPath: %q, proxy: %s, followRedirects: %t, defaultHeaders: %s, injectRequestID: %t, maxRetries: %d, maxResponseBytes: %s, contentDecoders: %v}",
-		t.verifySsl, t.caCertPath, redactedProxy(t.proxy), t.followRedirects, redactedHeaders(t.defaultHeaders), t.injectRequestID, t.maxRetries, shownMaxResponseBytes(t.maxResponseBytes), t.decoderNames,
+		"TransportOptions{verifySsl: %t, caCertPath: %q, proxy: %s, followRedirects: %t, defaultHeaders: %s, injectRequestID: %t, idempotencyHeader: %q, maxRetries: %d, maxResponseBytes: %s, contentDecoders: %v}",
+		t.verifySsl, t.caCertPath, redactedProxy(t.proxy), t.followRedirects, redactedHeaders(t.defaultHeaders), t.injectRequestID, t.idempotencyHeader, t.maxRetries, shownMaxResponseBytes(t.maxResponseBytes), t.decoderNames,
 	)
 }
 

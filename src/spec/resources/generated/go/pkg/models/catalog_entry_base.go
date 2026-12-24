@@ -76,9 +76,9 @@ func (o *CatalogEntryBase) UnmarshalJSON(data []byte) error {
 	var out CatalogEntryBase
 	if value, ok := members["legacyCode"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'legacyCode' must not be null in CatalogEntryBase")
+			return atProperty(fmt.Errorf("required field 'legacyCode' must not be null in CatalogEntryBase"), "legacyCode")
 		}
-		if err := unmarshalValue(value, &out.LegacyCode); err != nil {
+		if err := decodeProperty(value, &out.LegacyCode, "legacyCode"); err != nil {
 			return err
 		}
 	}

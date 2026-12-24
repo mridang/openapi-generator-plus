@@ -113,20 +113,20 @@ func (o *Account) UnmarshalJSON(data []byte) error {
 	}
 	var out Account
 	if value, ok := members["id"]; ok {
-		if err := unmarshalValue(value, &out.Id); err != nil {
+		if err := decodeProperty(value, &out.Id, "id"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["username"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'username' must not be null in Account")
+			return atProperty(fmt.Errorf("required field 'username' must not be null in Account"), "username")
 		}
-		if err := unmarshalValue(value, &out.Username); err != nil {
+		if err := decodeProperty(value, &out.Username, "username"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["password"]; ok {
-		if err := unmarshalValue(value, &out.Password); err != nil {
+		if err := decodeProperty(value, &out.Password, "password"); err != nil {
 			return err
 		}
 	}

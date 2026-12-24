@@ -72,7 +72,7 @@ func (o *File2) UnmarshalJSON(data []byte) error {
 	}
 	var out File2
 	if value, ok := members["checksum"]; ok {
-		if err := unmarshalValue(value, &out.Checksum); err != nil {
+		if err := decodeProperty(value, &out.Checksum, "checksum"); err != nil {
 			return err
 		}
 	}

@@ -75,9 +75,9 @@ func (o *PetLabel) UnmarshalJSON(data []byte) error {
 	var out PetLabel
 	if value, ok := members["label"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'label' must not be null in PetLabel")
+			return atProperty(fmt.Errorf("required field 'label' must not be null in PetLabel"), "label")
 		}
-		if err := unmarshalValue(value, &out.Label); err != nil {
+		if err := decodeProperty(value, &out.Label, "label"); err != nil {
 			return err
 		}
 	}

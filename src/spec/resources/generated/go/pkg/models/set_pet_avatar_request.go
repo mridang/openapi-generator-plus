@@ -83,7 +83,7 @@ func (o *SetPetAvatarRequest) UnmarshalJSON(data []byte) error {
 	var out SetPetAvatarRequest
 	if value, ok := members["data"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'data' must not be null in SetPetAvatarRequest")
+			return atProperty(fmt.Errorf("required field 'data' must not be null in SetPetAvatarRequest"), "data")
 		}
 		if err := decodeChecked(value, &out.Data, "data", checkBase64); err != nil {
 			return err
@@ -91,9 +91,9 @@ func (o *SetPetAvatarRequest) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["mimeType"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'mimeType' must not be null in SetPetAvatarRequest")
+			return atProperty(fmt.Errorf("required field 'mimeType' must not be null in SetPetAvatarRequest"), "mimeType")
 		}
-		if err := unmarshalValue(value, &out.MimeType); err != nil {
+		if err := decodeProperty(value, &out.MimeType, "mimeType"); err != nil {
 			return err
 		}
 	}

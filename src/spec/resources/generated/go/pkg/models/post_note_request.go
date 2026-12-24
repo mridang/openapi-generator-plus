@@ -73,9 +73,9 @@ func (o *PostNoteRequest) UnmarshalJSON(data []byte) error {
 	var out PostNoteRequest
 	if value, ok := members["text"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'text' must not be null in PostNoteRequest")
+			return atProperty(fmt.Errorf("required field 'text' must not be null in PostNoteRequest"), "text")
 		}
-		if err := unmarshalValue(value, &out.Text); err != nil {
+		if err := decodeProperty(value, &out.Text, "text"); err != nil {
 			return err
 		}
 	}

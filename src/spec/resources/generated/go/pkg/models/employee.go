@@ -86,14 +86,14 @@ func (o *Employee) UnmarshalJSON(data []byte) error {
 	var out Employee
 	if value, ok := members["name"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'name' must not be null in Employee")
+			return atProperty(fmt.Errorf("required field 'name' must not be null in Employee"), "name")
 		}
-		if err := unmarshalValue(value, &out.Name); err != nil {
+		if err := decodeProperty(value, &out.Name, "name"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["department"]; ok {
-		if err := unmarshalValue(value, &out.Department); err != nil {
+		if err := decodeProperty(value, &out.Department, "department"); err != nil {
 			return err
 		}
 	}

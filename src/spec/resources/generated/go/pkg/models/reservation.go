@@ -83,17 +83,17 @@ func (o *Reservation) UnmarshalJSON(data []byte) error {
 	var out Reservation
 	if value, ok := members["reservationId"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'reservationId' must not be null in Reservation")
+			return atProperty(fmt.Errorf("required field 'reservationId' must not be null in Reservation"), "reservationId")
 		}
-		if err := unmarshalValue(value, &out.ReservationId); err != nil {
+		if err := decodeProperty(value, &out.ReservationId, "reservationId"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["quantity"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'quantity' must not be null in Reservation")
+			return atProperty(fmt.Errorf("required field 'quantity' must not be null in Reservation"), "quantity")
 		}
-		if err := unmarshalValue(value, &out.Quantity); err != nil {
+		if err := decodeProperty(value, &out.Quantity, "quantity"); err != nil {
 			return err
 		}
 	}
