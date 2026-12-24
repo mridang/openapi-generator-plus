@@ -2270,7 +2270,11 @@ public sealed class ClientTest : IDisposable
     public async global::System.Threading.Tasks.Task TheRequestMethodRaisesTheTypedErrorOfTheStatusForANon2xxAnswerTheSameTypeADocumentedCallRaises()
     {
         List<string> bodies = [];
-        using RawServer server = ReplyingServer(bodies, status: 404, reply: "{\"message\":\"gone\"}");
+        using RawServer server = ReplyingServer(
+            bodies,
+            status: 404,
+            reply: "{\"message\":\"gone\"}"
+        );
         using var client = ClientOf(server);
 
         var ex = await Assert.ThrowsAsync<PetstoreClient.Errors.NotFoundException>(() =>
@@ -2393,7 +2397,11 @@ public sealed class ClientTest : IDisposable
             new Dictionary<string, object?> { ["y"] = 2 }
         );
         using var local = ClientOf(server);
-        await local.RequestAsync("GET", "/rel?a=1", new Dictionary<string, object?> { ["b"] = "c" });
+        await local.RequestAsync(
+            "GET",
+            "/rel?a=1",
+            new Dictionary<string, object?> { ["b"] = "c" }
+        );
 
         Assert.Equal("GET /abs?x=1&y=2 HTTP/1.1", RequestLine(server.Heads[0]));
         Assert.Equal("GET /rel?a=1&b=c HTTP/1.1", RequestLine(server.Heads[1]));

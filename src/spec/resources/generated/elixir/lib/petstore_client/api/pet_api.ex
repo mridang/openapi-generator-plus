@@ -1777,6 +1777,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def add_pet_with_http_info(%__MODULE__{} = api, pet, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -1910,6 +1911,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -2057,6 +2059,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def add_pet_label_form_with_http_info(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -2219,6 +2222,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def add_pet_photos_with_http_info(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -2394,6 +2398,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -2533,6 +2538,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def append_pet_note_with_http_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -2692,6 +2698,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def attach_pet_files_with_http_info(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -2859,6 +2866,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def attach_pet_image_with_http_info(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -3046,6 +3054,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def create_adoption_with_http_info(%__MODULE__{} = api, adoption, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -3174,6 +3183,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def delete_pet_with_http_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -3379,6 +3389,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -3556,6 +3567,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def find_pets_born_on_with_http_info(%__MODULE__{} = api, born_on, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -3715,6 +3727,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def find_pets_by_status_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -3944,6 +3957,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -4118,6 +4132,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -4296,6 +4311,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def get_pet_avatar_with_http_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -4462,6 +4478,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -4637,6 +4654,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def get_pet_by_id_with_http_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -4806,6 +4824,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def get_pet_by_name_with_http_info(%__MODULE__{} = api, name, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -5000,6 +5019,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def get_pet_by_note_with_http_info(%__MODULE__{} = api, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -5198,6 +5218,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def get_pet_passport_with_http_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -5364,6 +5385,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -5556,6 +5578,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -5748,6 +5771,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -5938,6 +5962,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def get_pet_summary_with_http_info(%__MODULE__{} = api, pet_id, as_of, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -6180,6 +6205,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -6560,6 +6586,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def get_staging_pet_info_with_http_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -6725,6 +6752,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def list_pet_archive_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -6868,6 +6896,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def list_pet_catalog_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -7084,6 +7113,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def list_pet_events_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -7257,6 +7287,7 @@ defmodule PetstoreClient.Api.PetApi do
   # One page of the list: the first when `page_url` is nil, else the URL the Link header or the body named.
   defp list_pet_feed_page(%__MODULE__{} = api, options, opts, page_url) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -7434,6 +7465,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def list_pet_matches_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -7582,6 +7614,7 @@ defmodule PetstoreClient.Api.PetApi do
   # One page of the list: the first when `page_url` is nil, else the URL the Link header or the body named.
   defp list_pet_next_url_page(%__MODULE__{} = api, options, opts, page_url) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -7752,6 +7785,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def list_pet_notes_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -7928,6 +7962,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def list_pet_offsets_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -8127,6 +8162,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def list_pet_page_numbers_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -8322,6 +8358,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def list_pets_after_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -8511,6 +8548,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def post_note_with_http_info(%__MODULE__{} = api, post_note_request, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -8637,6 +8675,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -8785,6 +8824,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def read_pet_as_machine_with_http_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -8961,6 +9001,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -9107,6 +9148,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def register_pet_webhook_with_http_info(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -9316,6 +9358,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -9517,6 +9560,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def search_pets_by_owner_with_http_info(%__MODULE__{} = api, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -9810,6 +9854,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -9970,6 +10015,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -10127,6 +10173,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -10302,6 +10349,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -10468,6 +10516,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def set_pet_preferences_with_http_info(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -10714,6 +10763,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def update_pet_with_http_info(%__MODULE__{} = api, pet_id, pet, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -10795,11 +10845,11 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer() - ID of the pet to update
     * `pet_profile_update` - PetProfileUpdate
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written) and `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -10874,15 +10924,23 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
     _ =
-      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+      Keyword.validate!(opts, [
+        :timeout,
+        :headers,
+        :max_retries,
+        :raw_query,
+        :raw_body,
+        :cancellation_token
+      ])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
-    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    # `max_retries`, `raw_query` and `raw_body`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -11033,6 +11091,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def upload_pet_certificate_with_http_info(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -11195,6 +11254,7 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def upload_pet_document_with_http_info(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -11397,6 +11457,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -11570,6 +11631,7 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the

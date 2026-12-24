@@ -5430,6 +5430,7 @@ class PetApi extends BaseApi implements PetApiInterface
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
             rawQuery: $options?->rawQuery,
+            extraBody: $options?->rawBody,
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'updatePetProfile',
             urlTemplate: '/pet/{petId}/profile',

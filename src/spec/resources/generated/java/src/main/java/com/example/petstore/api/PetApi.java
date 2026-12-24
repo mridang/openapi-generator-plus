@@ -6359,6 +6359,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -6379,7 +6380,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "updatePetProfile",
         "/pet/{petId}/profile",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**

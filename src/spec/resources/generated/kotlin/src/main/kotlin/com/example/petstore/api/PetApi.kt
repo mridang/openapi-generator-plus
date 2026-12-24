@@ -3973,7 +3973,7 @@ class PetApi :
      * A property that is left out keeps its value, and a property that is null is cleared.
      * @param petId ID of the pet to update (required)
      * @param petProfileUpdate  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun updatePetProfile(
@@ -3998,6 +3998,7 @@ class PetApi :
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.updatePetProfile"
         }
@@ -4026,6 +4027,7 @@ class PetApi :
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
             operationId = "updatePetProfile",
             urlTemplate = "/pet/{petId}/profile",
         )

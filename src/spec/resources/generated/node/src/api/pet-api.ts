@@ -5926,7 +5926,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * A property that is left out keeps its value, and a property that is null is cleared.
    * @param petId ID of the pet to update (required)
    * @param petProfileUpdate  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @throws {ApiException} if fails to make API call
    */
   async updatePetProfile(
@@ -5943,7 +5943,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Update a part of a pet's profile (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @throws {ApiException} if fails to make API call
    */
   async updatePetProfileWithHttpInfo(

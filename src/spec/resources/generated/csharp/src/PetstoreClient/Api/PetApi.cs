@@ -6502,6 +6502,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);

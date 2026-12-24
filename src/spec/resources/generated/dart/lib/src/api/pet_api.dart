@@ -6164,6 +6164,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
     );
   }
