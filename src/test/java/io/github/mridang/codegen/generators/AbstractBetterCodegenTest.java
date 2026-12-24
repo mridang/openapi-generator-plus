@@ -6514,4 +6514,44 @@ class AbstractBetterCodegenTest {
         assertTrue(Map.class.isAssignableFrom(
                 DefaultCodegen.class.getDeclaredField("schemaCodegenPropertyCache").getType()));
     }
+
+  /**
+   * A model that holds typed extra keys is typed while its model is built, which is not an operation: the
+   * warning that an operation declares an inline schema with no model must not print for it (#836).
+   */
+  @Test
+  void aModelWithTypedExtraKeysDoesNotWarnThatAnOperationDeclaresAnInlineSchema(@TempDir Path dir)
+      throws IOException {
+    final ch.qos.logback.classic.Logger logger = (ch.qos.logback.classic.Logger)
+        org.slf4j.LoggerFactory.getLogger(io.github.mridang.codegen.generators.operation.OperationTypes.class);
+    final ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent> appender =
+        new ch.qos.logback.core.read.ListAppender<>();
+    appender.start();
+    logger.addAppender(appender);
+    try {
+      ProbeGenerator.generateText("node-plus", """
+          openapi: 3.0.3
+          info: {title: Probe, version: 1.0.0}
+          paths:
+            /a:
+              get:
+                operationId: getA
+                responses:
+                  '204': {description: done}
+          components:
+            schemas:
+              Tally:
+                type: object
+                properties:
+                  label: {type: string}
+                additionalProperties: {type: integer, format: int32}
+          """, dir);
+    } finally {
+      logger.detachAppender(appender);
+    }
+    assertEquals(List.of(), appender.list.stream()
+        .map(ch.qos.logback.classic.spi.ILoggingEvent::getFormattedMessage)
+        .filter(message -> message.contains("declares no model"))
+        .toList());
+  }
 }
