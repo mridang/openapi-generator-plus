@@ -652,6 +652,7 @@ async fn the_call_hook_reaches_every_api_group_of_the_client() {
 #[test]
 /* bhv: misc187 */
 fn a_client_built_without_a_host_or_token_takes_each_from_the_environment_when_not_passed() {
+    let _guard = ENV_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     std::env::set_var("{{envBaseUrlVariable}}", "https://env.example.com");
     std::env::set_var("{{envTokenVariable}}", "env-token");
     let built = {{clientClassName}}::with_token(None, None, None);

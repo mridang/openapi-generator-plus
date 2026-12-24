@@ -4187,6 +4187,27 @@ async fn a_call_gets_one_generated_idempotency_key_and_every_retry_redirect_and_
     assert!(sent_header(&server, "Cookie")[0].is_some());
     assert_eq!(None, sent_header(&elsewhere, "Cookie")[1]);
 
+    /* A call the document does not describe goes the same way. */
+    let server = RawServer::serve(|conn| {
+        let status = if conn.hit == 1 { 503 } else { 200 };
+        let _ = conn.head(status, &["Retry-After: 0", "Content-Length: 0"]);
+    });
+    let (hook, log) = RecordingHook::new();
+    let options = TransportOptions::builder()
+        .idempotency_header("{{{idempotency.exampleHeader}}}")
+        .build()
+        .expect("valid options");
+    {{clientClassName}}::with_token(Some(&server.url("")), Some("token"), Some(options))
+        .expect("a client")
+        .with_call_hook(hook)
+        .request("POST", "/undocumented", None, None, None, Some(RequestOptions::new().max_retries(1)))
+        .await
+        .expect("the retry succeeds");
+    let keys = sent_header(&server, "{{{idempotency.exampleHeader}}}");
+    assert_eq!(2, keys.len());
+    assert!(keys[0].is_some() && keys[0] == keys[1], "got: {keys:?}");
+    assert_eq!(1, log.retries.lock().unwrap().len());
+
     /* The hook may replace the key, one of the caller's included, and its value is
      * then the one repeated. */
     for own in [None, Some(DeletePetOptions::new().header("{{{idempotency.exampleHeader}}}", "mine"))] {
