@@ -521,7 +521,7 @@ export abstract class AbstractApiClient implements ApiClient {
       };
       const retryable =
         response != null
-          ? AbstractApiClient.isRetryableStatus(response.statusCode)
+          ? AbstractApiClient.shouldRetry(response.statusCode, response.headers?.get('x-should-retry'))
           : AbstractApiClient.isRetryableFailure(failure, method);
       if (!retryable || spent || attemptNumber >= maxRetries) {
         return finish();
@@ -852,6 +852,29 @@ export abstract class AbstractApiClient implements ApiClient {
     return status === 408 || status === 409 || status === 429 || (status >= 500 && status <= 599 && status !== 501);
   }
 
+  /**
+   * Whether a response is worth another attempt. An `X-Should-Retry` header of `true` or `false`
+   * decides for a status of 400 or more; without it, or with another value, the status decides.
+   * A status below 400 is never retried.
+   *
+   * @param status the response status code
+   * @param hint the `X-Should-Retry` header value, if any
+   * @returns true when the request is worth repeating
+   */
+  static shouldRetry(status: number, hint: string | undefined): boolean {
+    if (status < 400) {
+      return false;
+    }
+    const text = (hint ?? '').trim().toLowerCase();
+    if (text === 'true') {
+      return true;
+    }
+    if (text === 'false') {
+      return false;
+    }
+    return AbstractApiClient.isRetryableStatus(status);
+  }
+
   /** Network errors that are TLS or certificate failures: the same answer comes back on every attempt. */
   private static readonly tlsFailures = new WeakSet<object>();
 
@@ -883,7 +906,7 @@ export abstract class AbstractApiClient implements ApiClient {
 
   /**
    * How long to wait before retry number `attempt` (0 for the first retry):
-   * the server's `Retry-After` (seconds or an HTTP date) capped at 60 s, else
+   * the server's `Retry-After-Ms` (milliseconds), else its `Retry-After` (seconds or an HTTP date), capped at 60 s, else
    * 0.5 s doubling to 8 s with up to 25% jitter taken off.
    *
    * @param attempt zero-based index of the retry
@@ -891,11 +914,24 @@ export abstract class AbstractApiClient implements ApiClient {
    * @returns the delay in milliseconds
    */
   private retryDelayMs(attempt: number, headers: ResponseHeaders | undefined): number {
-    const asked = AbstractApiClient.retryAfterMillis(headers?.get('retry-after'), this.clock.now());
+    const asked =
+      AbstractApiClient.retryAfterMsMillis(headers?.get('retry-after-ms')) ??
+      AbstractApiClient.retryAfterMillis(headers?.get('retry-after'), this.clock.now());
     if (asked !== null) {
       return asked;
     }
     return Math.min(500 * 2 ** attempt, 8000) * (1 - 0.25 * this.jitterSample());
+  }
+
+  /**
+   * The wait a `Retry-After-Ms` header asks for (milliseconds, digits with an optional fraction), capped at 60 s.
+   *
+   * @param value the header value, if any
+   * @returns the wait in milliseconds, or null when there is no usable value
+   */
+  static retryAfterMsMillis(value: string | undefined): number | null {
+    const text = (value ?? '').trim();
+    return /^[0-9]+(\.[0-9]+)?$/.test(text) ? Math.min(Math.floor(Number(text)), 60_000) : null;
   }
 
   /**
