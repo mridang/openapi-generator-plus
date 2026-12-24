@@ -147,6 +147,7 @@ module Petstore::Client
       @problems = Api::ProblemsApi.new(api_client, config, authenticator, schemes)
       @store = Api::StoreApi.new(api_client, config, authenticator, schemes)
       @tasks = Api::TasksApi.new(api_client, config, authenticator, schemes)
+      @generic_api = Api::BaseApi.new(api_client, config, first_credential)
     end
 
     # Releases the HTTP stack this client built (connection pool and sockets).
@@ -162,6 +163,28 @@ module Petstore::Client
     # @return [void]
     def close
       @api_client.close
+    end
+
+    # Sends a request to an endpoint the specification does not describe. It goes
+    # through the same pipeline as a documented call: the client's authenticator,
+    # the default headers, the call hook (operation id +request+, the path as the
+    # URL template), retries, redirects, the timeout and cancellation.
+    #
+    # @param method [String, Symbol] one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case
+    # @param path [String] a path that starts with +/+ (joined to the base URL) or an
+    #   absolute +http://+ or +https://+ URL (used as it is); a +?+ in it starts the query
+    # @param query [Hash{String => Object}, nil] query values: a string, number or boolean, or
+    #   a list of those (the key repeats); a +nil+ value is left out
+    # @param headers [Hash{String => String}, nil] headers that win over the default headers
+    # @param body [Object, nil] any JSON value, sent as JSON unless +headers+ name another
+    #   content type; nil sends no body
+    # @param options [RequestOptions, nil] the +timeout+, +max_retries+ and +cancellation_token+ of this call
+    # @return [ApiResult] the status, headers and raw body of the response; its data is the
+    #   decoded JSON when the response is JSON and not empty, else nil
+    # @raise [ArgumentError] if the method or the path is not valid, before anything is sent
+    # @raise [Errors::ApiException] if the server answers with a non-2xx status
+    def request(method, path, query = nil, headers = nil, body = nil, options = nil)
+      @generic_api.request(method, path, query, headers, body, options)
     end
 
     # Creates a client authenticated with a static Bearer token.

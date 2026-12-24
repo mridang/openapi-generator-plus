@@ -149,12 +149,74 @@ module Petstore::Client
     # forbids non-finite numeric literals; Ruby's JSON.generate accepts
     # them by default). Aligns Ruby with the 10 SDKs that already reject
     # non-finite floats on both encode and decode.
-    def self.serialize(object)
-      sanitized = sanitize_for_serialization(object)
-      JSON.generate(sanitized, allow_nan: false).gsub(exact_number_pattern, '\\1')
+    #
+    # With +raw_body+ the fields of that Hash are merged into the top level of
+    # the JSON object after the documented properties, in the order of the Hash:
+    # a key named like a documented property replaces its value where it
+    # stands, any other key is added at the end, and a +nil+ value is written
+    # as +null+. A +nil+ +object+ is an empty object, so the Hash is the whole
+    # body.
+    #
+    # @param object [Object, nil] the value to write
+    # @param raw_body [Hash{String => Object}, nil] the extra fields of the top-level object
+    # @return [String] the JSON text
+    # @raise [ArgumentError] if +raw_body+ is given and +object+ is not written as a JSON object
+    def self.serialize(object, raw_body = nil)
+      sanitized = begin
+        sanitize_for_serialization(object)
+      rescue StandardError => e
+        raise Errors::SerializationException.new("Failed to serialize object to JSON: #{e.message}", e)
+      end
+      sanitized = merge_raw_body(sanitized, raw_body) unless raw_body.nil?
+      begin
+        JSON.generate(sanitized, allow_nan: false).gsub(exact_number_pattern, '\\1')
+      rescue StandardError => e
+        raise Errors::SerializationException.new("Failed to serialize object to JSON: #{e.message}", e)
+      end
+    end
+
+    # Serialize a free-form JSON value, as the body of a +request+ call: a Hash
+    # keeps the order of its keys and its +nil+ values (written as +null+).
+    #
+    # @param value [Object] the JSON value
+    # @return [String] the JSON text
+    def self.serialize_json_value(value)
+      JSON.generate(raw_json_value(value), allow_nan: false).gsub(exact_number_pattern, '\\1')
     rescue StandardError => e
       raise Errors::SerializationException.new("Failed to serialize object to JSON: #{e.message}", e)
     end
+
+    # The tree of a JSON object with the fields of +raw_body+ merged in.
+    #
+    # @param tree [Hash, nil] the sanitized document; +nil+ stands for an empty object
+    # @param raw_body [Hash{String => Object}] the extra fields
+    # @return [Hash] a new object
+    # @raise [ArgumentError] if +tree+ is not a JSON object
+    def self.merge_raw_body(tree, raw_body)
+      tree = {} if tree.nil?
+      raise ArgumentError, 'rawBody can only be added to a JSON object body' unless tree.is_a?(Hash)
+
+      merged = tree.dup
+      raw_body.each do |name, value|
+        existing = merged.key?(name) ? name : merged.keys.find { |candidate| candidate.to_s == name.to_s }
+        merged[existing || name.to_s] = raw_json_value(value)
+      end
+      merged
+    end
+    private_class_method :merge_raw_body
+
+    # A free-form value of a raw body as JSON data: a Hash keeps its order and
+    # its +nil+ values, a list keeps its shape, anything else is written as a
+    # property of a model would be.
+    def self.raw_json_value(value)
+      case value
+      when Hash then value.to_h { |key, item| [key.to_s, raw_json_value(item)] }
+      when Array then value.map { |item| raw_json_value(item) }
+      when nil then nil
+      else sanitize_for_serialization(value)
+      end
+    end
+    private_class_method :raw_json_value
 
     # The marker of a number written with every digit, see EXACT_NUMBER_PREFIX.
     def self.exact_number_pattern
