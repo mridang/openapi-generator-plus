@@ -5501,7 +5501,7 @@ class TestUnauthorizedReplay:
 
         assert len(server.requests) == 1
 
-    @pytest.mark.bhv("retries063")
+    @pytest.mark.bhv("langpython241")
     async def test_the_replay_after_a_401_goes_on_with_the_retry_count_of_the_call(
         self, scripted: Any
     ) -> None:

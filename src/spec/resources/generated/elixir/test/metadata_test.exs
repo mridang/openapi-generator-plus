@@ -167,7 +167,7 @@ defmodule PetstoreClient.Models.MetadataTest do
       assert data["other"] == "y"
     end
 
-    @tag bhv: "models010"
+    @tag bhv: "langelixir128"
     test "an additional property named like an unset declared property is not written" do
       metadata = %PetstoreClient.Models.Metadata{
         additional_properties: %{"createdAt" => "x", "other" => "y"}

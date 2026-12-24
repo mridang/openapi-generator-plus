@@ -115,7 +115,7 @@ class ComposedSchemaTest {
     @Test
     @Tag("langjava070")
     @DisplayName("a union prints the value it holds, not a class name and an identity hash")
-    void aUnionPrintsTheValueItHoldsNotAClassNameAndAnIdentityHash() {
+    void unionPrintsTheValueItHoldsNotAClassNameAndAnIdentityHash() {
         {{modelPackage}}.Medication aspirin = Objects.requireNonNull(
                 serializer.deserialize("{\"drugName\":\"aspirin\"}", {{modelPackage}}.Medication.class));
         assertThat({{modelPackage}}.PetTreatment.ofMedication(aspirin).toString())

@@ -996,7 +996,7 @@ class DefaultApiClientUnitTest {
   @DisplayName(
       "a transport default header or a NUL byte in a header value is refused with the same text"
           + " before sending")
-  void aTransportDefaultHeaderOrANulByteInAHeaderValueIsRefusedWithTheSameTextBeforeSending() {
+  void transportDefaultHeaderOrANulByteInAHeaderValueIsRefusedWithTheSameTextBeforeSending() {
     RecordingHttpClient transport = new RecordingHttpClient();
     DefaultApiClient withDefault =
         new DefaultApiClient(
@@ -4223,7 +4223,7 @@ class DefaultApiClientUnitTest {
   @Test
   @Tag("streaming046")
   @DisplayName("a negative body length is refused with one text and the argument error")
-  void aNegativeBodyLengthIsRefusedWithOneTextAndTheArgumentError() {
+  void negativeBodyLengthIsRefusedWithOneTextAndTheArgumentError() {
     var stream = new java.io.ByteArrayInputStream(new byte[0]);
     var error =
         org.junit.jupiter.api.Assertions.assertThrows(

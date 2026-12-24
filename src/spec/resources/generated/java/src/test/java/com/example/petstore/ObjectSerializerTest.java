@@ -121,7 +121,7 @@ class ObjectSerializerTest {
     @Tag("langjava081")
     @DisplayName(
         "a parameter value that is not a finite number is refused with the body refusal text")
-    void aParameterValueThatIsNotAFiniteNumberIsRefusedWithTheBodyRefusalText() {
+    void parameterValueThatIsNotAFiniteNumberIsRefusedWithTheBodyRefusalText() {
       SerializationException nan =
           assertThrows(SerializationException.class, () -> ObjectSerializer.stringify(Double.NaN));
       assertEquals("Non-finite double value 'NaN' is not permitted by RFC 8259", nan.getMessage());

@@ -5,6 +5,8 @@ DefaultApiClient.static buildDispatcher(transportOptions: TransportOptions): Pro
 Defaults.readonly ratio?: Decimal | undefined [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency
 EdgeCases.readonly cutoff?: Temporal.PlainTime | undefined [uses temporal-spec:Temporal.PlainTime] | format: time and duration map to the Temporal types of temporal-polyfill; JavaScript has no built-in Temporal yet
 EdgeCases.readonly retryAfter?: Temporal.Duration | undefined [uses temporal-spec:Temporal.Duration] | format: time and duration map to the Temporal types of temporal-polyfill; JavaScript has no built-in Temporal yet
+GetAdoptionOptions.readonly maxFee?: Decimal | undefined [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency
+GetAdoptionOptions.readonly minFee?: Decimal | undefined [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency
 GetNativeValuesOptions.readonly amount?: Decimal | undefined [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency
 GetNativeValuesOptions.readonly delay?: Temporal.Duration | undefined [uses temporal-spec:Temporal.Duration] | format: time and duration map to the Temporal types of temporal-polyfill; JavaScript has no built-in Temporal yet
 NativeValues.readonly amount?: Decimal | undefined [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency
