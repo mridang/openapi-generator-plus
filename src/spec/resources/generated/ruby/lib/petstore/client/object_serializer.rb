@@ -193,7 +193,7 @@ module Petstore::Client
     # @return [Hash] a new object
     # @raise [ArgumentError] if +tree+ is not a JSON object
     def self.merge_raw_body(tree, raw_body)
-      tree = {} if tree.nil?
+      tree ||= {} #: Hash[untyped, untyped]
       raise ArgumentError, 'rawBody can only be added to a JSON object body' unless tree.is_a?(Hash)
 
       merged = tree.dup
