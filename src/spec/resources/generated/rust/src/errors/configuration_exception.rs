@@ -15,9 +15,7 @@ use std::fmt;
 /// or called in the wrong order: a proxy URL that does not parse or is not
 /// http(s), a CA certificate file that cannot be read or parsed, a zero or
 /// negative timeout or response size limit, a stream setting out of range, a content decoder name or an idempotency
-/// header name that is not an HTTP token, a server variable outside its enum, a raw query that is not URL query text, a malformed argument (bad
-/// negative timeout or response size limit, a stream setting out of range, a content decoder name that is not
-/// an HTTP token, a server variable outside its enum, a raw query that is not URL query text, a raw body on a body that is not a JSON object, an unknown method or a path of `request`, a malformed argument (bad
+/// header name that is not an HTTP token, a server variable outside its enum, a raw query that is not URL query text, a raw body on a body that is not a JSON object, an unknown method or a path of `request`, a malformed argument (bad
 /// credentials, a missing required parameter, a header or cookie value that
 /// would corrupt the HTTP message, a malformed request URL), or a call made in
 /// the wrong state (a closed client, an authenticator used before its API

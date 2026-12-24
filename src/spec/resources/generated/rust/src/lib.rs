@@ -24,12 +24,12 @@ pub(crate) mod event_stream;
 /* The carriers of a JSON Lines response and of a server-sent events response. */
 pub mod json_lines_stream;
 /* The lazy items and pages of a paged list, and the parser of the Link header it follows. */
-pub mod api_http_response;
-pub mod api_result;
-pub mod api_stream_response;
 pub(crate) mod link_header;
 pub mod paginator;
 /* The settings of one `request` call on the client. */
+pub mod api_http_response;
+pub mod api_result;
+pub mod api_stream_response;
 pub mod request_options;
 pub mod server_sent_event;
 pub mod sse_stream;
