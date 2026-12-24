@@ -7727,7 +7727,7 @@ public class DefaultApiClientUnitTest
     }
 
     private static ResponseHeaders Named(string name, string value) =>
-        ResponseHeaders.From(new Dictionary<string, string> { [name.ToLowerInvariant()] = value });
+        ResponseHeaders.From(new Dictionary<string, string> { [name] = value });
 
     private static ResponseHeaders Header(string retryAfter) =>
         ResponseHeaders.From(new Dictionary<string, string> { ["retry-after"] = retryAfter });
