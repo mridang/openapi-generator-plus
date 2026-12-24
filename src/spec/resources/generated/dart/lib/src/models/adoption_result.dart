@@ -14,7 +14,7 @@ import '../object_serializer.dart';
 import 'approved_adoption.dart';
 import 'rejected_adoption.dart';
 
-/// AdoptionResult The decision on an adoption, discriminated by outcome
+/// The decision on an adoption, discriminated by outcome
 class AdoptionResult {
   final Object? _value;
 

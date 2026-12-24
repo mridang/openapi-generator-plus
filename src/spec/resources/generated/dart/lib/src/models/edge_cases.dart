@@ -16,7 +16,7 @@ import 'model_error.dart';
 import 'result.dart';
 import 'separator.dart';
 
-/// EdgeCases Edge-case property shapes mirrored from real protobuf-derived specs.
+/// Edge-case property shapes mirrored from real protobuf-derived specs.
 /// Typed enum for EdgeCases.phase.
 enum EdgeCasesPhaseEnum {
   /// Represents the value 'In-Stock'.

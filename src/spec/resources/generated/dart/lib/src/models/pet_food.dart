@@ -14,7 +14,7 @@ import '../object_serializer.dart';
 import 'dry_food.dart';
 import 'wet_food.dart';
 
-/// PetFood Food for pets, discriminated by foodType
+/// Food for pets, discriminated by foodType
 class PetFood {
   final Object? _value;
 

@@ -14,7 +14,7 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
-/// Reference A numeric or textual reference, with no discriminator
+/// A numeric or textual reference, with no discriminator
 class Reference {
   /// The decoded payload. For a `string`/`byte` variant this is a
   /// [Uint8List]; for an array variant a [List]; for an object variant the

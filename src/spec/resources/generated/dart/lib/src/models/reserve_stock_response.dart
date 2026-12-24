@@ -14,7 +14,7 @@ import '../object_serializer.dart';
 import 'reservation.dart';
 import 'reservation_receipt.dart';
 
-/// ReserveStockResponse One of the success responses of reserveStock.
+/// One of the success responses of reserveStock.
 class ReserveStockResponse {
   final Object? _value;
 

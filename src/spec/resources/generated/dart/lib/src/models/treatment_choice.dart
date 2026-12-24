@@ -14,7 +14,7 @@ import '../object_serializer.dart';
 import 'medication.dart';
 import 'surgery.dart';
 
-/// TreatmentChoice A medication or a surgery, without a discriminator
+/// A medication or a surgery, without a discriminator
 class TreatmentChoice {
   final Object? _value;
 

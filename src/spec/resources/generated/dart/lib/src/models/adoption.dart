@@ -11,7 +11,7 @@ import '../object_serializer.dart';
 
 import 'coverage.dart';
 
-/// Adoption An adoption request for a pet
+/// An adoption request for a pet
 /// Typed enum for Adoption.status.
 enum AdoptionStatusEnum {
   /// Represents the value 'pending'.

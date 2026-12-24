@@ -16,7 +16,7 @@ import '../object_serializer.dart';
 
 import 'shelf_slot.dart';
 
-/// AuditShelvesResponse One of the success responses of auditShelves.
+/// One of the success responses of auditShelves.
 class AuditShelvesResponse {
   /// The decoded payload. For a `string`/`byte` variant this is a
   /// [Uint8List]; for an array variant a [List]; for an object variant the

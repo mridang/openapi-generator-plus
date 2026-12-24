@@ -15,7 +15,7 @@ import 'category.dart';
 import 'geo_point.dart';
 import 'tag.dart';
 
-/// Pet A pet in the store. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+/// A pet in the store. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
 /// See <https://example.com/docs/pet> Learn more about the Pet model
 /// Typed enum for Pet.status.
 enum PetStatusEnum {

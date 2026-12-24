@@ -737,6 +737,7 @@ langdart111 | A bounded read of a refused stream returns the response a buffered
 langdart112 | The Makefile has the targets the other SDKs have for install, build and static analysis
 langdart113 | A pattern with start and end anchors refuses a second line and a trailing line feed
 langdart114 | A negative interval or lifetime in a device authorization response counts as zero
+langdart115 | The operation docs name the server argument and all four per-call settings, and the examples of an option stand on its class only
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
 langelixir002 | A server variable must declare a default value, and omitting it is an error.
 langelixir003 | An array body where an object is expected raises a serialization error rather than an access error.

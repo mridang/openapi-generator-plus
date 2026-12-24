@@ -15,7 +15,7 @@ import 'category.dart';
 import 'geo_point.dart';
 import 'tag.dart';
 
-/// PetWithOwner A pet record extended with owner information
+/// A pet record extended with owner information
 /// Typed enum for PetWithOwner.status.
 enum PetWithOwnerStatusEnum {
   /// Represents the value 'available'.

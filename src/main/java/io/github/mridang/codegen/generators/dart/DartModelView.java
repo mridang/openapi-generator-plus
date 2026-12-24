@@ -74,8 +74,7 @@ public final class DartModelView {
         if (!has(model.description)) {
             return ModelSentence.of(view).about(model.classname);
         }
-        final String text = docs.comment(text(model.description));
-        return view.enumeration() ? text : model.classname + " " + text;
+        return docs.comment(text(model.description));
     }
 
     private void describe(Map<String, Object> out) {

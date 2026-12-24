@@ -13,7 +13,7 @@ import '../object_serializer.dart';
 
 import 'medication.dart';
 
-/// Tally A count per label, or a medication
+/// A count per label, or a medication
 class Tally {
   final Object? _value;
 

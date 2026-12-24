@@ -12,7 +12,7 @@ import '../object_serializer.dart';
 import 'medication.dart';
 import 'surgery.dart';
 
-/// PetTreatment A treatment that can match a medication, a surgery, or both
+/// A treatment that can match a medication, a surgery, or both
 class PetTreatment {
   /* anyOf is NOT exclusive: a wire payload may satisfy several variants at
      once (e.g. a body carrying both Medication and Surgery fields). Retaining

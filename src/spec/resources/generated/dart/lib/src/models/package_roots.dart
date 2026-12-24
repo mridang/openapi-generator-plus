@@ -9,7 +9,7 @@
 
 import '../object_serializer.dart';
 
-/// PackageRoots Read the name through {@link java} and {@code system}, as the prose says.
+/// Read the name through {@link java} and {@code system}, as the prose says.
 /// Typed enum for PackageRoots.kind.
 enum PackageRootsKindEnum {
   /// Represents the value 'alpha'.

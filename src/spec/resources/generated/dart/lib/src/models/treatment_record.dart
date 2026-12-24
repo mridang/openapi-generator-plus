@@ -12,7 +12,7 @@ import '../object_serializer.dart';
 import 'medication.dart';
 import 'surgery.dart';
 
-/// TreatmentRecord Same members as PetTreatment declared in non-alphabetical order
+/// Same members as PetTreatment declared in non-alphabetical order
 class TreatmentRecord {
   /* anyOf is NOT exclusive: a wire payload may satisfy several variants at
      once (e.g. a body carrying both Medication and Surgery fields). Retaining

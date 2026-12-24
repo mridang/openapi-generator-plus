@@ -14,7 +14,7 @@ import '../object_serializer.dart';
 import 'shelf_counts.dart';
 import 'shelf_slot.dart';
 
-/// CountShelvesResponse One of the success responses of countShelves.
+/// One of the success responses of countShelves.
 class CountShelvesResponse {
   final Object? _value;
 

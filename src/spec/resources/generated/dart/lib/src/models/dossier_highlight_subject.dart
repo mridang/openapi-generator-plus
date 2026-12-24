@@ -14,7 +14,7 @@ import '../object_serializer.dart';
 import 'dossier_letter.dart';
 import 'dossier_parcel.dart';
 
-/// DossierHighlightSubject The thing that was highlighted
+/// The thing that was highlighted
 class DossierHighlightSubject {
   final Object? _value;
 
