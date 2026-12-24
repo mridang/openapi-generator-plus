@@ -1642,6 +1642,16 @@ No text carries parser detail or the name of a class of the platform.
 - Several cookie credentials are written in the order of the security requirement, never sorted, and an empty `Cookie` header from the caller is treated as absent.
 - The API class carries the tag description and the tag's external documentation in every SDK that has a class (Dart documents the class, not the interface), and a deprecated operation is marked on the interface member wherever the language has one (Go and Python included).
 
+## D405: The OpenTelemetry adapters and recipes set no span status description and no instrument description
+
+**Context.** [#780](https://github.com/mridang/openapi-generator-plus/issues/780): the Rust adapter and the Ruby, Elixir and Swift recipes set the error status of the span with the error type as its description, and the other adapters and recipes set none. D141 says they record the same span and the same instruments and was silent on both texts.
+
+**Options considered.** (1) Every adapter writes the error type as the description. (2) Every adapter writes no description and no instrument description.
+
+**Decision.** Option 2, the form that the Java, Kotlin, C#, Python, Node, Go, PHP and Dart adapters already had. The span status of a call that ends with a status of 400 or more, or with an error, is the error code with an empty description; the `error.type` attribute carries the type. The counter and the histogram are created with a name and a unit only.
+
+**Consequences.** The Rust adapter and the Ruby, Elixir and Swift recipes change, and their recipe tests assert the empty description. Nothing else changes.
+
 ## Decision numbers in use
 
 D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
