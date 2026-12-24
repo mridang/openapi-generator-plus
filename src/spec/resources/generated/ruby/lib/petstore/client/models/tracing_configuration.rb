@@ -61,7 +61,6 @@ module Petstore::Client
 
           value
         end
-
         # The +TracingConfiguration2+ variant of a built TracingConfiguration value.
         #
         # @param value [Object] the result of build

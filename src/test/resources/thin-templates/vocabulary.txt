@@ -1974,6 +1974,14 @@ collection vendorExtensions.nodeView.wrapperDiscriminators
 collection vendorExtensions.nodeView.writesNullNames
 collection gapBlocks
 collection fieldRows
+collection rbiDeclarations
+collection rbiGaps
+collection rbiComments
+collection rbiDepth
+collection rbiSignatures
+collection rbiLines
+collection rbiWrapped
+collection rbiParameters
 collection rubyHeaderNames
 collection rubyHeaderDescriptions
 collection rubyHeaderVersions

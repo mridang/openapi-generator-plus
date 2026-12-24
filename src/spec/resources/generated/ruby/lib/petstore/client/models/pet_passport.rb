@@ -62,7 +62,7 @@ module Petstore::Client
       openapi_formats = {
         thumbnail: 'byte',
         scans: 'byte[]',
-        biometric_chip: 'byte'
+        biometric_chip: 'byte',
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 
@@ -71,14 +71,16 @@ module Petstore::Client
       # whose key must be present, and the optional ones with a schema default
       # (D222), whose nil was set by the caller.
       # @type var required_nullable: Hash[Symbol, bool]
-      required_nullable = {}
+      required_nullable = {
+      }
       REQUIRED_NULLABLE = required_nullable.freeze
 
       # Properties declared +format: password+. #inspect prints them as +***+
       # so a logged model never carries the secret; the value itself is
       # unchanged and still sent and decoded like any other string.
       # @type var password_attributes: Hash[Symbol, bool]
-      password_attributes = {}
+      password_attributes = {
+      }
       PASSWORD_ATTRIBUTES = password_attributes.freeze
       private_constant :PASSWORD_ATTRIBUTES
 

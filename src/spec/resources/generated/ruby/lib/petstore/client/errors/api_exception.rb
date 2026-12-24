@@ -238,7 +238,7 @@ module Petstore::Client
       #
       # @return [Hash{String => String, Array<String>}]
       def rendered_headers
-        rendered = {} # : Hash[String, String | Array[String]]
+        rendered = {} #: Hash[String, String | Array[String]]
         (response_headers || ResponseHeaders.new).to_h.each do |name, values|
           masked = ::Petstore::Client::TransportOptions.sensitive_header?(name) ||
                    CREDENTIAL_RESPONSE_HEADERS.include?(name.to_s.downcase)

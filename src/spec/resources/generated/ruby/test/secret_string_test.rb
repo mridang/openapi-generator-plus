@@ -10,7 +10,7 @@ describe Petstore::Client::SecretString do
   it 'every default text form prints the placeholder and never the value' do
     secret = Petstore::Client::SecretString.new('hunter2')
     _(secret.to_s).must_equal '***'
-    _(secret.to_s).must_equal '***'
+    _("#{secret}").must_equal '***'
     _(secret.inspect).wont_include 'hunter2'
     _([secret].inspect).wont_include 'hunter2'
     _(secret.to_json).must_equal '"***"'

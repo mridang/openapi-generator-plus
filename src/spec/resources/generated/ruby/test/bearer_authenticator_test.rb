@@ -82,7 +82,7 @@ describe Petstore::Client::Auth::BearerAuthenticator do
   # rather than the empty-token rule.
   # bhv: authbearer016
   it 'unicode space is not blank so the printable ascii check rejects it' do
-    error = _(lambda {
+    error = _(-> {
       Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', "\u00A0")
     }).must_raise ArgumentError
     _(error.message).must_equal 'Bearer token must contain only printable ASCII characters (RFC 7230 §3.2.6)'
@@ -93,7 +93,7 @@ describe Petstore::Client::Auth::BearerAuthenticator do
   # Also reject non-ASCII.
   # bhv: authbearer012
   it 'rejects CR LF and non ASCII characters per RFC 7230' do
-    _(lambda {
+    _(-> {
       Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', "tok\r\nInjected: yes")
     }).must_raise ArgumentError
   end
@@ -106,14 +106,14 @@ describe Petstore::Client::Auth::BearerAuthenticator do
 
   # bhv: authbearer028
   it 'a bearer token containing CRLF is rejected at construction' do
-    _(lambda {
+    _(-> {
       Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', "tok\r\nInjected: yes")
     }).must_raise ArgumentError
   end
 
   # bhv: authbearer022
   it 'a bearer authenticator rejects a non ASCII token at construction' do
-    _(lambda {
+    _(-> {
       Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', 'ñoño')
     }).must_raise ArgumentError
   end
@@ -133,7 +133,7 @@ describe Petstore::Client::Auth::BearerAuthenticator do
     auth = Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', 'super-secret-token')
     _(auth.inspect).wont_include 'super-secret-token'
     _(auth.to_s).wont_include 'super-secret-token'
-    _(auth.to_s).wont_include 'super-secret-token'
+    _("#{auth}").wont_include 'super-secret-token'
     _(auth.inspect).must_include '***'
     _(auth.inspect).must_include 'host='
   end
@@ -191,7 +191,7 @@ describe Petstore::Client::Auth::BearerAuthenticator do
       ['bearer abc', 'BEARER xyz', 'Bearer Bearer xyz', 'bearerxyz'].each do |token|
         from_static = Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', token, env: {})
         from_provider = Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com',
-                                                                        token_provider: -> { token }, env: {})
+                                                                      token_provider: -> { token }, env: {})
 
         _(from_provider.auth_headers).must_equal from_static.auth_headers
       end
@@ -199,7 +199,7 @@ describe Petstore::Client::Auth::BearerAuthenticator do
 
     # bhv: misc195
     it 'a whitespace only token from a token provider is rejected when the request is made' do
-      error = _(lambda do
+      error = _(-> do
         Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', token_provider: -> { '   ' }, env: {})
           .auth_headers
       end).must_raise ArgumentError
@@ -283,14 +283,14 @@ describe Petstore::Client::Auth::BearerAuthenticator do
 
     # bhv: misc060
     it 'supplying both an API key and an API key provider is refused' do
-      _(lambda {
+      _(-> {
         Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', 'explicit', token_provider: -> { 'p' })
       }).must_raise ArgumentError
     end
 
     # bhv: auth039
     it 'passing both a token and a token provider is rejected with an error' do
-      _(lambda {
+      _(-> {
         Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', 'explicit', token_provider: -> { 'p' })
       }).must_raise ArgumentError
     end
@@ -298,7 +298,7 @@ describe Petstore::Client::Auth::BearerAuthenticator do
     # bhv: auth040
     it 'an environment variable that is set but empty is treated as unset' do
       prefix = Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX
-      _(lambda {
+      _(-> {
         Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', env: { "#{prefix}_TOKEN" => '' })
       }).must_raise ArgumentError
     end
@@ -353,7 +353,7 @@ describe Petstore::Client::Auth::BearerAuthenticator do
 
   # bhv: authbearer026
   it 'a token and a token provider passed together are refused' do
-    _(lambda {
+    _(-> {
       Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', 'explicit', token_provider: -> { 'from-provider' })
     }).must_raise ArgumentError
   end
@@ -391,4 +391,5 @@ describe 'BearerAuthenticator', 'token refusal at construction' do
     _(auth.auth_headers).must_equal({ 'Authorization' => 'Bearer opaque-value' })
     _(auth.inspect).wont_include 'opaque-value'
   end
+
 end

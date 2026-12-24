@@ -591,7 +591,7 @@ describe Petstore::Client::Api::BaseApi do
   it 'an application json response is parsed to an object' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: '{"id":1,"name":"Dogs"}',
-                                            headers: { 'Content-Type' => 'application/json' })
+                                          headers: { 'Content-Type' => 'application/json' })
     )
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -715,7 +715,7 @@ describe Petstore::Client::Api::BaseApi do
   # bhv: misc265
   it 'a redirect to a non HTTP scheme surfaces as an API error carrying the redirect status' do
     response = Petstore::Client::ApiHttpResponse.new(status_code: 302, body: '',
-                                                     headers: { 'location' => 'ftp://example.com/x' })
+                                                   headers: { 'location' => 'ftp://example.com/x' })
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(FixedResponseApiClient.new(response), config)
     err = assert_raises(Petstore::Client::Errors::ApiException) do
@@ -1059,7 +1059,7 @@ describe Petstore::Client::Api::BaseApi do
     refute client.captured_headers.key?('Cookie'),
            'security:[] op must not carry an auth cookie from the client authenticator'
     _(client.captured_url).wont_include 'api_key',
-                                        "security:[] op must not carry an api-key query param, got: #{client.captured_url}"
+      "security:[] op must not carry an api-key query param, got: #{client.captured_url}"
   end
 
   # INHERITED GLOBAL SECURITY — get_pet_by_id declares no security of its own, so
@@ -1238,7 +1238,7 @@ describe Petstore::Client::Api::BaseApi do
       # Response deserialization may fail; we only care about the captured URL
     end
     _(client.captured_url).wont_include 'status=',
-                                        "Expected no status param when options is nil, got: #{client.captured_url}"
+      "Expected no status param when options is nil, got: #{client.captured_url}"
   end
 
   # bhv: options002
@@ -1252,7 +1252,7 @@ describe Petstore::Client::Api::BaseApi do
       # Response deserialization may fail; we only care about the captured URL
     end
     _(client.captured_url).wont_include 'status=',
-                                        "Expected no status param when options is nil, got: #{client.captured_url}"
+      "Expected no status param when options is nil, got: #{client.captured_url}"
   end
 
   # bhv: serializationwire001
@@ -1902,7 +1902,7 @@ describe Petstore::Client::Api::BaseApi do
   it 'a call returning the full response keeps the status code and decodes the bodys union type' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 201, body: '{"foodType":"dry","weightKg":2.5}',
-                                            headers: { 'content-type' => 'application/json' })
+                                          headers: { 'content-type' => 'application/json' })
     )
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -2132,7 +2132,7 @@ describe Petstore::Client::Api::BaseApi do
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
 
-    _(lambda do
+    _(-> do
       filter = Petstore::Client::ObjectSerializer.serialize({ 'nested' => { 'deep' => Float::NAN } })
       test_api.call('GET', '/test/echo', { 'filter' => filter }, {}, nil,
                     ['application/json'], 'application/json', nil)

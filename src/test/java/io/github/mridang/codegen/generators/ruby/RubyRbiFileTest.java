@@ -36,7 +36,7 @@ class RubyRbiFileTest {
                     attr_reader :pin
                   end
                 end
-                """, RubyRbiFile.of("Sdk", """
+                """, rbi("Sdk", """
                 use Sdk::SecretString
 
                 module Sdk::Models
@@ -65,7 +65,7 @@ class RubyRbiFileTest {
                   sig { params(arg0: String).void }
                   def self.access_token=(arg0); end
                 end
-                """, RubyRbiFile.of("Sdk", """
+                """, rbi("Sdk", """
                 module Sdk
                   attr_writer token: String
                   attr_accessor target: String
@@ -90,7 +90,7 @@ class RubyRbiFileTest {
                     PATTERN = T.let(T.unsafe(nil), Regexp)
                   end
                 end
-                """, RubyRbiFile.of("Sdk", """
+                """, rbi("Sdk", """
                 module Sdk
                   # A hook.
                   interface _Hook
@@ -140,7 +140,7 @@ class RubyRbiFileTest {
                     Elem = type_member { { fixed: T.untyped } }
                   end
                 end
-                """, RubyRbiFile.of("Sdk", """
+                """, rbi("Sdk", """
                 module Sdk
                   class Paginator[T, C]
                     include Enumerable[T]
@@ -165,7 +165,7 @@ class RubyRbiFileTest {
                   sig { params(id: String).returns(Event) }
                   def self.new(id:); end
                 end
-                """, RubyRbiFile.of("Sdk", """
+                """, rbi("Sdk", """
                 module Sdk
                   def self.new: (id: String) -> Event
                               | (String) -> Event
@@ -189,7 +189,7 @@ class RubyRbiFileTest {
                   end
                   def self.guard(first, second = T.unsafe(nil), &blk); end
                 end
-                """.formatted(type), RubyRbiFile.of("Sdk", """
+                """.formatted(type), rbi("Sdk", """
                 module Sdk
                   def self.guard: [T] (%1$s first, ?%1$s? second) { () -> T } -> T
                 end
@@ -208,7 +208,7 @@ class RubyRbiFileTest {
                 module SdkExtras
                 end
                 """;
-        assertEquals("", RubyRbiFile.of("Sdk::Client", stubs));
+        assertEquals("", rbi("Sdk::Client", stubs));
         assertEquals("""
                 # typed: true
 
@@ -217,13 +217,13 @@ class RubyRbiFileTest {
 
                 module Sdk::Client
                 end
-                """, RubyRbiFile.of("Sdk::Client", "module Sdk\nend\n" + stubs + "module Sdk::Client\nend\n"));
+                """, rbi("Sdk::Client", "module Sdk\nend\n" + stubs + "module Sdk::Client\nend\n"));
     }
 
     @Test
     void aDeclarationThatCannotBeReadFailsWithItsText() {
         final IllegalArgumentException failure = assertThrows(IllegalArgumentException.class,
-                () -> RubyRbiFile.of("Sdk", "module Sdk\n  alias old new\nend\n"));
+                () -> rbi("Sdk", "module Sdk\n  alias old new\nend\n"));
         assertTrue(String.valueOf(failure.getMessage()).contains("\"alias old new\""), failure.getMessage());
     }
 
@@ -233,7 +233,7 @@ class RubyRbiFileTest {
     void everySignatureFileOfTheGoldenHasTheRbiFileThatIsWrittenFromIt() throws IOException {
         final List<String> expected = new ArrayList<>();
         for (final Path signature : files(GOLDEN.resolve("sig"))) {
-            final String rbi = RubyRbiFile.of("Petstore::Client", Files.readString(signature));
+            final String rbi = rbi("Petstore::Client", Files.readString(signature));
             if (!rbi.isEmpty()) {
                 final String name = GOLDEN.resolve("sig").relativize(signature).toString();
                 final String path = name.substring(0, name.length() - ".rbs".length()) + ".rbi";
@@ -244,6 +244,13 @@ class RubyRbiFileTest {
         assertEquals(expected, files(GOLDEN.resolve("rbi")).stream()
                 .map(file -> GOLDEN.resolve("rbi").relativize(file).toString())
                 .toList());
+    }
+
+    /** The text of the RBI file, laid out by the template as the generator does it. */
+    private static String rbi(final String moduleName, final String rbs) {
+        final BetterRubyCodegen codegen = new BetterRubyCodegen();
+        codegen.moduleName = moduleName;
+        return codegen.signatureCompanions("file.rbs", rbs).getOrDefault("rbi/file.rbi", "");
     }
 
     private static List<Path> files(final Path root) throws IOException {

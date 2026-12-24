@@ -19,8 +19,8 @@ module Petstore::Client
       # the +headers+ of the ApiResult a +_with_http_info+ call returns.
       # @!attribute [r] x_revision
       #   @return [Integer, nil] the +X-Revision+ header: The revision of the memo
-      # # A line that starts with a hash mark, which a comment reads as a marker.
-      # A line that closes */ early, and one that holds """ triple quotes.
+# # A line that starts with a hash mark, which a comment reads as a marker.
+# A line that closes */ early, and one that holds """ triple quotes.
       # @!attribute [r] x_labels
       #   @return [Array<String>, nil] the +X-Labels+ header: The labels of the memo
       #   Example: ["C:\\users\\Nina","*/*"]

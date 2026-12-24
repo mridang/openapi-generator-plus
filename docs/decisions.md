@@ -1728,11 +1728,11 @@ No text carries parser detail or the name of a class of the platform.
 
 **Context.** Ruby shipped RBS only, so a Sorbet user had no types for the SDK ([#899](https://github.com/mridang/openapi-generator-plus/issues/899)). The Stainless Ruby SDKs ship an `rbi/` tree with no `sorbet-runtime` dependency, and Tapioca imports the `rbi/` folder of a gem.
 
-**Options considered.** (1) A second set of templates for the RBI files, next to the RBS ones. (2) A Java step that reads each finished RBS file and writes the RBI file of the same declarations.
+**Options considered.** (1) A second set of templates for the RBI files, next to the RBS ones. (2) A Java step that reads each finished RBS file and gives the same declarations to one template.
 
 **Decision.** Option 2.
 
-- `RubyRbiTypes` reads an RBS type or method form and spells it for Sorbet, and `RubyRbiFile` does the same for a file. `sig/<path>.rbs` gives `rbi/<path>.rbi`. The RBS text already states every decided type, so the two trees cannot differ, and a new signature needs no second edit. A declaration the step cannot read stops the generation with its text.
+- `RubyRbiTypes` reads an RBS type or method form and spells it for Sorbet, `RubyRbiFile` does the same for the declarations of a file, and one template, `rbi.mustache`, lays them out. `sig/<path>.rbs` gives `rbi/<path>.rbi`. The RBS text already states every decided type, so the two trees cannot differ, and a new signature needs no second edit. A declaration the step cannot read stops the generation with its text.
 - An RBI file states what a caller can use. Private methods, instance variables and RBS interfaces are left out (the RBS now marks as `private` the helpers that the gem keeps private and that it declared as public), and so are the stubs of other gems (`sig/vendor.rbs`, `sig/faraday.rbs`), because a caller has the RBI files of those gems from Tapioca.
 - Sorbet has no structural type, so a value typed by an RBS interface (a call hook, a content decoder) is `T.untyped`. A nominal interface would refuse a correct object, because the gem has no such module at run time.
 - Sorbet cannot tell a keyword form of a method from a positional one, so of two forms that take other parameters the first is kept, which is the keyword form of a `Data` class.

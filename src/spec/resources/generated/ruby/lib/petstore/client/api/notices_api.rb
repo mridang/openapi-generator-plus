@@ -12,6 +12,7 @@
 # :nodoc:
 module Petstore::Client
   module Api
+
     # NoticesApi provides methods for the Notices API group.
     class NoticesApi < BaseApi
       def initialize(api_client = nil, config = ::Petstore::Client::Configuration.default_configuration, authenticator = nil,

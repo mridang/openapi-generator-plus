@@ -110,7 +110,7 @@ describe 'DefaultApiClientUnit' do
   # bhv: misc095
   it 'a response body with bytes invalid in its charset decodes each bad byte to the replacement character' do
     client = Petstore::Client::DefaultApiClient.new
-    _(client.send(:decode_text_body, "a\xFFb".b, 'text/plain; charset=utf-8')).must_equal 'a�b'
+    _(client.send(:decode_text_body, "a\xFFb".b, 'text/plain; charset=utf-8')).must_equal "a�b"
   end
 
   # bhv: misc096
@@ -1175,7 +1175,7 @@ describe 'DefaultApiClientUnit' do
       'page.html' => 'text/html',
       'app.js' => 'text/javascript',
       'png' => 'application/octet-stream',
-      'data.zzzunknownext' => 'application/octet-stream'
+      'data.zzzunknownext' => 'application/octet-stream',
     }.each { |name, type| _(client.send(:sniff_part_mime, name)).must_equal type }
   end
 
@@ -1363,7 +1363,7 @@ describe 'DefaultApiClientUnit' do
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     response = client.send_request('GET', 'http://localhost/latin1-error', {}, nil)
     _(response.body.encoding).must_equal Encoding::UTF_8
-    _(response.body).must_equal 'café'
+    _(response.body).must_equal "café"
     stubs.verify_stubbed_calls
   end
 
@@ -2082,7 +2082,7 @@ describe 'DefaultApiClientUnit' do
     headers = {
       'X-API-Key' => 'secret-api-key-value',
       'X-Internal-Key' => 'secret-api-key-value',
-      'X-Legacy\'n&Key' => 'secret-api-key-value'
+      'X-Legacy\'n&Key' => 'secret-api-key-value',
     }
     client.send_request(:GET, 'http://localhost/start', headers, nil)
     _(captured_followup_headers).wont_be_nil
@@ -2264,9 +2264,11 @@ describe 'DefaultApiClientUnit' do
     # Faraday's net_http adapter wraps Net::OpenTimeout in ConnectionFailed.
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/connect-timeout') do
-        raise Net::OpenTimeout, 'execution expired'
-      rescue Net::OpenTimeout => e
-        raise Faraday::ConnectionFailed, e
+        begin
+          raise Net::OpenTimeout, 'execution expired'
+        rescue Net::OpenTimeout => e
+          raise Faraday::ConnectionFailed, e
+        end
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
@@ -2283,9 +2285,11 @@ describe 'DefaultApiClientUnit' do
     # same budget as the connect and read ones, so it is the same error type.
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/write-timeout') do
-        raise Net::WriteTimeout, 'execution expired'
-      rescue Net::WriteTimeout => e
-        raise Faraday::TimeoutError, e
+        begin
+          raise Net::WriteTimeout, 'execution expired'
+        rescue Net::WriteTimeout => e
+          raise Faraday::TimeoutError, e
+        end
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
@@ -4419,7 +4423,7 @@ describe 'DefaultApiClientUnit' do
       self_server.await_release
     end
     client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.idle_timeout(300).build,
-                                                    clock: clock)
+                                                  clock: clock)
     response = stream_of(server, '/items/blob', client)
     _(response.body.read(2)).must_equal 'ab'
 
@@ -4440,7 +4444,7 @@ describe 'DefaultApiClientUnit' do
       self_server.await_release
     end
     client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.timeout(300).build,
-                                                    clock: clock)
+                                                  clock: clock)
     waiting = Thread.new { stream_of(server, '/items/blob', client) }
 
     error = assert_raises(Petstore::Client::Errors::NetworkTimeoutException) do
@@ -4603,7 +4607,7 @@ describe 'DefaultApiClientUnit' do
     [stream.to_s, stream.inspect, response.to_s, response.inspect].each_case do |shown|
       %w[secret payload token items].each { |word| _(shown).wont_include word }
     end
-    _(stream.to_s).must_equal '#<Petstore::Client::ByteStream status_code=200 bytes_delivered=7>'
+    _(stream.to_s).must_equal "#<Petstore::Client::ByteStream status_code=200 bytes_delivered=7>"
   ensure
     server&.close
   end
@@ -4834,7 +4838,7 @@ describe 'DefaultApiClientUnit' do
     end
     stream = byte_stream_of(stream_of(server, '/items/blob'))
     _(stream.read_all).must_equal payload
-    _(stream.to_s).must_equal '#<Petstore::Client::ByteStream status_code=200 bytes_delivered=100000>'
+    _(stream.to_s).must_equal "#<Petstore::Client::ByteStream status_code=200 bytes_delivered=100000>"
     _(stream.closed?).must_equal true
     assert_raises(IOError) { stream.read(1) }
   ensure
@@ -4859,7 +4863,7 @@ describe 'DefaultApiClientUnit' do
 
   def open_events(opener, options, has_body: false)
     Petstore::Client::SseStream.open(opener: opener, decoder: nil, terminator: nil, options: options,
-                                     has_body: has_body, method: 'GET', path: '/items/events')
+                                    has_body: has_body, method: 'GET', path: '/items/events')
   end
 
   # bhv: streaming006
@@ -4875,7 +4879,7 @@ describe 'DefaultApiClientUnit' do
       RawHttp.finish(socket)
     end
     items = Petstore::Client::JsonLinesStream.new(source: byte_stream_of(stream_of(server, '/items/export')), decoder: nil,
-                                                  max_line_bytes: 1024, method: 'GET', path: '/items/export').each
+                                                 max_line_bytes: 1024, method: 'GET', path: '/items/export').each
     _(items.next).must_equal 'first'
     _(server.released?).must_equal false
     server.release!
@@ -4892,7 +4896,7 @@ describe 'DefaultApiClientUnit' do
       socket.write('notgzip!')
     end
     items = Petstore::Client::JsonLinesStream.new(source: byte_stream_of(stream_of(server, '/items/export')), decoder: nil,
-                                                  max_line_bytes: 1024, method: 'GET', path: '/items/export')
+                                                 max_line_bytes: 1024, method: 'GET', path: '/items/export')
     failure = assert_raises(Petstore::Client::Errors::ApiException) { items.to_a }
     _(failure).wont_be_kind_of Petstore::Client::Errors::NetworkException
     _(failure.status_code).must_equal 200

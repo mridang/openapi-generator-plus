@@ -86,7 +86,7 @@ module Petstore::Client
     class Builder
       def initialize
         @base_url = '/api/v3'
-        @default_headers = {} # : Hash[String, String]
+        @default_headers = {} #: Hash[String, String]
         @call_hook = nil
         @validate_constraints = false
       end

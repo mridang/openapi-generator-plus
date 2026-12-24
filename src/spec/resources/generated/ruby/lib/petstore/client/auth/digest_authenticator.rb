@@ -59,10 +59,16 @@ module Petstore::Client
         super()
         username = credential_from(username, username_env, env)
         password = credential_from(password, password_env, env)
-        raise ArgumentError, "Missing Digest auth username: pass it or set the environment variable #{username_env}" if username.nil?
-        raise ArgumentError, "Missing Digest auth password: pass it or set the environment variable #{password_env}" if password.nil?
+        if username.nil?
+          raise ArgumentError, "Missing Digest auth username: pass it or set the environment variable #{username_env}"
+        end
+        if password.nil?
+          raise ArgumentError, "Missing Digest auth password: pass it or set the environment variable #{password_env}"
+        end
         raise ArgumentError, 'Digest username must not be empty' if username.empty?
-        raise ArgumentError, 'Digest credentials must not contain a line break or NUL' if username.match?(/[\r\n\x00]/) || password.match?(/[\r\n\x00]/)
+        if username.match?(/[\r\n\x00]/) || password.match?(/[\r\n\x00]/)
+          raise ArgumentError, 'Digest credentials must not contain a line break or NUL'
+        end
         raise ArgumentError, 'Digest username must not contain a double quote' if username.include?('"')
 
         @host = host

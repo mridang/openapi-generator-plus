@@ -151,7 +151,7 @@ module Petstore::Client
       'xls' => 'application/vnd.ms-excel',
       'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       'ppt' => 'application/vnd.ms-powerpoint',
-      'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+      'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
     }.freeze
 
     private_constant :RETRYABLE_STATUS_CODES, :RETRY_BASE_DELAY_S, :RETRY_MAX_DELAY_S, :RETRY_JITTER, :RETRY_AFTER_CAP_S,
@@ -268,7 +268,7 @@ module Petstore::Client
       @clock = clock || SystemClock.new
       @closed = false
       @in_flight = 0
-      @streams = [] # : Array[StreamBody]
+      @streams = [] #: Array[StreamBody]
       @lock = Mutex.new
       validate_ca_cert_path(@transport_options.ca_cert_path)
     end
@@ -364,7 +364,7 @@ module Petstore::Client
         # The body is part of the call: the client-level token stays bound to it
         # until it is over, so cancelling the token aborts an open stream (D202).
         token = @transport_options.cancellation_token
-        stream = response.body # : untyped
+        stream = response.body #: untyped
         stream.bind_cancellation(token) if token && stream.is_a?(StreamBody)
         response
       ensure
@@ -386,7 +386,7 @@ module Petstore::Client
     # A connection supplied through {TransportOptions::Builder#connection}
     # belongs to the caller and is never closed here.
     def close
-      open_streams = [] # : Array[StreamBody]
+      open_streams = [] #: Array[StreamBody]
       release = @lock.synchronize do
         @closed = true
         open_streams.concat(@streams)
@@ -566,7 +566,9 @@ module Petstore::Client
       # describe bytes the caller no longer holds, so they are not returned. An
       # identity or empty body keeps both.
       content_encoding = response_headers.get('content-encoding').to_s.strip.downcase
-      response_headers = response_headers.without('content-encoding', 'content-length') unless response.body.to_s.empty? || ['', 'identity'].include?(content_encoding)
+      unless response.body.to_s.empty? || ['', 'identity'].include?(content_encoding)
+        response_headers = response_headers.without('content-encoding', 'content-length')
+      end
 
       ApiHttpResponse.new(
         status_code: response.status,
@@ -594,7 +596,9 @@ module Petstore::Client
       response_headers = hop.headers || ResponseHeaders.new
       encoding = response_headers.get('content-encoding').to_s.strip.downcase
       unless ['', 'identity'].include?(encoding)
-        raise unusable_response(hop, "Failed to decompress #{encoding} response body: Unsupported Content-Encoding '#{encoding}'") unless %w[gzip x-gzip deflate].include?(encoding)
+        unless %w[gzip x-gzip deflate].include?(encoding)
+          raise unusable_response(hop, "Failed to decompress #{encoding} response body: Unsupported Content-Encoding '#{encoding}'")
+        end
 
         # D92: once the body is decoded, Content-Encoding and Content-Length
         # describe bytes the caller no longer holds, so they are not returned.
@@ -751,7 +755,9 @@ module Petstore::Client
             # exfiltration vector. Refuse loudly with an ApiException carrying the
             # 3xx status instead of silently returning the 3xx response,
             # matching the other SDKs.
-            raise unusable_response(response, "Refusing to follow redirect to non-HTTP(S) URL: #{redact_url_text(next_url)}") if next_uri.nil? || !%w[http https].include?(next_uri.scheme)
+            if next_uri.nil? || !%w[http https].include?(next_uri.scheme)
+              raise unusable_response(response, "Refusing to follow redirect to non-HTTP(S) URL: #{redact_url_text(next_url)}")
+            end
 
             cross_origin = !same_origin?(original_url, next_url)
 
@@ -778,7 +784,9 @@ module Petstore::Client
             # A single use body was read to its end by the request that was just
             # answered, so there is nothing to send again, and it is never
             # buffered to make that possible.
-            raise unusable_response(response, 'Refusing to replay a streamed request body') if !rewrite_to_get && !replayable_body?(next_body)
+            if !rewrite_to_get && !replayable_body?(next_body)
+              raise unusable_response(response, 'Refusing to replay a streamed request body')
+            end
 
             # Bucket 3.3: an HTTPS -> HTTP redirect is a TLS downgrade. If
             # the follow-up request still carries a body (the 307/308
@@ -837,7 +845,9 @@ module Petstore::Client
           # matching the other SDKs. A 3xx with no usable Location breaks out of
           # the loop early and is a legitimate terminal response, so the budget
           # check is gated on the hop count.
-          raise unusable_response(response, "Too many redirects (exceeded #{max_redirects})") if hops >= max_redirects && redirect_status?(response.status) && !(ResponseHeaders.wrap(response.headers) || ResponseHeaders.new).get('location').to_s.empty?
+          if hops >= max_redirects && redirect_status?(response.status) && !(ResponseHeaders.wrap(response.headers) || ResponseHeaders.new).get('location').to_s.empty?
+            raise unusable_response(response, "Too many redirects (exceeded #{max_redirects})")
+          end
         end
       rescue Faraday::TimeoutError, Faraday::ConnectionFailed, Faraday::SSLError => e
         raise network_error_class(e).new(message: redact_url_text(e.message))
@@ -984,7 +994,9 @@ module Petstore::Client
       end
 
       remaining = deadline - @clock.monotonic
-      raise Errors::NetworkTimeoutException.new(message: "Request timed out after #{timeout_ms} ms") if remaining <= 0
+      if remaining <= 0
+        raise Errors::NetworkTimeoutException.new(message: "Request timed out after #{timeout_ms} ms")
+      end
 
       # The socket timeouts bound each read; the outer deadline bounds the hop as a
       # whole, body included, so a server that trickles the body cannot hold the
@@ -1258,7 +1270,9 @@ module Petstore::Client
       # characters. So for a bare +utf-16+ / +utf16+ charset we inspect the
       # body: if it carries a BOM (FE FF or FF FE) we keep +UTF_16+ so the
       # BOM is honored; otherwise we force +UTF_16BE+ per RFC 2781.
-      encoding = Encoding::UTF_16BE if encoding == Encoding::UTF_16 && !utf16_bom?(body)
+      if encoding == Encoding::UTF_16 && !utf16_bom?(body)
+        encoding = Encoding::UTF_16BE
+      end
       bytes = body.dup.force_encoding(encoding)
       bytes.encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
     rescue EncodingError
@@ -1509,7 +1523,7 @@ module Petstore::Client
       return nested_part_pieces(nil, value, encoding, boundary) if nested_encoding?(encoding)
 
       if value.is_a?(BodySource) || value.respond_to?(:read)
-        raise ArgumentError, 'ordered multipart part: a file part takes a BodySource; wrap the stream with BodySource.once(stream)' unless value.is_a?(BodySource)
+        raise ArgumentError, "ordered multipart part: a file part takes a BodySource; wrap the stream with BodySource.once(stream)" unless value.is_a?(BodySource)
 
         part_mime = encoding&.content_type || 'application/octet-stream'
         header = "--#{boundary}\r\nContent-Disposition: form-data\r\n" \

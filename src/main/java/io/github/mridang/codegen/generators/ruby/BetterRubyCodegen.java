@@ -157,9 +157,14 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      */
     @Override
     public Map<String, String> signatureCompanions(final String signaturePath, final String signature) {
-        final String rbi = RubyRbiFile.of(moduleName, signature);
+        final List<Map<String, Object>> declarations = RubyRbiFile.of(moduleName, signature);
+        if (declarations.isEmpty()) {
+            return Map.of();
+        }
+        final Map<String, Object> context = new HashMap<>();
+        context.put("rbiDeclarations", declarations);
         final String name = signaturePath.substring(0, signaturePath.length() - getSignatureFileExtension().length());
-        return rbi.isEmpty() ? Map.of() : Map.of("rbi/" + name + ".rbi", rbi);
+        return Map.of("rbi/" + name + ".rbi", renderOptionsTemplate("rbi.mustache", context));
     }
 
     @Override

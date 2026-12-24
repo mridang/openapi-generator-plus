@@ -154,9 +154,9 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   # bhv: authoauthtwoauthcode016
   it 'invalidateAccessToken drops the access token and keeps the refresh token' do
     client = FakeAuthCodeClient.new([
-                                      { status: 200, body: { 'access_token' => 'tok_abc', 'refresh_token' => 'ref_xyz', 'expires_in' => 3600 } },
-                                      { status: 200, body: { 'access_token' => 'tok_new', 'expires_in' => 3600 } }
-                                    ])
+      { status: 200, body: { 'access_token' => 'tok_abc', 'refresh_token' => 'ref_xyz', 'expires_in' => 3600 } },
+      { status: 200, body: { 'access_token' => 'tok_new', 'expires_in' => 3600 } }
+    ])
     auth.api_client = client
 
     auth.exchange_code('auth_code_123')
@@ -170,8 +170,8 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   # bhv: authoauthtwoauthcode012
   it 'exchanges code with correct grant type' do
     client = FakeAuthCodeClient.new([
-                                      { status: 200, body: { 'access_token' => 'tok_abc', 'refresh_token' => 'ref_xyz', 'expires_in' => 3600 } }
-                                    ])
+      { status: 200, body: { 'access_token' => 'tok_abc', 'refresh_token' => 'ref_xyz', 'expires_in' => 3600 } }
+    ])
     auth.api_client = client
 
     auth.exchange_code('auth_code_123')
@@ -184,8 +184,8 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   # bhv: authoauthtwoauthcode032
   it 'the authorization code exchange body uses a fixed parameter order' do
     client = FakeAuthCodeClient.new([
-                                      { status: 200, body: { 'access_token' => 'tok_abc', 'expires_in' => 3600 } }
-                                    ])
+      { status: 200, body: { 'access_token' => 'tok_abc', 'expires_in' => 3600 } }
+    ])
     auth.api_client = client
 
     auth.exchange_code('auth_code_123')
@@ -195,9 +195,9 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   # bhv: authoauthtwoauthcode015
   it 'includes refresh token on refresh' do
     client = FakeAuthCodeClient.new([
-                                      { status: 200, body: { 'access_token' => 'tok_abc', 'refresh_token' => 'ref_xyz', 'expires_in' => -1 } },
-                                      { status: 200, body: { 'access_token' => 'tok_refreshed', 'expires_in' => 3600 } }
-                                    ])
+      { status: 200, body: { 'access_token' => 'tok_abc', 'refresh_token' => 'ref_xyz', 'expires_in' => -1 } },
+      { status: 200, body: { 'access_token' => 'tok_refreshed', 'expires_in' => 3600 } }
+    ])
     auth.api_client = client
 
     auth.exchange_code('auth_code_123')
@@ -209,9 +209,9 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   # bhv: authoauthtwoauthcode026
   it 'the refresh grant carries the client credentials' do
     client = FakeAuthCodeClient.new([
-                                      { status: 200, body: { 'access_token' => 'tok_abc', 'refresh_token' => 'ref_xyz', 'expires_in' => -1 } },
-                                      { status: 200, body: { 'access_token' => 'tok_refreshed', 'expires_in' => 3600 } }
-                                    ])
+      { status: 200, body: { 'access_token' => 'tok_abc', 'refresh_token' => 'ref_xyz', 'expires_in' => -1 } },
+      { status: 200, body: { 'access_token' => 'tok_refreshed', 'expires_in' => 3600 } }
+    ])
     auth.api_client = client
 
     auth.exchange_code('auth_code_123')
@@ -224,9 +224,9 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   # bhv: authoauthtwoauthcode002
   it 'a rejected refresh surfaces OAuth2 server exception after one POST' do
     client = FakeAuthCodeClient.new([
-                                      { status: 200, body: { 'access_token' => 'tok_abc', 'refresh_token' => 'ref_xyz', 'expires_in' => -1 } },
-                                      { status: 400, body: { 'error' => 'invalid_grant' } }
-                                    ])
+      { status: 200, body: { 'access_token' => 'tok_abc', 'refresh_token' => 'ref_xyz', 'expires_in' => -1 } },
+      { status: 400, body: { 'error' => 'invalid_grant' } }
+    ])
     auth.api_client = client
 
     auth.exchange_code('auth_code_123')
@@ -238,9 +238,9 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   # bhv: authoauthtwoauthcode021
   it 'second exchange code sends the new code' do
     client = FakeAuthCodeClient.new([
-                                      { status: 200, body: { 'access_token' => 'tok_one', 'refresh_token' => 'ref_one', 'expires_in' => 3600 } },
-                                      { status: 200, body: { 'access_token' => 'tok_two', 'expires_in' => 3600 } }
-                                    ])
+      { status: 200, body: { 'access_token' => 'tok_one', 'refresh_token' => 'ref_one', 'expires_in' => 3600 } },
+      { status: 200, body: { 'access_token' => 'tok_two', 'expires_in' => 3600 } }
+    ])
     auth.api_client = client
 
     auth.exchange_code('a')
@@ -254,9 +254,9 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   # bhv: auth053
   it 'exchanging a code discards any refresh token previously held' do
     client = FakeAuthCodeClient.new([
-                                      { status: 200, body: { 'access_token' => 'tok_one', 'refresh_token' => 'ref_one', 'expires_in' => 3600 } },
-                                      { status: 200, body: { 'access_token' => 'tok_two', 'expires_in' => 3600 } }
-                                    ])
+      { status: 200, body: { 'access_token' => 'tok_one', 'refresh_token' => 'ref_one', 'expires_in' => 3600 } },
+      { status: 200, body: { 'access_token' => 'tok_two', 'expires_in' => 3600 } }
+    ])
     auth.api_client = client
     manager = auth.instance_variable_get(:@token_manager)
 
@@ -269,9 +269,9 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   # bhv: authoauthtwoauthcode022
   it 'second exchange without refresh token drops the old refresh token' do
     client = FakeAuthCodeClient.new([
-                                      { status: 200, body: { 'access_token' => 'tok_one', 'refresh_token' => 'ref_one', 'expires_in' => 3600 } },
-                                      { status: 200, body: { 'access_token' => 'tok_two', 'expires_in' => 3600 } }
-                                    ])
+      { status: 200, body: { 'access_token' => 'tok_one', 'refresh_token' => 'ref_one', 'expires_in' => 3600 } },
+      { status: 200, body: { 'access_token' => 'tok_two', 'expires_in' => 3600 } }
+    ])
     auth.api_client = client
     manager = auth.instance_variable_get(:@token_manager)
 
@@ -284,9 +284,9 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   # bhv: authoauthtwoauthcode013
   it 'failed exchange keeps the previous session' do
     client = FakeAuthCodeClient.new([
-                                      { status: 200, body: { 'access_token' => 'tok_one', 'refresh_token' => 'ref_one', 'expires_in' => 3600 } },
-                                      { status: 400, body: { 'error' => 'invalid_grant' } }
-                                    ])
+      { status: 200, body: { 'access_token' => 'tok_one', 'refresh_token' => 'ref_one', 'expires_in' => 3600 } },
+      { status: 400, body: { 'error' => 'invalid_grant' } }
+    ])
     auth.api_client = client
 
     auth.exchange_code('a')
@@ -345,8 +345,8 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   # bhv: auth054
   it 'a non success token response surfaces as an OAuth2 server error with status and body' do
     auth.api_client = FakeAuthCodeClient.new([
-                                               { status: 400, body: { 'error' => 'invalid_grant', 'error_description' => 'code expired' } }
-                                             ])
+      { status: 400, body: { 'error' => 'invalid_grant', 'error_description' => 'code expired' } }
+    ])
     err = _(-> { auth.exchange_code('a') }).must_raise Petstore::Client::Errors::OAuth2ServerException
     _(err.message).must_include '400'
     _(err.message).must_include 'invalid_grant'
@@ -444,9 +444,9 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   # bhv: authoauthtwoauthcode024
   it 'the code exchange goes to tokenUrl and the refresh grant to refreshUrl' do
     client = FakeAuthCodeClient.new([
-                                      { status: 200, body: { 'access_token' => 'tok_abc', 'refresh_token' => 'ref_xyz', 'expires_in' => -1 } },
-                                      { status: 200, body: { 'access_token' => 'tok_refreshed', 'expires_in' => 3600 } }
-                                    ])
+      { status: 200, body: { 'access_token' => 'tok_abc', 'refresh_token' => 'ref_xyz', 'expires_in' => -1 } },
+      { status: 200, body: { 'access_token' => 'tok_refreshed', 'expires_in' => 3600 } }
+    ])
     split_auth = Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator.new(
       'https://api.example.com', 'my_client_id', 'my_client_secret', 'https://auth.example.com/authorize',
       'https://auth.example.com/token', 'https://app.example.com/callback', %w[read],
@@ -468,8 +468,8 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   # bhv: authoauthtwoauthcode017
   it 'the code exchange body keeps tilde literal and percent encodes reserved punctuation' do
     client = FakeAuthCodeClient.new([
-                                      { status: 200, body: { 'access_token' => 'tok_abc', 'expires_in' => 3600 } }
-                                    ])
+      { status: 200, body: { 'access_token' => 'tok_abc', 'expires_in' => 3600 } }
+    ])
     special_auth = Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator.new(
       'https://api.example.com', "id~*!'()", "secret~*!'()", 'https://auth.example.com/authorize',
       'https://auth.example.com/token', 'https://app.example.com/callback', %w[read]
@@ -550,4 +550,5 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
 
     _(source).must_include "require 'digest/sha2'"
   end
+
 end

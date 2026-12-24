@@ -12,6 +12,7 @@
 # :nodoc:
 module Petstore::Client
   module Api
+
     # ProblemsApi provides methods for the Problems API group.
     # Operations that declare typed error responses
     class ProblemsApi < BaseApi

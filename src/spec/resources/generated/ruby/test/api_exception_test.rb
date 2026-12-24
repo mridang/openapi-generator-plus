@@ -647,7 +647,7 @@ describe Petstore::Client::Errors::ApiException do
   # bhv: misc019
   it 'a request target shown in an error is reduced to its path without query or fragment' do
     err = Petstore::Client::Errors::ApiException.from_response(404, {}, nil,
-                                                               request_method: 'get', request_path: '/items/1?token=abc')
+                                                         request_method: 'get', request_path: '/items/1?token=abc')
 
     _(err.request_method).must_equal 'GET'
     _(err.request_path).must_equal '/items/1'
@@ -656,7 +656,7 @@ describe Petstore::Client::Errors::ApiException do
   # bhv: errors007
   it 'from response records the request method and path without the query string' do
     err = Petstore::Client::Errors::ApiException.from_response(404, {}, nil,
-                                                               request_method: 'get', request_path: '/items/1?token=abc')
+                                                         request_method: 'get', request_path: '/items/1?token=abc')
 
     _(err.request_method).must_equal 'GET'
     _(err.request_path).must_equal '/items/1'
@@ -665,7 +665,7 @@ describe Petstore::Client::Errors::ApiException do
   # bhv: misc021
   it 'the request path an error reports keeps the base URL path prefix and drops the query' do
     err = Petstore::Client::Errors::ApiException.from_response(404, {}, nil,
-                                                               request_method: 'delete', request_path: '/items/1')
+                                                         request_method: 'delete', request_path: '/items/1')
 
     _(err.request_method).must_equal 'DELETE'
     _(err.request_path).must_equal '/items/1'
@@ -675,7 +675,7 @@ describe Petstore::Client::Errors::ApiException do
   # bhv: errors011
   it 'an error built from a response names the request in its message and fields' do
     err = Petstore::Client::Errors::ApiException.from_response(404, {}, nil,
-                                                               request_method: 'delete', request_path: '/items/1')
+                                                         request_method: 'delete', request_path: '/items/1')
 
     _(err.request_method).must_equal 'DELETE'
     _(err.request_path).must_equal '/items/1'
@@ -685,7 +685,7 @@ describe Petstore::Client::Errors::ApiException do
   # bhv: misc020
   it 'the rendered error text shows the request line only when the method and path are known' do
     err = Petstore::Client::Errors::ApiException.from_response(500, {}, nil,
-                                                               request_method: 'get', request_path: '/items?api_key=secret')
+                                                         request_method: 'get', request_path: '/items?api_key=secret')
 
     _(err.message.split("\n")).must_include 'Request: GET /items'
     _(err.message).wont_include 'secret'
@@ -694,7 +694,7 @@ describe Petstore::Client::Errors::ApiException do
   # bhv: errors026
   it 'the request method and path appear on their own line and never carry the query string' do
     err = Petstore::Client::Errors::ApiException.from_response(404, {}, nil,
-                                                               request_method: 'get', request_path: '/items?api_key=secret')
+                                                         request_method: 'get', request_path: '/items?api_key=secret')
 
     _(err.message).must_equal "API returned status code 404\nHTTP status code: 404\nRequest: GET /items"
   end
@@ -724,7 +724,7 @@ describe Petstore::Client::Errors::ApiException do
 
   # bhv: errors093
   it 'an error built from a response exposes the decoded error body alongside the raw body' do
-    with_bom = Petstore::Client::Errors::ApiException.from_response(400, {}, '﻿{"id":42,"name":"Dogs"}')
+    with_bom = Petstore::Client::Errors::ApiException.from_response(400, {}, "﻿{\"id\":42,\"name\":\"Dogs\"}")
     without_bom = Petstore::Client::Errors::ApiException.from_response(400, {}, '{"id":42,"name":"Dogs"}')
 
     _(with_bom.typed_error_body('Category').to_h).must_equal(without_bom.typed_error_body('Category').to_h)
@@ -732,7 +732,7 @@ describe Petstore::Client::Errors::ApiException do
 
   # bhv: errors072
   it 'a typed view of an error body with a byte order mark decodes the same as without it' do
-    with_bom = Petstore::Client::Errors::ApiException.from_response(400, {}, '﻿{"id":42,"name":"Dogs"}')
+    with_bom = Petstore::Client::Errors::ApiException.from_response(400, {}, "﻿{\"id\":42,\"name\":\"Dogs\"}")
     without_bom = Petstore::Client::Errors::ApiException.from_response(400, {}, '{"id":42,"name":"Dogs"}')
 
     _(with_bom.typed_error_body('Category').to_h).must_equal(without_bom.typed_error_body('Category').to_h)
@@ -758,7 +758,7 @@ describe Petstore::Client::Errors::ApiException do
       status_code: 500, message: 'boom', response_headers: nil, response_body: "a#{'é' * 600}"
     )
 
-    _(err.message).wont_include '�'
+    _(err.message).wont_include "�"
     _(err.message).must_include '... (178 more bytes)'
   end
 
@@ -803,7 +803,7 @@ describe Petstore::Client::Errors::ApiException do
   # bhv: errors201
   it 'an error is retryable exactly for the statuses the client retries' do
     [408, 409, 429, 500, 502, 503, 504, 599].each do |status|
-      assert_predicate Petstore::Client::Errors::ApiException.from_response(status, {}, nil), :retryable?, "status #{status}"
+      assert Petstore::Client::Errors::ApiException.from_response(status, {}, nil).retryable?, "status #{status}"
     end
     [400, 401, 403, 404, 422, 501, 302].each do |status|
       refute_predicate Petstore::Client::Errors::ApiException.from_response(status, {}, nil), :retryable?, "status #{status}"

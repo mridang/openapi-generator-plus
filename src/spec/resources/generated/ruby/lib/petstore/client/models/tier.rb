@@ -26,8 +26,8 @@ module Petstore::Client
       # The medium tier.
       MEDIUM = 'm'
       # The largest tier. Ends with */ and <tt>#{x}</tt> and $x.
-      # # A line that starts with a hash mark, which a comment reads as a marker.
-      # A line that closes */ early, and one that holds """ triple quotes.
+# # A line that starts with a hash mark, which a comment reads as a marker.
+# A line that closes */ early, and one that holds """ triple quotes.
       LARGE = 'l'
 
       # Frozen set of all allowed values, used for validation.

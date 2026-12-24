@@ -1,9 +1,12 @@
 package io.github.mridang.codegen.generators.ruby;
 
+import static io.github.mridang.codegen.generators.OptionalBlock.when;
+
 import io.github.mridang.codegen.generators.ruby.RubyRbiTypes.Form;
 import io.github.mridang.codegen.generators.ruby.RubyRbiTypes.Parameter;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
@@ -15,8 +18,9 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
 /**
- * Writes the Sorbet RBI file of one RBS signature file, declaration by declaration, so that the two trees
- * the gem ships state the same types and cannot drift apart (D480).
+ * Reads one RBS signature file and gives the declarations of its Sorbet RBI file, which
+ * {@code rbi.mustache} lays out, so that the two trees the gem ships state the same types and cannot drift
+ * apart (D480).
  *
  * <p>An RBI file states what a caller can use, so four kinds of declaration are left out: a private method,
  * an instance variable, an RBS interface, and a constant or class outside the module of the gem, which the
@@ -24,8 +28,8 @@ import javax.annotation.Nullable;
  */
 final class RubyRbiFile {
 
-    /** The longest signature that stays on one line. */
-    private static final int LINE_LIMIT = 120;
+    /** The longest signature that stays on one line, without its indentation and the {@code sig} around it. */
+    private static final int LINE_LIMIT = 112;
 
     private static final Pattern LINE_BREAK = Pattern.compile("\\R");
     private static final Pattern COMMA = Pattern.compile("\\s*,\\s*");
@@ -59,7 +63,7 @@ final class RubyRbiFile {
     private final Map<String, String> uses = new HashMap<>();
     private final Deque<Scope> scopes = new ArrayDeque<>();
     private final List<String> comments = new ArrayList<>();
-    private final StringBuilder out = new StringBuilder();
+    private final List<Map<String, Object>> declarations = new ArrayList<>();
     private Last last = Last.OPENING;
 
     private RubyRbiFile(final String moduleName) {
@@ -68,16 +72,16 @@ final class RubyRbiFile {
     }
 
     /**
-     * The RBI text of an RBS file.
+     * The declarations of the RBI file of an RBS file, in order.
      *
      * @param moduleName the module of the gem; a declaration outside its first segment is left out
      * @param rbs the text of the RBS file
-     * @return the text of the RBI file, or an empty text when the file declares nothing of the gem
+     * @return the {@code rbiDeclarations} of the template, empty when the file declares nothing of the gem
      */
-    static String of(final String moduleName, final String rbs) {
+    static List<Map<String, Object>> of(final String moduleName, final String rbs) {
         final RubyRbiFile file = new RubyRbiFile(moduleName);
         file.read(statements(rbs));
-        return file.out.isEmpty() ? "" : "# typed: true\n\n" + file.out;
+        return file.declarations;
     }
 
     /** The statements of the text, each on one line: a line that starts with a bar continues the one before. */
@@ -118,7 +122,7 @@ final class RubyRbiFile {
     private boolean leavesOut(final Matcher scope) {
         final String name = scope.group(2);
         return "interface".equals(scope.group(1))
-                || scopes.isEmpty() && !name.equals(rootModule) && !name.startsWith(rootModule + "::");
+                || (scopes.isEmpty() && !name.equals(rootModule) && !name.startsWith(rootModule + "::"));
     }
 
     private void open(final Matcher scope) {
@@ -213,7 +217,7 @@ final class RubyRbiFile {
         final String name = attribute.group(2);
         final String type = RubyRbiTypes.of(attribute.group(3), scope.names);
         final String taken = "attr_writer".equals(attribute.group(1)) ? "params(" + name + ": " + type + ")." : "";
-        write(Last.MEMBER, "sig { " + taken + "returns(" + type + ") }", attribute.group(1) + " :" + name);
+        write(Last.MEMBER, List.of(line(taken + "returns(" + type + ")")), attribute.group(1) + " :" + name);
     }
 
     /**
@@ -222,11 +226,11 @@ final class RubyRbiFile {
      */
     private void method(final String name, final List<Form> forms) {
         final Form first = forms.getFirst();
-        final List<String> lines = new ArrayList<>();
+        final List<Map<String, Object>> signatures = new ArrayList<>();
         String block = null;
         for (final Form form : forms) {
             if (form.parameters().equals(first.parameters())) {
-                lines.addAll(signature(form));
+                signatures.add(signature(form));
                 block = block == null ? form.block() : block;
             }
         }
@@ -235,11 +239,12 @@ final class RubyRbiFile {
         if (block != null) {
             declared.add("&blk");
         }
-        lines.add("def " + name + (declared.isEmpty() ? "" : "(" + String.join(", ", declared) + ")") + "; end");
-        write(Last.MEMBER, lines.toArray(String[]::new));
+        write(Last.MEMBER, signatures,
+                "def " + name + (declared.isEmpty() ? "" : "(" + String.join(", ", declared) + ")") + "; end");
     }
 
-    private List<String> signature(final Form form) {
+    /** The signature of a form: on one line, or with a line for each parameter when that line is too long. */
+    private Map<String, Object> signature(final Form form) {
         final String generic = form.typeParameters().isEmpty()
                 ? ""
                 : form.typeParameters().stream()
@@ -253,34 +258,40 @@ final class RubyRbiFile {
             taken.add("blk: " + block);
         }
         final String result = RubyRbiTypes.result(form.returns());
-        final String line = "sig { " + generic
-                + (taken.isEmpty() ? result.substring(1) : "params(" + String.join(", ", taken) + ")" + result) + " }";
-        if (taken.isEmpty() || indent().length() + line.length() <= LINE_LIMIT) {
-            return List.of(line);
+        if (taken.isEmpty()) {
+            return line(generic + result.substring(1));
         }
-        final List<String> lines = new ArrayList<>(List.of("sig do", "  " + generic + "params("));
+        final String line = generic + "params(" + String.join(", ", taken) + ")" + result;
+        if (2 * scopes.size() + line.length() <= LINE_LIMIT) {
+            return line(line);
+        }
+        final List<Map<String, String>> parameters = new ArrayList<>();
         for (int i = 0; i < taken.size(); i++) {
-            lines.add("    " + taken.get(i) + (i == taken.size() - 1 ? "" : ","));
+            parameters.add(Map.of("text", taken.get(i), "separator", i == taken.size() - 1 ? "" : ","));
         }
-        lines.add("  )" + result);
-        lines.add("end");
-        return lines;
+        return Map.of(
+                "rbiLines", List.of(),
+                "rbiWrapped", List.of(Map.of("generic", generic, "rbiParameters", parameters, "result", result)));
     }
 
-    private void write(final Last kind, final String... lines) {
-        if (!out.isEmpty() && last != Last.OPENING && !(last == Last.CONSTANT && kind == Last.CONSTANT)) {
-            out.append('\n');
-        }
-        final String indent = indent();
-        comments.forEach(comment -> out.append(indent).append(comment).append('\n'));
+    private static Map<String, Object> line(final String signature) {
+        return Map.of("rbiLines", List.of(signature), "rbiWrapped", List.of());
+    }
+
+    private void write(final Last kind, final String declaration) {
+        write(kind, List.of(), declaration);
+    }
+
+    private void write(final Last kind, final List<Map<String, Object>> signatures, final String declaration) {
+        final boolean apart = !declarations.isEmpty() && last != Last.OPENING
+                && !(last == Last.CONSTANT && kind == Last.CONSTANT);
+        declarations.add(Map.of(
+                "rbiGaps", when(apart),
+                "rbiDepth", Collections.nCopies(scopes.size(), true),
+                "rbiComments", List.copyOf(comments),
+                "rbiSignatures", signatures,
+                "declaration", declaration));
         comments.clear();
-        for (final String line : lines) {
-            out.append(indent).append(line).append('\n');
-        }
         last = kind;
-    }
-
-    private String indent() {
-        return "  ".repeat(scopes.size());
     }
 }

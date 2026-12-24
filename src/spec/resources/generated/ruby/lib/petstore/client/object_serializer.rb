@@ -239,7 +239,9 @@ module Petstore::Client
 
       text = value.is_a?(String) ? value : ''
       v4 = IPV4_REGEX.match?(text)
-      raise Errors::SerializationException, "Invalid IP address: #{value.inspect}" unless v4 || IPV6_REGEX.match?(text)
+      unless v4 || IPV6_REGEX.match?(text)
+        raise Errors::SerializationException, "Invalid IP address: #{value.inspect}"
+      end
 
       address = begin
         IPAddr.new(text)
@@ -266,7 +268,9 @@ module Petstore::Client
     # @param value [Object] the decoded JSON value
     # @return [BigDecimal] the decimal
     def self.parse_decimal_string(value)
-      raise Errors::SerializationException, "Expected a decimal JSON string, got #{value.inspect}" unless value.is_a?(String) && value.match?(PLAIN_DECIMAL_REGEX)
+      unless value.is_a?(String) && value.match?(PLAIN_DECIMAL_REGEX)
+        raise Errors::SerializationException, "Expected a decimal JSON string, got #{value.inspect}"
+      end
 
       scaled_decimal(value)
     end
@@ -603,7 +607,9 @@ module Petstore::Client
                     next
                   end
 
-                  extra_format = (object.class::ADDITIONAL_PROPERTIES_FORMAT if object.class.const_defined?(:ADDITIONAL_PROPERTIES_FORMAT))
+                  extra_format = if object.class.const_defined?(:ADDITIONAL_PROPERTIES_FORMAT)
+                                   object.class::ADDITIONAL_PROPERTIES_FORMAT
+                                 end
                   hash[json_key] = if extra_format
                                      apply_format_on_serialize(value, extra_format)
                                    else
@@ -646,7 +652,9 @@ module Petstore::Client
     # element of a container of numbers or booleans is rejected the same way:
     # the leaf is a typed primitive, and null would reach it unchecked.
     def self.convert_element(item, sub_type)
-      raise Errors::SerializationException, "Null element in a container of #{sub_type}" if item.nil? && (model_type?(sub_type) || %w[Integer Float Boolean].include?(sub_type))
+      if item.nil? && (model_type?(sub_type) || %w[Integer Float Boolean].include?(sub_type))
+        raise Errors::SerializationException, "Null element in a container of #{sub_type}"
+      end
 
       convert_to_type(item, sub_type)
     end
@@ -736,7 +744,9 @@ module Petstore::Client
       when 'BigDecimal'
         # A bare type: number. A number is read as a BigDecimal by the parser; a
         # quoted number is not a JSON number.
-        raise ArgumentError, "Expected a JSON number, got #{data.class}: #{data.inspect}" unless data.is_a?(BigDecimal) || data.is_a?(Integer) || data.is_a?(Float)
+        unless data.is_a?(BigDecimal) || data.is_a?(Integer) || data.is_a?(Float)
+          raise ArgumentError, "Expected a JSON number, got #{data.class}: #{data.inspect}"
+        end
 
         number = data.is_a?(BigDecimal) ? data : BigDecimal(data.to_s)
         raise ArgumentError, "Expected a finite number, got #{data.inspect}" unless number.finite?
@@ -796,7 +806,9 @@ module Petstore::Client
           deserialize_model(data, klass)
         elsif klass.const_defined?(:VALUES)
           values = klass.const_get(:VALUES)
-          raise ArgumentError, "Unknown enum value for #{return_type}: #{data.inspect} (allowed: #{values.inspect})" unless values.include?(data)
+          unless values.include?(data)
+            raise ArgumentError, "Unknown enum value for #{return_type}: #{data.inspect} (allowed: #{values.inspect})"
+          end
 
           data
         else
@@ -1002,7 +1014,9 @@ module Petstore::Client
     # Validate a `format: uuid` value and return its canonical form: lowercase
     # 8-4-4-4-12 hex (RFC 9562 section 4). Any letter case is accepted.
     def self.validate_uuid(value)
-      raise Errors::SerializationException, "Invalid UUID for format: uuid: #{value.inspect}" unless value.is_a?(String) && UUID_REGEX.match?(value)
+      unless value.is_a?(String) && UUID_REGEX.match?(value)
+        raise Errors::SerializationException, "Invalid UUID for format: uuid: #{value.inspect}"
+      end
 
       value.downcase
     end
@@ -1014,7 +1028,9 @@ module Petstore::Client
 
     # Validate a `format: uri` wire value and return it unchanged.
     def self.validate_uri(value)
-      raise Errors::SerializationException, "Invalid URI for format: uri: #{value.inspect}" unless value.is_a?(String) && URI_REGEX.match?(value)
+      unless value.is_a?(String) && URI_REGEX.match?(value)
+        raise Errors::SerializationException, "Invalid URI for format: uri: #{value.inspect}"
+      end
 
       value
     end
@@ -1120,7 +1136,9 @@ module Petstore::Client
     # Malformed input raises Errors::SerializationException, consistent with the
     # other format parsers in this class.
     def self.duration_from_protobuf_json(value)
-      raise Errors::SerializationException, "Invalid protobuf-JSON duration for format: duration: #{value.inspect}" unless PROTOBUF_DURATION_REGEX.match?(value)
+      unless PROTOBUF_DURATION_REGEX.match?(value)
+        raise Errors::SerializationException, "Invalid protobuf-JSON duration for format: duration: #{value.inspect}"
+      end
 
       negative = value.start_with?('-')
       digits = value.delete_prefix('-').delete_suffix('s')

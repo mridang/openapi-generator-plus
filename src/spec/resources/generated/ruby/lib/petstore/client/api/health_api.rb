@@ -12,6 +12,7 @@
 # :nodoc:
 module Petstore::Client
   module Api
+
     # HealthApi provides methods for the Health API group.
     # Liveness of the service, with no model in its operations
     class HealthApi < BaseApi

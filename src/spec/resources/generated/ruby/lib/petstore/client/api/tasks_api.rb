@@ -12,6 +12,7 @@
 # :nodoc:
 module Petstore::Client
   module Api
+
     # TasksApi provides methods for the Tasks API group.
     class TasksApi < BaseApi
       def initialize(api_client = nil, config = ::Petstore::Client::Configuration.default_configuration, authenticator = nil,
@@ -19,7 +20,7 @@ module Petstore::Client
         super
       end
 
-      #
+      # 
       # @param options [GetCurrentTaskOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Task]
       # @raise [ApiException] if fails to make API call

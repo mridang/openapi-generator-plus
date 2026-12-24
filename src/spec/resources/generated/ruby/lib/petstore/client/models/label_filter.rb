@@ -61,7 +61,6 @@ module Petstore::Client
 
           value
         end
-
         # The +LabelMatch+ variant of a built LabelFilter value.
         #
         # @param value [Object] the result of build

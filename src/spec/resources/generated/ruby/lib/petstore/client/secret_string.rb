@@ -17,7 +17,7 @@ module Petstore::Client
   class SecretString
     # @param value [String] the raw value
     def initialize(value)
-      raise TypeError, 'value must be a String' unless value.is_a?(String)
+      raise TypeError, "value must be a String" unless value.is_a?(String)
 
       @value = value.dup.freeze
       freeze
@@ -48,15 +48,15 @@ module Petstore::Client
     end
 
     def to_s
-      '***'
+      "***"
     end
 
     def inspect
-      '#<Petstore::Client::SecretString ***>'
+      "#<Petstore::Client::SecretString ***>"
     end
 
     def to_json(*_args)
-      '"***"'
+      "\"***\""
     end
 
     def pretty_print(pp)

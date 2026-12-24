@@ -12,6 +12,7 @@
 # :nodoc:
 module Petstore::Client
   module Api
+
     # AdoptionsApi provides methods for the Adoptions API group.
     # Pet adoption requests and their signed contracts
     class AdoptionsApi < BaseApi

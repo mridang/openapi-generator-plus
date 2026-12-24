@@ -883,7 +883,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     auth = oidc_authenticator(client)
     nonce = query_of(auth.build_authorization_url('s'))['nonce']
     client.instance_variable_set(:@responses, [{ status: 200, body: { 'access_token' => 'oidc_tok', 'expires_in' => 3600,
-                                                                      'id_token' => yield(nonce) } }])
+                                                                         'id_token' => yield(nonce) } }])
     auth
   end
 

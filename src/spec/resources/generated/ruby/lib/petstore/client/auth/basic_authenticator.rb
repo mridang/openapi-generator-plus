@@ -33,8 +33,12 @@ module Petstore::Client
         password = password.expose if password.is_a?(SecretString)
         username = credential_from(username, username_env, env)
         password = credential_from(password, password_env, env)
-        raise ArgumentError, "Missing Basic auth username: pass it or set the environment variable #{username_env}" if username.nil?
-        raise ArgumentError, "Missing Basic auth password: pass it or set the environment variable #{password_env}" if password.nil?
+        if username.nil?
+          raise ArgumentError, "Missing Basic auth username: pass it or set the environment variable #{username_env}"
+        end
+        if password.nil?
+          raise ArgumentError, "Missing Basic auth password: pass it or set the environment variable #{password_env}"
+        end
 
         # Validate eagerly at construction so a malformed credential surfaces
         # where it is supplied rather than lazily at first request.

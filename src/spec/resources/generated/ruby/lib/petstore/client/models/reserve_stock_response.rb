@@ -61,7 +61,6 @@ module Petstore::Client
 
           value
         end
-
         # The +Reservation+ variant of a built ReserveStockResponse value.
         #
         # @param value [Object] the result of build

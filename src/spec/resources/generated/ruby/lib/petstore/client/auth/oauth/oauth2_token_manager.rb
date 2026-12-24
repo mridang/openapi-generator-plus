@@ -63,7 +63,7 @@ module Petstore::Client
         # token requests are made.
         def initialize
           @mutex = Mutex.new
-          @scoped = {} # : Hash[String, OAuth2TokenManager]
+          @scoped = {} #: Hash[String, OAuth2TokenManager]
           @api_client = nil
           @clock = ::Petstore::Client::SystemClock.new
           @access_token = nil
@@ -314,7 +314,7 @@ module Petstore::Client
                        # The token endpoint belongs to the identity provider: the
                        # transport's default headers (meant for the API) stay off it.
                        client.send_request(:post, token_url, headers, body, no_redirect: true, no_default_headers: true,
-                                                                            max_retries: 0)
+                                                                           max_retries: 0)
                      else
                        client.send_request(:post, token_url, headers, body, no_redirect: true)
                      end
@@ -370,6 +370,7 @@ module Petstore::Client
 
         def require_api_client
           @api_client || raise(
+            RuntimeError,
             'ApiClient has not been injected. ' \
             'Ensure the Petstore constructor calls api_client= ' \
             'on HttpAwareAuthenticator before making API requests.'
@@ -378,13 +379,17 @@ module Petstore::Client
 
         def apply_token_response(parsed)
           access_token = parsed['access_token']
-          raise ::Petstore::Client::Errors::OAuth2TokenException, 'Token response missing or empty access_token field' unless access_token.is_a?(String) && !access_token.empty?
+          unless access_token.is_a?(String) && !access_token.empty?
+            raise ::Petstore::Client::Errors::OAuth2TokenException, 'Token response missing or empty access_token field'
+          end
 
           # RFC 6749 section 7.1: a token whose type is not understood must not
           # be used. Only a missing type or 'bearer' (any case) is accepted;
           # the value is never echoed.
           token_type = parsed['token_type']
-          raise ::Petstore::Client::Errors::OAuth2TokenException, 'Unsupported token_type in token response' unless token_type.nil? || (token_type.is_a?(String) && token_type.casecmp?('bearer'))
+          unless token_type.nil? || (token_type.is_a?(String) && token_type.casecmp?('bearer'))
+            raise ::Petstore::Client::Errors::OAuth2TokenException, 'Unsupported token_type in token response'
+          end
 
           @access_token = access_token
           id_token = parsed['id_token']

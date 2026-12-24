@@ -61,7 +61,6 @@ module Petstore::Client
 
           value
         end
-
         # Discriminator's property name (OpenAPI v3)
         def openapi_discriminator_name
           :type
