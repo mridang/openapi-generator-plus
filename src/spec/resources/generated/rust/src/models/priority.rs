@@ -44,7 +44,7 @@ impl<'de> serde::Deserialize<'de> for Priority {
             2 => Ok(Priority::Number2),
             3 => Ok(Priority::Number3),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value} for enum Priority"
+                "Unexpected value '{value}' for enum Priority"
             ))),
         }
     }

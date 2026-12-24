@@ -45,7 +45,7 @@ impl<'de> serde::Deserialize<'de> for PackageRootsKindEnum {
             "beta" => Ok(PackageRootsKindEnum::Beta),
             "node" => Ok(PackageRootsKindEnum::Node),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum PackageRootsKindEnum"
+                "Unexpected value '{value}' for enum PackageRootsKindEnum"
             ))),
         }
     }
@@ -77,7 +77,7 @@ impl<'de> serde::Deserialize<'de> for PackageRootsUiControlEnum {
         match value.as_str() {
             "input" => Ok(PackageRootsUiControlEnum::Input),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum PackageRootsUiControlEnum"
+                "Unexpected value '{value}' for enum PackageRootsUiControlEnum"
             ))),
         }
     }

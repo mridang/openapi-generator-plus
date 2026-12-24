@@ -53,6 +53,31 @@ public class BearerAuthenticator: BaseAuthenticator, @unchecked Sendable {
     super.init()
   }
 
+  /// Creates an HTTP Bearer token authenticator whose token is the argument, else the environment
+  /// variable `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` (read once, here; an empty value counts as unset).
+  ///
+  /// - Parameters:
+  ///   - host: The base URL of the API.
+  ///   - token: The bearer token, or nil to read it from the environment.
+  /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when neither supplies a token, naming
+  ///   the variable, or when the token is not valid.
+  public static func fromEnvironment(host: String, token: String? = nil) throws
+    -> BearerAuthenticator
+  {
+    return try fromEnvironment(
+      host: host, token: token, environment: ProcessInfo.processInfo.environment)
+  }
+
+  /// The same over a given environment, so the lookup can be exercised without touching the
+  /// process's own.
+  static func fromEnvironment(host: String, token: String?, environment: [String: String]) throws
+    -> BearerAuthenticator
+  {
+    let resolved = try BaseAuthenticator.credential(
+      token, name: "token", variable: "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", environment: environment)
+    return try BearerAuthenticator(host: host, token: resolved)
+  }
+
   private static func validate(_ token: String) throws {
     /* Reject an empty or whitespace-only token: it would otherwise be
      * sent as the literal header `Authorization: Bearer ` and the

@@ -276,6 +276,14 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
         guard let data = response.body.data(using: .utf8) else {
             throw SerializationException(message: "OIDC discovery document is not valid JSON")
         }
+        /* One text for a body that does not parse and one for a JSON value that is not an object,
+         * neither with the parser's own words. */
+        guard let parsed = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) else {
+            throw SerializationException(message: "OIDC discovery document is not valid JSON")
+        }
+        guard parsed is [String: Any] else {
+            throw SerializationException(message: "OIDC discovery document is not a JSON object", cause: nil)
+        }
 
         struct DiscoveryDocument: Decodable {
             /* Optional so a MISSING endpoint decodes to nil and the explicit

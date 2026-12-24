@@ -440,7 +440,7 @@ public class BaseApi: @unchecked Sendable {
       if call.isReplayable {
         Self.dropRefusedToken(invalidating, headers: call.sentHeaders.last)
       }
-      if call.isReplayable, let fresh = try? await invalidating.authHeaders(), !fresh.isEmpty {
+      if call.isReplayable, let fresh = try await Self.renewedHeaders(invalidating) {
         headers = Self.mergeHeaders(headers, overriding: fresh)
         response = try await send(
           method: params.method, url: requestURL, headers: headers, body: serializedBody,
@@ -461,6 +461,22 @@ public class BaseApi: @unchecked Sendable {
     }
 
     return (response, ApiException.pathOfRequestURL(requestURL))
+  }
+
+  /// The headers a renewed token gives for the replay after a 401, or nil when the renewal failed or gave
+  /// none: a failed renewal leaves the 401 as it is, but a cancelled caller is never turned into it.
+  private static func renewedHeaders(_ invalidating: AccessTokenInvalidating) async throws
+    -> [String: String]?
+  {
+    do {
+      let fresh = try await invalidating.authHeaders()
+      return fresh.isEmpty ? nil : fresh
+    } catch is CancellationError {
+      throw CancellationError()
+    } catch {
+      try _Concurrency.Task.checkCancellation()
+      return nil
+    }
   }
 
   /// The answer of a challenge authenticator (HTTP Digest) for a request, or
@@ -655,7 +671,7 @@ public class BaseApi: @unchecked Sendable {
       let cookies = auth.cookieParams()
       if !cookies.isEmpty {
         let cookieStr = try Self.cookieHeaderValue(cookies)
-        if let existing = headers["Cookie"] {
+        if let existing = headers["Cookie"], !existing.isEmpty {
           headers["Cookie"] = existing + "; " + cookieStr
         } else {
           headers["Cookie"] = cookieStr
@@ -779,7 +795,7 @@ public class BaseApi: @unchecked Sendable {
       if call.isReplayable {
         Self.dropRefusedToken(invalidating, headers: call.sentHeaders.last)
       }
-      if call.isReplayable, let fresh = try? await invalidating.authHeaders(), !fresh.isEmpty {
+      if call.isReplayable, let fresh = try await Self.renewedHeaders(invalidating) {
         response.close()
         headers = Self.mergeHeaders(headers, overriding: fresh)
         response = try await sendStream(call, headers: headers, params: params)
@@ -975,10 +991,11 @@ public class BaseApi: @unchecked Sendable {
           (Data(base64Encoded: response.body) ?? response.body.data(using: .utf8) ?? Data()) as? T
       } else if type == Data.self,
         let first = response.body.drop(while: { $0.isWhitespace }).first,
-        first == "{" || first == "["
+        first != "\""
       {
-        /* A binary operation answered with a JSON document (content
-           negotiation): the caller gets its raw bytes, never a decode error. */
+        /* A binary operation answered with a JSON document that is not a string (an object, an
+           array, a number, true, false or null; content negotiation): the caller gets its raw
+           bytes, never a decode error. */
         data = Data(response.body.utf8) as? T
       } else if !response.body.isEmpty {
         /* Default to JSON when Content-Type is missing — matches the other
@@ -1532,7 +1549,8 @@ public class BaseApi: @unchecked Sendable {
       let json = try ObjectSerializer.serialize(value)
       let fields = try JSONDecoder().decode(
         [String: ValueSerializer.NestedJSONValue].self, from: Data(json.utf8))
-      for key in fields.keys.sorted() {
+      /* The parts follow the order the object is written in: a model's declaration order, a map's sorted keys. */
+      for key in ObjectSerializer.topLevelKeyOrder(json) where fields[key] != nil {
         let declaredPart = nested.named[key]
         let elements: [ValueSerializer.NestedJSONValue]
         if case .array(let list)? = fields[key] {

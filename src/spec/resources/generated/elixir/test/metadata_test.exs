@@ -167,6 +167,17 @@ defmodule PetstoreClient.Models.MetadataTest do
       assert data["other"] == "y"
     end
 
+    @tag bhv: "models010"
+    test "an additional property named like an unset declared property is not written" do
+      metadata = %PetstoreClient.Models.Metadata{
+        additional_properties: %{"createdAt" => "x", "other" => "y"}
+      }
+
+      data = metadata |> PetstoreClient.ObjectSerializer.serialize() |> Jason.decode!()
+
+      assert data == %{"other" => "y"}
+    end
+
     @tag bhv: "models005"
     test "equality includes additional properties" do
       plain = %PetstoreClient.Models.Metadata{}

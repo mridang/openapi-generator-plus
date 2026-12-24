@@ -639,15 +639,15 @@ impl BaseApi {
         {
             return Err(Box::new(ConfigurationException::InvalidRawQuery));
         }
-        /* A header value with a CR or LF would split the request head; refuse it before anything is sent. */
+        /* A header value with a CR, LF or NUL would split the request head; refuse it before anything is sent. */
         for (name, value) in params
             .header_params
             .iter()
             .chain(params.call.headers.iter())
         {
-            if value.contains(['\r', '\n']) {
+            if value.contains(['\r', '\n', '\0']) {
                 return Err(Box::new(ConfigurationException::InvalidArgument(format!(
-                    "header '{}' must not contain CR or LF characters",
+                    "header '{}' must not contain CR, LF or NUL characters",
                     name
                 ))));
             }
@@ -775,7 +775,11 @@ impl BaseApi {
                     cookie_parts.push(format!("{}={}", k, v));
                 }
                 let cookie_str = cookie_parts.join("; ");
-                if let Some(existing) = headers.get("Cookie").cloned() {
+                if let Some(existing) = headers
+                    .get("Cookie")
+                    .filter(|held| !held.is_empty())
+                    .cloned()
+                {
                     headers.insert(
                         "Cookie".to_string(),
                         format!("{}; {}", existing, cookie_str),
@@ -3203,6 +3207,28 @@ mod tests {
         assert!(
             result.is_err(),
             "a CR or LF in a header value must be refused"
+        );
+        assert_eq!(0, client.calls(), "nothing may be sent");
+    }
+
+    #[tokio::test]
+    /* bhv: langrust100 */
+    async fn a_request_header_value_with_a_nul_byte_is_refused_before_sending() {
+        let client = ScriptedClient::new(200);
+        let api = api_for(client.clone());
+        let mut params = call_params(CallOptions::default());
+        params
+            .header_params
+            .insert("X-Bad".to_string(), "a\0b".to_string());
+
+        let err = api
+            .invoke_api(params)
+            .await
+            .expect_err("a NUL in a header value must be refused");
+
+        assert_eq!(
+            "invalid argument: header 'X-Bad' must not contain CR, LF or NUL characters",
+            err.to_string()
         );
         assert_eq!(0, client.calls(), "nothing may be sent");
     }

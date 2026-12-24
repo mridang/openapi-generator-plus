@@ -47,7 +47,7 @@ impl<'de> serde::Deserialize<'de> for UploadPetDocumentRequestDocumentTypeEnum {
             "vaccination_record" => Ok(UploadPetDocumentRequestDocumentTypeEnum::VaccinationRecord),
             "microchip_record" => Ok(UploadPetDocumentRequestDocumentTypeEnum::MicrochipRecord),
             _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum UploadPetDocumentRequestDocumentTypeEnum"
+                "Unexpected value '{value}' for enum UploadPetDocumentRequestDocumentTypeEnum"
             ))),
         }
     }

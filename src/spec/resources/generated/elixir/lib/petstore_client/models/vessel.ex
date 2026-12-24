@@ -131,15 +131,13 @@ defmodule PetstoreClient.Models.Vessel do
     discriminator_value = data[to_string(openapi_discriminator_name())]
 
     if is_nil(discriminator_value) do
-      raise PetstoreClient.Errors.SerializationException,
-        message: "Missing discriminator '#{openapi_discriminator_name()}' for Vessel"
+      PetstoreClient.ObjectSerializer.missing_discriminator!(__MODULE__)
     end
 
     klass_name = Map.get(openapi_discriminator_mapping(), to_string(discriminator_value))
 
     if is_nil(klass_name) do
-      raise PetstoreClient.Errors.SerializationException,
-        message: "Unknown discriminator value for Vessel: '#{discriminator_value}'"
+      PetstoreClient.ObjectSerializer.unknown_discriminator!(__MODULE__, discriminator_value)
     end
 
     PetstoreClient.ObjectSerializer.convert_to_type(data, to_string(klass_name))

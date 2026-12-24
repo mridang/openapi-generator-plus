@@ -107,9 +107,25 @@ public final class OperationTypes {
      */
     @Nullable
     public String printedType(Schema<?> schema, boolean header, boolean streamsBinary) {
+        return printedType(schema, header, streamsBinary, true);
+    }
+
+    /**
+     * As {@link #printedType(Schema, boolean, boolean)}, saying whether what was lost is warned about. A schema
+     * the base generator types while it builds a model is not in operation position, and an inline schema of a
+     * model is no loss of an operation: it is warned about only when an operation declares it (#836).
+     *
+     * @param schema the schema
+     * @param header whether the schema is in response header position
+     * @param streamsBinary whether the language maps binary content to a type other than the one its models hold
+     * @param warn whether to warn about what could not be resolved
+     * @return the printed type, or null when the type holds binary content the language streams
+     */
+    @Nullable
+    public String printedType(Schema<?> schema, boolean header, boolean streamsBinary, boolean warn) {
         Resolved resolved = resolve(schema, header);
         for (String lost : resolved.diagnostics()) {
-            if (warned.add(lost)) {
+            if (warn && warned.add(lost)) {
                 LOGGER.warn("operation type: {}", lost);
             }
         }

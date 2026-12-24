@@ -650,4 +650,30 @@ class RawSpecReaderTest {
                 RawSpecReader.discriminatorDefaults(spec.toString(), api));
         assertEquals(java.util.Map.of(), inlined.getExtensions());
     }
+
+    @Test
+    @DisplayName("an operation holds only the parameters it declares, and a missing document is null")
+    void declaredOperationsKeepOnlyTheOperationsOwnParameters(@TempDir final Path dir) throws IOException {
+        final Path spec = write(dir, """
+                openapi: 3.0.3
+                info: {title: t, version: '1'}
+                paths:
+                  /p:
+                    parameters:
+                      - {name: X-Trace, in: header, schema: {type: string}}
+                    get:
+                      operationId: getP
+                      parameters:
+                        - {name: X-Trace, in: header, schema: {type: integer}}
+                      responses:
+                        '204': {description: done}
+                """);
+        final OpenAPI declared = Objects.requireNonNull(RawSpecReader.declaredOperations(spec.toString()));
+        final var item = Objects.requireNonNull(declared.getPaths().get("/p"));
+        final var parameters = Objects.requireNonNull(Objects.requireNonNull(item.getGet()).getParameters());
+        assertAll(
+                () -> assertEquals(1, parameters.size()),
+                () -> assertEquals("integer", parameters.getFirst().getSchema().getType()),
+                () -> assertNull(RawSpecReader.declaredOperations(null)));
+    }
 }
