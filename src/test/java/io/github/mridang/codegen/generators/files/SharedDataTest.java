@@ -69,4 +69,18 @@ class SharedDataTest {
         readers.forEach(reader -> assertTrue(reader.get()));
         assertEquals(2001, shared.size());
     }
+
+    @Test
+    @DisplayName("a version is one object until an entry changes, and a later change leaves it as it was")
+    void aVersionStaysAsItWas() {
+        final SharedData shared = new SharedData(Map.of("a", "x"));
+        final Map<String, Object> first = shared.version();
+        shared.put("a", "x");
+        assertSame(first, shared.version());
+        shared.put("a", "y");
+        assertEquals(Map.of("a", "x"), first);
+        assertEquals(Map.of("a", "y"), shared.version());
+        shared.clear();
+        assertTrue(shared.version().isEmpty());
+    }
 }

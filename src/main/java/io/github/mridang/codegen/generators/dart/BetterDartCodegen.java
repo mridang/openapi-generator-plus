@@ -578,11 +578,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     /** Records how to decode each response type that has no {@code fromJson(Map)} of its own. */
     @SuppressWarnings("unchecked")
     private void markResponseDecoders(final CodegenOperation op, final Map<String, Object> opDeco) {
-        final Map<String, DecidedModel> models = new HashMap<>();
         final SharedModelGenerator.Result generated = sharedModels();
-        if (generated != null) {
-            generated.models().values().forEach(model -> models.put(model.typeName(), model));
-        }
+        final Map<String, DecidedModel> models = generated == null ? Map.of() : generated.modelsByTypeName();
         final String returnDecode = responseDecoder(models, op.returnType, "body");
         final String deserialize = returnDeserializer(op, returnDecode);
         opDeco.put("returnDeserialize",

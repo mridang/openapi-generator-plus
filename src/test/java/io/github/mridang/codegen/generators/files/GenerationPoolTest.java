@@ -336,6 +336,79 @@ class GenerationPoolTest {
     }
 
     @Test
+    void mapSettledAtMostKeepsTheOrderAndNeverHasMoreElementsUnderWayThanTheLimit() {
+        final AtomicInteger running = new AtomicInteger();
+        final AtomicInteger most = new AtomicInteger();
+        final List<GenerationPool.Outcome<Integer>> outcomes = pool.mapSettledAtMost(range(12), 2, i -> {
+            most.accumulateAndGet(running.incrementAndGet(), Math::max);
+            try {
+                Thread.sleep(5);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            running.decrementAndGet();
+            return i * 10;
+        });
+        assertEquals(12, outcomes.size());
+        for (int i = 0; i < 12; i++) {
+            assertEquals(i * 10, outcomes.get(i).value());
+        }
+        assertTrue(most.get() <= 2, "at most 2 under way, saw " + most.get());
+    }
+
+    @Test
+    void aWorkerThatWaitsForItsOwnUnitsDoesNotPickUpAnElementOfTheLimitedCall() {
+        final AtomicInteger running = new AtomicInteger();
+        final AtomicInteger most = new AtomicInteger();
+        final List<GenerationPool.Outcome<Integer>> outcomes = pool.mapSettledAtMost(range(8), 2, i -> {
+            most.accumulateAndGet(running.incrementAndGet(), Math::max);
+            final int inner = pool.map(range(6), j -> {
+                try {
+                    Thread.sleep(2);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return j;
+            }).size();
+            running.decrementAndGet();
+            return inner;
+        });
+        assertEquals(8, outcomes.size());
+        assertTrue(most.get() <= 2, "at most 2 under way, saw " + most.get());
+    }
+
+    @Test
+    void mapSettledAtMostGivesTheFailureOfEveryElementAndStillRunsThemAll() {
+        final AtomicInteger ran = new AtomicInteger();
+        final List<GenerationPool.Outcome<Integer>> outcomes = pool.mapSettledAtMost(range(6), 1, i -> {
+            ran.incrementAndGet();
+            if (i == 2) {
+                throw new IllegalStateException("fail " + i);
+            }
+            return i;
+        });
+        assertEquals(6, ran.get());
+        assertTrue(outcomes.get(2).failed());
+        assertFalse(outcomes.get(3).failed());
+        assertEquals(5, outcomes.get(5).value());
+    }
+
+    @Test
+    void mapSettledAtMostRefusesALimitBelowOne() {
+        assertThrows(IllegalArgumentException.class, () -> pool.mapSettledAtMost(range(2), 0, i -> i));
+    }
+
+    @Test
+    void mapSettledAtMostOnARunThatAskedForOneThreadStaysOnTheCallingThread() {
+        final Thread caller = Thread.currentThread();
+        final List<Thread> seen = GenerationPool.serially(
+                () -> pool.mapSettledAtMost(range(4), 1, i -> Thread.currentThread()).stream()
+                        .map(GenerationPool.Outcome::value)
+                        .collect(Collectors.toList()));
+        assertEquals(List.of(caller, caller, caller, caller), seen);
+    }
+
+    @Test
     void aBlockingCallOnAThreadOutsideThePoolJustRuns() {
         assertEquals("ran", GenerationPool.blocking(() -> "ran"));
     }

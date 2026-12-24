@@ -18,7 +18,10 @@ import javax.annotation.Nullable;
  */
 public final class SharedData extends AbstractMap<String, Object> {
 
-    private volatile HashMap<String, Object> entries;
+    private volatile Map<String, Object> entries;
+
+    /** The entries for {@link #version}, made with them. */
+    private volatile Map<String, Object> readOnly;
 
     /**
      * Starts with the entries of another map.
@@ -27,6 +30,16 @@ public final class SharedData extends AbstractMap<String, Object> {
      */
     public SharedData(Map<String, Object> initial) {
         this.entries = new HashMap<>(initial);
+        this.readOnly = Collections.unmodifiableMap(this.entries);
+    }
+
+    /**
+     * The entries as they are now. The same object is given until an entry changes.
+     *
+     * @return a read-only map that later changes leave as it is
+     */
+    public Map<String, Object> version() {
+        return readOnly;
     }
 
     @Override
@@ -54,7 +67,7 @@ public final class SharedData extends AbstractMap<String, Object> {
         }
         final HashMap<String, Object> next = new HashMap<>(entries);
         next.put(key, value);
-        entries = next;
+        publish(next);
         return before;
     }
 
@@ -62,7 +75,7 @@ public final class SharedData extends AbstractMap<String, Object> {
     public synchronized void putAll(Map<? extends String, ?> added) {
         final HashMap<String, Object> next = new HashMap<>(entries);
         next.putAll(added);
-        entries = next;
+        publish(next);
     }
 
     @Override
@@ -73,13 +86,13 @@ public final class SharedData extends AbstractMap<String, Object> {
         }
         final HashMap<String, Object> next = new HashMap<>(entries);
         final Object before = next.remove(key);
-        entries = next;
+        publish(next);
         return before;
     }
 
     @Override
     public synchronized void clear() {
-        entries = new HashMap<>();
+        publish(new HashMap<>());
     }
 
     /** The keys as they are now; removing one is refused, use {@link #remove}. */
@@ -108,6 +121,11 @@ public final class SharedData extends AbstractMap<String, Object> {
     @Override
     public int hashCode() {
         return Objects.hashCode(entries);
+    }
+
+    private void publish(Map<String, Object> next) {
+        entries = next;
+        readOnly = Collections.unmodifiableMap(next);
     }
 
     /** The same object, or an equal text, number or flag; a list or a view may be equal now and differ later. */

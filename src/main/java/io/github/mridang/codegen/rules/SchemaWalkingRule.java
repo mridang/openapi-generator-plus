@@ -28,7 +28,7 @@ import org.slf4j.Logger;
  */
 abstract class SchemaWalkingRule implements CustomNormalizationRule {
 
-    private final Set<Schema<?>> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+    private Set<Schema<?>> visited = Set.of();
 
     /** The document being rewritten, for a rule that follows a reference to its component. */
     @Nullable protected OpenAPI document;
@@ -78,7 +78,7 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
     @Override
     @SuppressWarnings("rawtypes")
     public final void apply(OpenAPI openAPI, Map<String, String> ruleConfig, Logger logger) {
-        visited.clear();
+        visited = Collections.newSetFromMap(new IdentityHashMap<>(expectedSchemas(openAPI)));
         document = openAPI;
         if (openAPI.getComponents() != null) {
             if (openAPI.getComponents().getSchemas() != null) {
@@ -127,6 +127,17 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
                 walkPathItem(item, logger);
             }
         }
+    }
+
+    /**
+     * About how many schemas the document has. Some thirty rules walk a document one after another, and a set that
+     * starts at its size does not grow a dozen times in each walk.
+     */
+    private static int expectedSchemas(OpenAPI openAPI) {
+        final int components = openAPI.getComponents() == null || openAPI.getComponents().getSchemas() == null
+                ? 0 : openAPI.getComponents().getSchemas().size();
+        final int paths = openAPI.getPaths() == null ? 0 : openAPI.getPaths().size();
+        return 32 + 8 * components + 16 * paths;
     }
 
     private void walkPathItem(@Nullable PathItem item, Logger logger) {

@@ -208,15 +208,20 @@ public final class LineLengthGuard {
     }
 
     private static void markLongLinesOf(String relativePath, Path file, int limit, Marker marker) {
-        final List<String> original;
+        final String text;
         try {
-            original = List.of(Files.readString(file, StandardCharsets.UTF_8).split("\n", -1));
+            text = Files.readString(file, StandardCharsets.UTF_8);
         } catch (MalformedInputException e) {
             LOGGER.debug("Not marking long lines in {}: it is not UTF-8 text.", file);
             return;
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot read " + file, e);
         }
+        // Few files have a long line, and only those are cut into lines.
+        if (!hasLongLine(text, limit)) {
+            return;
+        }
+        final List<String> original = List.of(text.split("\n", -1));
         List<String> current = new Scanned(original);
         int i = 0;
         while (i < current.size()) {
@@ -239,6 +244,18 @@ public final class LineLengthGuard {
                 throw new UncheckedIOException("Cannot write " + file, e);
             }
         }
+    }
+
+    private static boolean hasLongLine(String text, int limit) {
+        for (int start = 0; start < text.length(); ) {
+            final int feed = text.indexOf('\n', start);
+            final int end = feed < 0 ? text.length() : feed;
+            if (end - start > limit) {
+                return true;
+            }
+            start = end + 1;
+        }
+        return false;
     }
 
     /** The first and last line of the multi-line string that holds line {@code index}, or an empty array when it is in none. */

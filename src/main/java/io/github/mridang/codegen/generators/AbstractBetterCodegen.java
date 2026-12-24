@@ -3517,7 +3517,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         final Object values = allowableValues.get("values");
         if (values instanceof List) {
-            ((List<Object>) values).removeIf(v -> "11184809".equals(String.valueOf(v)));
+            // The list is the one of the schema, which the pool may be reading (startFinalModels): only a schema that
+            // declares the sentinel itself has something to remove, and it gets a list of its own.
+            if (((List<Object>) values).stream().anyMatch(v -> "11184809".equals(String.valueOf(v)))) {
+                final List<Object> kept = new ArrayList<>((List<Object>) values);
+                kept.removeIf(v -> "11184809".equals(String.valueOf(v)));
+                allowableValues.put("values", kept);
+            }
         }
         final Object enumVars = allowableValues.get("enumVars");
         if (enumVars instanceof List) {
@@ -9629,6 +9635,28 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
+    /** The version of the client's data whose entries have their documentation views, compared by identity. */
+    @Nullable
+    private Map<String, Object> clientWithDocViews;
+
+    /**
+     * Completes the data of a side file with the client's data and attaches the documentation views. The client's data
+     * is walked once per version: it is the same for thousands of side files.
+     *
+     * @param context the entries of the side file, which win over the client's
+     */
+    @SuppressWarnings("ReferenceEquality")
+    private void completeSideFileContext(final Map<String, Object> context) {
+        attachDocViews(context);
+        final Map<String, Object> client = additionalProperties instanceof SharedData shared
+                ? shared.version() : additionalProperties;
+        if (client != clientWithDocViews || !(additionalProperties instanceof SharedData)) {
+            attachDocViews(new HashMap<>(client));
+            clientWithDocViews = client;
+        }
+        client.forEach(context::putIfAbsent);
+    }
+
     /** The key of the error types of the document in the template data. */
     private static final String ERROR_SCHEMAS = "errorSchemas";
 
@@ -9639,10 +9667,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * apiTemplateFiles mechanism cannot produce per-operation files.
      */
     protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
-        for (Map.Entry<String, Object> entry : additionalProperties.entrySet()) {
-            context.putIfAbsent(entry.getKey(), entry.getValue());
-        }
-        attachDocViews(context);
+        completeSideFileContext(context);
         final String templatePath = embeddedTemplateDir + "/" + templateName;
         try {
             Template template = compiledOptionsTemplates.get(templatePath);
@@ -10393,11 +10418,30 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         pendingFiles.abandon(cause);
     }
 
-    /** Writes a rendered text to a file of its own, once, and finishes the file as upstream does its own. */
+    /** Whether {@link #writeCleanFile} leaves the writing to the pool. */
+    private boolean sideFilesInBackground;
+
+    /**
+     * Sets whether the files of single operations are written on the pool, with the file of the API they belong to.
+     *
+     * @param inBackground true from the first API until {@link #finishPendingFiles} is about to be called
+     */
+    public final void writeSideFilesInBackground(final boolean inBackground) {
+        sideFilesInBackground = inBackground;
+    }
+
+    /**
+     * Writes a rendered text to a file of its own, once, and finishes the file as upstream does its own. The text is
+     * complete, so while the APIs are decided it is cleaned and written on the pool ({@link #addPendingFile}).
+     */
     protected final void writeCleanFile(final String filePath, final String content) {
         final File file = Path.of(filePath).toFile();
-        writeFile(filePath, cleanText(file.getName(), content));
-        wroteClean(file);
+        if (sideFilesInBackground) {
+            addPendingFile(file, () -> writeFile(filePath, cleanText(file.getName(), content)));
+        } else {
+            writeFile(filePath, cleanText(file.getName(), content));
+            wroteClean(file);
+        }
         postProcessFile(file, "source");
     }
 
@@ -10772,28 +10816,90 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (sharedResult != null && unchangedComponents(schemas)) {
             return sharedResult;
         }
-        final long stamp =
-                schemas instanceof VersionedSchemas versionedSchemas
-                        ? versionedSchemas.version()
-                        : -1;
+        final Map<String, Schema<?>> components = componentsOf(schemas);
+        final SharedModelGenerator.Result result;
+        sharedBuilding = true;
+        try {
+            result = SharedModelGenerator.resolve(components, descriptor, pipelineInput());
+            keepShared(result, components, schemas);
+        } finally {
+            sharedBuilding = false;
+        }
+        reportDiagnostics(result);
+        return result;
+    }
+
+    @SuppressWarnings("rawtypes")
+    private static Map<String, Schema<?>> componentsOf(final Map<String, Schema> schemas) {
         final Map<String, Schema<?>> components = new LinkedHashMap<>();
         for (final Map.Entry<String, Schema> e : schemas.entrySet()) {
             components.put(e.getKey(), e.getValue());
         }
-        sharedBuilding = true;
-        try {
-            sharedResult = SharedModelGenerator.resolve(components, descriptor, pipelineInput());
-            sharedComponents = components;
-            builtFrom =
-                    schemas instanceof VersionedSchemas versionedSchemas ? versionedSchemas : null;
-            builtVersion = stamp;
-        } finally {
-            sharedBuilding = false;
+        return components;
+    }
+
+    /** Keeps a result with what it was built from: the components, and the version of the map they came from. */
+    @SuppressWarnings("rawtypes")
+    private void keepShared(final SharedModelGenerator.Result result, final Map<String, Schema<?>> components,
+            final Map<String, Schema> schemas) {
+        sharedResult = result;
+        sharedComponents = components;
+        builtFrom = schemas instanceof VersionedSchemas versionedSchemas ? versionedSchemas : null;
+        builtVersion = builtFrom == null ? -1 : builtFrom.version();
+    }
+
+    /** The final shared result while it is being made, see {@link #startFinalModels}, and the components it is made from. */
+    @Nullable
+    private Supplier<SharedModelGenerator.Result> finalModels;
+
+    private Map<String, Schema<?>> finalComponents = Map.of();
+
+    /**
+     * Starts to decide the final models on the pool. Building the models changes the document (upstream puts the target
+     * of an alias in the place of a reference to it), so the shared models are decided again from the document as it is
+     * after that. Nothing changes the document between the last built model and {@link #attachDecidedModels}, which
+     * takes the result, so the pool can read it meanwhile.
+     */
+    public final void startFinalModels() {
+        if (openAPI == null || openAPI.getComponents() == null || openAPI.getComponents().getSchemas() == null) {
+            return;
         }
-        for (final String diagnostic : sharedResult.diagnostics()) {
+        final Map<String, Schema<?>> components = componentsOf(openAPI.getComponents().getSchemas());
+        final PipelineInput input = pipelineInput();
+        final ModelDescriptor descriptor = modelDescriptor();
+        finalComponents = components;
+        finalModels = GenerationPool.shared().start(() -> {
+            final SharedModelGenerator.Result result = SharedModelGenerator.resolve(components, descriptor, input);
+            result.models();
+            return result;
+        });
+    }
+
+    /**
+     * Takes the result {@link #startFinalModels} started, unless the components are not the ones it is made from.
+     * Without one the next ask decides the models again.
+     */
+    @SuppressWarnings("rawtypes")
+    private void takeFinalModels(final Map<String, Schema> schemas) {
+        final Supplier<SharedModelGenerator.Result> started = finalModels;
+        final Map<String, Schema<?>> components = finalComponents;
+        finalModels = null;
+        finalComponents = Map.of();
+        sharedResult = null;
+        if (started == null) {
+            return;
+        }
+        final SharedModelGenerator.Result result = started.get();
+        if (sameComponents(schemas, components)) {
+            keepShared(result, components, schemas);
+            reportDiagnostics(result);
+        }
+    }
+
+    private static void reportDiagnostics(final SharedModelGenerator.Result result) {
+        for (final String diagnostic : result.diagnostics()) {
             LOGGER.warn("shared model generator: {}", diagnostic);
         }
-        return sharedResult;
     }
 
     /**
@@ -10828,7 +10934,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         componentWalks++;
         final long stamp = counting == null ? -1 : counting.version();
-        if (!sameComponents(schemas)) {
+        if (!sameComponents(schemas, sharedComponents)) {
             return false;
         }
         builtFrom = counting;
@@ -10836,15 +10942,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return true;
     }
 
-    /** True when {@code schemas} holds the same keys, each bound to the same schema object, as the components the result was built from. */
+    /** True when {@code schemas} holds the same keys, each bound to the same schema object, as {@code from}. */
     @SuppressWarnings({"rawtypes", "ReferenceEquality"})
-    private boolean sameComponents(final Map<String, Schema> schemas) {
-        if (schemas.size() != sharedComponents.size()) {
+    private static boolean sameComponents(final Map<String, Schema> schemas, final Map<String, Schema<?>> from) {
+        if (schemas.size() != from.size()) {
             return false;
         }
         // Both maps keep the document's order, so the entries are compared pairwise with no hashing; a
         // changed order is a change, and the result is rebuilt.
-        final java.util.Iterator<Map.Entry<String, Schema<?>>> built = sharedComponents.entrySet().iterator();
+        final java.util.Iterator<Map.Entry<String, Schema<?>>> built = from.entrySet().iterator();
         for (final Map.Entry<String, Schema> e : schemas.entrySet()) {
             final Map.Entry<String, Schema<?>> was = built.next();
             if (!was.getKey().equals(e.getKey()) || was.getValue() != e.getValue()) {
@@ -10929,7 +11035,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map.Entry<String, Schema> e : openAPI.getComponents().getSchemas().entrySet()) {
             components.put(e.getKey(), e.getValue());
         }
-        sharedResult = null;
+        takeFinalModels(openAPI.getComponents().getSchemas());
         final SharedModelGenerator.Result generated = sharedModels();
         if (generated == null) {
             return;
@@ -10942,6 +11048,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map.Entry<ModelId, DecidedModel> entry : decided.entrySet()) {
             idByTypeName.putIfAbsent(entry.getValue().typeName(), entry.getKey());
         }
+        // Most models declare no inline enum, and then no property of them is asked for one.
+        final Set<String> enumOwners = ownersOfInlineEnums(decided);
         final Set<ModelMap> aliases = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
@@ -11035,7 +11143,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             if (descriptor.decidedDefaults() && field.defaultText() != null) {
                                 prop.defaultValue = field.defaultText();
                             }
-                            final DecidedModel inlineEnum = inlineEnumOf(decided, owner, prop.baseName);
+                            final DecidedModel inlineEnum = enumOwners.contains(owner.key())
+                                    ? inlineEnumOf(decided, owner, prop.baseName) : null;
                             if (inlineEnum != null) {
                                 prop.vendorExtensions.put("decidedEnum", inlineEnum);
                             }
@@ -11053,6 +11162,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             models.values().removeIf(modelsMap -> modelsMap.getModels().isEmpty());
         }
+    }
+
+    /** The keys below which an enum is declared: each part of the key of an inline enum that ends before a location. */
+    private static Set<String> ownersOfInlineEnums(final Map<ModelId, DecidedModel> decided) {
+        final Set<String> owners = new HashSet<>();
+        for (final Map.Entry<ModelId, DecidedModel> entry : decided.entrySet()) {
+            if (entry.getValue().kind() == DecidedModel.Kind.ENUM) {
+                final String key = entry.getKey().key();
+                for (int at = key.indexOf('#'); at >= 0; at = key.indexOf('#', at + 1)) {
+                    owners.add(key.substring(0, at));
+                }
+            }
+        }
+        return owners;
     }
 
     /**

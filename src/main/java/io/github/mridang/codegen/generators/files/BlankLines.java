@@ -18,7 +18,10 @@ public final class BlankLines {
      * @return the text to write
      */
     public static String collapse(String text) {
-        return isCollapsed(text) ? text : rebuild(text);
+        if (isCollapsed(text)) {
+            return text;
+        }
+        return "\n".equals(System.lineSeparator()) && text.indexOf('\r') < 0 ? cut(text) : rebuild(text);
     }
 
     private static boolean isCollapsed(String text) {
@@ -34,6 +37,31 @@ public final class BlankLines {
             start = startOfNext(text, end);
         }
         return !blankBefore;
+    }
+
+    /** As {@link #rebuild}, for a text whose lines end as they will: what lies between two dropped lines is copied whole. */
+    private static String cut(String text) {
+        final int length = text.length();
+        final StringBuilder out = new StringBuilder(length + 1);
+        boolean blankBefore = false;
+        int kept = 0;
+        int lastWritten = 0;
+        for (int start = 0; start < length; ) {
+            final int end = endOfLine(text, start);
+            final boolean blank = isBlank(text, start, end);
+            if (blank && blankBefore) {
+                out.append(text, kept, start);
+                kept = Math.min(end + 1, length);
+            }
+            if (!blank) {
+                lastWritten = out.length() + end - kept + 1;
+            }
+            blankBefore = blank;
+            start = end + 1;
+        }
+        out.append(text, kept, length).append('\n');
+        out.setLength(lastWritten);
+        return out.toString();
     }
 
     private static String rebuild(String text) {
@@ -60,11 +88,10 @@ public final class BlankLines {
 
     /** A line ends at a line feed, a carriage return, or the end of the text. */
     private static int endOfLine(String text, int start) {
-        int end = start;
-        while (end < text.length() && text.charAt(end) != '\n' && text.charAt(end) != '\r') {
-            end++;
-        }
-        return end;
+        final int feed = text.indexOf('\n', start);
+        final int end = feed < 0 ? text.length() : feed;
+        final int carriage = text.indexOf('\r', start, end);
+        return carriage < 0 ? end : carriage;
     }
 
     private static int startOfNext(String text, int end) {

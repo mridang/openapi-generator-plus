@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -125,7 +126,7 @@ public final class SpecWarnings {
         // runs on the pool while this thread does the first. The lists are joined in the order of a serial run.
         final Supplier<List<Warning>> dialects = GenerationPool.shared().start(() -> {
             final List<Warning> found = new ArrayList<>();
-            walkDialects(Json31.mapper().convertValue(openAPI, Map.class), "#", false, found);
+            walkDialects(Json31.mapper().convertValue(openAPI, Map.class), Place.ROOT, false, found);
             return found;
         });
         Map<String, Object> root = toMap(openAPI);
@@ -148,7 +149,7 @@ public final class SpecWarnings {
                 }
             }
         }
-        walk(root, root, "#", false, warnings);
+        walk(new References(root), root, Place.ROOT, false, warnings);
         warnings.addAll(dialects.get());
         return warnings;
     }
@@ -530,22 +531,63 @@ public final class SpecWarnings {
 
     /** Lists the {@code $schema} of every schema; the 3.0 mapper of {@link #toMap} drops it. */
     @SuppressWarnings("unchecked")
-    private static void walkDialects(Object node, String pointer, boolean nameKeyed,
+    private static void walkDialects(Object node, Place place, boolean nameKeyed,
                                      List<Warning> warnings) {
         if (node instanceof Map) {
             Map<String, Object> map = (Map<String, Object>) node;
-            if (!nameKeyed) {
-                checkDialect(map.get("$schema"), child(pointer, "$schema"), warnings);
+            Object dialect = nameKeyed ? null : map.get("$schema");
+            if (dialect != null) {
+                checkDialect(dialect, place.child("$schema").toString(), warnings);
             }
             for (Map.Entry<String, Object> entry : map.entrySet()) {
-                walkDialects(entry.getValue(), child(pointer, entry.getKey()),
-                    !nameKeyed && NAME_KEYED.contains(entry.getKey()), warnings);
+                if (isContainer(entry.getValue())) {
+                    walkDialects(entry.getValue(), place.child(entry.getKey()),
+                        !nameKeyed && NAME_KEYED.contains(entry.getKey()), warnings);
+                }
             }
         } else if (node instanceof List) {
             List<Object> list = (List<Object>) node;
             for (int i = 0; i < list.size(); i++) {
-                walkDialects(list.get(i), pointer + "/" + i, false, warnings);
+                if (isContainer(list.get(i))) {
+                    walkDialects(list.get(i), place.child(Integer.toString(i)), false, warnings);
+                }
             }
+        }
+    }
+
+    private static boolean isContainer(@Nullable Object node) {
+        return node instanceof Map || node instanceof List;
+    }
+
+    /**
+     * A place in the document while it is walked. The walk visits every node of the document and few of them have a
+     * warning, so the text of the pointer is made only for those.
+     */
+    private record Place(@Nullable Place parent, String step) {
+
+        static final Place ROOT = new Place(null, "#");
+
+        Place child(String key) {
+            return new Place(this, key);
+        }
+
+        @Override
+        public String toString() {
+            return parent == null ? step : SpecWarnings.child(parent.toString(), step);
+        }
+    }
+
+    /** The references of one document, each resolved once: a large document names a component thousands of times. */
+    private static final class References {
+        private final Map<String, Object> root;
+        private final Map<String, Boolean> resolved = new HashMap<>();
+
+        References(Map<String, Object> root) {
+            this.root = root;
+        }
+
+        boolean resolves(String ref) {
+            return resolved.computeIfAbsent(ref, key -> SpecWarnings.resolves(root, key.substring(1)));
         }
     }
 
@@ -620,40 +662,44 @@ public final class SpecWarnings {
     }
 
     @SuppressWarnings("unchecked")
-    private static void walk(Map<String, Object> root, Object node, String pointer,
+    private static void walk(References references, Object node, Place place,
                              boolean nameKeyed, List<Warning> warnings) {
         if (node instanceof Map) {
             Map<String, Object> map = (Map<String, Object>) node;
             if (!nameKeyed) {
                 Object ref = map.get("$ref");
                 if (ref instanceof String string) {
-                    checkRef(root, string, pointer, warnings);
+                    checkRef(references, string, place, warnings);
                 }
                 for (String key : map.keySet()) {
                     if (UNSUPPORTED.containsKey(key)) {
-                        warnings.add(new Warning(child(pointer, key), UNSUPPORTED.get(key)));
+                        warnings.add(new Warning(place.child(key).toString(), UNSUPPORTED.get(key)));
                     }
                 }
             }
             for (Map.Entry<String, Object> entry : map.entrySet()) {
-                boolean childNameKeyed = !nameKeyed && NAME_KEYED.contains(entry.getKey());
-                walk(root, entry.getValue(), child(pointer, entry.getKey()), childNameKeyed, warnings);
+                if (isContainer(entry.getValue())) {
+                    boolean childNameKeyed = !nameKeyed && NAME_KEYED.contains(entry.getKey());
+                    walk(references, entry.getValue(), place.child(entry.getKey()), childNameKeyed, warnings);
+                }
             }
         } else if (node instanceof List) {
             List<Object> list = (List<Object>) node;
             for (int i = 0; i < list.size(); i++) {
-                walk(root, list.get(i), pointer + "/" + i, false, warnings);
+                if (isContainer(list.get(i))) {
+                    walk(references, list.get(i), place.child(Integer.toString(i)), false, warnings);
+                }
             }
         }
     }
 
-    private static void checkRef(Map<String, Object> root, String ref, String pointer,
+    private static void checkRef(References references, String ref, Place place,
                                  List<Warning> warnings) {
         if (!ref.startsWith("#")) {
-            warnings.add(new Warning(pointer,
+            warnings.add(new Warning(place.toString(),
                 "$ref '" + ref + "' is not a local JSON pointer and is not resolved"));
-        } else if (!resolves(root, ref.substring(1))) {
-            warnings.add(new Warning(pointer, "dangling $ref '" + ref + "'"));
+        } else if (!references.resolves(ref)) {
+            warnings.add(new Warning(place.toString(), "dangling $ref '" + ref + "'"));
         }
     }
 

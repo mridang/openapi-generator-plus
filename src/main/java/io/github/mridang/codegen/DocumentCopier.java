@@ -9,6 +9,7 @@ import java.lang.reflect.Modifier;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
@@ -80,6 +81,9 @@ public final class DocumentCopier {
             }
         }
     };
+
+    /** What {@code Arrays.asList} gives, which the normaliser puts in a document; the copy is an ordinary list. */
+    private static final Class<?> ARRAY_AS_LIST = Arrays.asList().getClass();
 
     private final IdentityHashMap<Object, Object> copies = new IdentityHashMap<>();
 
@@ -308,7 +312,7 @@ public final class DocumentCopier {
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static Collection newCollection(Collection<?> collection) {
         final Class<?> type = collection.getClass();
-        if (type == ArrayList.class) {
+        if (type == ArrayList.class || type == ARRAY_AS_LIST) {
             return new ArrayList<>(collection.size());
         }
         if (type == LinkedHashSet.class) {
@@ -340,7 +344,7 @@ public final class DocumentCopier {
                 || type.isEnum() || (type.getSuperclass() != null && type.getSuperclass().isEnum())
                 || type.getName().startsWith("java.time.") || type == java.net.URI.class
                 || type == Collections.emptyList().getClass() || type == Collections.emptyMap().getClass()
-                || type == Collections.emptySet().getClass();
+                || type == Collections.emptySet().getClass() || type == SpecWarnings.Warning.class;
     }
 
     /**
