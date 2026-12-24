@@ -382,6 +382,14 @@ pub trait ApiClient: Send + Sync {
         true
     }
 
+    /// The name of the header a new call gets a generated idempotency key in. The
+    /// default is `None`, no key; `DefaultApiClient` returns
+    /// `TransportOptions::idempotency_header`, or `None` when its own default headers
+    /// already carry a header of that name.
+    fn idempotency_header(&self) -> Option<String> {
+        None
+    }
+
     /// The end-to-end timeout of one call, which the retries of that call
     /// share. The default is `None` (no limit known to the caller);
     /// `DefaultApiClient` returns `TransportOptions::timeout`.
@@ -497,5 +505,6 @@ mod tests {
         assert!(!client.is_closed());
         assert_eq!(0, client.max_retries());
         assert_eq!(None, client.request_timeout());
+        assert_eq!(None, client.idempotency_header());
     }
 }

@@ -26,10 +26,10 @@ impl<'de> serde::Deserialize<'de> for AliasOfUnion {
     {
         use serde::de::Error as _;
         let text = crate::object_serializer::json_text(deserializer)?;
-        if let Ok(value) = crate::object_serializer::from_json_text::<String>(&text) {
+        if let Some(value) = crate::object_serializer::matching_json_text::<String>(&text) {
             return Ok(AliasOfUnion::String(value));
         }
-        if let Ok(value) = crate::object_serializer::from_json_text::<Note>(&text) {
+        if let Some(value) = crate::object_serializer::matching_json_text::<Note>(&text) {
             return Ok(AliasOfUnion::Note(value));
         }
         Err(D::Error::custom(

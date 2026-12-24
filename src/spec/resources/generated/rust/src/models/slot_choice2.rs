@@ -74,11 +74,11 @@ impl<'de> serde::Deserialize<'de> for SlotChoice2 {
          * serde_json::Value, so a decimal inside it keeps every digit. */
         let text = crate::object_serializer::json_text(deserializer)?;
         let mut composite = SlotChoice2::default();
-        if let Ok(variant) = crate::object_serializer::from_json_text::<SlotChoice>(&text) {
+        if let Some(variant) = crate::object_serializer::matching_json_text::<SlotChoice>(&text) {
             composite.slot_choice = Some(variant);
         }
-        if let Ok(variant) =
-            crate::object_serializer::from_json_text::<crate::json_value::JsonValue>(&text)
+        if let Some(variant) =
+            crate::object_serializer::matching_json_text::<crate::json_value::JsonValue>(&text)
         {
             composite.crate_json_value_json_value = Some(variant);
         }

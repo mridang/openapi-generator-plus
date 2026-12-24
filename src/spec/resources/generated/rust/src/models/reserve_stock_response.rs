@@ -27,10 +27,12 @@ impl<'de> serde::Deserialize<'de> for ReserveStockResponse {
     {
         use serde::de::Error as _;
         let text = crate::object_serializer::json_text(deserializer)?;
-        if let Ok(value) = crate::object_serializer::from_json_text::<Reservation>(&text) {
+        if let Some(value) = crate::object_serializer::matching_json_text::<Reservation>(&text) {
             return Ok(ReserveStockResponse::Reservation(value));
         }
-        if let Ok(value) = crate::object_serializer::from_json_text::<ReservationReceipt>(&text) {
+        if let Some(value) =
+            crate::object_serializer::matching_json_text::<ReservationReceipt>(&text)
+        {
             return Ok(ReserveStockResponse::ReservationReceipt(value));
         }
         Err(D::Error::custom(

@@ -108,6 +108,10 @@ pub struct TransportOptions {
     /// injected if the caller has not already set one.
     inject_request_id: bool,
 
+    /// The name of the header a new call gets a generated idempotency key in, or
+    /// `None` (the default) for no key. See the builder method of the same name.
+    idempotency_header: Option<String>,
+
     /// How many times a failed call is sent again. `0` disables retries.
     ///
     /// A call is retried after a network failure that happened before a
@@ -236,6 +240,7 @@ impl std::fmt::Debug for TransportOptions {
             .field("user_agent", &self.user_agent)
             .field("default_headers", &redact_headers(&self.default_headers))
             .field("inject_request_id", &self.inject_request_id)
+            .field("idempotency_header", &self.idempotency_header)
             .field("max_retries", &self.max_retries)
             .field("jitter", &self.jitter)
             .field("idle_timeout", &self.idle_timeout)
@@ -308,6 +313,12 @@ impl TransportOptions {
         self.inject_request_id
     }
 
+    /// The name of the header a new call gets a generated idempotency key in, or
+    /// `None` when no key is generated.
+    pub fn idempotency_header(&self) -> Option<&str> {
+        self.idempotency_header.as_deref()
+    }
+
     /// How many times a failed call is sent again (`0` means never).
     pub fn max_retries(&self) -> u32 {
         self.max_retries
@@ -364,6 +375,7 @@ impl TransportOptions {
 /// - `verify_ssl`: `true`
 /// - `follow_redirects`: `true`
 /// - `inject_request_id`: `false`
+/// - `idempotency_header`: `None` (no key)
 /// - `max_retries`: `2`
 /// - `timeout`: `60000` (60 seconds)
 /// - `idle_timeout`: `60000` (60 seconds)
@@ -381,6 +393,7 @@ pub struct TransportOptionsBuilder {
     user_agent: Option<String>,
     default_headers: HashMap<String, String>,
     inject_request_id: bool,
+    idempotency_header: Option<String>,
     max_retries: u32,
     idle_timeout: Option<i64>,
     max_response_bytes: Option<u64>,
@@ -408,6 +421,7 @@ impl TransportOptionsBuilder {
             user_agent: Some("petstore/2.4.1 (rust)".to_string()),
             default_headers: HashMap::new(),
             inject_request_id: false,
+            idempotency_header: None,
             max_retries: 2,
             idle_timeout: Some(60_000),
             max_response_bytes: None,
@@ -532,6 +546,20 @@ impl TransportOptionsBuilder {
         self
     }
 
+    /// Names the header that carries an idempotency key. By default no key is sent.
+    ///
+    /// A call whose method is not GET, HEAD, OPTIONS or TRACE and that carries no
+    /// header of this name (in any letter case, in the default or the per-call
+    /// headers) gets one random UUID in it. The key is made once per call, before the
+    /// call hook starts, and every retry, every redirect hop and the replay after a
+    /// `401` sends the same value. A name that is not a valid HTTP header name is
+    /// reported by [`build`](Self::build) as
+    /// [`ConfigurationException::InvalidIdempotencyHeader`].
+    pub fn idempotency_header(mut self, val: &str) -> Self {
+        self.idempotency_header = Some(val.to_string());
+        self
+    }
+
     /// Sets how many times a failed call is sent again; `0` disables retries.
     /// The default is `2`. See [`TransportOptions::max_retries`] for what is retried.
     pub fn max_retries(mut self, val: u32) -> Self {
@@ -620,7 +648,9 @@ impl TransportOptionsBuilder {
     /// [`ConfigurationException::InvalidTimeout`] when the timeout is zero or negative,
     /// [`ConfigurationException::InvalidMaxResponseBytes`] when the response size
     /// limit is zero, [`ConfigurationException::InvalidContentDecoderName`] when a
-    /// content decoder name is not an HTTP token or is `identity`, and
+    /// content decoder name is not an HTTP token or is `identity`,
+    /// [`ConfigurationException::InvalidIdempotencyHeader`] when the name of the
+    /// idempotency header is not a valid HTTP header name, and
     /// [`ConfigurationException::InvalidArgument`] when the idle timeout is negative.
     pub fn build(self) -> Result<TransportOptions, ConfigurationException> {
         if let Some(reason) = crate::platform::unsupported_setting(
@@ -644,6 +674,15 @@ impl TransportOptionsBuilder {
         }
         if let Some(e) = self.content_decoder_error {
             return Err(e);
+        }
+        if let Some(name) = self
+            .idempotency_header
+            .as_deref()
+            .filter(|name| !is_http_token(name))
+        {
+            return Err(ConfigurationException::InvalidIdempotencyHeader(
+                name.to_string(),
+            ));
         }
         if let Some(ms) = self.idle_timeout {
             if ms < 0 {
@@ -694,6 +733,7 @@ impl TransportOptionsBuilder {
             user_agent: self.user_agent,
             default_headers: self.default_headers,
             inject_request_id: self.inject_request_id,
+            idempotency_header: self.idempotency_header,
             max_retries: self.max_retries,
             idle_timeout: self.idle_timeout.filter(|ms| *ms > 0),
             max_response_bytes: self.max_response_bytes,
@@ -707,9 +747,13 @@ impl TransportOptionsBuilder {
 
 /// Whether `encoding` is an RFC 9110 token other than `identity`.
 fn is_content_decoder_name(encoding: &str) -> bool {
-    !encoding.is_empty()
-        && !encoding.eq_ignore_ascii_case("identity")
-        && encoding
+    !encoding.eq_ignore_ascii_case("identity") && is_http_token(encoding)
+}
+
+/// Whether `text` is an RFC 9110 token, the form of a header name.
+fn is_http_token(text: &str) -> bool {
+    !text.is_empty()
+        && text
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || "!#$%&'*+-.^_`|~".contains(c))
 }

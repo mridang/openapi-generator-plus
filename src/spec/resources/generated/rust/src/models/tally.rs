@@ -26,13 +26,13 @@ impl<'de> serde::Deserialize<'de> for Tally {
     {
         use serde::de::Error as _;
         let text = crate::object_serializer::json_text(deserializer)?;
-        if let Ok(value) = crate::object_serializer::from_json_text::<
+        if let Some(value) = crate::object_serializer::matching_json_text::<
             std::collections::HashMap<String, i32>,
         >(&text)
         {
             return Ok(Tally::StdCollectionsHashMapStringI32(value));
         }
-        if let Ok(value) = crate::object_serializer::from_json_text::<Medication>(&text) {
+        if let Some(value) = crate::object_serializer::matching_json_text::<Medication>(&text) {
             return Ok(Tally::Medication(value));
         }
         Err(D::Error::custom(

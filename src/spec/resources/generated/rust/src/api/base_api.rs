@@ -725,6 +725,18 @@ impl BaseApi {
             insert_header(&mut headers, k.clone(), v.clone());
         }
 
+        /* The idempotency key is made here, once per call, and goes into the map every
+         * send of the call is made from, so each of them repeats it. */
+        if let Some(name) = self
+            .api_client
+            .idempotency_header()
+            .filter(|_| !is_safe_method(params.method))
+        {
+            if !headers.keys().any(|held| held.eq_ignore_ascii_case(&name)) {
+                headers.insert(name, uuid::Uuid::new_v4().to_string());
+            }
+        }
+
         /* Merge auth headers */
         if let Some(auth) = effective_auth {
             /* try_auth_headers, not auth_headers: an authenticator that cannot
@@ -806,6 +818,18 @@ impl BaseApi {
             clock: clock.clone(),
         });
         let hooked = scope.is_hooked();
+        /* What the hook left in the per-call headers is what a retry repeats. */
+        let own_headers: HashMap<String, String> = headers
+            .iter()
+            .filter(|(name, _)| {
+                params
+                    .call
+                    .headers
+                    .keys()
+                    .any(|own| own.eq_ignore_ascii_case(name))
+            })
+            .map(|(name, value)| (name.clone(), value.clone()))
+            .collect();
 
         /* Serialize body. For multipart/form-data we hand the structured
          * fields to the API client as `RequestBody::Multipart`; the client's
@@ -898,6 +922,9 @@ impl BaseApi {
             .deadline(deadline)
             .idle_timeout(params.call.idle_timeout);
         let mut attempt: u32 = 0;
+        /* The retries spent before the replay after a 401, which an observer is told
+         * the attempts of from one again. */
+        let mut spent: u32 = 0;
         let mut renewed_after_401 = false;
         let response = loop {
             /* A stream call is sent through `send_streaming`: the retries, the
@@ -932,6 +959,11 @@ impl BaseApi {
             let response = match sent {
                 Ok(response) => response,
                 Err(err) => {
+                    let err = crate::errors::api_exception::attach_request(
+                        err,
+                        params.method,
+                        request_path,
+                    );
                     if attempt < max_retries
                         && is_idempotent_method(params.method)
                         && is_retryable_error(err.as_ref())
@@ -942,7 +974,7 @@ impl BaseApi {
                             && refresh_request_headers(
                                 effective_auth,
                                 &mut headers,
-                                &params.call.headers,
+                                &own_headers,
                                 trace,
                                 hooked,
                                 params.method,
@@ -950,6 +982,7 @@ impl BaseApi {
                             )
                             .await
                         {
+                            scope.retrying(attempt - spent + 1, delay, 0, Some(err.as_ref()));
                             clock.sleep(delay).await;
                             attempt += 1;
                             continue;
@@ -989,6 +1022,7 @@ impl BaseApi {
                             &request_target_of(&request_url),
                         ) {
                             insert_header(&mut headers, "Authorization".to_string(), answer);
+                            spent = attempt;
                             continue;
                         }
                     }
@@ -1003,6 +1037,7 @@ impl BaseApi {
                             for (k, v) in fresh {
                                 insert_header(&mut headers, k, v);
                             }
+                            spent = attempt;
                             continue;
                         }
                     }
@@ -1034,7 +1069,7 @@ impl BaseApi {
                     && refresh_request_headers(
                         effective_auth,
                         &mut headers,
-                        &params.call.headers,
+                        &own_headers,
                         trace,
                         hooked,
                         params.method,
@@ -1042,6 +1077,7 @@ impl BaseApi {
                     )
                     .await
                 {
+                    scope.retrying(attempt - spent + 1, delay, response.status_code(), None);
                     clock.sleep(delay).await;
                     attempt += 1;
                     continue;
@@ -1539,6 +1575,14 @@ pub(crate) fn is_idempotent_method(method: &str) -> bool {
         method.to_ascii_uppercase().as_str(),
         "GET" | "HEAD" | "OPTIONS" | "TRACE" | "PUT" | "DELETE" | "QUERY"
     )
+}
+
+/// Whether a method (RFC 9110 section 9.2.1) is safe to repeat, so that a call with
+/// it never gets an idempotency key.
+fn is_safe_method(method: &str) -> bool {
+    ["GET", "HEAD", "OPTIONS", "TRACE"]
+        .iter()
+        .any(|safe| safe.eq_ignore_ascii_case(method))
 }
 
 /// Parses a `Retry-After-Ms` value: milliseconds as digits with an optional fraction, capped at
@@ -3869,7 +3913,8 @@ mod tests {
 
     #[test]
     /* bhv: serialization007 */
-    fn a_literal_plus_sign_is_sent_as_percent_2_b_and_non_ascii_text_as_percent_encoded_utf_8_bytes() {
+    fn a_literal_plus_sign_is_sent_as_percent_2_b_and_non_ascii_text_as_percent_encoded_utf_8_bytes(
+    ) {
         let query =
             super::build_query_string(&[("q".to_string(), "1+2 \u{e9}".to_string(), false)]);
         assert_eq!(query, "q=1%2B2%20%C3%A9");
@@ -3963,6 +4008,105 @@ mod tests {
             .call_hook(hook)
             .build();
         BaseApi::new(client, config, None)
+    }
+
+    #[tokio::test]
+    /* bhv: retries068 */
+    async fn no_idempotency_key_is_added_without_the_option_or_to_a_safe_method_and_each_call_gets_a_new_one(
+    ) {
+        /* A transport that names the header, or none, and keeps the key of every call. */
+        struct KeyedClient {
+            header: Option<String>,
+            keys: std::sync::Mutex<Vec<Option<String>>>,
+        }
+        impl ApiClient for KeyedClient {
+            fn send_request(
+                &self,
+                _method: &str,
+                _url: &str,
+                headers: &HashMap<String, String>,
+                _body: Option<&RequestBody>,
+            ) -> Pin<
+                Box<
+                    dyn Future<
+                            Output = Result<
+                                ApiHttpResponse,
+                                Box<dyn std::error::Error + Send + Sync>,
+                            >,
+                        > + Send
+                        + '_,
+                >,
+            > {
+                self.keys
+                    .lock()
+                    .unwrap()
+                    .push(headers.get("Idempotency-Key").cloned());
+                Box::pin(async {
+                    Ok(ApiHttpResponse::new(
+                        200,
+                        String::new(),
+                        ResponseHeaders::default(),
+                    ))
+                })
+            }
+
+            fn idempotency_header(&self) -> Option<String> {
+                self.header.clone()
+            }
+        }
+        async fn keys_of(method: &str, header: Option<&str>) -> Vec<Option<String>> {
+            let client = Arc::new(KeyedClient {
+                header: header.map(str::to_string),
+                keys: std::sync::Mutex::new(Vec::new()),
+            });
+            let api = BaseApi::new(
+                client.clone(),
+                ConfigurationBuilder::new()
+                    .base_url("http://localhost")
+                    .build(),
+                None,
+            );
+            for _ in 0..2 {
+                let params = InvokeApiParams {
+                    method,
+                    ..call_params(CallOptions::default())
+                };
+                api.invoke_api(params)
+                    .await
+                    .expect("a 200 response must succeed");
+            }
+            let keys = client.keys.lock().unwrap().clone();
+            keys
+        }
+        let named = crate::TransportOptions::builder()
+            .idempotency_header("Idempotency-Key")
+            .build()
+            .expect("valid options");
+        let named = crate::DefaultApiClient::new(Some(named)).idempotency_header();
+        assert_eq!(Some("Idempotency-Key"), named.as_deref());
+
+        assert_eq!(
+            None,
+            crate::DefaultApiClient::new(None).idempotency_header()
+        );
+        assert_eq!(vec![None, None], keys_of("POST", None).await);
+        for method in ["GET", "HEAD", "OPTIONS", "TRACE"] {
+            assert_eq!(
+                vec![None, None],
+                keys_of(method, named.as_deref()).await,
+                "{method}"
+            );
+            assert_eq!(
+                vec![None, None],
+                keys_of(&method.to_ascii_lowercase(), named.as_deref()).await,
+                "{method}"
+            );
+        }
+        for method in ["POST", "PUT", "PATCH", "DELETE"] {
+            let keys = keys_of(method, named.as_deref()).await;
+            assert!(keys[0].is_some() && keys[1].is_some(), "{method}");
+            assert_ne!(keys[0], keys[1], "{method}");
+        }
     }
 
     #[tokio::test]

@@ -74,10 +74,10 @@ impl<'de> serde::Deserialize<'de> for WorkspaceChannels {
          * serde_json::Value, so a decimal inside it keeps every digit. */
         let text = crate::object_serializer::json_text(deserializer)?;
         let mut composite = WorkspaceChannels::default();
-        if let Ok(variant) = crate::object_serializer::from_json_text::<Vec<String>>(&text) {
+        if let Some(variant) = crate::object_serializer::matching_json_text::<Vec<String>>(&text) {
             composite.vec_string = Some(variant);
         }
-        if let Ok(variant) = crate::object_serializer::from_json_text::<bool>(&text) {
+        if let Some(variant) = crate::object_serializer::matching_json_text::<bool>(&text) {
             composite.bool = Some(variant);
         }
         if !composite.matches_any() {

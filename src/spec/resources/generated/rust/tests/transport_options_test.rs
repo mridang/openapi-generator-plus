@@ -1171,6 +1171,41 @@ fn a_decoder_registered_under_a_non_token_name_or_under_identity_is_refused_nami
 }
 
 #[test]
+/* bhv: retries069 */
+fn an_idempotency_header_is_off_by_default_and_a_name_that_is_not_a_valid_header_name_is_refused() {
+    let default = TransportOptions::builder().build().expect("valid options");
+    assert_eq!(None, default.idempotency_header());
+    let named = TransportOptions::builder()
+        .idempotency_header("Idempotency-Key")
+        .build()
+        .expect("valid options");
+    assert_eq!(Some("Idempotency-Key"), named.idempotency_header());
+    assert!(format!("{named:?}").contains("idempotency_header: Some(\"Idempotency-Key\")"));
+
+    for name in [
+        "",
+        "Idempotency Key",
+        "Key:",
+        "Key\r\nX-Evil",
+        "Key\n",
+        "Cl\u{e9}",
+    ] {
+        let err = TransportOptions::builder()
+            .idempotency_header(name)
+            .build()
+            .expect_err("the name must be refused");
+        assert_eq!(
+            ConfigurationException::InvalidIdempotencyHeader(name.to_string()),
+            err
+        );
+        assert_eq!(
+            format!("Invalid idempotencyHeader: must be a valid HTTP header name (got '{name}')"),
+            err.to_string()
+        );
+    }
+}
+
+#[test]
 /* bhv: options068 */
 fn a_socks_proxy_scheme_fails_at_construction_with_the_documented_error_message() {
     let err = TransportOptionsBuilder::new()

@@ -72,6 +72,9 @@ pub const SENSITIVE_HEADER_NAMES: &[&str] = &[
 ///  2. Caller-provided headers (from `BaseApi` -- includes config defaults, auth, operation headers)
 ///  3. `TransportOptions::user_agent` -- injected if not already set
 ///  4. `TransportOptions::inject_request_id` -- injected if not already set
+///
+/// The idempotency key (`TransportOptions::idempotency_header`) belongs to the call
+/// and not to one send of it, so `BaseApi` adds it once to the caller-provided headers.
 pub struct DefaultApiClient {
     transport_options: TransportOptions,
     /* The pooled transport. `close()` takes it out so the connection pool and
@@ -541,7 +544,8 @@ impl DefaultApiClient {
                 if cross_origin {
                     /* A credential stripped on a cross-origin hop stays stripped:
                      * a later hop back to the original origin must not restore it. */
-                    redirect_headers.retain(|k, _| !is_credential_header(k));
+                    let idempotency = self.transport_options.idempotency_header();
+                    redirect_headers.retain(|k, _| !is_stripped_header(k, idempotency));
                 }
                 for (k, v) in &redirect_headers {
                     redirect_builder = redirect_builder.header(k.as_str(), v.as_str());
@@ -638,6 +642,13 @@ impl ApiClient for DefaultApiClient {
 
     fn jitter(&self) -> bool {
         self.transport_options.jitter()
+    }
+
+    fn idempotency_header(&self) -> Option<String> {
+        self.transport_options
+            .idempotency_header()
+            .filter(|name| !has_header(&self.transport_options.default_headers(), name))
+            .map(str::to_string)
     }
 
     fn request_timeout(&self) -> Option<Duration> {
@@ -1372,6 +1383,16 @@ fn is_credential_header(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
     SENSITIVE_HEADER_NAMES.contains(&lower.as_str())
         || crate::transport_options::is_sensitive_header(&lower)
+}
+
+/// Returns true when a header does not follow a redirect to another origin: a
+/// credential, except that the header named for the idempotency key is on every
+/// send of the call although its usual name holds the word `key`. A name in
+/// [`SENSITIVE_HEADER_NAMES`] stays a credential.
+fn is_stripped_header(name: &str, idempotency_header: Option<&str>) -> bool {
+    let idempotency = idempotency_header.is_some_and(|key| key.eq_ignore_ascii_case(name))
+        && !SENSITIVE_HEADER_NAMES.contains(&name.to_ascii_lowercase().as_str());
+    !idempotency && is_credential_header(name)
 }
 
 /// D16: the refusal text for a `Location` that is not an http(s) URL.
@@ -3145,7 +3166,8 @@ mod tests {
     /// fallback filename only; the RFC 5987 value keeps it percent-encoded.
     #[test]
     /* bhv: serializationwire513 */
-    fn a_control_character_in_a_non_ascii_multipart_filename_becomes_an_underscore_in_the_fallback() {
+    fn a_control_character_in_a_non_ascii_multipart_filename_becomes_an_underscore_in_the_fallback()
+    {
         let directive = build_filename_directive("é\tb.txt");
         assert_eq!(
             directive,
