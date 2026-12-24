@@ -3935,6 +3935,14 @@ public class BaseApiTest
         Assert.Null(LinkHeader.Next("not a link header"));
     }
 
+    [Fact(DisplayName = "a link relation list is split on any white space")]
+    [Trait("bhv", "langcsharp083")]
+    public void ALinkRelationListIsSplitOnAnyWhiteSpace()
+    {
+        Assert.Equal("/first", LinkHeader.Next("</first>; rel=\"prev\fnext\""));
+        Assert.Equal("/first", LinkHeader.Next("</first>; rel=\"prev\nnext\""));
+    }
+
     [Fact(DisplayName = "a link next URL on another origin is refused and no credentials are sent to it")]
     [Trait("bhv", "pagination008")]
     public async {{builtin.Task}} ALinkNextURLOnAnotherOriginIsRefusedAndNoCredentialsAreSentToIt()
