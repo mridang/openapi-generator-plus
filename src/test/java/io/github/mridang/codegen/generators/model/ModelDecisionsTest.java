@@ -386,7 +386,8 @@ class ModelDecisionsTest {
                 new UnionModel(ModelId.of("Seconds"), null, java.util.Arrays.asList(
                         new Model.Variant("number", null, plain)), null)),
                 java.util.Collections.<String>emptyList());
-        assertEquals("Float64", ModelDecisions.decide(g, go()).variantName(ModelId.of("Seconds"), 0));
+        assertEquals("Float64", ModelDecisions.decide(g, io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR)
+                .variantName(ModelId.of("Seconds"), 0));
     }
 
     @Test
