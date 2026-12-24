@@ -771,6 +771,24 @@ public class TransportOptionsTest
         Assert.DoesNotContain("proxy-secret", withProxy, StringComparison.Ordinal);
     }
 
+    [Fact(DisplayName = "the printable transport options mask a proxy user name that stands alone")]
+    [Trait("bhv", "langcsharp084")]
+    public void ThePrintableTransportOptionsMaskAProxyUserNameThatStandsAlone()
+    {
+        string text = TransportOptions
+            .Builder()
+            .Proxy("http://tok3n@proxy.example.com:8080")
+            .Build()
+            .ToString();
+
+        Assert.Contains(
+            "Proxy=http://***@proxy.example.com:8080, ",
+            text,
+            StringComparison.Ordinal
+        );
+        Assert.DoesNotContain("tok3n", text, StringComparison.Ordinal);
+    }
+
     [Fact(
         DisplayName = "the printable transport options show a proxy URL with no credentials exactly as configured"
     )]
