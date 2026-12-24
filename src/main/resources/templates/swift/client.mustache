@@ -26,6 +26,8 @@ import Foundation
 public final class {{clientClassName}}: {{swiftClient.protocolNames}}, Sendable {
     /* The transport this client built; kept so ``close()`` can release it. */
     private let ownedClient: DefaultApiClient
+    /* The base API that ``request(method:path:query:headers:body:options:)`` sends through. */
+    private let requester: BaseApi
 
 {{#apiInfo.apis}}
     /// API operations for the {{operations.classname}} group.
@@ -125,6 +127,39 @@ public final class {{clientClassName}}: {{swiftClient.protocolNames}}, Sendable 
             apiClient: apiClient, config: config, authenticator: authenticator,
             schemeAuthenticators: schemes)
 {{/apiInfo.apis}}
+        self.requester = BaseApi(
+            apiClient: apiClient, config: config, authenticator: authenticator,
+            schemeAuthenticators: schemes)
+    }
+
+    /// Sends a request to an endpoint the API description does not declare. It goes
+    /// through the same authentication, default headers, call hook, retries,
+    /// redirects, timeout and errors as a documented call, and cancelling the task
+    /// that awaits it cancels it.
+    ///
+    /// - Parameters:
+    ///   - method: One of `{{{undocumented.methodList}}}`, in any case; it is sent in upper case.
+    ///   - path: A path that starts with `/`, which is joined to the base URL, or an
+    ///     absolute `http://` or `https://` URL, which is used as it is. It is sent as
+    ///     written; a `?` in it starts the query and `query` is appended with `&`.
+    ///   - query: Query parameters, sent in key order: a string, number or boolean
+    ///     value, or a list of them whose key repeats; a null value is left out.
+    ///   - headers: Request headers, which replace a default header of the same name.
+    ///   - body: Any JSON value, sent as `application/json` unless `headers` sets
+    ///     its own content type; nil or null sends no body.
+    ///   - options: Per-call `timeout` and `maxRetries`.
+    /// - Returns: The status code, headers and raw body of the response, and as `data`
+    ///   its decoded JSON when the response is JSON with a body; otherwise `data` is nil.
+    /// - Throws: ``ConfigurationException`` for a method or path that is refused before
+    ///   anything is sent, ``ApiException`` for a status that is not 2xx, and
+    ///   `CancellationError` when the task is cancelled.
+    public func request(
+        method: String, path: String, query: [String: AnyCodable]? = nil,
+        headers: [String: String]? = nil, body: AnyCodable? = nil, options: RequestOptions? = nil
+    ) async throws -> ApiResult<AnyCodable> {
+        return try await requester.invokeRequest(
+            method: method, path: path, query: query, headers: headers, body: body,
+            options: options)
     }
 
     /// Closes the client. It is graceful and idempotent: a request already in flight
