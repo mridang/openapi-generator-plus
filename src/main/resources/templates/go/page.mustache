@@ -1,6 +1,8 @@
 {{>api_info}}
 package {{packageName}}
 
+import "fmt"
+
 // NoCursor is the cursor type of a list whose next page is a URL, from a Link header
 // or a body property: such a list has no cursor parameter, so its pages never carry a next cursor.
 type NoCursor struct{}
@@ -24,3 +26,16 @@ type Page[T any, C comparable] struct {
 	 * points to as the model the operation returns. */
 	Result *ApiResult[any]
 }
+
+// String describes the page by the number of its items and the status code of its
+// response, never the items, the cursor or the body.
+func (p Page[T, C]) String() string {
+	status := 0
+	if p.Result != nil {
+		status = p.Result.StatusCode
+	}
+	return fmt.Sprintf("Page(items: %d, statusCode: %d)", len(p.Items), status)
+}
+
+// GoString is String for the %#v verb, which would otherwise show the items and the body.
+func (p Page[T, C]) GoString() string { return p.String() }

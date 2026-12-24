@@ -25,7 +25,8 @@ enum Tier {
   static Tier fromJson(String value) {
     return Tier.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown Tier value: $value'),
+      orElse: () =>
+          throw ArgumentError("Unexpected value '$value' for enum Tier"),
     );
   }
 

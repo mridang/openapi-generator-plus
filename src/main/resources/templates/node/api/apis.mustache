@@ -391,11 +391,12 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
       (cursor) => this.{{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.nodeText.argsCursor}}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.responsePropertyName}},
+      undefined,
       '{{{vendorExtensions.decided.opUrlTemplate}}}'
     );
 {{/vendorExtensions.nodeView.tokenBlocks}}
 {{#vendorExtensions.nodeView.idBlocks}}
-    return Paginator.ofId<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
+    return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
       options?.{{vendorExtensions.op.pagination.requestParamName}},
       (cursor) => this.{{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.nodeText.argsCursor}}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
@@ -445,17 +446,3 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
   {{/operation}}
 }
 {{/operationGroups}}
-{{#enumLeadBlocks}}
-
-{{#enumDeclarations}}
-export const {{operationIdCamelCase}}{{enumName}} = {
-{{#members}}
-  {{#docLines}}
-  /** {{{.}}} */
-  {{/docLines}}
-  {{{name}}}: {{{value}}}{{separator}}
-{{/members}}
-} as const;
-export type {{operationIdCamelCase}}{{enumName}} = (typeof {{operationIdCamelCase}}{{enumName}})[keyof typeof {{operationIdCamelCase}}{{enumName}}];
-{{/enumDeclarations}}
-{{/enumLeadBlocks}}

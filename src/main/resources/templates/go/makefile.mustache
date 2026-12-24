@@ -1,6 +1,9 @@
-.PHONY: all build test lint format format-check fmt gofumpt vet staticcheck audit docs examples examples-run clean
+.PHONY: all install build test lint format format-check fmt gofumpt analyze vet staticcheck audit docs examples examples-run clean
 
 all: build
+
+install:
+	go mod download
 
 build:
 	go build ./...
@@ -10,7 +13,7 @@ test:
 	go run gotest.tools/gotestsum --junitfile .out/reports/junit.xml -- -v -race -coverprofile=.out/coverage.out ./...
 	go run github.com/boumenot/gocover-cobertura < .out/coverage.out > .out/coverage.xml
 
-lint: format-check vet staticcheck
+lint: format-check analyze
 	golangci-lint run ./...
 
 format-check:
@@ -24,6 +27,8 @@ fmt:
 
 gofumpt:
 	go tool gofumpt -w .
+
+analyze: vet staticcheck
 
 vet:
 	go vet ./...

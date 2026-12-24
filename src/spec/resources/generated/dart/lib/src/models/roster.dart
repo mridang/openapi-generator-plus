@@ -62,10 +62,12 @@ class Roster {
       json['label'] = label;
     }
     /* A declared property is authoritative: an additionalProperties entry
-     * whose key equals a declared wire name is dropped, so no key is written
-     * twice and the typed value wins. The others follow in ascending key order. */
-    for (final entry in entriesInKeyOrder(additionalProperties)) {
-      json.putIfAbsent(entry.key, () => entry.value);
+     * whose key equals a declared wire name is dropped, set or not, so no key
+     * is written twice. The others follow in ascending key order. */
+    for (final entry in undeclaredEntries(additionalProperties, const {
+      'label',
+    })) {
+      json[entry.key] = entry.value;
     }
     return json;
   }

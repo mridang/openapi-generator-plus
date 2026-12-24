@@ -22,8 +22,9 @@ enum TrackEntryTypeEnum {
   static TrackEntryTypeEnum fromJson(String value) {
     return TrackEntryTypeEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown TrackEntryTypeEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum TrackEntryTypeEnum",
+      ),
     );
   }
 
@@ -45,8 +46,9 @@ enum TrackEntryMediumEnum {
   static TrackEntryMediumEnum fromJson(String value) {
     return TrackEntryMediumEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown TrackEntryMediumEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum TrackEntryMediumEnum",
+      ),
     );
   }
 

@@ -428,8 +428,7 @@ export class Allowance {
       const gradeValues = Object.values(AllowanceGradeEnum);
       if (!(gradeValues as readonly unknown[]).includes(this.grade)) {
         throw new TypeError(
-          `Unknown enum value for grade (AllowanceGradeEnum): ${JSON.stringify(this.grade)}. ` +
-            `Expected one of [${gradeValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.grade)}' for enum AllowanceGradeEnum`,
         );
       }
     }
@@ -437,8 +436,7 @@ export class Allowance {
       const offsetValues = Object.values(AllowanceOffsetEnum);
       if (!(offsetValues as readonly unknown[]).includes(this.offset)) {
         throw new TypeError(
-          `Unknown enum value for offset (AllowanceOffsetEnum): ${JSON.stringify(this.offset)}. ` +
-            `Expected one of [${offsetValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.offset)}' for enum AllowanceOffsetEnum`,
         );
       }
     }
@@ -446,8 +444,7 @@ export class Allowance {
       const weightValues = Object.values(AllowanceWeightEnum);
       if (!(weightValues as readonly unknown[]).includes(this.weight)) {
         throw new TypeError(
-          `Unknown enum value for weight (AllowanceWeightEnum): ${JSON.stringify(this.weight)}. ` +
-            `Expected one of [${weightValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.weight)}' for enum AllowanceWeightEnum`,
         );
       }
     }
@@ -455,8 +452,7 @@ export class Allowance {
       const confirmedValues = Object.values(AllowanceConfirmedEnum);
       if (!(confirmedValues as readonly unknown[]).includes(this.confirmed)) {
         throw new TypeError(
-          `Unknown enum value for confirmed (AllowanceConfirmedEnum): ${JSON.stringify(this.confirmed)}. ` +
-            `Expected one of [${confirmedValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.confirmed)}' for enum AllowanceConfirmedEnum`,
         );
       }
     }

@@ -22,8 +22,9 @@ enum DossierStepKind {
   static DossierStepKind fromJson(String value) {
     return DossierStepKind.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown DossierStepKind value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum DossierStepKind",
+      ),
     );
   }
 

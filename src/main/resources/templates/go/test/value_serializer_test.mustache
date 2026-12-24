@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"reflect"
 	"errors"
+	"math"
 	"strings"
 	"testing"
 	"time"
@@ -1948,5 +1949,31 @@ func TestValueSerializer_APathValueWithAllowReservedKeepsPathLegalReservedCharac
 	}
 	if got := allowReservedInPath("%2f"); got != "/" {
 		t.Errorf("expected /, got %q", got)
+	}
+}
+
+// bhv: langgo145
+func TestValueSerializer_ANumberHasOneTextInEveryLocationAndANonFiniteOneIsRefused(t *testing.T) {
+	t.Parallel()
+	for value, want := range map[any]string{
+		1234567.0: "1234567.0", 1e25: "1e+25", 1.5e-7: "1.5e-7", 0.000001: "0.000001", float32(0.1): "0.1",
+	} {
+		for _, location := range []string{"path", "query", "header", "cookie"} {
+			got, err := serializeStyledChecked("ratio", value, location, "number", "", "", false)
+			if err != nil || got != want {
+				t.Errorf("%v in %s: got %v (%v), want %q", value, location, got, err, want)
+			}
+		}
+	}
+	infinite := math.Inf(1)
+	for _, value := range []any{math.NaN(), infinite, math.Inf(-1), &infinite, []float64{1, infinite}, map[string]any{"a": infinite}, float32(infinite)} {
+		var refused *SerializationException
+		_, styled := serializeStyledChecked("ratio", value, "query", "number", "", "form", true)
+		_, form := serializeBodyOrdered(map[string]any{"ratio": value}, "application/x-www-form-urlencoded", false, nil)
+		for _, err := range []error{styled, form} {
+			if !errors.As(err, &refused) || refused.Error() == "" {
+				t.Errorf("%v: expected a *SerializationException, got %v", value, err)
+			}
+		}
 	}
 }

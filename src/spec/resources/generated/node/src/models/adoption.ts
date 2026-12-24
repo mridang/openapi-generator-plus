@@ -228,8 +228,7 @@ export class Adoption {
       const statusValues = Object.values(AdoptionStatusEnum);
       if (!(statusValues as readonly unknown[]).includes(this.status)) {
         throw new TypeError(
-          `Unknown enum value for status (AdoptionStatusEnum): ${JSON.stringify(this.status)}. ` +
-            `Expected one of [${statusValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.status)}' for enum AdoptionStatusEnum`,
         );
       }
     }
@@ -237,8 +236,7 @@ export class Adoption {
       const coverageValues = Object.values(Coverage);
       if (!(coverageValues as readonly unknown[]).includes(this.coverage)) {
         throw new TypeError(
-          `Unknown enum value for coverage (Coverage): ${JSON.stringify(this.coverage)}. ` +
-            `Expected one of [${coverageValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.coverage)}' for enum Coverage`,
         );
       }
     }
@@ -246,8 +244,7 @@ export class Adoption {
       const classValues = Object.values(AdoptionClassEnum);
       if (!(classValues as readonly unknown[]).includes(this.class)) {
         throw new TypeError(
-          `Unknown enum value for class (AdoptionClassEnum): ${JSON.stringify(this.class)}. ` +
-            `Expected one of [${classValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.class)}' for enum AdoptionClassEnum`,
         );
       }
     }

@@ -113,8 +113,7 @@ export class DossierRemainder {
       const formValues = Object.values(DossierFormType);
       if (!(formValues as readonly unknown[]).includes(this.form)) {
         throw new TypeError(
-          `Unknown enum value for form (DossierFormType): ${JSON.stringify(this.form)}. ` +
-            `Expected one of [${formValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.form)}' for enum DossierFormType`,
         );
       }
     }

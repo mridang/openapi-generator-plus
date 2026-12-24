@@ -2019,6 +2019,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get external pet info
    * @param petId  (required)
+   * @param server the server to send the request to, or null for the default
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return Pet
    * @throws {ApiException} if fails to make API call
@@ -2106,6 +2107,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get multi-server pet info
    * @param petId  (required)
+   * @param server the server to send the request to, or null for the default
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return Pet
    * @throws {ApiException} if fails to make API call
@@ -2360,6 +2362,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @example petId: Small breed ID - 1
    * @example petId: Large breed ID - 42
    * @example petId: Any id of a list kept in C:\users\Nina or under *\/* - 7
+   * @param server the server to send the request to, or null for the default
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return Pet
    * @throws {ApiException} if fails to make API call
@@ -3464,6 +3467,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get staging pet info
    * @param petId  (required)
+   * @param server the server to send the request to, or null for the default
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return Pet
    * @throws {ApiException} if fails to make API call
@@ -3759,6 +3763,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         ),
       (page) => page.items,
       (page) => page.next_cursor,
+      undefined,
       "/pet/catalog",
     );
   }
@@ -3867,6 +3872,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         ),
       (page) => page.events,
       (page) => page.upto,
+      undefined,
       "/pet/events",
     );
   }
@@ -4289,6 +4295,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         ),
       (page) => page.rows,
       (page) => page.following,
+      undefined,
       "/pet/notes",
     );
   }
@@ -4649,7 +4656,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options?: ListPetsAfterOptions,
     requestOptions?: RequestOptions,
   ): Paginator<Pet, string> {
-    return Paginator.ofId<Pet, string, PetAfterPage>(
+    return Paginator.ofCursor<Pet, string, PetAfterPage>(
       options?.startingAfter,
       (cursor) =>
         this.listPetsAfterWithHttpInfo(
@@ -5324,6 +5331,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         ),
       (page) => page.rows,
       (page) => page.following,
+      undefined,
       "/pet/search",
     );
   }
@@ -6342,11 +6350,3 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 }
-
-export const UploadPetDocumentDocumentTypeEnum = {
-  HealthCertificate: "health_certificate",
-  VaccinationRecord: "vaccination_record",
-  MicrochipRecord: "microchip_record",
-} as const;
-export type UploadPetDocumentDocumentTypeEnum =
-  (typeof UploadPetDocumentDocumentTypeEnum)[keyof typeof UploadPetDocumentDocumentTypeEnum];

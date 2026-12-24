@@ -23,49 +23,84 @@ class DossierSeconds {
 
   /// Wraps an already-decoded value. The value must match one of the
   /// declared anyOf variants; it is re-encoded verbatim by [toJson].
-  const DossierSeconds(Object? actualInstance) : _value = actualInstance;
+  const DossierSeconds(Object? actualInstance)
+    : _value = actualInstance,
+      _decoded = null;
 
-  /// Returns the resolved variant of the union.
+  DossierSeconds._(List<Object?> decoded)
+    : _value = decoded.first,
+      _decoded = decoded;
+
+  /* Every variant the JSON value decoded as, in declaration order; null for a
+     union built in code, which holds the one value it was given. */
+  final List<Object?>? _decoded;
+
+  /// Returns the first variant that matched.
   Object? get actualInstance => _value;
 
-  /// Wraps a [double] as this union.
-  const DossierSeconds.double_(double value) : _value = value;
+  /// Returns every variant the JSON value decoded as, in declaration order, or
+  /// the one value a union built in code holds.
+  List<Object?> get matchedInstances =>
+      List.unmodifiable(_decoded ?? [if (_value != null) _value]);
 
-  /// Whether this union holds a [double].
-  bool get isDouble => _value is double;
-
-  /// The held [double], or null when this union holds another variant.
-  double? get asDouble {
-    final v = _value;
-    return v is double ? v : null;
+  /// Returns the matched variant of type [T], or null when no variant is one.
+  T? valueOf<T>() {
+    for (final v in matchedInstances) {
+      if (v is T) return v;
+    }
+    return null;
   }
 
   /// Wraps a [double] as this union.
-  const DossierSeconds.double2(double value) : _value = value;
+  const DossierSeconds.double_(double value) : this(value);
 
-  /// Whether this union holds a [double].
-  bool get isDouble2 => _value is double;
+  /// Whether a matched variant of this union is a [double].
+  bool get isDouble => valueOf<double>() != null;
 
-  /// The held [double], or null when this union holds another variant.
-  double? get asDouble2 {
+  /// The matched [double], or null when no variant is one.
+  double? get asDouble => valueOf<double>();
+
+  /// Wraps a [double] as this union.
+  const DossierSeconds.double2(double value) : this(value);
+
+  /// Whether a matched variant of this union is a [double].
+  bool get isDouble2 => valueOf<double>() != null;
+
+  /// The matched [double], or null when no variant is one.
+  double? get asDouble2 => valueOf<double>();
+
+  /// Converts this union type back to its JSON wire value. A union that holds
+  /// nothing, or a value that is not one of its variants, fails with a
+  /// [SerializationException] naming the union.
+  Object? toJson() {
     final v = _value;
-    return v is double ? v : null;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize DossierSeconds: it holds no variant',
+      );
+    }
+    if (v is Map) return wireValue(v);
+    if (!(v is double || false)) {
+      throw SerializationException(
+        'Cannot serialize DossierSeconds: ${v.runtimeType} is not a variant of DossierSeconds',
+      );
+    }
+    return _encodeValue(v);
   }
-
-  /// Converts this union type back to its JSON wire value.
-  Object? toJson() => _encodeValue(_value);
 
   /// Creates a [DossierSeconds] from a decoded JSON value.
   ///
   /// Accepts a base64 [String] for a `byte` variant, a [List] for an array
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory DossierSeconds.fromJson(Object? json) {
+    final decoded = <Object?>[];
     try {
-      return DossierSeconds(readDouble(json));
+      decoded.add(readDouble(json));
     } catch (_) {}
     try {
-      return DossierSeconds(readDouble(json));
+      decoded.add(readDouble(json));
     } catch (_) {}
+    if (decoded.isNotEmpty) return DossierSeconds._(decoded);
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException rather than
        returning a silently-empty union that drops the payload. */
@@ -89,7 +124,8 @@ class DossierSeconds {
     }
   }
 
-  /// Value-equality on the decoded payload. The wrapped value may be a
+  /// Value-equality on the first variant that matched, so a union decoded from
+  /// JSON equals the one a constructor builds from that value. The wrapped value may be a
   /// [Uint8List] (byte variant) or a [List] (array variant), whose built-in
   /// `==` is identity — so two unions decoded from identical wire bytes would
   /// otherwise compare unequal. `DeepCollectionEquality` compares those

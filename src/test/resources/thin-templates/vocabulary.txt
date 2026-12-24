@@ -654,7 +654,6 @@ collection vendorExtensions.go.elements
 collection vendorExtensions.go.fieldViews
 collection vendorExtensions.go.fields
 collection vendorExtensions.go.inlineEnums
-collection vendorExtensions.go.maskedFields
 collection vendorExtensions.go.members
 collection vendorExtensions.go.seededFields
 collection vendorExtensions.go.variantTypes
@@ -1766,8 +1765,6 @@ collection vendorExtensions.nodeView.offsetBlocks
 collection vendorExtensions.nodeView.pageBlocks
 collection vendorExtensions.nodeView.linkBlocks
 collection vendorExtensions.nodeView.nextUrlBlocks
-collection enumLeadBlocks
-collection enumDeclarations
 collection docLines
 collection bodySourceBlocks
 collection modelGapBlocks
@@ -2414,9 +2411,6 @@ collection decidedSlot.slotLines.recordedOptions
 collection decidedSlot.slotLines.recordedPath
 collection fieldLines.markSetOnCopy
 collection fieldLines.markSetOnSet
-collection fieldLines.maskNullable
-collection fieldLines.maskPointer
-collection fieldLines.maskValue
 collection fieldLines.requireSet
 collection fieldLines.setFlag
 collection openKeyScopes
@@ -2558,6 +2552,7 @@ collection vendorExtensions.go.exposedExtensionsLines
 collection vendorExtensions.go.fileBodyLines
 collection vendorExtensions.go.formPlainFieldLines
 collection vendorExtensions.go.formStyledFieldLines
+collection vendorExtensions.go.interfaceDeprecations
 collection vendorExtensions.go.jsonLinesReturnLines
 collection vendorExtensions.go.mediaRangeContentTypeLines
 collection vendorExtensions.go.oneOfTryLines
@@ -2566,12 +2561,11 @@ collection vendorExtensions.go.operationExamplesLines
 collection vendorExtensions.go.optionsDocLines
 collection vendorExtensions.go.pageItemsLines
 collection vendorExtensions.go.plainAliasLines
-collection vendorExtensions.go.plainStringLines
 collection vendorExtensions.go.rawBodyLines
 collection vendorExtensions.go.requiredPlainFieldLines
 collection vendorExtensions.go.rewritesFieldLines
 collection vendorExtensions.go.scopeNoteLines
-collection vendorExtensions.go.secretStringLines
+collection vendorExtensions.go.serverDocLines
 collection vendorExtensions.go.snippetModelImportLines
 collection vendorExtensions.go.snippetOptionsImportLines
 collection vendorExtensions.go.sseUnterminatedLines

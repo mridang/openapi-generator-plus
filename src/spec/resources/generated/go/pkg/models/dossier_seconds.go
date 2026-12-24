@@ -12,7 +12,6 @@
 package models
 
 import (
-	"encoding/json"
 	"fmt"
 )
 
@@ -82,8 +81,9 @@ func (o DossierSeconds) IsDecimal2() bool {
 // variant is marshalled directly; several objects are merged into one JSON object so
 // that co-satisfied data round-trips losslessly. Variants that are not objects
 // cannot be merged, so the first one is marshalled. Earlier variants are merged
-// first; a key present in a later variant overrides the same key from an
-// earlier one. A value that is not one of the declared variants is rejected
+// first and keep the order of their properties; a key present in a later variant
+// overrides the value of the same key from an earlier one. A value that is not
+// one of the declared variants, and a union that holds nothing, is rejected
 // rather than sent.
 func (o DossierSeconds) MarshalJSON() ([]byte, error) {
 	for _, instance := range o.matchedInstances {
@@ -93,27 +93,10 @@ func (o DossierSeconds) MarshalJSON() ([]byte, error) {
 			return nil, fmt.Errorf("%T is not a variant of DossierSeconds", instance)
 		}
 	}
-	if len(o.matchedInstances) == 1 {
-		return marshalJSON(o.matchedInstances[0])
+	if len(o.matchedInstances) == 0 {
+		return nil, fmt.Errorf("%T is not a variant of DossierSeconds", nil)
 	}
-	merged := map[string]json.RawMessage{}
-	for _, instance := range o.matchedInstances {
-		part, err := marshalJSON(instance)
-		if err != nil {
-			return nil, err
-		}
-		if len(part) == 0 || part[0] != '{' {
-			return marshalJSON(o.matchedInstances[0])
-		}
-		var fields map[string]json.RawMessage
-		if err := json.Unmarshal(part, &fields); err != nil {
-			return nil, err
-		}
-		for k, v := range fields {
-			merged[k] = v
-		}
-	}
-	return marshalJSON(merged)
+	return marshalMerged(o.matchedInstances)
 }
 
 // UnmarshalJSON implements the json.Unmarshaler interface. It retains EVERY
@@ -153,15 +136,19 @@ func (o DossierSeconds) ActualInstance() any {
 
 // Equal reports whether this DossierSeconds is value-equal to other, comparing
 // the canonical JSON encodings so a union holding a slice variant compares
-// without the panic the built-in `==` raises on such values.
+// without the panic the built-in `==` raises on such values. Decimals that differ
+// only in trailing zeros are equal.
 func (o *DossierSeconds) Equal(other *DossierSeconds) bool {
-	if o == nil || other == nil {
-		return o == other
-	}
-	a, errA := json.Marshal(o)
-	b, errB := json.Marshal(other)
-	if errA != nil || errB != nil {
-		return false
-	}
-	return string(a) == string(b)
+	return equalValues(o, other)
+}
+
+// String returns the held value as JSON, so a logged union, alone or inside a model,
+// shows its content. A secret at any depth is printed as its placeholder.
+func (o DossierSeconds) String() string {
+	return printed("DossierSeconds", o)
+}
+
+// withLeaves returns a copy of the union whose held value went through rewriteLeaves.
+func (o DossierSeconds) withLeaves(leaf leafRewrite) any {
+	return DossierSeconds{matchedInstances: rewriteHeld(o.matchedInstances, leaf).([]any)}
 }

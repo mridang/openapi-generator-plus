@@ -13,7 +13,7 @@ import '../object_serializer.dart';
 
 import 'medication.dart';
 
-/// Tally A count per label, or a medication
+/// A count per label, or a medication
 class Tally {
   final Object? _value;
 
@@ -40,7 +40,11 @@ class Tally {
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
     final v = _value;
-    if (v == null) return null;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize Tally: it holds no variant',
+      );
+    }
     if (v is Map) return wireValue(v);
     if (!(v is Map<String, int> || v is Medication || false)) {
       throw SerializationException(

@@ -11,6 +11,7 @@ import 'dart:convert';
 import 'dart:math' show Random;
 import 'dart:typed_data';
 
+import 'package:collection/collection.dart';
 import 'package:decimal/decimal.dart';
 
 import 'errors/serialization_exception.dart';
@@ -434,6 +435,13 @@ List<MapEntry<K, V>> entriesInKeyOrder<K, V>(Map<K, V> map) =>
     map.entries.toList()
       ..sort((a, b) => _compareCodePoints('${a.key}', '${b.key}'));
 
+/// The entries of [map], the additional properties of a model, that are not named
+/// in [declared], the wire names of its own properties; in ascending key order.
+Iterable<MapEntry<String, T>> undeclaredEntries<T>(
+  Map<String, T> map,
+  Set<String> declared,
+) => entriesInKeyOrder(map).where((entry) => !declared.contains(entry.key));
+
 /// Projects a free-form value: every plain map in it is rebuilt in ascending key
 /// order, so a map serialises the same way whatever order it was built in. Models
 /// are left as they are: their `toJson()` keeps the declared property order.
@@ -458,6 +466,37 @@ Map<String, Object?> wireMap(Map<String, Object?> source) => {
 /// The nullable counterpart of [wireMap] for an optional map field.
 Map<String, Object?>? wireMapOrNull(Map<String, Object?>? source) =>
     source == null ? null : wireMap(source);
+
+/// Whether two anyOf unions of models hold the same data: the variants [a] and
+/// [b] are equal, or the JSON the two merge into is. A union that cannot be
+/// written equals only one that holds equal variants.
+bool sameAnyOf(
+  List<Object?> a,
+  List<Object?> b,
+  Object? Function() wireOfA,
+  Object? Function() wireOfB,
+) {
+  const equality = DeepCollectionEquality();
+  if (equality.equals(a, b)) return true;
+  try {
+    return equality.equals(wireOfA(), wireOfB());
+  } on SerializationException {
+    return false;
+  }
+}
+
+/// A hash code that agrees with [sameAnyOf]: it reads the keys of the merged
+/// JSON only, since two equal decimals may be written with different places.
+int anyOfHash(Object? Function() wire) {
+  try {
+    final json = wire();
+    return json is Map
+        ? const SetEquality<Object?>().hash(json.keys.toSet())
+        : 0;
+  } on SerializationException {
+    return 0;
+  }
+}
 
 /// Converts the Dart values `jsonEncode` cannot write on its own: a [DateTime]
 /// takes the canonical date-time wire form, binary data is base64, and a model
@@ -974,7 +1013,13 @@ String stringify(Object? value) {
   if (value is Duration) return formatProtobufDuration(value);
   if (value is String) return value;
   if (value is int) return value.toString();
-  if (value is double) return value.toString();
+  if (value is double) {
+    /* JSON refuses NaN and the infinities, so a parameter does too. */
+    if (!value.isFinite) {
+      throw SerializationException('A number must be finite, got $value');
+    }
+    return value.toString();
+  }
   if (value is Decimal) return decimalText(value);
 
   return value.toString();

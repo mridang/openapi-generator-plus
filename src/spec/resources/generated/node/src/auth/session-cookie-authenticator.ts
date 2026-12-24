@@ -10,21 +10,27 @@
 import { ApiKeyAuthenticator } from "./api-key-authenticator.js";
 import { ApiKeyLocation } from "./api-key-location.js";
 import { resolveCredential } from "./credentials.js";
+import type { CredentialProvider } from "./credentials.js";
 import type { SecretString } from "../secret-string.js";
 
 /**
  * Scheme-specific authenticator for the sessionCookie security scheme.
  */
 export class SessionCookieAuthenticator extends ApiKeyAuthenticator {
-  constructor(host: string, apiKey?: string | SecretString) {
+  constructor(
+    host: string,
+    apiKey?: string | SecretString | CredentialProvider,
+  ) {
     super(
       host,
       "SESSION_ID",
-      resolveCredential(
-        apiKey,
-        "SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY",
-        "API key for 'SESSION_ID'",
-      ),
+      typeof apiKey === "function"
+        ? apiKey
+        : resolveCredential(
+            apiKey,
+            "SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY",
+            "API key for 'SESSION_ID'",
+          ),
       ApiKeyLocation.COOKIE,
     );
   }

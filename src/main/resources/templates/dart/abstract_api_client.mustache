@@ -333,7 +333,7 @@ abstract class AbstractApiClient
     try {
       throwIfCancelled([cancel]);
       final clock = _Deadline(timeout ?? _transportOptions.timeout, this.clock);
-      final opened = await _mapped<http.StreamedResponse>(() => _open(method,
+      final opened = await _mapped<http.StreamedResponse>(clock.limit, () => _open(method,
           url, headers, body, noRedirect, noDefaultHeaders, clock, cancel,
           streamed: true));
       final status = opened.statusCode;
@@ -498,7 +498,7 @@ abstract class AbstractApiClient
      * reset, read timeout, or truncated-chunked failure that occurs AFTER the
      * response headers arrive is wrapped in the same error type a send-phase
      * failure produces (status code 0, underlying error preserved). */
-    final fetched = await _mapped<(http.StreamedResponse, Uint8List)>(() async {
+    final fetched = await _mapped<(http.StreamedResponse, Uint8List)>(clock.limit, () async {
       final opened = await _open(method, url, headers, body, noRedirect,
           noDefaultHeaders, clock, cancel, streamed: false);
       if (maxBytes == null) {
@@ -654,9 +654,13 @@ abstract class AbstractApiClient
 
   /// Runs [run] and maps what it raises to the SDK errors: a typed SDK error
   /// or an [ArgumentError] is rethrown unchanged, and a transport failure
-  /// becomes a [NetworkException] (a [NetworkTimeoutException] when a deadline
-  /// expired) with status code 0.
-  Future<T> _mapped<T>(Future<T> Function() run) async {
+  /// becomes a [NetworkException] (a [NetworkTimeoutException] when the deadline
+  /// of [limit] milliseconds expired) with status code 0.
+  Future<T> _mapped<T>(int? limit, Future<T> Function() run) async {
+    /* One text whichever timer fired: the end-to-end deadline or the connect
+     * deadline of the engine, whose own text names the host. */
+    final expired =
+        limit == null ? 'Request timed out' : 'Request timed out after $limit ms';
     try {
       return await run();
     } on ApiException {
@@ -689,7 +693,7 @@ abstract class AbstractApiClient
        * NetworkException (an ApiException with status 0) -- unless the
        * connect deadline is what expired, which is a timeout. */
       if (isTimeoutMessage(e.message)) {
-        throw NetworkTimeoutException(message: e.message, cause: e);
+        throw NetworkTimeoutException(message: expired, cause: e);
       }
       throw NetworkException(message: e.message, cause: e);
     } on TimeoutException catch (e) {
@@ -697,7 +701,7 @@ abstract class AbstractApiClient
        * why the SDK type is NetworkTimeoutException and not a name that
        * would clash with it. */
       throw NetworkTimeoutException(
-        message: e.message ?? 'Request timed out',
+        message: expired,
         cause: e,
       );
     } catch (e) {
@@ -709,7 +713,7 @@ abstract class AbstractApiClient
       if (isNetworkError(e)) {
         if (isTimeoutMessage(e.toString())) {
           throw NetworkTimeoutException(
-            message: e.toString(),
+            message: expired,
             cause: e,
           );
         }
@@ -801,7 +805,7 @@ abstract class AbstractApiClient
         throw ArgumentError('Invalid header name');
       }
       if (RegExp(r'[\r\n\x00]').hasMatch(value)) {
-        throw ArgumentError('Header "$name" contains CR, LF, or NUL');
+        throw ArgumentError("Header '$name' must not contain CR, LF or NUL characters");
       }
     });
     http.BaseRequest request;

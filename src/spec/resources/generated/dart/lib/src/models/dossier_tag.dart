@@ -9,7 +9,7 @@
 
 import '../object_serializer.dart';
 
-/// DossierTag The label of a step, written as an object
+/// The label of a step, written as an object
 class DossierTag {
   final String? text;
 

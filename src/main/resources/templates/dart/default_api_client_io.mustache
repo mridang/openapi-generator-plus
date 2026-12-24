@@ -127,6 +127,9 @@ class DefaultApiClient extends AbstractApiClient {
 
     final ioClient = HttpClient(context: context);
     ioClient.autoUncompress = false;
+    /* The SDK writes its own User-Agent; a cleared one must not be replaced by
+     * the `Dart/<version> (dart:io)` default of the engine. */
+    ioClient.userAgent = null;
 
     if (!options.verifySsl) {
       ioClient.badCertificateCallback = (_, __, ___) => true;

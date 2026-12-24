@@ -69,6 +69,15 @@ const CLOSED_MESSAGE =
   "ApiClient has been closed and can no longer send requests";
 
 /**
+ * The message of the error of a call whose timeout is used up, wherever in the call that happens.
+ *
+ * @param timeout the timeout of the call in milliseconds
+ */
+export function requestTimedOut(timeout: number): string {
+  return `Request timed out after ${timeout} ms`;
+}
+
+/**
  * The lifetime of one streaming call as far as the client is concerned: it
  * counts as a request in flight until it finishes, and closing the client
  * cancels it while it is open.
@@ -106,7 +115,7 @@ class Deadline {
     this.signal = controller.signal;
     this.cancel = clock.schedule(timeout, () => {
       controller.abort(
-        new DOMException("The operation timed out.", "TimeoutError"),
+        new DOMException(requestTimedOut(timeout), "TimeoutError"),
       );
     });
   }
@@ -279,7 +288,10 @@ export abstract class AbstractApiClient implements ApiClient {
       name === "TimeoutError" ||
       /^UND_ERR_(CONNECT|HEADERS|BODY)_TIMEOUT$/.test(causeCode)
     ) {
-      return new NetworkTimeoutException(message, { cause: error, ...request });
+      return new NetworkTimeoutException(
+        name === "TimeoutError" ? message : "Request timed out",
+        { cause: error, ...request },
+      );
     }
     const proxyStatus = AbstractApiClient.proxyRefusalStatus(error);
     if (proxyStatus !== null) {
@@ -427,6 +439,24 @@ export abstract class AbstractApiClient implements ApiClient {
    */
   get cancellationToken(): AbortSignal | undefined {
     return this.transportOptions.cancellationToken ?? undefined;
+  }
+
+  /**
+   * The timeout and the retry count of the transport options, which a call that names
+   * neither runs under. The API objects read them to send the replay after a 401 within
+   * what the first send left.
+   *
+   * @internal
+   * @returns the timeout in milliseconds (null for none) and the retries after the first attempt
+   */
+  get callLimits(): {
+    readonly timeout: number | null;
+    readonly maxRetries: number;
+  } {
+    return {
+      timeout: this.transportOptions.timeout,
+      maxRetries: this.transportOptions.maxRetries,
+    };
   }
 
   /**
@@ -636,10 +666,9 @@ export abstract class AbstractApiClient implements ApiClient {
         /* The released response can no longer be returned: if the budget ends
          * during the wait, the call has timed out. */
         response = undefined;
-        failure = new NetworkTimeoutException(
-          "Timed out waiting for the response headers",
-          { requestMethod: method },
-        );
+        failure = new NetworkTimeoutException(requestTimedOut(timeout ?? 0), {
+          requestMethod: method,
+        });
       }
       await this.pause(
         delay,
@@ -1444,6 +1473,15 @@ export abstract class AbstractApiClient implements ApiClient {
     if (typeof body === "string" && !hasHeader("Content-Type")) {
       mergedHeaders["Content-Type"] = "application/json";
     }
+    /* Whatever its source, a value that could split the header is refused before a
+     * body is opened or a connection made. The value is not shown: it can be a secret. */
+    for (const [name, value] of Object.entries(mergedHeaders)) {
+      if (/[\r\n\0]/.test(value)) {
+        throw new TypeError(
+          `Header '${name}' must not contain CR, LF or NUL characters`,
+        );
+      }
+    }
 
     /* What fetch is given as the body: the bytes or the stream a BodySource
      * opened, or the request body itself. A streamed body is read as it is
@@ -2201,6 +2239,9 @@ export abstract class AbstractApiClient implements ApiClient {
     if (nested === null) {
       throw new TypeError("nested multipart part without a nested encoding");
     }
+    if (name !== null) {
+      AbstractApiClient.assertNoControlChars(name, "multipart field name");
+    }
     const inner = globalThis.crypto.randomUUID();
     const disposition =
       name === null
@@ -2637,8 +2678,8 @@ export abstract class AbstractApiClient implements ApiClient {
    * @throws TypeError when the filename contains control characters
    */
   static buildContentDisposition(name: string, filename: string): string {
-    AbstractApiClient.assertNoControlChars(filename, "multipart filename");
     AbstractApiClient.assertNoControlChars(name, "multipart field name");
+    AbstractApiClient.assertNoControlChars(filename, "multipart filename");
     const escapedName = name.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
     /* Only a name with a character above 0x7F takes the RFC 5987 parameter. An
      * ASCII name is sent as it is, tab and DEL included. */
@@ -2681,7 +2722,9 @@ export abstract class AbstractApiClient implements ApiClient {
     for (let i = 0; i < value.length; i++) {
       const code = value.charCodeAt(i);
       if (code === 0x0a || code === 0x0d || code === 0x00) {
-        throw new TypeError(`Invalid ${label}: contains CR, LF, or NUL`);
+        throw new TypeError(
+          `${label} must not contain CR, LF, or NUL characters`,
+        );
       }
     }
   }

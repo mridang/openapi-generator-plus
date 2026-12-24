@@ -16,7 +16,7 @@ import 'model_error.dart';
 import 'result.dart';
 import 'separator.dart';
 
-/// EdgeCases Edge-case property shapes mirrored from real protobuf-derived specs.
+/// Edge-case property shapes mirrored from real protobuf-derived specs.
 /// Typed enum for EdgeCases.phase.
 enum EdgeCasesPhaseEnum {
   /// Represents the value 'In-Stock'.
@@ -35,8 +35,9 @@ enum EdgeCasesPhaseEnum {
   static EdgeCasesPhaseEnum fromJson(String value) {
     return EdgeCasesPhaseEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown EdgeCasesPhaseEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum EdgeCasesPhaseEnum",
+      ),
     );
   }
 

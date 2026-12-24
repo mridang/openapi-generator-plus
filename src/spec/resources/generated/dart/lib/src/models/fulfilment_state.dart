@@ -22,8 +22,9 @@ enum FulfilmentState {
   static FulfilmentState fromJson(String value) {
     return FulfilmentState.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown FulfilmentState value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum FulfilmentState",
+      ),
     );
   }
 

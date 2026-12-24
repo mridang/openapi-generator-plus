@@ -25,7 +25,7 @@ enum DocumentShapesSignersEnum {
     return DocumentShapesSignersEnum.values.firstWhere(
       (e) => e.value == value,
       orElse: () => throw ArgumentError(
-        'Unknown DocumentShapesSignersEnum value: $value',
+        "Unexpected value '$value' for enum DocumentShapesSignersEnum",
       ),
     );
   }
@@ -51,8 +51,9 @@ enum DocumentShapesModeEnum {
   static DocumentShapesModeEnum fromJson(String value) {
     return DocumentShapesModeEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown DocumentShapesModeEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum DocumentShapesModeEnum",
+      ),
     );
   }
 
@@ -84,7 +85,7 @@ enum DocumentShapesDirectionEnum {
     return DocumentShapesDirectionEnum.values.firstWhere(
       (e) => e.value == value,
       orElse: () => throw ArgumentError(
-        'Unknown DocumentShapesDirectionEnum value: $value',
+        "Unexpected value '$value' for enum DocumentShapesDirectionEnum",
       ),
     );
   }

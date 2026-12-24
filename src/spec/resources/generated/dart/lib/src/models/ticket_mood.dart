@@ -22,7 +22,8 @@ enum TicketMood {
   static TicketMood fromJson(String value) {
     return TicketMood.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown TicketMood value: $value'),
+      orElse: () =>
+          throw ArgumentError("Unexpected value '$value' for enum TicketMood"),
     );
   }
 

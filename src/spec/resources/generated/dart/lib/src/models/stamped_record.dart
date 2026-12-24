@@ -22,8 +22,9 @@ enum StampedRecordObjectEnum {
   static StampedRecordObjectEnum fromJson(String value) {
     return StampedRecordObjectEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown StampedRecordObjectEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum StampedRecordObjectEnum",
+      ),
     );
   }
 

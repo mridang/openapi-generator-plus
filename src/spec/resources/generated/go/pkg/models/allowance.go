@@ -65,7 +65,7 @@ func (v *AllowanceGradeEnum) UnmarshalJSON(data []byte) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("unexpected value %v for enum AllowanceGradeEnum", raw)
+	return fmt.Errorf("unexpected value '%v' for enum AllowanceGradeEnum", raw)
 }
 
 // MarshalJSON enforces the same membership on the way out, so a value outside
@@ -76,7 +76,7 @@ func (v AllowanceGradeEnum) MarshalJSON() ([]byte, error) {
 			return marshalJSON(int(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum AllowanceGradeEnum", int(v))
+	return nil, fmt.Errorf("unexpected value '%v' for enum AllowanceGradeEnum", int(v))
 }
 
 // AllowanceOffsetEnum is the typed enum for Allowance.Offset.
@@ -127,7 +127,7 @@ func (v *AllowanceOffsetEnum) UnmarshalJSON(data []byte) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("unexpected value %v for enum AllowanceOffsetEnum", raw)
+	return fmt.Errorf("unexpected value '%v' for enum AllowanceOffsetEnum", raw)
 }
 
 // MarshalJSON enforces the same membership on the way out, so a value outside
@@ -138,7 +138,7 @@ func (v AllowanceOffsetEnum) MarshalJSON() ([]byte, error) {
 			return marshalJSON(int(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum AllowanceOffsetEnum", int(v))
+	return nil, fmt.Errorf("unexpected value '%v' for enum AllowanceOffsetEnum", int(v))
 }
 
 // AllowanceWeightEnum is the typed enum for Allowance.Weight.
@@ -189,7 +189,7 @@ func (v *AllowanceWeightEnum) UnmarshalJSON(data []byte) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("unexpected value %v for enum AllowanceWeightEnum", raw)
+	return fmt.Errorf("unexpected value '%v' for enum AllowanceWeightEnum", raw)
 }
 
 // MarshalJSON enforces the same membership on the way out, so a value outside
@@ -200,7 +200,7 @@ func (v AllowanceWeightEnum) MarshalJSON() ([]byte, error) {
 			return marshalJSON(float64(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum AllowanceWeightEnum", float64(v))
+	return nil, fmt.Errorf("unexpected value '%v' for enum AllowanceWeightEnum", float64(v))
 }
 
 // AllowanceConfirmedEnum is the typed enum for Allowance.Confirmed.
@@ -247,7 +247,7 @@ func (v *AllowanceConfirmedEnum) UnmarshalJSON(data []byte) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("unexpected value %v for enum AllowanceConfirmedEnum", raw)
+	return fmt.Errorf("unexpected value '%v' for enum AllowanceConfirmedEnum", raw)
 }
 
 // MarshalJSON enforces the same membership on the way out, so a value outside
@@ -258,7 +258,7 @@ func (v AllowanceConfirmedEnum) MarshalJSON() ([]byte, error) {
 			return marshalJSON(bool(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum AllowanceConfirmedEnum", bool(v))
+	return nil, fmt.Errorf("unexpected value '%v' for enum AllowanceConfirmedEnum", bool(v))
 }
 
 type Allowance struct {
@@ -287,27 +287,18 @@ type Allowance struct {
 // Models may carry map / slice fields (e.g. additionalProperties), so the
 // built-in `==` operator panics at runtime on such values. Comparing the
 // canonical JSON encodings gives a value-equality contract that works for every
-// field shape, matching the equality semantics of the other SDKs.
+// field shape, matching the equality semantics of the other SDKs. Decimals that
+// differ only in trailing zeros are equal.
 func (o *Allowance) Equal(other *Allowance) bool {
-	if o == nil || other == nil {
-		return o == other
-	}
-	a, errA := json.Marshal(o)
-	b, errB := json.Marshal(other)
-	if errA != nil || errB != nil {
-		return false
-	}
-	return string(a) == string(b)
+	return equalValues(o, other)
 }
 
 // String returns the model as JSON, so a list, map or byte field shows its contents
-// rather than the address fmt prints for a pointer.
+// rather than the address fmt prints for a pointer. A secret at any depth is printed
+// as its placeholder, so a logged value never shows it; the receiver is unchanged, and
+// MarshalJSON (the wire form) still sends the real value.
 func (o Allowance) String() string {
-	data, err := json.Marshal(o)
-	if err != nil {
-		return "Allowance{<unprintable>}"
-	}
-	return string(data)
+	return printed("Allowance", o)
 }
 
 // WithLabel returns a copy of the model with Label replaced; the receiver is unchanged.
