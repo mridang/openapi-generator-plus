@@ -141,7 +141,7 @@ describe("BasicAuthenticator", () => {
   });
 
   // bhv: authbasic005
-  it("password is not leaked in default to string", () => {
+  it("the string form of a basic authenticator never contains the password", () => {
     const auth = new BasicAuthenticator(
       "https://api.example.com",
       "alice",

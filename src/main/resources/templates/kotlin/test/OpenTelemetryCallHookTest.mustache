@@ -116,7 +116,7 @@ class OpenTelemetryCallHookTest {
 
     @Test
     @Tag("telemetry002")
-    @DisplayName("a 2xx response sets the method, URL template, server address and status code and leaves the span status unset")
+    @DisplayName("a 2xx response sets the method, URL template, server address and status code on the span and leaves the span status unset")
     fun aSuccessSetsTheAttributes() {
         val telemetry = Telemetry()
         runCall(Replying(200), OpenTelemetryCallHook.create(telemetry.sdk))
@@ -349,7 +349,7 @@ class OpenTelemetryCallHookTest {
 
     @Test
     @Tag("telemetry013")
-    @DisplayName("the span ends exactly once also when the call throws")
+    @DisplayName("the span ends exactly once, also when the call fails")
     fun theSpanEndsOnceEvenOnAThrow() {
         val telemetry = Telemetry()
         val result = runCall(Failing(IllegalStateException("boom")), OpenTelemetryCallHook.create(telemetry.sdk))

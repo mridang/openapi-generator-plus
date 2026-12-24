@@ -38,7 +38,7 @@ class TelemetryCallHook
       when ::{{moduleName}}::Errors::NetworkTimeoutException then 'timeout'
       when ::{{moduleName}}::Errors::NetworkException then 'network_error'
       when ::{{moduleName}}::Errors::SerializationException then 'serialization_error'
-      when ::SignalException then 'cancelled'
+      when ::{{moduleName}}::Errors::CancelledException then 'cancelled'
       else '_OTHER'
       end
     end

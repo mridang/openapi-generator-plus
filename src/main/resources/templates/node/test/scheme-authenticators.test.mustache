@@ -174,27 +174,27 @@ describe('SchemeAuthenticators', () => {
   });
 
   // bhv: authscheme004
-  it('an empty environment variable for the Admin Basic scheme counts as unset', () => {
+  it('an empty environment variable for the admin basic scheme counts as unset', () => {
     expectEmptyVariableNamed('AdminBasicAuthenticator');
   });
 
   // bhv: authscheme005
-  it('an empty environment variable for the Api Key Header scheme counts as unset', () => {
+  it('an empty environment variable for the API key header scheme counts as unset', () => {
     expectEmptyVariableNamed('ApiKeyHeaderAuthenticator');
   });
 
   // bhv: authscheme006
-  it('an empty environment variable for the Api Key Query scheme counts as unset', () => {
+  it('an empty environment variable for the API key query scheme counts as unset', () => {
     expectEmptyVariableNamed('ApiKeyQueryAuthenticator');
   });
 
   // bhv: authscheme007
-  it('an empty environment variable for the Session Cookie scheme counts as unset', () => {
+  it('an empty environment variable for the session cookie scheme counts as unset', () => {
     expectEmptyVariableNamed('SessionCookieAuthenticator');
   });
 
   // bhv: authscheme008
-  it('an empty environment variable for the Sso Auth scheme counts as unset', () => {
+  it('an empty environment variable for the sso auth scheme counts as unset', () => {
     const names = schemeClassesOf('OpenIdConnectAuthenticator').filter((name) => environmentSchemes.some(([known]) => known === name));
     expect(names.length).toBeGreaterThan(0);
     for (const name of names) {

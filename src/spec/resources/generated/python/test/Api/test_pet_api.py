@@ -335,7 +335,7 @@ class TestPetApi:
         assert captured.get("content_type") == "image/jpeg"
 
     @pytest.mark.bhv("operations150")
-    async def test_set_pet_avatar_png_sends_the_png_variant_with_its_content_type(
+    async def test_set_pet_avatar_as_png_sends_the_image_png_variant(
         self,
     ) -> None:
         # setPetAvatarPng is the image/png variant of setPetAvatar (D261): it takes the same raw
@@ -612,7 +612,7 @@ class TestPetApi:
 
     @pytest.mark.parametrize("raw_query", ["a b", "a#b", "%zz", "caf\u00e9"])
     @pytest.mark.bhv("options800")
-    async def test_a_raw_query_with_a_character_not_allowed_in_a_url_query_is_refused_before_any_request(
+    async def test_a_raw_query_holding_a_character_that_is_not_allowed_in_a_url_query_or_an_incomplete_percent_encoding_is_refused_before_any_request_with_the_canonical_message(
         self, raw_query: str
     ) -> None:
         client = _RecordingApiClient()
@@ -750,7 +750,7 @@ class TestPetApi:
         ] == ["image/png"]
 
     @pytest.mark.bhv("operations502")
-    async def test_a_media_type_specific_method_sends_only_its_own_media_type_in_accept(
+    async def test_a_method_named_for_a_non_primary_media_type_sends_only_that_type_in_accept(
         self,
     ) -> None:
         async def call(api: PetApi) -> None:
@@ -766,7 +766,7 @@ class TestPetApi:
         ] == ["image/jpeg"]
 
     @pytest.mark.bhv("operations503")
-    async def test_the_primary_photo_method_advertises_every_declared_media_type_in_accept_in_order(
+    async def test_a_call_without_a_per_call_accept_sends_every_declared_media_type_in_order(
         self,
     ) -> None:
         async def call(api: PetApi) -> None:
@@ -1291,7 +1291,7 @@ class TestPetApi:
             )
 
     @pytest.mark.bhv("operations062")
-    async def test_getting_a_pet_avatar_thumbnail_decodes_a_json_string_literal_as_base64_bytes(
+    async def test_get_pet_avatar_thumbnail_decodes_a_json_string_literal_as_base64_bytes(
         self,
     ) -> None:
         captured = await _capture_get(
@@ -1351,7 +1351,7 @@ class TestPetApi:
         assert captured["path"].endswith("?note=a%20b&rank=3")
 
     @pytest.mark.bhv("operations125")
-    async def test_a_none_required_query_parameter_raises_the_languages_argument_error_naming_the_parameter(
+    async def test_a_null_required_query_parameter_raises_the_languages_argument_error_naming_the_parameter(
         self,
     ) -> None:
         api = PetApi(
@@ -1471,7 +1471,7 @@ class TestPetApi:
         assert "status" not in captured["path"]
 
     @pytest.mark.bhv("misc012")
-    async def test_a_call_whose_required_argument_is_none_raises_an_argument_error_naming_it_and_nothing_is_sent(
+    async def test_a_call_whose_required_argument_is_null_raises_an_argument_error_naming_it_and_nothing_is_sent(
         self,
     ) -> None:
         with pytest.raises(ValueError, match="pet"):
@@ -1540,7 +1540,9 @@ class TestPetApiErrorHandling:
             await api.get_pet_by_id(1)
 
     @pytest.mark.bhv("operations036")
-    async def test_empty_body_on_a_body_returning_op_raises_api_error(self) -> None:
+    async def test_an_empty_body_on_an_operation_that_returns_a_value_raises_an_api_error(
+        self,
+    ) -> None:
         # A body-returning operation that gets a 200 with an empty/undecodable
         # body must raise the SDK's typed ApiException, not return None or
         # crash under -O (the convenience method contract).
@@ -1572,7 +1574,7 @@ class TestPetApiErrorHandling:
             )
 
     @pytest.mark.bhv("operations164")
-    async def test_a_call_with_a_missing_or_none_required_parameter_raises_an_argument_error_and_sends_nothing(
+    async def test_a_call_with_a_missing_or_null_required_parameter_raises_an_argument_error_and_sends_nothing(
         self,
     ) -> None:
         class _Capturing(ApiClient):

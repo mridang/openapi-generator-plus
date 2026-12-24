@@ -23,19 +23,19 @@ describe Petstore::Client::TransportOptions do
   end
 
   # bhv: options043
-  it 'verifySsl defaults to true' do
+  it 'the verifySsl option defaults to true' do
     opts = Petstore::Client::TransportOptions.builder.build
     _(opts.verify_ssl).must_equal true
   end
 
   # bhv: options018
-  it 'caCertPath defaults to null' do
+  it 'the CA certificate path is unset by default' do
     opts = Petstore::Client::TransportOptions.builder.build
     _(opts.ca_cert_path).must_be_nil
   end
 
   # bhv: options032
-  it 'proxy defaults to null' do
+  it 'the proxy is unset by default' do
     opts = Petstore::Client::TransportOptions.builder.build
     _(opts.proxy).must_be_nil
   end
@@ -47,13 +47,13 @@ describe Petstore::Client::TransportOptions do
   end
 
   # bhv: options020
-  it 'followRedirects defaults to true' do
+  it 'the followRedirects option defaults to true' do
     opts = Petstore::Client::TransportOptions.builder.build
     _(opts.follow_redirects).must_equal true
   end
 
   # bhv: options025
-  it 'maxRedirects defaults to null' do
+  it 'the redirect limit is unset by default' do
     opts = Petstore::Client::TransportOptions.builder.build
     _(opts.max_redirects).must_be_nil
   end
@@ -94,7 +94,7 @@ describe Petstore::Client::TransportOptions do
   end
 
   # bhv: options026
-  it 'maxRetries defaults to 2' do
+  it 'the retry limit defaults to 2' do
     _(Petstore::Client::TransportOptions.builder.build.max_retries).must_equal 2
   end
 
@@ -108,7 +108,7 @@ describe Petstore::Client::TransportOptions do
   end
 
   # bhv: options007
-  it 'a negative maxRetries is rejected' do
+  it 'a negative max Retries is rejected' do
     err = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.max_retries(-1) }
     _(err.message).must_equal 'Invalid maxRetries: must be a non-negative integer (got -1)'
     _(Petstore::Client::TransportOptions.builder.max_retries(0).build.max_retries).must_equal 0
@@ -155,7 +155,7 @@ describe Petstore::Client::TransportOptions do
   end
 
   # bhv: options021
-  it 'followRedirects defaults to true with null maxRedirects' do
+  it 'the followRedirects option defaults to true with a null maxRedirects' do
     opts = Petstore::Client::TransportOptions.builder
       .follow_redirects(true)
       .build
@@ -165,7 +165,7 @@ describe Petstore::Client::TransportOptions do
   end
 
   # bhv: transport057
-  it 'sensitive header names includes static triple' do
+  it 'the sensitive header names include Authorization, Cookie and Proxy-Authorization' do
     _(Petstore::Client::TransportOptions.sensitive_header?('Authorization')).must_equal true
     _(Petstore::Client::TransportOptions.sensitive_header?('Proxy-Authorization')).must_equal true
     _(Petstore::Client::TransportOptions.sensitive_header?('Cookie')).must_equal true
@@ -230,7 +230,7 @@ describe Petstore::Client::TransportOptions do
 
   # An invalid proxy URL is the caller's mistake, so it raises ArgumentError, never an SDK error.
   # bhv: options024
-  it 'invalid proxy URL raises error' do
+  it 'an invalid proxy URL is refused' do
     error = assert_raises(ArgumentError) do
       Petstore::Client::TransportOptions.builder.proxy('not-a-url').build
     end
@@ -389,7 +389,7 @@ describe Petstore::Client::TransportOptions do
   end
 
   # bhv: options036
-  it 'setting timeout to 5000 is accessible' do
+  it 'a timeout that is set is read back' do
     opts = Petstore::Client::TransportOptions.builder.timeout(5000).build
     _(opts.timeout).must_equal 5000
   end
@@ -548,7 +548,7 @@ describe Petstore::Client::TransportOptions do
     end
 
     # bhv: misc186
-    it 'a non connection HTTP connection value or one with a CA bundle is refused when built' do
+    it 'a value that is not an HTTP connection, or a ready-made connection combined with a CA bundle, is refused when the options are built' do
       error = assert_raises(ArgumentError) do
         Petstore::Client::TransportOptions.builder.connection(Faraday.new('http://localhost')).ca_cert_path('/tmp/ca.pem').build
       end

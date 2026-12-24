@@ -337,7 +337,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   # oauth-oidc-discovery-no-status-check: a non-2xx discovery response must
   # surface as a typed ApiException, not as a downstream "invalid JSON" error.
   # bhv: authoidc027
-  it 'discovery that returns a non-2xx status raises an error' do
+  it 'a discovery response with a non-2xx status raises an error' do
     client = FakeOidcClient.new([{ status: 500, body: '<html>error</html>' }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -352,7 +352,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   # oauth-oidc-missing-endpoint-guard: a discovery document missing the
   # required endpoints must raise a typed ApiException up front, not NPE later.
   # bhv: authoidc025
-  it 'raises when discovery missing authorization endpoint' do
+  it 'a discovery document without an authorization endpoint is refused' do
     client = FakeOidcClient.new([{ status: 200, body: { 'token_endpoint' => 'https://auth.example.com/token' } }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -366,7 +366,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   end
 
   # bhv: authoidc024
-  it 'raises when discovery issuer does not match the discovery url' do
+  it 'a discovery issuer that does not match the discovery URL is refused' do
     client = FakeOidcClient.new([{ status: 200, body: { 'issuer' => 'https://evil.example.com',
                                                         'authorization_endpoint' => 'https://auth.example.com/authorize',
                                                         'token_endpoint' => 'https://auth.example.com/token' } }])
@@ -429,7 +429,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   end
 
   # bhv: authoidc026
-  it 'raises when discovery missing token endpoint' do
+  it 'a discovery document without a token endpoint is refused' do
     client = FakeOidcClient.new([{ status: 200, body: { 'issuer' => 'https://auth.example.com',
                                                         'authorization_endpoint' => 'https://auth.example.com/authorize' } }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
@@ -834,7 +834,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   end
 
   # bhv: authoidc007
-  it 'discovery404 raises not found exception' do
+  it 'a discovery response with status 404 raises the not found error' do
     client = FakeOidcClient.new([{ status: 404, body: '{}' }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',

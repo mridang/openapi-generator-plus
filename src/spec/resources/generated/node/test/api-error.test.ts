@@ -70,7 +70,7 @@ describe("ApiError", () => {
     });
 
     // bhv: errors021
-    test("null headers and body mark transport no response", () => {
+    test("an error with no headers and no body marks a transport failure with no response", () => {
       // apierror-responsebody-headers-nullable-split: null is distinct from
       // an empty header map / empty body. The public surface must accept null
       // so a pre-response transport failure can be encoded.
@@ -231,7 +231,7 @@ describe("ApiError", () => {
     });
 
     // bhv: errors019
-    test("is an Exception subclass with status in its string form", () => {
+    test("an API error carries its status in its string form", () => {
       const err = new ApiException(500, "boom");
       expect(err).toBeInstanceOf(Error);
       expect(err.toString()).toContain("HTTP status code: 500");
@@ -328,7 +328,7 @@ describe("ApiError", () => {
     });
 
     // bhv: errors025
-    test("a serialization exception is an SDK root error", () => {
+    test("a serialization error is a root error of the SDK", () => {
       expect(new SerializationException("bad input")).toBeInstanceOf(
         OpenAPIException,
       );
@@ -372,7 +372,7 @@ describe("ApiError", () => {
     });
 
     // bhv: errors020
-    test("network exceptions extend api exception with status zero", () => {
+    test("a network error is an API error with status zero", () => {
       const cause = new Error("socket hang up");
       const err = new NetworkTimeoutException("timed out", { cause });
       expect(err).toBeInstanceOf(NetworkException);
@@ -548,7 +548,7 @@ describe("ApiError", () => {
     });
 
     // bhv: errors010
-    test("fromResponse keeps a scalar json body as the error body", () => {
+    test("an error built from a response keeps a scalar JSON body as its error body", () => {
       expect(ApiException.fromResponse(400, null, "42").errorBody).toBe(42);
     });
 
@@ -586,13 +586,13 @@ describe("ApiError", () => {
     });
 
     // bhv: errors016
-    test("getTypedErrorBody returns null for an empty response body", () => {
+    test("the typed error body is null for an empty response body", () => {
       const err = ApiException.fromResponse(500, new ResponseHeaders(), "");
       expect(err.getTypedErrorBody(Category)).toBeNull();
     });
 
     // bhv: errors017
-    test("getTypedErrorBody throws SerializationException for malformed JSON", () => {
+    test("the typed error body of a malformed JSON body raises a serialization error", () => {
       const err = ApiException.fromResponse(
         500,
         new ResponseHeaders(),
@@ -684,7 +684,7 @@ describe("ApiError", () => {
 
   describe("OAuth2ServerError message", () => {
     // bhv: errors046
-    test("oauth2 server exception message has three forms", () => {
+    test("an OAuth2 server exception message takes one of three forms by which fields the response carries", () => {
       const rows: Array<
         [string, string | null, string | null, string, string]
       > = [
@@ -749,7 +749,7 @@ describe("ApiError", () => {
     });
 
     // bhv: errors048
-    test("a 418 response raises the generic client exception", () => {
+    test("a 418 response raises the generic client error", () => {
       const err = ApiException.fromResponse(418, new ResponseHeaders(), null);
       expect(err.constructor).toBe(ClientException);
       expect(err).toBeInstanceOf(ApiException);
@@ -991,7 +991,7 @@ describe("ApiError", () => {
     });
 
     // bhv: errors012
-    test("fromResponse without a request keeps the plain message", () => {
+    test("an error built from a response with no request keeps the plain message", () => {
       const err = ApiException.fromResponse(404, new ResponseHeaders(), null);
       expect(err.message).toBe("API returned status code 404");
       expect(err.requestMethod).toBeNull();
@@ -1207,7 +1207,7 @@ describe("ApiError", () => {
     });
 
     // bhv: errors011
-    test("fromResponse names the request in the message and the fields", () => {
+    test("an error built from a response names the request in its message and fields", () => {
       const err = new ApiException(
         404,
         "not found",

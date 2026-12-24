@@ -4,7 +4,7 @@ defmodule PetstoreClient.ClientTest do
   alias PetstoreClient.ServerConfiguration
 
   @tag bhv: "lifecycle012"
-  test "a client is built with an authenticator alone" do
+  test "a client can be built with an authenticator alone" do
     authenticator = PetstoreClient.Auth.BearerAuthenticator.new("/api/v3", "test-token")
 
     client = PetstoreClient.Client.new(authenticator)
@@ -13,7 +13,7 @@ defmodule PetstoreClient.ClientTest do
   end
 
   @tag bhv: "lifecycle010"
-  test "construct with authenticator and nil transport options" do
+  test "a client can be built with an authenticator and null transport options" do
     authenticator = PetstoreClient.Auth.BearerAuthenticator.new("/api/v3", "test-token")
 
     client = PetstoreClient.Client.new(authenticator, nil)
@@ -540,7 +540,7 @@ defmodule PetstoreClient.ClientTest do
   end
 
   @tag bhv: "lifecycle002"
-  test "api key header rejects crlf and non ascii" do
+  test "an API key in header mode rejects CRLF and non-ASCII characters" do
     for key <- ["abc\r", "abc\n", "kéy"] do
       assert_raise ArgumentError, fn ->
         PetstoreClient.Auth.ApiKeyAuthenticator.new("/api/v3", "X-Api-Key", key, :header)
@@ -549,7 +549,7 @@ defmodule PetstoreClient.ClientTest do
   end
 
   @tag bhv: "lifecycle003"
-  test "api key query accepts non ascii" do
+  test "the API key authenticator in query mode accepts non-ASCII characters" do
     authenticator =
       PetstoreClient.Auth.ApiKeyAuthenticator.new("/api/v3", "api_key", "kéy ñ", :query)
 
@@ -574,7 +574,7 @@ defmodule PetstoreClient.ClientTest do
   end
 
   @tag bhv: "lifecycle017"
-  test "with Token takes a token provider instead of a token" do
+  test "a client built with a token provider asks it for the token" do
     {:ok, counter} = Agent.start_link(fn -> 0 end)
 
     provider = fn ->
@@ -594,7 +594,7 @@ defmodule PetstoreClient.ClientTest do
   end
 
   @tag bhv: "lifecycle006"
-  test "a bearer authenticator refuses a token with CR, LF or non-ASCII characters" do
+  test "the bearer authenticator rejects CRLF and non ASCII characters per RFC 7230" do
     assert_raise ArgumentError, fn ->
       PetstoreClient.Auth.BearerAuthenticator.new("/api/v3", "tok\r\nInjected: yes")
     end

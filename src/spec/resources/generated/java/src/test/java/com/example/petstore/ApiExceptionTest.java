@@ -60,7 +60,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors021")
-  @DisplayName("null headers and body mark transport no response")
+  @DisplayName("an error with no headers and no body marks a transport failure with no response")
   void nullHeadersAndBodyMarkTransportNoResponse() {
     // apierror-responsebody-headers-nullable-split: null is distinct from an
     // empty header map / empty body so a pre-response transport failure can
@@ -147,7 +147,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors019")
-  @DisplayName("is an exception subclass with status in its string form")
+  @DisplayName("an API error carries its status in its string form")
   void isAnExceptionSubclassWithStatusInItsStringForm() {
     // Unified hierarchy: ApiException extends the branded root
     // OpenAPIException, which extends RuntimeException — so the whole SDK
@@ -411,7 +411,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors020")
-  @DisplayName("network exceptions extend api exception with status zero")
+  @DisplayName("a network error is an API error with status zero")
   void networkExceptionsExtendApiExceptionWithStatusZero() {
     // No HTTP response arrived, so the status is 0 and the transport
     // failure is kept as the cause. Both sit under ApiException so an
@@ -712,7 +712,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors017")
-  @DisplayName("reading the typed error body raises a serialization error for malformed JSON")
+  @DisplayName("the typed error body of a malformed JSON body raises a serialization error")
   void getTypedErrorBodyThrowsSerializationExceptionForMalformedJSON() {
     ApiException ex =
         ApiException.fromResponse(
@@ -1117,7 +1117,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors025")
-  @DisplayName("a serialization error is an OpenAPI error")
+  @DisplayName("a serialization error is a root error of the SDK")
   void serializationExceptionIsAOpenAPIException() {
     assertInstanceOf(OpenAPIException.class, new SerializationException("bad"));
   }

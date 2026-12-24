@@ -204,7 +204,7 @@ mod tests {
 
     #[test]
     /* bhv: headers023 */
-    fn select_headers_with_single_accept() {
+    fn a_single_accept_value_is_used_as_the_accept_header() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(&["application/json"], "application/json", false);
@@ -343,7 +343,7 @@ mod tests {
 
     #[test]
     /* bhv: headers010 */
-    fn empty_entries_are_dropped() {
+    fn filters_out_empty_entries() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(
@@ -360,7 +360,7 @@ mod tests {
 
     #[test]
     /* bhv: headers008 */
-    fn whitespace_only_entries_are_dropped() {
+    fn drops_whitespace_only_entries() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(&["   ", "application/json"], "application/json", false);

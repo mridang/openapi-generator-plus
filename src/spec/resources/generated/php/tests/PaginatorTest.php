@@ -581,7 +581,7 @@ function methodsOf(string $class): array
     );
 }
 
-test('an operation with ambiguous cursors several arrays or a non GET method gets no paged method', function (): void {
+test('an operation with two candidate cursors, two array properties, a non-GET method or several 2xx bodies gets no paged method', function (): void {
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $paged = array_values(array_filter(methodsOf(PetApi::class), static fn (string $name): bool => str_ends_with($name, 'Pages')));
     sort($paged);

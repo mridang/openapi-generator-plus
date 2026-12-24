@@ -169,7 +169,7 @@ func TestStoreApi_PlacingAnOrderReturnsThePlacedOrder(t *testing.T) {
 }
 
 // bhv: operations119
-func TestStoreApi_PlaceOrderWithHttpInfo(t *testing.T) {
+func TestStoreApi_PlaceOrderWithHttpInfoReturnsTheFullResultWithItsStatusCode(t *testing.T) {
 	t.Parallel()
 	api := newStoreApiForIntegration(t)
 
@@ -208,7 +208,7 @@ func TestStoreApi_GettingAnOrderByIdReturnsThatOrder(t *testing.T) {
 }
 
 // bhv: operations105
-func TestStoreApi_GetOrderByIdWithHttpInfo(t *testing.T) {
+func TestStoreApi_GetOrderByIdWithHttpInfoReturnsTheFullResultWithItsStatusCode(t *testing.T) {
 	t.Parallel()
 	api := newStoreApiForIntegration(t)
 
@@ -250,7 +250,7 @@ func TestStoreApi_GettingTheInventoryReturnsTheCountsByStatus(t *testing.T) {
 }
 
 // bhv: operations103
-func TestStoreApi_GetInventoryWithHttpInfo(t *testing.T) {
+func TestStoreApi_GetInventoryWithHttpInfoReturnsTheFullResultWithItsStatusCode(t *testing.T) {
 	t.Parallel()
 	api := newStoreApiForIntegration(t)
 
@@ -403,7 +403,7 @@ func jsonStoreServer(body string, seen func(*http.Request)) *httptest.Server {
 // path, in the query and in a header, never as a Go-specific rendering of the
 // type.
 // bhv: operations122
-func TestStoreApi_TestGetBySwatchSendsTheEnumWireValueInPathQueryAndHeader(t *testing.T) {
+func TestStoreApi_GetBySwatchSendsTheEnumWireValueInThePathQueryAndHeader(t *testing.T) {
 	t.Parallel()
 	var path, query, header string
 	server := jsonStoreServer(`{"id":1,"name":"echo"}`, func(r *http.Request) {
@@ -1104,7 +1104,7 @@ func TestStoreApi_ADateTimeResponseHeaderThatIsNotRfc3339RaisesASerializationErr
 
 // The typed headers of a 404 response read each declared header in its declared type, and leave an absent one nil.
 // bhv: headers802
-func TestStoreApi_TheTypedHeadersOfA404ResponseReadEachDeclaredHeaderInItsType(t *testing.T) {
+func TestStoreApi_AHeaderDeclaredOnA404ResponseIsReadInItsDeclaredTypeWhateverTheCaseOfItsNameAndAnAbsentOneStaysEmpty(t *testing.T) {
 	t.Parallel()
 	headers, err := options.NewGetMemo404ResponseHeadersFrom(petstore.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}, "RETRY-AFTER": {"7"}}))
 	if err != nil {
@@ -1127,7 +1127,7 @@ func TestStoreApi_TheTypedHeadersOfA404ResponseReadEachDeclaredHeaderInItsType(t
 
 // The typed headers of a 5XX response read each declared header in its declared type, and leave an absent one nil.
 // bhv: headers803
-func TestStoreApi_TheTypedHeadersOfA5XXResponseReadEachDeclaredHeaderInItsType(t *testing.T) {
+func TestStoreApi_AHeaderDeclaredOnA5XXResponseIsReadInItsDeclaredTypeAndAnAbsentOneStaysEmpty(t *testing.T) {
 	t.Parallel()
 	headers, err := options.NewGetMemoServerResponseHeadersFrom(petstore.NewResponseHeaders(map[string][]string{"X-Trace-Id": {"t1"}}))
 	if err != nil {

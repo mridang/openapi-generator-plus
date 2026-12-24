@@ -84,7 +84,7 @@ public class OAuth2PasswordAuthenticatorTest
         Assert.Contains("refresh_token=ref1", client.LastBody!, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "sends password grant type")]
+    [Fact(DisplayName = "the token request uses the password grant type")]
     [Trait("bhv", "authoauthtwopassword014")]
     public async global::System.Threading.Tasks.Task SendsPasswordGrantType()
     {
@@ -100,7 +100,7 @@ public class OAuth2PasswordAuthenticatorTest
         Assert.Contains("grant_type=password", client.LastBody!, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "sends username and password")]
+    [Fact(DisplayName = "the token request carries the username and password")]
     [Trait("bhv", "authoauthtwopassword016")]
     public async global::System.Threading.Tasks.Task SendsUsernameAndPassword()
     {

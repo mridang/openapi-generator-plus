@@ -111,7 +111,7 @@ import Testing
   }
 
   // bhv: authoauthtwoclientcred008
-  @Test("the access token is returned as a Bearer Authorization header")
+  @Test("the access token is returned as a bearer authorization header")
   func testTheAccessTokenIsReturnedAsABearerAuthorizationHeader() async throws {
     let client = MockApiClient()
     client.responses.append(

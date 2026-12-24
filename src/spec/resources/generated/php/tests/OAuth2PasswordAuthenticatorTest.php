@@ -22,7 +22,7 @@ use PetstoreClient\Auth\OAuth\ClientAuthMethod;
 use PetstoreClient\Auth\OAuth\LegacyAuthPasswordAuthenticator;
 use PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator;
 
-test('sends password grant type', function (): void {
+test('the token request uses the password grant type', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token',
@@ -46,7 +46,7 @@ test('sends password grant type', function (): void {
     expect($request['body'] ?? '')->toContain('grant_type=password');
 })->group('authoauthtwopassword014');
 
-test('sends username and password', function (): void {
+test('the token request carries the username and password', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token',
@@ -479,7 +479,7 @@ test('rejected refresh re runs the password grant', function (): void {
     expect($client->capturedRequests[2]['body'] ?? '')->toContain('username=testuser');
 })->group('authoauthtwopassword010');
 
-test('invalidate Access Token keeps the refresh token and refreshes with it', function (): void {
+test('invalidate access token keeps the refresh token and refreshes with it', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-1',

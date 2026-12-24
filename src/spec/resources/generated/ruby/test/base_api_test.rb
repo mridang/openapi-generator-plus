@@ -449,7 +449,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: errors048
-  it 'a 418 response raises the generic client exception' do
+  it 'a 418 response raises the generic client error' do
     err = assert_raises(Petstore::Client::Errors::ClientException) do
       api.call('GET', '/test/status/418', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
@@ -567,7 +567,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: errors031
-  it 'an internal server error exception is a server exception' do
+  it 'an internal server error is a server error' do
     err = assert_raises(Petstore::Client::Errors::InternalServerErrorException) do
       api.call('GET', '/test/status/500', {}, {}, nil,
                ['application/json'], 'application/json', nil)
@@ -617,7 +617,7 @@ describe Petstore::Client::Api::BaseApi do
   # ── Query parameters ──
 
   # bhv: serializationwire002
-  it 'appends query params to URL' do
+  it 'query parameters are appended to the request URL' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     TestableApi.new(client, config).call('GET', '/test/echo', { 'foo' => 'bar' }, {}, nil,
@@ -1135,7 +1135,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: operations016
-  it 'sends no body when null' do
+  it 'a null body sends no request body' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1209,7 +1209,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: errors032
-  it 'invalid enum value raises error' do
+  it 'an invalid enum value raises an error' do
     assert_raises(ArgumentError) do
       Petstore::Client::Configuration.builder
         .server(Petstore::Client::Servers::SERVER_1, 'environment' => 'invalid')
@@ -1228,7 +1228,7 @@ describe Petstore::Client::Api::BaseApi do
   # ── allowEmptyValue query params ──
 
   # bhv: serialization110
-  it 'an absent or nil value is sent as null in the query and as an empty value elsewhere' do
+  it 'an absent or null value is sent as null in the query and as an empty value elsewhere' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     api = Petstore::Client::Api::PetApi.new(client, config)
@@ -1242,7 +1242,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: options002
-  it 'null options omits allowEmptyValue param' do
+  it 'options with no value leave out the allowEmptyValue parameter' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     api = Petstore::Client::Api::PetApi.new(client, config)
@@ -1331,7 +1331,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: serializationwire015
-  it 'handles empty query params' do
+  it 'a call with no query parameters sends no query string' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1377,7 +1377,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: serializationwire012
-  it 'a form urlencoded body encodes a space as plus not %20' do
+  it 'a form-urlencoded body encodes a space as a plus sign and never as %20' do
     # form-urlencoded-space-plus-vs-pct20: application/x-www-form-urlencoded
     # mandates '+' for a space (WHATWG/HTML form-encoding), not '%20'.
     # URI.encode_www_form emits '+', matching the other SDKs.
@@ -1424,7 +1424,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: serialization007
-  it 'a literal plus sign is sent as %2B and non ASCII text as percent encoded UTF-8 bytes' do
+  it 'a literal plus sign is sent as %2B and non-ASCII text as percent-encoded UTF-8 bytes' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1487,7 +1487,7 @@ describe Petstore::Client::Api::BaseApi do
   # inserts non-nil optional form params into request_body, so a hash that
   # never received the key produces no `note=` pair at all.
   # bhv: serializationwire011
-  it 'form optional null field is omitted' do
+  it 'an optional form field that is null is left out of the form body' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1552,7 +1552,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: operations014
-  it 'passes binary body as is' do
+  it 'a binary request body is sent as is' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1811,7 +1811,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: serializationwire006
-  it 'empty binary body yields null' do
+  it 'an empty binary response body yields no value' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: '', headers: { 'content-type' => 'application/octet-stream' })
     )
@@ -1846,7 +1846,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: operations010
-  it 'an empty response body yields nil for an operation that returns a value' do
+  it 'an empty response body yields a null result' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: '', headers: { 'Content-Type' => 'application/octet-stream' })
     )
@@ -1860,7 +1860,7 @@ describe Petstore::Client::Api::BaseApi do
   # ── apiresult-rawbody-nullability: raw_body is always a non-nil String ──
 
   # bhv: operations006
-  it 'the raw body is a string and never nil even for an empty body' do
+  it 'the raw body is a string and never null even for an empty body' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 204, body: '', headers: { 'Content-Type' => 'application/json' })
     )
@@ -1976,7 +1976,7 @@ describe Petstore::Client::Api::BaseApi do
   # ── Typed error body (#7) ──
 
   # bhv: errors029
-  it 'getTypedErrorBody deserializes the raw body into the requested type' do
+  it 'the typed error body is the raw body deserialized into the requested type' do
     err = Petstore::Client::Errors::ApiException.new(
       status_code: 400,
       response_body: '{"id":42,"name":"BadCategory"}',
@@ -1989,7 +1989,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: errors028
-  it 'get typed error body returns null for empty body' do
+  it 'the typed error body is null for an empty body' do
     err = Petstore::Client::Errors::ApiException.new(
       status_code: 500,
       response_body: '',
@@ -2308,7 +2308,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: retries002
-  it 'a bearer authenticator never replays' do
+  it 'a 401 is not replayed when the authenticator cannot refresh its token' do
     client = ReplayApiClient.new([401, 200])
     api = replay_api(client, TestAuthenticator.new(headers: { 'Authorization' => 'Bearer fixed' }))
 
@@ -2328,7 +2328,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: retries007
-  it 'does not replay other statuses' do
+  it 'a status other than 401 is not replayed' do
     client = ReplayApiClient.new([403, 200])
     api = replay_api(client, client_credentials_auth)
 
@@ -2507,7 +2507,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: retries009
-  it 'timeout and maxRetries reach the transport' do
+  it 'a per-call timeout and max retries reach the transport' do
     client = RecordingDefaultApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -2778,7 +2778,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: hooks003
-  it 'server Address is the host without port and without the brackets of an IPv6 literal' do
+  it 'the server address is the host without the port and without the brackets of an IPv6 literal' do
     {
       'https://API.Example.COM:8443/x' => 'api.example.com',
       'http://[::1]:8080/x' => '::1',
@@ -2922,7 +2922,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: hooks013
-  it 'finish gets status 0 null headers and the network error when no response arrived' do
+  it 'the finish hook gets status 0, no headers and the network error when no response arrived' do
     hook = RecordingCallHook.new
 
     err = assert_raises(Petstore::Client::Errors::NetworkException) { hooked_call(hooked_api(hook, RaisingApiClient.new)) }
@@ -2951,7 +2951,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: hooks015
-  it 'finish gets the cancellation and the call rethrows it never as the timeout error' do
+  it 'the finish hook gets the cancellation and the call raises it again, never as the timeout error' do
     hook = RecordingCallHook.new
 
     err = assert_raises(Interrupt) { hooked_call(hooked_api(hook, InterruptingApiClient.new)) }
@@ -3075,7 +3075,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: streaming017
-  it 'a streaming call sends the same User-Agent request id trace and auth headers as buffered' do
+  it 'a stream call sends the same user agent, request id, trace context and authentication as a buffered call' do
     server = RawServer.serve { |*args| RawHttp.reply_ok(*args) }
     config = Petstore::Client::Configuration.builder.base_url(server.url('')).call_hook(TraceContextHook.new).build
     transport = Petstore::Client::DefaultApiClient.new(
@@ -3183,7 +3183,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: sse020
-  it 'an SSE reconnect sends Last Event ID only when the last event id is not empty' do
+  it 'an SSE reconnect sends Last-Event ID only when the last event id is not empty' do
     client = EventStreamClient.new("data: a
 
 ", "id: 5

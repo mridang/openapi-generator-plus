@@ -64,27 +64,27 @@ test('a factory wraps its variant and only its is accessor answers true', functi
     expect($treatment->asMedication())->toBeNull();
 })->group('unions001');
 
-test('raises Serialization Error for missing discriminator', function (): void {
+test('a missing discriminator raises a serialization error', function (): void {
     // Gap AU: missing discriminator field must throw, not silently wrap.
     $data = ['weightKg' => 2.5];
     expect(fn () => PetFood::build($data))
         ->toThrow(\InvalidArgumentException::class, 'Missing discriminator');
 })->group('unions015');
 
-test('throws when discriminator value is empty', function (): void {
+test('an empty discriminator value is refused', function (): void {
     // Gap AU: empty discriminator value must throw.
     $data = ['foodType' => '', 'weightKg' => 2.5];
     expect(fn () => PetFood::build($data))->toThrow(\InvalidArgumentException::class);
 })->group('unions024');
 
-test('raises Serialization Error for unknown discriminator value', function (): void {
+test('an unknown discriminator value raises a serialization error', function (): void {
     // Gap AU: unknown discriminator value must throw.
     $data = ['foodType' => 'raw', 'calories' => 300];
     expect(fn () => PetFood::build($data))
         ->toThrow(\InvalidArgumentException::class, 'Unknown discriminator');
 })->group('unions016');
 
-test('serializes Dry Food back to JSON', function (): void {
+test('a DryFood serializes back to JSON', function (): void {
     $data = ['foodType' => 'dry', 'weightKg' => 2.5];
     $result = PetFood::build($data);
     $serialized = ObjectSerializer::serialize($result->getActualInstance());
@@ -134,7 +134,7 @@ test('an anyOf value survives a serialize and deserialize round trip', function 
     expect($serialized)->not->toBeEmpty();
 })->group('unions008');
 
-test('any of no matching variant throws', function (): void {
+test('an anyOf payload that matches no variant is refused', function (): void {
     // oneof-nondiscriminator-no-match-silent: a body matching neither
     // Medication nor Surgery must throw rather than yield a silently-empty
     // union. resolveAnyOfAll throws UnexpectedValueException on union no-match.
@@ -329,7 +329,7 @@ test('an all Of composite deserializes all of its properties', function (): void
     expect($result->ownerEmail)->toBe('john@example.com');
 })->group('unions004');
 
-test('serializes Pet With Owner to JSON', function (): void {
+test('a PetWithOwner serializes to JSON', function (): void {
     $json = '{"name":"Fido","photoUrls":["http://example.com/fido.jpg"],"ownerName":"John Doe"}';
     /** @var PetWithOwner $result */
     $result = ObjectSerializer::deserialize($json, PetWithOwner::class);
@@ -340,7 +340,7 @@ test('serializes Pet With Owner to JSON', function (): void {
     expect($serialized)->toContain('John Doe');
 })->group('unions021');
 
-test('round trip preserves all fields', function (): void {
+test('an allOf PetWithOwner round trip preserves all fields', function (): void {
     $json = '{"name":"Buddy","photoUrls":["http://example.com/buddy.jpg"],"ownerName":"Jane Smith"}';
     /** @var PetWithOwner $original */
     $original = ObjectSerializer::deserialize($json, PetWithOwner::class);

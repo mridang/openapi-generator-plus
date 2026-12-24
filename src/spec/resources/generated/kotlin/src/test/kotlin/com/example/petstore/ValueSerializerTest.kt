@@ -222,7 +222,7 @@ class ValueSerializerTest {
 
         @Test
         @Tag("serializationparam103")
-        @DisplayName("unicode encoded as UTF 8 percent")
+        @DisplayName("unicode encoded as UTF-8 percent")
         fun unicodeEncoded() {
             assertEquals("%E6%97%A5%E6%9C%AC", ValueSerializer.serialize("日本", "path", "string", null))
         }
@@ -308,7 +308,7 @@ class ValueSerializerTest {
 
         @Test
         @Tag("serializationparam070")
-        @DisplayName("path encoding parity null returns empty")
+        @DisplayName("a null path value is written as an empty string")
         fun emptyStringReturnsEmpty() {
             assertEquals("", ValueSerializer.serialize("", "path", "string", null))
         }
@@ -771,7 +771,7 @@ class ValueSerializerTest {
 
         @Test
         @Tag("serializationparam040")
-        @DisplayName("form null returns nil for query location")
+        @DisplayName("form null returns null for query location")
         fun nullReturnsNullForQuery() {
             assertNull(ValueSerializer.serializeStyled("color", null, "query", "string", null, "form", true))
         }
@@ -909,7 +909,7 @@ class ValueSerializerTest {
 
         @Test
         @Tag("serializationparam033")
-        @DisplayName("empty string path param throws")
+        @DisplayName("an empty string path parameter is refused")
         fun emptyStringPathParamThrows() {
             // Gap W — empty-string path values silently produce
             // malformed URLs like `/resource//details`; reject at
@@ -999,7 +999,7 @@ class ValueSerializerTest {
 
         @Test
         @Tag("serialization110")
-        @DisplayName("an absent or nil value is sent as null in the query and as an empty value elsewhere")
+        @DisplayName("an absent or null value is sent as null in the query and as an empty value elsewhere")
         fun anAbsentOrNilValueIsSentAsNullInTheQueryAndAsAnEmptyValueElsewhere() {
             assertNull(ValueSerializer.serializeContent("p", null, "query"))
             assertEquals("", ValueSerializer.serializeContent("p", null, "header"))
@@ -1026,7 +1026,7 @@ class ValueSerializerTest {
 
         @Test
         @Tag("serializationparam029")
-        @DisplayName("dot segment path values raise Argument Error")
+        @DisplayName("dot segment path values raise argument error")
         fun dotSegmentPathValueIsRejectedWithoutAStyle() {
             for (style in listOf<String?>(null, "")) {
                 for (segment in listOf(".", "..")) {

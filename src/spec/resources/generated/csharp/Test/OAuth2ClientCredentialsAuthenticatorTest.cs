@@ -191,7 +191,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         );
     }
 
-    [Fact(DisplayName = "sends scopes")]
+    [Fact(DisplayName = "the token request sends the configured scopes")]
     [Trait("bhv", "authoauthtwoclientcred013")]
     public async global::System.Threading.Tasks.Task SendsScopes()
     {
@@ -257,7 +257,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         );
     }
 
-    [Fact(DisplayName = "caches token across calls")]
+    [Fact(DisplayName = "a fetched token is reused across calls")]
     [Trait("bhv", "authoauthtwoclientcred003")]
     public async global::System.Threading.Tasks.Task CachesTokenAcrossCalls()
     {

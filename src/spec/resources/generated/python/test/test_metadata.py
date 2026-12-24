@@ -29,12 +29,14 @@ class TestMetadataTypedAdditionalProperties:
         assert result is not None
 
     @pytest.mark.bhv("models003")
-    def test_deserialize_empty_object(self) -> None:
+    def test_an_empty_json_object_decodes_to_an_empty_model(self) -> None:
         metadata = ObjectSerializer().deserialize("{}", "Metadata")
         assert metadata is not None
 
     @pytest.mark.bhv("models030")
-    def test_a_schema_named_with_dots_a_hyphen_and_an_accent_is_one_model(self) -> None:
+    def test_a_schema_named_with_dots_a_hyphen_and_an_accent_is_one_model_with_a_plain_name(
+        self,
+    ) -> None:
         model = ObjectSerializer().deserialize(
             '{"label":"x"}', "WarehouseStockEntryCafe"
         )
@@ -627,7 +629,7 @@ class TestReadmeAndSkillsText:
         return [(match.group(1), match.group(2)) for match in pattern.finditer(text)]
 
     @pytest.mark.bhv("examples001")
-    def test_the_quickstart_builds_a_client_calls_an_operation_and_closes_it(
+    def test_a_generated_sdk_ships_a_quickstart_example_that_builds_a_client_and_calls_one_operation(
         self,
     ) -> None:
         quickstart = self._read("examples/quickstart.py")
@@ -637,7 +639,7 @@ class TestReadmeAndSkillsText:
         assert "await client.documents.search_documents(" in quickstart
 
     @pytest.mark.bhv("examples002")
-    def test_the_quickstart_reads_the_host_and_the_token_from_the_environment(
+    def test_the_quickstart_reads_the_host_and_token_from_the_environment_and_holds_no_literal_credential(
         self,
     ) -> None:
         quickstart = self._read("examples/quickstart.py")
@@ -651,7 +653,9 @@ class TestReadmeAndSkillsText:
         assert "your-token" not in quickstart
 
     @pytest.mark.bhv("examples003")
-    def test_the_usage_fence_and_the_quickstart_hold_the_same_statements(self) -> None:
+    def test_the_readme_usage_fence_and_the_quickstart_hold_the_same_statements_line_for_line(
+        self,
+    ) -> None:
         readme = self._read("README.md")
         quickstart = self._read("examples/quickstart.py")
         usage = readme.split("\n## Usage\n", 1)[1].split("\n## ", 1)[0]
@@ -667,7 +671,9 @@ class TestReadmeAndSkillsText:
             position = found + len(stripped)
 
     @pytest.mark.bhv("examples004")
-    def test_every_python_fence_declares_its_kind(self) -> None:
+    def test_every_fence_in_the_readme_and_skills_tagged_with_the_sdk_language_declares_its_kind(
+        self,
+    ) -> None:
         for name in ("README.md", "SKILLS.md"):
             for info, _ in self._fences(self._read(name)):
                 assert info in ("python file", "python statements"), (name, info)
@@ -688,7 +694,7 @@ class TestReadmeAndSkillsText:
                     assert "model_construct(" not in line, (name, line)
 
     @pytest.mark.bhv("examples006")
-    def test_the_makefile_has_an_examples_target_that_checks_the_examples_directory(
+    def test_the_sdk_makefile_has_an_examples_target_that_builds_every_file_under_examples(
         self,
     ) -> None:
         makefile = self._read("Makefile")
@@ -1705,7 +1711,9 @@ class TestMetadataEquality:
         assert self._decode(raw) == self._decode(raw)
 
     @pytest.mark.bhv("models012")
-    def test_to_string_dumps_the_fields_and_the_additional_properties_map(self) -> None:
+    def test_the_string_form_shows_the_fields_and_the_additional_properties_map(
+        self,
+    ) -> None:
         from petstore_client.models import Metadata
 
         metadata = Metadata(additional_properties={"customField": "hello"})

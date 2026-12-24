@@ -204,7 +204,7 @@ import Testing
   }
 
   // bhv: authoauthtwotokenmgr028
-  @Test("the refresh token from the token response is stored")
+  @Test("the token manager stores the refresh token from a token response")
   func testTheRefreshTokenFromTheTokenResponseIsStored() async throws {
     let client = MockApiClient()
     client.responses.append(
@@ -316,7 +316,7 @@ import Testing
   }
 
   // bhv: authoauthtwotokenmgr030
-  @Test("throws when no api client injected")
+  @Test("raises when no api client injected")
   func testThrowsWhenNoApiClientInjected() async {
     let manager = OAuth2TokenManager()
 
@@ -490,7 +490,7 @@ import Testing
   }
 
   // bhv: authoauthtwotokenmgr013
-  @Test("expires in short lived token does not storm")
+  @Test("a token with a very short expires_in is not refetched on every call")
   func testExpiresInShortLivedTokenDoesNotStorm() async throws {
     /* A token that is stale the moment it arrives (expires_in 0) must
      * still produce exactly ONE network call from a single
@@ -833,7 +833,7 @@ import Testing
   }
 
   // bhv: langswift053
-  @Test("a token request body encodes non ASCII form values as UTF 8")
+  @Test("a token request body encodes non ASCII form values as UTF-8")
   func testATokenRequestBodyEncodesNonASCIIFormValuesAsUTF8() async throws {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok\",\"expires_in\":3600}"))
@@ -848,7 +848,7 @@ import Testing
 
   /* The three forms of the token-endpoint failure message. */
   // bhv: errors046
-  @Test("oauth 2 server exception message has three forms")
+  @Test("an OAuth2 server exception message takes one of three forms by which fields the response carries")
   func testOauth2ServerExceptionMessageHasThreeForms() async {
     let cases: [(body: String, message: String)] = [
       ("upstream down", "Token request failed with status 400: upstream down"),

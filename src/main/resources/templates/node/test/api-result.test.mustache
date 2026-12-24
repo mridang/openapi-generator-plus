@@ -37,7 +37,7 @@ describe('ApiResult', () => {
   });
 
   // bhv: results002
-  it('an API result exposes the response headers', () => {
+  it('an API result exposes the response headers it was built with', () => {
     const result: ApiResult<unknown> = {
       statusCode: 200,
       data: undefined,

@@ -205,7 +205,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator do
   end
 
   # bhv: authoauthtwoclientcred003
-  it 'caches token across calls' do
+  it 'a fetched token is reused across calls' do
     # The token manager caches the access token until expiry, so two
     # consecutive header requests reuse the same token and issue only a
     # single token request to the endpoint.

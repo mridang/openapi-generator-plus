@@ -19,7 +19,7 @@ describe 'SKILLS' do
   end
 
   # bhv: langruby081
-  it 'the Error Handling example in the skills document leaves no undefined variable' do
+  it 'the error handling example in the skills document leaves no undefined variable' do
     _(error_handling_example).wont_include '(request)'
   end
 
@@ -59,7 +59,7 @@ describe 'SKILLS' do
   end
 
   # bhv: langruby084
-  it 'the Error Handling example in the skills document parses' do
+  it 'the error handling example in the skills document parses' do
     _(RubyVM::InstructionSequence.compile(error_handling_example)).wont_be_nil
   end
 

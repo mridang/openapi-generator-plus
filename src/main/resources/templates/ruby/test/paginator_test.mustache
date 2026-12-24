@@ -432,7 +432,7 @@ describe {{moduleName}}::Paginator do
   end
 
   # bhv: pagination024
-  it 'an operation with ambiguous cursors several arrays or a non GET method gets no paged method' do
+  it 'an operation with two candidate cursors, two array properties, a non-GET method or several 2xx bodies gets no paged method' do
     paged = {{moduleName}}::Api::PetApi.public_instance_methods(false).grep(/_pages\z/).sort
     _(paged).must_equal %i[
       list_pet_catalog_pages list_pet_events_pages list_pet_feed_pages list_pet_next_url_pages list_pet_notes_pages

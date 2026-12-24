@@ -262,7 +262,7 @@ class TestJsonLines:
             await stream.__anext__()
 
     @pytest.mark.bhv("streaming038")
-    async def test_a_json_sequence_body_with_no_record_separator_is_a_serialization_error_naming_record_one(
+    async def test_a_json_sequence_body_with_no_record_separator_is_a_serialization_error_naming_record_1(
         self,
     ) -> None:
         with pytest.raises(SerializationException) as failure:
@@ -270,7 +270,7 @@ class TestJsonLines:
         assert "Record 1" in failure.value.message
 
     @pytest.mark.bhv("streaming039")
-    async def test_a_multipart_mixed_stream_yields_one_decoded_item_per_part_and_ignores_the_preamble_and_epilogue(
+    async def test_a_multipart_mixed_stream_yields_one_decoded_item_per_part_and_ignores_the_preamble_and_the_epilogue(
         self,
     ) -> None:
         body = (

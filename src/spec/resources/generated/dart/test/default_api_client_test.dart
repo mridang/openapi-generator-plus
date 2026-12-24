@@ -326,7 +326,7 @@ void main() {
     });
 
     test(
-      'repeated response headers are kept as separate values in order',
+      'a repeated response header is returned as the platform gives it, in order',
       tags: ['transport022'],
       () async {
         final resp = await DefaultApiClient().sendRequest(
@@ -344,7 +344,7 @@ void main() {
     );
 
     test(
-      'every Set-Cookie line is kept apart, in order',
+      'each Set-Cookie response line stays its own value, in order, and get returns the first',
       tags: ['transport097'],
       () async {
         final resp = await DefaultApiClient().sendRequest(
@@ -741,7 +741,7 @@ Future<void> main(List<String> args) async {
     );
 
     test(
-      'redirect 303 switches to GET and drops body',
+      'a 303 redirect switches the method to GET and drops the body',
       tags: ['redirects005'],
       () async {
         final transport = TransportOptionsBuilder()
@@ -1021,7 +1021,7 @@ Future<void> main(List<String> args) async {
     // RFC 7231 §6.4.7 / RFC 7538. Regression test: ensure the follow-up
     // request after a 307 still carries the multipart form parts.
     test(
-      'multipart body replayed on 307 redirect',
+      'a multipart body is replayed on a 307 redirect',
       tags: ['retries012'],
       () async {
         final transport = TransportOptionsBuilder()

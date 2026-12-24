@@ -17,7 +17,7 @@ import Testing
   // MARK: - oneOf with discriminator: PetFood
 
   // bhv: unions012
-  @Test("a PetFood payload with the dry discriminator decodes to DryFood")
+  @Test("a oneOf value with a dry food payload decodes to its dry food variant")
   func testAPetFoodPayloadWithTheDryDiscriminatorDecodesToDryFood() throws {
     let jsonData = Data("{\"foodType\":\"dry\",\"weightKg\":2.5}".utf8)
 
@@ -27,7 +27,7 @@ import Testing
   }
 
   // bhv: unions013
-  @Test("a PetFood payload with the wet discriminator decodes to WetFood")
+  @Test("a oneOf value with a wet food payload decodes to its wet food variant")
   func testAPetFoodPayloadWithTheWetDiscriminatorDecodesToWetFood() throws {
     let jsonData = Data("{\"foodType\":\"wet\",\"volumeMl\":400}".utf8)
 
@@ -128,7 +128,7 @@ import Testing
   }
 
   // bhv: unions015
-  @Test("raises serialization error for missing discriminator")
+  @Test("a missing discriminator raises a serialization error")
   func testRaisesSerializationErrorForMissingDiscriminator() {
     // Payload missing the foodType key entirely must also fail loudly,
     // since the wrapper cannot route to any listed subtype.
@@ -259,7 +259,7 @@ import Testing
 
   /* The primitive-union variants are accepted by the same initializer. */
   // bhv: unions019
-  @Test("a scalar byte variant serializes to a base 64 string not raw bytes or an integer array")
+  @Test("a scalar byte variant serializes to a base64 string not raw bytes or an integer array")
   func testAScalarByteVariantSerializesToABase64StringNotRawBytesOrAnIntegerArray() throws {
     let scalar = SetPetAvatarThumbnailRequest(Data([0xFF, 0xFE]))
     #expect(scalar.actualInstance(as: Data.self) == Data([0xFF, 0xFE]))
@@ -288,7 +288,7 @@ import Testing
   }
 
   // bhv: unions041
-  @Test("a one of without a discriminator decodes each JSON shape to the variant that describes it")
+  @Test("a one Of without a discriminator decodes each JSON shape to the variant that describes it")
   func testAOneOfWithoutADiscriminatorDecodesEachJSONShapeToTheVariantThatDescribesIt() {
     let scalar = SetPetAvatarThumbnailRequest.fromData(Data([0xFF]))
     #expect(scalar.isData)
@@ -370,7 +370,7 @@ import Testing
   // MARK: - anyOf without discriminator: PetTreatment
 
   // bhv: unions014
-  @Test("a PetTreatment payload decodes to a Medication")
+  @Test("an anyOf value with a medication payload decodes to its medication variant")
   func testAPetTreatmentPayloadDecodesToAMedication() throws {
     // Medication schema has fields: drugName (required), dosage (optional).
     // A medication-only payload must still decode to exactly the Medication
@@ -386,7 +386,7 @@ import Testing
   }
 
   // bhv: unions006
-  @Test("an anyOf payload decodes into the matching variant")
+  @Test("an anyOf value with a surgery payload decodes to its surgery variant")
   func testAnAnyOfPayloadDecodesIntoTheMatchingVariant() throws {
     // A surgery-only payload must still decode to exactly the Surgery
     // variant, with no Medication variant retained.
@@ -434,7 +434,7 @@ import Testing
   }
 
   // bhv: unions008
-  @Test("any of serialize round trip")
+  @Test("an anyOf value survives a serialize and deserialize round trip")
   func testAnyOfSerializeRoundTrip() throws {
     // Medication schema has fields: drugName (required), dosage (optional)
     let jsonData = Data("{\"drugName\":\"Amoxicillin\",\"dosage\":\"250mg\"}".utf8)
@@ -632,7 +632,7 @@ import Testing
 
   /* A base64 string that decodes to bytes resolves to the scalar variant, not a list. */
   // bhv: unions018
-  @Test("scalar base 64 string resolves to the scalar variant not a list")
+  @Test("scalar base64 string resolves to the scalar variant not a list")
   func testScalarBase64StringResolvesToTheScalarVariantNotAList() throws {
     let scalar = try JSONDecoder().decode(
       SetPetAvatarThumbnailRequest.self, from: Data("\"//4=\"".utf8))
@@ -642,7 +642,7 @@ import Testing
 
   /* An array of base64 strings round-trips through the array variant. */
   // bhv: unions022
-  @Test("set pet avatar thumbnail array byte one of round trips through base 64")
+  @Test("an array-of-byte variant of a oneOf round trips through base64")
   func testSetPetAvatarThumbnailArrayByteOneOfRoundTripsThroughBase64() throws {
     let json = "[\"//4=\",\"AQ==\"]"
     let list = try JSONDecoder().decode(SetPetAvatarThumbnailRequest.self, from: Data(json.utf8))
@@ -652,7 +652,7 @@ import Testing
 
   /* A single base64 string round-trips through the scalar byte variant. */
   // bhv: unions023
-  @Test("set pet avatar thumbnail byte one of round trips through base 64")
+  @Test("a byte variant of a oneOf round trips through base64")
   func testSetPetAvatarThumbnailByteOneOfRoundTripsThroughBase64() throws {
     let json = "\"//4=\""
     let scalar = try JSONDecoder().decode(SetPetAvatarThumbnailRequest.self, from: Data(json.utf8))
@@ -694,7 +694,7 @@ import Testing
   }
 
   // bhv: unions017
-  @Test("round trip preserves all fields")
+  @Test("an allOf PetWithOwner round trip preserves all fields")
   func testRoundTripPreservesAllFields() throws {
     let jsonData = Data(
       """
@@ -792,7 +792,7 @@ import Testing
 
   /* Building a union wrapper from a value never validates it or throws. */
   // bhv: unions039
-  @Test("building a union wrapper from a value never validates it or throws even for null")
+  @Test("building a union wrapper from a value never validates it or raises even for null")
   func testBuildingAUnionWrapperFromAValueNeverValidatesItOrThrowsEvenForNull() {
     let food = PetFood(DryFood(weightKg: -1))
     #expect(food.isDryFood)

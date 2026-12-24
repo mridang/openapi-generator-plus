@@ -66,7 +66,7 @@ test('exposes status code message body headers error body', function (): void {
     expect($ex->getErrorBody())->toBeNull();
 })->group('errors004');
 
-test('null headers and body mark transport no response', function (): void {
+test('an error with no headers and no body marks a transport failure with no response', function (): void {
     // apierror-responsebody-headers-nullable-split: null is distinct from an
     // empty header map / empty body so a pre-response transport failure can
     // be encoded.
@@ -79,7 +79,7 @@ test('null headers and body mark transport no response', function (): void {
     expect($ex->getResponseBody())->toBeNull();
 })->group('errors021');
 
-test('is an Exception subclass with status in its string form', function (): void {
+test('an API error carries its status in its string form', function (): void {
     // getMessage() stays the detail message the exception was constructed
     // with; the response context is rendered by the string conversion, one
     // labelled field per line.
@@ -155,7 +155,7 @@ test('a typed error is caught by a catch of the SDK base exception class', funct
     expect($caught->getStatusCode())->toBe(401);
 })->group('langphp053');
 
-test('a serialization error is an OpenAPI error', function (): void {
+test('a serialization error is a root error of the SDK', function (): void {
     /* Unified hierarchy: serialization failures must also be catchable via
      * the single OpenAPIException root, not just the native \RuntimeException. */
     $ex = new SerializationException('serialize failed');
@@ -164,7 +164,7 @@ test('a serialization error is an OpenAPI error', function (): void {
     expect($ex)->toBeInstanceOf(Exception::class);
 })->group('errors025');
 
-test('network exceptions extend api exception with status zero', function (): void {
+test('a network error is an API error with status zero', function (): void {
     /* No HTTP response arrived, so the status is 0 and the transport failure
      * is kept as the previous exception. Both sit under ApiException so an
      * existing catch on ApiException keeps catching them. */
@@ -572,7 +572,7 @@ test('an error built from a response keeps a scalar JSON body as its error body'
     'json number' => ['42', 42],
 ]);
 
-test('reading the typed error body raises a serialization error for malformed JSON', function (): void {
+test('the typed error body of a malformed JSON body raises a serialization error', function (): void {
     $ex = ApiException::fromResponse(502, new ResponseHeaders([]), '<html>bad gateway</html>');
 
     expect(fn () => $ex->getTypedErrorBody(Category::class))
@@ -648,7 +648,7 @@ test('an OAuth2 server error message names the status and the error code', funct
     expect($error->getMessage())->toBe('Token request failed with status 400: invalid_grant');
 })->group('errors049');
 
-test('the OAuth2 errors are rooted at the branded base not at Api Error', function (): void {
+test('the OAuth2 errors are rooted at the branded base not at API error', function (): void {
     $error = new \PetstoreClient\Errors\OAuth2ServerException(400, 'invalid_grant', null, null, '{}');
 
     expect($error)->toBeInstanceOf(OpenAPIException::class);

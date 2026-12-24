@@ -31,7 +31,7 @@ describe("ApiKeyAuthenticator", () => {
   });
 
   // bhv: authapikey015
-  it("valid query key is exposed in query params", () => {
+  it("a valid query API key is exposed in the query parameters and not in the headers", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "api_key",
@@ -42,7 +42,7 @@ describe("ApiKeyAuthenticator", () => {
   });
 
   // bhv: authapikey013
-  it("a valid cookie API key is accepted at construction", () => {
+  it("a valid cookie API key is added to the request cookies", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "SESSION_ID",
@@ -70,7 +70,7 @@ describe("ApiKeyAuthenticator", () => {
   });
 
   // bhv: authapikey005
-  it("empty key header throws at construction", () => {
+  it("an empty header API key is refused at construction", () => {
     expect(
       () =>
         new ApiKeyAuthenticator(
@@ -127,7 +127,7 @@ describe("ApiKeyAuthenticator", () => {
   });
 
   // bhv: authapikey009
-  it("QUERY location accepts a non ASCII key", () => {
+  it("the query location accepts a non-ASCII API key", () => {
     const queryAuth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "api_key",
@@ -145,7 +145,7 @@ describe("ApiKeyAuthenticator", () => {
   });
 
   // bhv: authapikey002
-  it("crlf in cookie key throws at construction", () => {
+  it("a CR or LF in a cookie API key is refused at construction", () => {
     for (const value of ["abc\rdef", "abc\ndef"]) {
       expect(
         () =>
@@ -160,7 +160,7 @@ describe("ApiKeyAuthenticator", () => {
   });
 
   // bhv: authapikey003
-  it("crlf in query key throws at construction", () => {
+  it("a CR or LF in a query API key is refused at construction", () => {
     for (const value of ["abc\rdef", "abc\ndef"]) {
       expect(
         () =>
@@ -188,7 +188,7 @@ describe("ApiKeyAuthenticator", () => {
   });
 
   // bhv: authapikey004
-  it("empty key cookie throws at construction", () => {
+  it("an empty cookie API key is refused at construction", () => {
     expect(
       () =>
         new ApiKeyAuthenticator(
@@ -201,7 +201,7 @@ describe("ApiKeyAuthenticator", () => {
   });
 
   // bhv: authapikey006
-  it("empty key query throws at construction", () => {
+  it("an empty query API key is refused at construction", () => {
     expect(
       () =>
         new ApiKeyAuthenticator(
@@ -214,7 +214,7 @@ describe("ApiKeyAuthenticator", () => {
   });
 
   // bhv: authapikey017
-  it("whitespace only key throws at construction", () => {
+  it("an API key made only of whitespace is refused at construction", () => {
     expect(
       () =>
         new ApiKeyAuthenticator(
@@ -260,7 +260,7 @@ describe("ApiKeyAuthenticator", () => {
   });
 
   // bhv: authapikey016
-  it("a valid query API key is accepted at construction", () => {
+  it("a valid query API key is added to the query parameters", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "api_key",
@@ -485,7 +485,7 @@ describe("ApiKeyAuthenticator", () => {
   });
 
   // bhv: authapikey010
-  it("redacts the API key in toString", () => {
+  it("the string form of an API key authenticator masks the key", () => {
     // authenticator-secret-in-default-string-repr: console.log / util.inspect
     // / JSON.stringify must never leak the live credential.
     const auth = new ApiKeyAuthenticator(

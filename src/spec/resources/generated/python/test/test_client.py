@@ -35,14 +35,14 @@ class TestClient:
             BearerAuthenticator("/api/v3", "tok\r\nInjected: yes")
 
     @pytest.mark.bhv("lifecycle006")
-    def test_the_bearer_authenticator_rejects_cr_lf_and_non_ascii_characters_per_rfc_7230(
+    def test_the_bearer_authenticator_rejects_crlf_and_non_ascii_characters_per_rfc_7230(
         self,
     ) -> None:
         with pytest.raises(ValueError):
             BearerAuthenticator("/api/v3", "ñoño")
 
     @pytest.mark.bhv("lifecycle005")
-    def test_bearer_rejects_empty_token(self) -> None:
+    def test_a_bearer_authenticator_refuses_an_empty_token(self) -> None:
         # bearer-no-empty-token-guard: an empty / whitespace-only token would
         # emit a bare "Authorization: Bearer " header and send the request
         # unauthenticated, so construction must reject it.
@@ -52,7 +52,9 @@ class TestClient:
             BearerAuthenticator("/api/v3", "   ")
 
     @pytest.mark.bhv("lifecycle002")
-    def test_api_key_header_rejects_crlf_and_non_ascii(self) -> None:
+    def test_an_api_key_in_header_mode_rejects_crlf_and_non_ascii_characters(
+        self,
+    ) -> None:
         # RFC 7230 §3.2.6 — HEADER location must reject anything outside
         # printable ASCII + TAB to prevent header injection (\r\n) and
         # silent UTF-8 mangling that varies per HTTP lib.
@@ -85,7 +87,7 @@ class TestClient:
         assert client is not None
 
     @pytest.mark.bhv("lifecycle010")
-    def test_a_client_can_be_built_with_an_authenticator_and_no_transport_options(
+    def test_a_client_can_be_built_with_an_authenticator_and_null_transport_options(
         self,
     ) -> None:
         authenticator = BearerAuthenticator("/api/v3", "test-token")
@@ -104,7 +106,7 @@ class TestClient:
         assert client is not None
 
     @pytest.mark.bhv("lifecycle001")
-    def test_api_groups_are_accessible(self) -> None:
+    def test_the_client_exposes_every_api_group(self) -> None:
         authenticator = BearerAuthenticator("/api/v3", "test-token")
 
         client = Client(authenticator)
@@ -231,7 +233,7 @@ class TestClientCredentials:
         assert _authorization(client) == "Bearer arg-token"
 
     @pytest.mark.bhv("lifecycle017")
-    def test_with_token_takes_a_token_provider_instead_of_a_token(self) -> None:
+    def test_a_client_built_with_a_token_provider_asks_it_for_the_token(self) -> None:
         tokens = iter(["one", "two"])
         client = Client.with_token(
             "https://arg.example.com", token_provider=lambda: next(tokens)

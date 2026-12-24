@@ -316,7 +316,7 @@ class TestOAuth2TokenManager:
         assert len(api_client.requests) == 1
 
     @pytest.mark.bhv("authoauthtwotokenmgr021")
-    def test_refetches_token_when_expired(self) -> None:
+    def test_an_expired_token_is_fetched_again_on_the_next_call(self) -> None:
         manager = OAuth2TokenManager()
         api_client = _ScriptedApiClient()
 
@@ -790,7 +790,7 @@ class TestOAuth2TokenManager:
         assert len(api_client.requests) == 2
 
     @pytest.mark.bhv("authoauthtwotokenmgr031")
-    def test_raises_when_token_request_fails(self) -> None:
+    def test_a_failed_token_request_raises_an_error(self) -> None:
         manager = OAuth2TokenManager()
         api_client = _ScriptedApiClient(
             ApiHttpResponse(
@@ -811,7 +811,9 @@ class TestOAuth2TokenManager:
             pass
 
     @pytest.mark.bhv("authoauthtwotokenmgr036")
-    def test_token_response_missing_access_token_raises_typed_error(self) -> None:
+    def test_a_token_response_without_an_access_token_raises_the_typed_token_error(
+        self,
+    ) -> None:
         # A 2xx response whose body omits access_token must surface as the
         # typed OAuth2TokenException, not silently cache an empty token.
         manager = OAuth2TokenManager()
@@ -1719,7 +1721,9 @@ class TestNonStringRefreshToken:
 
 class TestTokenTransportFailure:
     @pytest.mark.bhv("authoauthtwotokenmgr037")
-    def test_token_transport_failure_propagates_network_exception(self) -> None:
+    def test_a_transport_failure_during_the_token_request_surfaces_as_a_network_error(
+        self,
+    ) -> None:
         from petstore_client.errors import NetworkException
 
         failure = NetworkException(message="connection refused")

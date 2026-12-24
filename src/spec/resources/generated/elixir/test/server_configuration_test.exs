@@ -91,7 +91,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
     end
 
     @tag bhv: "misc260"
-    test "passing nil for an enum variable is rejected with an error instead of being substituted" do
+    test "passing null for an enum variable is rejected with an error instead of being substituted" do
       config = %ServerConfiguration{
         url_template: "https://{env}.api.example.com",
         variables: %{

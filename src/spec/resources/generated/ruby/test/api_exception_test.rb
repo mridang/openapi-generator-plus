@@ -50,7 +50,7 @@ describe Petstore::Client::Errors::ApiException do
   end
 
   # bhv: errors021
-  it 'null headers and body mark transport no response' do
+  it 'an error with no headers and no body marks a transport failure with no response' do
     # apierror-responsebody-headers-nullable-split: nil is distinct from an
     # empty header map / empty body so a pre-response transport failure can
     # be encoded.
@@ -66,7 +66,7 @@ describe Petstore::Client::Errors::ApiException do
   end
 
   # bhv: errors019
-  it 'is an Exception subclass with status in its string form' do
+  it 'an API error carries its status in its string form' do
     err = Petstore::Client::Errors::ApiException.new(status_code: 500, message: 'boom')
 
     _(err).must_be_kind_of(StandardError)
@@ -196,7 +196,7 @@ describe Petstore::Client::Errors::ApiException do
   end
 
   # bhv: errors012
-  it 'fromResponse without a request keeps the plain message' do
+  it 'an error built from a response with no request keeps the plain message' do
     err = Petstore::Client::Errors::ApiException.from_response(404, { 'x-id' => '1' }, 'gone')
 
     _(err.detail_message).must_equal('API returned status code 404')
@@ -295,7 +295,7 @@ describe Petstore::Client::Errors::ApiException do
   end
 
   # bhv: errors020
-  it 'network exceptions extend api exception with status zero' do
+  it 'a network error is an API error with status zero' do
     err = Petstore::Client::Errors::NetworkTimeoutException.new(message: 'timed out')
 
     _(err).must_be_kind_of(Petstore::Client::Errors::NetworkException)
@@ -311,14 +311,14 @@ describe Petstore::Client::Errors::ApiException do
   end
 
   # bhv: errors025
-  it 'a serialization exception is an SDK root error' do
+  it 'a serialization error is a root error of the SDK' do
     err = Petstore::Client::Errors::SerializationException.new('boom')
 
     _(err).must_be_kind_of(::Petstore::Client::Errors::OpenAPIException)
   end
 
   # bhv: errors046
-  it 'oauth2 server exception message has three forms' do
+  it 'an OAuth2 server exception message takes one of three forms by which fields the response carries' do
     raw = Petstore::Client::Errors::OAuth2ServerException.new(502, nil, nil, nil, '<html>bad gateway</html>')
     code = Petstore::Client::Errors::OAuth2ServerException.new(400, 'invalid_grant', nil, nil, '{}')
     described = Petstore::Client::Errors::OAuth2ServerException.new(400, 'invalid_grant', 'refresh token expired', nil, '{}')
@@ -560,7 +560,7 @@ describe Petstore::Client::Errors::ApiException do
   end
 
   # bhv: errors016
-  it 'getTypedErrorBody returns null for an empty response body' do
+  it 'the typed error body is null for an empty response body' do
     err = Petstore::Client::Errors::ApiException.from_response(0, nil, nil)
 
     assert_nil(err.typed_error_body('Category'))
@@ -613,7 +613,7 @@ describe Petstore::Client::Errors::ApiException do
   end
 
   # bhv: errors010
-  it 'fromResponse keeps a scalar json body as the error body' do
+  it 'an error built from a response keeps a scalar JSON body as its error body' do
     err = Petstore::Client::Errors::ApiException.from_response(500, {}, '"upstream unavailable"')
 
     _(err.response_body).must_equal('"upstream unavailable"')
@@ -673,7 +673,7 @@ describe Petstore::Client::Errors::ApiException do
   end
 
   # bhv: errors011
-  it 'fromResponse names the request in the message and the fields' do
+  it 'an error built from a response names the request in its message and fields' do
     err = Petstore::Client::Errors::ApiException.from_response(404, {}, nil,
                                                                request_method: 'delete', request_path: '/items/1')
 
@@ -715,7 +715,7 @@ describe Petstore::Client::Errors::ApiException do
   end
 
   # bhv: errors017
-  it 'getTypedErrorBody raises SerializationException for malformed JSON' do
+  it 'the typed error body of a malformed JSON body raises a serialization error' do
     err = Petstore::Client::Errors::ApiException.from_response(400, {}, '<html>oops</html>')
 
     raised = assert_raises(Petstore::Client::Errors::SerializationException) { err.typed_error_body('Category') }

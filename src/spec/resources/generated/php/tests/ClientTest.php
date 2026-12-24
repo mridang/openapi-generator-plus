@@ -52,7 +52,7 @@ test('a bearer token containing CRLF is rejected at construction', function (): 
         ->toThrow(\InvalidArgumentException::class);
 })->group('authbearer028');
 
-test('the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230', function (): void {
+test('the bearer authenticator rejects CRLF and non ASCII characters per RFC 7230', function (): void {
     expect(fn () => new BearerAuthenticator('/api/v3', 'ñoño'))
         ->toThrow(\InvalidArgumentException::class);
 })->group('lifecycle006');
@@ -86,7 +86,7 @@ test('the API key authenticator in query mode accepts non-ASCII characters', fun
     expect($auth->getQueryParams())->toBe(['api_key' => 'kéy']);
 })->group('lifecycle003');
 
-test('api groups are accessible', function (): void {
+test('the client exposes every API group', function (): void {
     $client = new Client($this->authenticator);
 
     expect($client->adoptions)->toBeInstanceOf(\PetstoreClient\Api\AdoptionsApi::class);

@@ -106,7 +106,7 @@ func TestComposedSchema_AnAllOfSubtypeOfABaseWithAnOptionalDiscriminatorWritesIt
 // ── oneOf with discriminator: PetFood ──
 
 // bhv: unions012
-func TestComposedSchema_APetFoodPayloadWithTheDryDiscriminatorDecodesToDryFood(t *testing.T) {
+func TestComposedSchema_AOneOfValueWithADryFoodPayloadDecodesToItsDryFoodVariant(t *testing.T) {
 	t.Parallel()
 	jsonData := []byte(`{"foodType":"dry","weightKg":2.5}`)
 
@@ -126,7 +126,7 @@ func TestComposedSchema_APetFoodPayloadWithTheDryDiscriminatorDecodesToDryFood(t
 }
 
 // bhv: unions013
-func TestComposedSchema_APetFoodPayloadWithTheWetDiscriminatorDecodesToWetFood(t *testing.T) {
+func TestComposedSchema_AOneOfValueWithAWetFoodPayloadDecodesToItsWetFoodVariant(t *testing.T) {
 	t.Parallel()
 	jsonData := []byte(`{"foodType":"wet","volumeMl":400}`)
 
@@ -211,7 +211,7 @@ func TestComposedSchema_ABase64StringOrAnEmptyArrayIsRefusedByAUnionWithNoByteVa
 }
 
 // bhv: unions702
-func TestComposedSchema_AMappingEntryOutsideTheUnionIsIgnored(t *testing.T) {
+func TestComposedSchema_ADiscriminatorMappingEntryThatNamesASchemaOutsideTheUnionIsIgnored(t *testing.T) {
 	t.Parallel()
 	var food models.PetFood
 	if err := json.Unmarshal([]byte(`{"foodType":"medication","drugName":"Amoxicillin"}`), &food); err == nil {
@@ -405,7 +405,7 @@ func TestComposedSchema_APetTreatmentPayloadDecodesToAMedication(t *testing.T) {
 }
 
 // bhv: unions006
-func TestComposedSchema_AnAnyOfPayloadDecodesIntoTheMatchingVariant(t *testing.T) {
+func TestComposedSchema_AnAnyOfValueWithASurgeryPayloadDecodesToItsSurgeryVariant(t *testing.T) {
 	t.Parallel()
 	// Single-variant payload: only the Surgery variant validates (the Medication
 	// variant requires drugName, which is absent), so only Surgery is retained.
@@ -621,7 +621,7 @@ func TestComposedSchema_AnAnyOfPayloadThatMatchesNoVariantIsRefused(t *testing.T
 }
 
 // bhv: unions008
-func TestComposedSchema_AnyOfSerializeRoundTrip(t *testing.T) {
+func TestComposedSchema_AnAnyOfValueSurvivesASerializeAndDeserializeRoundTrip(t *testing.T) {
 	t.Parallel()
 	jsonData := []byte(`{"drugName":"Amoxicillin","dosage":"250mg"}`)
 
@@ -684,7 +684,7 @@ func TestComposedSchema_APetWithOwnerSerializesToJSON(t *testing.T) {
 }
 
 // bhv: unions017
-func TestComposedSchema_RoundTripPreservesAllFields(t *testing.T) {
+func TestComposedSchema_AnAllOfPetWithOwnerRoundTripPreservesAllFields(t *testing.T) {
 	t.Parallel()
 	jsonData := []byte(`{
 		"name": "Buddy",
@@ -737,7 +737,7 @@ func TestComposedSchema_ScalarBase64StringResolvesToTheScalarVariantNotAList(t *
 }
 
 // bhv: unions023
-func TestComposedSchema_SetPetAvatarThumbnailByteOneOfRoundTripsThroughBase64(t *testing.T) {
+func TestComposedSchema_AByteVariantOfAOneOfRoundTripsThroughBase64(t *testing.T) {
 	t.Parallel()
 
 	// (1) Scalar variant: a base64 STRING on the wire decodes to the scalar
@@ -843,7 +843,7 @@ func TestComposedSchema_WhenAPayloadMatchesSeveralUnionVariantsDecodingPicksTheF
 }
 
 // bhv: unions022
-func TestComposedSchema_SetPetAvatarThumbnailArrayByteOneOfRoundTripsThroughBase64(t *testing.T) {
+func TestComposedSchema_AnArrayOfByteVariantOfAOneOfRoundTripsThroughBase64(t *testing.T) {
 	t.Parallel()
 
 	a := models.NewSetPetAvatarThumbnailRequest([]byte{0x01, 0x02})

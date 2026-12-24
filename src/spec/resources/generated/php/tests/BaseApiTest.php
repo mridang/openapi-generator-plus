@@ -90,7 +90,7 @@ test('a typed operation call fails when the server answers with a client error s
         ->toThrow(NotFoundException::class);
 })->group('misc025');
 
-test('throws correct exception', function (int $status, string $expectedClass): void {
+test('a response status raises the exception class declared for that status', function (int $status, string $expectedClass): void {
     try {
         makeBaseApiTestableApi()->call(
             'GET',
@@ -242,7 +242,7 @@ test('returns raw string for non JSON response', function (): void {
     expect($result)->not->toBeEmpty();
 })->group('serializationwire019');
 
-test('a call with no return type returns null', function (): void {
+test('an operation with no return type returns nothing', function (): void {
     $result = makeBaseApiTestableApi()->call(
         'GET',
         '/test/echo',
@@ -255,7 +255,7 @@ test('a call with no return type returns null', function (): void {
     expect($result)->toBeNull();
 })->group('operations015');
 
-test('appends query params to URL', function (): void {
+test('query parameters are appended to the request URL', function (): void {
     $client = new CapturingApiClient();
     (new TestableApi($client, new Configuration('http://localhost')))->call(
         'GET',
@@ -993,7 +993,7 @@ test('serializes JSON body for POST', function (): void {
     expect($parsedBody['key'])->toBe('value');
 })->group('serializationwire022');
 
-test('sends no body when null', function (): void {
+test('a null body sends no request body', function (): void {
     $client = new CapturingApiClient();
     (new TestableApi($client, new Configuration('http://localhost')))->call(
         'GET',
@@ -1029,7 +1029,7 @@ test('find pets by status omitting status sends no status key in query', functio
     expect($client->capturedUrl)->not->toContain('status=');
 })->group('operations041');
 
-test('null options omit an allowEmptyValue query parameter', function (): void {
+test('options with no value leave out the allowEmptyValue parameter', function (): void {
     $client = new CapturingApiClient();
     $api = new PetApi($client, new Configuration('http://localhost'));
     try {
@@ -1113,7 +1113,7 @@ test('includes empty value param in query string when value is empty string', fu
     expect($client->capturedUrl)->toBe('http://localhost/test/echo?filter=');
 })->group('serializationwire016');
 
-test('an array query parameter is expanded into one pair per element', function (): void {
+test('an array query parameter is expanded into one pair per element by default', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $testApi = new TestableApi($client, $config);
@@ -1162,7 +1162,7 @@ test('serializes number query params', function (): void {
     expect($client->capturedUrl)->not->toContain('limit=10.0');
 })->group('serializationwire023');
 
-test('handles empty query params', function (): void {
+test('a call with no query parameters sends no query string', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $testApi = new TestableApi($client, $config);
@@ -1213,7 +1213,7 @@ test('default server variables produce correct base URL', function (): void {
     expect($config->baseUrl)->toBe('https://api.example.com/api/v3');
 })->group('operations009');
 
-test('invalid enum value throws error', function (): void {
+test('an invalid enum value raises an error', function (): void {
     expect(fn () => Configuration::builder()
         ->server(Servers::server1(), ['environment' => 'invalid'])
         ->build())->toThrow(\InvalidArgumentException::class);
@@ -1553,7 +1553,7 @@ test('a multipart part whose encoding declares a content type sends it after its
     expect(substr_count($sent, 'text/markdown'))->toBe(1);
 })->group('serializationwire503');
 
-test('a multipart part whose encoding lists several content types sends the one the caller picks', function (): void {
+test('a multipart part whose encoding lists several content types is sent with the one the caller picks', function (): void {
     $sent = '';
     $mock = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$sent): MockResponse {
@@ -1621,7 +1621,7 @@ test('a multipart part whose encoding lists several content types sends the SDK 
     expect($sent)->toContain("Content-Type: application/octet-stream\r\n\r\nimage-bytes");
 })->group('serializationwire505');
 
-test('a multipart part content type the encoding does not list is refused and nothing is sent', function (): void {
+test('a chosen content type outside the declared list is refused and nothing is sent', function (): void {
     $sent = '';
     $mock = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$sent): MockResponse {
@@ -1656,7 +1656,7 @@ test('a multipart part content type the encoding does not list is refused and no
 })->group('serializationwire506');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('a multipart part header with no fixed value that the caller supplies is sent after the fixed headers', function (): void {
+test('a supplied part header with no fixed value is sent on its part after the fixed headers', function (): void {
     $sent = '';
     $mock = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$sent): MockResponse {
@@ -1691,7 +1691,7 @@ test('a multipart part header with no fixed value that the caller supplies is se
     expect($sent)->toContain("Content-Disposition: form-data; name=\"note\"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\nX-Note-Id: n-42\r\n\r\nhi\r\n");
 })->group('serializationwire507');
 
-test('a multipart part header value holding a line break is refused and nothing is sent', function (): void {
+test('a part header value holding a line break is refused and nothing is sent', function (): void {
     $sent = '';
     $mock = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$sent): MockResponse {
@@ -1725,7 +1725,7 @@ test('a multipart part header value holding a line break is refused and nothing 
     expect($sent)->toBe('');
 })->group('serializationwire508');
 
-test('a multipart part header with no fixed value that the caller does not supply is not sent', function (): void {
+test('a part header the caller does not supply is not sent and the fixed one still is', function (): void {
     $sent = '';
     $mock = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$sent): MockResponse {
@@ -1783,7 +1783,7 @@ test('form urlencoded body writes a nested object field as JSON', function (): v
     }
 })->group('serializationwire014');
 
-test('passes binary body as is', function (): void {
+test('a binary request body is sent as is', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $testApi = new TestableApi($client, $config);
@@ -2083,7 +2083,7 @@ test('octet stream binary response roundtrips exactly via base64 decode', functi
     expect(strlen($result))->toBe(3);
 })->group('serializationwire017');
 
-test('empty binary body yields null', function (): void {
+test('an empty binary response body yields no value', function (): void {
     $client = new class implements ApiClient {
         public function close(): void
         {
@@ -2834,7 +2834,7 @@ test('start is called once per call with the operation id method and URL without
 })->group('hooks002');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('server Address is the host without port and without the brackets of an IPv6 literal', function (string $base, string $host): void {
+test('the server address is the host without the port and without the brackets of an IPv6 literal', function (string $base, string $host): void {
     $hook = new RecordingCallHook();
     $config = new Configuration($base, [], $hook);
     $api = new TestableApi(new ScriptedApiClient(), $config);
@@ -2960,7 +2960,7 @@ test('a call that is retried by the transport calls start once and finish once',
     expect($hook->outcomes[0]->statusCode)->toBe(200);
 })->group('hooks008');
 
-test('the plain and the With Http Info variant of an operation call the hook once each', function (): void {
+test('the plain and the WithHttpInfo variant of an operation call the hook once each', function (): void {
     $hook = new RecordingCallHook();
     $api = hookedPetApi(new ScriptedApiClient(), $hook);
 
@@ -3021,7 +3021,7 @@ test('finish gets the status headers and the same typed API error the caller rec
     expect($outcome->error)->toBe($caught);
 })->group('hooks012');
 
-test('finish gets status 0 null headers and the network error when no response arrived', function (): void {
+test('the finish hook gets status 0, no headers and the network error when no response arrived', function (): void {
     $hook = new RecordingCallHook();
     $failure = new NetworkException('connection refused');
     $caught = null;
@@ -3285,7 +3285,7 @@ test('with several schemes the client uses the first it holds and sends none whe
 })->group('auth047');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('a request with no body sends no Content-Type header, whatever the case of a default header name', function (): void {
+test('a request with no body sends no Content-Type header whatever the default headers case', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost', ['content-type' => 'application/json']);
     $api = new PetApi($client, $config);
@@ -3297,7 +3297,7 @@ test('a request with no body sends no Content-Type header, whatever the case of 
     expect(array_change_key_case($client->capturedHeaders, CASE_LOWER))->not->toHaveKey('content-type');
 })->group('operations163');
 
-test('a call with a missing or nil required parameter raises an argument error and sends nothing', function (): void {
+test('a call with a missing or null required parameter raises an argument error and sends nothing', function (): void {
     $client = new CapturingApiClient();
     $api = new PetApi($client, new Configuration('http://localhost'));
 
@@ -3888,7 +3888,7 @@ test('a timeout still raises the network timeout error when an unused cancellati
     expect($token->isCancelled())->toBeFalse();
 })->group('transport085');
 
-test('finish gets the cancellation and the call rethrows it never as the timeout error', function (): void {
+test('the finish hook gets the cancellation and the call raises it again, never as the timeout error', function (): void {
     $server = cancellationSilentServer();
     $hook = new RecordingCallHook();
     $config = Configuration::builder()->baseUrl($server->url(''))->callHook($hook)->build();
@@ -4330,7 +4330,7 @@ test('a non 2xx streaming call raises the typed error with the status and body n
     'internal error' => [500, InternalServerErrorException::class],
 ]);
 
-test('a streaming call sends the same User Agent request id trace and auth headers as buffered', function (): void {
+test('a stream call sends the same user agent, request id, trace context and authentication as a buffered call', function (): void {
     /** @var list<array<string, list<string>>> $seen */
     $seen = [];
     $mock = new MockHttpClient(
@@ -4585,7 +4585,7 @@ test('an SSE reconnect rebuilds the headers so a refreshed token is the one sent
     expect(sentHeader($client->requests[1]['headers'], 'Authorization'))->toBe('Bearer t2');
 })->group('sse013');
 
-test('an SSE reconnect sends Last Event ID only when the last event id is not empty', function (): void {
+test('an SSE reconnect sends Last-Event ID only when the last event id is not empty', function (): void {
     $client = eventStreamTransport(["data: a\n\n", "id: 5\ndata: b\n\n", '']);
 
     /* phpcs:ignore Generic.Files.LineLength.TooLong */

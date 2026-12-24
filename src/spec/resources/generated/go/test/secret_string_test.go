@@ -20,7 +20,7 @@ import (
 )
 
 // bhv: secretstring001
-func TestSecretString_EveryPrintFormShowsThePlaceholder(t *testing.T) {
+func TestSecretString_EveryDefaultTextFormPrintsThePlaceholderAndNeverTheValue(t *testing.T) {
 	t.Parallel()
 	value := secret.NewSecretString("hunter2")
 	for _, verb := range []string{"%v", "%+v", "%#v", "%s", "%q", "%x"} {

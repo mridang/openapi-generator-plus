@@ -225,7 +225,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
     end
 
     @tag bhv: "auth049"
-    test "the implicit flow builds an exact authorize URL with response type token and 20 scopes" do
+    test "the implicit flow builds an exact authorize URL with response type token and scopes separated by %20" do
       auth = create_authenticator()
 
       url = PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.build_authorization_url(auth)

@@ -158,7 +158,7 @@ public class OAuth2TokenManagerTest
         Assert.Equal("application/json", client.LastHeaders["Accept"]);
     }
 
-    [Fact(DisplayName = "stores refresh token")]
+    [Fact(DisplayName = "the token manager stores the refresh token from a token response")]
     [Trait("bhv", "authoauthtwotokenmgr028")]
     public async {{builtin.Task}} StoresRefreshToken()
     {
@@ -195,7 +195,7 @@ public class OAuth2TokenManagerTest
         Assert.Equal("tok1", second);
     }
 
-    [Fact(DisplayName = "refetches token when expired")]
+    [Fact(DisplayName = "an expired token is fetched again on the next call")]
     [Trait("bhv", "authoauthtwotokenmgr021")]
     public async {{builtin.Task}} RefetchesTokenWhenExpired()
     {
@@ -256,7 +256,7 @@ public class OAuth2TokenManagerTest
         Assert.Equal("tok2", second);
     }
 
-    [Fact(DisplayName = "throws when no api client injected")]
+    [Fact(DisplayName = "raises when no api client injected")]
     [Trait("bhv", "authoauthtwotokenmgr030")]
     public async {{builtin.Task}} ThrowsWhenNoApiClientInjected()
     {
@@ -582,7 +582,7 @@ public class OAuth2TokenManagerTest
         Assert.Equal("inf2", second);
     }
 
-    [Fact(DisplayName = "expires in negative skips caching")]
+    [Fact(DisplayName = "a token response with a negative lifetime is not cached")]
     [Trait("bhv", "authoauthtwotokenmgr011")]
     public async {{builtin.Task}} ExpiresInNegativeSkipsCaching()
     {
@@ -680,7 +680,7 @@ public class OAuth2TokenManagerTest
             client.LastBody);
     }
 
-    [Fact(DisplayName = "throws when token request fails")]
+    [Fact(DisplayName = "a failed token request raises an error")]
     [Trait("bhv", "authoauthtwotokenmgr031")]
     public async {{builtin.Task}} ThrowsWhenTokenRequestFails()
     {
@@ -1139,7 +1139,7 @@ public class OAuth2TokenManagerTest
         }
     }
 
-    [Fact(DisplayName = "token transport failure propagates network exception")]
+    [Fact(DisplayName = "a transport failure during the token request surfaces as a network error")]
     [Trait("bhv", "authoauthtwotokenmgr037")]
     public async {{builtin.Task}} TokenTransportFailurePropagatesNetworkException()
     {
@@ -1185,7 +1185,7 @@ public class OAuth2TokenManagerTest
 
     {{! A 2xx response whose body omits access_token must surface as the typed }}
     {{! OAuth2TokenException, not silently cache an empty token. }}
-    [Fact(DisplayName = "token response missing access token throws typed error")]
+    [Fact(DisplayName = "a token response without an access token raises the typed token error")]
     [Trait("bhv", "authoauthtwotokenmgr036")]
     public async {{builtin.Task}} TokenResponseMissingAccessTokenThrowsTypedError()
     {
