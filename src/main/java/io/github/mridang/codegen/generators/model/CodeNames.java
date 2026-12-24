@@ -132,13 +132,14 @@ public final class CodeNames {
      * The names of locals and arguments that two or more SDKs declare in a generated operation,
      * written in camel case (D412). Every SDK reserves all of them, so the public name of a
      * parameter is the same in all twelve; a name only one language needs stays in that language's
-     * own list.
+     * own list. {@code auth}, {@code requestBody} and {@code formBody} are left out: they are
+     * names the generator itself gives a parameter, and Java keeps {@code auth} (F857).
      */
     private static final Set<String> SHARED_LOCALS = Set.of(
-            "auth", "callOptions", "cancellationToken", "chosenConcrete", "cookieParts", "cookieValue",
-            "declaredConsumes", "declaredContentTypes", "deepObj", "effectiveRequestContentType", "formBody",
+            "callOptions", "cancellationToken", "chosenConcrete", "cookieParts", "cookieValue",
+            "declaredConsumes", "declaredContentTypes", "deepObj", "effectiveRequestContentType",
             "headerParams", "headers", "inDeclaredRange", "maxRetries", "options", "opts", "path",
-            "queryParams", "rawQuery", "requestBody", "requestContentType", "result", "server", "serverUrl",
+            "queryParams", "rawQuery", "requestContentType", "result", "server", "serverUrl",
             "timeout", "url");
 
     /** A name written in snake case, in camel case: {@code query_params} is {@code queryParams}. */
