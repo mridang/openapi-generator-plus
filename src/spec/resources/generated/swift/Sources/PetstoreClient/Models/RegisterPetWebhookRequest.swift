@@ -42,7 +42,7 @@ public struct RegisterPetWebhookRequest: Codable, Sendable, Equatable, Hashable 
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     self.url = try container.decode(String.self, forKey: .url)
-    try ObjectSerializer.requireAbsoluteUri(self.url, property: "Url")
+    try container.requireAbsoluteUri(self.url, forKey: .url)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.

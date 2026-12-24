@@ -24,7 +24,7 @@ public struct HeadMemoResponseHeaders: Sendable {
   public static func from(_ headers: ResponseHeaders) throws -> HeadMemoResponseHeaders {
     return HeadMemoResponseHeaders(
       xRevision: try headers.value(forName: "X-Revision").map { raw in
-                try parse(raw, "X-Revision", "integer") { Int32($0).map { Int($0) } }
+        try parse(raw, "X-Revision", "integer") { Int32($0).map { Int($0) } }
       }
     )
   }

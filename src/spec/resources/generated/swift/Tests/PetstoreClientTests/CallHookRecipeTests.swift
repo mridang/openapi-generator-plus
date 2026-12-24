@@ -311,7 +311,8 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
   @Test(
     "a 2xx response sets the method, URL template, server address and status code on the span and leaves the span status unset"
   )
-  func testA2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeOnTheSpanAndLeavesTheSpanStatusUnset()
+  func
+    testA2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeOnTheSpanAndLeavesTheSpanStatusUnset()
     async throws
   {
     let rig = Rig()

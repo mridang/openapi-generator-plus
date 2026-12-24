@@ -88,7 +88,9 @@ import Testing
 
   /* The implicit flow builds an exact authorize URL with response_type token and percent-encoded scopes. */
   // bhv: auth049
-  @Test("the implicit flow builds an exact authorize URL with response type token and scopes separated by %20")
+  @Test(
+    "the implicit flow builds an exact authorize URL with response type token and scopes separated by %20"
+  )
   func testTheImplicitFlowBuildsAnExactAuthorizeURLWithResponseTypeTokenAnd20Scopes() throws {
     let auth = createAuthenticator()
 

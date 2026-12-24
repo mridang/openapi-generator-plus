@@ -2,18 +2,18 @@
         self.{{name}} = try ObjectSerializer.decodeTuple{{{fieldText.tupleSuffix}}}{{.}}(container, forKey: .{{name}})
 {{/tuples}}
 {{#nullableDecimalReads}}
-        self.{{name}} = try container.decode(String?.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDecimalString($0) }
+        self.{{name}} = try container.decode(String?.self, forKey: .{{name}}, through: { try $0.map(ObjectSerializer.decodeDecimalString) })
 {{/nullableDecimalReads}}
 {{#requiredDecimalReads}}
-        self.{{name}} = try ObjectSerializer.decodeDecimalString(try container.decode(String.self, forKey: .{{name}}))
+        self.{{name}} = try container.decode(String.self, forKey: .{{name}}, through: ObjectSerializer.decodeDecimalString)
 {{/requiredDecimalReads}}
 {{#defaultedDecimalReads}}
         self.{{name}} = container.contains(.{{name}})
-            ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDecimalString($0) }
+            ? try container.decodeIfPresent(String.self, forKey: .{{name}}, through: ObjectSerializer.decodeDecimalString)
             : {{{defaultText}}}
 {{/defaultedDecimalReads}}
 {{#optionalDecimalReads}}
-        self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDecimalString($0) }
+        self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}, through: ObjectSerializer.decodeDecimalString)
 {{/optionalDecimalReads}}
 {{#opt.defaultedCheckedReads}}
         /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
@@ -34,11 +34,11 @@
 {{#defaultedTemporalReads}}
         /* The default is already a value of the property's type; only a present value is decoded. */
         self.{{name}} = container.contains(.{{name}})
-            ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{{coded.codec}}}($0) }
+            ? try container.decodeIfPresent(String.self, forKey: .{{name}}, through: ObjectSerializer.decode{{{coded.codec}}})
             : {{{defaultText}}}
 {{/defaultedTemporalReads}}
 {{#optionalTemporalReads}}
-        self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{{coded.codec}}}($0) }
+        self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}, through: ObjectSerializer.decode{{{coded.codec}}})
 {{/optionalTemporalReads}}
 {{#requiredDefaultedReads}}
         /* A required property that carries a default (a discriminator value, for

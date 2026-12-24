@@ -453,7 +453,7 @@ class BetterSwiftCodegenTest {
         assertEquals("self.id.map { $0.description }", nullable.get("decimalText"));
         assertEquals("ObjectSerializer.lowercaseUuids(self.id)", required.get("lowercaseUuids"));
         assertEquals("(self.id)", required.get("encodeClose"));
-        assertEquals("($0) }", nullable.get("decodeClose"));
+        assertEquals(") })", nullable.get("decodeClose"));
     }
 
     @Test

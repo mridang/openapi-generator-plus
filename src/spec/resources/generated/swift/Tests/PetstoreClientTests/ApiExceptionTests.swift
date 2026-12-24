@@ -709,8 +709,7 @@ import Testing
   }
 
   // bhv: errors094
-  @Test(
-    "OpenAPI every SDK error including serialization network and OAuth errors is the root error")
+  @Test("every SDK error including serialization network and OAuth errors is the root error")
   func testEverySDKErrorIncludingSerializationNetworkAndOAuthErrorsIsTheRootError() {
     // INVARIANT: every SDK-thrown error type — including the auth and
     // serialization value types that do not subclass ApiException — is branded
@@ -738,8 +737,7 @@ import Testing
   }
 
   // bhv: misc026
-  @Test(
-    "OpenAPI configuration mistakes and wrong call order produce errors that are not API errors")
+  @Test("configuration mistakes and wrong call order produce errors that are not API errors")
   func testConfigurationMistakesAndWrongCallOrderProduceErrorsThatAreNotAPIErrors() {
     // A configuration mistake or a wrong call order is a programming error,
     // not an API failure, so ConfigurationException and
@@ -1094,7 +1092,8 @@ import Testing
       requestPath: ApiException.pathOfRequestURL(url))
     #expect(
       error.errorDescription
-        == "API returned status code 404\nHTTP status code: 404\nRequest: GET \(path)\nResponse body: gone")
+        == "API returned status code 404\nHTTP status code: 404\nRequest: GET \(path)\nResponse body: gone"
+    )
   }
 
   // bhv: errors005

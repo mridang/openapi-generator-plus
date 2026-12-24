@@ -95,7 +95,8 @@ public class BasicAuthenticator: BaseAuthenticator, @unchecked Sendable {
     let resolvedPassword = try BaseAuthenticator.credential(
       password, name: "password", variable: "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD",
       environment: environment)
-    return try BasicAuthenticator(host: host, username: resolvedUsername, password: resolvedPassword)
+    return try BasicAuthenticator(
+      host: host, username: resolvedUsername, password: resolvedPassword)
   }
 
   /// Returns the base URL of the API.

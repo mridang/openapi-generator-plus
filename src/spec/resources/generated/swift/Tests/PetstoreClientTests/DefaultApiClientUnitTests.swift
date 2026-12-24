@@ -657,7 +657,8 @@ import Testing
   }
 
   // bhv: serializationwire513
-  @Test("a control character in a non ASCII multipart filename becomes an underscore in the fallback")
+  @Test(
+    "a control character in a non ASCII multipart filename becomes an underscore in the fallback")
   func testAControlCharacterInANonASCIIMultipartFilenameBecomesAnUnderscoreInTheFallback() throws {
     let value = try DefaultApiClient.buildContentDisposition(name: "file", filename: "é\tb.txt")
     #expect(
@@ -1518,7 +1519,9 @@ import Testing
 
   /* The call timeout is waited on the client's clock: a server that holds the headers for a 60 second budget fails the call at once when the injected clock is moved past the budget. */
   // bhv: clock002
-  @Test("a call whose credential fetch moves the injected clock past its timeout fails before it is sent")
+  @Test(
+    "a call whose credential fetch moves the injected clock past its timeout fails before it is sent"
+  )
   func testTheCallTimeoutEndsACallOnceTheInjectedClockPassesIt() async throws {
     let server = try RawServer { connection, _, _ in connection.server.awaitRelease() }
     defer { server.stop() }
@@ -2027,8 +2030,8 @@ import Testing
       #expect(!upload.chunked)
       #expect(upload.bytes == payload, "source \(index)")
     }
-        #expect(sources[0].description == "BodySource[bytes, 100000 bytes]")
-        #expect(sources[3].description == "BodySource[single use, 100000 bytes]")
+    #expect(sources[0].description == "BodySource[bytes, 100000 bytes]")
+    #expect(sources[3].description == "BodySource[single use, 100000 bytes]")
     #expect(
       BodySource.fromFactory { AsyncStream<Data> { $0.finish() } }.description
         == "BodySource[factory, length unknown]")
@@ -2943,7 +2946,9 @@ import Testing
   /* The retry budget is read on the injected clock: the first 1 second wait moves the clock on, so the second 1 second
      wait would pass the 1.5 second budget and the last 503 is returned without another request. */
   // bhv: clock005
-  @Test("the retry budget ends a call with its last response once the injected clock passes the timeout")
+  @Test(
+    "the retry budget ends a call with its last response once the injected clock passes the timeout"
+  )
   func testTheRetryBudgetEndsACallOnceTheInjectedClockPassesIt() async throws {
     var calls = 0
     let clock = SleepRecordingClock()
@@ -3050,8 +3055,12 @@ import Testing
 
   /* A retryable answer that comes after a redirect starts the call again from its first URL, under one retry count. */
   // bhv: retries061
-  @Test("a retryable answer after a redirect starts the call again from its first URL with one retry count")
-  func testARetryableAnswerAfterARedirectStartsTheCallAgainFromItsFirstURLWithOneRetryCount() async throws {
+  @Test(
+    "a retryable answer after a redirect starts the call again from its first URL with one retry count"
+  )
+  func testARetryableAnswerAfterARedirectStartsTheCallAgainFromItsFirstURLWithOneRetryCount()
+    async throws
+  {
     var paths: [String] = []
     let server = try scriptedServer { request in
       let path = request.url?.path ?? ""
@@ -3892,7 +3901,8 @@ import Testing
   }
 
   // bhv: langswift040
-  @Test("a CA certificate in DER form is accepted and bytes that are not a certificate are rejected")
+  @Test(
+    "a CA certificate in DER form is accepted and bytes that are not a certificate are rejected")
   func testACACertificateInDERFormIsAcceptedAndBytesThatAreNotACertificateAreRejected() {
     let der = Data([0x30, 0x03, 0x02, 0x01, 0x05])
     #expect(DefaultApiClient.parseCaCertificates(der) == [der])
@@ -4075,7 +4085,8 @@ import Testing
 
   /* A 301 or 302 turns a POST follow-up into a GET, and every other method keeps its own. */
   // bhv: redirects048
-  @Test("a 301 or 302 turns a POST follow-up into a GET with no body, and other methods keep theirs")
+  @Test(
+    "a 301 or 302 turns a POST follow-up into a GET with no body, and other methods keep theirs")
   func testA301Or302TurnsAPOSTFollowUpIntoAGETWithNoBodyOtherMethodsKeepTheirs() {
     for status in [301, 302] {
       #expect(DefaultApiClient.redirectMethod(status: status, method: "POST") == "GET")
@@ -4387,11 +4398,11 @@ import Testing
     #expect(contentTypes.count == 2)
     #expect(contentTypes[0].hasPrefix("multipart/related; boundary="))
     #expect(contentTypes[1].hasPrefix("multipart/form-data; boundary="))
-        /* The boundary is a lower-case UUID with dashes, as in every SDK. */
-        for type in contentTypes {
-            let boundary = String(type.split(separator: "=", maxSplits: 1).last ?? "")
-            #expect(boundary == boundary.lowercased() && UUID(uuidString: boundary) != nil, "\(boundary)")
-        }
+    /* The boundary is a lower-case UUID with dashes, as in every SDK. */
+    for type in contentTypes {
+      let boundary = String(type.split(separator: "=", maxSplits: 1).last ?? "")
+      #expect(boundary == boundary.lowercased() && UUID(uuidString: boundary) != nil, "\(boundary)")
+    }
     for (type, body) in zip(contentTypes, bodies) {
       let boundary = String(type.split(separator: "=", maxSplits: 1).last ?? "")
       #expect(body.contains("--\(boundary)\r\n"), "\(body)")

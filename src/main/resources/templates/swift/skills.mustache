@@ -345,6 +345,8 @@ func makeClient(authenticator: any Authenticator) throws -> {{clientClassName}} 
 
 Failed calls are retried automatically: `TransportOptions.builder().maxRetries(n)` sets the count (default 2, `0` disables). The SDK retries network errors that happened before a response and statuses 408, 409, 429 and 500 to 599 except 501, waiting 0.5 s doubling to 8 s with 25% jitter or the server's `Retry-After` (seconds or HTTP date, capped at 60 s). The `timeout` stays the one end-to-end budget, a single-use `BodySource` is never retried, and each retry re-applies the authentication headers.
 
+`TransportOptionsBuilder().idempotencyHeader("{{{idempotency.exampleHeader}}}")` (off by default) adds one generated key to every call whose method is not {{{idempotency.safeMethodsText}}}; every retry of the call sends the same value, and a key you send yourself is kept.
+
 `TransportOptionsBuilder.clock(_:)` injects the clock the SDK reads time from and waits on: a value conforming to `SDKClock` (by default `.system`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptionsBuilder.jitter(_:)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 `TransportOptionsBuilder.contentDecoder(_:_:)` registers a response decoder for a `Content-Encoding` the SDK has no codec for: on a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with it is decoded through the decoder, a function from the encoded body bytes to the decoded bytes.
@@ -499,7 +501,7 @@ func hookedClient(authenticator: any Authenticator) throws -> {{clientClassName}
 }
 ```
 
-`start` runs once per call, after the trace context is injected, with the final header set, and `finish` runs exactly once with the status code (0 when no response arrived), the lower-cased response headers (`nil` when no response arrived) and the error the caller receives, and the `duration`, the time from just after `start` returns to the moment the outcome is known, before `finish` runs, on the client's clock, so the time the hook itself takes is not counted. An error thrown by `start` reaches the caller and nothing is sent; an error thrown by `finish` is swallowed. A header the hook sets is on every send of the call. The README shows a recipe that records a span, a request count and a duration with the OpenTelemetry API.
+`start` runs once per call, after the trace context is injected, with the final header set, and `finish` runs exactly once with the status code (0 when no response arrived), the lower-cased response headers (`nil` when no response arrived) and the error the caller receives, and the `duration`, the time from just after `start` returns to the moment the outcome is known, before `finish` runs, on the client's clock, so the time the hook itself takes is not counted. An error thrown by `start` reaches the caller and nothing is sent; an error thrown by `finish` is swallowed. An observer that implements `retry(_:)` is told of each retry before its wait with a `RetryInfo` (`attempt`, `delay`, `statusCode` and `error`). A header the hook sets is on every send of the call. The README shows a recipe that records a span, a request count and a duration with the OpenTelemetry API.
 
 ## API Methods
 

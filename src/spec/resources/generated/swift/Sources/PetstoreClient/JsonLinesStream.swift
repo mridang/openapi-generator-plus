@@ -212,10 +212,10 @@ public final class JsonLinesStream<T: Sendable>: AsyncSequence, @unchecked Senda
     for segment in segments.dropFirst() {
       let pair = segment.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
       if pair.count == 2, pair[0].trimmingCharacters(in: .whitespaces).lowercased() == "boundary" {
-                let boundary = pair[1].trimmingCharacters(in: .whitespaces)
-                multipartBoundary =
-                    boundary.count >= 2 && boundary.hasPrefix("\"") && boundary.hasSuffix("\"")
-                    ? String(boundary.dropFirst().dropLast()) : boundary
+        let boundary = pair[1].trimmingCharacters(in: .whitespaces)
+        multipartBoundary =
+          boundary.count >= 2 && boundary.hasPrefix("\"") && boundary.hasSuffix("\"")
+          ? String(boundary.dropFirst().dropLast()) : boundary
         return
       }
     }

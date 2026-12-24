@@ -118,7 +118,8 @@ public class ApiKeyAuthenticator: BaseAuthenticator, @unchecked Sendable {
     environment: [String: String]
   ) throws -> ApiKeyAuthenticator {
     let resolved = try BaseAuthenticator.credential(
-      apiKey, name: "apiKey", variable: "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY", environment: environment)
+      apiKey, name: "apiKey", variable: "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY",
+      environment: environment)
     return try ApiKeyAuthenticator(
       host: host, keyParamName: keyParamName, apiKey: resolved, location: location)
   }

@@ -68,15 +68,16 @@ public struct Vessel: Codable, @unchecked Sendable {
       }
     }
     let rawData = try ObjectSerializer.encodeToData(data)
-    let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
+    let disc = try ObjectSerializer.decodeDiscriminator(
+      rawData, as: DiscriminatorHelper.self, at: decoder.codingPath)
 
     switch disc.value {
     case "boat":
-      let v = try ObjectSerializer.decodeFromData(rawData, as: Boat.self)
+      let v = try ObjectSerializer.decodeVariant(rawData, as: Boat.self, at: decoder.codingPath)
       self._value = v
       return
     case "ship":
-      let v = try ObjectSerializer.decodeFromData(rawData, as: Ship.self)
+      let v = try ObjectSerializer.decodeVariant(rawData, as: Ship.self, at: decoder.codingPath)
       self._value = v
       return
     default:

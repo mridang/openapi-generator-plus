@@ -63,7 +63,7 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible,
   private var failure: Error?
 
   private init(_ origin: Origin, length: Int?) {
-        precondition(length.map { $0 >= 0 } ?? true, "The length of a body cannot be negative")
+    precondition(length.map { $0 >= 0 } ?? true, "The length of a body cannot be negative")
     self.origin = origin
     self.declaredLength = length
   }
@@ -177,8 +177,8 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible,
     case .once: kind = "single use"
     case .multipart: kind = "multipart"
     }
-        let size = length.map { "\($0) bytes" } ?? "length unknown"
-        return "BodySource[\(kind), \(size)]"
+    let size = length.map { "\($0) bytes" } ?? "length unknown"
+    return "BodySource[\(kind), \(size)]"
   }
 
   public var debugDescription: String {

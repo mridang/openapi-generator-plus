@@ -224,9 +224,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     /* The default is already a value of the property's type; only a present value is decoded. */
     self.since =
       container.contains(.since)
-      ? try container.decodeIfPresent(String.self, forKey: .since).map {
-        try ObjectSerializer.decodeDate($0)
-      }
+      ? try container.decodeIfPresent(
+        String.self, forKey: .since, through: ObjectSerializer.decodeDate)
       : DateComponents(year: 2024, month: 1, day: 2)
     /* An absent key takes the schema default; an explicit null stays nil. */
     self.swatches =
@@ -236,9 +235,9 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     /* An absent key takes the schema default (D225); an explicit null stays nil. */
     self.dates =
       container.contains(.dates)
-      ? try container.decodeIfPresent([String].self, forKey: .dates).map {
-        try $0.map { try ObjectSerializer.decodeDate($0) }
-      }
+      ? try container.decodeIfPresent(
+        [String].self, forKey: .dates,
+        through: { try ObjectSerializer.each($0) { try ObjectSerializer.decodeDate($0) } })
       : [
         DateComponents(year: 2024, month: 1, day: 2), DateComponents(year: 2024, month: 3, day: 4),
       ]

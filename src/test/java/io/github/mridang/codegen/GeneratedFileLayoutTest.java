@@ -246,6 +246,7 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "php", "retryinfo", "the description of a retry (D406) in its own file, one class per PHP file");
     allow(ALLOWED_EXTRA, "php", "retryobserver", "PHP interfaces have no default methods, so the retry notification (D406) is a second interface");
     allow(ALLOWED_EXTRA, "dart", "retryinfo", "the description of a retry (D406) in its own file, as the other hook types of Dart");
+    allow(ALLOWED_EXTRA, "swift", "retryinfo", "the description of a retry (D406) in its own file, as CallInfo and CallOutcome are");
     allow(ALLOWED_EXTRA, "java", "systemclock", "the default clock (D232) in its own file, one public type per Java file");
     allow(ALLOWED_EXTRA, "kotlin", "systemclock", "the default clock (D232) object, one public type per file as in Java");
     allow(ALLOWED_EXTRA, "php", "systemclock", "the default PSR-20 clock (D232), one class per PHP file");

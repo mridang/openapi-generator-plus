@@ -277,7 +277,28 @@ internal enum ObjectSerializer {
         let bytes = [UInt8](data)
         var parser = JsonShapeParser(bytes: bytes)
         let source = parser.parseDocument().map { NumberSource(shape: $0, bytes: bytes) }
-        return try $numberSource.withValue(source) { try decoder.decode(type, from: data) }
+        return try $numberSource.withValue(source) { try decodePlaced(type, from: data) }
+    }
+
+    /// Decodes the variant a union chose, whose own document starts at
+    /// `codingPath` in the one being decoded, so an error in it names its place
+    /// there.
+    static func decodeVariant<T: Decodable>(
+        _ data: Data, as type: T.Type, at codingPath: [any CodingKey]
+    ) throws -> T {
+        return try placing(under: codingPath) { try decodeFromData(data, as: type) }
+    }
+
+    /// Reads the discriminator of the union at `codingPath`. One that is missing
+    /// or not a string is a failure of the union, as an unknown value is.
+    static func decodeDiscriminator<T: Decodable>(
+        _ data: Data, as type: T.Type, at codingPath: [any CodingKey]
+    ) throws -> T {
+        do {
+            return try decodeFromData(data, as: type)
+        } catch {
+            throw moving(error, to: codingPath)
+        }
     }
 
     /// The document being decoded, so an ``ExactDecimal`` reads the text of its
@@ -468,27 +489,74 @@ internal enum ObjectSerializer {
         let value: T
         do {
             value = try $numberSource.withValue(source) {
-                try $longNumberKeys.withValue(longKeys) { try decoder.decode(type, from: payload) }
+                try $longNumberKeys.withValue(longKeys) { try decodePlaced(type, from: payload) }
             }
         } catch {
-            throw SerializationException(
-                message: "Failed to deserialize JSON",
-                cause: error
-            )
+            throw SerializationException.undecodable(
+                "Failed to deserialize JSON", pathText: pathText(of: error, in: shape, bytes: bytes), cause: error)
         }
         if let shape, parser.hasNonIntegralNumber {
             do {
                 _ = try $longNumberKeys.withValue(longKeys) {
-                    try decoder.decode(type, from: Data(render(shape, from: bytes, probe: true)))
+                    try decodePlaced(type, from: Data(render(shape, from: bytes, probe: true)))
                 }
             } catch {
-                throw SerializationException(
-                    message: "Failed to deserialize JSON: a number with a fraction or an exponent cannot be decoded into an integer field",
-                    cause: error
-                )
+                throw SerializationException.undecodable(
+                    "Failed to deserialize JSON: a number with a fraction or an exponent cannot be decoded into an integer field",
+                    pathText: pathText(of: error, in: shape, bytes: bytes), cause: error)
             }
         }
         return value
+    }
+
+    /// The path of a decode failure as the text a message ends with, or empty
+    /// when the whole body failed: a property and a map key by its wire name, a
+    /// list index in brackets (D407). A body that is not JSON has no path,
+    /// wherever the decoder stopped.
+    private static func pathText(of error: Error, in shape: JsonShape?, bytes: [UInt8]) -> String {
+        guard let codingPath = codingPath(of: error), !codingPath.isEmpty, let shape, isWellFormed(shape, bytes: bytes)
+        else { return "" }
+        var node: JsonShape? = shape
+        var text = ""
+        for key in codingPath {
+            /* The document tells an index from a key: a map key of digits is a name. */
+            if case .array(let items) = node, let index = key.intValue {
+                text += "[\(index)]"
+                node = items.indices.contains(index) ? items[index] : nil
+                continue
+            }
+            let name = key.stringValue
+            if name.range(of: "^[{{{decodePath.plainNameClass}}}]+\\z", options: .regularExpression) != nil {
+                text += (text.isEmpty ? "" : "{{{decodePath.separator}}}") + name
+            } else {
+                let escaped = name.replacingOccurrences(of: "\\", with: "\\\\")
+                    .replacingOccurrences(of: "\"", with: "\\\"")
+                text += "[\"\(escaped)\"]"
+            }
+            if case .object(let members) = node {
+                node = members.last { $0.key == name }?.value
+            } else {
+                node = nil
+            }
+        }
+        return "{{{decodePath.open}}}\(text){{{decodePath.close}}}"
+    }
+
+    /// Whether every literal of a parsed document is JSON, which the shape parser does not check.
+    private static func isWellFormed(_ shape: JsonShape, bytes: [UInt8]) -> Bool {
+        switch shape {
+        case .number(let range, _):
+            return String(decoding: bytes[range], as: UTF8.self).range(
+                of: "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?\\z", options: .regularExpression) != nil
+        case .scalar(let range):
+            return (try? JSONSerialization.jsonObject(with: Data(bytes[range]), options: .fragmentsAllowed)) != nil
+        case .array(let items):
+            return items.allSatisfy { isWellFormed($0, bytes: bytes) }
+        case .object(let members):
+            return members.allSatisfy {
+                isWellFormed(.scalar($0.raw), bytes: bytes) && isWellFormed($0.value, bytes: bytes)
+            }
+        }
     }
 
     /// The member names, at any depth, whose number is too long for a `Decimal`.
@@ -1087,6 +1155,43 @@ internal enum ObjectSerializer {
    `Int32`, which is the rule the other SDKs apply to `int32` and unformatted
    integers. */
 extension KeyedDecodingContainer {
+    /// Reads the wire form of a property and converts it; an error of the conversion names the property.
+    func decode<Wire: Decodable, Value>(
+        _ wire: Wire.Type, forKey key: Key, through convert: (Wire) throws -> Value
+    ) throws -> Value {
+        let value = try decode(wire, forKey: key)
+        return try ObjectSerializer.placing(under: codingPath + [key]) { try convert(value) }
+    }
+
+    /// As ``decode(_:forKey:through:)``; an absent key or a JSON null is nil.
+    func decodeIfPresent<Wire: Decodable, Value>(
+        _ wire: Wire.Type, forKey key: Key, through convert: (Wire) throws -> Value
+    ) throws -> Value? {
+        guard let value = try decodeIfPresent(wire, forKey: key) else { return nil }
+        return try ObjectSerializer.placing(under: codingPath + [key]) { try convert(value) }
+    }
+
+    /// Refuses a decoded property that is not an absolute URI.
+    func requireAbsoluteUri(_ value: String?, forKey key: Key) throws {
+        try ObjectSerializer.placing(under: codingPath + [key]) {
+            try ObjectSerializer.requireAbsoluteUri(value, property: key.stringValue)
+        }
+    }
+
+    /// Refuses a decoded property that is not an address of the family.
+    func requireIpAddress(_ value: String?, format: String, forKey key: Key) throws {
+        try ObjectSerializer.placing(under: codingPath + [key]) {
+            try ObjectSerializer.requireIpAddress(value, format: format, property: key.stringValue)
+        }
+    }
+
+    /// Refuses a decoded property that holds an item that is not an address of the family.
+    func requireIpAddress(_ values: [String]?, format: String, forKey key: Key) throws {
+        try ObjectSerializer.placing(under: codingPath + [key]) {
+            try ObjectSerializer.requireIpAddress(values, format: format, property: key.stringValue)
+        }
+    }
+
     func decodeInt32(forKey key: Key) throws -> Int {
         return Int(try decode(Int32.self, forKey: key))
     }
@@ -1109,6 +1214,230 @@ extension KeyedDecodingContainer {
 
     func decodeDecimalNumberIfPresent(forKey key: Key) throws -> ExactDecimal? {
         return try decodeDecimalNumberNullable(forKey: key)
+    }
+}
+
+/* The place of a decode failure (D407). Foundation's error carries the path of keys and indexes to it.
+   The code here adds what Foundation does not know: the property whose text the SDK converts itself, the
+   variant of a union, which is decoded as a document of its own, and a number that does not fit its type. */
+extension ObjectSerializer {
+    /// A step into a list or a map that the SDK takes itself.
+    struct PlaceKey: CodingKey {
+        let stringValue: String
+        let intValue: Int?
+
+        init(stringValue: String) {
+            self.stringValue = stringValue
+            self.intValue = nil
+        }
+
+        init(intValue: Int) {
+            self.stringValue = "Index \(intValue)"
+            self.intValue = intValue
+        }
+    }
+
+    /// The path of keys to a decode failure, or nil for an error that carries none.
+    static func codingPath(of error: Error) -> [any CodingKey]? {
+        if let failure = error as? SerializationException {
+            return failure.codingPath
+        }
+        switch error as? DecodingError {
+        case .typeMismatch(_, let context), .valueNotFound(_, let context), .keyNotFound(_, let context),
+            .dataCorrupted(let context):
+            return context.codingPath
+        default:
+            return nil
+        }
+    }
+
+    /// The same error at another path.
+    private static func moving(_ error: Error, to codingPath: [any CodingKey]) -> Error {
+        if let failure = error as? SerializationException {
+            return failure.at(codingPath)
+        }
+        func moved(_ context: DecodingError.Context) -> DecodingError.Context {
+            return DecodingError.Context(
+                codingPath: codingPath, debugDescription: context.debugDescription,
+                underlyingError: context.underlyingError)
+        }
+        switch error as? DecodingError {
+        case .typeMismatch(let type, let context):
+            return DecodingError.typeMismatch(type, moved(context))
+        case .valueNotFound(let type, let context):
+            return DecodingError.valueNotFound(type, moved(context))
+        case .keyNotFound(let key, let context):
+            return DecodingError.keyNotFound(key, moved(context))
+        case .dataCorrupted(let context):
+            return DecodingError.dataCorrupted(moved(context))
+        default:
+            return error
+        }
+    }
+
+    /// Runs `read`, which reads the value at `place`, and puts `place` in front
+    /// of the path of the error it throws.
+    static func placing<T>(under place: [any CodingKey], _ read: () throws -> T) throws -> T {
+        do {
+            return try read()
+        } catch {
+            guard let inner = codingPath(of: error) else { throw error }
+            throw moving(error, to: place + inner)
+        }
+    }
+
+    /// Converts every item of a list; an error of the conversion names the index of its item.
+    static func each<Item, Value>(_ items: [Item], _ convert: (Item) throws -> Value) throws -> [Value] {
+        return try items.enumerated().map { index, item in
+            try placing(under: [PlaceKey(intValue: index)]) { try convert(item) }
+        }
+    }
+
+    /// Converts every value of a map; an error of the conversion names the key of its value.
+    static func each<Item, Value>(
+        _ items: [String: Item], _ convert: (Item) throws -> Value
+    ) throws -> [String: Value] {
+        var values = [String: Value](minimumCapacity: items.count)
+        for (key, item) in items {
+            values[key] = try placing(under: [PlaceKey(stringValue: key)]) { try convert(item) }
+        }
+        return values
+    }
+
+    /// Decodes `data` with the shared decoder. Foundation reports a number that
+    /// does not fit its type as a failure of the whole document, so a failure
+    /// with no path is read again, value by value, to find the place it has.
+    fileprivate static func decodePlaced<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
+        do {
+            return try decoder.decode(type, from: data)
+        } catch let error as DecodingError where codingPath(of: error)?.isEmpty == true {
+            var place: [any CodingKey] = []
+            do {
+                _ = try decoder.decode(TracedValue<T>.self, from: data)
+            } catch {
+                place = codingPath(of: error) ?? []
+            }
+            throw moving(error, to: place)
+        }
+    }
+}
+
+/// Decodes a `T` through a ``TracingDecoder``.
+private struct TracedValue<T: Decodable>: Decodable {
+    init(from decoder: Decoder) throws {
+        _ = try TracingDecoder.read(T.self, from: decoder)
+    }
+}
+
+/// A decoder over the one of Foundation that hands every nested value out itself,
+/// so an error Foundation throws without a path gets the path of the value that
+/// was being read. It is used only to find the place of a failure.
+private struct TracingDecoder: Decoder {
+    let base: Decoder
+
+    var codingPath: [any CodingKey] { base.codingPath }
+    var userInfo: [CodingUserInfoKey: Any] { base.userInfo }
+
+    /// The types Foundation reads itself; any other type reads its parts through this decoder.
+    private static let leaves: Set<ObjectIdentifier> = Set(
+        [
+            Bool.self, String.self, Double.self, Float.self, Int.self, Int8.self, Int16.self, Int32.self,
+            Int64.self, UInt.self, UInt8.self, UInt16.self, UInt32.self, UInt64.self, Date.self, Data.self,
+            URL.self, Decimal.self,
+        ].map { (type: Any.Type) in ObjectIdentifier(type) })
+
+    static func read<T: Decodable>(_ type: T.Type, from decoder: Decoder) throws -> T {
+        guard leaves.contains(ObjectIdentifier(type)) else {
+            return try T(from: TracingDecoder(base: decoder))
+        }
+        do {
+            return try decoder.singleValueContainer().decode(type)
+        } catch {
+            guard ObjectSerializer.codingPath(of: error) == nil else { throw error }
+            throw DecodingError.dataCorrupted(
+                DecodingError.Context(
+                    codingPath: decoder.codingPath, debugDescription: "The value does not fit its type",
+                    underlyingError: error))
+        }
+    }
+
+    func container<Key: CodingKey>(keyedBy type: Key.Type) throws -> KeyedDecodingContainer<Key> {
+        return KeyedDecodingContainer(Keyed(base: try base.container(keyedBy: type)))
+    }
+
+    func unkeyedContainer() throws -> UnkeyedDecodingContainer {
+        return Unkeyed(base: try base.unkeyedContainer())
+    }
+
+    func singleValueContainer() throws -> SingleValueDecodingContainer {
+        return Single(base: try base.singleValueContainer(), decoder: base)
+    }
+
+    private struct Keyed<Key: CodingKey>: KeyedDecodingContainerProtocol {
+        let base: KeyedDecodingContainer<Key>
+
+        var codingPath: [any CodingKey] { base.codingPath }
+        var allKeys: [Key] { base.allKeys }
+        func contains(_ key: Key) -> Bool { return base.contains(key) }
+        func decodeNil(forKey key: Key) throws -> Bool { return try base.decodeNil(forKey: key) }
+
+        func decode<T: Decodable>(_ type: T.Type, forKey key: Key) throws -> T {
+            guard base.contains(key) else { return try base.decode(type, forKey: key) }
+            return try TracingDecoder.read(type, from: base.superDecoder(forKey: key))
+        }
+
+        func nestedContainer<Nested: CodingKey>(
+            keyedBy type: Nested.Type, forKey key: Key
+        ) throws -> KeyedDecodingContainer<Nested> {
+            return KeyedDecodingContainer(
+                TracingDecoder.Keyed<Nested>(base: try base.nestedContainer(keyedBy: type, forKey: key)))
+        }
+
+        func nestedUnkeyedContainer(forKey key: Key) throws -> UnkeyedDecodingContainer {
+            return Unkeyed(base: try base.nestedUnkeyedContainer(forKey: key))
+        }
+
+        func superDecoder() throws -> Decoder { return TracingDecoder(base: try base.superDecoder()) }
+        func superDecoder(forKey key: Key) throws -> Decoder {
+            return TracingDecoder(base: try base.superDecoder(forKey: key))
+        }
+    }
+
+    private struct Unkeyed: UnkeyedDecodingContainer {
+        var base: UnkeyedDecodingContainer
+
+        var codingPath: [any CodingKey] { base.codingPath }
+        var count: Int? { base.count }
+        var isAtEnd: Bool { base.isAtEnd }
+        var currentIndex: Int { base.currentIndex }
+        mutating func decodeNil() throws -> Bool { return try base.decodeNil() }
+
+        mutating func decode<T: Decodable>(_ type: T.Type) throws -> T {
+            return try TracingDecoder.read(type, from: base.superDecoder())
+        }
+
+        mutating func nestedContainer<Nested: CodingKey>(
+            keyedBy type: Nested.Type
+        ) throws -> KeyedDecodingContainer<Nested> {
+            return KeyedDecodingContainer(Keyed(base: try base.nestedContainer(keyedBy: type)))
+        }
+
+        mutating func nestedUnkeyedContainer() throws -> UnkeyedDecodingContainer {
+            return Unkeyed(base: try base.nestedUnkeyedContainer())
+        }
+
+        mutating func superDecoder() throws -> Decoder { return TracingDecoder(base: try base.superDecoder()) }
+    }
+
+    private struct Single: SingleValueDecodingContainer {
+        let base: SingleValueDecodingContainer
+        let decoder: Decoder
+
+        var codingPath: [any CodingKey] { base.codingPath }
+        func decodeNil() -> Bool { return base.decodeNil() }
+        func decode<T: Decodable>(_ type: T.Type) throws -> T {
+            return try TracingDecoder.read(type, from: decoder)
+        }
     }
 }
 
@@ -1182,9 +1511,7 @@ extension ObjectSerializer {
     }
 
     static func requireIpAddress(_ values: [String]?, format: String, property: String) throws {
-        for value in values ?? [] {
-            try requireIpAddress(value, format: format, property: property)
-        }
+        _ = try each(values ?? []) { try requireIpAddress($0, format: format, property: property) }
     }
 }
 

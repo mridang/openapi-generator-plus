@@ -97,17 +97,15 @@ public struct SetPetPreferencesRequest: Codable, Sendable, Equatable, Hashable {
     self.nickname = try container.decode(String.self, forKey: .nickname)
     self.tags = try container.decodeIfPresent([String].self, forKey: .tags)
     self.note = try container.decodeIfPresent(String.self, forKey: .note)
-    self.renewalDate = try container.decodeIfPresent(String.self, forKey: .renewalDate).map {
-      try ObjectSerializer.decodeDate($0)
-    }
+    self.renewalDate = try container.decodeIfPresent(
+      String.self, forKey: .renewalDate, through: ObjectSerializer.decodeDate)
     self.reminder = try container.decodeIfPresent(Date.self, forKey: .reminder)
     /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
     self.intervalDays = try container.decodeInt32IfPresent(forKey: .intervalDays)
     self.ratio = try container.decodeIfPresent(Double.self, forKey: .ratio)
     self.urgent = try container.decodeIfPresent(Bool.self, forKey: .urgent)
-    self.snooze = try container.decodeIfPresent(String.self, forKey: .snooze).map {
-      try ObjectSerializer.decodeDuration($0)
-    }
+    self.snooze = try container.decodeIfPresent(
+      String.self, forKey: .snooze, through: ObjectSerializer.decodeDuration)
     self.route = try container.decodeIfPresent(String.self, forKey: .route)
     self.aliases = try container.decodeIfPresent([String].self, forKey: .aliases)
     self.limits = try container.decodeIfPresent([String: Int].self, forKey: .limits)

@@ -848,7 +848,9 @@ import Testing
 
   /* The three forms of the token-endpoint failure message. */
   // bhv: errors046
-  @Test("an OAuth2 server exception message takes one of three forms by which fields the response carries")
+  @Test(
+    "an OAuth2 server exception message takes one of three forms by which fields the response carries"
+  )
   func testOauth2ServerExceptionMessageHasThreeForms() async {
     let cases: [(body: String, message: String)] = [
       ("upstream down", "Token request failed with status 400: upstream down"),

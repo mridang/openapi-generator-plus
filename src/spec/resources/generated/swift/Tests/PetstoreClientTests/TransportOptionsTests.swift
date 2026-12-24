@@ -18,6 +18,26 @@ import Testing
 
 @Suite final class TransportOptionsTests {
 
+  // bhv: retries069
+  @Test("an idempotency header name that is not a valid header name is refused")
+  func testAnIdempotencyHeaderNameThatIsNotAValidHeaderNameIsRefused() throws {
+    #expect(try TransportOptionsBuilder().build().idempotencyHeader == nil)
+    let named = try TransportOptionsBuilder().idempotencyHeader("Idempotency-Key").build()
+    #expect(named.idempotencyHeader == "Idempotency-Key")
+    #expect(named.description.contains("idempotencyHeader: Idempotency-Key"))
+    #expect(
+      try TransportOptionsBuilder().idempotencyHeader("X-Key").idempotencyHeader(nil).build()
+        .idempotencyHeader == nil)
+    for name in ["", " ", "Idempotency Key", "Key:", "Key\r\nX-Evil", "Schl\u{FC}ssel"] {
+      let error = #expect(throws: ConfigurationException.self) {
+        _ = try TransportOptionsBuilder().idempotencyHeader(name).build()
+      }
+      #expect(
+        error?.errorDescription
+          == "Invalid idempotencyHeader: must be a valid HTTP header name (got '\(name)')")
+    }
+  }
+
   // bhv: misc135
   @Test("a cancellation handle given to the builder is stored on the built configuration")
   func testACancellationHandleGivenToTheBuilderIsStoredOnTheBuiltConfiguration() throws {
@@ -161,7 +181,9 @@ import Testing
 
   /* A ready-made session combined with a CA bundle setting is rejected when the options are built. */
   // bhv: misc186
-  @Test("a value that is not an HTTP connection, or a ready-made connection combined with a CA bundle, is refused when the options are built")
+  @Test(
+    "a value that is not an HTTP connection, or a ready-made connection combined with a CA bundle, is refused when the options are built"
+  )
   func testANonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt() {
     let session = URLSession(configuration: .ephemeral)
     defer { session.invalidateAndCancel() }
