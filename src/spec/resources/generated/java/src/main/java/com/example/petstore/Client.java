@@ -11,6 +11,7 @@
 package com.example.petstore;
 
 import com.example.petstore.api.AdoptionsApi;
+import com.example.petstore.api.BaseApi;
 import com.example.petstore.api.DocumentsApi;
 import com.example.petstore.api.HealthApi;
 import com.example.petstore.api.NoticesApi;
@@ -113,6 +114,9 @@ public final class Client implements ClientInterface {
 
   private final ApiClient apiClient;
 
+  /** Sends the requests of {@link #request}, through the same pipeline as the API groups. */
+  private final Requester requester;
+
   /** API operations for the AdoptionsApi group. */
   public final AdoptionsApi adoptions;
 
@@ -182,6 +186,7 @@ public final class Client implements ClientInterface {
     }
 
     Configuration config = Configuration.builder().baseUrl(host).callHook(callHook).build();
+    this.requester = new Requester(apiClient, config, authenticator, schemeAuthenticators);
     this.adoptions = new AdoptionsApi(apiClient, config, authenticator, schemeAuthenticators);
     this.documents = new DocumentsApi(apiClient, config, authenticator, schemeAuthenticators);
     this.health = new HealthApi(apiClient, config, authenticator, schemeAuthenticators);
@@ -553,6 +558,66 @@ public final class Client implements ClientInterface {
   @Override
   public TasksApi getTasks() {
     return tasks;
+  }
+
+  /**
+   * Sends a request to an endpoint the document does not describe. It goes through the same
+   * authentication, default headers, call hook, retries, redirects, timeout and errors as a
+   * documented operation, and the call hook sees the operation id {@code request} and the path as
+   * the URL template. A non-2xx answer raises the typed error of its status.
+   *
+   * @param method one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case
+   * @param path a path that starts with {@code /}, which is joined to the base URL, or an absolute
+   *     {@code http} or {@code https} URL, which is used as it is
+   * @param query query values by name: a string, number or boolean, or a list of them (the key
+   *     repeats); a {@code null} value is left out; {@code null} for none
+   * @param headers request headers, which win over the default headers, or {@code null}
+   * @param body any JSON value, sent as {@code application/json} unless {@code headers} names its
+   *     own content type, or {@code null} to send no body
+   * @param options settings for this call only, or {@code null} to use the client's
+   * @return the status code, the headers, the raw body and, when the answer is JSON and not empty,
+   *     the decoded JSON as maps, lists, strings, numbers, booleans and {@code null}
+   * @throws IllegalArgumentException if the method or the path is not accepted
+   * @throws com.example.petstore.errors.ApiException if the call fails
+   */
+  public ApiResult<Object> request(
+      String method,
+      String path,
+      @Nullable Map<String, Object> query,
+      @Nullable Map<String, String> headers,
+      @Nullable Object body,
+      @Nullable RequestOptions options) {
+    return requester.send(
+        method,
+        path,
+        query,
+        headers,
+        body,
+        options == null ? null : options.timeout(),
+        options == null ? null : options.maxRetries());
+  }
+
+  /** The API class behind {@link #request}: it holds no operation, only the shared pipeline. */
+  private static final class Requester extends BaseApi {
+
+    Requester(
+        ApiClient apiClient,
+        Configuration config,
+        @Nullable Authenticator authenticator,
+        Map<String, Authenticator> schemeAuthenticators) {
+      super(apiClient, config, authenticator, schemeAuthenticators);
+    }
+
+    ApiResult<Object> send(
+        String method,
+        String path,
+        @Nullable Map<String, Object> query,
+        @Nullable Map<String, String> headers,
+        @Nullable Object body,
+        @Nullable Integer timeoutMillis,
+        @Nullable Integer maxRetries) {
+      return invokeRequest(method, path, query, headers, body, timeoutMillis, maxRetries);
+    }
   }
 
   /**

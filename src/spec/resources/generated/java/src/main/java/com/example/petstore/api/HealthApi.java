@@ -143,6 +143,7 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -163,7 +164,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
         null,
         "pingHealth",
         "/health/ping",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -243,6 +245,7 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -263,7 +266,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
         null,
         "probeHealth",
         "/health/probe/{probe}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**

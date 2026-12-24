@@ -178,6 +178,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -202,7 +203,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                     com.example.petstore.errors.UnexpectedFailureException::fromErrorResponse)),
         "getFallback",
         "/fallbacks/{fallbackId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -286,6 +288,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -310,7 +313,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                     com.example.petstore.errors.MemberNotFoundException::fromErrorResponse)),
         "getMember",
         "/members/{memberId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -394,6 +398,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -418,7 +423,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                     com.example.petstore.errors.ProjectNotFoundException::fromErrorResponse)),
         "getProject",
         "/projects/{projectId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -501,6 +507,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -525,7 +532,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                     com.example.petstore.errors.RejectedRequestException::fromErrorResponse)),
         "getRange",
         "/ranges/{rangeId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -609,6 +617,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -633,7 +642,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                     com.example.petstore.errors.UpstreamFailureException::fromErrorResponse)),
         "getUpstream",
         "/upstreams/{upstreamId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
@@ -724,6 +734,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -752,7 +763,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                     com.example.petstore.errors.StateConflictException::fromErrorResponse)),
         "takeLock",
         "/locks/{lockId}",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**

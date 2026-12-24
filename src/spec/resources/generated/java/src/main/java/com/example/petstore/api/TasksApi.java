@@ -132,6 +132,7 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -152,7 +153,8 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
         null,
         "getCurrentTask",
         "/tasks/current",
-        callRawQuery);
+        callRawQuery,
+        callRawBody);
   }
 
   /**
