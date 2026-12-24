@@ -714,8 +714,8 @@ internal class ObjectSerializer(
      * entries into [encoded] as top-level JSON members, in ascending key order
      * after the declared ones. Reads the map
      * reflectively because the property is @Transient and thus invisible to the
-     * serializer. Declared object members already present in [encoded] are never
-     * overwritten. The walk descends into every declared property, list element
+     * serializer. An extra whose key names a declared property is dropped, set or not,
+     * so a declared member is written once with its declared value. The walk descends into every declared property, list element
      * and map value, so a model nested inside another model, a list or a map
      * re-emits its extras too. Sets are left as encoded. Returns [encoded]
      * unchanged where the value carries no such map.
@@ -741,13 +741,15 @@ internal class ObjectSerializer(
             encoded is JsonObject -> {
                 val model = unwrapInstance(value)
                 val merged = LinkedHashMap<String, JsonElement>(encoded)
+                val declared = HashSet<String>()
                 modelDescriptor(model)?.let { descriptor ->
+                    for (i in 0 until descriptor.elementsCount) declared.add(descriptor.getElementName(i))
                     forEachModelElement(model, descriptor) { name, child ->
                         merged[name]?.let { merged[name] = mergeAdditionalProperties(it, child) }
                     }
                 }
                 readAdditionalProperties(model)?.toSortedMap(KEY_ORDER)?.forEach { (key, extra) ->
-                    if (!merged.containsKey(key)) merged[key] = encodeAdditionalValue(model, extra)
+                    if (key !in declared) merged[key] = encodeAdditionalValue(model, extra)
                 }
                 JsonObject(merged)
             }

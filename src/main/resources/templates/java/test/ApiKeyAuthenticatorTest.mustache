@@ -156,6 +156,27 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
+    @Tag("langjava074")
+    @DisplayName("a key from a provider function is obtained again for each request in every location and checked each time")
+    void keyFromAProviderFunctionIsObtainedAgainForEachRequestInEveryLocationAndCheckedEachTime() {
+        int[] calls = {0};
+        ApiKeyAuthenticator header = new ApiKeyAuthenticator(
+                "https://api.example.com", "X-API-Key", () -> "k" + ++calls[0], ApiKeyLocation.HEADER);
+        assertEquals("k1", header.getAuthHeaders().get("X-API-Key"));
+        assertEquals("k2", header.getAuthHeaders().get("X-API-Key"));
+        ApiKeyAuthenticator query = new ApiKeyAuthenticator(
+                "https://api.example.com", "api_key", () -> "k" + ++calls[0], ApiKeyLocation.QUERY);
+        assertEquals("k3", query.getQueryParams().get("api_key"));
+        ApiKeyAuthenticator cookie = new ApiKeyAuthenticator(
+                "https://api.example.com", "session", () -> "k" + ++calls[0], ApiKeyLocation.COOKIE);
+        assertEquals("k4", cookie.getCookieParams().get("session"));
+        ApiKeyAuthenticator blank = new ApiKeyAuthenticator(
+                "https://api.example.com", "X-API-Key", () -> " ", ApiKeyLocation.HEADER);
+        assertEquals("API key value for 'X-API-Key' must not be empty",
+                assertThrows(IllegalArgumentException.class, blank::getAuthHeaders).getMessage());
+    }
+
+    @Test
     @Tag("authapikey001")
     @DisplayName("a unicode space is not blank and is a valid query key")
     void unicodeSpaceIsNotBlankAndIsAValidQueryKey() {

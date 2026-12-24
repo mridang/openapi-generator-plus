@@ -8,9 +8,12 @@ import io.github.mridang.codegen.generators.model.Shape;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Predicate;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.openapitools.codegen.CodegenModel;
@@ -151,17 +154,63 @@ final class PhpModelView {
         return List.of(doc);
     }
 
+    /**
+     * The typed factory, test and reader of each variant. The shared layer leaves the second of two
+     * variants with one PHP type without a test; it is numbered from 2 here, as in every SDK.
+     */
     private List<Map<String, Object>> accessors() {
         final List<Map<String, Object>> out = new ArrayList<>();
+        final Map<String, DecidedModel.Variant> firstOfType = new HashMap<>();
+        final Map<String, Integer> repeats = new HashMap<>();
         for (final DecidedModel.Variant variant : view.variants()) {
+            final String type = Objects.toString(variant.typeText(), "");
             if (variant.test() != null) {
+                firstOfType.putIfAbsent(type, variant);
+            }
+            final DecidedModel.Variant tested = firstOfType.get(type);
+            if (tested != null) {
+                final int position = repeats.merge(type, 1, Integer::sum);
+                final String kind = Objects.toString(tested.label(), "");
                 out.add(Map.of(
-                        "label", Objects.toString(variant.label(), ""),
-                        "nativeType", Objects.toString(variant.nativeType(), ""),
-                        "test", variant.test()));
+                        "kind", kind,
+                        "label", kind + (position == 1 ? "" : position),
+                        "nativeType", Objects.toString(tested.nativeType(), ""),
+                        "test", Objects.toString(tested.test(), "")));
             }
         }
         return out;
+    }
+
+    /**
+     * The PHP types the variants of a union decode to, as an array literal the serializer compares the
+     * held value with, or {@code null} when a variant has a type that no such name tells apart.
+     */
+    private String variantTypes() {
+        final Set<String> literals = new LinkedHashSet<>();
+        final Set<String> tested = new HashSet<>();
+        for (final DecidedModel.Variant variant : view.variants()) {
+            final String type = Objects.toString(variant.typeText(), "");
+            final Shape shape = variant.shape();
+            if (variant.test() != null) {
+                tested.add(type);
+                final String nativeType = Objects.toString(variant.nativeType(), "");
+                literals.add(nativeType.startsWith("\\") ? nativeType + "::class" : "'" + nativeType + "'");
+            } else if (shape != null && shape.list()) {
+                literals.add("\\Ds\\Vector::class");
+                literals.add("\\Ds\\Set::class");
+            } else if (!tested.contains(type)) {
+                return "null";
+            }
+        }
+        return "[" + String.join(", ", literals) + "]";
+    }
+
+    /** The argument that has a union with a password variant show the string it holds as the placeholder. */
+    private String secretArgument() {
+        final boolean secret = view.variants().stream()
+                .map(DecidedModel.Variant::shape)
+                .anyMatch(shape -> shape != null && shape.password());
+        return secret ? ", true" : "";
     }
 
     private List<Map<String, Object>> mappings() {
@@ -184,6 +233,8 @@ final class PhpModelView {
         final Map<String, Object> out = new HashMap<>();
         out.put("classDocs", classDocs(model));
         out.put("accessors", accessors());
+        out.put("variantTypes", variantTypes());
+        out.put("secretArgument", secretArgument());
         out.put("mappingTables", OptionalBlock.of(byMapping
                 ? Map.of("propertyLiteral", view.discriminatorLiteral(), "mappings", mappings())
                 : null));
@@ -233,7 +284,12 @@ final class PhpModelView {
                     "lists", OptionalBlock.of(list ? declared : null),
                     "plains", OptionalBlock.of(list ? null : declared)));
         }
-        return Map.of("classDocs", classDocs(model), "candidates", candidates, "accessors", accessors());
+        return Map.of(
+                "classDocs", classDocs(model),
+                "candidates", candidates,
+                "variantTypes", variantTypes(),
+                "secretArgument", secretArgument(),
+                "accessors", accessors());
     }
 
     private Map<String, Object> object(final CodegenModel model) {

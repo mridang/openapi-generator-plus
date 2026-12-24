@@ -53,7 +53,7 @@ def parse_links(header: str) -> List[Link]:
             break
         target = header[i + 1 : close]
         i = close + 1
-        relations: List[str] = []
+        relations: Optional[List[str]] = None
         while i < n:
             while i < n and header[i] in ' \t':
                 i += 1
@@ -87,9 +87,10 @@ def parse_links(header: str) -> List[Link]:
                     while i < n and header[i] not in ';, \t':
                         i += 1
                     value = header[start:i]
-            if name == 'rel' and not relations:
+            # The first rel counts, even an empty one; a later one is ignored (RFC 8288 section 3.3).
+            if name == 'rel' and relations is None:
                 relations = [relation.lower() for relation in value.strip().split() if relation]
-        links.append(Link(target, tuple(relations)))
+        links.append(Link(target, tuple(relations or ())))
     return links
 
 

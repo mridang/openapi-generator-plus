@@ -40,7 +40,7 @@ defmodule PetstoreClient.Api.ResponseHeaders.GetMemo404ResponseHeaders do
     %__MODULE__{
       x_request_id: header(headers, "x-request-id"),
       retry_after:
-        with_value(header(headers, "retry-after"), &parse_integer(&1, "Retry-After", "long"))
+        with_value(header(headers, "retry-after"), &parse_long(&1, "Retry-After", "long"))
     }
   end
 
@@ -49,16 +49,15 @@ defmodule PetstoreClient.Api.ResponseHeaders.GetMemo404ResponseHeaders do
   defp with_value(nil, _parse), do: nil
   defp with_value(value, parse), do: parse.(value)
 
-  defp parse_integer(value, wire_name, kind) do
-    # A plain integer is 32 bits wide in every SDK; a long is 64 bits.
-    {low, high} =
-      if kind == "integer",
-        do: {-2_147_483_648, 2_147_483_647},
-        else: {-9_223_372_036_854_775_808, 9_223_372_036_854_775_807}
-
+  defp parse_long(value, wire_name, kind) do
+    # A long is 64 bits wide in every SDK.
     case Integer.parse(value) do
-      {number, ""} when number >= low and number <= high -> number
-      _ -> invalid!(wire_name, kind, value)
+      {number, ""}
+      when number >= -9_223_372_036_854_775_808 and number <= 9_223_372_036_854_775_807 ->
+        number
+
+      _ ->
+        invalid!(wire_name, kind, value)
     end
   end
 

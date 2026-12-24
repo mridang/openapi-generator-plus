@@ -44,7 +44,7 @@ internal sealed class QuotaRolesValueConverter : JsonConverter<QuotaRolesValue>
         {
             "admin" => QuotaRolesValue.Admin,
             "guest" => QuotaRolesValue.Guest,
-            _ => throw new JsonException($"Unknown value '{value}' for enum QuotaRolesValue."),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum QuotaRolesValue"),
         };
     }
 
@@ -60,7 +60,9 @@ internal sealed class QuotaRolesValueConverter : JsonConverter<QuotaRolesValue>
             {
                 QuotaRolesValue.Admin => "admin",
                 QuotaRolesValue.Guest => "guest",
-                _ => throw new JsonException($"Unknown value '{value}' for enum QuotaRolesValue."),
+                _ => throw new JsonException(
+                    $"Unexpected value '{value}' for enum QuotaRolesValue"
+                ),
             },
             options
         );

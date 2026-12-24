@@ -18,6 +18,7 @@ namespace PetstoreClient\Auth\OAuth;
 
 use PetstoreClient\ApiClient;
 use PetstoreClient\AbstractApiClient;
+use PetstoreClient\CancellationScope;
 use PetstoreClient\CancellationToken;
 use PetstoreClient\Sleeper;
 use PetstoreClient\SystemClock;
@@ -25,6 +26,7 @@ use PetstoreClient\SystemSleeper;
 use Psr\Clock\ClockInterface;
 use PetstoreClient\Auth\BaseAuthenticator;
 use PetstoreClient\Auth\HttpAwareAuthenticator;
+use PetstoreClient\Errors\CancelledException;
 use PetstoreClient\Errors\OAuth2ServerException;
 use PetstoreClient\Errors\OAuth2TokenException;
 
@@ -177,12 +179,27 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implement
      * Waits the interval before each request; authorization_pending keeps
      * polling and slow_down adds five seconds to the interval.
      *
-     * @param DeviceAuthorization $authorization the value returned by requestDeviceAuthorization()
+     * @param DeviceAuthorization    $authorization     the value returned by requestDeviceAuthorization()
+     * @param CancellationToken|null $cancellationToken stops the wait and the request in flight when it is cancelled
      *
+     * @throws CancelledException if the token is cancelled before the user approves the device
      * @throws OAuth2ServerException if the server refuses the grant (e.g. access_denied, expired_token)
      * @throws OAuth2TokenException if the device code expires before the user approves it
      */
-    public function pollForToken(DeviceAuthorization $authorization): void
+    public function pollForToken(DeviceAuthorization $authorization, ?CancellationToken $cancellationToken = null): void
+    {
+        if (!$cancellationToken instanceof CancellationToken) {
+            $this->poll($authorization);
+
+            return;
+        }
+        CancellationScope::throwIfCancelled($cancellationToken);
+        CancellationScope::run($cancellationToken, function () use ($authorization): void {
+            $this->poll($authorization);
+        });
+    }
+
+    private function poll(DeviceAuthorization $authorization): void
     {
         $started = (float) $this->clock->now()->format('U.u');
         $interval = $authorization->interval;

@@ -2226,8 +2226,8 @@ test('garbage PEM ca cert path raises argument error at construction', function 
         expect(fn (): mixed => new DefaultApiClient($transport))
             ->toThrow(function (\Exception $e) use ($path): void {
                 expect($e::class)->toBe(\InvalidArgumentException::class);
-                expect($e->getMessage())->toContain('failed to parse CA certificate');
-                expect($e->getMessage())->toContain($path);
+                expect($e->getMessage())
+                    ->toBe('failed to parse CA certificate from "' . $path . '": no PEM blocks found');
             });
     } finally {
         restore_error_handler();
@@ -3696,7 +3696,16 @@ test('a request header value with a carriage return or line feed is refused befo
 
     expect(fn () => $client->sendRequest('GET', 'http://example.com/echo', ['X-Bad' => $value], null))
         ->toThrow(\InvalidArgumentException::class, 'X-Bad');
+
+    /* The default headers and the user agent of the transport are checked like the headers of a call. */
+    $defaults = new DefaultApiClient(new TransportOptions(defaultHeaders: ['X-Default' => $value]));
+    expect(fn () => $defaults->sendRequest('GET', 'http://example.com/echo', [], null))
+        ->toThrow(\InvalidArgumentException::class, 'X-Default');
+    $agent = new DefaultApiClient(new TransportOptions(userAgent: $value));
+    expect(fn () => $agent->sendRequest('GET', 'http://example.com/echo', [], null))
+        ->toThrow(\InvalidArgumentException::class, 'User-Agent');
 })->group('headers031')->with([
+    'a NUL byte' => ["a\0b"],
     'a line feed' => ["a\nInjected: yes"],
     'a carriage return and line feed' => ["a\r\nInjected: yes"],
 ]);

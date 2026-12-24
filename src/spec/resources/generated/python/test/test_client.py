@@ -256,7 +256,9 @@ class TestClientCredentials:
 
     @pytest.mark.bhv("langpython045")
     def test_a_token_and_a_token_provider_together_are_rejected(self) -> None:
-        with pytest.raises(ValueError, match="Pass either token or token_provider, not both"):
+        with pytest.raises(
+            ValueError, match="Pass either token or token_provider, not both"
+        ):
             Client.with_token(
                 "https://arg.example.com", "arg-token", token_provider=lambda: "live"
             )

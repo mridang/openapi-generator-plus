@@ -590,7 +590,7 @@ The SDK writes no logs. To log requests, wrap a call, or give `TransportOptions`
 
 ### Versioning
 
-The version of this package is `2.4.1`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life. `PetstoreClient.version/0` returns the version.
+The version of this package is `2.4.1`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life.
 
 ## Development
 

@@ -101,6 +101,12 @@ def _too_large(response: Any, limit: int) -> ResponseTooLargeException:
     )
 
 
+def _is_tls_failure(error: NetworkException) -> bool:
+    """A certificate or handshake failure will fail the same way again."""
+    cause = error.__cause__
+    return isinstance(cause, (ssl.SSLError, urllib3.exceptions.SSLError))
+
+
 class RequestHandle:
     """Lets another thread abort one in-flight request.
 
@@ -113,6 +119,8 @@ class RequestHandle:
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._cancelled = False
+        # Set by the API layer, which runs the retries of an operation itself.
+        self._single_attempt = False
         self._connection: Optional[Any] = None
         self._sock: Optional[Any] = None
 
@@ -277,6 +285,12 @@ _HTTP_DATES = (
     ),
 )
 
+# Methods that may be sent again after a connection drops with no response (RFC 9110 9.2.2).
+# A POST or PATCH is sent once, because the server may already have acted on it.
+_IDEMPOTENT_METHODS = frozenset(
+    {"GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE", "QUERY"}
+)
+
 
 def _is_retryable_status(status: int) -> bool:
     """Statuses worth retrying: 408, 409, 429 and 500 to 599 except 501."""
@@ -351,6 +365,15 @@ def _retry_delay(
         return hinted
     base = min(_RETRY_BASE_DELAY_S * 2 ** min(attempt, 10), _RETRY_MAX_DELAY_S)
     return base * (1.0 - 0.25 * (random.random() if jitter is None else jitter))
+
+
+def _refuse_line_breaks(headers: Mapping[str, str]) -> None:
+    """Refuse a header value that would end its line early, whatever set it, before anything is sent."""
+    for name, value in headers.items():
+        if any(char in str(value) for char in "\r\n\x00"):
+            raise ValueError(
+                f"Header '{name}' must not contain CR, LF, or NUL characters"
+            )
 
 
 def _has_header(headers: Dict[str, str], name: str) -> bool:
@@ -567,7 +590,7 @@ def _sanitize_multipart_filename(filename: str) -> Tuple[str, Optional[str]]:
     """
     if any(ch in filename for ch in ("\r", "\n", "\x00")):
         raise ValueError(
-            "Multipart filename must not contain CR, LF, or NUL characters"
+            "multipart filename must not contain CR, LF, or NUL characters"
         )
     try:
         filename.encode("ascii")
@@ -602,7 +625,7 @@ def _sanitize_multipart_field_name(name: str) -> str:
     """
     if any(ch in name for ch in ("\r", "\n", "\x00")):
         raise ValueError(
-            "Multipart field name must not contain CR, LF, or NUL characters"
+            "multipart field name must not contain CR, LF, or NUL characters"
         )
     return name.replace("\\", "\\\\").replace('"', '\\"')
 
@@ -1115,6 +1138,11 @@ class DefaultApiClient:
         The request is counted as in flight, so :meth:`close` lets it finish,
         and ``handle.cancel()`` from another thread aborts it.
 
+        A request of an idempotent method (such as the OpenID Connect discovery
+        ``GET``) is sent again after a retryable failure, under
+        ``TransportOptions.max_retries`` and within the one ``timeout``. Any other
+        request (such as a token ``POST``) is sent once.
+
         Args:
             method: HTTP method.
             url: Fully qualified URL.
@@ -1134,9 +1162,72 @@ class DefaultApiClient:
         Raises:
             RuntimeError: If the client is closed, or the request was cancelled.
         """
+        if handle is None:
+            handle = RequestHandle()
+        options = self._transport_options
+        retries = 0
+        if (
+            not handle._single_attempt
+            and method.upper() in _IDEMPOTENT_METHODS
+            and _is_replayable_body(body)
+        ):
+            retries = options.max_retries
+        if deadline is None and options.timeout is not None and retries > 0:
+            deadline = self._clock.monotonic() + options.timeout / 1000.0
+        attempt = 0
+        while True:
+            retry_after: Optional[str] = None
+            response: Optional[ApiHttpResponse] = None
+            failure: Optional[NetworkException] = None
+            try:
+                response = self._send_once(
+                    method,
+                    url,
+                    headers,
+                    body,
+                    no_redirect,
+                    handle,
+                    deadline,
+                    no_default_headers,
+                )
+                if attempt >= retries or not _is_retryable_status(response.status_code):
+                    return response
+                retry_after = response.headers.get("retry-after")
+            except NetworkException as error:
+                if (
+                    attempt >= retries
+                    or isinstance(error, NetworkTimeoutException)
+                    or _is_tls_failure(error)
+                ):
+                    raise
+                failure = error
+            delay = _retry_delay(
+                attempt,
+                retry_after,
+                now=self._clock.now().timestamp(),
+                jitter=None if options.jitter else 0.0,
+            )
+            if deadline is not None and self._clock.monotonic() + delay >= deadline:
+                if response is not None:
+                    return response
+                assert failure is not None
+                raise failure
+            self._clock.sleep(delay)
+            attempt += 1
+
+    def _send_once(
+        self,
+        method: str,
+        url: str,
+        headers: Dict[str, str],
+        body: Any,
+        no_redirect: bool,
+        handle: RequestHandle,
+        deadline: Optional[float],
+        no_default_headers: bool,
+    ) -> ApiHttpResponse:
+        """One attempt of :meth:`send_request`: the request is sent and its response is read."""
         with self._in_flight():
-            if handle is None:
-                handle = RequestHandle()
             with self._lock:
                 self._inflight.add(handle)
             _ACTIVE.handle = handle
@@ -1440,6 +1531,8 @@ class DefaultApiClient:
         if encoded_body is None and method.upper() in ("POST", "PUT", "PATCH"):
             if not _has_header(merged_headers, "Content-Length"):
                 merged_headers["Content-Length"] = "0"
+
+        _refuse_line_breaks(merged_headers)
 
         # --- Timeout ---
         # The timeout is one end-to-end budget: every redirect hop draws from

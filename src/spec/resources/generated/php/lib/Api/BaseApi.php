@@ -1420,7 +1420,8 @@ class BaseApi
         if ($mediaType !== '' && !$this->isTextMediaType($mediaType)) {
             return base64_encode($bytes);
         }
-        if (preg_match('/(?:^|;)\s*charset\s*=\s*"?([^";\s]+)/i', $contentType, $found) === 1
+        if (
+            preg_match('/(?:^|;)\s*charset\s*=\s*"?([^";\s]+)/i', $contentType, $found) === 1
             && !in_array(strtolower($found[1]), ['utf-8', 'utf8'], true)
             && function_exists('mb_convert_encoding')
         ) {

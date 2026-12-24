@@ -1079,6 +1079,19 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
   end
 end
 
+# A fake clock whose second wait is cut short by the cancellation of +token+.
+class CancellingClock < FakeClock
+  def initialize(token)
+    super()
+    @token = token
+  end
+
+  def sleep(seconds)
+    @token.cancel if sleeps.any?
+    super
+  end
+end
+
 describe Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator do
   parallelize_me!
 
@@ -1133,6 +1146,61 @@ describe Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator d
     _(second.verification_uri_complete).must_be_nil
     _(second.expires_in).must_equal 300
     _(second.interval).must_equal 5
+  end
+
+  # bhv: langruby116
+  it 'a negative or malformed interval or lifetime of a device response is zero' do
+    { -1 => 0, -0.5 => 0, '-3' => 0, '3.' => 0, '.5' => 0, 'soon' => 0, '2.9' => 2 }.each_case do |sent, seconds|
+      auth, pauses = device_authenticator(FakeTokenClient.new([
+                                                                { status: 200, body: { 'device_code' => 'd', 'user_code' => 'u', 'verification_uri' => 'https://v', 'expires_in' => sent, 'interval' => sent } },
+                                                                { status: 200, body: { 'access_token' => 'device_tok' } }
+                                                              ]))
+
+      answer = auth.request_device_authorization
+      _(answer.interval).must_equal seconds
+      _(answer.expires_in).must_equal seconds
+      auth.poll_for_token(answer)
+      _(pauses).must_equal [seconds]
+    end
+  end
+
+  # bhv: langruby111
+  it 'cancelling the token of a poll ends its wait with the cancelled error before another request' do
+    token = Petstore::Client::CancellationToken.new
+    client = FakeTokenClient.new([
+                                   { status: 400, body: { 'error' => 'authorization_pending' } },
+                                   { status: 200, body: { 'access_token' => 'device_tok' } }
+                                 ], clock: CancellingClock.new(token))
+    auth, = device_authenticator(client)
+
+    assert_raises(Petstore::Client::Errors::CancelledException) do
+      auth.poll_for_token(device_authorization, cancellation_token: token)
+    end
+    _(client.bodies.length).must_equal 1
+    assert_raises(Petstore::Client::Errors::CancelledException) do
+      auth.poll_for_token(device_authorization, cancellation_token: token)
+    end
+    _(client.bodies.length).must_equal 1
+  end
+
+  # bhv: langruby117
+  it 'cancelling the client level token ends the wait of a device poll' do
+    token = Petstore::Client::CancellationToken.new
+    transport = Petstore::Client::TransportOptions.builder.cancellation_token(token).build
+    auth = Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator.new(
+      'https://api.example.com', 'device_client', 'https://auth.example.com/device', 'https://auth.example.com/token', []
+    )
+    auth.api_client = Petstore::Client::DefaultApiClient.new(transport)
+    failure = nil
+    poller = Thread.new do
+      auth.poll_for_token(device_authorization(interval: 60))
+    rescue Petstore::Client::Errors::CancelledException => e
+      failure = e
+    end
+    sleep 0.01 until poller.status == 'sleep'
+    token.cancel
+    poller.join(5)
+    _(failure).must_be_kind_of Petstore::Client::Errors::CancelledException
   end
 
   # bhv: authoauthtwodevice701

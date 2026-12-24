@@ -1277,8 +1277,10 @@ PetstoreClient.ApiStreamResponse: public override string ToString()
 PetstoreClient.ApiStreamResponse: public void Dispose()
 PetstoreClient.Auth.AdminBasicAuthenticator: public .ctor(string host, string? username = null, string? password = null)
 PetstoreClient.Auth.ApiKeyAuthenticator: public .ctor(string host, string keyParamName, PetstoreClient.SecretString apiKey, PetstoreClient.Auth.ApiKeyLocation location)
+PetstoreClient.Auth.ApiKeyAuthenticator: public .ctor(string host, string keyParamName, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<string>> keyProvider, PetstoreClient.Auth.ApiKeyLocation location)
 PetstoreClient.Auth.ApiKeyAuthenticator: public .ctor(string host, string keyParamName, string apiKey, PetstoreClient.Auth.ApiKeyLocation location)
 PetstoreClient.Auth.ApiKeyAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetAuthHeaders()
+PetstoreClient.Auth.ApiKeyAuthenticator: public override System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>> GetAuthHeadersAsync(System.Threading.CancellationToken cancellationToken)
 PetstoreClient.Auth.ApiKeyAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetCookieParams()
 PetstoreClient.Auth.ApiKeyAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetQueryParams()
 PetstoreClient.Auth.ApiKeyAuthenticator: public override string GetHost()
@@ -1524,6 +1526,7 @@ PetstoreClient.DefaultApiClient: public bool Jitter { get; }
 PetstoreClient.DefaultApiClient: public static readonly System.Collections.Generic.IReadOnlySet<string> SensitiveHeaderNames
 PetstoreClient.DefaultApiClient: public static string BuildFilenameDirective(string filename)
 PetstoreClient.DefaultApiClient: public static string Rfc5987EncodeValue(string s)
+PetstoreClient.DefaultApiClient: public static void ValidateMultipartFieldName(string? name)
 PetstoreClient.DefaultApiClient: public static void ValidateMultipartFilename(string? filename)
 PetstoreClient.DefaultApiClient: public string? ProxyAuthorizationHeader { get; }
 PetstoreClient.DefaultApiClient: public void Dispose()
@@ -4853,6 +4856,7 @@ PetstoreClient.Page<T, TCursor>: public .ctor(System.Collections.Generic.IEnumer
 PetstoreClient.Page<T, TCursor>: public PetstoreClient.IApiResult Result { get; }
 PetstoreClient.Page<T, TCursor>: public System.Collections.Generic.IReadOnlyList<T?> Items { get; }
 PetstoreClient.Page<T, TCursor>: public TCursor? NextCursor { get; }
+PetstoreClient.Page<T, TCursor>: public override string ToString()
 PetstoreClient.Paginator<T, TCursor>: public System.Collections.Generic.IAsyncEnumerable<PetstoreClient.Page<T?, TCursor?>> Pages()
 PetstoreClient.Paginator<T, TCursor>: public System.Collections.Generic.IAsyncEnumerable<T?> Items()
 PetstoreClient.Paginator<T, TCursor>: public System.Collections.Generic.IAsyncEnumerator<T?> GetAsyncEnumerator(System.Threading.CancellationToken cancellationToken = default)
@@ -4863,6 +4867,7 @@ PetstoreClient.ResponseHeaders: public bool TryGetValues(string name, out System
 PetstoreClient.ResponseHeaders: public static PetstoreClient.ResponseHeaders Empty { get; }
 PetstoreClient.ResponseHeaders: public static PetstoreClient.ResponseHeaders From(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string, System.Collections.Generic.IEnumerable<string>>> headers)
 PetstoreClient.ResponseHeaders: public static PetstoreClient.ResponseHeaders From(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string, string>> headers)
+PetstoreClient.ResponseHeaders: public string? FirstValue(string name)
 PetstoreClient.SecretString: public .ctor(string value)
 PetstoreClient.SecretString: public override bool Equals(object? obj)
 PetstoreClient.SecretString: public override int GetHashCode()
@@ -4912,6 +4917,7 @@ PetstoreClient.SseStream<T>: public PetstoreClient.ResponseHeaders Headers { get
 PetstoreClient.SseStream<T>: public System.Collections.Generic.IAsyncEnumerator<PetstoreClient.ServerSentEvent<T?>> GetAsyncEnumerator(System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.SseStream<T>: public System.Threading.Tasks.ValueTask DisposeAsync()
 PetstoreClient.SseStream<T>: public int StatusCode { get; }
+PetstoreClient.SseStream<T>: public string LastEventId { get; }
 PetstoreClient.SseStream<T>: public override string ToString()
 PetstoreClient.SseStream<T>: public void Dispose()
 PetstoreClient.StreamOptions: public .ctor()

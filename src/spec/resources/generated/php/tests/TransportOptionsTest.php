@@ -33,6 +33,10 @@ test('the printable transport options never show a proxy password or caller supp
 
     expect($printed)->not->toContain('hunter2');
     expect($printed)->not->toContain('s3cret-token');
+
+    /* A user name that stands alone is a token, so it is masked too. */
+    $lone = TransportOptions::builder()->proxy('http://tok3n@proxy.example.com:8080')->build();
+    expect($lone->__debugInfo()['proxy'])->toBe('http://***@proxy.example.com:8080');
 })->group('options065');
 
 test('the printable transport options show a proxy URL with no credentials exactly as configured', function (): void {

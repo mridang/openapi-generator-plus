@@ -1554,11 +1554,16 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                         ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS,
                         (kind, declared) -> {
                             return switch (kind) {
-                                case INTEGER, LONG ->
+                                case INTEGER ->
                                         ResponseHeaderDialect.Value.of(
                                                 "integer()",
                                                 ResponseHeaderDialect.Parser.INTEGER,
                                                 "parse_integer");
+                                case LONG ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "integer()",
+                                                ResponseHeaderDialect.Parser.LONG,
+                                                "parse_long");
                                 case NUMBER ->
                                         ResponseHeaderDialect.Value.of(
                                                 "float()",

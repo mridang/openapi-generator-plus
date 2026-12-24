@@ -33,6 +33,28 @@ class BasicAuthenticatorTest {
   }
 
   @Test
+  @Tag("langjava078")
+  @DisplayName(
+      "a basic authenticator with no user name or no password is refused at construction and sends"
+          + " no empty credential")
+  void basicAuthenticatorWithNoUserNameOrNoPasswordIsRefusedAtConstruction() {
+    for (IllegalArgumentException ex :
+        new IllegalArgumentException[] {
+          assertThrows(
+              IllegalArgumentException.class,
+              () -> new BasicAuthenticator("https://api.example.com", null, (String) null)),
+          assertThrows(
+              IllegalArgumentException.class,
+              () -> new BasicAuthenticator("https://api.example.com", "alice", (String) null)),
+          assertThrows(
+              IllegalArgumentException.class,
+              () -> new BasicAuthenticator("https://api.example.com", null, "secret"))
+        }) {
+      assertEquals("Basic auth needs both a username and a password", ex.getMessage());
+    }
+  }
+
+  @Test
   @Tag("authbasic011")
   @DisplayName("valid credentials produce basic header")
   void validCredentialsProduceBasicHeader() {
