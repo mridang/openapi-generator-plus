@@ -44,6 +44,9 @@ use PetstoreClient\Errors\CancelledException;
  * 3. TransportOptions::userAgent -- injected if not already set
  * 4. TransportOptions::injectRequestId -- injected if not already set
  *
+ * The idempotency key (TransportOptions::idempotencyHeader) belongs to the call and not to an
+ * attempt, so {@see \PetstoreClient\Api\BaseApi} adds it once ({@see idempotencyHeaders()}).
+ *
  * @category Class
  * @package  PetstoreClient
  */
@@ -76,6 +79,14 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * is read (the br and zstd codecs have no incremental decoder here).
      */
     private const string STREAMING_ENCODINGS = 'gzip, deflate';
+
+    /** The upper-case methods that never get an idempotency key, because they are safe to repeat. */
+    private const array SAFE_METHODS = [
+        'GET',
+        'HEAD',
+        'OPTIONS',
+        'TRACE',
+    ];
 
     /** @var TransportOptions Transport configuration applied to every request. */
     protected readonly TransportOptions $transportOptions;
@@ -162,6 +173,28 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     public function usesJitter(): bool
     {
         return $this->transportOptions->jitter;
+    }
+
+    /**
+     * The generated idempotency key of one new call, as a header map: empty when no idempotency
+     * header is named in the options, the method is safe to repeat or a default header has that name.
+     *
+     * @internal {@see \PetstoreClient\Api\BaseApi} calls it once per call and sends the same map on every attempt.
+     *
+     * @return array<string, string>
+     */
+    public function idempotencyHeaders(string $method): array
+    {
+        $name = $this->transportOptions->idempotencyHeader;
+        if (
+            $name === null
+            || in_array(strtoupper($method), self::SAFE_METHODS, true)
+            || isset(array_change_key_case($this->transportOptions->defaultHeaders)[strtolower($name)])
+        ) {
+            return [];
+        }
+
+        return [$name => $this->generateUuid()];
     }
 
     /**
@@ -594,12 +627,15 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     $redirectHeaders = $currentHeaders;
                     if ($crossOrigin) {
                         /* Besides the fixed list, a header is a credential when
-                         * its name says so: the rule that redacts string forms. */
+                         * its name says so: the rule that redacts string forms.
+                         * The idempotency key belongs to the call and follows it. */
+                        $idempotencyHeader = strtolower($this->transportOptions->idempotencyHeader ?? '');
                         foreach (array_keys($redirectHeaders) as $hname) {
                             $lower = strtolower((string) $hname);
                             if (
                                 in_array($lower, static::SENSITIVE_HEADER_NAMES, true)
-                                || preg_match('/key|secret|token/', $lower) === 1
+                                || ($lower !== $idempotencyHeader
+                                    && preg_match('/key|secret|token/', $lower) === 1)
                             ) {
                                 unset($redirectHeaders[$hname]);
                             }
@@ -679,6 +715,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      *                                                    {@see TransportOptions::$timeout}; null keeps it
      * @param int|null                        $maxRetries retries for this call, replacing
      *                                                    {@see TransportOptions::$maxRetries}; null keeps it
+     * @param CallObserver|null               $observer   told of each retry when it is a {@see RetryObserver}
      *
      * @return ApiHttpResponse the response of the last attempt
      *
@@ -691,6 +728,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         mixed $body,
         ?int $timeoutMs = null,
         ?int $maxRetries = null,
+        ?CallObserver $observer = null,
     ): ApiHttpResponse {
         if (is_array($body)) {
             /* Encoded once, so every attempt sends the same parts behind the same boundary. */
@@ -706,7 +744,9 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                 $body,
                 $timeoutMs ?? $this->transportOptions->timeout,
                 $maxRetries ?? $this->transportOptions->maxRetries,
-                fn (array $attemptHeaders): ApiHttpResponse => $this->sendRequest($method, $url, $attemptHeaders, $body)
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                fn (array $attemptHeaders): ApiHttpResponse => $this->sendRequest($method, $url, $attemptHeaders, $body),
+                $observer
             );
             assert($response instanceof ApiHttpResponse);
 
@@ -802,6 +842,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * carries the authenticator's current headers), as {@see sendWithRetries()} does.
      *
      * @param callable(): array<string, string> $headers builds the request headers for one attempt
+     * @param CallObserver|null $observer told of each retry when it is a {@see RetryObserver}
      *
      * @throws ApiException if the request fails before the headers arrive
      */
@@ -813,6 +854,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         ?int $timeoutMs = null,
         ?int $maxRetries = null,
         ?int $idleTimeoutMs = null,
+        ?CallObserver $observer = null,
     ): ByteStream {
         if (is_array($body) || $body instanceof OrderedParts) {
             [$boundary, $body] = $this->multipartSource($body);
@@ -834,7 +876,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     $attemptHeaders,
                     $body,
                     $idle === null || $idle === 0 ? null : $idle / 1000.0
-                )
+                ),
+                $observer
             );
             assert($response instanceof ByteStream);
 
@@ -1014,6 +1057,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      *
      * @param callable(): array<string, string>                      $headers builds the request headers for one attempt
      * @param \Closure(array<string, string>): (ApiHttpResponse|ByteStream) $send    performs one attempt
+     * @param CallObserver|null $observer told of each retry when it is a {@see RetryObserver}
      */
     private function sendAndRetry(
         string $method,
@@ -1022,6 +1066,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         ?int $timeout,
         int $retries,
         \Closure $send,
+        ?CallObserver $observer = null,
     ): ApiHttpResponse|ByteStream {
         if ($this->closed) {
             throw new \LogicException(ClientLifecycle::CLOSED_MESSAGE);
@@ -1029,7 +1074,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         /* A call admitted before close() finishes, including its retries. */
         $this->inCall = true;
         try {
-            return $this->attemptLoop($method, $headers, $body, $timeout, $retries, $send);
+            return $this->attemptLoop($method, $headers, $body, $timeout, $retries, $send, $observer);
         } finally {
             $this->inCall = false;
         }
@@ -1040,6 +1085,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      *
      * @param callable(): array<string, string>                      $headers builds the request headers for one attempt
      * @param \Closure(array<string, string>): (ApiHttpResponse|ByteStream) $send    performs one attempt
+     * @param CallObserver|null $observer told of each retry when it is a {@see RetryObserver}
      */
     private function attemptLoop(
         string $method,
@@ -1048,6 +1094,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         ?int $timeout,
         int $retries,
         \Closure $send,
+        ?CallObserver $observer = null,
     ): ApiHttpResponse|ByteStream {
         /* A body source, a multipart body among them, can be sent again unless it is single use. */
         $maxRetries = ($body === null || is_string($body) || ($body instanceof BodySource && $body->isReplayable()))
@@ -1093,6 +1140,9 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             if ($response instanceof ByteStream) {
                 $response->close();
             }
+            if ($observer instanceof RetryObserver) {
+                $this->notifyRetry($observer, $attempt + 1, $delay, $response->statusCode ?? 0, $failure);
+            }
             $this->pause($delay);
             $attempt++;
         }
@@ -1101,6 +1151,26 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         }
 
         return $response;
+    }
+
+    /**
+     * Tells the observer of a retry before its wait. An exception thrown by the observer is swallowed,
+     * so the call goes on.
+     */
+    private function notifyRetry(
+        RetryObserver $observer,
+        int $attempt,
+        float $delay,
+        int $statusCode,
+        ?\Throwable $error,
+    ): void {
+        try {
+            $observer->retry(
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                new RetryInfo($attempt, PreciseDuration::ofMicroseconds((int) round($delay * 1000000)), $statusCode, $error)
+            );
+        } catch (\Throwable) {
+        }
     }
 
     /**

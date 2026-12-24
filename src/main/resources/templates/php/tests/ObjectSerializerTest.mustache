@@ -2,8 +2,13 @@
 
 declare(strict_types=1);
 
+use {{invokerPackage}}\ApiHttpResponse;
+use {{invokerPackage}}\Configuration;
 use {{invokerPackage}}\ObjectSerializer;
+use {{invokerPackage}}\ResponseHeaders;
 use {{invokerPackage}}\Errors\SerializationException;
+use {{invokerPackage}}\Test\ScriptedApiClient;
+use {{invokerPackage}}\Test\TestableApi;
 use {{modelPackage}}\Account;
 use {{modelPackage}}\Availability;
 use {{modelPackage}}\BinaryVault;
@@ -2439,6 +2444,92 @@ test('a deserialize failure carries the canonical message with the parser detail
             expect($e->getMessage())->not->toContain(' to ' . Category::class);
         });
 })->group('serializationobject004');
+
+/** The text of the error a JSON body fails to decode with. */
+function decodeFailureText(string $json, string $type): string
+{
+    try {
+        ObjectSerializer::deserialize($json, $type);
+    } catch (SerializationException $e) {
+        return $e->getMessage();
+    }
+
+    throw new \LogicException('Expected the body to be refused');
+}
+
+test('a decode failure inside a nested value ends with the path of that value', function (string $json, string $type, string $path, string $value = ''): void {
+    $text = decodeFailureText($json, $type);
+
+    expect($text)->toEndWith("$value{{{decodePath.open}}}$path{{{decodePath.close}}}");
+    expect(substr_count($text, '{{{decodePath.open}}}'))->toBe(1);
+
+    /* The same body as the response of a call fails with the same text. */
+    $client = new ScriptedApiClient([new ApiHttpResponse(200, $json, new ResponseHeaders(['Content-Type' => 'application/json']))]);
+    $api = new TestableApi($client, new Configuration('http://localhost'));
+    try {
+        $api->call('GET', '/items', [], [], null, ['application/json'], null, $type);
+        test()->fail('Expected exception not thrown');
+    } catch (SerializationException $e) {
+        expect($e->getMessage())->toBe($text);
+        expect($e->getStatusCode())->toBe(200);
+        expect($e->getPrevious())->not->toBeNull();
+    }
+})->group('errors206')->with([
+    'a property' => ['{"id":"x"}', Category::class, 'id'],
+    'a property of a nested model' => ['{"name":"a","photoUrls":[],"category":{"id":"x"}}', Pet::class, 'category.id'],
+    'a nested model twice down' => ['{"value":"a","child":{"value":"b","child":{"value":3}}}', TreeNode::class, 'child.child.value'],
+    'a list of models' => ['[{"id":1},{"id":"x"}]', '\Ds\Vector<Tag>', '[1].id'],
+    'an array of models' => ['[{"id":1},{"id":"x"}]', Tag::class . '[]', '[1].id'],
+    'a list property' => ['{"name":"a","photoUrls":[],"tags":[{},{},{"id":"x"}]}', Pet::class, 'tags[2].id'],
+    'a list of lists' => ['{"priority":3,"matrix":[[1],[2,3,1.5]]}', StockItem::class, 'matrix[1][2]'],
+    'a map of models' => ['{"a":{"id":1},"b":{"id":"x"}}', '\Ds\Map<Tag>', 'b.id'],
+    'a map of maps' => ['{"scopes":{"one":{"two":{"id":"x"}}}}', NestedMapHolder::class, 'scopes.one.two.id'],
+    'an unknown enum value' => ['{"name":"a","photoUrls":[],"status":"gone"}', Pet::class, 'status'],
+    'an unknown enum value in a list' => ['[{"name":"a","photoUrls":[],"status":"gone"}]', '\Ds\Vector<Pet>', '[0].status', ' (got "gone")'],
+    'a null in a list of models' => ['[{},null]', '\Ds\Vector<Tag>', '[1]'],
+    'a null for a required property' => ['[{"name":null,"photoUrls":[]}]', '\Ds\Vector<Pet>', '[0].name'],
+    'a missing property is reported at its model' => ['[{"name":"a","photoUrls":[]},{"photoUrls":[]}]', '\Ds\Vector<Pet>', '[1]'],
+    'a missing discriminator is reported at its model' => ['[{"size":1}]', '\Ds\Vector<PetFood>', '[0]'],
+    'inside a discriminated variant' => ['[{"kind":"letter","route":["depot","x"]}]', '\Ds\Vector<Parcel>', '[0].route[1]'],
+    'a union that matches no variant' => ['{"readings":[1,true]}', Defaults::class, 'readings[1]'],
+    'an int32 out of range' => ['[{"quantity":2147483648}]', '\Ds\Vector<Order>', '[0].quantity'],
+    'a bad uuid' => ['{"trackingId":"x"}', Order::class, 'trackingId'],
+    'a bad date-time' => ['{"shipDate":"tomorrow"}', Order::class, 'shipDate'],
+    'a bad date' => ['{"since":"2024-02-31"}', NativeValues::class, 'since'],
+    'a bad date in a list' => ['{"dates":["2024-01-01","2024-02-31"]}', Defaults::class, 'dates[1]'],
+    'bad base64 in a list' => ['{"scans":["AA==","A"]}', PetPassport::class, 'scans[1]'],
+    'a tuple element' => ['{"name":"x","photoUrls":[],"location":[1.5,"a","x"]}', Pet::class, 'location[1]'],
+    'an additional property' => ['{"a":1,"b":"x"}', \{{modelPackage}}\Counters::class, 'b'],
+    'a value that is not an absolute URI' => ['{"items":[{"name":"a","photoUrls":[],"homepageUrl":"/x"}]}', \{{modelPackage}}\PetOffsetPage::class, 'items[0].homepageUrl'],
+]);
+
+test('a name outside letters digits underscore and hyphen is a quoted key in the path', function (string $json, string $type, string $path): void {
+    expect(decodeFailureText($json, $type))->toEndWith("{{{decodePath.open}}}$path{{{decodePath.close}}}");
+})->group('errors207')->with([
+    'a dot' => ['{"a.b":{"id":"x"}}', '\Ds\Map<Tag>', '["a.b"].id'],
+    'a dot in an inner map' => ['{"scopes":{"a.b":{"c d":{"id":"x"}}}}', NestedMapHolder::class, 'scopes["a.b"]["c d"].id'],
+    'a quote and a backslash' => ['{"q\"\\\\":{"id":"x"}}', '\Ds\Map<Tag>', '["q\"\\\\"].id'],
+    'an empty key' => ['{"":{"id":"x"}}', '\Ds\Map<Tag>', '[""].id'],
+    'a letter outside ASCII' => ['{"é":{"id":"x"}}', '\Ds\Map<Tag>', '["é"].id'],
+    'a key of digits is a name and not an index' => ['{"scopes":{"0":{"7":{"id":"x"}}}}', NestedMapHolder::class, 'scopes.0.7.id'],
+    'plain characters' => ['{"pet-name_1":{"id":"x"}}', '\Ds\Map<Tag>', 'pet-name_1.id'],
+]);
+
+test('a decode failure of the whole body carries no path and keeps its text', function (string $json, string $type, string $text): void {
+    expect(decodeFailureText($json, $type))->toBe($text);
+
+    /* The text of a failure is the same once its body is an element, with the path after it. */
+    expect(decodeFailureText('[5]', '\Ds\Vector<Tag>'))->toBe(decodeFailureText('5', Tag::class) . '{{{decodePath.open}}}[0]{{{decodePath.close}}}');
+})->group('errors208')->with([
+    'a list where a number is expected' => ['[1]', 'int', "Failed to deserialize JSON: Expected a JSON value of type 'int' but got array"],
+    'a scalar where a model is expected' => ['5', Tag::class, 'Failed to deserialize JSON: Expected a JSON object, got int'],
+    'text that is not JSON' => ['[1, 2', Tag::class, 'Failed to deserialize JSON: Syntax error'],
+    'a missing property of the body itself' => [
+        '{"photoUrls":[]}',
+        Pet::class,
+        "Failed to deserialize JSON: Missing required property 'name' on " . Pet::class,
+    ],
+]);
 
 test('a container element holding JSON text is taken as its own value and never decoded twice', function (string $leafType, string $literal): void {
     // A decoded string element holding a quoted JSON literal is the value, not

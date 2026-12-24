@@ -8,6 +8,8 @@ use PetstoreClient\CallHook;
 use PetstoreClient\CallInfo;
 use PetstoreClient\CallObserver;
 use PetstoreClient\CallOutcome;
+use PetstoreClient\RetryInfo;
+use PetstoreClient\RetryObserver;
 
 /**
  * A call hook that records what it is told and can edit the headers or fail on request.
@@ -23,7 +25,10 @@ final class RecordingCallHook implements CallHook
     /** @var list<CallOutcome> */
     public array $outcomes = [];
 
-    /** @var list<string> */
+    /** @var list<RetryInfo> */
+    public array $retries = [];
+
+    /** @var list<string> start and finish, in order; a retry goes to $retries and the shared log only */
     public array $events = [];
 
     /**
@@ -35,6 +40,7 @@ final class RecordingCallHook implements CallHook
      * @param string                                                       $name         label used in the event log
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param \ArrayObject<int, string>|null                               $log          event log shared with other hooks
+     * @param \Throwable|null                                              $failOnRetry  thrown by retry
      */
     public function __construct(
         public ?\Closure $edit = null,
@@ -43,6 +49,7 @@ final class RecordingCallHook implements CallHook
         public bool $observe = true,
         public string $name = 'hook',
         public ?\ArrayObject $log = null,
+        public ?\Throwable $failOnRetry = null,
     ) {
     }
 
@@ -67,9 +74,18 @@ final class RecordingCallHook implements CallHook
             return null;
         }
 
-        return new readonly class ($this) implements CallObserver {
+        return new readonly class ($this) implements RetryObserver {
             public function __construct(private RecordingCallHook $hook)
             {
+            }
+
+            public function retry(RetryInfo $info): void
+            {
+                $this->hook->retries[] = $info;
+                $this->hook->log?->append('retry:' . $this->hook->name);
+                if ($this->hook->failOnRetry instanceof \Throwable) {
+                    throw $this->hook->failOnRetry;
+                }
             }
 
             public function finish(CallOutcome $outcome): void

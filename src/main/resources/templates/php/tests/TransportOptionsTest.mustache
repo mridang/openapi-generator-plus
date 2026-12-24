@@ -490,3 +490,17 @@ test('a decoder registered under a non token name or under identity is refused n
         }
     }
 })->group('transport802');
+
+test('an idempotency header is off by default and a name that is not a valid header name is refused', function (): void {
+    expect(TransportOptions::builder()->build()->idempotencyHeader)->toBeNull();
+    $options = TransportOptions::builder()->idempotencyHeader('{{idempotency.exampleHeader}}')->build();
+    expect($options->idempotencyHeader)->toBe('{{idempotency.exampleHeader}}');
+    expect(print_r($options, true))->toContain('[idempotencyHeader] => {{idempotency.exampleHeader}}');
+    foreach (['', 'Idempotency Key', 'Key:', "Key\r\nX-Evil", "Key\n", 'Clé'] as $name) {
+        expect(fn () => TransportOptions::builder()->idempotencyHeader($name)->build())->toThrow(
+            \InvalidArgumentException::class,
+            "Invalid idempotencyHeader: must be a valid HTTP header name (got '$name')"
+        );
+        expect(fn () => new TransportOptions(idempotencyHeader: $name))->toThrow(\InvalidArgumentException::class);
+    }
+})->group('retries069');

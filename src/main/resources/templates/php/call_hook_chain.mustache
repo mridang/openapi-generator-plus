@@ -3,7 +3,8 @@ namespace {{invokerPackage}};
 
 /**
  * A hook that runs several hooks: it starts them in the order given and
- * finishes their observers in the reverse order. A hook that returns no
+ * finishes their observers in the reverse order. A retry is told to the
+ * observers that are a {@see RetryObserver} in the order the hooks started. A hook that returns no
  * observer is skipped when finishing.
  *
  * @category Class
@@ -57,23 +58,37 @@ final class CallHookChain implements CallHook
     }
 
     /**
-     * One observer over several: it finishes them in the reverse of the order they started.
+     * One observer over several: it finishes them in the reverse of the order they started and tells
+     * them of a retry in that order.
      *
      * @param list<CallObserver> $observers the observers, in the order they started
      */
     private function observing(array $observers): CallObserver
     {
-        return new class (array_reverse($observers)) implements CallObserver {
+        return new class ($observers) implements RetryObserver {
             /**
-             * @param list<CallObserver> $observers the observers, in the order they finish
+             * @param list<CallObserver> $observers the observers, in the order they started
              */
             public function __construct(private readonly array $observers)
             {
             }
 
-            public function finish(CallOutcome $outcome): void
+            public function retry(RetryInfo $info): void
             {
                 foreach ($this->observers as $observer) {
+                    if (!$observer instanceof RetryObserver) {
+                        continue;
+                    }
+                    try {
+                        $observer->retry($info);
+                    } catch (\Throwable) {
+                    }
+                }
+            }
+
+            public function finish(CallOutcome $outcome): void
+            {
+                foreach (array_reverse($this->observers) as $observer) {
                     try {
                         $observer->finish($outcome);
                     } catch (\Throwable) {

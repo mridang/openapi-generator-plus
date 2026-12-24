@@ -25,6 +25,7 @@ use Psr\Clock\ClockInterface;
  * - verifySsl: true
  * - followRedirects: true
  * - injectRequestId: false
+ * - idempotencyHeader: null (no key is added)
  * - timeout: 60000 (60 seconds)
  * - idleTimeout: 60000 (60 seconds)
  * - maxResponseBytes: null (no limit)
@@ -66,6 +67,9 @@ final class TransportOptionsBuilder
 
     /** @var bool Whether to inject X-Request-ID headers. */
     private bool $injectRequestId = false;
+
+    /** @var string|null The header that carries the generated idempotency key, or null for none. */
+    private ?string $idempotencyHeader = null;
 
     /** @var int Maximum number of automatic retries (0 disables). */
     private int $maxRetries = 2;
@@ -204,6 +208,23 @@ final class TransportOptionsBuilder
     public function injectRequestId(bool $injectRequestId): self
     {
         $this->injectRequestId = $injectRequestId;
+        return $this;
+    }
+
+    /**
+     * Name the header that carries an idempotency key, such as `Idempotency-Key`.
+     *
+     * Every call whose method is not GET, HEAD, OPTIONS or TRACE is then sent with one generated key
+     * (a UUID version 4). The key is made once per call and every retry sends the same value. A
+     * header of that name you send yourself, in the default or the per-call headers, is kept.
+     * build() rejects a name that is not a valid header name with an \InvalidArgumentException.
+     *
+     * @param string|null $idempotencyHeader the header name, or null to add no key (the default)
+     * @return self this builder
+     */
+    public function idempotencyHeader(?string $idempotencyHeader): self
+    {
+        $this->idempotencyHeader = $idempotencyHeader;
         return $this;
     }
 
@@ -359,6 +380,7 @@ final class TransportOptionsBuilder
             clock: $this->clock,
             sleeper: $this->sleeper,
             jitter: $this->jitter,
+            idempotencyHeader: $this->idempotencyHeader,
         );
     }
 }
