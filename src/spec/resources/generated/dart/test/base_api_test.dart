@@ -26,7 +26,12 @@ import 'package:petstore_client/src/object_serializer.dart'
 import 'package:petstore_client/src/link_header.dart';
 import 'package:petstore_client/src/retry_after.dart';
 import 'package:petstore_client/src/value_serializer.dart'
-    show AllowReservedValue, EncodedPart, ExplodedObject, maybeAllowReserved;
+    show
+        AllowReservedValue,
+        EncodedPart,
+        ExplodedObject,
+        NestedEncoding,
+        maybeAllowReserved;
 
 import 'testcontainers_helper.dart';
 
@@ -5353,6 +5358,49 @@ void main() {
     );
 
     test(
+      'a nested part ends with its delimiter and a blank line under lower case uuid boundaries',
+      tags: ['langdart118'],
+      () async {
+        final client = _BodyCapturingApiClient();
+        await _RecordingApi(client).invokeApi(
+          method: 'POST',
+          path: '/x',
+          body: const <String, Object?>{
+            'care': EncodedPart(
+              Medication(drugName: 'a', dosage: 'd'),
+              'multipart/mixed',
+              {},
+              NestedEncoding({}, [], null),
+            ),
+          },
+          contentType: 'multipart/form-data',
+        );
+
+        final uuid = RegExp(
+          '[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}',
+        );
+        final outer = client.capturedHeaders['Content-Type']!
+            .split('boundary=')
+            .last;
+        expect(outer, matches('^${uuid.pattern}\$'));
+        final inner = uuid
+            .allMatches(client.capturedBody)
+            .map((m) => m[0]!)
+            .firstWhere((b) => b != outer);
+        expect(
+          client.capturedBody,
+          equals(
+            '--$outer\r\nContent-Disposition: form-data; name="care"\r\n'
+            'Content-Type: multipart/mixed; boundary=$inner\r\n\r\n'
+            '--$inner\r\nContent-Disposition: form-data; name="drugName"\r\n\r\na\r\n'
+            '--$inner\r\nContent-Disposition: form-data; name="dosage"\r\n\r\nd\r\n'
+            '--$inner--\r\n\r\n--$outer--\r\n',
+          ),
+        );
+      },
+    );
+
+    test(
       'a multipart request keeps its declared subtype with a boundary or falls back to form data',
       tags: ['misc100'],
       () async {
@@ -10518,6 +10566,24 @@ void main() {
         );
         expect(await pages.items().toList(), equals(['i1', 'i2']));
         expect(asked, equals([null, 'http://localhost/items?page=2']));
+      },
+    );
+
+    test(
+      'the text of a page shows its item count and status and never its content',
+      tags: ['langdart119'],
+      () {
+        final page = Page<String, String>(
+          const ['secret-item'],
+          'secret-cursor',
+          ApiResult(
+            statusCode: 200,
+            data: null,
+            rawBody: 'secret-body',
+            headers: ResponseHeaders.empty,
+          ),
+        );
+        expect(page.toString(), equals('Page(items: 1, statusCode: 200)'));
       },
     );
 

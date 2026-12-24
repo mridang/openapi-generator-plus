@@ -740,6 +740,8 @@ langdart114 | A negative or malformed interval of a device response is five seco
 langdart115 | The operation docs name the server argument and all four per-call settings, and the examples of an option stand on its class only
 langdart116 | A body of white space goes to the decoder, a string answer is decoded as JSON and a binary answer is never parsed
 langdart117 | An exploded object field that shares its name with another query parameter leaves both pairs in declaration order
+langdart118 | A nested multipart part keeps the property order, ends with its delimiter and a blank line, and every boundary is an unquoted lower-case UUID
+langdart119 | The text of a page shows its item count and its status, never its items, its cursor or its body
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
 langelixir002 | A server variable must declare a default value, and omitting it is an error.
 langelixir003 | An array body where an object is expected raises a serialization error rather than an access error.
