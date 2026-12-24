@@ -890,7 +890,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             filePlan.add(
                             "test/body_source_test.mustache", "test", "body_source_test.exs");
             filePlan.add(
-                            "test/main_module_test.mustache", "test", pkg + "_test.exs");
+                            "test/main_module_test.mustache", "test", packageName + "_test.exs");
             filePlan.add(
                             "test/page_test.mustache", "test", "page_test.exs");
             filePlan.add(
