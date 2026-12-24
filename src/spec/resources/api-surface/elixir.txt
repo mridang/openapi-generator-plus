@@ -743,7 +743,9 @@
 @type PetstoreClient.Models.PetEventPage.t() :: %PetstoreClient.Models.PetEventPage{events: [String.t()] | nil, upto: String.t() | nil}
 @type PetstoreClient.Models.PetFood.t() :: term()
 @type PetstoreClient.Models.PetFoodType.t() :: :dry | :wet
+@type PetstoreClient.Models.PetHousingUpdate.t() :: %PetstoreClient.Models.PetHousingUpdate{address: String.t() | nil | PetstoreClient.PatchValue.absent(), kind: String.t()}
 @type PetstoreClient.Models.PetKeeperUpdate.t() :: %PetstoreClient.Models.PetKeeperUpdate{phone: String.t() | nil | PetstoreClient.PatchValue.absent()}
+@type PetstoreClient.Models.PetKennelUpdate.t() :: %PetstoreClient.Models.PetKennelUpdate{address: String.t() | nil | PetstoreClient.PatchValue.absent(), doors: integer() | nil | PetstoreClient.PatchValue.absent(), kind: String.t()}
 @type PetstoreClient.Models.PetLabel.t() :: %PetstoreClient.Models.PetLabel{label: String.t()}
 @type PetstoreClient.Models.PetMatchPage.t() :: %PetstoreClient.Models.PetMatchPage{next_cursor: String.t() | nil, owners: [String.t()] | nil, pets: [PetstoreClient.Models.Pet.t()] | nil}
 @type PetstoreClient.Models.PetNextUrlPage.t() :: %PetstoreClient.Models.PetNextUrlPage{items: [PetstoreClient.Models.Pet.t()] | nil, next_url: String.t() | nil}
@@ -752,9 +754,10 @@
 @type PetstoreClient.Models.PetPageNumberPage.t() :: %PetstoreClient.Models.PetPageNumberPage{has_more: boolean() | nil, items: [PetstoreClient.Models.Pet.t()] | nil}
 @type PetstoreClient.Models.PetPassport.t() :: %PetstoreClient.Models.PetPassport{biometric_chip: binary() | nil, issued_at: DateTime.t() | nil, pet: PetstoreClient.Models.Pet.t() | nil, scans: [binary()] | nil, thumbnail: binary() | nil}
 @type PetstoreClient.Models.PetProfileUpdate.TemperamentEnum.t() :: :calm | :playful
-@type PetstoreClient.Models.PetProfileUpdate.t() :: %PetstoreClient.Models.PetProfileUpdate{access_code: PetstoreClient.SecretString.t() | nil | PetstoreClient.PatchValue.absent(), aliases: [String.t()] | nil | PetstoreClient.PatchValue.absent(), birthday: Date.t() | nil | PetstoreClient.PatchValue.absent(), checked_at: DateTime.t() | nil | PetstoreClient.PatchValue.absent(), insured_for: Decimal.t() | nil | PetstoreClient.PatchValue.absent(), keeper: PetstoreClient.Models.PetKeeperUpdate.t() | nil | PetstoreClient.PatchValue.absent(), listed: boolean() | nil, motto: String.t() | nil | PetstoreClient.PatchValue.absent(), nickname: String.t() | nil | PetstoreClient.PatchValue.absent(), paw_print: binary() | nil | PetstoreClient.PatchValue.absent(), temperament: PetstoreClient.Models.PetProfileUpdate.TemperamentEnum.t() | nil | PetstoreClient.PatchValue.absent(), tracker_id: String.t() | nil | PetstoreClient.PatchValue.absent(), walk_time: Duration.t() | nil | PetstoreClient.PatchValue.absent(), weight: float() | nil | PetstoreClient.PatchValue.absent()}
+@type PetstoreClient.Models.PetProfileUpdate.t() :: %PetstoreClient.Models.PetProfileUpdate{access_code: PetstoreClient.SecretString.t() | nil | PetstoreClient.PatchValue.absent(), aliases: [String.t()] | nil | PetstoreClient.PatchValue.absent(), birthday: Date.t() | nil | PetstoreClient.PatchValue.absent(), checked_at: DateTime.t() | nil | PetstoreClient.PatchValue.absent(), insured_for: Decimal.t() | nil | PetstoreClient.PatchValue.absent(), keeper: PetstoreClient.Models.PetKeeperUpdate.t() | nil | PetstoreClient.PatchValue.absent(), kennel: PetstoreClient.Models.PetKennelUpdate.t() | nil, listed: boolean() | nil, motto: String.t() | nil | PetstoreClient.PatchValue.absent(), nickname: String.t() | nil | PetstoreClient.PatchValue.absent(), notes: map() | nil | PetstoreClient.PatchValue.absent(), paw_print: binary() | nil | PetstoreClient.PatchValue.absent(), temperament: PetstoreClient.Models.PetProfileUpdate.TemperamentEnum.t() | nil | PetstoreClient.PatchValue.absent(), tracker_id: String.t() | nil | PetstoreClient.PatchValue.absent(), treat: PetstoreClient.Models.PetTreatUpdate.t() | nil | PetstoreClient.PatchValue.absent(), walk_time: Duration.t() | nil | PetstoreClient.PatchValue.absent(), weight: float() | nil | PetstoreClient.PatchValue.absent()}
 @type PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries.t() :: %PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries{entries: [PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.t()] | nil}
 @type PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.t() :: %PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields{label: String.t() | nil, note: String.t() | nil}
+@type PetstoreClient.Models.PetTreatUpdate.t() :: term()
 @type PetstoreClient.Models.PetTreatment.t() :: term()
 @type PetstoreClient.Models.PetWithOwner.StatusEnum.t() :: :available | :pending | :sold
 @type PetstoreClient.Models.PetWithOwner.t() :: %PetstoreClient.Models.PetWithOwner{category: PetstoreClient.Models.Category.t() | nil, homepage_url: String.t() | nil, id: integer() | nil, link_template: String.t() | nil, location: PetstoreClient.Models.GeoPoint.t() | nil, microchip_id: integer() | nil, name: String.t(), nickname: String.t() | nil, owner_email: String.t() | nil, owner_name: String.t(), photo_urls: MapSet.t(String.t()), status: PetstoreClient.Models.PetWithOwner.StatusEnum.t() | nil, tags: [PetstoreClient.Models.Tag.t()] | nil, thumbnail_ref: String.t() | nil, weight_kg: float() | nil}
@@ -2368,12 +2371,27 @@ def PetstoreClient.Models.PetFoodType.dry/0
 def PetstoreClient.Models.PetFoodType.from_value/1 (term()) :: t() | {:error, term()}
 def PetstoreClient.Models.PetFoodType.value/1 (t()) :: String.t()
 def PetstoreClient.Models.PetFoodType.wet/0
+def PetstoreClient.Models.PetHousingUpdate.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.PetHousingUpdate.build/1 (map() | list() | nil) :: term()
+def PetstoreClient.Models.PetHousingUpdate.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.PetHousingUpdate.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.PetHousingUpdate.openapi_discriminator_mapping/0 () :: %{required(String.t()) => :PetKennelUpdate}
+def PetstoreClient.Models.PetHousingUpdate.openapi_discriminator_name/0 () :: :kind
+def PetstoreClient.Models.PetHousingUpdate.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.PetHousingUpdate.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.PetHousingUpdate.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.PetKeeperUpdate.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.PetKeeperUpdate.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.PetKeeperUpdate.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.PetKeeperUpdate.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.PetKeeperUpdate.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.PetKeeperUpdate.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.PetKennelUpdate.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.PetKennelUpdate.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.PetKennelUpdate.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.PetKennelUpdate.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.PetKennelUpdate.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.PetKennelUpdate.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.PetLabel.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.PetLabel.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.PetLabel.json_key_order/0 () :: [String.t()]
@@ -2439,6 +2457,8 @@ def PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailR
 def PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.PetTreatUpdate.build/1 (term()) :: term()
+def PetstoreClient.Models.PetTreatUpdate.openapi_one_of/0 () :: [atom(), ...]
 def PetstoreClient.Models.PetTreatment.actual_instance/1 (t()) :: term()
 def PetstoreClient.Models.PetTreatment.as_medication/1 (t()) :: PetstoreClient.Models.Medication.t() | nil
 def PetstoreClient.Models.PetTreatment.as_surgery/1 (t()) :: PetstoreClient.Models.Surgery.t() | nil
@@ -3573,7 +3593,9 @@ defmodule PetstoreClient.Models.PetCriteria
 defmodule PetstoreClient.Models.PetEventPage
 defmodule PetstoreClient.Models.PetFood
 defmodule PetstoreClient.Models.PetFoodType
+defmodule PetstoreClient.Models.PetHousingUpdate
 defmodule PetstoreClient.Models.PetKeeperUpdate
+defmodule PetstoreClient.Models.PetKennelUpdate
 defmodule PetstoreClient.Models.PetLabel
 defmodule PetstoreClient.Models.PetMatchPage
 defmodule PetstoreClient.Models.PetNextUrlPage
@@ -3585,6 +3607,7 @@ defmodule PetstoreClient.Models.PetProfileUpdate
 defmodule PetstoreClient.Models.PetProfileUpdate.TemperamentEnum
 defmodule PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 defmodule PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+defmodule PetstoreClient.Models.PetTreatUpdate
 defmodule PetstoreClient.Models.PetTreatment
 defmodule PetstoreClient.Models.PetWithOwner
 defmodule PetstoreClient.Models.PetWithOwner.StatusEnum
@@ -3812,6 +3835,7 @@ defstruct PetstoreClient.Models.Category [:annotation, :id, :name, :type]
 defstruct PetstoreClient.Models.Memo [:memo_id, :quota, :roots, :text]
 defstruct PetstoreClient.Models.Order [:complete, :id, :pet_id, :quantity, :ship_date, :status, :tracking_id]
 defstruct PetstoreClient.Models.Pet [:category, :homepage_url, :id, :link_template, :location, :microchip_id, :name, :nickname, :owner_email, :photo_urls, :status, :tags, :thumbnail_ref, :weight_kg]
+defstruct PetstoreClient.Models.PetProfileUpdate [:access_code, :aliases, :birthday, :checked_at, :insured_for, :keeper, :kennel, :listed, :motto, :nickname, :notes, :paw_print, :temperament, :tracker_id, :treat, :walk_time, :weight]
 defstruct PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields [:label, :note]
 defstruct PetstoreClient.Models.PetWithOwner [:category, :homepage_url, :id, :link_template, :location, :microchip_id, :name, :nickname, :owner_email, :owner_name, :photo_urls, :status, :tags, :thumbnail_ref, :weight_kg]
 defstruct PetstoreClient.Models.Quota [:history, :rate, :roles]

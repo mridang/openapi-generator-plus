@@ -126,6 +126,17 @@ public record PetProfileUpdate
     [JsonPropertyName("listed")]
     public bool? Listed { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonPropertyName("treat")]
+    public PatchValue<PetTreatUpdate?> Treat { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonPropertyName("notes")]
+    public PatchValue<object?> Notes { get; init; }
+
+    [JsonPropertyName("kennel")]
+    public PetKennelUpdate? Kennel { get; init; }
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(PetProfileUpdate? other)
     {
@@ -182,6 +193,12 @@ public record PetProfileUpdate
                         other.Keeper
                     )
                     && EqualityComparer<bool?>.Default.Equals(this.Listed, other.Listed)
+                    && EqualityComparer<PatchValue<PetTreatUpdate?>>.Default.Equals(
+                        this.Treat,
+                        other.Treat
+                    )
+                    && EqualityComparer<PatchValue<object?>>.Default.Equals(this.Notes, other.Notes)
+                    && EqualityComparer<PetKennelUpdate?>.Default.Equals(this.Kennel, other.Kennel)
             );
     }
 
@@ -202,6 +219,9 @@ public record PetProfileUpdate
         hash.Add(this.Motto);
         hash.Add(this.Keeper);
         hash.Add(this.Listed);
+        hash.Add(this.Treat);
+        hash.Add(this.Notes);
+        hash.Add(this.Kennel);
         return hash.ToHashCode();
     }
 
@@ -237,6 +257,10 @@ public record PetProfileUpdate
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Keeper));
         sb.Append(", Listed=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Listed));
+        sb.Append(", Treat=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Treat));
+        sb.Append(", Notes=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Notes));
+        sb.Append(", Kennel=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Kennel));
         sb.Append('}');
         return sb.ToString();
     }

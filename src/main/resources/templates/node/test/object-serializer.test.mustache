@@ -4474,6 +4474,25 @@ describe('round trip of every model', () => {
     expect(JSON.parse(ObjectSerializer.serialize(built))).toEqual(JSON.parse(json));
   });
 
+  // bhv: threestate007
+  test('a PATCH body reads a union, a free-form object and a subtype and writes each back', () => {
+    for (const json of [
+      '{"treat":5,"notes":{"a":1},"kennel":{"kind":"kennel","address":null,"doors":2}}',
+      '{"treat":"bone","notes":null,"kennel":{"kind":"kennel","doors":null}}',
+    ]) {
+      const update = ObjectSerializer.deserialize(JSON.parse(json), PetProfileUpdate) as PetProfileUpdate;
+      expect(JSON.parse(ObjectSerializer.serialize(update))).toEqual(JSON.parse(json));
+    }
+  });
+
+  // bhv: langnode214
+  test('a null in an object literal body is written where the model writes it', () => {
+    const body = { nickname: null, listed: null, keeper: { phone: null } };
+    expect(ObjectSerializer.serialize(ObjectSerializer.withSchemaDefaults(body, 'PetProfileUpdate'))).toBe(
+      '{"nickname":null,"keeper":{"phone":null}}'
+    );
+  });
+
   // bhv: threestate004
   test('a PATCH body reads an absent key, a null and a value as three states and writes each back', () => {
     const json = '{"nickname":null,"weight":4.5,"temperament":"calm","keeper":{"phone":null}}';

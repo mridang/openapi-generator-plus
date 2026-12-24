@@ -1,0 +1,21 @@
+use Petstore::Client::SecretString
+
+module Petstore::Client::Models
+  class PetHousingUpdate < Dry::Struct
+    ATTRIBUTE_MAP: Hash[Symbol, String]
+    JSON_KEY_MAP: Hash[String, Symbol]
+    OPENAPI_TYPES: Hash[Symbol, String]
+    OPENAPI_FORMATS: Hash[Symbol, String]
+    REQUIRED_NULLABLE: Hash[Symbol, bool]
+    THREE_STATE: Hash[Symbol, bool]
+    PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
+    OPENAPI_DISCRIMINATOR_NAME: String
+    OPENAPI_DISCRIMINATOR_MAPPING: Hash[String, String]
+    def self.build_subtype: (untyped) -> untyped
+    def inspect: () -> String
+    def to_s: () -> String
+    def with: (**untyped) -> PetHousingUpdate
+    attr_reader kind: String
+    attr_reader address: String?
+  end
+end

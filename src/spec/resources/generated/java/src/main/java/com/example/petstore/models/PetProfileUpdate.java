@@ -164,6 +164,23 @@ public class PetProfileUpdate {
   @Nullable
   public final Boolean listed;
 
+  /** The {@code treat} property. */
+  @JsonProperty("treat")
+  @com.fasterxml.jackson.annotation.JsonInclude(
+      com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)
+  public final PatchValue<PetTreatUpdate> treat;
+
+  /** The {@code notes} property. */
+  @JsonProperty("notes")
+  @com.fasterxml.jackson.annotation.JsonInclude(
+      com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)
+  public final PatchValue<Object> notes;
+
+  /** The {@code kennel} property. */
+  @JsonProperty("kennel")
+  @Nullable
+  public final PetKennelUpdate kennel;
+
   /** Creates an instance with every property at its default. */
   public PetProfileUpdate() {
     this(new Builder());
@@ -232,6 +249,15 @@ public class PetProfileUpdate {
             ? com.example.petstore.PatchValue.of(builder.keeper)
             : com.example.petstore.PatchValue.absent();
     this.listed = builder.listed;
+    this.treat =
+        builder.treatIsSet
+            ? com.example.petstore.PatchValue.of(builder.treat)
+            : com.example.petstore.PatchValue.absent();
+    this.notes =
+        builder.notesIsSet
+            ? com.example.petstore.PatchValue.of(builder.notes)
+            : com.example.petstore.PatchValue.absent();
+    this.kennel = builder.kennel;
   }
 
   /**
@@ -278,6 +304,11 @@ public class PetProfileUpdate {
     builder.keeper = this.keeper.value();
     builder.keeperIsSet = !this.keeper.isAbsent();
     builder.listed = this.listed;
+    builder.treat = this.treat.value();
+    builder.treatIsSet = !this.treat.isAbsent();
+    builder.notes = this.notes.value();
+    builder.notesIsSet = !this.notes.isAbsent();
+    builder.kennel = this.kennel;
     return builder;
   }
 
@@ -317,6 +348,11 @@ public class PetProfileUpdate {
     @Nullable private PetKeeperUpdate keeper;
     private boolean keeperIsSet;
     @Nullable private Boolean listed;
+    @Nullable private PetTreatUpdate treat;
+    private boolean treatIsSet;
+    @Nullable private Object notes;
+    private boolean notesIsSet;
+    @Nullable private PetKennelUpdate kennel;
 
     private Builder() {}
 
@@ -415,16 +451,6 @@ public class PetProfileUpdate {
     }
 
     /**
-     * Sets the "accessCode" property from its plain text, which is held as a secret.
-     *
-     * @param accessCode the new value
-     * @return this builder
-     */
-    public Builder accessCode(@Nullable String accessCode) {
-      return accessCode(accessCode == null ? null : new SecretString(accessCode));
-    }
-
-    /**
      * Sets the "trackerId" property.
      *
      * @param trackerId the new value
@@ -516,6 +542,44 @@ public class PetProfileUpdate {
       return this;
     }
 
+    /**
+     * Sets the "treat" property.
+     *
+     * @param treat the new value
+     * @return this builder
+     */
+    @JsonProperty("treat")
+    public Builder treat(@Nullable PetTreatUpdate treat) {
+      this.treat = treat;
+      this.treatIsSet = true;
+      return this;
+    }
+
+    /**
+     * Sets the "notes" property.
+     *
+     * @param notes the new value
+     * @return this builder
+     */
+    @JsonProperty("notes")
+    public Builder notes(@Nullable Object notes) {
+      this.notes = notes;
+      this.notesIsSet = true;
+      return this;
+    }
+
+    /**
+     * Sets the "kennel" property.
+     *
+     * @param kennel the new value
+     * @return this builder
+     */
+    @JsonProperty("kennel")
+    public Builder kennel(@Nullable PetKennelUpdate kennel) {
+      this.kennel = kennel;
+      return this;
+    }
+
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {}
 
@@ -557,7 +621,10 @@ public class PetProfileUpdate {
         && java.util.Objects.equals(this.pawPrint, other.pawPrint)
         && java.util.Objects.equals(this.motto, other.motto)
         && java.util.Objects.equals(this.keeper, other.keeper)
-        && java.util.Objects.equals(this.listed, other.listed);
+        && java.util.Objects.equals(this.listed, other.listed)
+        && java.util.Objects.equals(this.treat, other.treat)
+        && java.util.Objects.equals(this.notes, other.notes)
+        && java.util.Objects.equals(this.kennel, other.kennel);
   }
 
   @Override
@@ -576,7 +643,10 @@ public class PetProfileUpdate {
         pawPrint,
         motto,
         keeper,
-        listed);
+        listed,
+        treat,
+        notes,
+        kennel);
   }
 
   @Override
@@ -597,6 +667,9 @@ public class PetProfileUpdate {
     sb.append(", motto=").append(motto);
     sb.append(", keeper=").append(keeper);
     sb.append(", listed=").append(listed);
+    sb.append(", treat=").append(treat);
+    sb.append(", notes=").append(notes);
+    sb.append(", kennel=").append(kennel);
     sb.append("}");
     return sb.toString();
   }

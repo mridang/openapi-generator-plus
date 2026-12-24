@@ -310,8 +310,10 @@ enum petstore::models::Parcel
 enum petstore::models::ParcelSeal
 enum petstore::models::PetFood
 enum petstore::models::PetFoodType
+enum petstore::models::PetHousingUpdate
 enum petstore::models::PetProfileUpdateTemperamentEnum
 enum petstore::models::PetStatusEnum
+enum petstore::models::PetTreatUpdate
 enum petstore::models::PetWithOwnerStatusEnum
 enum petstore::models::Phase2
 enum petstore::models::Priority
@@ -1390,6 +1392,9 @@ field petstore::models::PetCriteria::min_age: Option<i32>
 field petstore::models::PetEventPage::events: Option<Vec<String>>
 field petstore::models::PetEventPage::upto: Option<String>
 field petstore::models::PetKeeperUpdate::phone: Option<Option<String>>
+field petstore::models::PetKennelUpdate::address: Option<Option<String>>
+field petstore::models::PetKennelUpdate::doors: Option<Option<i32>>
+field petstore::models::PetKennelUpdate::kind: String
 field petstore::models::PetLabel::label: String
 field petstore::models::PetMatchPage::next_cursor: Option<String>
 field petstore::models::PetMatchPage::owners: Option<Vec<String>>
@@ -1413,12 +1418,15 @@ field petstore::models::PetProfileUpdate::birthday: Option<Option<chrono::NaiveD
 field petstore::models::PetProfileUpdate::checked_at: Option<Option<petstore::date_time::DateTime>>
 field petstore::models::PetProfileUpdate::insured_for: Option<Option<rust_decimal::Decimal>>
 field petstore::models::PetProfileUpdate::keeper: Option<Option<petstore::models::PetKeeperUpdate>>
+field petstore::models::PetProfileUpdate::kennel: Option<petstore::models::PetKennelUpdate>
 field petstore::models::PetProfileUpdate::listed: Option<bool>
 field petstore::models::PetProfileUpdate::motto: Option<Option<String>>
 field petstore::models::PetProfileUpdate::nickname: Option<Option<String>>
+field petstore::models::PetProfileUpdate::notes: Option<Option<petstore::JsonValue>>
 field petstore::models::PetProfileUpdate::paw_print: Option<Option<Vec<u8>>>
 field petstore::models::PetProfileUpdate::temperament: Option<Option<petstore::models::PetProfileUpdateTemperamentEnum>>
 field petstore::models::PetProfileUpdate::tracker_id: Option<Option<uuid::Uuid>>
+field petstore::models::PetProfileUpdate::treat: Option<Option<petstore::models::PetTreatUpdate>>
 field petstore::models::PetProfileUpdate::walk_time: Option<Option<chrono::TimeDelta>>
 field petstore::models::PetProfileUpdate::weight: Option<Option<f64>>
 field petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries::entries: Option<Vec<petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>>
@@ -3481,6 +3489,9 @@ fn petstore::models::PetEventPage::with_upto(self, String) -> Self
 fn petstore::models::PetFoodType::all_values() -> Vec<petstore::models::PetFoodType>
 fn petstore::models::PetKeeperUpdate::new() -> Self
 fn petstore::models::PetKeeperUpdate::with_phone(self, Option<String>) -> Self
+fn petstore::models::PetKennelUpdate::new() -> Self
+fn petstore::models::PetKennelUpdate::with_address(self, Option<String>) -> Self
+fn petstore::models::PetKennelUpdate::with_doors(self, Option<i32>) -> Self
 fn petstore::models::PetLabel::new(String) -> Self
 fn petstore::models::PetLabel::with_label(self, String) -> Self
 fn petstore::models::PetMatchPage::new() -> Self
@@ -3512,12 +3523,15 @@ fn petstore::models::PetProfileUpdate::with_birthday(self, Option<chrono::NaiveD
 fn petstore::models::PetProfileUpdate::with_checked_at(self, Option<petstore::date_time::DateTime>) -> Self
 fn petstore::models::PetProfileUpdate::with_insured_for(self, Option<rust_decimal::Decimal>) -> Self
 fn petstore::models::PetProfileUpdate::with_keeper(self, Option<petstore::models::PetKeeperUpdate>) -> Self
+fn petstore::models::PetProfileUpdate::with_kennel(self, petstore::models::PetKennelUpdate) -> Self
 fn petstore::models::PetProfileUpdate::with_listed(self, bool) -> Self
 fn petstore::models::PetProfileUpdate::with_motto(self, Option<String>) -> Self
 fn petstore::models::PetProfileUpdate::with_nickname(self, Option<String>) -> Self
+fn petstore::models::PetProfileUpdate::with_notes(self, Option<petstore::JsonValue>) -> Self
 fn petstore::models::PetProfileUpdate::with_paw_print(self, Option<Vec<u8>>) -> Self
 fn petstore::models::PetProfileUpdate::with_temperament(self, Option<petstore::models::PetProfileUpdateTemperamentEnum>) -> Self
 fn petstore::models::PetProfileUpdate::with_tracker_id(self, Option<uuid::Uuid>) -> Self
+fn petstore::models::PetProfileUpdate::with_treat(self, Option<petstore::models::PetTreatUpdate>) -> Self
 fn petstore::models::PetProfileUpdate::with_walk_time(self, Option<chrono::TimeDelta>) -> Self
 fn petstore::models::PetProfileUpdate::with_weight(self, Option<f64>) -> Self
 fn petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries::new() -> Self
@@ -4177,7 +4191,9 @@ impl Clone for petstore::models::PetCriteria
 impl Clone for petstore::models::PetEventPage
 impl Clone for petstore::models::PetFood
 impl Clone for petstore::models::PetFoodType
+impl Clone for petstore::models::PetHousingUpdate
 impl Clone for petstore::models::PetKeeperUpdate
+impl Clone for petstore::models::PetKennelUpdate
 impl Clone for petstore::models::PetLabel
 impl Clone for petstore::models::PetMatchPage
 impl Clone for petstore::models::PetNextUrlPage
@@ -4190,6 +4206,7 @@ impl Clone for petstore::models::PetProfileUpdateTemperamentEnum
 impl Clone for petstore::models::PetStatusEnum
 impl Clone for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 impl Clone for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+impl Clone for petstore::models::PetTreatUpdate
 impl Clone for petstore::models::PetTreatment
 impl Clone for petstore::models::PetWithOwner
 impl Clone for petstore::models::PetWithOwnerStatusEnum
@@ -4707,7 +4724,9 @@ impl Debug for petstore::models::PetCriteria
 impl Debug for petstore::models::PetEventPage
 impl Debug for petstore::models::PetFood
 impl Debug for petstore::models::PetFoodType
+impl Debug for petstore::models::PetHousingUpdate
 impl Debug for petstore::models::PetKeeperUpdate
+impl Debug for petstore::models::PetKennelUpdate
 impl Debug for petstore::models::PetLabel
 impl Debug for petstore::models::PetMatchPage
 impl Debug for petstore::models::PetNextUrlPage
@@ -4720,6 +4739,7 @@ impl Debug for petstore::models::PetProfileUpdateTemperamentEnum
 impl Debug for petstore::models::PetStatusEnum
 impl Debug for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 impl Debug for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+impl Debug for petstore::models::PetTreatUpdate
 impl Debug for petstore::models::PetTreatment
 impl Debug for petstore::models::PetWithOwner
 impl Debug for petstore::models::PetWithOwnerStatusEnum
@@ -5104,6 +5124,7 @@ impl Default for petstore::models::PetCriteria
 impl Default for petstore::models::PetEventPage
 impl Default for petstore::models::PetFoodType
 impl Default for petstore::models::PetKeeperUpdate
+impl Default for petstore::models::PetKennelUpdate
 impl Default for petstore::models::PetLabel
 impl Default for petstore::models::PetMatchPage
 impl Default for petstore::models::PetNextUrlPage
@@ -5469,13 +5490,16 @@ impl Eq for petstore::models::ParcelSealKeyed
 impl Eq for petstore::models::PetCriteria
 impl Eq for petstore::models::PetEventPage
 impl Eq for petstore::models::PetFoodType
+impl Eq for petstore::models::PetHousingUpdate
 impl Eq for petstore::models::PetKeeperUpdate
+impl Eq for petstore::models::PetKennelUpdate
 impl Eq for petstore::models::PetLabel
 impl Eq for petstore::models::PetNotePage
 impl Eq for petstore::models::PetProfileUpdateTemperamentEnum
 impl Eq for petstore::models::PetStatusEnum
 impl Eq for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 impl Eq for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+impl Eq for petstore::models::PetTreatUpdate
 impl Eq for petstore::models::PetTreatment
 impl Eq for petstore::models::PetWithOwnerStatusEnum
 impl Eq for petstore::models::Phase2
@@ -5791,13 +5815,16 @@ impl Hash for petstore::models::ParcelSealKeyed
 impl Hash for petstore::models::PetCriteria
 impl Hash for petstore::models::PetEventPage
 impl Hash for petstore::models::PetFoodType
+impl Hash for petstore::models::PetHousingUpdate
 impl Hash for petstore::models::PetKeeperUpdate
+impl Hash for petstore::models::PetKennelUpdate
 impl Hash for petstore::models::PetLabel
 impl Hash for petstore::models::PetNotePage
 impl Hash for petstore::models::PetProfileUpdateTemperamentEnum
 impl Hash for petstore::models::PetStatusEnum
 impl Hash for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 impl Hash for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+impl Hash for petstore::models::PetTreatUpdate
 impl Hash for petstore::models::PetTreatment
 impl Hash for petstore::models::PetWithOwnerStatusEnum
 impl Hash for petstore::models::Phase2
@@ -6066,7 +6093,9 @@ impl PartialEq for petstore::models::PetCriteria
 impl PartialEq for petstore::models::PetEventPage
 impl PartialEq for petstore::models::PetFood
 impl PartialEq for petstore::models::PetFoodType
+impl PartialEq for petstore::models::PetHousingUpdate
 impl PartialEq for petstore::models::PetKeeperUpdate
+impl PartialEq for petstore::models::PetKennelUpdate
 impl PartialEq for petstore::models::PetLabel
 impl PartialEq for petstore::models::PetMatchPage
 impl PartialEq for petstore::models::PetNextUrlPage
@@ -6079,6 +6108,7 @@ impl PartialEq for petstore::models::PetProfileUpdateTemperamentEnum
 impl PartialEq for petstore::models::PetStatusEnum
 impl PartialEq for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 impl PartialEq for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+impl PartialEq for petstore::models::PetTreatUpdate
 impl PartialEq for petstore::models::PetTreatment
 impl PartialEq for petstore::models::PetWithOwner
 impl PartialEq for petstore::models::PetWithOwnerStatusEnum
@@ -6369,7 +6399,9 @@ impl StructuralPartialEq for petstore::models::PetCriteria
 impl StructuralPartialEq for petstore::models::PetEventPage
 impl StructuralPartialEq for petstore::models::PetFood
 impl StructuralPartialEq for petstore::models::PetFoodType
+impl StructuralPartialEq for petstore::models::PetHousingUpdate
 impl StructuralPartialEq for petstore::models::PetKeeperUpdate
+impl StructuralPartialEq for petstore::models::PetKennelUpdate
 impl StructuralPartialEq for petstore::models::PetLabel
 impl StructuralPartialEq for petstore::models::PetMatchPage
 impl StructuralPartialEq for petstore::models::PetNextUrlPage
@@ -6382,6 +6414,7 @@ impl StructuralPartialEq for petstore::models::PetProfileUpdateTemperamentEnum
 impl StructuralPartialEq for petstore::models::PetStatusEnum
 impl StructuralPartialEq for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 impl StructuralPartialEq for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+impl StructuralPartialEq for petstore::models::PetTreatUpdate
 impl StructuralPartialEq for petstore::models::PetTreatment
 impl StructuralPartialEq for petstore::models::PetWithOwner
 impl StructuralPartialEq for petstore::models::PetWithOwnerStatusEnum
@@ -6831,7 +6864,9 @@ impl serde::Serialize for petstore::models::PetCriteria
 impl serde::Serialize for petstore::models::PetEventPage
 impl serde::Serialize for petstore::models::PetFood
 impl serde::Serialize for petstore::models::PetFoodType
+impl serde::Serialize for petstore::models::PetHousingUpdate
 impl serde::Serialize for petstore::models::PetKeeperUpdate
+impl serde::Serialize for petstore::models::PetKennelUpdate
 impl serde::Serialize for petstore::models::PetLabel
 impl serde::Serialize for petstore::models::PetMatchPage
 impl serde::Serialize for petstore::models::PetNextUrlPage
@@ -6844,6 +6879,7 @@ impl serde::Serialize for petstore::models::PetProfileUpdateTemperamentEnum
 impl serde::Serialize for petstore::models::PetStatusEnum
 impl serde::Serialize for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 impl serde::Serialize for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+impl serde::Serialize for petstore::models::PetTreatUpdate
 impl serde::Serialize for petstore::models::PetTreatment
 impl serde::Serialize for petstore::models::PetWithOwner
 impl serde::Serialize for petstore::models::PetWithOwnerStatusEnum
@@ -7119,7 +7155,9 @@ impl<'de> serde::Deserialize<'de> for petstore::models::PetCriteria
 impl<'de> serde::Deserialize<'de> for petstore::models::PetEventPage
 impl<'de> serde::Deserialize<'de> for petstore::models::PetFood
 impl<'de> serde::Deserialize<'de> for petstore::models::PetFoodType
+impl<'de> serde::Deserialize<'de> for petstore::models::PetHousingUpdate
 impl<'de> serde::Deserialize<'de> for petstore::models::PetKeeperUpdate
+impl<'de> serde::Deserialize<'de> for petstore::models::PetKennelUpdate
 impl<'de> serde::Deserialize<'de> for petstore::models::PetLabel
 impl<'de> serde::Deserialize<'de> for petstore::models::PetMatchPage
 impl<'de> serde::Deserialize<'de> for petstore::models::PetNextUrlPage
@@ -7132,6 +7170,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::PetProfileUpdateTemperam
 impl<'de> serde::Deserialize<'de> for petstore::models::PetStatusEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 impl<'de> serde::Deserialize<'de> for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+impl<'de> serde::Deserialize<'de> for petstore::models::PetTreatUpdate
 impl<'de> serde::Deserialize<'de> for petstore::models::PetTreatment
 impl<'de> serde::Deserialize<'de> for petstore::models::PetWithOwner
 impl<'de> serde::Deserialize<'de> for petstore::models::PetWithOwnerStatusEnum
@@ -7717,6 +7756,7 @@ struct petstore::models::PetCatalogPage
 struct petstore::models::PetCriteria
 struct petstore::models::PetEventPage
 struct petstore::models::PetKeeperUpdate
+struct petstore::models::PetKennelUpdate
 struct petstore::models::PetLabel
 struct petstore::models::PetMatchPage
 struct petstore::models::PetNextUrlPage
@@ -8076,11 +8116,14 @@ variant petstore::models::PetFood::DryFood(petstore::models::DryFood)
 variant petstore::models::PetFood::WetFood(petstore::models::WetFood)
 variant petstore::models::PetFoodType::Dry
 variant petstore::models::PetFoodType::Wet
+variant petstore::models::PetHousingUpdate::PetKennelUpdate(petstore::models::PetKennelUpdate)
 variant petstore::models::PetProfileUpdateTemperamentEnum::Calm
 variant petstore::models::PetProfileUpdateTemperamentEnum::Playful
 variant petstore::models::PetStatusEnum::Available
 variant petstore::models::PetStatusEnum::Pending
 variant petstore::models::PetStatusEnum::Sold
+variant petstore::models::PetTreatUpdate::I64(i64)
+variant petstore::models::PetTreatUpdate::String(String)
 variant petstore::models::PetWithOwnerStatusEnum::Available
 variant petstore::models::PetWithOwnerStatusEnum::Pending
 variant petstore::models::PetWithOwnerStatusEnum::Sold

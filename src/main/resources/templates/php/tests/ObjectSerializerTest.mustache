@@ -3976,6 +3976,17 @@ test('a copy of a PATCH body can clear one property and keeps the absent ones ab
         ->and(ObjectSerializer::serialize($update))->toBe('{"nickname":"Rex"}');
 })->group('threestate006');
 
+test('a PATCH body reads a union, a free-form object and a subtype and writes each back', function (): void {
+    foreach ([
+        '{"treat":5,"notes":{"a":1},"kennel":{"kind":"kennel","address":null,"doors":2}}',
+        '{"treat":"bone","notes":null,"kennel":{"kind":"kennel","doors":null}}',
+    ] as $json) {
+        $update = ObjectSerializer::deserialize($json, PetProfileUpdate::class);
+        expect(json_decode(ObjectSerializer::serialize($update), true, 512, JSON_THROW_ON_ERROR))
+            ->toEqual(json_decode($json, true, 512, JSON_THROW_ON_ERROR));
+    }
+})->group('threestate007');
+
 /*
  * D220: every model, filled with random schema-valid values from a seeded faker
  * (fakerphp/faker), encodes to JSON and decodes back to a value equal to the

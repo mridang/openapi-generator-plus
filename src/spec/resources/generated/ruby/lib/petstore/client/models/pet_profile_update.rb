@@ -60,7 +60,10 @@ module Petstore::Client
         paw_print: 'pawPrint',
         motto: 'motto',
         keeper: 'keeper',
-        listed: 'listed'
+        listed: 'listed',
+        treat: 'treat',
+        notes: 'notes',
+        kennel: 'kennel'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -83,7 +86,10 @@ module Petstore::Client
         paw_print: 'String',
         motto: 'String',
         keeper: 'PetKeeperUpdate',
-        listed: 'Boolean'
+        listed: 'Boolean',
+        treat: 'PetTreatUpdate',
+        notes: 'Object',
+        kennel: 'PetKennelUpdate'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -134,7 +140,9 @@ module Petstore::Client
         walk_time: true,
         paw_print: true,
         motto: true,
-        keeper: true
+        keeper: true,
+        treat: true,
+        notes: true
       }
       THREE_STATE = three_state.freeze
 
@@ -197,6 +205,9 @@ module Petstore::Client
       attribute :motto, Types::Any.optional.meta(omittable: true)
       attribute :keeper, Types::Any.optional.meta(omittable: true)
       attribute :listed, Types::Any.optional.meta(omittable: true)
+      attribute :treat, Types::Any.optional.meta(omittable: true)
+      attribute :notes, Types::Any.optional.meta(omittable: true)
+      attribute :kennel, Types::Any.optional.meta(omittable: true)
     end
   end
 end

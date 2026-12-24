@@ -1645,13 +1645,13 @@ No text carries parser detail or the name of a class of the platform.
 - Several cookie credentials are written in the order of the security requirement, never sorted, and an empty `Cookie` header from the caller is treated as absent.
 - The API class carries the tag description and the tag's external documentation in every SDK that has a class (Dart documents the class, not the interface), and a deprecated operation is marked on the interface member wherever the language has one (Go and Python included).
 
-## D430: Three-state optional and nullable properties are an opt-in of PATCH request bodies (design, not yet built)
+## D430: Three-state optional and nullable properties are an opt-in of PATCH request bodies (built as D460)
 
 **Context.** An optional and nullable property keeps the language's own optional type, so an absent key and an explicit `null` read and write the same (F834, D112). A caller cannot clear a field with a PATCH body ([#902](https://github.com/mridang/openapi-generator-plus/issues/902)). D112 asked for a design that is identical in all twelve before it is revisited.
 
 **Decision.** A generator option `threeStateOptional` (off by default, so the default API shape does not move) gives each optional or nullable property of a PATCH request body one value with three states: absent (the key is not written), null (written as `null`) and a value. The shared Java layer decides which properties qualify and the encode and decode rule; the templates only print the decided type. Languages that already express absence natively keep it: Node and TypeScript use `undefined` against `null`, Kotlin, Swift, Rust, Go, C#, Java, Python, PHP, Ruby, Dart and Elixir get the same option and the same rule through one small wrapper of their own idiom (`Optional`, `Option<Option<T>>`, a `JsonNullable`-style type). Response models and every other request body are unchanged.
 
-**Status.** Not built. The change touches all twelve generators, every golden and a test per language, and needs a build that regenerates the goldens. It stays open on the issue.
+**Status.** Built as D460, which states the exact rule: a property that is optional and nullable qualifies, because an optional one that is not nullable has no legal `null` and a required one is never absent. Node.js, Python and Ruby keep what they have to tell the two apart and take no wrapper, and a schema that a PATCH body shares with a response is one model, so it holds three states there too.
 
 ## D431: C# uses System.Text.Json source generation for Native AOT (built as D470 to D472)
 
@@ -1771,7 +1771,7 @@ No text carries parser detail or the name of a class of the platform.
 
 **Decision.** The generator option `threeStateOptional` is off by default, and without it no SDK changes. With it, in all twelve:
 
-- A property qualifies when it is optional and nullable and its schema is carried by a JSON request body of a `PATCH` operation, directly or through a property, an item, a composition or a discriminator mapping. JSON is `application/json` or any `+json` type, because no other body has a `null`. A schema that a PATCH body shares with a response or another body is one model, so it holds three states there too.
+- A property qualifies when it is optional and nullable and its schema is carried by a JSON request body of a `PATCH` operation, directly or through a property, an item, a composition or a discriminator mapping. An `allOf` part without a discriminator lends its properties to that schema only, so another schema built from the same part does not change; a base class with a discriminator brings its subtypes, because they hand the property up. JSON is `application/json` or any `+json` type, because no other body has a `null`. A schema that a PATCH body shares with a response or another body is one model, so it holds three states there too.
 - Absent is the state a property has until the caller sets it, and its key is not written. Null is written as `null`. A value is written in the wire form of its type. Decoding keeps the three apart, so a decoded body is written back as it was. A null and an absent property are not equal.
 - No schema default is sent for the caller. An optional property of such a body has no default, nullable or not, because a default the caller did not set would overwrite the server's value. A `const` keeps its value.
 - An optional property that is not nullable, and a required one, keep their two states and their type: a `null` is not a legal value of the first, and an absent key is not a legal state of the second.
@@ -1793,10 +1793,12 @@ No language is left out. What differs is what each one already has to tell absen
 | PHP | `PatchValue::Absent`, the default (`isAbsent()`) | `null` | the value |
 | Elixir | `PatchValue.absent()`, the default | `nil` | the value |
 
+- A parameter is written as before: an absent or null property of a model in a query, header, path or cookie parameter is left out.
+- In Java the builder method of a three-state secret takes a `SecretString` only, because a second overload for plain text would make `null` ambiguous.
 - Go already had the type (D289), and `Option<Option<T>>` is how serde users write a merge patch field, so neither takes a new one. Node, Python and Ruby record what the caller gave, so the SDK reads that.
 - Dart, Kotlin, Swift, Java and C# have one null and no record of an argument that was left out, so the property needs a type. It has one name in all five, `PatchValue`, which no language's standard library uses (`Optional` and `Nullable` are taken in Java and C#). PHP and Elixir have no generic type to wrap a value in, so there `PatchValue` is the absent state alone and the value stays bare.
 
-**Consequences.** `RequestBodyReach.patchSchemaNames` finds the schemas, the model pipeline marks the fields (`DecidedModel.Field.threeState` and `undefaulted`), and each descriptor declares its cell once (`threeStateFieldCell`), so the templates decide nothing. `PatchValue` is generated, and its name is reserved, only with the option on. The petstore goldens are generated with the option, and its one PATCH body with a schema is `PetProfileUpdate`. Tests: `threestate001` to `threestate006` in all twelve languages, `serialization850`, `AbstractBetterCodegenTest`, `SharedModelGeneratorTest`, `RequestBodyReachTest`, `PresenceSyntaxTest` and `ModelDescriptorTest`.
+**Consequences.** `RequestBodyReach.patchSchemaNames` finds the schemas, the model pipeline marks the fields (`DecidedModel.Field.threeState` and `undefaulted`), and each descriptor declares its cell once (`threeStateFieldCell`), so the templates decide nothing. `PatchValue` is generated, and its name is reserved, only with the option on. The petstore goldens are generated with the option, and its one PATCH body with a schema is `PetProfileUpdate`. Tests: `threestate001` to `threestate007` in all twelve languages, `serialization850`, `AbstractBetterCodegenTest`, `SharedModelGeneratorTest`, `RequestBodyReachTest`, `PresenceSyntaxTest` and `ModelDescriptorTest`.
 
 ## D470: C# reads and writes JSON through a source-generated context
 

@@ -120,7 +120,9 @@ defmodule PetstoreClient.ValueSerializer do
 
   defp object_leaves(entries, param_name) do
     entries
-    |> Enum.reject(fn {_key, value} -> is_nil(value) end)
+    |> Enum.reject(fn {_key, value} ->
+      is_nil(value) or PetstoreClient.PatchValue.absent?(value)
+    end)
     |> Enum.map(fn {key, value} ->
       {to_string(key), object_leaf!(param_name, to_string(key), value)}
     end)

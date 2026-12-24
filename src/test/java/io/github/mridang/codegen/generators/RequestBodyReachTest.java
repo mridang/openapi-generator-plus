@@ -9,7 +9,9 @@ import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.oas.models.media.ArraySchema;
+import io.swagger.v3.oas.models.media.ComposedSchema;
 import io.swagger.v3.oas.models.media.Content;
+import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
@@ -96,5 +98,34 @@ class RequestBodyReachTest {
     assertEquals(Set.of("PetPatch", "OwnerPatch"), RequestBodyReach.patchSchemaNames(api));
     assertEquals(Set.of("NewPet", "PetPatch", "OwnerPatch", "PetForm"), RequestBodyReach.schemaNames(api));
     assertTrue(RequestBodyReach.patchSchemaNames(null).isEmpty());
+  }
+
+  /** A part without a discriminator lends its properties: neither it nor another schema built from it is carried. */
+  @Test
+  void aPartOfAPatchBodyThatIsNoBaseClassIsNotCarried() {
+    final OpenAPI api = document(ref("NewPet"));
+    api.getComponents().addSchemas("Audit", new ObjectSchema().addProperty("editor", ref("Editor")));
+    api.getComponents().addSchemas("Editor", new ObjectSchema());
+    api.getComponents().addSchemas("NewPet", new ComposedSchema().addAllOfItem(ref("Audit")));
+    api.getComponents().addSchemas("PetPatch", new ComposedSchema().addAllOfItem(ref("Audit")));
+    final Content content = new Content().addMediaType("application/json", new MediaType().schema(ref("PetPatch")));
+    java.util.Objects.requireNonNull(api.getPaths().get("/pets"))
+        .patch(new Operation().requestBody(new RequestBody().content(content)));
+    assertEquals(Set.of("PetPatch", "Editor"), RequestBodyReach.patchSchemaNames(api));
+  }
+
+  /** A schema that extends a base class of the body holds three states too, as it hands them up. */
+  @Test
+  void aBaseClassOfAPatchBodyBringsItsSubtypes() {
+    final OpenAPI api = document(ref("NewPet"));
+    api.getComponents().addSchemas("NewPet", new ObjectSchema());
+    api.getComponents().addSchemas("Home",
+        new ObjectSchema().discriminator(new Discriminator().propertyName("kind")));
+    api.getComponents().addSchemas("Kennel", new ComposedSchema().addAllOfItem(ref("Home")));
+    api.getComponents().addSchemas("Aviary", new ComposedSchema().addAllOfItem(ref("Home")));
+    final Content content = new Content().addMediaType("application/json", new MediaType().schema(ref("Kennel")));
+    java.util.Objects.requireNonNull(api.getPaths().get("/pets"))
+        .patch(new Operation().requestBody(new RequestBody().content(content)));
+    assertEquals(Set.of("Home", "Kennel", "Aviary"), RequestBodyReach.patchSchemaNames(api));
   }
 }

@@ -123,7 +123,9 @@ class ObjectSerializer
     {
         if (!self::$serializer instanceof Serializer) {
             $phpDocExtractor = new PhpDocExtractor();
-            $reflectionExtractor = new ReflectionExtractor();
+            /* A value is read as the type its property declares: the constructor of a PATCH body
+             * also takes the absent case, which no payload holds (D460). */
+            $reflectionExtractor = new ReflectionExtractor(enableConstructorExtraction: false);
 
             $propertyTypeExtractor = new PropertyInfoExtractor(
                 listExtractors: [$reflectionExtractor],

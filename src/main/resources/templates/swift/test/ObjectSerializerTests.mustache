@@ -4567,6 +4567,21 @@ import Testing
         #expect(!String(reflecting: update).contains("1234"))
     }
 
+    // bhv: threestate007
+    @Test("a PATCH body reads a union, a free-form object and a subtype and writes each back")
+    func testAPatchBodyReadsAUnionAFreeFormObjectAndASubtypeAndWritesEachBack() throws {
+        for json in [
+            "{\"treat\":5,\"notes\":{\"a\":1},\"kennel\":{\"kind\":\"kennel\",\"address\":null,\"doors\":2}}",
+            "{\"treat\":\"bone\",\"notes\":null,\"kennel\":{\"kind\":\"kennel\",\"doors\":null}}",
+        ] {
+            let update = try #require(
+                try ObjectSerializer.deserialize(Data(json.utf8), as: {{packageName}}.PetProfileUpdate.self))
+            let written = try ObjectSerializer.serialize(update)
+            let wire = try #require(try JSONSerialization.jsonObject(with: Data(written.utf8)) as? NSDictionary)
+            #expect(wire == (try JSONSerialization.jsonObject(with: Data(json.utf8)) as? NSDictionary), "\(written)")
+        }
+    }
+
     // bhv: threestate004
     @Test("a PATCH body reads an absent key, a null and a value as three states and writes each back")
     func testAPatchBodyReadsAnAbsentKeyANullAndAValueAsThreeStatesAndWritesEachBack() throws {

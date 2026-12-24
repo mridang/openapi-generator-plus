@@ -773,6 +773,10 @@ internal static class ValueSerializer
         }
         foreach (System.Text.Json.JsonProperty property in document.RootElement.EnumerateObject())
         {
+            if (property.Value.ValueKind == System.Text.Json.JsonValueKind.Null)
+            {
+                continue;
+            }
             if (
                 property.Value.ValueKind
                 is System.Text.Json.JsonValueKind.Object

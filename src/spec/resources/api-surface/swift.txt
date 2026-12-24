@@ -4262,6 +4262,23 @@ PetstoreClient.PetFoodType: conforms to Swift.Sendable
 PetstoreClient.PetFoodType: conforms to Swift.SendableMetatype
 PetstoreClient.PetFoodType: init?(rawValue: String)
 PetstoreClient.PetFoodType: var description: String { get }
+PetstoreClient.PetHousingUpdate: conforms to Swift.Copyable
+PetstoreClient.PetHousingUpdate: conforms to Swift.Decodable
+PetstoreClient.PetHousingUpdate: conforms to Swift.Encodable
+PetstoreClient.PetHousingUpdate: conforms to Swift.Equatable
+PetstoreClient.PetHousingUpdate: conforms to Swift.Hashable
+PetstoreClient.PetHousingUpdate: conforms to Swift.Sendable
+PetstoreClient.PetHousingUpdate: conforms to Swift.SendableMetatype
+PetstoreClient.PetHousingUpdate: func actualInstance() -> Any
+PetstoreClient.PetHousingUpdate: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.PetHousingUpdate: func encode(to: any Encoder) throws
+PetstoreClient.PetHousingUpdate: func hash(into: inout Hasher)
+PetstoreClient.PetHousingUpdate: init(_: PetKennelUpdate)
+PetstoreClient.PetHousingUpdate: init(from: any Decoder) throws
+PetstoreClient.PetHousingUpdate: static func == (: PetHousingUpdate,: PetHousingUpdate) -> Bool
+PetstoreClient.PetHousingUpdate: static func fromPetKennelUpdate(_: PetKennelUpdate) -> PetHousingUpdate
+PetstoreClient.PetHousingUpdate: var asPetKennelUpdate: PetKennelUpdate? { get }
+PetstoreClient.PetHousingUpdate: var isPetKennelUpdate: Bool { get }
 PetstoreClient.PetKeeperUpdate: conforms to Swift.Decodable
 PetstoreClient.PetKeeperUpdate: conforms to Swift.Encodable
 PetstoreClient.PetKeeperUpdate: conforms to Swift.Equatable
@@ -4273,6 +4290,19 @@ PetstoreClient.PetKeeperUpdate: func encode(to: any Encoder) throws
 PetstoreClient.PetKeeperUpdate: init(from: any Decoder) throws
 PetstoreClient.PetKeeperUpdate: init(phone: PatchValue<String> = .absent)
 PetstoreClient.PetKeeperUpdate: let phone: PatchValue<String>
+PetstoreClient.PetKennelUpdate: conforms to Swift.Decodable
+PetstoreClient.PetKennelUpdate: conforms to Swift.Encodable
+PetstoreClient.PetKennelUpdate: conforms to Swift.Equatable
+PetstoreClient.PetKennelUpdate: conforms to Swift.Hashable
+PetstoreClient.PetKennelUpdate: conforms to Swift.Sendable
+PetstoreClient.PetKennelUpdate: conforms to Swift.SendableMetatype
+PetstoreClient.PetKennelUpdate: func copy(kind: String? = nil, address: PatchValue<String>? = nil, doors: PatchValue<Int>? = nil) -> PetKennelUpdate
+PetstoreClient.PetKennelUpdate: func encode(to: any Encoder) throws
+PetstoreClient.PetKennelUpdate: init(from: any Decoder) throws
+PetstoreClient.PetKennelUpdate: init(kind: String = "kennel", address: PatchValue<String> = .absent, doors: PatchValue<Int> = .absent)
+PetstoreClient.PetKennelUpdate: let address: PatchValue<String>
+PetstoreClient.PetKennelUpdate: let doors: PatchValue<Int>
+PetstoreClient.PetKennelUpdate: let kind: String
 PetstoreClient.PetLabel: conforms to Swift.Decodable
 PetstoreClient.PetLabel: conforms to Swift.Encodable
 PetstoreClient.PetLabel: conforms to Swift.Equatable
@@ -4368,22 +4398,25 @@ PetstoreClient.PetProfileUpdate: conforms to Swift.Equatable
 PetstoreClient.PetProfileUpdate: conforms to Swift.Hashable
 PetstoreClient.PetProfileUpdate: conforms to Swift.Sendable
 PetstoreClient.PetProfileUpdate: conforms to Swift.SendableMetatype
-PetstoreClient.PetProfileUpdate: func copy(nickname: PatchValue<String>? = nil, weight: PatchValue<Double>? = nil, birthday: PatchValue<DateComponents>? = nil, checkedAt: PatchValue<Date>? = nil, temperament: PatchValue<PetProfileUpdateTemperamentEnum>? = nil, aliases: PatchValue<[String]>? = nil, accessCode: PatchValue<SecretString>? = nil, trackerId: PatchValue<UUID>? = nil, insuredFor: PatchValue<ExactDecimal>? = nil, walkTime: PatchValue<Duration>? = nil, pawPrint: PatchValue<Data>? = nil, motto: PatchValue<String>? = nil, keeper: PatchValue<PetKeeperUpdate>? = nil, listed: Bool?? = .none) -> PetProfileUpdate
+PetstoreClient.PetProfileUpdate: func copy(nickname: PatchValue<String>? = nil, weight: PatchValue<Double>? = nil, birthday: PatchValue<DateComponents>? = nil, checkedAt: PatchValue<Date>? = nil, temperament: PatchValue<PetProfileUpdateTemperamentEnum>? = nil, aliases: PatchValue<[String]>? = nil, accessCode: PatchValue<SecretString>? = nil, trackerId: PatchValue<UUID>? = nil, insuredFor: PatchValue<ExactDecimal>? = nil, walkTime: PatchValue<Duration>? = nil, pawPrint: PatchValue<Data>? = nil, motto: PatchValue<String>? = nil, keeper: PatchValue<PetKeeperUpdate>? = nil, listed: Bool?? = .none, treat: PatchValue<PetTreatUpdate>? = nil, notes: PatchValue<AnyCodable>? = nil, kennel: PetKennelUpdate?? = .none) -> PetProfileUpdate
 PetstoreClient.PetProfileUpdate: func encode(to: any Encoder) throws
 PetstoreClient.PetProfileUpdate: init(from: any Decoder) throws
-PetstoreClient.PetProfileUpdate: init(nickname: PatchValue<String> = .absent, weight: PatchValue<Double> = .absent, birthday: PatchValue<DateComponents> = .absent, checkedAt: PatchValue<Date> = .absent, temperament: PatchValue<PetProfileUpdateTemperamentEnum> = .absent, aliases: PatchValue<[String]> = .absent, accessCode: PatchValue<SecretString> = .absent, trackerId: PatchValue<UUID> = .absent, insuredFor: PatchValue<ExactDecimal> = .absent, walkTime: PatchValue<Duration> = .absent, pawPrint: PatchValue<Data> = .absent, motto: PatchValue<String> = .absent, keeper: PatchValue<PetKeeperUpdate> = .absent, listed: Bool? = nil)
+PetstoreClient.PetProfileUpdate: init(nickname: PatchValue<String> = .absent, weight: PatchValue<Double> = .absent, birthday: PatchValue<DateComponents> = .absent, checkedAt: PatchValue<Date> = .absent, temperament: PatchValue<PetProfileUpdateTemperamentEnum> = .absent, aliases: PatchValue<[String]> = .absent, accessCode: PatchValue<SecretString> = .absent, trackerId: PatchValue<UUID> = .absent, insuredFor: PatchValue<ExactDecimal> = .absent, walkTime: PatchValue<Duration> = .absent, pawPrint: PatchValue<Data> = .absent, motto: PatchValue<String> = .absent, keeper: PatchValue<PetKeeperUpdate> = .absent, listed: Bool? = nil, treat: PatchValue<PetTreatUpdate> = .absent, notes: PatchValue<AnyCodable> = .absent, kennel: PetKennelUpdate? = nil)
 PetstoreClient.PetProfileUpdate: let accessCode: PatchValue<SecretString>
 PetstoreClient.PetProfileUpdate: let aliases: PatchValue<[String]>
 PetstoreClient.PetProfileUpdate: let birthday: PatchValue<DateComponents>
 PetstoreClient.PetProfileUpdate: let checkedAt: PatchValue<Date>
 PetstoreClient.PetProfileUpdate: let insuredFor: PatchValue<ExactDecimal>
 PetstoreClient.PetProfileUpdate: let keeper: PatchValue<PetKeeperUpdate>
+PetstoreClient.PetProfileUpdate: let kennel: PetKennelUpdate?
 PetstoreClient.PetProfileUpdate: let listed: Bool?
 PetstoreClient.PetProfileUpdate: let motto: PatchValue<String>
 PetstoreClient.PetProfileUpdate: let nickname: PatchValue<String>
+PetstoreClient.PetProfileUpdate: let notes: PatchValue<AnyCodable>
 PetstoreClient.PetProfileUpdate: let pawPrint: PatchValue<Data>
 PetstoreClient.PetProfileUpdate: let temperament: PatchValue<PetProfileUpdateTemperamentEnum>
 PetstoreClient.PetProfileUpdate: let trackerId: PatchValue<UUID>
+PetstoreClient.PetProfileUpdate: let treat: PatchValue<PetTreatUpdate>
 PetstoreClient.PetProfileUpdate: let walkTime: PatchValue<Duration>
 PetstoreClient.PetProfileUpdate: let weight: PatchValue<Double>
 PetstoreClient.PetProfileUpdate: var customMirror: Mirror { get }
@@ -4454,6 +4487,27 @@ PetstoreClient.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDe
 PetstoreClient.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: init(label: String? = nil, note: String? = nil)
 PetstoreClient.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: let label: String?
 PetstoreClient.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: let note: String?
+PetstoreClient.PetTreatUpdate: conforms to Swift.Copyable
+PetstoreClient.PetTreatUpdate: conforms to Swift.Decodable
+PetstoreClient.PetTreatUpdate: conforms to Swift.Encodable
+PetstoreClient.PetTreatUpdate: conforms to Swift.Equatable
+PetstoreClient.PetTreatUpdate: conforms to Swift.Hashable
+PetstoreClient.PetTreatUpdate: conforms to Swift.Sendable
+PetstoreClient.PetTreatUpdate: conforms to Swift.SendableMetatype
+PetstoreClient.PetTreatUpdate: func actualInstance() -> Any
+PetstoreClient.PetTreatUpdate: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.PetTreatUpdate: func encode(to: any Encoder) throws
+PetstoreClient.PetTreatUpdate: func hash(into: inout Hasher)
+PetstoreClient.PetTreatUpdate: init(_: Int64)
+PetstoreClient.PetTreatUpdate: init(_: String)
+PetstoreClient.PetTreatUpdate: init(from: any Decoder) throws
+PetstoreClient.PetTreatUpdate: static func == (: PetTreatUpdate,: PetTreatUpdate) -> Bool
+PetstoreClient.PetTreatUpdate: static func fromInt64(_: Int64) -> PetTreatUpdate
+PetstoreClient.PetTreatUpdate: static func fromString(_: String) -> PetTreatUpdate
+PetstoreClient.PetTreatUpdate: var asInt64: Int64? { get }
+PetstoreClient.PetTreatUpdate: var asString: String? { get }
+PetstoreClient.PetTreatUpdate: var isInt64: Bool { get }
+PetstoreClient.PetTreatUpdate: var isString: Bool { get }
 PetstoreClient.PetTreatment: conforms to Swift.Copyable
 PetstoreClient.PetTreatment: conforms to Swift.Decodable
 PetstoreClient.PetTreatment: conforms to Swift.Encodable
@@ -7502,7 +7556,9 @@ PetstoreClient: struct PetCatalogPage
 PetstoreClient: struct PetCriteria
 PetstoreClient: struct PetEventPage
 PetstoreClient: struct PetFood
+PetstoreClient: struct PetHousingUpdate
 PetstoreClient: struct PetKeeperUpdate
+PetstoreClient: struct PetKennelUpdate
 PetstoreClient: struct PetLabel
 PetstoreClient: struct PetMatchPage
 PetstoreClient: struct PetNextUrlPage
@@ -7513,6 +7569,7 @@ PetstoreClient: struct PetPassport
 PetstoreClient: struct PetProfileUpdate
 PetstoreClient: struct PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 PetstoreClient: struct PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+PetstoreClient: struct PetTreatUpdate
 PetstoreClient: struct PetTreatment
 PetstoreClient: struct PetWithOwner
 PetstoreClient: struct PhaseHolder

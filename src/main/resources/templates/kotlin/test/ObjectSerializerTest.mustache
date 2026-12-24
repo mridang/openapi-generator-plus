@@ -4989,6 +4989,19 @@ class ObjectSerializerTest {
     }
 
     @Test
+    @Tag("threestate007")
+    @DisplayName("a PATCH body reads a union, a free-form object and a subtype and writes each back")
+    fun aPatchBodyReadsAUnionAFreeFormObjectAndASubtypeAndWritesEachBack() {
+        for (json in listOf(
+            "{\"treat\":5,\"notes\":{\"a\":1},\"kennel\":{\"kind\":\"kennel\",\"address\":null,\"doors\":2}}",
+            "{\"treat\":\"bone\",\"notes\":null,\"kennel\":{\"kind\":\"kennel\",\"doors\":null}}",
+        )) {
+            val update = serializer.deserialize<{{modelPackage}}.PetProfileUpdate>(json)!!
+            assertEquals(kotlinx.serialization.json.Json.parseToJsonElement(json), kotlinx.serialization.json.Json.parseToJsonElement(serializer.serialize(update)))
+        }
+    }
+
+    @Test
     @Tag("threestate004")
     @DisplayName("a PATCH body reads an absent key, a null and a value as three states and writes each back")
     fun aPatchBodyReadsAnAbsentKeyANullAndAValueAsThreeStatesAndWritesEachBack() {
