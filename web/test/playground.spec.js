@@ -10,9 +10,9 @@ const PETSTORE = here('../../src/spec/resources/specs/petstore/openapi.yaml');
 const REFERENCE = here('../../build/wasm/reference');
 const LANGUAGES = ['csharp', 'dart', 'elixir', 'go', 'java', 'kotlin', 'node', 'php', 'python', 'ruby', 'rust', 'swift'];
 
-/** What the normal generator wrote for a language, by path. */
-function reference(language) {
-  const root = join(REFERENCE, language);
+/** What the normal generator wrote for a document in a language, by path. */
+function reference(document, language) {
+  const root = join(REFERENCE, document, language);
   return Object.fromEntries(
     readdirSync(root, { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())
@@ -62,7 +62,7 @@ test('the page generates the petstore in two languages and lists, shows and pack
   await addOption(page, 'generateExamples', 'true');
   for (const language of ['go', 'python']) {
     await generate(page, language);
-    const expected = reference(language);
+    const expected = reference('petstore', language);
     await expect(page.locator('#summary')).toHaveText(`${language}: ${Object.keys(expected).length} files`);
     await expect(page.locator('#path')).toHaveText('README.md');
     expect(await page.locator('#content').textContent()).toBe(expected['README.md']);
@@ -88,8 +88,9 @@ test('the page generates the petstore in two languages and lists, shows and pack
 test('every language gives the bytes of the normal generator', async ({ page }) => {
   test.setTimeout(900_000);
   await openPage(page);
-  const document = readFileSync(PETSTORE, 'utf8');
-  for (const language of LANGUAGES) {
+  const documents = { petstore: PETSTORE, example: here('../site/example.yaml') };
+  const runs = Object.keys(documents).flatMap((name) => LANGUAGES.map((language) => [name, language]));
+  for (const [name, language] of runs) {
     const files = await page.evaluate(
       async ([text, name]) => {
         const { loadGenerator } = await import('/engine/index.js');
@@ -97,12 +98,12 @@ test('every language gives the bytes of the normal generator', async ({ page }) 
         const options = { validateSpec: 'false', generateTests: 'true', generateExamples: 'true' };
         return globalThis.generator.generate(text, name, options);
       },
-      [document, language],
+      [readFileSync(documents[name], 'utf8'), language],
     );
-    const expected = reference(language);
-    expect(Object.keys(files).sort(), language).toEqual(Object.keys(expected).sort());
+    const expected = reference(name, language);
+    expect(Object.keys(files).sort(), `${name} ${language}`).toEqual(Object.keys(expected).sort());
     const different = Object.keys(expected).filter((path) => files[path] !== expected[path]);
-    expect(different, language).toEqual([]);
+    expect(different, `${name} ${language}`).toEqual([]);
   }
 });
 
@@ -136,7 +137,7 @@ test('a run can be cancelled', async ({ page }) => {
 
 test('the page works without a network after the first visit', async ({ page, context }) => {
   await openPage(page);
-  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(() => caches.match('engine/generator.js.wasm'));
   await context.setOffline(true);
   await page.reload();
   await ready(page);

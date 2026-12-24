@@ -7,6 +7,7 @@ import io.github.mridang.codegen.InMemoryGenerator;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.TimeZone;
 import java.util.function.Consumer;
 import org.graalvm.webimage.api.JS;
 import org.graalvm.webimage.api.JSObject;
@@ -47,6 +48,8 @@ public final class BrowserGenerator {
      * @throws JsonProcessingException never, the names of the languages are plain strings
      */
     public static void main(String[] args) throws JsonProcessingException {
+        // A date in a document is printed in the time zone of the generator, which is UTC in its Docker image.
+        TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
         publish((document, language, options, written) ->
                 JSString.of(answer(document.asString(), language.asString(), options.asString(),
                         file -> report(written, JSString.of(file)))),

@@ -17,17 +17,22 @@ public final class ReferenceOutput {
     }
 
     /**
-     * Generates every language into a folder of its name.
+     * Generates every document in every language, into {@code <folder>/<name>/<language>}.
      *
-     * @param args the document and the folder to write to
+     * @param args the folder to write to, then the name and the path of each document
      */
     public static void main(String[] args) {
-        final Path root = Path.of(args[1]);
+        for (int i = 1; i < args.length; i += 2) {
+            generate(args[i + 1], Path.of(args[0], args[i]));
+        }
+    }
+
+    private static void generate(String document, Path root) {
         final List<GenerationRun.Job> jobs = InMemoryGenerator.languages().stream()
                 .map(language -> new GenerationRun.Job(language, language + "-plus", root.resolve(language),
                         Map.of("skipFormatter", "true", "generateTests", "true", "generateExamples", "true")))
                 .toList();
-        for (LanguageOutcome outcome : GenerationRun.run(args[0], jobs,
+        for (LanguageOutcome outcome : GenerationRun.run(document, jobs,
                 new GenerationRun.Options().validateSpec(false).cleanOutput(true))) {
             if (!outcome.ok()) {
                 throw new IllegalStateException(outcome.name() + ": " + outcome.firstErrorLine());

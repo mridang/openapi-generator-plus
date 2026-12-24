@@ -40,9 +40,19 @@ tasks.named('check') {
 	dependsOn 'compileWasmJava'
 }
 
+// The resources of the generator without the metadata of the native command line (nativeCompile), which would put
+// every generator and template of upstream into the image.
+def imageResources = tasks.register('wasmResources', Sync) {
+	from(sourceSets.main.output.resourcesDir) {
+		exclude 'META-INF/native-image/**'
+	}
+	dependsOn 'processResources'
+	into wasmDir.map { it.dir('resources') }
+}
+
 // Left out: the JavaScript engine that runs the custom normaliser scripts, and the logger that writes to a terminal.
-def imageClasspath = files(sourceSets.wasm.output, sourceSets.main.runtimeClasspath.filter { file ->
-	!(file.name ==~ /(js|js-language|js-community|truffle-.*|regex|icu4j|jniutils|nativebridge|nativeimage|word|collections|xz|slf4j-simple)-[0-9].*/)
+def imageClasspath = files(sourceSets.wasm.output, sourceSets.main.output.classesDirs, imageResources,
+	sourceSets.main.runtimeClasspath.filter { file -> file.name.endsWith('.jar') && !(file.name ==~ /(js|js-language|js-community|truffle-.*|regex|icu4j|jniutils|nativebridge|nativeimage|word|collections|xz|slf4j-simple)-[0-9].*/)
 }, configurations.wasmLogging)
 
 tasks.register('wasmCompile', Exec) {
@@ -59,6 +69,8 @@ tasks.register('wasmCompile', Exec) {
 		'--features=io.github.mridang.codegen.wasm.GeneratorFeature',
 		// The address of a server in a document is read as a java.net.URL.
 		'--enable-url-protocols=http,https',
+		// The locale of the image is the one it is built with.
+		'-Duser.language=en', '-Duser.country=US',
 		'-H:+UnlockExperimentalVMOptions',
 		// Upstream registers more than 150 generators, and all of them would become a part of the image.
 		'-H:ServiceLoaderFeatureExcludeServices=org.openapitools.codegen.CodegenConfig',
@@ -113,7 +125,9 @@ tasks.register('wasmSite', Sync) {
 		fileTree(root).files.sort().each { file ->
 			def name = root.relativize(file.toPath()).toString().replace('\\', '/')
 			if (name != 'offline.js') {
-				names << name
+				if (!name.endsWith('.wasm')) {
+					names << name
+				}
 				digest.update(name.bytes)
 				file.eachByte(1 << 16) { buffer, length -> digest.update(buffer, 0, length) }
 			}
@@ -127,14 +141,16 @@ tasks.register('wasmSite', Sync) {
 
 tasks.register('wasmReference', JavaExec) {
 	group = 'wasm'
-	description = 'Writes the output of the normal generator for the petstore, which the browser test compares with.'
+	description = 'Writes the output of the normal generator for two documents, which the browser test compares with.'
 	classpath = files(sourceSets.wasm.output, sourceSets.main.runtimeClasspath)
 	mainClass = 'io.github.mridang.codegen.wasm.ReferenceOutput'
 	def spec = file('src/spec/resources/specs/petstore/openapi.yaml')
 	def output = wasmDir.map { it.dir('reference') }
-	inputs.file(spec)
+	def example = file('web/site/example.yaml')
+	inputs.files(spec, example)
 	outputs.dir(output)
-	args spec.path, output.get().asFile.path
+	args output.get().asFile.path, 'petstore', spec.path, 'example', example.path
+	systemProperty 'user.timezone', 'UTC'
 	systemProperty 'org.slf4j.simpleLogger.defaultLogLevel', 'error'
 	javaLauncher = javaToolchains.launcherFor(java.toolchain)
 }

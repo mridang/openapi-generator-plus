@@ -1,5 +1,6 @@
-// Keeps the page usable without a network: every file of the site is stored on the first visit. The build writes the
-// list of files and a name that changes with their content.
+// Keeps the page usable without a network. The small files are stored when this starts, and the module of the generator
+// when the page first reads it, so it is downloaded once. The build writes the list of files and a name that changes
+// with the content of the site.
 const CACHE = 'opigen-@VERSION@';
 const FILES = [/* @FILES@ */];
 
@@ -16,10 +17,21 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+async function answer(event) {
+  const cache = await caches.open(CACHE);
+  const kept = await cache.match(event.request, { ignoreSearch: true });
+  if (kept) {
+    return kept;
+  }
+  const response = await fetch(event.request);
+  if (response.status === 200) {
+    event.waitUntil(cache.put(event.request, response.clone()));
+  }
+  return response;
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method === 'GET' && new URL(event.request.url).origin === location.origin) {
-    event.respondWith(
-      caches.open(CACHE).then((cache) => cache.match(event.request, { ignoreSearch: true })).then((kept) => kept ?? fetch(event.request)),
-    );
+    event.respondWith(answer(event));
   }
 });

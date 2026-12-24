@@ -1,4 +1,4 @@
-openapi: 3.1.0
+openapi: 3.0.3
 info:
   title: Bookshop
   version: 1.0.0
@@ -107,9 +107,11 @@ components:
           type: number
           format: double
           minimum: 0
+          example: 12.5
         published:
           type: string
           format: date
+          example: '2021-04-30'
     NewOrder:
       type: object
       required: [lines]
@@ -120,7 +122,8 @@ components:
           items:
             $ref: '#/components/schemas/OrderLine'
         note:
-          type: [string, 'null']
+          type: string
+          nullable: true
     OrderLine:
       type: object
       required: [isbn, count]
@@ -140,9 +143,11 @@ components:
             id:
               type: string
               format: uuid
+              example: 0b0f8a8e-6a53-4a5a-9b8e-3d5f0c3c7f10
             placedAt:
               type: string
               format: date-time
+              example: '2021-04-30T09:30:00Z'
     Problem:
       type: object
       required: [title]

@@ -226,6 +226,21 @@
           "org.openapitools.codegen.CodegenConfig"
         ]
       }
+    },
+    {
+      "type": "sun.util.resources.cldr.TimeZoneNames"
+    },
+    {
+      "type": "sun.util.resources.cldr.TimeZoneNames_en"
+    },
+    {
+      "type": "sun.util.resources.cldr.TimeZoneNames_en_US"
+    },
+    {
+      "type": "sun.util.resources.TimeZoneNames"
+    },
+    {
+      "type": "sun.util.resources.TimeZoneNames_en"
     }
   ],
   "resources": [

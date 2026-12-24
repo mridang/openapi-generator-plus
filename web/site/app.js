@@ -213,10 +213,26 @@ $('download').addEventListener('click', async () => {
   $('download').disabled = false;
 });
 
-await load();
-
-// The service worker keeps every file of the page, so the next visit needs no network. It starts after the generator
-// has loaded: two downloads of the module at the same time can make the browser drop one of them.
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('offline.js');
+/**
+ * Starts the service worker, which keeps every file of the page, so the next visit needs no network. It has to be in
+ * charge before the generator is loaded: then it keeps the module while the page reads it, in one download. The page
+ * works without it too, for example where the browser forbids one.
+ */
+async function keepOffline() {
+  const workers = navigator.serviceWorker;
+  if (!workers || workers.controller) {
+    workers?.register('offline.js');
+    return;
+  }
+  const inCharge = new Promise((resolve) => workers.addEventListener('controllerchange', resolve, { once: true }));
+  const patience = new Promise((resolve) => setTimeout(resolve, 5000));
+  try {
+    await workers.register('offline.js');
+    await Promise.race([inCharge, patience]);
+  } catch {
+    // Only the offline use is lost.
+  }
 }
+
+await keepOffline();
+await load();
