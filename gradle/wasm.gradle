@@ -1,0 +1,140 @@
+// The browser build of the generator: GraalVM Web Image compiles the classes of the main source set and the
+// bridge in src/wasm to WebAssembly. Nothing here runs in the normal build, except that check compiles the bridge.
+//
+//   ./gradlew wasmSite      writes the web page to build/wasm/site
+//   ./gradlew wasmPackage   writes the npm package to build/wasm/package
+//
+// Both need Oracle GraalVM 25, named by GRAALVM_HOME, and wasm-as of Binaryen 119 or later, which npm ci in web
+// installs. The output of GraalVM is published as it is: its licence allows only the unmodified output to be passed on.
+
+import java.security.MessageDigest
+
+def graalvmVersion = '25.0.4'
+def wasmDir = layout.buildDirectory.dir('wasm')
+
+sourceSets {
+	wasm {
+		compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+	}
+}
+
+// The logging library that writes nothing. It takes the place of the ones the generator logs to a terminal with.
+configurations {
+	wasmLogging {
+		canBeConsumed = false
+		transitive = false
+	}
+}
+
+dependencies {
+	wasmCompileOnly(group: 'org.graalvm.nativeimage', name: 'svm', version: graalvmVersion) { transitive = false }
+	wasmCompileOnly(group: 'org.graalvm.sdk', name: 'nativeimage', version: graalvmVersion) { transitive = false }
+	wasmCompileOnly(group: 'org.graalvm.sdk', name: 'webimage-preview', version: graalvmVersion) { transitive = false }
+	wasmLogging group: 'org.slf4j', name: 'slf4j-nop', version: '1.7.36'
+}
+
+// The bridge is a part of the image and never of a JVM, where the bug patterns SpotBugs looks for would matter.
+tasks.matching { it.name == 'spotbugsWasm' }.configureEach { enabled = false }
+
+tasks.named('check') {
+	dependsOn 'compileWasmJava'
+}
+
+// Left out: the JavaScript engine that runs the custom normaliser scripts, and the logger that writes to a terminal.
+def imageClasspath = files(sourceSets.wasm.output, sourceSets.main.runtimeClasspath.filter { file ->
+	!(file.name ==~ /(js|js-language|js-community|truffle-.*|regex|icu4j|jniutils|nativebridge|nativeimage|word|collections|xz|slf4j-simple)-[0-9].*/)
+}, configurations.wasmLogging)
+
+tasks.register('wasmCompile', Exec) {
+	group = 'wasm'
+	description = 'Compiles the generator to WebAssembly.'
+	def output = wasmDir.map { it.dir('image') }
+	def graalvm = System.getenv('GRAALVM_HOME') ?: System.getenv('JAVA_HOME') ?: ''
+	inputs.files(imageClasspath).withNormalizer(ClasspathNormalizer)
+	inputs.property('graalvm', graalvm)
+	outputs.dir(output)
+	workingDir output
+	environment 'PATH', "${file('web/node_modules/.bin')}${File.pathSeparator}${System.getenv('PATH')}"
+	commandLine "${graalvm}/bin/native-image", '--tool:svm-wasm', '--no-fallback',
+		'--features=io.github.mridang.codegen.wasm.GeneratorFeature',
+		// The address of a server in a document is read as a java.net.URL.
+		'--enable-url-protocols=http,https',
+		'-H:+UnlockExperimentalVMOptions',
+		// Upstream registers more than 150 generators, and all of them would become a part of the image.
+		'-H:ServiceLoaderFeatureExcludeServices=org.openapitools.codegen.CodegenConfig',
+		// The page starts the image when it has loaded it.
+		'-H:-AutoRunVM'
+	argumentProviders.add({
+		['-cp', imageClasspath.asPath, 'io.github.mridang.codegen.wasm.BrowserGenerator', 'generator']
+	} as CommandLineArgumentProvider)
+	doFirst {
+		if (!file("${graalvm}/lib/svm/tools/svm-wasm").directory) {
+			throw new GradleException("GRAALVM_HOME must name an Oracle GraalVM ${graalvmVersion}, which has the"
+				+ " svm-wasm tool; '${graalvm}' has none")
+		}
+	}
+	doLast {
+		// About 1 GB of text that only the assembler reads.
+		delete output.get().file('generator.js.wat')
+	}
+}
+
+tasks.register('wasmPackage', Sync) {
+	group = 'wasm'
+	description = 'Writes the npm package to build/wasm/package.'
+	def packageVersion = project.version.toString()
+	inputs.property('version', packageVersion)
+	from('web/package') {
+		filesMatching('package.json') {
+			filter { line -> line.replace('0.0.0', packageVersion) }
+		}
+	}
+	from(tasks.named('wasmCompile')) {
+		include 'generator.js', 'generator.js.wasm'
+	}
+	from 'LICENSE'
+	into wasmDir.map { it.dir('package') }
+}
+
+tasks.register('wasmSite', Sync) {
+	group = 'wasm'
+	description = 'Writes the web page to build/wasm/site.'
+	from 'web/site'
+	from(tasks.named('wasmPackage')) {
+		include '*.js', '*.wasm', 'LICENSE', 'NOTICE.md'
+		into 'engine'
+	}
+	def site = wasmDir.map { it.dir('site') }
+	into site
+	doLast {
+		def root = site.get().asFile.toPath()
+		def names = []
+		def digest = MessageDigest.getInstance('SHA-256')
+		fileTree(root).files.sort().each { file ->
+			def name = root.relativize(file.toPath()).toString().replace('\\', '/')
+			if (name != 'offline.js') {
+				names << name
+				digest.update(name.bytes)
+				file.eachByte(1 << 16) { buffer, length -> digest.update(buffer, 0, length) }
+			}
+		}
+		def script = root.resolve('offline.js').toFile()
+		script.text = script.text
+			.replace('@VERSION@', digest.digest().encodeHex().toString().substring(0, 16))
+			.replace('/* @FILES@ */', (['./'] + names).collect { "'${it}'" }.join(', '))
+	}
+}
+
+tasks.register('wasmReference', JavaExec) {
+	group = 'wasm'
+	description = 'Writes the output of the normal generator for the petstore, which the browser test compares with.'
+	classpath = files(sourceSets.wasm.output, sourceSets.main.runtimeClasspath)
+	mainClass = 'io.github.mridang.codegen.wasm.ReferenceOutput'
+	def spec = file('src/spec/resources/specs/petstore/openapi.yaml')
+	def output = wasmDir.map { it.dir('reference') }
+	inputs.file(spec)
+	outputs.dir(output)
+	args spec.path, output.get().asFile.path
+	systemProperty 'org.slf4j.simpleLogger.defaultLogLevel', 'error'
+	javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
