@@ -10024,13 +10024,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @throws IllegalStateException when a type names an identifier that is neither generated nor declared
      */
     protected final ImportPlanner.Plan planImportsOf(final Collection<String> printedTypes) {
-        final SharedModelGenerator.Result generated = sharedModels();
-        final Map<String, DecidedModel> byName = new HashMap<>();
-        if (generated != null) {
-            generated.models().values().forEach(model -> byName.put(model.typeName(), model));
-        }
-        final Set<String> names = new HashSet<>(generatedModelNames());
-        names.addAll(byName.keySet());
+        final PlannedNames lookup = plannedNames(sharedModels());
+        final Map<String, DecidedModel> byName = lookup.byName();
+        final Set<String> names = lookup.names();
         final Map<ModelId, DecidedModel> byId = new HashMap<>();
         final List<TypeRef> refs = new ArrayList<>();
         for (final String text : printedTypes) {
@@ -10054,6 +10050,50 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             refs.add(TypeRef.of(text, models, names));
         }
         return new ImportPlanner(modelDescriptor(), runtimePackage(), targets(byId)).plan(refs);
+    }
+
+    /**
+     * The names {@link #planImportsOf} looks identifiers up in: the decided model of each class name, and every
+     * generated class name. Built once for a set of decided models, because a Python run asks once per Options file.
+     */
+    private static final class PlannedNames {
+        @Nullable private final SharedModelGenerator.Result source;
+        private final int generatedCount;
+        private final Map<String, DecidedModel> byName;
+        private final Set<String> names;
+
+        PlannedNames(@Nullable final SharedModelGenerator.Result source, final int generatedCount,
+                final Map<String, DecidedModel> byName, final Set<String> names) {
+            this.source = source;
+            this.generatedCount = generatedCount;
+            this.byName = byName;
+            this.names = names;
+        }
+
+        @Nullable SharedModelGenerator.Result source() { return source; }
+        int generatedCount() { return generatedCount; }
+        Map<String, DecidedModel> byName() { return byName; }
+        Set<String> names() { return names; }
+    }
+
+    @Nullable private PlannedNames plannedNames;
+
+    private PlannedNames plannedNames(@Nullable final SharedModelGenerator.Result generated) {
+        final PlannedNames known = plannedNames;
+        final int count = generatedModelNames.size();
+        if (known != null && known.source() == generated && known.generatedCount() == count) {
+            return known;
+        }
+        final Map<String, DecidedModel> byName = new HashMap<>();
+        if (generated != null) {
+            generated.models().values().forEach(model -> byName.put(model.typeName(), model));
+        }
+        final Set<String> names = new HashSet<>(generatedModelNames());
+        names.addAll(byName.keySet());
+        final PlannedNames built =
+                new PlannedNames(generated, count, byName, names);
+        plannedNames = built;
+        return built;
     }
 
     private ImportPlanner.Targets targets(final Map<ModelId, DecidedModel> models) {

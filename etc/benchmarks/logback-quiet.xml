@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The logging the benchmark runs with (run.sh passes it as -Dlogback.configurationFile). Without a
+  configuration logback logs at DEBUG, and swagger-parser then writes the whole raw document and
+  every written file name to the log: 10 million lines and 886 MB for the Cloudflare document, which
+  cost about 6 s of a 26 s Go run. The generator's own warnings and errors are kept.
+-->
+<configuration>
+  <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+    </encoder>
+  </appender>
+  <root level="WARN">
+    <appender-ref ref="STDOUT"/>
+  </root>
+</configuration>
