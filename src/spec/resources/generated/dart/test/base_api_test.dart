@@ -5986,6 +5986,82 @@ void main() {
     );
 
     test(
+      'an X-Should-Retry header decides whether an error response is retried',
+      tags: ['retries064'],
+      () async {
+        _ScriptedApiClient scripted(int status, String hint) {
+          return _ScriptedApiClient([
+            _reply(
+              status,
+              headers: ResponseHeaders.fromMap({'x-should-retry': hint}),
+            ),
+            _reply(200),
+          ]);
+        }
+
+        final forced = scripted(400, ' TRUE ');
+        final forcedApi = _RecordingApi(forced);
+        final response = await forcedApi.invokeApi(method: 'GET', path: '/x');
+        expect(response.statusCode, equals(200));
+        expect(forced.sentHeaders, hasLength(2));
+
+        final stopped = scripted(503, 'False');
+        final stoppedApi = _RecordingApi(stopped);
+        await expectLater(
+          stoppedApi.invokeApi(method: 'GET', path: '/x'),
+          throwsA(isA<ServerException>()),
+        );
+        expect(stopped.sentHeaders, hasLength(1));
+
+        final unknown = scripted(503, 'maybe');
+        final unknownApi = _RecordingApi(unknown);
+        await unknownApi.invokeApi(method: 'GET', path: '/x');
+        expect(unknown.sentHeaders, hasLength(2));
+
+        final plain = scripted(400, 'maybe');
+        final plainApi = _RecordingApi(plain);
+        await expectLater(
+          plainApi.invokeApi(method: 'GET', path: '/x'),
+          throwsA(isA<ApiException>()),
+        );
+        expect(plain.sentHeaders, hasLength(1));
+      },
+    );
+
+    test(
+      'a Retry-After-Ms header in milliseconds wins over Retry-After',
+      tags: ['retries065'],
+      () async {
+        Future<int> millisFor(Map<String, String> headers) async {
+          final api = _RecordingApi(
+            _ScriptedApiClient([
+              _reply(503, headers: ResponseHeaders.fromMap(headers)),
+              _reply(200),
+            ]),
+          );
+          await api.invokeApi(method: 'GET', path: '/x');
+          return api.waits.single.inMilliseconds;
+        }
+
+        expect(
+          await millisFor({'retry-after-ms': '250', 'retry-after': '7'}),
+          250,
+        );
+        expect(await millisFor({'retry-after-ms': '12.5'}), 12);
+        expect(await millisFor({'retry-after-ms': '900000'}), 60000);
+        expect(await millisFor({'retry-after': '7'}), 7000);
+        expect(
+          await millisFor({'retry-after-ms': 'soon', 'retry-after': '7'}),
+          7000,
+        );
+        expect(
+          await millisFor({'retry-after-ms': '-5'}),
+          inInclusiveRange(375, 500),
+        );
+      },
+    );
+
+    test(
       'an unparseable Retry-After header is ignored and the retry uses the normal backoff delay',
       tags: ['misc228'],
       () async {
