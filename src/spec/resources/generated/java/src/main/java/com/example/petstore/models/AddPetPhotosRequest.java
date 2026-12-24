@@ -94,6 +94,8 @@ public class AddPetPhotosRequest {
      * @return this builder
      */
     @JsonProperty("files")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder files(List<InputStream> files) {
       this.files =
           files == null
@@ -109,6 +111,8 @@ public class AddPetPhotosRequest {
      * @return this builder
      */
     @JsonProperty("metadata")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder metadata(PhotoMetadata metadata) {
       this.metadata = metadata;
       return this;

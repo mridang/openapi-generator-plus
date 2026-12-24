@@ -105,6 +105,8 @@ public class Ship extends Vessel {
      * @return this builder
      */
     @JsonProperty("registration")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder registration(String registration) {
       this.registration = registration;
       return this;
@@ -117,6 +119,8 @@ public class Ship extends Vessel {
      * @return this builder
      */
     @JsonProperty("tonnage")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder tonnage(Integer tonnage) {
       this.tonnage = tonnage;
       return this;

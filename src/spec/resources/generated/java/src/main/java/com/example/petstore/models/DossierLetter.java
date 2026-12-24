@@ -87,6 +87,8 @@ public class DossierLetter {
      * @return this builder
      */
     @JsonProperty("sheets")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder sheets(Long sheets) {
       this.sheets = sheets;
       return this;

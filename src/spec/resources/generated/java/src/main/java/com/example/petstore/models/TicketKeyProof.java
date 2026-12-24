@@ -86,6 +86,8 @@ public class TicketKeyProof {
      * @return this builder
      */
     @JsonProperty("method")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder method(String method) {
       this.method = method;
       return this;
@@ -98,6 +100,8 @@ public class TicketKeyProof {
      * @return this builder
      */
     @JsonProperty("signature")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder signature(String signature) {
       this.signature = signature;
       return this;

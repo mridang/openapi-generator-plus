@@ -103,6 +103,8 @@ public class Memo {
      * @return this builder
      */
     @JsonProperty("memoId")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder memoId(String memoId) {
       this.memoId = memoId;
       return this;

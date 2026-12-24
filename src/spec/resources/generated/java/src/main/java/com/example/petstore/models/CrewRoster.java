@@ -84,6 +84,8 @@ public class CrewRoster {
      * @return this builder
      */
     @JsonProperty("names")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder names(List<String> names) {
       this.names =
           names == null

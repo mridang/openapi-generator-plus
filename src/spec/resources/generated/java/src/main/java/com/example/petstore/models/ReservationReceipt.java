@@ -106,6 +106,8 @@ public class ReservationReceipt {
      * @return this builder
      */
     @JsonProperty("receiptCode")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder receiptCode(String receiptCode) {
       this.receiptCode = receiptCode;
       return this;
@@ -118,6 +120,8 @@ public class ReservationReceipt {
      * @return this builder
      */
     @JsonProperty("expiresAt")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder expiresAt(OffsetDateTime expiresAt) {
       this.expiresAt = expiresAt;
       return this;

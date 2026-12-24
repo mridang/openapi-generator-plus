@@ -95,6 +95,8 @@ public class Medication {
      * @return this builder
      */
     @JsonProperty("drugName")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder drugName(String drugName) {
       this.drugName = drugName;
       return this;

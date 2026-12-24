@@ -103,6 +103,8 @@ public class Reading {
      * @return this builder
      */
     @JsonProperty("level")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder level(ReadingLevel level) {
       this.level = level;
       return this;

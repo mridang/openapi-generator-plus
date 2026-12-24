@@ -79,6 +79,8 @@ public class AccessRefusal {
      * @return this builder
      */
     @JsonProperty("error")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder error(AccessRefusalError error) {
       this.error = error;
       return this;

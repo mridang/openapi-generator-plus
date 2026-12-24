@@ -80,6 +80,8 @@ public class PriceBounds {
      * @return this builder
      */
     @JsonProperty("amount")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder amount(BigDecimal amount) {
       this.amount = amount;
       return this;

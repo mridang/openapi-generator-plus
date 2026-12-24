@@ -170,7 +170,7 @@ class ComposedSchemaTest {
     @Test
     @Tag("misc049")
     @DisplayName(
-        "a binary value or a list of binary values is written as a list of base 64 text items")
+        "a binary value or a list of binary values is written as a list of base64 text items")
     void binaryValueOrAListOfBinaryValuesIsWrittenAsAListOfBase64TextItems() {
       byte[] first = new byte[] {0x01, 0x02, 0x03, 0x04};
       SetPetAvatarThumbnailRequest request =
@@ -238,7 +238,8 @@ class ComposedSchemaTest {
 
     @Test
     @Tag("unions040")
-    @DisplayName("a union wrappers typed accessor returns the variant it holds and nothing for the others")
+    @DisplayName(
+        "a union wrappers typed accessor returns the variant it holds and nothing for the others")
     void unionWrappersTypedAccessorReturnsTheVariantItHoldsAndNothingForTheOthers() {
       PetTreatment decoded =
           Objects.requireNonNull(

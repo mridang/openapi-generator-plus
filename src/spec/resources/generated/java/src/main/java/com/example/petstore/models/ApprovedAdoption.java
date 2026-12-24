@@ -102,6 +102,8 @@ public class ApprovedAdoption extends AdoptionResult {
      * @return this builder
      */
     @JsonProperty("outcome")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder outcome(String outcome) {
       this.outcome = outcome;
       return this;
@@ -114,6 +116,8 @@ public class ApprovedAdoption extends AdoptionResult {
      * @return this builder
      */
     @JsonProperty("adoptionId")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder adoptionId(UUID adoptionId) {
       this.adoptionId = adoptionId;
       return this;
@@ -126,6 +130,8 @@ public class ApprovedAdoption extends AdoptionResult {
      * @return this builder
      */
     @JsonProperty("approvedAt")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder approvedAt(OffsetDateTime approvedAt) {
       this.approvedAt = approvedAt;
       return this;

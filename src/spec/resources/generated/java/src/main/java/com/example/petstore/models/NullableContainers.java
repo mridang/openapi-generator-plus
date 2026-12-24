@@ -172,6 +172,8 @@ public class NullableContainers {
      * @return this builder
      */
     @JsonProperty("counters")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder counters(Map<String, Long> counters) {
       this.counters =
           counters == null

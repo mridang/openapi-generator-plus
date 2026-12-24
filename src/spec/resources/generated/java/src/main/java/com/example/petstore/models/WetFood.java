@@ -90,6 +90,8 @@ public class WetFood extends PetFood {
      * @return this builder
      */
     @JsonProperty("foodType")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder foodType(String foodType) {
       this.foodType = foodType;
       return this;
@@ -102,6 +104,8 @@ public class WetFood extends PetFood {
      * @return this builder
      */
     @JsonProperty("volumeMl")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder volumeMl(Integer volumeMl) {
       this.volumeMl = volumeMl;
       return this;

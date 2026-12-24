@@ -89,6 +89,8 @@ public class CatalogEntryBase {
      */
     @Deprecated
     @JsonProperty("legacyCode")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder legacyCode(String legacyCode) {
       this.legacyCode = legacyCode;
       return this;

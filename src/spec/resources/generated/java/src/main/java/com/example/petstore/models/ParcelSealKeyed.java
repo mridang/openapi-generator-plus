@@ -86,6 +86,8 @@ public class ParcelSealKeyed {
      * @return this builder
      */
     @JsonProperty("kind")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder kind(String kind) {
       this.kind = kind;
       return this;
@@ -98,6 +100,8 @@ public class ParcelSealKeyed {
      * @return this builder
      */
     @JsonProperty("key")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder key(String key) {
       this.key = key;
       return this;

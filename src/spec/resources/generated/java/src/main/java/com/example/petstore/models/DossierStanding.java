@@ -79,6 +79,8 @@ public class DossierStanding {
      * @return this builder
      */
     @JsonProperty("credit")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder credit(String credit) {
       this.credit = credit;
       return this;

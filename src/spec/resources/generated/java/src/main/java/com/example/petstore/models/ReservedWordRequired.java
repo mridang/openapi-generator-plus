@@ -88,6 +88,8 @@ public class ReservedWordRequired {
      * @return this builder
      */
     @JsonProperty("type")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder type(String type) {
       this.type = type;
       return this;
@@ -100,6 +102,8 @@ public class ReservedWordRequired {
      * @return this builder
      */
     @JsonProperty("event")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder event(String event) {
       this.event = event;
       return this;

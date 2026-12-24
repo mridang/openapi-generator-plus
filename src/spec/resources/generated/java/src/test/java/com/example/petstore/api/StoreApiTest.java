@@ -751,7 +751,7 @@ class StoreApiTest {
   @Test
   @Tag("misc012")
   @DisplayName(
-      "a call whose required argument is nil raises an argument error naming it and nothing is"
+      "a call whose required argument is null raises an argument error naming it and nothing is"
           + " sent")
   void callWhoseRequiredArgumentIsNilRaisesAnArgumentErrorNamingItAndNothingIsSent() {
     int[] sends = new int[1];

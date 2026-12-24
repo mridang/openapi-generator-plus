@@ -92,6 +92,8 @@ public class Square extends Shape {
      * @return this builder
      */
     @JsonProperty("shapeType")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder shapeType(String shapeType) {
       this.shapeType = shapeType;
       return this;
@@ -116,6 +118,8 @@ public class Square extends Shape {
      * @return this builder
      */
     @JsonProperty("side")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder side(Double side) {
       this.side = side;
       return this;

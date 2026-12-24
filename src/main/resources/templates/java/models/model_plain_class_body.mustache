@@ -125,6 +125,9 @@
     @Deprecated
 {{/deprecations}}
     {{{wireNameAnnotation}}}
+{{#requiredValues}}
+    @com.fasterxml.jackson.annotation.JsonSetter(nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
+{{/requiredValues}}
 {{#deserializers}}
     {{{.}}}
 {{/deserializers}}
