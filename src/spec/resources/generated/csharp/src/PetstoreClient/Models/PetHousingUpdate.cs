@@ -56,12 +56,12 @@ public abstract record PetHousingUpdate : global::System.Text.Json.Serialization
                         options
                     ),
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown discriminator value for PetHousingUpdate: '{discValue}'"
+                        $"Unknown discriminator value '{discValue}' for PetHousingUpdate"
                     ),
                 };
             }
             throw new global::System.Text.Json.JsonException(
-                "Missing discriminator property 'kind'"
+                "Missing discriminator property 'kind' in PetHousingUpdate"
             );
         }
 

@@ -74,13 +74,13 @@ sealed interface PetHousingUpdate {
                         as? kotlinx.serialization.json.JsonPrimitive
                 )?.content
                     ?: throw kotlinx.serialization.SerializationException(
-                        "PetHousingUpdate is missing the 'kind' discriminator property",
+                        "Missing discriminator property 'kind' in PetHousingUpdate",
                     )
             return when (discriminator) {
                 "kennel" ->
                     jsonDecoder.json.decodeFromJsonElement(PetKennelUpdate.serializer(), obj)
                 else -> throw kotlinx.serialization.SerializationException(
-                    "Unknown PetHousingUpdate discriminator value: '$discriminator'",
+                    "Unknown discriminator value '$discriminator' for PetHousingUpdate",
                 )
             }
         }

@@ -1501,8 +1501,7 @@ defmodule PetstoreClient.ObjectSerializer do
   @spec unknown_discriminator!(module(), term()) :: no_return()
   def unknown_discriminator!(module, value) do
     raise PetstoreClient.Errors.SerializationException,
-      message:
-        "Unknown discriminator value '#{value}' for #{short_name(module)}"
+      message: "Unknown discriminator value '#{value}' for #{short_name(module)}"
   end
 
   # Parses the body of an inline-enum sentinel ("name=wire,...>") into
