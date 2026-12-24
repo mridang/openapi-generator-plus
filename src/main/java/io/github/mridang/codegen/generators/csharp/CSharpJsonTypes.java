@@ -77,6 +77,9 @@ final class CSharpJsonTypes {
      *     generator finds by the name it gives the property itself
      */
     public record Entry(String typeText, List<String> propertyNames) {
+        public Entry {
+            propertyNames = List.copyOf(propertyNames);
+        }
     }
 
     /** One item type of a list, set or map the serializer rebuilds or converts. */

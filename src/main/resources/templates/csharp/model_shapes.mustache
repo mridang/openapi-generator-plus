@@ -60,7 +60,7 @@ internal static class ModelShapes
     {
         {{#csJsonShapes}}
         {{#builds}}
-        [typeof({{typeText}})] = Shape{{classname}},
+        [typeof({{typeText}})] = Shape{{modelName}},
         {{/builds}}
         {{/csJsonShapes}}
     };
@@ -68,7 +68,7 @@ internal static class ModelShapes
 {{#builds}}
 
     [UnsafeAccessor(UnsafeAccessorKind.Constructor)]
-    private static extern {{typeText}} New{{classname}}();
+    private static extern {{typeText}} New{{modelName}}();
 {{/builds}}
 {{#declared}}
 
@@ -82,9 +82,9 @@ internal static class ModelShapes
 {{/declaredExtensions}}
 {{#builds}}
 
-    private static void Shape{{classname}}(JsonTypeInfo typeInfo)
+    private static void Shape{{modelName}}(JsonTypeInfo typeInfo)
     {
-        typeInfo.CreateObject = New{{classname}};
+        typeInfo.CreateObject = New{{modelName}};
         foreach (JsonPropertyInfo property in typeInfo.Properties)
         {
             property.Set = property.Name switch
