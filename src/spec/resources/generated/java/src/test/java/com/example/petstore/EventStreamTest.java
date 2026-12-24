@@ -304,7 +304,7 @@ class EventStreamTest {
   }
 
   @Test
-  @Tag("langjava068")
+  @Tag("langjava067")
   @DisplayName("the first boundary parameter is used and a lone quote stays in the boundary")
   void theFirstBoundaryParameterIsUsedAndALoneQuoteStaysInTheBoundary() {
     assertEquals(

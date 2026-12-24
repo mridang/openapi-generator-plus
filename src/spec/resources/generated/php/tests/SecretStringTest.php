@@ -32,7 +32,7 @@ test('the native serialisation of a secret is refused and never writes the value
 
     expect(fn (): string => serialize($secret))
         ->toThrow(\LogicException::class, 'SecretString cannot be serialized');
-})->group('langphp082');
+})->group('langphp081');
 
 test('only the accessor reveals the value', function (): void {
     expect((new SecretString('hunter2'))->expose())->toBe('hunter2');
