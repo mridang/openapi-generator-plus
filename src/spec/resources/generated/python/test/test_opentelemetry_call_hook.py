@@ -330,10 +330,14 @@ class TestSpan:
         self, recorded: _Recorded
     ) -> None:
         class _Marker(TextMapPropagator):
-            def inject(self, carrier: Any, context: Any = None, setter: Any = None) -> None:
+            def inject(
+                self, carrier: Any, context: Any = None, setter: Any = None
+            ) -> None:
                 carrier["x-marker"] = "client-span"
 
-            def extract(self, carrier: Any, context: Any = None, getter: Any = None) -> Any:
+            def extract(
+                self, carrier: Any, context: Any = None, getter: Any = None
+            ) -> Any:
                 return context
 
             @property
@@ -349,7 +353,9 @@ class TestSpan:
             propagate.set_global_textmap(previous)
 
         assert transport.sent[0]["x-marker"] == "client-span"
-        assert [name for name in transport.sent[0] if name.lower() == "traceparent"] == []
+        assert [
+            name for name in transport.sent[0] if name.lower() == "traceparent"
+        ] == []
 
     @pytest.mark.bhv("telemetry007")
     async def test_a_call_retried_by_the_transport_records_one_span_and_one_count(

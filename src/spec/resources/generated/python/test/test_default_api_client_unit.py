@@ -195,11 +195,13 @@ class TestDefaultApiClientUnit:
         cls.server.shutdown()
 
     @pytest.mark.bhv("streaming046")
-    def test_a_negative_body_length_is_refused_with_one_text_and_the_argument_error(self) -> None:
+    def test_a_negative_body_length_is_refused_with_one_text_and_the_argument_error(
+        self,
+    ) -> None:
         with pytest.raises(ValueError) as raised:
-            BodySource.once(io.BytesIO(b''), -5)
+            BodySource.once(io.BytesIO(b""), -5)
 
-        assert str(raised.value) == 'The length of a body cannot be negative'
+        assert str(raised.value) == "The length of a body cannot be negative"
 
     @pytest.mark.bhv("misc032")
     def test_the_raw_http_response_exposes_its_status_code_body_and_headers_under_public_names(
@@ -4402,8 +4404,8 @@ class TestClientLevelCancellation:
         assert token.is_cancelled is False
         token.cancel()
         assert token.is_cancelled is True
-        public = [name for name in dir(token) if not name.startswith('_')]
-        assert sorted(public) == ['cancel', 'is_cancelled']
+        public = [name for name in dir(token) if not name.startswith("_")]
+        assert sorted(public) == ["cancel", "is_cancelled"]
 
     @pytest.mark.bhv("cancellationtoken001")
     def test_a_listener_added_to_a_cancelled_token_runs_outside_its_lock(self) -> None:

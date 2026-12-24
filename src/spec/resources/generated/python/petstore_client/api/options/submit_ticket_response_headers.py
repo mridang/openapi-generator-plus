@@ -78,9 +78,17 @@ def _parse(name: str, kind: str, value: str, parse: Callable[[str], _T]) -> _T:
     try:
         parsed = parse(value)
         # A plain integer is 32 bits wide in every SDK, and a long is 64 bits.
-        if kind == 'integer' and isinstance(parsed, int) and not -(2**31) <= parsed < 2**31:
+        if (
+            kind == "integer"
+            and isinstance(parsed, int)
+            and not -(2**31) <= parsed < 2**31
+        ):
             raise ValueError(value)
-        if kind == 'long' and isinstance(parsed, int) and not -(2**63) <= parsed < 2**63:
+        if (
+            kind == "long"
+            and isinstance(parsed, int)
+            and not -(2**63) <= parsed < 2**63
+        ):
             raise ValueError(value)
         return parsed
     except ValueError as exc:
