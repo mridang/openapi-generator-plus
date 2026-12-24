@@ -260,7 +260,7 @@ public class ServerConfigurationTest
         Assert.Equal("https://api.example.com/{unknown}", server.GetUrl());
     }
 
-    [Fact(DisplayName = "passing nil for an enum variable is rejected with an error instead of being substituted")]
+    [Fact(DisplayName = "passing null for an enum variable is rejected with an error instead of being substituted")]
     [Trait("bhv", "misc260")]
     public void PassingNilForAnEnumVariableIsRejectedWithAnErrorInsteadOfBeingSubstituted()
     {

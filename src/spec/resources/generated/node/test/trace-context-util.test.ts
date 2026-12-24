@@ -87,7 +87,7 @@ describe("TraceContextUtil", () => {
   });
 
   // bhv: tracing010
-  test("preserves Authorization header", () => {
+  test("adding trace context preserves the Authorization header", () => {
     const headers: Record<string, string> = {
       Authorization: "Bearer token123",
     };
@@ -96,7 +96,7 @@ describe("TraceContextUtil", () => {
   });
 
   // bhv: tracing011
-  test("preserves Content-Type header", () => {
+  test("adding trace context preserves the Content-Type header", () => {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
@@ -112,7 +112,7 @@ describe("TraceContextUtil", () => {
   });
 
   // bhv: tracing009
-  test("preserves all existing headers", () => {
+  test("adding trace context preserves all existing headers", () => {
     const headers: Record<string, string> = {
       Authorization: "Bearer token",
       "Content-Type": "application/json",

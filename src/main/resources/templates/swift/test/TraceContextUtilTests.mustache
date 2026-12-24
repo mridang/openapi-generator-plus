@@ -23,7 +23,7 @@ import Testing
     }
 
     // bhv: tracing003
-    @Test("empty headers are accepted")
+    @Test("empty headers do not cause exception")
     func testEmptyHeadersAreAccepted() {
         var headers: [String: String] = [:]
 
@@ -52,7 +52,7 @@ import Testing
     }
 
     // bhv: tracing010
-    @Test("preserves authorization header")
+    @Test("adding trace context preserves the Authorization header")
     func testPreservesAuthorizationHeader() {
         var headers: [String: String] = ["Authorization": "Bearer token123"]
 
@@ -62,7 +62,7 @@ import Testing
     }
 
     // bhv: tracing011
-    @Test("preserves content type header")
+    @Test("adding trace context preserves the Content-Type header")
     func testPreservesContentTypeHeader() {
         var headers: [String: String] = ["Content-Type": "application/json"]
 
@@ -82,7 +82,7 @@ import Testing
     }
 
     // bhv: tracing009
-    @Test("preserves all existing headers")
+    @Test("adding trace context preserves all existing headers")
     func testPreservesAllExistingHeaders() {
         var headers: [String: String] = [
             "Authorization": "Bearer token",

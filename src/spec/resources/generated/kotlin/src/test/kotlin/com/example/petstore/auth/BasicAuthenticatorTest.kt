@@ -279,7 +279,7 @@ class BasicAuthenticatorTest {
 
     @Test
     @Tag("authscheme004")
-    @DisplayName("an empty environment variable for the Admin Basic scheme counts as unset")
+    @DisplayName("an empty environment variable for the admin basic scheme counts as unset")
     fun anEmptyEnvironmentVariableForTheAdminBasicSchemeCountsAsUnset() {
         val env =
             mapOf(

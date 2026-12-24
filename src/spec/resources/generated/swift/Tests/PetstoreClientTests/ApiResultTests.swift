@@ -15,7 +15,7 @@ import Testing
 @Suite final class ApiResultTests {
 
   // bhv: results001
-  @Test("allows nil data for empty responses")
+  @Test("an API result allows null data for an empty response")
   func testAllowsNilDataForEmptyResponses() {
     let result = ApiResult<String>(
       statusCode: 204,
@@ -44,7 +44,7 @@ import Testing
   }
 
   // bhv: results002
-  @Test("a result exposes the response headers")
+  @Test("an API result exposes the response headers it was built with")
   func testAResultExposesTheResponseHeaders() {
     let result = ApiResult(statusCode: 200, data: 1, rawBody: "1", headers: ["X-Trace": "abc"])
     #expect(result.headers == ["X-Trace": "abc"])

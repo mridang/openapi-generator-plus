@@ -176,7 +176,7 @@ describe("StoreApi", () => {
   });
 
   // bhv: headers802
-  test("a 404 response header is read into its own typed headers type leaving absent ones empty", () => {
+  test("a header declared on a 404 response is read in its declared type whatever the case of its name, and an absent one stays empty", () => {
     const headers = GetMemo404ResponseHeaders.from(
       new ResponseHeaders({ "x-request-id": "r1", "RETRY-AFTER": "7" }),
     );
@@ -191,7 +191,7 @@ describe("StoreApi", () => {
   });
 
   // bhv: headers803
-  test("a 5XX response header is read into its own typed headers type leaving absent ones empty", () => {
+  test("a header declared on a 5XX response is read in its declared type, and an absent one stays empty", () => {
     const headers = GetMemoServerResponseHeaders.from(
       new ResponseHeaders({ "x-trace-id": "t1" }),
     );
@@ -652,7 +652,7 @@ describe("StoreApi response shapes", () => {
   });
 
   // bhv: operations123
-  test("get defaults applies the schema defaults to missing fields", async () => {
+  test("test get defaults applies the schema defaults to missing fields", async () => {
     const body = '{"label":null,"retries":7}';
     const { api: mockApi, close } = await createMockServer(
       200,
@@ -897,7 +897,7 @@ describe("StoreApi content-encoded query parameters", () => {
   });
 
   // bhv: operations124
-  test("get order by tracking id puts the lowercase uuid in the path", async () => {
+  test("test get order by tracking id puts the lowercase uuid in the path", async () => {
     const url = await captureRequest((s) =>
       s.getOrderByTrackingId(uuid("E621E1F8-C36C-495A-93FC-0C247A3E6E5F"), {
         sessionId: uuid("1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED"),
@@ -970,7 +970,7 @@ describe("StoreApi content-encoded query parameters", () => {
 
 describe("StoreApi named-enum parameters", () => {
   // bhv: operations122
-  test("get by swatch sends the enum wire value in path query and header", async () => {
+  test("get by swatch sends the enum wire value in the path, query and header", async () => {
     // getBySwatch takes a $ref enum as a required path parameter, an optional
     // query parameter and an optional header; each must reach the wire as the
     // enum's value ('red'), never the language's enum member name.

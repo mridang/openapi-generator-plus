@@ -306,7 +306,7 @@ void main() {
     );
 
     test(
-      'password is not leaked in default to string',
+      'the string form of a basic authenticator never contains the password',
       tags: ['authbasic005'],
       () {
         // authenticator-secret-in-default-string-repr: the default toString()
@@ -432,7 +432,7 @@ void main() {
     );
 
     test(
-      'an empty environment variable for the Admin Basic scheme counts as unset',
+      'an empty environment variable for the admin basic scheme counts as unset',
       tags: ['authscheme004'],
       () {
         expect(

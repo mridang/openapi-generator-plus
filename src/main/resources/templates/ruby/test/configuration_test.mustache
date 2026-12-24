@@ -4,7 +4,7 @@ require 'test_helper'
 
 describe {{moduleName}}::Configuration do
   # bhv: config005
-  it 'builder produces correct defaults' do
+  it 'a configuration built with no settings has the documented defaults' do
     config = {{moduleName}}::Configuration.builder.build
 
     _(config.base_url).must_equal('{{{basePathLiteral}}}')
@@ -28,7 +28,7 @@ describe {{moduleName}}::Configuration do
   end
 
   # bhv: config011
-  it 'builder sets base url' do
+  it 'the base URL that is set is read back' do
     config = {{moduleName}}::Configuration.builder
       .base_url('https://custom.example.com')
       .build
@@ -137,7 +137,7 @@ describe {{moduleName}}::Configuration do
   end
 
   # bhv: config016
-  it 'invalid server variable enum value raises' do
+  it 'a server variable value outside its enum is refused' do
     server = {{moduleName}}::ServerConfiguration.new(
       url_template: 'https://{env}.example.com',
       variables: {
@@ -156,7 +156,7 @@ describe {{moduleName}}::Configuration do
   end
 
   # bhv: config001
-  it 'baseUrl overrides server' do
+  it 'a base URL set on the builder takes precedence over a chosen server' do
     server = {{moduleName}}::ServerConfiguration.new(
       url_template: 'https://api.example.com'
     )
@@ -286,7 +286,7 @@ describe {{moduleName}}::Configuration do
   end
 
   # bhv: config017
-  it 'configuration is immutable' do
+  it 'a built configuration cannot be modified' do
     config = {{moduleName}}::Configuration.builder
       .default_header('X-Key', 'value')
       .build
@@ -296,7 +296,7 @@ describe {{moduleName}}::Configuration do
   end
 
   # bhv: config003
-  it 'each configuration builder setter returns the same builder' do
+  it 'every builder setter returns the same builder so calls chain' do
     builder = {{moduleName}}::Configuration.builder
 
     _(builder.base_url('https://example.com')).must_be_same_as(builder)
@@ -347,7 +347,7 @@ describe {{moduleName}}::Configuration do
   end
 
   # bhv: langruby030
-  it 'the call hook builder removes the hook when given nil' do
+  it 'the call hook builder removes the hook when given null' do
     config = {{moduleName}}::Configuration.builder.call_hook(RecordingCallHook.new).call_hook(nil).build
 
     _(config.call_hook).must_be_nil

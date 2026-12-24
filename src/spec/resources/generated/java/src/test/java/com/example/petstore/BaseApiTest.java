@@ -733,7 +733,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("authdigest702")
-    @DisplayName("a Digest challenge is answered and the request replayed once")
+    @DisplayName("a Digest 401 is answered once and a second 401 is returned as is")
     void digest401IsAnsweredOnceAndASecond401IsReturnedAsIs() throws ApiException {
       var client = new DigestChallengeApiClient(401, 200);
       var auth =
@@ -757,7 +757,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("authdigest703")
-    @DisplayName("a later request answers the remembered challenge with nc 00000002")
+    @DisplayName("a later request answers the remembered challenge up front with the nonce count incremented")
     void laterRequestAnswersTheRememberedChallengeUpFrontWithTheNonceCountIncremented()
         throws ApiException {
       var client = new DigestChallengeApiClient(401, 200, 200);
@@ -825,7 +825,7 @@ public class BaseApiTest {
     @ParameterizedTest
     @MethodSource("statusToException")
     @Tag("errors037")
-    @DisplayName("throws correct exception")
+    @DisplayName("a response status raises the exception class declared for that status")
     void throwsCorrectException(int status, Class<? extends ApiException> expected) {
       var ex =
           assertThrowsExactly(
@@ -1229,7 +1229,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("operations006")
-    @DisplayName("the raw body is a non-null string even for an empty body")
+    @DisplayName("the raw body is a string and never null even for an empty body")
     void theRawBodyIsANonNilStringEvenForAnEmptyBody() throws ApiException {
       com.example.petstore.ApiResult<JsonNode> result =
           api()
@@ -1294,7 +1294,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("operations015")
-    @DisplayName("a call with no return type returns null")
+    @DisplayName("an operation with no return type returns nothing")
     void returnsNilWhenTheReturnTypeIsNil() throws ApiException {
       Object result =
           api()
@@ -1318,7 +1318,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serializationwire002")
-    @DisplayName("appends query params to URL")
+    @DisplayName("query parameters are appended to the request URL")
     void appendsQueryParamsToURL() throws ApiException {
       Map<String, Object> queryParams = new HashMap<>();
       queryParams.put("foo", "bar");
@@ -1360,7 +1360,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serializationwire009")
-    @DisplayName("an array query parameter is expanded into one pair per element")
+    @DisplayName("an array query parameter is expanded into one pair per element by default")
     void expandsArrayQueryParams() throws ApiException {
       var client = new CapturingApiClient();
       var testApi = new TestableApi(client, "http://localhost");
@@ -1456,7 +1456,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serializationwire015")
-    @DisplayName("handles empty query params")
+    @DisplayName("a call with no query parameters sends no query string")
     void handlesEmptyQueryParams() throws ApiException {
       var client = new CapturingApiClient();
       var testApi = new TestableApi(client, "http://localhost");
@@ -1788,7 +1788,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("options056")
-    @DisplayName("an invalid timeout or retry count is refused")
+    @DisplayName("a per call timeout of zero or less or a negative retry count is refused before sending")
     void perCallTimeoutOfZeroOrLessOrANegativeRetryCountIsRefusedBeforeSending() {
       assertThrows(IllegalArgumentException.class, () -> new FindPetsByStatusOptions().timeout(0));
       assertThrows(
@@ -1913,7 +1913,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("errors032")
-    @DisplayName("invalid enum value throws error")
+    @DisplayName("an invalid enum value raises an error")
     void invalidEnumValueThrowsError() {
       assertThrows(
           IllegalArgumentException.class,
@@ -2520,7 +2520,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("operations016")
-    @DisplayName("sends no body when null")
+    @DisplayName("a null body sends no request body")
     void sendsNoBodyWhenNull() throws ApiException {
       var client = new CapturingApiClient();
       var testApi = new TestableApi(client, "http://localhost");
@@ -2612,7 +2612,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serializationwire011")
-    @DisplayName("form optional null field is omitted")
+    @DisplayName("an optional form field that is null is left out of the form body")
     void formOptionalNullFieldIsOmitted() throws ApiException {
       var client = new CapturingApiClient();
       var testApi = new TestableApi(client, "http://localhost");
@@ -2741,7 +2741,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("operations014")
-    @DisplayName("passes binary body as is")
+    @DisplayName("a binary request body is sent as is")
     void passesBinaryBodyAsIs() throws ApiException {
       var client = new CapturingApiClient();
       var testApi = new TestableApi(client, "http://localhost");
@@ -3140,7 +3140,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serialization128")
-    @DisplayName("a response declared as bytes is returned unchanged whatever its content type")
+    @DisplayName("a response declared as bytes or string is returned unchanged whatever its content type")
     void responseDeclaredAsBytesIsReturnedUnchanged() throws ApiException {
       var client =
           new CapturingApiClient() {
@@ -3206,7 +3206,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("serializationwire006")
-    @DisplayName("empty binary body yields null")
+    @DisplayName("an empty binary response body yields no value")
     void emptyBinaryBodyYieldsNull() throws ApiException {
       var client =
           new CapturingApiClient() {
@@ -4587,7 +4587,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("hooks009")
-    @DisplayName("the plain and the With Http Info variant of an operation call the hook once each")
+    @DisplayName("the plain and the WithHttpInfo variant of an operation call the hook once each")
     void thePlainAndTheWithHttpInfoVariantOfAnOperationCallTheHookOnceEach() {
       var hook = new RecordingHook();
       var client = new FixedApiClient(200, "{}", JSON);
@@ -4660,7 +4660,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("hooks013")
-    @DisplayName("finish gets status 0 null headers and the network error when no response arrived")
+    @DisplayName("the finish hook gets status 0, no headers and the network error when no response arrived")
     void finishGetsStatus0NullHeadersAndTheNetworkErrorWhenNoResponseArrived() {
       var hook = new RecordingHook();
       var failure =
@@ -4698,7 +4698,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("hooks015")
-    @DisplayName("finish gets the cancellation and the call rethrows it never as the timeout error")
+    @DisplayName("the finish hook gets the cancellation and the call raises it again, never as the timeout error")
     void finishGetsTheCancellationAndTheCallRethrowsItNeverAsTheTimeoutError() {
       var hook = new RecordingHook();
       var failure = new java.util.concurrent.CancellationException("interrupted");
@@ -6104,7 +6104,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("pagination021")
-    @DisplayName("a page that does not decode on a later page fails with the serialization error")
+    @DisplayName("a page that does not decode fails with a serialization error after the earlier items")
     void pageThatDoesNotDecodeFailsWithASerializationErrorAfterTheEarlierItems() {
       try (PagedServer server =
           new PagedServer(

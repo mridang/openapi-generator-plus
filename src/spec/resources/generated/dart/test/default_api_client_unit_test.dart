@@ -417,7 +417,7 @@ void main() {
     );
 
     test(
-      'a redirect to a different origin removes Authorization Cookie and secret headers',
+      'a redirect to a different origin removes authorization cookie and secret headers',
       tags: ['redirects052'],
       () async {
         final received = <String, String?>{};
@@ -1135,7 +1135,7 @@ void main() {
     );
 
     test(
-      'no Default Headers leaves the transport default headers off a request',
+      'a request that opts out of default headers sends none of the transport default headers',
       tags: ['redirects016'],
       () async {
         String? receivedDefault;
@@ -2756,7 +2756,7 @@ void main() {
     /* T-D1: exceeding maxRedirects must raise a typed ApiException, not
      * silently return the last 3xx as a normal response. */
     test(
-      'throws ApiException when maxRedirects is exceeded',
+      'exceeding the redirect limit raises an API error',
       tags: ['redirects026'],
       () async {
         late HttpServer server;
@@ -2805,7 +2805,7 @@ void main() {
     /* F916: a spent redirect budget whose last 3xx has no Location is a
      * terminal response, not a too-many-redirects error. */
     test(
-      'the client returns the last 3xx without a location when the redirect budget is used up',
+      'the client returns the last 3xx without a Location when the redirect budget is used up',
       tags: ['redirects023'],
       () async {
         var hits = 0;
@@ -2839,7 +2839,7 @@ void main() {
     );
 
     test(
-      'an ISO 8859 1 error response body decodes to UTF 8 text in the error',
+      'an ISO 8859 1 error response body decodes to UTF-8 text in the error',
       tags: ['misc237'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -3149,7 +3149,7 @@ void main() {
      * wrong call order, so it throws the invalid-state StateError, never
      * the http package's own closed-client exception. */
     test(
-      'calling send after close throws the invalid state error',
+      'sending a request after the client is closed raises the invalid-state error',
       tags: ['lifecycle023'],
       () async {
         final client = DefaultApiClient();
@@ -3215,7 +3215,7 @@ void main() {
     /* A malformed request URL or a header value with CR/LF is a caller
      * mistake: an ArgumentError, never a NetworkException. */
     test(
-      'malformed request URL raises ArgumentError',
+      'a malformed request URL raises an invalid argument error',
       tags: ['errors040'],
       () async {
         final client = DefaultApiClient();
@@ -3479,7 +3479,7 @@ void main() {
      * charset with non-UTF-8 bytes must fall back to a lossy UTF-8
      * decode rather than throwing a FormatException. */
     test(
-      'falls back to utf8 when charset is unknown',
+      'a response body with an unknown charset is decoded as UTF-8',
       tags: ['serializationwire035'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -3557,7 +3557,7 @@ void main() {
     );
 
     test(
-      'a response body that stalls after the headers throws NetworkTimeoutException',
+      'a response body that stalls after the headers raises a network timeout error',
       tags: ['transport029'],
       () async {
         final sockets = <Socket>[];
@@ -3929,7 +3929,7 @@ void main() {
     );
 
     test(
-      'a body truncated after the headers throws NetworkError with status 0',
+      'a body truncated after the headers raises NetworkError with status 0',
       tags: ['errors038'],
       () async {
         final sockets = <Socket>[];
@@ -4048,7 +4048,7 @@ void main() {
      * NetworkTimeoutException depending on which timer fired first. It is a
      * timeout either way. */
     test(
-      'connect deadline raises network timeout exception',
+      'a connect deadline raises a network timeout error',
       tags: ['transport031'],
       () async {
         final client = DefaultApiClient(
@@ -4149,7 +4149,7 @@ void main() {
     );
 
     test(
-      'non existent caCertPath throws ArgumentError at construction',
+      'a CA certificate path that does not exist raises an argument error at construction',
       tags: ['errors041'],
       () {
         final transport = TransportOptionsBuilder()
@@ -4212,7 +4212,7 @@ void main() {
     );
 
     test(
-      'garbage PEM caCertPath throws ArgumentError at construction',
+      'garbage PEM caCertPath raises ArgumentError at construction',
       tags: ['errors039'],
       () async {
         final dir = await Directory.systemTemp.createTemp('ca_cert_test');
@@ -4253,7 +4253,7 @@ void main() {
     // -- Gap BI / Gap F: multipart filename directive + validation --
 
     test(
-      'multipart filename non ascii emits rfc 5987',
+      'a non-ASCII multipart filename is sent with an RFC 5987 encoded form',
       tags: ['serializationwire044'],
       () {
         final directive = buildFilenameDirective('日本.pdf');
@@ -4639,7 +4639,7 @@ void main() {
     );
 
     test(
-      'is case insensitive on the extension',
+      'a file extension is matched to its media type without regard to case',
       tags: ['serializationwire036'],
       () async {
         String body = '';
@@ -4703,7 +4703,7 @@ void main() {
     );
 
     test(
-      'multipart non ascii field name preserved as utf8',
+      'a multipart field name with non-ASCII characters stays UTF-8 in the part header',
       tags: ['serializationwire046'],
       () async {
         String body = '';
@@ -5015,7 +5015,7 @@ void main() {
     );
 
     test(
-      'no redirect false follows redirects as before',
+      'a call that does not turn redirects off follows redirects as before',
       tags: ['redirects014'],
       () async {
         var targetHits = 0;
@@ -6337,7 +6337,7 @@ void main() {
     );
 
     test(
-      'a response body decodes with its declared charset falling back to UTF 8',
+      'a response body decodes with its declared charset falling back to UTF-8',
       tags: ['serialization119'],
       () async {
         final cases = <String, List<int>>{
@@ -7242,7 +7242,7 @@ void main() {
     );
 
     test(
-      'the response header deadline of a streamed call fires when the client clock passes it',
+      'the response header deadline of a streamed call is read on the injected clock',
       tags: ['clock006'],
       () async {
         final clock = FakeClock();
@@ -8423,7 +8423,7 @@ void main() {
     );
 
     test(
-      'a zstd response is decoded through a registered zstd decoder',
+      'a zstd response body is decompressed',
       tags: ['transport006'],
       () async {
         final client = DefaultApiClient(
@@ -8447,7 +8447,7 @@ void main() {
     );
 
     test(
-      'a registered zstd decoder is not cut off at any expansion ratio',
+      'a zstd body whose frame does not declare its size is decoded whatever the expansion ratio',
       tags: ['transport075'],
       () async {
         List<int> repeat(List<int> encoded) => [

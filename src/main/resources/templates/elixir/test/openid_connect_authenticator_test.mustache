@@ -156,7 +156,7 @@ defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     end
 
     @tag bhv: "authoidc010"
-    test "the discovery document is fetched" do
+    test "the OpenID Connect authenticator fetches the discovery document" do
       fake_client = FakeApiClient.new([
         %{{moduleName}}.ApiHttpResponse{
           status_code: 200,
@@ -264,7 +264,7 @@ defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwotokenmgr030"
-    test "throws when no api client injected" do
+    test "raises when no api client injected" do
       auth = create_authenticator()
 
       err =
@@ -333,7 +333,7 @@ defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     end
 
     @tag bhv: "authoidc027"
-    test "discovery that returns a non-2xx status raises an error" do
+    test "a discovery response with a non-2xx status raises an error" do
       fake_client = FakeApiClient.new([
         %{{moduleName}}.ApiHttpResponse{
           status_code: 500,
@@ -524,7 +524,7 @@ defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     end
 
     @tag bhv: "authoidc007"
-    test "a 404 from the discovery endpoint raises a not-found error" do
+    test "a discovery response with status 404 raises the not found error" do
       fake_client = FakeApiClient.new([%{{moduleName}}.ApiHttpResponse{status_code: 404, body: "missing"}])
       auth = {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(create_authenticator(), fake_client)
 
@@ -821,7 +821,7 @@ defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     # header, and for the default when the header is absent or has no usable
     # max-age.
     @tag bhv: "authoidc003"
-    test "caches the discovery document for the Cache Control max age" do
+    test "caches the discovery document for the Cache-Control max age" do
       for headers <- [
             %{"Cache-Control" => "max-age=3600"},
             %{"cache-control" => "public, MAX-AGE=3600"},

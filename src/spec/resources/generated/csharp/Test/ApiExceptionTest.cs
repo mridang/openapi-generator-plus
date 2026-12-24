@@ -58,7 +58,7 @@ public class ApiExceptionTest
         );
     }
 
-    [Fact(DisplayName = "null headers and body mark transport no response")]
+    [Fact(DisplayName = "an error with no headers and no body marks a transport failure with no response")]
     [Trait("bhv", "errors021")]
     public void NullHeadersAndBodyMarkTransportNoResponse()
     {
@@ -83,7 +83,7 @@ public class ApiExceptionTest
         Assert.IsAssignableFrom<Exception>(ex);
     }
 
-    [Fact(DisplayName = "is an exception subclass with status in its string form")]
+    [Fact(DisplayName = "an API error carries its status in its string form")]
     [Trait("bhv", "errors019")]
     public void IsAnExceptionSubclassWithStatusInItsStringForm()
     {
@@ -508,7 +508,7 @@ public class ApiExceptionTest
     }
 
     [Fact(
-        DisplayName = "reading the typed error body raises a serialization error for malformed JSON"
+        DisplayName = "the typed error body of a malformed JSON body raises a serialization error"
     )]
     [Trait("bhv", "errors017")]
     public void GetTypedErrorBodyThrowsSerializationExceptionForMalformedJSON()
@@ -591,7 +591,7 @@ public class ApiExceptionTest
         Assert.Equal(400, ex.StatusCode);
     }
 
-    [Fact(DisplayName = "network exceptions extend api exception with status zero")]
+    [Fact(DisplayName = "a network error is an API error with status zero")]
     [Trait("bhv", "errors020")]
     public void NetworkExceptionsExtendApiExceptionWithStatusZero()
     {
@@ -611,7 +611,7 @@ public class ApiExceptionTest
         Assert.Same(cause, timeout.InnerException);
     }
 
-    [Fact(DisplayName = "a serialization error is an OpenAPI error")]
+    [Fact(DisplayName = "a serialization error is a root error of the SDK")]
     [Trait("bhv", "errors025")]
     public void SerializationExceptionIsAOpenAPIException()
     {

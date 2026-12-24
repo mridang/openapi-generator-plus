@@ -208,7 +208,7 @@ func TestOpenIdConnectAuthenticator_TheAuthorizationUrlAlwaysRequestsTheOpenidSc
 }
 
 // bhv: authoidc010
-func TestOpenIdConnectAuthenticator_TheDiscoveryDocumentIsFetched(t *testing.T) {
+func TestOpenIdConnectAuthenticator_TheOpenIDConnectAuthenticatorFetchesTheDiscoveryDocument(t *testing.T) {
 	t.Parallel()
 	client := &fakeOIDCClient{
 		responses: []fakeOIDCResponse{
@@ -727,7 +727,7 @@ func TestOpenIdConnectAuthenticator_AFailedDiscoveryRequestReportsItsMethodAndPa
 // oauth-oidc-discovery-no-status-check: a non-2xx discovery response must
 // surface as a status error, not a misleading JSON-parse failure.
 // bhv: authoidc027
-func TestOpenIdConnectAuthenticator_DiscoveryThatReturnsANon2xxStatusRaisesAnError(t *testing.T) {
+func TestOpenIdConnectAuthenticator_ADiscoveryResponseWithANon2xxStatusRaisesAnError(t *testing.T) {
 	t.Parallel()
 	client := &fakeOIDCClient{
 		responses: []fakeOIDCResponse{
@@ -751,7 +751,7 @@ func TestOpenIdConnectAuthenticator_DiscoveryThatReturnsANon2xxStatusRaisesAnErr
 }
 
 // bhv: authoidc007
-func TestOpenIdConnectAuthenticator_A404FromTheDiscoveryEndpointRaisesANotFoundError(t *testing.T) {
+func TestOpenIdConnectAuthenticator_ADiscoveryResponseWithStatus404RaisesTheNotFoundError(t *testing.T) {
 	t.Parallel()
 	notFound := &fakeOIDCClient{responses: []fakeOIDCResponse{
 		{body: `missing`, statusCode: 404},
@@ -1491,7 +1491,7 @@ func TestOpenIdConnectAuthenticator_ARejectedIdTokenLeavesNoSessionBehind(t *tes
 
 // A discovery request that is redirected to the same origin carries none of the transport default headers, on the request or on the redirect.
 // bhv: authoidc054
-func TestOpenIdConnectAuthenticator_ADiscoveryRedirectCarriesNoTransportDefaultHeaders(t *testing.T) {
+func TestOpenIdConnectAuthenticator_DiscoveryFollowsARedirectAndCarriesNoneOfTheTransportDefaultHeaders(t *testing.T) {
 	t.Parallel()
 	seen := make(chan http.Header, 4)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

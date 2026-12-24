@@ -369,7 +369,7 @@ class DefaultApiClientTest {
 
     @Test
     @Tag("transport058")
-    @DisplayName("timeout raises Network Timeout Error")
+    @DisplayName("timeout raises network timeout error")
     void timeoutRaisesNetworkTimeoutError() throws ApiException {
       String chasmUrl = ChasmContainer.getBaseUrl();
 
@@ -490,7 +490,7 @@ class DefaultApiClientTest {
 
     @Test
     @Tag("transport012")
-    @DisplayName("injects custom User Agent header")
+    @DisplayName("the configured User-Agent header is sent")
     void injectsCustomUserAgentHeader() throws Exception {
       String chasmUrl = ChasmContainer.getBaseUrl();
 
@@ -714,7 +714,7 @@ class DefaultApiClientTest {
 
     @Test
     @Tag("redirects005")
-    @DisplayName("redirect 303 switches to GET and drops body")
+    @DisplayName("a 303 redirect switches the method to GET and drops the body")
     void redirect303SwitchesToGETAndDropsBody() throws Exception {
       String chasmUrl = ChasmContainer.getBaseUrl();
 
@@ -740,7 +740,7 @@ class DefaultApiClientTest {
      */
     @Test
     @Tag("retries012")
-    @DisplayName("multipart body replayed on 307 redirect")
+    @DisplayName("a multipart body is replayed on a 307 redirect")
     void multipartBodyReplayedOn307Redirect() throws Exception {
       String chasmUrl = ChasmContainer.getBaseUrl();
 
@@ -903,7 +903,7 @@ class DefaultApiClientTest {
      */
     @Test
     @Tag("redirects047")
-    @DisplayName("a redirect-limit refusal on one request does not surface on another")
+    @DisplayName("a redirect refusal in one request does not change the outcome of concurrent requests")
     void redirectRefusalInOneRequestDoesNotChangeTheOutcomeOfConcurrentRequests() throws Exception {
       String chasmUrl = ChasmContainer.getBaseUrl();
 
@@ -993,7 +993,7 @@ class DefaultApiClientTest {
 
     @Test
     @Tag("redirects046")
-    @DisplayName("throws when redirect budget is exhausted")
+    @DisplayName("a redirect chain past the configured limit raises a too many redirects error with the 3xx status")
     void redirectChainPastTheConfiguredLimitRaisesATooManyRedirectsErrorWithThe3xxStatus()
         throws ApiException {
       String chasmUrl = ChasmContainer.getBaseUrl();
@@ -1124,7 +1124,7 @@ class DefaultApiClientTest {
 
     @Test
     @Tag("transport006")
-    @DisplayName("decompresses zstd response")
+    @DisplayName("a zstd response body is decompressed")
     void zstdResponseBodyIsDecompressed() throws ApiException {
       DefaultApiClient client = new DefaultApiClient();
       HashMap<String, String> headers = new HashMap<>();
@@ -1793,7 +1793,7 @@ class DefaultApiClientTest {
 
     @Test
     @Tag("serialization119")
-    @DisplayName("a response body decodes with its declared charset falling back to UTF 8")
+    @DisplayName("a response body decodes with its declared charset falling back to UTF-8")
     void responseBodyDecodesWithItsDeclaredCharsetFallingBackToUTF8() throws Exception {
       assertEquals(
           "café",

@@ -383,7 +383,7 @@ class ClientTest {
 
   @Test
   @Tag("lifecycle001")
-  @DisplayName("api groups are accessible")
+  @DisplayName("the client exposes every API group")
   void apiGroupsAreAccessible() throws ApiException {
     Client client = new Client(authenticator);
 

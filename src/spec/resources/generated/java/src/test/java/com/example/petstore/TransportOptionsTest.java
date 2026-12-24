@@ -247,7 +247,7 @@ class TransportOptionsTest {
 
   @Test
   @Tag("options018")
-  @DisplayName("the caCertPath option defaults to null")
+  @DisplayName("the CA certificate path is unset by default")
   void caCertPathDefaultsToNull() {
     TransportOptions opts = TransportOptions.builder().build();
     assertNull(opts.getCaCertPath());
@@ -255,7 +255,7 @@ class TransportOptionsTest {
 
   @Test
   @Tag("options032")
-  @DisplayName("proxy defaults to null")
+  @DisplayName("the proxy is unset by default")
   void proxyDefaultsToNull() {
     TransportOptions opts = TransportOptions.builder().build();
     assertNull(opts.getProxy());
@@ -288,7 +288,7 @@ class TransportOptionsTest {
 
   @Test
   @Tag("options026")
-  @DisplayName("max Retries defaults to 2")
+  @DisplayName("the retry limit defaults to 2")
   void maxRetriesDefaultsTo2() {
     assertEquals(2, TransportOptions.builder().build().getMaxRetries());
     assertEquals(0, TransportOptions.builder().maxRetries(0).build().getMaxRetries());
@@ -349,7 +349,7 @@ class TransportOptionsTest {
 
   @Test
   @Tag("options022")
-  @DisplayName("inject Request Id defaults to false")
+  @DisplayName("inject request ID defaults to false")
   void injectRequestIdDefaultsToFalse() {
     TransportOptions opts = TransportOptions.builder().build();
     assertFalse(opts.isInjectRequestId());
@@ -492,7 +492,7 @@ class TransportOptionsTest {
 
   @Test
   @Tag("options024")
-  @DisplayName("invalid proxy URL throws error")
+  @DisplayName("an invalid proxy URL is refused")
   void invalidProxyURLThrowsError() {
     IllegalArgumentException ex =
         assertThrowsExactly(
@@ -522,7 +522,7 @@ class TransportOptionsTest {
         "http://[::1:3128|Invalid proxy URL: http://[::1:3128"
       })
   @Tag("options010")
-  @DisplayName("an unusable proxy URL is rejected with the exact message")
+  @DisplayName("a proxy URL with an unterminated IPv6 literal is rejected")
   void proxyURLWithAnUnterminatedIPv6LiteralIsRejected(String proxy, String message) {
     {
       IllegalArgumentException ex =
@@ -743,7 +743,7 @@ class TransportOptionsTest {
 
   @Test
   @Tag("options036")
-  @DisplayName("setting timeout to 5000 is accessible")
+  @DisplayName("a timeout that is set is read back")
   void settingTimeoutTo5000IsAccessible() {
     TransportOptions opts = TransportOptions.builder().timeout(5000).build();
     assertEquals(5000, opts.getTimeout());

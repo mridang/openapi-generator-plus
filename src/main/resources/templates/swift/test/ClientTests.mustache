@@ -51,13 +51,13 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     }
 
     // bhv: lifecycle012
-    @Test("a client is built with an authenticator alone")
+    @Test("a client can be built with an authenticator alone")
     func testAClientIsBuiltWithAnAuthenticatorAlone() throws {
         _ = try {{clientClassName}}(authenticator: authenticator)
     }
 
     // bhv: lifecycle010
-    @Test("construct with authenticator and nil transport options")
+    @Test("a client can be built with an authenticator and null transport options")
     func testConstructWithAuthenticatorAndNilTransportOptions() throws {
         _ = try {{clientClassName}}(authenticator: authenticator, transportOptions: nil)
     }
@@ -217,7 +217,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     }
 
     // bhv: lifecycle003
-    @Test("api key query accepts non ascii")
+    @Test("the API key authenticator in query mode accepts non-ASCII characters")
     func testApiKeyQueryAcceptsNonAscii() throws {
         // RFC 7230 §3.2.6 — ApiKeyAuthenticator's HEADER location rejects
         // anything outside printable ASCII + TAB (see
@@ -230,7 +230,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     /* withToken takes a static string; a rotating token goes through a provider on the
      * Bearer authenticator the client is built with. */
     // bhv: lifecycle017
-    @Test("with Token takes a token provider instead of a token")
+    @Test("a client built with a token provider asks it for the token")
     func testWithTokenTakesATokenProviderInsteadOfAToken() async throws {
         let server = try itemServer()
         defer { server.stop() }
@@ -282,7 +282,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // whitespace-ONLY rejection and not an over-eager "contains whitespace"
     // rejection that would break legitimate tokens.
     // bhv: lifecycle005
-    @Test("bearer rejects empty token")
+    @Test("a bearer authenticator refuses an empty token")
     func testBearerRejectsEmptyToken() async throws {
         let auth = try BearerAuthenticator(host: "{{{basePathLiteral}}}", token: "abc.def-123")
         let headers = try await auth.authHeaders()

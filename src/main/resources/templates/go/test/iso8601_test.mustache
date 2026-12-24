@@ -366,7 +366,7 @@ func TestIso8601_ADurationStringWithADayDesignatorIsRejected(t *testing.T) {
 
 // A duration fraction is never trimmed below three digits, so 1.5 seconds is 1.500s.
 // bhv: misc256
-func TestIso8601_ADurationFractionIsNeverTrimmedBelowThreeDigitsSo1Point5SecondsIsWritten1Point500s(t *testing.T) {
+func TestIso8601_ADurationFractionIsNeverTrimmedBelowThreeDigitsSo15SecondsIs1500s(t *testing.T) {
 	t.Parallel()
 	if got := {{packageName}}.MarshalDurationProtoJSON(1100 * time.Millisecond); got != "1.100s" {
 		t.Errorf("expected 1.100s, got %q", got)

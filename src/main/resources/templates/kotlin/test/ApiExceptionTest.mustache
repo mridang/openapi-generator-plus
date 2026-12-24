@@ -201,7 +201,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors021")
-    @DisplayName("null headers and body mark transport no response")
+    @DisplayName("an error with no headers and no body marks a transport failure with no response")
     fun nullHeadersAndBodyMarkTransportNoResponse() {
         // apierror-responsebody-headers-nullable-split: null is distinct from an
         // empty header map / empty body so a pre-response transport failure can
@@ -219,7 +219,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors019")
-    @DisplayName("is an exception subclass with status in its string form")
+    @DisplayName("an API error carries its status in its string form")
     fun isAnExceptionSubclassWithStatusInItsStringForm() {
         // message stays the detail message the exception was constructed with;
         // the response context is rendered by the string conversion, one
@@ -380,7 +380,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors020")
-    @DisplayName("network exceptions extend api exception with status zero")
+    @DisplayName("a network error is an API error with status zero")
     fun networkExceptionsExtendApiExceptionWithStatusZero() {
         // No HTTP response arrived, so the status is 0 and the transport
         // failure is kept as the cause. Both sit under ApiException so an
@@ -426,7 +426,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors025")
-    @DisplayName("a serialization error is an OpenAPI error")
+    @DisplayName("a serialization error is a root error of the SDK")
     fun serializationExceptionIsAOpenAPIException() {
         // SerializationException is-a {{errorPrefix}}, so callers can catch the whole
         // SDK error surface via the single branded root.
@@ -743,7 +743,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors017")
-    @DisplayName("reading the typed error body raises a serialization error for malformed JSON")
+    @DisplayName("the typed error body of a malformed JSON body raises a serialization error")
     fun getTypedErrorBodyThrowsForMalformedJson() {
         val ex = ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "{\"id\":")
 
@@ -782,7 +782,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors040")
-    @DisplayName("malformed request URL raises Argument Error")
+    @DisplayName("a malformed request URL raises an invalid argument error")
     fun errorBodyIsNullForANonJsonBody() {
         val ex = ApiException.fromResponse(500, ResponseHeaders.of(emptyMap()), "<html>oops</html>")
         assertNull(ex.errorBody)

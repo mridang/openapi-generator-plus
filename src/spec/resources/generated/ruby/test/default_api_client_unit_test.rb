@@ -246,7 +246,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: redirects016
-  it 'no Default Headers leaves the transport default headers off a request' do
+  it 'a request that opts out of default headers sends none of the transport default headers' do
     seen = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/echo') do |env|
@@ -490,7 +490,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: transport044
-  it 'joins multi value response headers' do
+  it 'keeps multi value response headers as separate values' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/multi-header') do
         [200, { 'x-custom-value' => 'val1, val2' }, 'ok']
@@ -825,7 +825,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: serializationwire044
-  it 'multipart filename non ascii emits rfc 5987' do
+  it 'a non-ASCII multipart filename is sent with an RFC 5987 encoded form' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
@@ -845,7 +845,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: serializationwire513
-  it 'a control character in a non ascii multipart filename becomes an underscore in the fallback' do
+  it 'a control character in a non ASCII multipart filename becomes an underscore in the fallback' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
@@ -884,7 +884,7 @@ describe 'DefaultApiClientUnit' do
   # name is interpolated raw (after CR/LF/NUL rejection and quote escaping)
   # and the part is built as binary, so the UTF-8 bytes survive intact.
   # bhv: serialization126
-  it 'a non ASCII multipart field name is preserved as UTF 8 in the part header' do
+  it 'a non ASCII multipart field name is preserved as UTF-8 in the part header' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
@@ -905,7 +905,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: serializationwire046
-  it 'multipart non ascii field name preserved as utf8' do
+  it 'a multipart field name with non-ASCII characters stays UTF-8 in the part header' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
@@ -1257,7 +1257,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: serializationwire512
-  it 'a multipart filename of ascii characters with a tab has no filename star' do
+  it 'a multipart filename of ASCII characters with a tab has no filename star' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
@@ -1273,7 +1273,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: serializationwire036
-  it 'is case insensitive on the extension' do
+  it 'a file extension is matched to its media type without regard to case' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
@@ -1319,7 +1319,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: errors040
-  it 'malformed request URL raises ArgumentError' do
+  it 'a malformed request URL raises an invalid argument error' do
     client = Petstore::Client::DefaultApiClient.new
     err = assert_raises(ArgumentError) { client.send_request('GET', 'http://[::1/x', {}, nil) }
     _(err.message).must_include 'Invalid request URL'
@@ -1328,7 +1328,7 @@ describe 'DefaultApiClientUnit' do
   # ── Response charset decoding (Gap H) ──
 
   # bhv: serialization119
-  it 'a response body decodes with its declared charset falling back to UTF 8' do
+  it 'a response body decodes with its declared charset falling back to UTF-8' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/shift-jis') do
         [200, { 'content-type' => 'text/plain; charset=Shift_JIS' }, "\x82\xA0".b]
@@ -1354,7 +1354,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: misc237
-  it 'an ISO 8859 1 error response body decodes to UTF 8 text in the error' do
+  it 'an ISO 8859 1 error response body decodes to UTF-8 text in the error' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/latin1-error') do
         [400, { 'content-type' => 'text/plain; charset=ISO-8859-1' }, "caf\xE9".b]
@@ -1396,7 +1396,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: serializationwire034
-  it 'defaults to UTF 8 when no charset is declared' do
+  it 'a response body with no declared charset is decoded as UTF-8' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/no-charset') do
         [200, { 'content-type' => 'text/plain' }, 'héllo']
@@ -1409,7 +1409,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: serializationwire035
-  it 'falls back to utf8 when charset is unknown' do
+  it 'a response body with an unknown charset is decoded as UTF-8' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/bogus') do
         [200, { 'content-type' => 'text/plain; charset=not-a-real-charset' }, 'hello']
@@ -1530,7 +1530,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: redirects014
-  it 'no redirect false follows redirects as before' do
+  it 'a call that does not turn redirects off follows redirects as before' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/token') do
         [200, { 'content-type' => 'application/json' }, '{"access_token":"ok"}']
@@ -1795,7 +1795,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: redirects023
-  it 'the client returns the last 3xx without a location when the redirect budget is used up' do
+  it 'the client returns the last 3xx without a Location when the redirect budget is used up' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/a') { [302, { 'location' => 'http://localhost/b' }, ''] }
       stub.get('/b') { [302, { 'content-type' => 'text/plain' }, 'terminal'] }
@@ -1870,7 +1870,7 @@ describe 'DefaultApiClientUnit' do
   # ── Bucket 3: use-after-close raises loudly ──
 
   # bhv: lifecycle023
-  it 'calling send after close raises the invalid state error' do
+  it 'sending a request after the client is closed raises the invalid-state error' do
     # After #close releases the connection pool the client is dead; a
     # subsequent send_request MUST raise the invalid-state RuntimeError
     # rather than lazily rebuilding a connection (which would make close a
@@ -2097,7 +2097,7 @@ describe 'DefaultApiClientUnit' do
   # must fail fast at construction with an ArgumentError rather than silently
   # falling back to the system trust store (security theater).
   # bhv: errors041
-  it 'non existent caCertPath raises ArgumentError at construction' do
+  it 'a CA certificate path that does not exist raises an argument error at construction' do
     transport = Petstore::Client::TransportOptions.builder.ca_cert_path('/nonexistent/ca.pem').build
     err = assert_raises(ArgumentError) do
       Petstore::Client::DefaultApiClient.new(transport)
@@ -2260,7 +2260,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: transport031
-  it 'connect deadline raises network timeout exception' do
+  it 'a connect deadline raises a network timeout error' do
     # Faraday's net_http adapter wraps Net::OpenTimeout in ConnectionFailed.
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/connect-timeout') do
@@ -2798,7 +2798,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: transport029
-  it 'a response body that stalls after the headers raises NetworkTimeoutException' do
+  it 'a response body that stalls after the headers raises a network timeout error' do
     port, thread = serve_once do |socket|
       socket.print("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{\"a\":")
       sleep 1.5
@@ -3406,7 +3406,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: retries018
-  it 'maxRetries 0 sends the request once' do
+  it 'a retry limit of 0 sends the request once' do
     outcome, envs, delays = run_retry_probe(options: single_attempt) { [503, {}, 'busy'] }
 
     _(outcome.status_code).must_equal 503
@@ -3449,14 +3449,14 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: retries023
-  it 'retry After is capped at 60 seconds' do
+  it 'a Retry-After delay is capped at 60 seconds' do
     _outcome, _envs, delays = run_retry_probe(options: long_budget, &ok_after(1, [503, { 'Retry-After' => '3600' }, 'later']))
 
     _(delays).must_equal [60.0]
   end
 
   # bhv: clock005
-  it 'the retry budget ends the call once the injected clock passes the timeout so no further attempt is sent' do
+  it 'the retry budget ends a call with its last response once the injected clock passes the timeout' do
     clock = FakeClock.new(1000.0)
     envs = []
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
@@ -3478,7 +3478,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: clock007
-  it 'a Retry-After HTTP date is waited out on the injected clock as the time left until that date' do
+  it 'a retry after given as an HTTP date is counted on the injected clock' do
     clock = FakeClock.new(1_800_000_000.0)
     date = (clock.now.utc + 30).httpdate
     answer = ok_after(1, [503, { 'retry-after' => date }, 'later'])
@@ -3509,7 +3509,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: retries022
-  it 'retry After as an HTTP date is honoured' do
+  it 'a Retry-After header given as an HTTP date is honoured' do
     date = (Time.now.utc + 30).httpdate
     _outcome, _envs, delays = run_retry_probe(options: long_budget, &ok_after(1, [503, { 'retry-after' => date }, 'later']))
 
@@ -3764,7 +3764,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: redirects026
-  it 'raises ApiException when maxRedirects is exceeded' do
+  it 'exceeding the redirect limit raises an API error' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/loop') do
         [302, { 'location' => 'http://localhost/loop' }, '']
@@ -4044,7 +4044,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: transport075
-  it 'decodes a zstd body whose frame does not declare its size, whatever the expansion ratio' do
+  it 'a zstd body whose frame does not declare its size is decoded whatever the expansion ratio' do
     skip 'the zstd-ruby gem is not installed' unless defined?(Zstd::StreamWriter)
 
     payload = 'a' * 4_000_000
@@ -4206,7 +4206,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: misc129
-  it 'a proxy credential the sdk adds is not sent again when a redirect moves an https request to another origin' do
+  it 'a proxy credential the SDK adds is not sent again when a redirect changes origin' do
     seen = []
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/start') do |env|

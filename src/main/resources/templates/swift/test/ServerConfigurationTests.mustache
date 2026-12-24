@@ -80,7 +80,7 @@ import Testing
     /* An absent value cannot be passed for an enum variable; the empty value that stands for it is refused, never
        substituted by the default. */
     // bhv: misc260
-    @Test("passing nil for an enum variable is rejected with an error instead of being substituted")
+    @Test("passing null for an enum variable is rejected with an error instead of being substituted")
     func testPassingNilForAnEnumVariableIsRejectedWithAnErrorInsteadOfBeingSubstituted() throws {
         let server = ServerConfiguration(
             urlTemplate: "https://{env}.api.example.com",
