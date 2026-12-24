@@ -245,6 +245,10 @@ public final class DecidedModel {
         private boolean notedReadOnly;
         private boolean notedWriteOnly;
         private boolean inherited;
+        private boolean threeState;
+        private boolean undefaulted;
+        @Nullable
+        private String valueAccess;
         private final boolean redacted;
         @Nullable
         private final ModelId enumModel;
@@ -286,7 +290,7 @@ public final class DecidedModel {
         public Field withDefault(String text) {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, text, boxed, readOnly, writeOnly, doc, equality,
                     annotationLines, required, nullable, true, deprecated, false, deprecated, redacted, enumModel)
-                    .inheritedIf(inherited).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index).stored(storedTypeText)
+                    .inheritedIf(inherited).marked(marks).partially(threeState, undefaulted, valueAccess).copying(copyArguments).wireLiteral(wireLiteral).index(index).stored(storedTypeText)
                     .annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).constantAs(this).spelledAs(this);
         }
 
@@ -294,7 +298,7 @@ public final class DecidedModel {
         public Field withInherited() {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText, boxed, readOnly, writeOnly, doc,
                     equality, annotationLines, required, nullable, absentable, obsolete, guarded, deprecated,
-                    redacted, enumModel).inheritedIf(true).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index).stored(storedTypeText)
+                    redacted, enumModel).inheritedIf(true).marked(marks).partially(threeState, undefaulted, valueAccess).copying(copyArguments).wireLiteral(wireLiteral).index(index).stored(storedTypeText)
                     .annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).constantAs(this).spelledAs(this);
         }
 
@@ -452,7 +456,7 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText,
                     boxed, readOnly, writeOnly, doc, equality, annotationLines, required, nullable, absentable,
                     obsolete, guarded, deprecated, redacted, enumModel)
-                    .inheritedIf(inherited).marked(marks).stored(storedTypeText).wireLiteral(wireLiteral).index(index).annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).spelledAs(this);
+                    .inheritedIf(inherited).marked(marks).partially(threeState, undefaulted, valueAccess).stored(storedTypeText).wireLiteral(wireLiteral).index(index).annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).spelledAs(this);
         }
 
         private Field spelledAs(Field other) {
@@ -759,7 +763,7 @@ public final class DecidedModel {
         /** The expressions that read and write the field, by the name of their rule set. */
         public java.util.Map<String, String> coded() {
             final Shape value = shape();
-            return value == null ? java.util.Map.of() : value.codedAs(name(), String.valueOf(wireLiteral()));
+            return value == null ? java.util.Map.of() : value.codedAs(valueAccess(), String.valueOf(wireLiteral()));
         }
 
         /** What the field's value is: the scalar, container or referenced kind a codec branches on. */
@@ -885,6 +889,35 @@ public final class DecidedModel {
         /** The printed type without the presence cell: the type of the stored value. */
         public String bareType() {
             return marks.bareType;
+        }
+
+        /** This field as a property of a partial update (D460): whether its states are apart, and it takes no default. */
+        Field partially(boolean statesApart, boolean noDefault, @Nullable String access) {
+            this.valueAccess = access;
+            this.threeState = statesApart;
+            this.undefaulted = noDefault;
+            return this;
+        }
+
+        /**
+         * The expression that reads the value of the field, null when it has none: its name, or what the
+         * language reads a three-state field by (D460).
+         */
+        public String valueAccess() {
+            return valueAccess == null ? name() : valueAccess;
+        }
+
+        /** True for a property of a partial update, whose schema default is never sent for the caller (D460). */
+        public boolean undefaulted() {
+            return undefaulted;
+        }
+
+        /**
+         * True for an optional nullable property of a JSON PATCH body, when the run asks for it (D460): an
+         * absent key, an explicit null and a value are three states, read and written as what they are.
+         */
+        public boolean threeState() {
+            return threeState;
         }
 
         /** True when a null of this field is written as an explicit JSON null (D222). */
@@ -1724,6 +1757,11 @@ public final class DecidedModel {
     /** True when a field is a list of date-times. */
     public boolean hasDateTimeItems() {
         return fields.stream().anyMatch(Field::dateTimeItems);
+    }
+
+    /** True when the model has a field whose absent, null and set states are apart (D460). */
+    public boolean hasThreeState() {
+        return fields.stream().anyMatch(Field::threeState);
     }
 
     /** True when a null of a field is written as a JSON null and the field is not the any type. */

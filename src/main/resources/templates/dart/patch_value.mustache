@@ -1,0 +1,53 @@
+{{>api_info}}
+
+import 'package:collection/collection.dart';
+
+/// An optional nullable property of a PATCH body, which is absent, null or a
+/// value.
+///
+/// An absent property is not written, so the server leaves it as it is. A null
+/// one is written as `null`, so the server clears it.
+final class {{threeStateType}}<T extends Object> {
+  /// Whether the property is left out of the body.
+  final bool isAbsent;
+
+  /// The value, or null when the property is absent or null.
+  final T? value;
+
+  /// A property that is left out of the body.
+  const {{threeStateType}}.absent()
+      : isAbsent = true,
+        value = null;
+
+  /// A property that is written as `null`.
+  const {{threeStateType}}.ofNull()
+      : isAbsent = false,
+        value = null;
+
+  /// A property that is written with a value.
+  const {{threeStateType}}.of(T this.value) : isAbsent = false;
+
+  /// A property that is written as [value], or as `null` when it is null.
+  const {{threeStateType}}.ofNullable(this.value) : isAbsent = false;
+
+  /// Whether the property is written as `null`.
+  bool get isNull => !isAbsent && value == null;
+
+  /// Equal when both are absent, both are null, or both hold equal values;
+  /// lists and maps are compared element by element.
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is {{threeStateType}} &&
+        isAbsent == other.isAbsent &&
+        const DeepCollectionEquality().equals(value, other.value);
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(isAbsent, const DeepCollectionEquality().hash(value));
+
+  /// The value as text, `null` or `absent`.
+  @override
+  String toString() => isAbsent ? 'absent' : '$value';
+}

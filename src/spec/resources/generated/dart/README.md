@@ -509,6 +509,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `setPetAvatarThumbnail` | `PUT /pet/{petId}/avatar/thumbnail` | none |
 | `setPetPreferences` | `POST /pet/{petId}/preferences` | none |
 | `updatePet` | `PUT /pet/{petId}` | none |
+| `updatePetProfile` | `PATCH /pet/{petId}/profile` | none |
 | `uploadPetCertificate` | `POST /pet/{petId}/certificate` | none |
 | `uploadPetDocument` | `POST /pet/{petId}/documents` | none |
 | `uploadPetDocumentOctet` | `POST /pet/{petId}/documents` | none |

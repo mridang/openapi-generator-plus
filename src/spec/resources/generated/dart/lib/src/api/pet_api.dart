@@ -32,6 +32,7 @@ import '../models/pet_note_page.dart';
 import '../models/pet_offset_page.dart';
 import '../models/pet_page_number_page.dart';
 import '../models/pet_passport.dart';
+import '../models/pet_profile_update.dart';
 import '../models/pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.dart';
 import '../models/pet_treatment.dart';
 import '../models/photo.dart';
@@ -88,6 +89,7 @@ import 'options/set_pet_avatar_png_options.dart';
 import 'options/set_pet_avatar_thumbnail_options.dart';
 import 'options/set_pet_preferences_options.dart';
 import 'options/update_pet_options.dart';
+import 'options/update_pet_profile_options.dart';
 import 'options/upload_pet_certificate_options.dart';
 import 'options/upload_pet_document_options.dart';
 import 'options/upload_pet_document_octet_options.dart';
@@ -763,6 +765,17 @@ abstract interface class PetApiInterface {
     int petId,
     Pet pet,
     UpdatePetOptions? options,
+  );
+  Future<void> updatePetProfile(
+    int petId,
+    PetProfileUpdate petProfileUpdate,
+    UpdatePetProfileOptions? options,
+  );
+
+  Future<ApiResult<void>> updatePetProfileWithHttpInfo(
+    int petId,
+    PetProfileUpdate petProfileUpdate,
+    UpdatePetProfileOptions? options,
   );
   Future<ApiResponse> uploadPetCertificate(
     int petId,
@@ -6027,6 +6040,81 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
+    );
+  }
+
+  /// Update a part of a pet's profile
+  /// A property that is left out keeps its value, and a property that is null is cleared.
+  /// `petId` ID of the pet to update
+  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  @override
+  Future<void> updatePetProfile(
+    int petId,
+    PetProfileUpdate petProfileUpdate,
+    UpdatePetProfileOptions? options,
+  ) async {
+    await updatePetProfileWithHttpInfo(petId, petProfileUpdate, options);
+  }
+
+  /// Performs the updatePetProfile operation and returns the full API result.
+  @override
+  Future<ApiResult<void>> updatePetProfileWithHttpInfo(
+    int petId,
+    PetProfileUpdate petProfileUpdate,
+    UpdatePetProfileOptions? options,
+  ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
+    var path = '/pet/{petId}/profile';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'petId'
+      '}',
+      serializeStyled(
+        'petId',
+        petId,
+        'path',
+        'integer',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object requestBody = petProfileUpdate;
+
+    return invokeApiForResult<void>(
+      method: 'PATCH',
+      operation: 'PetApi.updatePetProfile',
+      operationId: 'updatePetProfile',
+      urlTemplate: '/pet/{petId}/profile',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/json',
+      returnType: '',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
     );
   }
 

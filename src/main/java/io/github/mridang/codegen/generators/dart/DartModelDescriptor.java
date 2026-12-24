@@ -183,6 +183,8 @@ public final class DartModelDescriptor {
             .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
             .fieldCell(Presence.OPTIONAL, new FieldCell("{0}?", "", IfIndirect.SKIP))
             .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
+            .threeStateFieldCell(new FieldCell(ModelDescriptor.THREE_STATE_TYPE + "<{0}>", "", IfIndirect.SKIP),
+                    "{0}.value")
             .literal(Literal.Kind.STRING, "'{0}'")
             // A Dart string interpolates $ and a single-quoted one cannot hold a raw line break.
             .stringEscape(ModelDescriptor.StringEscape.ECMASCRIPT)
@@ -244,6 +246,7 @@ public final class DartModelDescriptor {
             .apiLayout("lib/src/api")
             // The api template's imports loop needs the SDK import of Uint8List.
             .importFor(SensitiveValues.TYPE_NAME, "../secret_string.dart")
+            .importFor(ModelDescriptor.THREE_STATE_TYPE, "../patch_value.dart")
             .importFor("Uint8List", "dart:typed_data")
             .importFor("base64Encode", "dart:convert")
             .importFor("DeepCollectionEquality", "package:collection/collection.dart")

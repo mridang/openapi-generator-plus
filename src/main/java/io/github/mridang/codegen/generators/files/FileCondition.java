@@ -13,6 +13,8 @@ public enum FileCondition {
     TESTS,
     /** The spec-independent unit tests are generated (generateTests or generateUnitTests). */
     UNIT_TESTS,
+    /** An optional nullable property of a JSON PATCH body holds three states (threeStateOptional). */
+    THREE_STATE,
     /** The quickstart example is generated (generateExamples). */
     EXAMPLES,
     /** A security scheme is HTTP basic. */

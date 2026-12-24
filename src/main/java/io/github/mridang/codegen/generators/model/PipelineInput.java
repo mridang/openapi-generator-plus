@@ -31,6 +31,7 @@ public final class PipelineInput {
     private final Map<String, String> tokens;
     private final UnaryOperator<String> layout;
     private final Map<String, String> discriminatorDefaults;
+    private final Set<String> partialSchemas;
 
     /**
      * @param sanitizer turns a raw word into one made of letters, digits and underscores only
@@ -70,6 +71,17 @@ public final class PipelineInput {
     public PipelineInput(UnaryOperator<String> sanitizer, Map<String, String> symbolNames,
             Set<String> runtimeTypeNames, Map<String, String> tokens, UnaryOperator<String> layout,
             Map<String, String> discriminatorDefaults) {
+        this(sanitizer, symbolNames, runtimeTypeNames, tokens, layout, discriminatorDefaults, Set.of());
+    }
+
+    /**
+     * @param partialSchemas the component schemas a JSON PATCH body carries, when the run keeps their
+     *     absent, null and set properties apart (D460), otherwise empty
+     */
+    public PipelineInput(UnaryOperator<String> sanitizer, Map<String, String> symbolNames,
+            Set<String> runtimeTypeNames, Map<String, String> tokens, UnaryOperator<String> layout,
+            Map<String, String> discriminatorDefaults, Set<String> partialSchemas) {
+        this.partialSchemas = Collections.unmodifiableSet(new LinkedHashSet<>(partialSchemas));
         this.discriminatorDefaults = Collections.unmodifiableMap(new LinkedHashMap<>(discriminatorDefaults));
         this.tokens = Collections.unmodifiableMap(new LinkedHashMap<>(tokens));
         this.layout = Objects.requireNonNull(layout, "layout");
@@ -81,6 +93,11 @@ public final class PipelineInput {
     /** The pattern with the run's layout placeholders filled. */
     public String layout(String pattern) {
         return layout.apply(pattern);
+    }
+
+    /** The component schemas whose optional properties are those of a partial update (D460). */
+    public Set<String> partialSchemas() {
+        return partialSchemas;
     }
 
     /** The sanitised form of {@code raw}. */

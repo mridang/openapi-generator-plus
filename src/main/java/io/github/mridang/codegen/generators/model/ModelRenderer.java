@@ -190,7 +190,7 @@ public final class ModelRenderer {
                 runtime = descriptor.runtimeScalar(s.kind(), s.wire());
             }
             DecidedModel.Field field = view.fields().get(i);
-            String cell = descriptor.fieldCell(f.presence(), declaresDefault(f)).type()
+            String cell = cell(f, declaresDefault(f)).type()
                     .replace(HOLE, annotationText(f.type(), false));
             field.annotated(new DecidedModel.Annotation(cell, runtime == null ? typeText(f.type()) : runtime,
                     inline == null ? "" : open.toString(), inline == null ? "" : close.toString(), inline));
@@ -791,7 +791,7 @@ public final class ModelRenderer {
                 def = descriptor.constantPrefix() + def;
             }
         }
-        FieldCell cell = descriptor.fieldCell(f.presence(), declaredDefault != null);
+        FieldCell cell = cell(f, declaredDefault != null);
         String name = decisions.fieldName(owner, index);
         boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
         boolean nullable = f.presence() == Presence.REQUIRED_NULLABLE || f.presence() == Presence.OPTIONAL_NULLABLE;
@@ -807,7 +807,8 @@ public final class ModelRenderer {
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
                 equality(name, f), annotationLines(f.type()), required, nullable, absentable, obsolete,
                 guarded, f.deprecated(), f.secret() && descriptor.redactsSecrets(), enumModel)
-                .marked(marks(owner, index, f)).wireLiteral(descriptor.escapeString(f.wireName())).index(index)
+                .marked(marks(owner, index, f)).partially(f.threeState(), f.undefaulted(),
+                        f.threeState() ? descriptor.threeStateValue(name) : null).wireLiteral(descriptor.escapeString(f.wireName())).index(index)
                 .constantly(f.constant()).runtimeDefault(runtime).bodyAssigns(descriptor.bodyAssignsRuntimeDefaults()).deferring(builtPerInstance(f.type()))
                 .stored(holdsEnum(f.type()) ? storedTypeText(f.type()) : null);
     }
@@ -899,7 +900,7 @@ public final class ModelRenderer {
                 parameter = bare;
             } else if (container) {
                 property = hasDefault && !(required && nullable)
-                        ? bare : descriptor.fieldCell(f.presence()).type().replace(HOLE, bare);
+                        ? bare : cell(f, false).type().replace(HOLE, bare);
                 parameter = hasDefault ? descriptor.fieldCell(Presence.OPTIONAL).type().replace(HOLE, bare) : property;
             } else {
                 Presence cell = f.presence();
@@ -907,7 +908,7 @@ public final class ModelRenderer {
                         && descriptor.defaultedTakeRequiredCell() && !namedReference(t)) {
                     cell = Presence.REQUIRED;
                 }
-                property = descriptor.fieldCell(cell, hasDefault).type().replace(HOLE, bare);
+                property = (f.threeState() ? descriptor.threeStateFieldCell() : descriptor.fieldCell(cell, hasDefault)).type().replace(HOLE, bare);
                 // A default computed at run time cannot be a signature default, so the parameter
                 // takes null and the constructor assigns the default.
                 parameter = defaultText != null && descriptor.bodyAssignsRuntimeDefaults()
@@ -1017,12 +1018,21 @@ public final class ModelRenderer {
      */
     @Nullable
     private Literal effectiveDefault(Model.Field f) {
+        // A partial update sends what the caller set and nothing else; a constant is no choice of the caller.
+        if (f.undefaulted()) {
+            return null;
+        }
         if (f.defaultValue() != null || f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE || !descriptor.followsReferencedDefaults()
                 || !(f.type() instanceof TypeNode.Ref)) {
             return f.defaultValue();
         }
         Model target = graph.models().get(((TypeNode.Ref) f.type()).target());
         return target instanceof EnumModel enumModel ? enumModel.defaultValue() : null;
+    }
+
+    /** The cell of a field: the three-state one of a PATCH body, else the one of its presence and default. */
+    private FieldCell cell(Model.Field f, boolean defaulted) {
+        return f.threeState() ? descriptor.threeStateFieldCell() : descriptor.fieldCell(f.presence(), defaulted);
     }
 
     /** True when the field takes no default of its kind, or its text is no value of a typed kind. */
@@ -1129,7 +1139,8 @@ public final class ModelRenderer {
         boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
         Model.Field nullable = new Model.Field(f.wireName(), f.type(), Presence.of(required, true), f.defaultValue(),
                 f.readOnly(), f.writeOnly(), f.deprecated(), f.doc(), f.secret());
-        return f.constant() ? nullable.asConstant() : nullable;
+        Model.Field marked = f.constant() ? nullable.asConstant() : nullable;
+        return f.partial() ? marked.asPartial(f.threeState()) : marked;
     }
 
     private static boolean holdsAnyValue(TypeNode t) {
@@ -1163,7 +1174,7 @@ public final class ModelRenderer {
         boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
         boolean nullable = f.presence() == Presence.REQUIRED_NULLABLE
                 || f.presence() == Presence.OPTIONAL_NULLABLE;
-        boolean writesNull = nullable && (required || f.defaultValue() != null);
+        boolean writesNull = nullable && !f.threeState() && (required || f.defaultValue() != null);
         String bare = boxedText(fieldTypeText(f.type()), decisions.boxed(owner, index), owner + " field " + index);
         ModelDescriptor.Container kind = null;
         if (f.type() instanceof TypeNode.ListOf) {
@@ -1710,7 +1721,7 @@ public final class ModelRenderer {
         if (container && descriptor.nilableContainers()) {
             return descriptor.ifNilableContainer(f.presence()).replace(HOLE, base);
         }
-        FieldCell cell = descriptor.fieldCell(f.presence(), declaresDefault(f));
+        FieldCell cell = cell(f, declaresDefault(f));
         if (boxed && cell.ifIndirect() == IfIndirect.SKIP && cell.type().equals(HOLE)) {
             return base;
         }
@@ -1734,7 +1745,7 @@ public final class ModelRenderer {
             printed = descriptor.uniqueItemsField()
                     .replace(HOLE, typeText(((TypeNode.ListOf) f.type()).item()));
         }
-        FieldCell cell = descriptor.fieldCell(f.presence(), declaresDefault(f));
+        FieldCell cell = cell(f, declaresDefault(f));
         // A cell that skips the boxing because it is itself an indirection holds the unboxed value.
         boolean indirect = cell.ifIndirect() == IfIndirect.SKIP && !cell.type().equals(HOLE);
         return boxedText(printed, decisions.boxed(owner, index) && !indirect, owner + " field " + index);

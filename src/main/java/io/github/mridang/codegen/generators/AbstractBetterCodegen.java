@@ -423,6 +423,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         + "when it is ready to keep the directory (default: false).")
                 .defaultValue("false"));
 
+        cliOptions.add(CliOption.newBoolean("threeStateOptional",
+                "Whether an optional nullable property of a JSON PATCH request body keeps an absent key, "
+                        + "an explicit null and a value apart, so a partial update can clear a field, and "
+                        + "whether the optional properties of such a body are sent only when the caller sets "
+                        + "them, without their schema default (default: false).")
+                .defaultValue("false"));
+
         cliOptions.add(CliOption.newString("sseTerminator",
                 "The data value that ends a server-sent event stream when it arrives and "
                         + "is not delivered, such as [DONE]. Printable ASCII without quotes, "
@@ -910,6 +917,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         additionalProperties.put("generateExamples", generateExamples);
 
+        threeStateOptional = additionalProperties.containsKey("threeStateOptional")
+                && Boolean.parseBoolean(additionalProperties.get("threeStateOptional").toString());
+        additionalProperties.put("threeStateOptional", threeStateOptional);
+        additionalProperties.put("threeStateType", ModelDescriptor.THREE_STATE_TYPE);
+
         final Object terminator = additionalProperties.get("sseTerminator");
         final String sseTerminator = terminator == null ? "" : terminator.toString();
         if (!SSE_TERMINATOR.matcher(sseTerminator).matches()) {
@@ -983,6 +995,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         known.put(FileCondition.TESTS, generateTests);
         known.put(FileCondition.UNIT_TESTS, emitUnitTests());
         known.put(FileCondition.EXAMPLES, generateExamples);
+        known.put(FileCondition.THREE_STATE, threeStateOptional);
         known.put(FileCondition.BASIC, hasBasicAuth);
         known.put(FileCondition.BEARER, hasBearerAuth);
         known.put(FileCondition.API_KEY, hasApiKeyAuth);
@@ -2313,6 +2326,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** The Discriminator Object {@code defaultMapping} per component schema, read raw (#87). */
     private Map<String, String> discriminatorDefaults = Map.of();
+
+    /** Whether the optional nullable properties of a JSON PATCH body hold three states (D460). */
+    private boolean threeStateOptional;
+
+    /** The schemas a JSON PATCH body carries when {@link #threeStateOptional} is set, otherwise none (D460). */
+    private Set<String> partialSchemas = Set.of();
 
     /**
      * Returns the default value expression for a schema, handling
@@ -5538,6 +5557,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // The pagination helpers: dart writes a Page and a Paginator file of its own.
         names.add("Page");
         names.add("Paginator");
+        if (threeStateOptional) {
+            names.add(ModelDescriptor.THREE_STATE_TYPE);
+        }
         names.add(Objects.toString(additionalProperties.get("clientClassName"), "Client"));
         return names;
     }
@@ -7748,6 +7770,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             flattenWrapperChains(openAPI.getComponents().getSchemas());
             mergeScalarAllOf(openAPI.getComponents().getSchemas());
             DiscriminatorWiring.deriveMappings(openAPI.getComponents().getSchemas());
+            if (threeStateOptional) {
+                partialSchemas = RequestBodyReach.patchSchemaNames(openAPI);
+                // Both hold the set by value, and a rule that ran before this point may have built them.
+                pipelineInput = null;
+                sharedResult = null;
+            }
             assignUniqueModelNames(openAPI.getComponents().getSchemas().keySet());
         }
         if (openAPI != null) {
@@ -10816,7 +10844,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 tokens.put("moduleName", String.valueOf(module));
             }
             pipelineInput = new PipelineInput(this::sanitizeName, specialCharReplacements,
-                    allSdkOwnTypeNames(), tokens, this::expandModelLayout, discriminatorDefaults);
+                    allSdkOwnTypeNames(), tokens, this::expandModelLayout, discriminatorDefaults, partialSchemas);
         }
         return pipelineInput;
     }
@@ -11197,6 +11225,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             prop.name = field.name();
                             if (descriptor.decidedDefaults() && field.defaultText() != null) {
                                 prop.defaultValue = field.defaultText();
+                            }
+                            if (field.undefaulted()) {
+                                prop.defaultValue = null;
+                                prop.vendorExtensions.remove("siblingDefaultIsEnum");
                             }
                             final DecidedModel inlineEnum = enumOwners.contains(owner.key())
                                     ? inlineEnumOf(decided, owner, prop.baseName) : null;

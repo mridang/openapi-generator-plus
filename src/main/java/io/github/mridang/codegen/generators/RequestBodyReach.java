@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -39,10 +40,22 @@ public final class RequestBodyReach {
      * @return the schema names in the order they were found; empty when there is no document
      */
     public static Set<String> schemaNames(@Nullable OpenAPI openAPI) {
+        return openAPI == null ? new LinkedHashSet<>() : reach(openAPI, false);
+    }
+
+    /**
+     * Finds the names of the component schemas reachable from a JSON request body of a PATCH operation:
+     * the bodies of a partial update, where an absent key, a null and a value mean three things (D460).
+     *
+     * @param openAPI the document, or null
+     * @return the schema names in the order they were found; empty when there is no document
+     */
+    public static Set<String> patchSchemaNames(@Nullable OpenAPI openAPI) {
+        return openAPI == null ? new LinkedHashSet<>() : reach(openAPI, true);
+    }
+
+    private static Set<String> reach(OpenAPI openAPI, boolean jsonPatchBodiesOnly) {
         final Set<String> reached = new LinkedHashSet<>();
-        if (openAPI == null) {
-            return reached;
-        }
         final Components components = openAPI.getComponents();
         final Map<String, Schema> schemas = components == null || components.getSchemas() == null
                 ? Map.of()
@@ -51,7 +64,9 @@ public final class RequestBodyReach {
         final List<RequestBody> bodies = new ArrayList<>();
         if (openAPI.getPaths() != null) {
             for (final PathItem item : openAPI.getPaths().values()) {
-                for (final Operation operation : item.readOperations()) {
+                final List<Operation> operations = !jsonPatchBodiesOnly ? item.readOperations()
+                        : item.getPatch() == null ? List.of() : List.of(item.getPatch());
+                for (final Operation operation : operations) {
                     if (operation.getRequestBody() != null) {
                         bodies.add(operation.getRequestBody());
                     }
@@ -59,7 +74,7 @@ public final class RequestBodyReach {
             }
         }
         for (final RequestBody body : bodies) {
-            collect(resolve(body, components), pending);
+            collect(resolve(body, components), jsonPatchBodiesOnly, pending);
         }
         boolean grew = true;
         while (grew) {
@@ -110,16 +125,24 @@ public final class RequestBodyReach {
         return body;
     }
 
-    private static void collect(RequestBody body, Deque<String> pending) {
+    private static void collect(RequestBody body, boolean jsonOnly, Deque<String> pending) {
         final Content content = body.getContent();
         if (content == null) {
             return;
         }
-        for (final MediaType media : content.values()) {
-            if (media.getSchema() != null) {
-                walk(media.getSchema(), pending);
+        for (final Map.Entry<String, MediaType> media : content.entrySet()) {
+            if (media.getValue().getSchema() != null && (!jsonOnly || isJson(media.getKey()))) {
+                walk(media.getValue().getSchema(), pending);
             }
         }
+    }
+
+    /** Whether a media type is JSON or has the {@code +json} suffix, whatever parameters it carries. */
+    private static boolean isJson(String mediaType) {
+        final int parameters = mediaType.indexOf(';');
+        final String bare = (parameters < 0 ? mediaType : mediaType.substring(0, parameters))
+                .trim().toLowerCase(Locale.ROOT);
+        return bare.equals("application/json") || bare.endsWith("+json");
     }
 
     /** Queues every schema the given schema names, and walks the schemas written inline inside it. */

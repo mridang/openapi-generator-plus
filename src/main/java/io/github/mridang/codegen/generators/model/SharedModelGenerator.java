@@ -222,6 +222,6 @@ public final class SharedModelGenerator {
      * @return the result, whose stages run on demand
      */
     public static Result resolve(Map<String, Schema<?>> components, ModelDescriptor descriptor, PipelineInput input) {
-        return new Result(ModelResolver.run(components, descriptor), descriptor, input);
+        return new Result(ModelResolver.run(components, descriptor, input.partialSchemas()), descriptor, input);
     }
 }
