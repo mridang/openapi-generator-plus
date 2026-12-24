@@ -1617,6 +1617,8 @@ A C# `anyOf` also has a typed factory per variant (`ReadingLevel.FromLong`), as 
 
 No text carries parser detail or the name of a class of the platform.
 
+Go writes the two discriminator texts and the CA texts with a lowercase first letter, because its linter (ST1005) refuses a capitalised error string; that is the one forced difference.
+
 ## D403: Behaviour that was left to each SDK
 
 **Context.** Several cases had no shared rule, and each SDK did something different ([#735](https://github.com/mridang/openapi-generator-plus/issues/735), [#749](https://github.com/mridang/openapi-generator-plus/issues/749), [#754](https://github.com/mridang/openapi-generator-plus/issues/754), [#755](https://github.com/mridang/openapi-generator-plus/issues/755), [#719](https://github.com/mridang/openapi-generator-plus/issues/719), [#801](https://github.com/mridang/openapi-generator-plus/issues/801), [#802](https://github.com/mridang/openapi-generator-plus/issues/802), [#806](https://github.com/mridang/openapi-generator-plus/issues/806)).
@@ -1645,29 +1647,55 @@ No text carries parser detail or the name of a class of the platform.
 - Several cookie credentials are written in the order of the security requirement, never sorted, and an empty `Cookie` header from the caller is treated as absent.
 - The API class carries the tag description and the tag's external documentation in every SDK that has a class (Dart documents the class, not the interface), and a deprecated operation is marked on the interface member wherever the language has one (Go and Python included).
 
-## D430: Three-state optional and nullable properties are an opt-in of PATCH request bodies (design, not yet built)
+## D420: A bad CA certificate file is refused where the client is made, with the text of D79
+
+**Context.** A CA certificate file that is missing or does not parse was refused when the options were built in Go and Rust and when the client was made in the other ten SDKs, and the reason for a file with no PEM block had three forms ([#763](https://github.com/mridang/openapi-generator-plus/issues/763)). D73 did not name the point.
+
+**Options.** (1) Refuse at the options build in all twelve, which means reading a file in a value builder. (2) Refuse when the client is made in all twelve. (3) Refuse when the client is made, and where the client constructor cannot fail or the options already hold the parsed bytes, refuse when the options are built.
+
+**Decision.** Option 3. The point is the construction of the client, the first step that can fail before a request is sent. Go (`NewDefaultApiClient` returns no error) and Rust (the options hold the certificate bytes) refuse it in `Build()` of the options, which is the step that makes the same options usable by a client. The text is the one of D79 in all twelve: `failed to read CA certificate from "<path>": <cause>` for a file that cannot be read, and `failed to parse CA certificate from "<path>": no PEM blocks found` for a file that holds no `-----BEGIN ` marker. A file that holds a marker and does not parse says the cause of the platform. The words `or unparseable` are not used.
+
+**Consequences.** Java, Kotlin and Python now say `no PEM blocks found` for a file with no PEM block; their tests compare the whole text.
+
+## D421: A supplied HTTP client refuses a proxy, a CA path and `verifySsl(false)`, with one sentence
+
+**Context.** The SDKs refused a supplied HTTP client combined with settings for different sets of settings, at different points and with a sentence of their own ([#764](https://github.com/mridang/openapi-generator-plus/issues/764)). Shared rule S9 and row `lifecycle041` say "proxy, TLS verification or redirect settings".
+
+**Decision.** The set is the proxy, a CA path and `verifySsl(false)`: eight SDKs refuse exactly these, and they are the settings the native client owns and the SDK cannot apply to it afterwards. A redirect setting is not refused: the SDK applies its own redirect policy to a supplied client (Dart, Node) or the setting is a no-op for the caller and the redirect settings of the supplied client stay with it. The refusal is raised when the options are built. The sentence is `A supplied <NativeClient> owns its proxy and TLS settings; do not combine it with proxy, caCertPath or verifySsl(false)`, where `<NativeClient>` is the name of the native client type (`HttpClient`, `HttpClient`, `fetch`, `Net::HTTP`, `URLSession`, `reqwest::Client`, ...) and the setting names are those of the language.
+
+**Consequences.** Swift and Rust drop the redirect refusal; Python and Rust move their refusal from the client constructor to the options build; every SDK words the refusal as above. Not yet implemented in the templates: the issue stays open.
+
+## D422: The generic OAuth 2 authenticators take the client id as an argument and read no environment
+
+**Context.** Dart and Elixir read the client id and secret from the environment when none is given, and the other ten require them ([#756](https://github.com/mridang/openapi-generator-plus/issues/756)); the constructors also differ in shape.
+
+**Decision.** The generic OAuth 2 authenticators (password, client credentials, authorization code, device) require the client id and read nothing from the environment, as ten SDKs do. The environment fallback stays where a generated scheme class builds its authenticator from the scheme name (F862). Optional values (client secret, refresh URL, scopes) are optional in every language with the idiom of the language: Go and Rust take the refresh URL as a string where the empty string means none. Dart takes the positional shape of D191.
+
+**Consequences.** Dart and Elixir remove the environment fallback from the generic authenticators. Not yet implemented in the templates: the issue stays open.
+
+## D430: Three-state optional and nullable properties are an opt-in of PATCH request bodies (built as D460)
 
 **Context.** An optional and nullable property keeps the language's own optional type, so an absent key and an explicit `null` read and write the same (F834, D112). A caller cannot clear a field with a PATCH body ([#902](https://github.com/mridang/openapi-generator-plus/issues/902)). D112 asked for a design that is identical in all twelve before it is revisited.
 
 **Decision.** A generator option `threeStateOptional` (off by default, so the default API shape does not move) gives each optional or nullable property of a PATCH request body one value with three states: absent (the key is not written), null (written as `null`) and a value. The shared Java layer decides which properties qualify and the encode and decode rule; the templates only print the decided type. Languages that already express absence natively keep it: Node and TypeScript use `undefined` against `null`, Kotlin, Swift, Rust, Go, C#, Java, Python, PHP, Ruby, Dart and Elixir get the same option and the same rule through one small wrapper of their own idiom (`Optional`, `Option<Option<T>>`, a `JsonNullable`-style type). Response models and every other request body are unchanged.
 
-**Status.** Not built. The change touches all twelve generators, every golden and a test per language, and needs a build that regenerates the goldens. It stays open on the issue.
+**Status.** Built as D460, which states the exact rule: a property that is optional and nullable qualifies, because an optional one that is not nullable has no legal `null` and a required one is never absent. Node.js, Python and Ruby keep what they have to tell the two apart and take no wrapper, and a schema that a PATCH body shares with a response is one model, so it holds three states there too.
 
-## D431: C# uses System.Text.Json source generation for Native AOT (design, not yet built)
+## D431: C# uses System.Text.Json source generation for Native AOT (built as D470 to D472)
 
 **Context.** The C# SDK serialises by reflection and says that Native AOT is not supported ([#905](https://github.com/mridang/openapi-generator-plus/issues/905)). Source generation was blocked because each model's enum converter is a private nested class (SYSLIB1220).
 
 **Decision.** The SDK generates one `JsonSerializerContext` that lists every model, and the enum converters become `internal` top-level types that the context can name. The project sets `IsAotCompatible` only when a build with the trimming and AOT analysers reports no IL2026 and IL3050 warning. The model shape and the public API do not change, and the other eleven languages need nothing.
 
-**Status.** Not built. It needs a .NET build to prove the warning-free state.
+**Status.** Built, as D470 to D472 record it. The one difference is that the enum converters stay nested in their model and are `internal` there, which is enough for the context to name them.
 
-## D432: Ruby ships Sorbet RBI files made from the same decided types as the RBS (design, not yet built)
+## D432: Ruby ships Sorbet RBI files made from the same decided types as the RBS (built as D480)
 
 **Context.** Ruby ships RBS only; Sorbet users have no `.rbi` files ([#899](https://github.com/mridang/openapi-generator-plus/issues/899)).
 
 **Decision.** The generator writes an `rbi/` tree beside `sig/`, with one file per model, API class and options class, and one for the shared classes. Both trees are written from the same decided types in Java (`RbsSpelling` gains the RBI spelling), the RBI files use `sig` blocks with `T.nilable`, `T::Array` and `T::Hash`, and the gem takes no `sorbet-runtime` dependency because RBI files are never loaded at run time. The test checks that each RBS signature has an RBI signature of the same shape.
 
-**Status.** Not built. The golden holds 397 RBS files, and the RBI goldens must be written by the generator.
+**Status.** Built, as D480 records it. The one difference is that the RBI files are read from the finished RBS files instead of being spelled by `RbsSpelling`.
 
 ## D440: The OpenTelemetry adapters and recipes set no span status description and no instrument description
 
@@ -1771,7 +1799,7 @@ No text carries parser detail or the name of a class of the platform.
 
 **Decision.** The generator option `threeStateOptional` is off by default, and without it no SDK changes. With it, in all twelve:
 
-- A property qualifies when it is optional and nullable and its schema is carried by a JSON request body of a `PATCH` operation, directly or through a property, an item, a composition or a discriminator mapping. JSON is `application/json` or any `+json` type, because no other body has a `null`. A schema that a PATCH body shares with a response or another body is one model, so it holds three states there too.
+- A property qualifies when it is optional and nullable and its schema is carried by a JSON request body of a `PATCH` operation, directly or through a property, an item, a composition or a discriminator mapping. An `allOf` part without a discriminator lends its properties to that schema only, so another schema built from the same part does not change; a base class with a discriminator brings its subtypes, because they hand the property up. JSON is `application/json` or any `+json` type, because no other body has a `null`. A schema that a PATCH body shares with a response or another body is one model, so it holds three states there too.
 - Absent is the state a property has until the caller sets it, and its key is not written. Null is written as `null`. A value is written in the wire form of its type. Decoding keeps the three apart, so a decoded body is written back as it was. A null and an absent property are not equal.
 - No schema default is sent for the caller. An optional property of such a body has no default, nullable or not, because a default the caller did not set would overwrite the server's value. A `const` keeps its value.
 - An optional property that is not nullable, and a required one, keep their two states and their type: a `null` is not a legal value of the first, and an absent key is not a legal state of the second.
@@ -1793,10 +1821,12 @@ No language is left out. What differs is what each one already has to tell absen
 | PHP | `PatchValue::Absent`, the default (`isAbsent()`) | `null` | the value |
 | Elixir | `PatchValue.absent()`, the default | `nil` | the value |
 
+- A parameter is written as before: an absent or null property of a model in a query, header, path or cookie parameter is left out.
+- In Java the builder method of a three-state secret takes a `SecretString` only, because a second overload for plain text would make `null` ambiguous.
 - Go already had the type (D289), and `Option<Option<T>>` is how serde users write a merge patch field, so neither takes a new one. Node, Python and Ruby record what the caller gave, so the SDK reads that.
 - Dart, Kotlin, Swift, Java and C# have one null and no record of an argument that was left out, so the property needs a type. It has one name in all five, `PatchValue`, which no language's standard library uses (`Optional` and `Nullable` are taken in Java and C#). PHP and Elixir have no generic type to wrap a value in, so there `PatchValue` is the absent state alone and the value stays bare.
 
-**Consequences.** `RequestBodyReach.patchSchemaNames` finds the schemas, the model pipeline marks the fields (`DecidedModel.Field.threeState` and `undefaulted`), and each descriptor declares its cell once (`threeStateFieldCell`), so the templates decide nothing. `PatchValue` is generated, and its name is reserved, only with the option on. The petstore goldens are generated with the option, and its one PATCH body with a schema is `PetProfileUpdate`. Tests: `threestate001` to `threestate006` in all twelve languages, `serialization850`, `AbstractBetterCodegenTest`, `SharedModelGeneratorTest`, `RequestBodyReachTest`, `PresenceSyntaxTest` and `ModelDescriptorTest`.
+**Consequences.** `RequestBodyReach.patchSchemaNames` finds the schemas, the model pipeline marks the fields (`DecidedModel.Field.threeState` and `undefaulted`), and each descriptor declares its cell once (`threeStateFieldCell`), so the templates decide nothing. `PatchValue` is generated, and its name is reserved, only with the option on. The petstore goldens are generated with the option, and its one PATCH body with a schema is `PetProfileUpdate`. Tests: `threestate001` to `threestate007` in all twelve languages, `serialization850`, `AbstractBetterCodegenTest`, `SharedModelGeneratorTest`, `RequestBodyReachTest`, `PresenceSyntaxTest` and `ModelDescriptorTest`.
 
 ## D470: C# reads and writes JSON through a source-generated context
 
@@ -1833,7 +1863,7 @@ No language is left out. What differs is what each one already has to tell absen
 - A type parameter `T` is the type member `Elem`, and a model named `T` takes the `Model` suffix, because `T` is the module of every Sorbet type.
 - The gem depends on neither `sorbet` nor `sorbet-runtime`.
 
-**Consequences.** Ruby only: the other 11 languages state their types in one form that every checker of the language reads. `RubySorbetSpec` runs Sorbet over the shipped tree, over the shipped example and over a caller with mistakes, and `mocking010` compares the RBI files with the classes. This replaces the design that numbers itself D432 on another branch.
+**Consequences.** Ruby only: the other 11 languages state their types in one form that every checker of the language reads. `RubySorbetSpec` runs Sorbet over the shipped tree, over the shipped example and over a caller with mistakes, and `mocking010` compares the RBI files with the classes. This builds the design of D432.
 
 ## D490: A flag handed over as a list is still a flag
 

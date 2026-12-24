@@ -85,10 +85,18 @@ public sealed class ByteStream : Stream
         return Read(buffer.AsSpan(offset, count));
     }
 
+    private void ThrowIfClosed()
+    {
+        if (Volatile.Read(ref _closed) != 0)
+        {
+            throw new ObjectDisposedException(null, "The byte stream is closed");
+        }
+    }
+
     /// <inheritdoc/>
     public override int Read(Span<byte> buffer)
     {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
+        ThrowIfClosed();
         int count = _source.Read(buffer);
         _ = Interlocked.Add(ref _delivered, count);
         return count;
@@ -100,7 +108,7 @@ public sealed class ByteStream : Stream
         CancellationToken cancellationToken = default
     )
     {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
+        ThrowIfClosed();
         int count = await _source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
         _ = Interlocked.Add(ref _delivered, count);
         return count;

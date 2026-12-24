@@ -15,6 +15,8 @@ import '../patch_value.dart';
 import '../secret_string.dart';
 
 import 'pet_keeper_update.dart';
+import 'pet_kennel_update.dart';
+import 'pet_treat_update.dart';
 
 /// PetProfileUpdate is a model class generated from the OpenAPI schema.
 /// Typed enum for PetProfileUpdate.temperament.
@@ -73,6 +75,12 @@ class PetProfileUpdate {
 
   final bool? listed;
 
+  final PatchValue<PetTreatUpdate> treat;
+
+  final PatchValue<Object> notes;
+
+  final PetKennelUpdate? kennel;
+
   const PetProfileUpdate({
     this.nickname = const PatchValue.absent(),
     this.weight = const PatchValue.absent(),
@@ -88,6 +96,9 @@ class PetProfileUpdate {
     this.motto = const PatchValue.absent(),
     this.keeper = const PatchValue.absent(),
     this.listed,
+    this.treat = const PatchValue.absent(),
+    this.notes = const PatchValue.absent(),
+    this.kennel,
   });
 
   /// Creates a [PetProfileUpdate] from a JSON map.
@@ -179,6 +190,22 @@ class PetProfileUpdate {
               )
             : const PatchValue.absent(),
         listed: json['listed'] as bool?,
+        treat: json.containsKey('treat')
+            ? PatchValue.ofNullable(
+                json['treat'] != null
+                    ? PetTreatUpdate.fromJson(json['treat'])
+                    : null,
+              )
+            : const PatchValue.absent(),
+        notes: json.containsKey('notes')
+            ? PatchValue.ofNullable(
+                (json['notes'] as Map<String, dynamic>?)
+                    ?.cast<String, Object>(),
+              )
+            : const PatchValue.absent(),
+        kennel: json['kennel'] != null
+            ? PetKennelUpdate.fromJson(json['kennel'] as Map<String, dynamic>)
+            : null,
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for PetProfileUpdate: $e', e);
@@ -256,6 +283,19 @@ class PetProfileUpdate {
     if (listed != null) {
       json['listed'] = listed;
     }
+    if (treat.isNull) {
+      json['treat'] = null;
+    } else if (!treat.isAbsent) {
+      json['treat'] = treat.value!.toJson();
+    }
+    if (notes.isNull) {
+      json['notes'] = null;
+    } else if (!notes.isAbsent) {
+      json['notes'] = wireValue(notes.value);
+    }
+    if (kennel != null) {
+      json['kennel'] = kennel!.toJson();
+    }
     return json;
   }
 
@@ -281,6 +321,9 @@ class PetProfileUpdate {
     PatchValue<String>? motto,
     PatchValue<PetKeeperUpdate>? keeper,
     Object? listed = copyUnset,
+    PatchValue<PetTreatUpdate>? treat,
+    PatchValue<Object>? notes,
+    Object? kennel = copyUnset,
   }) {
     return PetProfileUpdate(
       nickname: nickname ?? this.nickname,
@@ -297,6 +340,9 @@ class PetProfileUpdate {
       motto: motto ?? this.motto,
       keeper: keeper ?? this.keeper,
       listed: copyField<bool>(listed, this.listed),
+      treat: treat ?? this.treat,
+      notes: notes ?? this.notes,
+      kennel: copyField<PetKennelUpdate>(kennel, this.kennel),
     );
   }
 
@@ -321,7 +367,10 @@ class PetProfileUpdate {
         pawPrint == other.pawPrint &&
         motto == other.motto &&
         keeper == other.keeper &&
-        listed == other.listed;
+        listed == other.listed &&
+        treat == other.treat &&
+        notes == other.notes &&
+        kennel == other.kennel;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -345,6 +394,9 @@ class PetProfileUpdate {
     motto,
     keeper,
     listed,
+    treat,
+    notes,
+    kennel,
   ]);
 
   /// Dumps every field; lists, maps
@@ -353,5 +405,5 @@ class PetProfileUpdate {
   /// unchanged.
   @override
   String toString() =>
-      'PetProfileUpdate(nickname: $nickname, weight: $weight, birthday: $birthday, checkedAt: $checkedAt, temperament: $temperament, aliases: $aliases, accessCode: $accessCode, trackerId: $trackerId, insuredFor: $insuredFor, walkTime: $walkTime, pawPrint: $pawPrint, motto: $motto, keeper: $keeper, listed: $listed)';
+      'PetProfileUpdate(nickname: $nickname, weight: $weight, birthday: $birthday, checkedAt: $checkedAt, temperament: $temperament, aliases: $aliases, accessCode: $accessCode, trackerId: $trackerId, insuredFor: $insuredFor, walkTime: $walkTime, pawPrint: $pawPrint, motto: $motto, keeper: $keeper, listed: $listed, treat: $treat, notes: $notes, kennel: $kennel)';
 }

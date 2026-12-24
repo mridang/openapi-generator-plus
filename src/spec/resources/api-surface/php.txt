@@ -3443,6 +3443,17 @@ PetstoreClient\Models\PetFoodType::public readonly string $value
 PetstoreClient\Models\PetFoodType::public static function cases(): array
 PetstoreClient\Models\PetFoodType::public static function from(string|int $value): static
 PetstoreClient\Models\PetFoodType::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\PetHousingUpdate::protected const THREE_STATE_PROPERTIES = [ 0 => 'address']
+PetstoreClient\Models\PetHousingUpdate::public function __construct(string $kind, PetstoreClient\PatchValue|string|null $address = PetstoreClient\PatchValue::Absent)
+PetstoreClient\Models\PetHousingUpdate::public function __toString(): string
+PetstoreClient\Models\PetHousingUpdate::public function equals(mixed $other): bool
+PetstoreClient\Models\PetHousingUpdate::public function hash(): mixed
+PetstoreClient\Models\PetHousingUpdate::public function isAbsent(string $name): bool [doc $name: string]
+PetstoreClient\Models\PetHousingUpdate::public function withAddress(PetstoreClient\PatchValue|string|null $address): PetstoreClient\Models\PetHousingUpdate
+PetstoreClient\Models\PetHousingUpdate::public function withKind(string $kind): PetstoreClient\Models\PetHousingUpdate
+PetstoreClient\Models\PetHousingUpdate::public readonly ?string $address
+PetstoreClient\Models\PetHousingUpdate::public readonly string $kind
+PetstoreClient\Models\PetHousingUpdate::public static function subtypeClass(array $payload): string [doc $payload: array; return class-string; throws InvalidArgumentException]
 PetstoreClient\Models\PetKeeperUpdate::protected const THREE_STATE_PROPERTIES = [ 0 => 'phone']
 PetstoreClient\Models\PetKeeperUpdate::public function __construct(PetstoreClient\PatchValue|string|null $phone = PetstoreClient\PatchValue::Absent)
 PetstoreClient\Models\PetKeeperUpdate::public function __toString(): string
@@ -3451,6 +3462,19 @@ PetstoreClient\Models\PetKeeperUpdate::public function hash(): mixed
 PetstoreClient\Models\PetKeeperUpdate::public function isAbsent(string $name): bool [doc $name: string]
 PetstoreClient\Models\PetKeeperUpdate::public function withPhone(PetstoreClient\PatchValue|string|null $phone): PetstoreClient\Models\PetKeeperUpdate
 PetstoreClient\Models\PetKeeperUpdate::public readonly ?string $phone
+PetstoreClient\Models\PetKennelUpdate::protected const INT32_PROPERTIES = [ 0 => 'doors']
+PetstoreClient\Models\PetKennelUpdate::protected const THREE_STATE_PROPERTIES = [ 0 => 'address', 1 => 'doors']
+PetstoreClient\Models\PetKennelUpdate::public function __construct(string $kind = 'kennel', PetstoreClient\PatchValue|string|null $address = PetstoreClient\PatchValue::Absent, PetstoreClient\PatchValue|int|null $doors = PetstoreClient\PatchValue::Absent)
+PetstoreClient\Models\PetKennelUpdate::public function __toString(): string
+PetstoreClient\Models\PetKennelUpdate::public function equals(mixed $other): bool
+PetstoreClient\Models\PetKennelUpdate::public function hash(): mixed
+PetstoreClient\Models\PetKennelUpdate::public function isAbsent(string $name): bool [doc $name: string]
+PetstoreClient\Models\PetKennelUpdate::public function withAddress(PetstoreClient\PatchValue|string|null $address): PetstoreClient\Models\PetKennelUpdate
+PetstoreClient\Models\PetKennelUpdate::public function withDoors(PetstoreClient\PatchValue|int|null $doors): PetstoreClient\Models\PetKennelUpdate
+PetstoreClient\Models\PetKennelUpdate::public function withKind(string $kind): PetstoreClient\Models\PetKennelUpdate
+PetstoreClient\Models\PetKennelUpdate::public readonly ?int $doors
+PetstoreClient\Models\PetKennelUpdate::public readonly ?string $address
+PetstoreClient\Models\PetKennelUpdate::public readonly string $kind
 PetstoreClient\Models\PetLabel::public function __construct(string $label)
 PetstoreClient\Models\PetLabel::public function __toString(): string
 PetstoreClient\Models\PetLabel::public function equals(mixed $other): bool
@@ -3516,8 +3540,8 @@ PetstoreClient\Models\PetPassport::public readonly ?string $biometricChip
 PetstoreClient\Models\PetPassport::public readonly ?string $thumbnail
 PetstoreClient\Models\PetProfileUpdate::protected const BYTE_PROPERTIES = [ 'pawPrint' => 'scalar']
 PetstoreClient\Models\PetProfileUpdate::protected const DATE_PROPERTIES = [ 0 => 'birthday']
-PetstoreClient\Models\PetProfileUpdate::protected const THREE_STATE_PROPERTIES = [ 0 => 'nickname', 1 => 'weight', 2 => 'birthday', 3 => 'checkedAt', 4 => 'temperament', 5 => 'aliases', 6 => 'accessCode', 7 => 'trackerId', 8 => 'insuredFor', 9 => 'walkTime', 10 => 'pawPrint', 11 => 'motto', 12 => 'keeper']
-PetstoreClient\Models\PetProfileUpdate::public function __construct(PetstoreClient\PatchValue|string|null $nickname = PetstoreClient\PatchValue::Absent, PetstoreClient\PatchValue|float|null $weight = PetstoreClient\PatchValue::Absent, DateTime|PetstoreClient\PatchValue|null $birthday = PetstoreClient\PatchValue::Absent, DateTime|PetstoreClient\PatchValue|null $checkedAt = PetstoreClient\PatchValue::Absent, PetstoreClient\Models\PetProfileUpdateTemperamentEnum|PetstoreClient\PatchValue|null $temperament = PetstoreClient\PatchValue::Absent, Ds\Vector|PetstoreClient\PatchValue|null $aliases = PetstoreClient\PatchValue::Absent, PetstoreClient\SecretString|PetstoreClient\PatchValue|null $accessCode = PetstoreClient\PatchValue::Absent, Symfony\Component\Uid\Uuid|PetstoreClient\PatchValue|null $trackerId = PetstoreClient\PatchValue::Absent, Brick\Math\BigDecimal|PetstoreClient\PatchValue|null $insuredFor = PetstoreClient\PatchValue::Absent, DateInterval|PetstoreClient\PatchValue|null $walkTime = PetstoreClient\PatchValue::Absent, PetstoreClient\PatchValue|string|null $pawPrint = PetstoreClient\PatchValue::Absent, PetstoreClient\PatchValue|string|null $motto = PetstoreClient\PatchValue::Absent, PetstoreClient\Models\PetKeeperUpdate|PetstoreClient\PatchValue|null $keeper = PetstoreClient\PatchValue::Absent, ?bool $listed = NULL) [doc $aliases: Ds\Vector<string>|null|PetstoreClient\PatchValue]
+PetstoreClient\Models\PetProfileUpdate::protected const THREE_STATE_PROPERTIES = [ 0 => 'nickname', 1 => 'weight', 2 => 'birthday', 3 => 'checkedAt', 4 => 'temperament', 5 => 'aliases', 6 => 'accessCode', 7 => 'trackerId', 8 => 'insuredFor', 9 => 'walkTime', 10 => 'pawPrint', 11 => 'motto', 12 => 'keeper', 13 => 'treat', 14 => 'notes']
+PetstoreClient\Models\PetProfileUpdate::public function __construct(PetstoreClient\PatchValue|string|null $nickname = PetstoreClient\PatchValue::Absent, PetstoreClient\PatchValue|float|null $weight = PetstoreClient\PatchValue::Absent, DateTime|PetstoreClient\PatchValue|null $birthday = PetstoreClient\PatchValue::Absent, DateTime|PetstoreClient\PatchValue|null $checkedAt = PetstoreClient\PatchValue::Absent, PetstoreClient\Models\PetProfileUpdateTemperamentEnum|PetstoreClient\PatchValue|null $temperament = PetstoreClient\PatchValue::Absent, Ds\Vector|PetstoreClient\PatchValue|null $aliases = PetstoreClient\PatchValue::Absent, PetstoreClient\SecretString|PetstoreClient\PatchValue|null $accessCode = PetstoreClient\PatchValue::Absent, Symfony\Component\Uid\Uuid|PetstoreClient\PatchValue|null $trackerId = PetstoreClient\PatchValue::Absent, Brick\Math\BigDecimal|PetstoreClient\PatchValue|null $insuredFor = PetstoreClient\PatchValue::Absent, DateInterval|PetstoreClient\PatchValue|null $walkTime = PetstoreClient\PatchValue::Absent, PetstoreClient\PatchValue|string|null $pawPrint = PetstoreClient\PatchValue::Absent, PetstoreClient\PatchValue|string|null $motto = PetstoreClient\PatchValue::Absent, PetstoreClient\Models\PetKeeperUpdate|PetstoreClient\PatchValue|null $keeper = PetstoreClient\PatchValue::Absent, ?bool $listed = NULL, PetstoreClient\Models\PetTreatUpdate|PetstoreClient\PatchValue|null $treat = PetstoreClient\PatchValue::Absent, ?object $notes = PetstoreClient\PatchValue::Absent, ?PetstoreClient\Models\PetKennelUpdate $kennel = NULL) [doc $aliases: Ds\Vector<string>|null|PetstoreClient\PatchValue]
 PetstoreClient\Models\PetProfileUpdate::public function __debugInfo(): array [doc return array<string,mixed>]
 PetstoreClient\Models\PetProfileUpdate::public function __toString(): string
 PetstoreClient\Models\PetProfileUpdate::public function equals(mixed $other): bool
@@ -3529,12 +3553,15 @@ PetstoreClient\Models\PetProfileUpdate::public function withBirthday(DateTime|Pe
 PetstoreClient\Models\PetProfileUpdate::public function withCheckedAt(DateTime|PetstoreClient\PatchValue|null $checkedAt): PetstoreClient\Models\PetProfileUpdate
 PetstoreClient\Models\PetProfileUpdate::public function withInsuredFor(Brick\Math\BigDecimal|PetstoreClient\PatchValue|null $insuredFor): PetstoreClient\Models\PetProfileUpdate
 PetstoreClient\Models\PetProfileUpdate::public function withKeeper(PetstoreClient\Models\PetKeeperUpdate|PetstoreClient\PatchValue|null $keeper): PetstoreClient\Models\PetProfileUpdate
+PetstoreClient\Models\PetProfileUpdate::public function withKennel(?PetstoreClient\Models\PetKennelUpdate $kennel): PetstoreClient\Models\PetProfileUpdate
 PetstoreClient\Models\PetProfileUpdate::public function withListed(?bool $listed): PetstoreClient\Models\PetProfileUpdate
 PetstoreClient\Models\PetProfileUpdate::public function withMotto(PetstoreClient\PatchValue|string|null $motto): PetstoreClient\Models\PetProfileUpdate
 PetstoreClient\Models\PetProfileUpdate::public function withNickname(PetstoreClient\PatchValue|string|null $nickname): PetstoreClient\Models\PetProfileUpdate
+PetstoreClient\Models\PetProfileUpdate::public function withNotes(?object $notes): PetstoreClient\Models\PetProfileUpdate
 PetstoreClient\Models\PetProfileUpdate::public function withPawPrint(PetstoreClient\PatchValue|string|null $pawPrint): PetstoreClient\Models\PetProfileUpdate
 PetstoreClient\Models\PetProfileUpdate::public function withTemperament(PetstoreClient\Models\PetProfileUpdateTemperamentEnum|PetstoreClient\PatchValue|null $temperament): PetstoreClient\Models\PetProfileUpdate
 PetstoreClient\Models\PetProfileUpdate::public function withTrackerId(Symfony\Component\Uid\Uuid|PetstoreClient\PatchValue|null $trackerId): PetstoreClient\Models\PetProfileUpdate
+PetstoreClient\Models\PetProfileUpdate::public function withTreat(PetstoreClient\Models\PetTreatUpdate|PetstoreClient\PatchValue|null $treat): PetstoreClient\Models\PetProfileUpdate
 PetstoreClient\Models\PetProfileUpdate::public function withWalkTime(DateInterval|PetstoreClient\PatchValue|null $walkTime): PetstoreClient\Models\PetProfileUpdate
 PetstoreClient\Models\PetProfileUpdate::public function withWeight(PetstoreClient\PatchValue|float|null $weight): PetstoreClient\Models\PetProfileUpdate
 PetstoreClient\Models\PetProfileUpdate::public readonly ?Brick\Math\BigDecimal $insuredFor
@@ -3543,11 +3570,14 @@ PetstoreClient\Models\PetProfileUpdate::public readonly ?DateTime $birthday
 PetstoreClient\Models\PetProfileUpdate::public readonly ?DateTime $checkedAt
 PetstoreClient\Models\PetProfileUpdate::public readonly ?Ds\Vector $aliases [doc Ds\Vector<string>|null]
 PetstoreClient\Models\PetProfileUpdate::public readonly ?PetstoreClient\Models\PetKeeperUpdate $keeper
+PetstoreClient\Models\PetProfileUpdate::public readonly ?PetstoreClient\Models\PetKennelUpdate $kennel
 PetstoreClient\Models\PetProfileUpdate::public readonly ?PetstoreClient\Models\PetProfileUpdateTemperamentEnum $temperament
+PetstoreClient\Models\PetProfileUpdate::public readonly ?PetstoreClient\Models\PetTreatUpdate $treat
 PetstoreClient\Models\PetProfileUpdate::public readonly ?PetstoreClient\SecretString $accessCode
 PetstoreClient\Models\PetProfileUpdate::public readonly ?Symfony\Component\Uid\Uuid $trackerId
 PetstoreClient\Models\PetProfileUpdate::public readonly ?bool $listed
 PetstoreClient\Models\PetProfileUpdate::public readonly ?float $weight
+PetstoreClient\Models\PetProfileUpdate::public readonly ?object $notes
 PetstoreClient\Models\PetProfileUpdate::public readonly ?string $motto
 PetstoreClient\Models\PetProfileUpdate::public readonly ?string $nickname
 PetstoreClient\Models\PetProfileUpdate::public readonly ?string $pawPrint
@@ -3580,6 +3610,19 @@ PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecor
 PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::public function withNote(?string $note): PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::public readonly ?string $label
 PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::public readonly ?string $note
+PetstoreClient\Models\PetTreatUpdate::protected const VARIANT_TYPES = [ 0 => 'string', 1 => 'int']
+PetstoreClient\Models\PetTreatUpdate::public function __construct(mixed $actualInstance = NULL)
+PetstoreClient\Models\PetTreatUpdate::public function __toString(): string
+PetstoreClient\Models\PetTreatUpdate::public function asInt(): ?int
+PetstoreClient\Models\PetTreatUpdate::public function asString(): ?string
+PetstoreClient\Models\PetTreatUpdate::public function equals(mixed $other): bool
+PetstoreClient\Models\PetTreatUpdate::public function getActualInstance(): mixed
+PetstoreClient\Models\PetTreatUpdate::public function hash(): mixed
+PetstoreClient\Models\PetTreatUpdate::public function isInt(): bool
+PetstoreClient\Models\PetTreatUpdate::public function isString(): bool
+PetstoreClient\Models\PetTreatUpdate::public static function build(mixed $data): PetstoreClient\Models\PetTreatUpdate
+PetstoreClient\Models\PetTreatUpdate::public static function fromInt(int $value): PetstoreClient\Models\PetTreatUpdate
+PetstoreClient\Models\PetTreatUpdate::public static function fromString(string $value): PetstoreClient\Models\PetTreatUpdate
 PetstoreClient\Models\PetTreatment::protected const VARIANT_TYPES = [ 0 => 'PetstoreClient\\Models\\Medication', 1 => 'PetstoreClient\\Models\\Surgery']
 PetstoreClient\Models\PetTreatment::public function __construct(array $matchedInstances = [)) [doc $matchedInstances: array<int,mixed>]
 PetstoreClient\Models\PetTreatment::public function __toString(): string
@@ -5098,7 +5141,9 @@ class PetstoreClient\Models\PetCatalogPage implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetCriteria implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetEventPage implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetFood implements Ds\Hashable, Stringable
+class PetstoreClient\Models\PetHousingUpdate implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetKeeperUpdate implements Ds\Hashable, Stringable
+class PetstoreClient\Models\PetKennelUpdate extends PetstoreClient\Models\PetHousingUpdate implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetLabel implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetMatchPage implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetNextUrlPage implements Ds\Hashable, Stringable
@@ -5109,6 +5154,7 @@ class PetstoreClient\Models\PetPassport implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetProfileUpdate implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetStoreCatalogEntryBatchOfRevisionHistoryEntries implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields implements Ds\Hashable, Stringable
+class PetstoreClient\Models\PetTreatUpdate implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetTreatment implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PetWithOwner implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PhaseHolder implements Ds\Hashable, Stringable

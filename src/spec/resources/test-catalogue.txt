@@ -650,6 +650,7 @@ langcsharp097 | An additional property named like an unset declared property is 
 langcsharp098 | A page prints its item count, whether a next page follows and its status and never its items
 langcsharp099 | A text/plain body that is not a string is written as its canonical text.
 langcsharp100 | A key from a provider function is obtained again for each request a client makes.
+langcsharp101 | A null property of a model is left out of a query parameter.
 langdart001 | a path or query value holding reserved punctuation is refused before any request is sent
 langdart002 | operation prose from the spec appears verbatim in the generated documentation
 langdart003 | a server variant substitutes each of its variables into the URL when selected
@@ -891,6 +892,7 @@ langelixir125 | A custom authenticator that can drop its credential is replayed 
 langelixir126 | A 503 on the OpenID Connect discovery request is retried under the retry settings of the transport.
 langelixir127 | A proxy user name that stands alone is masked in the printable transport options.
 langelixir128 | An additional property named like an unset declared property is not written.
+langelixir129 | An absent or null property of a PATCH body is left out of a query parameter.
 langgo001 | Multipart model part uses wire keys.
 langgo002 | A multipart file part takes the field name as its filename and its content type from that name's extension, application/octet-stream when it has none.
 langgo003 | Upload field accepts an io reader.
@@ -1116,6 +1118,7 @@ langjava081 | A NaN or an infinity in a path, query, header, cookie or form para
 langjava082 | The response header collection tells whether it is empty and gives a copy without one header, whatever the case of the name.
 langjava083 | A device authorization poll the caller cancels with its cancellation token ends with the cancelled error and sends no further token request.
 langjava084 | A renewal that fails after a 401 leaves the 401 as the answer instead of raising the renewal error.
+langjava085 | A cleared user agent leaves the User-Agent header of the SDK out of the request it hands to the JDK client.
 langkotlin001 | The generated scheme wrapper reads each of its credentials from its own environment variable
 langkotlin002 | A generated scheme wrapper with no credential of its own falls back to the authenticator it was built with
 langkotlin003 | An API key containing a line break or a NUL character is refused when the authenticator is built
@@ -1175,6 +1178,7 @@ langkotlin057 | A union wrapper prints the value it holds instead of its type na
 langkotlin058 | An integer bound above 2 to the power 53 is compared with the integer value exactly
 langkotlin059 | An anyOf value that matched several variants equals the value a factory builds from the same data
 langkotlin060 | An additional property named like an unset declared property is dropped, so a declared name is never written with an undeclared value
+langkotlin061 | A cleared user agent leaves the User-Agent header of the SDK out of the request it hands to the Ktor engine.
 langnode001 | An HTTP date in Retry-After is read as the seconds left until that moment
 langnode002 | An error constructor accepts an optional cause
 langnode003 | Reading an error's message property returns the rendered text
@@ -1384,6 +1388,7 @@ langnode210 | The first rel parameter of a link names its relations, even when i
 langnode211 | The console form of a model shows the value a union holds and masks a nested secret
 langnode212 | A declared list header reads every line of a repeated header.
 langnode213 | A plain number query parameter is an exact Decimal.
+langnode214 | A null in an object literal body is written where the model writes it.
 langphp001 | An object without a string form is stringified through its fallback rather than failing.
 langphp002 | A forward slash in a serialized string is written without escaping.
 langphp003 | A string leaf inside a container keeps its text and is never parsed as JSON again.
@@ -1701,6 +1706,7 @@ langpython238 | An empty object in a non-exploded form query is sent as an empty
 langpython239 | The contact of the document is the author in the package manifest.
 langpython240 | A success body of only white space goes to the decoder and is a serialization error.
 langpython241 | The replay after a 401 is part of the same call: it is retried under the retries of the call, like the first send.
+langpython242 | A null property of a model is left out of a query parameter.
 langruby001 | The generated YARD documentation shows operation prose without literal escape sequences
 langruby002 | The generated YARD options documentation shows prose without literal escape sequences
 langruby003 | A generated server class built from enum-valued variables resolves its URL from those values
@@ -3476,6 +3482,7 @@ threestate003 | A PATCH body property set to a value is written as that value in
 threestate004 | A PATCH body reads an absent key, a null and a value as three states and writes each back as it was
 threestate005 | A PATCH body with a null property is not equal to one with that property absent
 threestate006 | A copy of a PATCH body can clear one property and keeps the absent ones absent
+threestate007 | A PATCH body reads a union, a free-form object and a subtype and writes each back
 tracing001 | Does not inject traceparent without OTel
 tracing002 | Does not inject tracestate without OTel
 tracing003 | Empty headers are accepted

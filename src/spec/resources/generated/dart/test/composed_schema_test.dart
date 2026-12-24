@@ -52,7 +52,13 @@ void main() {
 
         expect(
           () => PetFood.fromJson(json),
-          throwsA(isA<SerializationException>()),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.toString(),
+              'message',
+              contains("Unknown discriminator value 'raw' for PetFood"),
+            ),
+          ),
         );
       },
     );
@@ -66,7 +72,13 @@ void main() {
 
         expect(
           () => PetFood.fromJson(json),
-          throwsA(isA<SerializationException>()),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.toString(),
+              'message',
+              contains("Missing discriminator property 'foodType' in PetFood"),
+            ),
+          ),
         );
       },
     );
@@ -96,7 +108,7 @@ void main() {
             isA<SerializationException>().having(
               (e) => e.toString(),
               'message',
-              contains('raw'),
+              contains("Unknown discriminator value 'raw' for PetFood"),
             ),
           ),
         );
@@ -622,7 +634,7 @@ void main() {
             isA<SerializationException>().having(
               (e) => e.toString(),
               'message',
-              contains('boat'),
+              contains("Unknown discriminator value 'boat' for Vehicle"),
             ),
           ),
         );
@@ -635,7 +647,13 @@ void main() {
       () {
         expect(
           () => Vehicle.fromJson(<String, dynamic>{'plate': 'AB-12'}),
-          throwsA(isA<SerializationException>()),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.toString(),
+              'message',
+              contains("Missing discriminator property 'vehicleType' in Vehicle"),
+            ),
+          ),
         );
       },
     );

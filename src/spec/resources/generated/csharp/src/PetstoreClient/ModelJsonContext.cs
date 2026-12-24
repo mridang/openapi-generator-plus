@@ -743,8 +743,16 @@ namespace PetstoreClient;
     TypeInfoPropertyName = "PetFoodTypeJson"
 )]
 [JsonSerializable(
+    typeof(global::PetstoreClient.Models.PetHousingUpdate),
+    TypeInfoPropertyName = "PetHousingUpdateJson"
+)]
+[JsonSerializable(
     typeof(global::PetstoreClient.Models.PetKeeperUpdate),
     TypeInfoPropertyName = "PetKeeperUpdateJson"
+)]
+[JsonSerializable(
+    typeof(global::PetstoreClient.Models.PetKennelUpdate),
+    TypeInfoPropertyName = "PetKennelUpdateJson"
 )]
 [JsonSerializable(
     typeof(global::PetstoreClient.Models.PetLabel),
@@ -793,6 +801,10 @@ namespace PetstoreClient;
 [JsonSerializable(
     typeof(global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields),
     TypeInfoPropertyName = "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsJson"
+)]
+[JsonSerializable(
+    typeof(global::PetstoreClient.Models.PetTreatUpdate),
+    TypeInfoPropertyName = "PetTreatUpdateJson"
 )]
 [JsonSerializable(
     typeof(global::PetstoreClient.Models.PetTreatment),
@@ -1301,6 +1313,10 @@ namespace PetstoreClient;
     TypeInfoPropertyName = "PatchValueNullablePetProfileUpdateTemperamentEnumJson"
 )]
 [JsonSerializable(
+    typeof(global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetTreatUpdate>),
+    TypeInfoPropertyName = "PatchValuePetTreatUpdateJson"
+)]
+[JsonSerializable(
     typeof(global::PetstoreClient.PatchValue<global::PetstoreClient.SecretString>),
     TypeInfoPropertyName = "PatchValueSecretStringJson"
 )]
@@ -1323,6 +1339,14 @@ namespace PetstoreClient;
 [JsonSerializable(
     typeof(global::PetstoreClient.PatchValue<global::System.TimeSpan?>),
     TypeInfoPropertyName = "PatchValueNullableTimeSpanJson"
+)]
+[JsonSerializable(
+    typeof(global::PetstoreClient.PatchValue<int?>),
+    TypeInfoPropertyName = "PatchValueNullableIntJson"
+)]
+[JsonSerializable(
+    typeof(global::PetstoreClient.PatchValue<object>),
+    TypeInfoPropertyName = "PatchValueObjectJson"
 )]
 [JsonSerializable(
     typeof(global::PetstoreClient.PatchValue<string>),

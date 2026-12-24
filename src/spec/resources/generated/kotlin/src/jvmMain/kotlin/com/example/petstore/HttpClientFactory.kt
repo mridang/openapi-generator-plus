@@ -146,7 +146,14 @@ internal fun loadCaCertTrustManager(caCertPath: String): X509TrustManager {
         }
     return try {
         val cf = CertificateFactory.getInstance("X.509")
-        val caCerts = cf.generateCertificates(pem.inputStream()).map { it as X509Certificate }
+        val hasPemBlock = String(pem, Charsets.ISO_8859_1).contains("-----BEGIN ")
+        val caCerts =
+            try {
+                cf.generateCertificates(pem.inputStream()).map { it as X509Certificate }
+            } catch (e: java.security.cert.CertificateException) {
+                if (hasPemBlock) throw e
+                throw java.security.cert.CertificateException("no PEM blocks found", e)
+            }
         if (caCerts.isEmpty()) {
             throw java.security.cert.CertificateException("no PEM blocks found")
         }

@@ -72,5 +72,14 @@ module Petstore::Client::Models
 
     sig { returns(T.nilable(T::Boolean)) }
     attr_reader :listed
+
+    sig { returns(T.nilable(PetTreatUpdate)) }
+    attr_reader :treat
+
+    sig { returns(T.untyped) }
+    attr_reader :notes
+
+    sig { returns(T.nilable(PetKennelUpdate)) }
+    attr_reader :kennel
   end
 end

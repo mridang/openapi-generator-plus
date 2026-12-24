@@ -50,7 +50,7 @@ class ByteStream(
      * @throws IllegalStateException when the stream was closed
      */
     suspend fun read(buffer: ByteArray): Int {
-        check(!closed.get()) { "The stream is closed" }
+        check(!closed.get()) { "The byte stream is closed" }
         val count = source.read(buffer)
         if (count > 0) {
             delivered.addAndGet(count.toLong())

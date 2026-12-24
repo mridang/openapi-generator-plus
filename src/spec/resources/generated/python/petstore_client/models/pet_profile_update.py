@@ -67,6 +67,9 @@ class PetProfileUpdate(ApiModel):
     motto: Optional[StrictStr] = Field(default=None, alias="motto")
     keeper: Optional[PetKeeperUpdate] = Field(default=None, alias="keeper")
     listed: Optional[StrictBool] = Field(default=None, alias="listed")
+    treat: Optional[PetTreatUpdate] = Field(default=None, alias="treat")
+    notes: Optional[object] = Field(default=None, alias="notes")
+    kennel: Optional[PetKennelUpdate] = Field(default=None, alias="kennel")
 
     @model_serializer(mode="wrap")
     def _write_required_nullable(
@@ -105,6 +108,10 @@ class PetProfileUpdate(ApiModel):
             data.setdefault("motto" if info.by_alias else "motto", None)
         if "keeper" in self.model_fields_set:
             data.setdefault("keeper" if info.by_alias else "keeper", None)
+        if "treat" in self.model_fields_set:
+            data.setdefault("treat" if info.by_alias else "treat", None)
+        if "notes" in self.model_fields_set:
+            data.setdefault("notes" if info.by_alias else "notes", None)
         return data
 
     # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
@@ -141,11 +148,15 @@ class PetProfileUpdate(ApiModel):
                     "paw_print",
                     "motto",
                     "keeper",
+                    "treat",
+                    "notes",
                 )
             )
         )
 
 
 from petstore_client.models.pet_keeper_update import PetKeeperUpdate
+from petstore_client.models.pet_kennel_update import PetKennelUpdate
+from petstore_client.models.pet_treat_update import PetTreatUpdate
 
 PetProfileUpdate.model_rebuild(raise_errors=False)

@@ -60,12 +60,12 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
                         options
                     ),
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown discriminator value for Shape: '{discValue}'"
+                        $"Unknown discriminator value '{discValue}' for Shape"
                     ),
                 };
             }
             throw new global::System.Text.Json.JsonException(
-                "Missing discriminator property 'shapeType'"
+                "Missing discriminator property 'shapeType' in Shape"
             );
         }
 

@@ -2814,6 +2814,7 @@ collection threeStateSections
 collection threeStateTables
 collection threeStateWrites
 collection threeStates
+collection twoStateSections
 collection typedCopies
 collection vendorExtensions.nodeView.threeStateBlocks
 collection vendorExtensions.rubyM.threeStateBlocks

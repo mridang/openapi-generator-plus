@@ -252,6 +252,7 @@ loop queryParams
 loop serverTypeDefs
 loop serverVariables
 loop threeStateSections
+loop twoStateSections
 loop variants
 loop vendorExtensions.ex
 loop vendorExtensions.ex.binaryBodies

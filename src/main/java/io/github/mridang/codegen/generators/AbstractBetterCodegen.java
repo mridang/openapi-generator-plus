@@ -922,6 +922,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 && Boolean.parseBoolean(additionalProperties.get("threeStateOptional").toString());
         additionalProperties.put("threeStateOptional", threeStateOptional);
         additionalProperties.put("threeStateSections", OptionalBlock.when(threeStateOptional));
+        additionalProperties.put("twoStateSections", OptionalBlock.when(!threeStateOptional));
         additionalProperties.put("threeStateType", ModelDescriptor.THREE_STATE_TYPE);
 
         final Object terminator = additionalProperties.get("sseTerminator");

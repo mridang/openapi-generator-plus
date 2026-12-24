@@ -30,7 +30,7 @@ public abstract record ConstUnion
             {
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
-                    throw new JsonException("Missing discriminator property 'object'");
+                    throw new JsonException("Missing discriminator property 'object' in ConstUnion");
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {
@@ -50,11 +50,11 @@ public abstract record ConstUnion
                         options
                     ),
                     _ => throw new JsonException(
-                        $"Unknown discriminator value for ConstUnion: '{discValue}'"
+                        $"Unknown discriminator value '{discValue}' for ConstUnion"
                     ),
                 };
             }
-            throw new JsonException("Missing discriminator property 'object'");
+            throw new JsonException("Missing discriminator property 'object' in ConstUnion");
         }
 
         public override void Write(

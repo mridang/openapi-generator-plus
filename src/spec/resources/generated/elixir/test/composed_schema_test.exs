@@ -34,7 +34,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
           PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
         end
 
-      assert err.message == "Unknown discriminator value 'raw' for property 'foodType' of PetFood"
+      assert err.message == "Unknown discriminator value 'raw' for PetFood"
     end
 
     @tag bhv: "unions015"
@@ -49,7 +49,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
           PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
         end
 
-      assert err.message == "Missing discriminator property 'foodType' for PetFood"
+      assert err.message == "Missing discriminator property 'foodType' in PetFood"
     end
 
     @tag bhv: "langelixir003"

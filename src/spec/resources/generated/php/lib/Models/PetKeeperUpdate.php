@@ -32,7 +32,7 @@ class PetKeeperUpdate implements \Ds\Hashable, \Stringable
     ];
 
     /** @var list<string> the names of the properties that were left out */
-    private readonly array $absentProperties;
+    private readonly array $threeStateAbsentNames;
 
     #[SerializedName('phone')]
     public readonly ?string $phone;
@@ -43,7 +43,7 @@ class PetKeeperUpdate implements \Ds\Hashable, \Stringable
         string|\PetstoreClient\PatchValue|null $phone = \PetstoreClient\PatchValue::Absent,
     ) {
         $this->phone = $phone instanceof \PetstoreClient\PatchValue ? null : $phone;
-        $this->absentProperties = array_keys(array_filter([
+        $this->threeStateAbsentNames = array_keys(array_filter([
             'phone' => $phone,
         ], static fn (mixed $value): bool => $value === \PetstoreClient\PatchValue::Absent));
     }
@@ -56,7 +56,7 @@ class PetKeeperUpdate implements \Ds\Hashable, \Stringable
      */
     public function isAbsent(string $name): bool
     {
-        return in_array($name, $this->absentProperties, true);
+        return in_array($name, $this->threeStateAbsentNames, true);
     }
 
     /**

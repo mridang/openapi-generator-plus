@@ -158,7 +158,7 @@ class CatalogEntry(
                         as? kotlinx.serialization.json.JsonPrimitive
                 )?.content
                     ?: throw kotlinx.serialization.SerializationException(
-                        "CatalogEntry is missing the 'type' discriminator property",
+                        "Missing discriminator property 'type' in CatalogEntry",
                     )
             // Resolve the variant from the discriminator value, then decode the
             // matching concrete type. An unknown value fails loud rather than
@@ -170,7 +170,7 @@ class CatalogEntry(
                     "track" ->
                         jsonDecoder.json.decodeFromJsonElement(TrackEntry.serializer(), obj)
                     else -> throw kotlinx.serialization.SerializationException(
-                        "Unknown CatalogEntry discriminator value: '$discriminator'",
+                        "Unknown discriminator value '$discriminator' for CatalogEntry",
                     )
                 }
             return CatalogEntry(instance)

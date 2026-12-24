@@ -3562,6 +3562,20 @@ PetstoreClient.Models.PetFood: public static bool op_Inequality(PetstoreClient.M
 PetstoreClient.Models.PetFood: public virtual bool Equals(PetstoreClient.Models.PetFood? other)
 PetstoreClient.Models.PetFoodType: Dry = 0
 PetstoreClient.Models.PetFoodType: Wet = 1
+PetstoreClient.Models.PetHousingUpdate: protected .ctor()
+PetstoreClient.Models.PetHousingUpdate: protected .ctor(PetstoreClient.Models.PetHousingUpdate original)
+PetstoreClient.Models.PetHousingUpdate: protected .ctor(string kind)
+PetstoreClient.Models.PetHousingUpdate: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.PetHousingUpdate: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.PetHousingUpdate: public PetstoreClient.PatchValue<string?> Address { get; init; }
+PetstoreClient.Models.PetHousingUpdate: public override bool Equals(object? obj)
+PetstoreClient.Models.PetHousingUpdate: public override int GetHashCode()
+PetstoreClient.Models.PetHousingUpdate: public override string ToString()
+PetstoreClient.Models.PetHousingUpdate: public required string Kind { get; init; }
+PetstoreClient.Models.PetHousingUpdate: public static bool op_Equality(PetstoreClient.Models.PetHousingUpdate? left, PetstoreClient.Models.PetHousingUpdate? right)
+PetstoreClient.Models.PetHousingUpdate: public static bool op_Inequality(PetstoreClient.Models.PetHousingUpdate? left, PetstoreClient.Models.PetHousingUpdate? right)
+PetstoreClient.Models.PetHousingUpdate: public virtual bool Equals(PetstoreClient.Models.PetHousingUpdate? other)
+PetstoreClient.Models.PetHousingUpdate: public virtual void OnDeserialized()
 PetstoreClient.Models.PetKeeperUpdate: protected .ctor(PetstoreClient.Models.PetKeeperUpdate original)
 PetstoreClient.Models.PetKeeperUpdate: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.PetKeeperUpdate: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -3573,6 +3587,18 @@ PetstoreClient.Models.PetKeeperUpdate: public override string ToString()
 PetstoreClient.Models.PetKeeperUpdate: public static bool op_Equality(PetstoreClient.Models.PetKeeperUpdate? left, PetstoreClient.Models.PetKeeperUpdate? right)
 PetstoreClient.Models.PetKeeperUpdate: public static bool op_Inequality(PetstoreClient.Models.PetKeeperUpdate? left, PetstoreClient.Models.PetKeeperUpdate? right)
 PetstoreClient.Models.PetKeeperUpdate: public virtual bool Equals(PetstoreClient.Models.PetKeeperUpdate? other)
+PetstoreClient.Models.PetKennelUpdate: protected .ctor(PetstoreClient.Models.PetKennelUpdate original)
+PetstoreClient.Models.PetKennelUpdate: protected override System.Type EqualityContract { get; }
+PetstoreClient.Models.PetKennelUpdate: protected override bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.PetKennelUpdate: public .ctor()
+PetstoreClient.Models.PetKennelUpdate: public PetstoreClient.PatchValue<int?> Doors { get; init; }
+PetstoreClient.Models.PetKennelUpdate: public override bool Equals(object? obj)
+PetstoreClient.Models.PetKennelUpdate: public override int GetHashCode()
+PetstoreClient.Models.PetKennelUpdate: public override string ToString()
+PetstoreClient.Models.PetKennelUpdate: public sealed override bool Equals(PetstoreClient.Models.PetHousingUpdate? other)
+PetstoreClient.Models.PetKennelUpdate: public static bool op_Equality(PetstoreClient.Models.PetKennelUpdate? left, PetstoreClient.Models.PetKennelUpdate? right)
+PetstoreClient.Models.PetKennelUpdate: public static bool op_Inequality(PetstoreClient.Models.PetKennelUpdate? left, PetstoreClient.Models.PetKennelUpdate? right)
+PetstoreClient.Models.PetKennelUpdate: public virtual bool Equals(PetstoreClient.Models.PetKennelUpdate? other)
 PetstoreClient.Models.PetLabel: protected .ctor(PetstoreClient.Models.PetLabel original)
 PetstoreClient.Models.PetLabel: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.PetLabel: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -3667,8 +3693,10 @@ PetstoreClient.Models.PetProfileUpdate: protected .ctor(PetstoreClient.Models.Pe
 PetstoreClient.Models.PetProfileUpdate: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.PetProfileUpdate: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
 PetstoreClient.Models.PetProfileUpdate: public .ctor()
+PetstoreClient.Models.PetProfileUpdate: public PetstoreClient.Models.PetKennelUpdate? Kennel { get; init; }
 PetstoreClient.Models.PetProfileUpdate: public PetstoreClient.PatchValue<PetstoreClient.Models.PetKeeperUpdate?> Keeper { get; init; }
 PetstoreClient.Models.PetProfileUpdate: public PetstoreClient.PatchValue<PetstoreClient.Models.PetProfileUpdate.TemperamentEnum?> Temperament { get; init; }
+PetstoreClient.Models.PetProfileUpdate: public PetstoreClient.PatchValue<PetstoreClient.Models.PetTreatUpdate?> Treat { get; init; }
 PetstoreClient.Models.PetProfileUpdate: public PetstoreClient.PatchValue<PetstoreClient.SecretString?> AccessCode { get; init; }
 PetstoreClient.Models.PetProfileUpdate: public PetstoreClient.PatchValue<System.Collections.Generic.List<string>?> Aliases { get; init; }
 PetstoreClient.Models.PetProfileUpdate: public PetstoreClient.PatchValue<System.DateOnly?> Birthday { get; init; }
@@ -3678,6 +3706,7 @@ PetstoreClient.Models.PetProfileUpdate: public PetstoreClient.PatchValue<System.
 PetstoreClient.Models.PetProfileUpdate: public PetstoreClient.PatchValue<byte[]?> PawPrint { get; init; }
 PetstoreClient.Models.PetProfileUpdate: public PetstoreClient.PatchValue<decimal?> InsuredFor { get; init; }
 PetstoreClient.Models.PetProfileUpdate: public PetstoreClient.PatchValue<double?> Weight { get; init; }
+PetstoreClient.Models.PetProfileUpdate: public PetstoreClient.PatchValue<object?> Notes { get; init; }
 PetstoreClient.Models.PetProfileUpdate: public PetstoreClient.PatchValue<string?> Motto { get; init; }
 PetstoreClient.Models.PetProfileUpdate: public PetstoreClient.PatchValue<string?> Nickname { get; init; }
 PetstoreClient.Models.PetProfileUpdate: public bool? Listed { get; init; }
@@ -3710,6 +3739,17 @@ PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecor
 PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: public string? Label { get; init; }
 PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: public string? Note { get; init; }
 PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: public virtual bool Equals(PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields? other)
+PetstoreClient.Models.PetTreatUpdate: public .ctor(object value)
+PetstoreClient.Models.PetTreatUpdate: public bool Equals(PetstoreClient.Models.PetTreatUpdate? other)
+PetstoreClient.Models.PetTreatUpdate: public bool IsLong()
+PetstoreClient.Models.PetTreatUpdate: public bool IsString()
+PetstoreClient.Models.PetTreatUpdate: public long? AsLong()
+PetstoreClient.Models.PetTreatUpdate: public object? ActualInstance { get; }
+PetstoreClient.Models.PetTreatUpdate: public override bool Equals(object? obj)
+PetstoreClient.Models.PetTreatUpdate: public override int GetHashCode()
+PetstoreClient.Models.PetTreatUpdate: public static PetstoreClient.Models.PetTreatUpdate FromLong(long value)
+PetstoreClient.Models.PetTreatUpdate: public static PetstoreClient.Models.PetTreatUpdate FromString(string value)
+PetstoreClient.Models.PetTreatUpdate: public string? AsString()
 PetstoreClient.Models.PetTreatment: protected .ctor(PetstoreClient.Models.PetTreatment original)
 PetstoreClient.Models.PetTreatment: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.PetTreatment: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -5157,6 +5197,7 @@ public abstract record PetstoreClient.Models.CatalogEntry : System.IEquatable<Pe
 public abstract record PetstoreClient.Models.ConstUnion : System.IEquatable<PetstoreClient.Models.ConstUnion>
 public abstract record PetstoreClient.Models.Parcel : System.IEquatable<PetstoreClient.Models.Parcel>
 public abstract record PetstoreClient.Models.PetFood : System.IEquatable<PetstoreClient.Models.PetFood>
+public abstract record PetstoreClient.Models.PetHousingUpdate : System.IEquatable<PetstoreClient.Models.PetHousingUpdate>, System.Text.Json.Serialization.IJsonOnDeserialized
 public abstract record PetstoreClient.Models.Shape : System.IEquatable<PetstoreClient.Models.Shape>, System.Text.Json.Serialization.IJsonOnDeserialized
 public abstract record PetstoreClient.Models.Vehicle : System.IEquatable<PetstoreClient.Models.Vehicle>, System.Text.Json.Serialization.IJsonOnDeserialized
 public abstract record PetstoreClient.Models.Vessel : System.IEquatable<PetstoreClient.Models.Vessel>, System.Text.Json.Serialization.IJsonOnDeserialized
@@ -5227,6 +5268,7 @@ public class PetstoreClient.Models.IdOrCode : PetstoreClient.IOneOfWrapper, Syst
 public class PetstoreClient.Models.LabelFilter : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.LabelFilter>
 public class PetstoreClient.Models.LabelOrNote : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.LabelOrNote>
 public class PetstoreClient.Models.ParcelSeal : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.ParcelSeal>
+public class PetstoreClient.Models.PetTreatUpdate : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.PetTreatUpdate>
 public class PetstoreClient.Models.ProbeHealthProbeParameter : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.ProbeHealthProbeParameter>
 public class PetstoreClient.Models.Reference : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.Reference>
 public class PetstoreClient.Models.ReserveStockResponse : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.ReserveStockResponse>
@@ -5421,6 +5463,7 @@ public record PetstoreClient.Models.PetCatalogPage : System.IEquatable<PetstoreC
 public record PetstoreClient.Models.PetCriteria : System.IEquatable<PetstoreClient.Models.PetCriteria>
 public record PetstoreClient.Models.PetEventPage : System.IEquatable<PetstoreClient.Models.PetEventPage>
 public record PetstoreClient.Models.PetKeeperUpdate : System.IEquatable<PetstoreClient.Models.PetKeeperUpdate>
+public record PetstoreClient.Models.PetKennelUpdate : PetstoreClient.Models.PetHousingUpdate, System.IEquatable<PetstoreClient.Models.PetKennelUpdate>
 public record PetstoreClient.Models.PetLabel : System.IEquatable<PetstoreClient.Models.PetLabel>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.PetMatchPage : System.IEquatable<PetstoreClient.Models.PetMatchPage>
 public record PetstoreClient.Models.PetNextUrlPage : System.IEquatable<PetstoreClient.Models.PetNextUrlPage>

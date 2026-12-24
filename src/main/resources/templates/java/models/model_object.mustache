@@ -85,7 +85,7 @@ public abstract class {{classname}} {
    * @param {{name}} the {{name}} property
   {{/vendorExtensions.javaModel.properties}}
    */
-  protected {{classname}}({{#vendorExtensions.javaModel.properties}}{{lead}}{{#nullables}}{{{.}}} {{/nullables}}{{{bareType}}} {{name}}{{/vendorExtensions.javaModel.properties}}) {
+  protected {{classname}}({{#vendorExtensions.javaModel.properties}}{{lead}}{{#plains}}{{#nullables}}{{{.}}} {{/nullables}}{{{bareType}}}{{/plains}}{{#threeStates}}{{{fieldType}}}{{/threeStates}} {{name}}{{/vendorExtensions.javaModel.properties}}) {
 {{#vendorExtensions.javaModel.properties}}
 {{#requiredValues}}
     this.{{name}} =
@@ -95,6 +95,9 @@ public abstract class {{classname}} {
     this.{{name}} =
         {{{coded.copyNullableParameter}}};
 {{/nullableValues}}
+{{#threeStates}}
+    this.{{name}} = {{name}};
+{{/threeStates}}
 {{/vendorExtensions.javaModel.properties}}
   }
 {{/vendorExtensions.javaModel.when.discriminatedBase}}

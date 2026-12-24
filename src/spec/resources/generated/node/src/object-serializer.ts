@@ -187,7 +187,9 @@ const NESTED_MODELS: Readonly<
   PetEventPage: [],
   PetFood: [],
   PetFoodType: [],
+  PetHousingUpdate: [],
   PetKeeperUpdate: [],
+  PetKennelUpdate: [],
   PetLabel: [],
   PetMatchPage: [["pets", "Pet", false]],
   PetNextUrlPage: [["items", "Pet", false]],
@@ -195,7 +197,10 @@ const NESTED_MODELS: Readonly<
   PetOffsetPage: [["items", "Pet", false]],
   PetPageNumberPage: [["items", "Pet", false]],
   PetPassport: [["pet", "Pet", false]],
-  PetProfileUpdate: [["keeper", "PetKeeperUpdate", false]],
+  PetProfileUpdate: [
+    ["keeper", "PetKeeperUpdate", false],
+    ["kennel", "PetKennelUpdate", false],
+  ],
   PetStoreCatalogEntryBatchOfRevisionHistoryEntries: [
     [
       "entries",
@@ -205,6 +210,7 @@ const NESTED_MODELS: Readonly<
   ],
   PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
     [],
+  PetTreatUpdate: [],
   PetTreatment: [],
   PetWithOwner: [
     ["category", "Category", false],
@@ -807,6 +813,20 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 /** A copy of a plain object with its keys in ascending code point order. */
+/**
+ * The properties whose null is written as null, for the plain objects that stand in for a model: an
+ * object literal of a request body and the merged fields of an anyOf. A model instance names its own
+ * in the static `__requiredNullableFields` of its class.
+ */
+const writtenNulls = new WeakMap<object, ReadonlySet<string>>();
+
+/** The names a class lists in its `__requiredNullableFields`; none for any other value. */
+function writtenNullsOf(ctor: unknown): readonly string[] {
+  const names = (ctor as { __requiredNullableFields?: unknown } | undefined)
+    ?.__requiredNullableFields;
+  return names instanceof Set ? [...(names as ReadonlySet<string>)] : [];
+}
+
 function withSortedKeys(
   value: Record<string, unknown>,
 ): Record<string, unknown> {
@@ -1899,6 +1919,7 @@ export class ObjectSerializer {
             )
           : ObjectSerializer.withSchemaDefaults(value, nestedName);
     }
+    writtenNulls.set(result, new Set(writtenNullsOf(cls)));
     return result;
   }
 
@@ -1923,12 +1944,20 @@ export class ObjectSerializer {
           typeof held === "object" &&
           "__isAnyOfComposite" in held;
         if (merged) {
-          ObjectSerializer.assertVariants(
-            held,
-            (
-              held as unknown as { getMatchedInstances(): readonly unknown[] }
-            ).getMatchedInstances(),
-          );
+          const variants = (
+            held as unknown as { getMatchedInstances(): readonly unknown[] }
+          ).getMatchedInstances();
+          ObjectSerializer.assertVariants(held, variants);
+          if (isPlainObject(value)) {
+            writtenNulls.set(
+              value,
+              new Set(
+                variants.flatMap((variant) =>
+                  writtenNullsOf((variant as object | null)?.constructor),
+                ),
+              ),
+            );
+          }
         }
         /**
          * Unwrap a `oneOf` wrapper to its single inner instance, at every depth,
@@ -1994,6 +2023,8 @@ export class ObjectSerializer {
             !Object.keys(value).every((key) => modelPropertyNames().has(key)))
         ) {
           const sorted = withSortedKeys(value);
+          const nulls = writtenNulls.get(value);
+          if (nulls) writtenNulls.set(sorted, nulls);
           if (underModel.has(value)) underModel.add(sorted);
           value = sorted;
         }
@@ -2141,6 +2172,9 @@ export class ObjectSerializer {
             nullableCtor?.__requiredNullableFields instanceof Set &&
             nullableCtor.__requiredNullableFields.has(propKey)
           ) {
+            return null;
+          }
+          if (writtenNulls.get(this as unknown as object)?.has(propKey)) {
             return null;
           }
           /* A key the model does not declare is an additional property, and a

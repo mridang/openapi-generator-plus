@@ -799,19 +799,13 @@ defmodule PetstoreClient.ObjectSerializer do
         Enum.reduce(attr_map, %{}, fn {attr, json_key}, acc ->
           value = Map.get(struct, attr)
 
-          cond do
-            is_nil(value) and json_key in required_nullable ->
-              Map.put(acc, json_key, nil)
-
-            is_nil(value) ->
-              acc
-
-            # An absent property of a PATCH body is left out (D460).
-            PetstoreClient.PatchValue.absent?(value) ->
-              acc
-
-            true ->
-              Map.put(acc, json_key, sanitize_property(value, Map.get(types, attr), attr))
+          # An absent property of a PATCH body is left out (D460).
+          if is_nil(value) or PetstoreClient.PatchValue.absent?(value) do
+            if is_nil(value) and json_key in required_nullable,
+              do: Map.put(acc, json_key, nil),
+              else: acc
+          else
+            Map.put(acc, json_key, sanitize_property(value, Map.get(types, attr), attr))
           end
         end)
 
@@ -1500,17 +1494,15 @@ defmodule PetstoreClient.ObjectSerializer do
     property = module.openapi_discriminator_name()
 
     raise PetstoreClient.Errors.SerializationException,
-      message: "Missing discriminator property '#{property}' for #{short_name(module)}"
+      message: "Missing discriminator property '#{property}' in #{short_name(module)}"
   end
 
   @doc false
   @spec unknown_discriminator!(module(), term()) :: no_return()
   def unknown_discriminator!(module, value) do
-    property = module.openapi_discriminator_name()
-
     raise PetstoreClient.Errors.SerializationException,
       message:
-        "Unknown discriminator value '#{value}' for property '#{property}' of #{short_name(module)}"
+        "Unknown discriminator value '#{value}' for #{short_name(module)}"
   end
 
   # Parses the body of an inline-enum sentinel ("name=wire,...>") into

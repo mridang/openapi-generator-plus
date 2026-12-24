@@ -530,7 +530,13 @@ class ValueSerializer:
             value = list(value)
         if isinstance(value, (BaseModel, dict)):
             fields = (
-                value.model_dump(by_alias=True, exclude_none=True)
+                {
+                    k: v
+                    for k, v in value.model_dump(
+                        by_alias=True, exclude_none=True
+                    ).items()
+                    if v is not None
+                }
                 if isinstance(value, BaseModel)
                 else dict(
                     sorted(
@@ -732,7 +738,11 @@ class ValueSerializer:
         single string.
         """
         fields = (
-            value.model_dump(by_alias=True, exclude_none=True)
+            {
+                k: v
+                for k, v in value.model_dump(by_alias=True, exclude_none=True).items()
+                if v is not None
+            }
             if isinstance(value, BaseModel)
             else dict(
                 sorted(
@@ -841,7 +851,11 @@ class ValueSerializer:
             SerializationException: If a property holds an object, or a list holds an object or a list.
         """
         fields = (
-            value.model_dump(by_alias=True, exclude_none=True)
+            {
+                k: v
+                for k, v in value.model_dump(by_alias=True, exclude_none=True).items()
+                if v is not None
+            }
             if isinstance(value, BaseModel)
             else {k: v for k, v in value.items() if v is not None}
         )

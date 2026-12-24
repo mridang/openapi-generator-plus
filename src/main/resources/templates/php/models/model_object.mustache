@@ -47,12 +47,12 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
 {{#refusals}}
         if (!isset($payload[self::DISCRIMINATOR_PROPERTY])) {
             throw new \InvalidArgumentException(
-                "Missing discriminator field '" . self::DISCRIMINATOR_PROPERTY
-                . "' in " . self::class . " payload"
+                "Missing discriminator property '" . self::DISCRIMINATOR_PROPERTY
+                . "' in {{classname}}"
             );
         }
         throw new \InvalidArgumentException(
-            "Unknown discriminator value for " . self::class
+            "Unknown discriminator value '" . ($payload[self::DISCRIMINATOR_PROPERTY] ?? '') . "' for {{classname}}"
         );
 {{/refusals}}
     }
@@ -160,7 +160,7 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
     ];
 
     /** @var list<string> the names of the properties that were left out */
-    private readonly array $absentProperties;
+    private readonly array $threeStateAbsentNames;
 
 {{/threeStateTables}}
 {{#properties}}
@@ -230,7 +230,7 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
 {{/threeStates}}
 {{/assignments}}
 {{#threeStateTables}}
-        $this->absentProperties = array_keys(array_filter([
+        $this->threeStateAbsentNames = array_keys(array_filter([
 {{#threeStateFields}}
             '{{name}}' => ${{argName}},
 {{/threeStateFields}}
@@ -250,7 +250,7 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
      */
     public function isAbsent(string $name): bool
     {
-        return in_array($name, $this->absentProperties, true);
+        return in_array($name, $this->threeStateAbsentNames, true);
     }
 {{/threeStateTables}}
 {{#copies}}
