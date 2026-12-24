@@ -3509,7 +3509,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         final Object values = allowableValues.get("values");
         if (values instanceof List) {
-            ((List<Object>) values).removeIf(v -> "11184809".equals(String.valueOf(v)));
+            // The list is the one of the schema, which the pool may be reading (startFinalModels): only a schema that
+            // declares the sentinel itself has something to remove, and it gets a list of its own.
+            if (((List<Object>) values).stream().anyMatch(v -> "11184809".equals(String.valueOf(v)))) {
+                final List<Object> kept = new ArrayList<>((List<Object>) values);
+                kept.removeIf(v -> "11184809".equals(String.valueOf(v)));
+                allowableValues.put("values", kept);
+            }
         }
         final Object enumVars = allowableValues.get("enumVars");
         if (enumVars instanceof List) {
@@ -10772,28 +10778,90 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (sharedResult != null && unchangedComponents(schemas)) {
             return sharedResult;
         }
-        final long stamp =
-                schemas instanceof VersionedSchemas versionedSchemas
-                        ? versionedSchemas.version()
-                        : -1;
+        final Map<String, Schema<?>> components = componentsOf(schemas);
+        final SharedModelGenerator.Result result;
+        sharedBuilding = true;
+        try {
+            result = SharedModelGenerator.resolve(components, descriptor, pipelineInput());
+            keepShared(result, components, schemas);
+        } finally {
+            sharedBuilding = false;
+        }
+        reportDiagnostics(result);
+        return result;
+    }
+
+    @SuppressWarnings("rawtypes")
+    private static Map<String, Schema<?>> componentsOf(final Map<String, Schema> schemas) {
         final Map<String, Schema<?>> components = new LinkedHashMap<>();
         for (final Map.Entry<String, Schema> e : schemas.entrySet()) {
             components.put(e.getKey(), e.getValue());
         }
-        sharedBuilding = true;
-        try {
-            sharedResult = SharedModelGenerator.resolve(components, descriptor, pipelineInput());
-            sharedComponents = components;
-            builtFrom =
-                    schemas instanceof VersionedSchemas versionedSchemas ? versionedSchemas : null;
-            builtVersion = stamp;
-        } finally {
-            sharedBuilding = false;
+        return components;
+    }
+
+    /** Keeps a result with what it was built from: the components, and the version of the map they came from. */
+    @SuppressWarnings("rawtypes")
+    private void keepShared(final SharedModelGenerator.Result result, final Map<String, Schema<?>> components,
+            final Map<String, Schema> schemas) {
+        sharedResult = result;
+        sharedComponents = components;
+        builtFrom = schemas instanceof VersionedSchemas versionedSchemas ? versionedSchemas : null;
+        builtVersion = builtFrom == null ? -1 : builtFrom.version();
+    }
+
+    /** The final shared result while it is being made, see {@link #startFinalModels}, and the components it is made from. */
+    @Nullable
+    private Supplier<SharedModelGenerator.Result> finalModels;
+
+    private Map<String, Schema<?>> finalComponents = Map.of();
+
+    /**
+     * Starts to decide the final models on the pool. Building the models changes the document (upstream puts the target
+     * of an alias in the place of a reference to it), so the shared models are decided again from the document as it is
+     * after that. Nothing changes the document between the last built model and {@link #attachDecidedModels}, which
+     * takes the result, so the pool can read it meanwhile.
+     */
+    public final void startFinalModels() {
+        if (openAPI == null || openAPI.getComponents() == null || openAPI.getComponents().getSchemas() == null) {
+            return;
         }
-        for (final String diagnostic : sharedResult.diagnostics()) {
+        final Map<String, Schema<?>> components = componentsOf(openAPI.getComponents().getSchemas());
+        final PipelineInput input = pipelineInput();
+        final ModelDescriptor descriptor = modelDescriptor();
+        finalComponents = components;
+        finalModels = GenerationPool.shared().start(() -> {
+            final SharedModelGenerator.Result result = SharedModelGenerator.resolve(components, descriptor, input);
+            result.models();
+            return result;
+        });
+    }
+
+    /**
+     * Takes the result {@link #startFinalModels} started, unless the components are not the ones it is made from.
+     * Without one the next ask decides the models again.
+     */
+    @SuppressWarnings("rawtypes")
+    private void takeFinalModels(final Map<String, Schema> schemas) {
+        final Supplier<SharedModelGenerator.Result> started = finalModels;
+        final Map<String, Schema<?>> components = finalComponents;
+        finalModels = null;
+        finalComponents = Map.of();
+        sharedResult = null;
+        if (started == null) {
+            return;
+        }
+        final SharedModelGenerator.Result result = started.get();
+        if (sameComponents(schemas, components)) {
+            keepShared(result, components, schemas);
+            reportDiagnostics(result);
+        }
+    }
+
+    private static void reportDiagnostics(final SharedModelGenerator.Result result) {
+        for (final String diagnostic : result.diagnostics()) {
             LOGGER.warn("shared model generator: {}", diagnostic);
         }
-        return sharedResult;
     }
 
     /**
@@ -10828,7 +10896,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         componentWalks++;
         final long stamp = counting == null ? -1 : counting.version();
-        if (!sameComponents(schemas)) {
+        if (!sameComponents(schemas, sharedComponents)) {
             return false;
         }
         builtFrom = counting;
@@ -10836,15 +10904,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return true;
     }
 
-    /** True when {@code schemas} holds the same keys, each bound to the same schema object, as the components the result was built from. */
+    /** True when {@code schemas} holds the same keys, each bound to the same schema object, as {@code from}. */
     @SuppressWarnings({"rawtypes", "ReferenceEquality"})
-    private boolean sameComponents(final Map<String, Schema> schemas) {
-        if (schemas.size() != sharedComponents.size()) {
+    private static boolean sameComponents(final Map<String, Schema> schemas, final Map<String, Schema<?>> from) {
+        if (schemas.size() != from.size()) {
             return false;
         }
         // Both maps keep the document's order, so the entries are compared pairwise with no hashing; a
         // changed order is a change, and the result is rebuilt.
-        final java.util.Iterator<Map.Entry<String, Schema<?>>> built = sharedComponents.entrySet().iterator();
+        final java.util.Iterator<Map.Entry<String, Schema<?>>> built = from.entrySet().iterator();
         for (final Map.Entry<String, Schema> e : schemas.entrySet()) {
             final Map.Entry<String, Schema<?>> was = built.next();
             if (!was.getKey().equals(e.getKey()) || was.getValue() != e.getValue()) {
@@ -10929,7 +10997,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map.Entry<String, Schema> e : openAPI.getComponents().getSchemas().entrySet()) {
             components.put(e.getKey(), e.getValue());
         }
-        sharedResult = null;
+        takeFinalModels(openAPI.getComponents().getSchemas());
         final SharedModelGenerator.Result generated = sharedModels();
         if (generated == null) {
             return;

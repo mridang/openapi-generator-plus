@@ -40,6 +40,8 @@ final class PreparedModels {
 
     private final Map<String, CodegenModel> finished = new ConcurrentHashMap<>();
 
+    private final Set<String> failed = ConcurrentHashMap.newKeySet();
+
     /**
      * Builds the models upstream is going to ask for. A model whose building fails is left out, so that upstream
      * builds it again and reports the failure where a serial run does.
@@ -69,13 +71,25 @@ final class PreparedModels {
         });
     }
 
+    /**
+     * Whether every model was built, so that upstream builds none and the document stays as it is now.
+     *
+     * @return false when one is left for upstream to build
+     */
+    boolean isComplete() {
+        return failed.isEmpty();
+    }
+
     private void build(String name) {
         try {
             final CodegenModel model = config.fromModel(name, schemas.get(name));
-            if (model != null) {
+            if (model == null) {
+                failed.add(name);
+            } else {
                 finished.put(name, model);
             }
         } catch (RuntimeException e) {
+            failed.add(name);
             LOGGER.debug("The model {} is built again where a serial run builds it", name, e);
         }
     }

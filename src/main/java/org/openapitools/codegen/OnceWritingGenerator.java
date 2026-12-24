@@ -170,7 +170,11 @@ public class OnceWritingGenerator extends DefaultGenerator {
         if (!serial && buildsEveryModel() && cleaning.config.readyForParallelBuilding()) {
             final String skip = GlobalSettings.getProperty(CodegenConstants.SKIP_FORM_MODEL);
             final boolean leftOut = skip == null || Boolean.parseBoolean(skip);
-            config = new PreparedModels(own, openAPI, leftOut ? onlyInForms : List.of()).asConfig();
+            final PreparedModels prepared = new PreparedModels(own, openAPI, leftOut ? onlyInForms : List.of());
+            config = prepared.asConfig();
+            if (prepared.isComplete()) {
+                cleaning.config.startFinalModels();
+            }
         }
         try {
             super.generateModels(files, allModels, onlyInForms, aliasModels);
