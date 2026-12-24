@@ -56,6 +56,11 @@ module Petstore::Client
     # A `format: time` value: exactly HH:MM:SS with an optional fraction.
     PARTIAL_TIME_REGEX = /\A((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)(?:\.(\d+))?\z/
 
+    # A name written into the path of a decode failure as it is; any other name
+    # is a quoted key in brackets.
+    PLAIN_PATH_NAME = /\A[A-Za-z0-9_-]+\z/
+    private_constant :PLAIN_PATH_NAME
+
     # Maximum allowed JSON nesting depth. Ruby's JSON.parse recurses through
     # the interpreter stack, so a malicious 100k-deep `{"a":{"a":...}}`
     # payload would exhaust it. All twelve SDKs use the same cap.
@@ -331,6 +336,9 @@ module Petstore::Client
     # allow_nan: false rejects NaN/Infinity/-Infinity on decode (same
     # rationale as serialize above). JSON::ParserError is raised when a
     # non-finite literal is encountered.
+    #
+    # The text of a failure inside a nested value ends with the path of that
+    # value, such as +items[2].price+ (D407); a failure of the whole body has none.
     def self.deserialize(json_string, target_type)
       return nil if json_string.nil? || (json_string.is_a?(String) && json_string.empty?)
 
@@ -342,7 +350,12 @@ module Petstore::Client
 
       convert_to_type(data, target_type)
     rescue StandardError => e
-      raise e if e.is_a?(Errors::SerializationException)
+      path = decode_path_text(e.instance_variable_get(:@decode_path))
+      if e.is_a?(Errors::SerializationException)
+        raise e if path.empty?
+
+        raise e.exception("#{e.message}#{path}"), cause: e.cause
+      end
 
       # Schema-validation failures raised by convert_to_type — strict
       # primitive type mismatches, unknown standalone-enum values, and the
@@ -351,7 +364,52 @@ module Petstore::Client
       # so a caller can `rescue SerializationException` and catch every bad-payload
       # case, rather than having unknown-enum / wrong-type leak a raw stdlib
       # ArgumentError while a missing-required-field is wrapped (dry-struct).
-      raise Errors::SerializationException.new("Failed to deserialize JSON: #{e.message}", e)
+      raise Errors::SerializationException.new("Failed to deserialize JSON: #{e.message}#{path}", e)
+    end
+
+    # Runs the block that decodes the value at +segment+ of its container: a wire
+    # name or a map key as a String, a list index as an Integer. A failure
+    # records the segment in front of the ones recorded below it, so the path is
+    # complete when it reaches #deserialize.
+    def self.decode_at(segment)
+      yield
+    rescue StandardError => e
+      raise located(e, segment)
+    end
+
+    # +error+ with +segment+ in front of the path recorded for it.
+    def self.located(error, segment)
+      error.instance_variable_set(:@decode_path, [segment, *error.instance_variable_get(:@decode_path)])
+      error
+    end
+
+    # The text a decode failure ends with once its path is known, or an empty
+    # string when there is no path (D407).
+    def self.decode_path_text(segments)
+      return '' if segments.nil?
+
+      path = segments.each_with_object(+'') do |segment, text|
+        name = segment.to_s.scrub
+        if segment.is_a?(Integer)
+          text << "[#{name}]"
+        elsif name.match?(PLAIN_PATH_NAME)
+          text << '.' unless text.empty?
+          text << name
+        else
+          text << '["' << name.gsub(/["\\]/) { |char| "\\#{char}" } << '"]'
+        end
+      end
+      " (at #{path})"
+    end
+
+    # Decodes every item of a list, each at its index.
+    def self.decode_items(items, &decode)
+      items.map.with_index { |item, index| decode_at(index) { decode.call(item) } }
+    end
+
+    # Decodes every value of a map, each at its key.
+    def self.decode_values(map, &decode)
+      map.to_h { |key, value| [key, decode_at(key.to_s) { decode.call(value) }] }
     end
 
     # Convert a single scalar value to its string representation.
@@ -755,10 +813,10 @@ module Petstore::Client
         # map variant (an OAS 3.1 type array of array and object) pick the map.
         raise Errors::SerializationException, "expected a JSON array for #{return_type}" unless data.is_a?(Array)
 
-        data.map { |item| convert_element(item, sub_type) }
+        decode_items(data) { |item| convert_element(item, sub_type) }
       when /\ASet<(.+)>\z/
         sub_type = ::Regexp.last_match(1).to_s
-        Set.new(data.map { |item| convert_element(item, sub_type) })
+        Set.new(decode_items(data) { |item| convert_element(item, sub_type) })
       when /\AHash<String,\s*(.+)>\z/
         sub_type = ::Regexp.last_match(1).to_s
         raise Errors::SerializationException, "expected a JSON object for #{return_type}" unless data.is_a?(Hash)
@@ -772,7 +830,7 @@ module Petstore::Client
           # keys, including when it is nested inside another container
           # (e.g. Array<Hash<String, Category>>) where the leaves must be
           # reachable via the same String key the wire used.
-          hash[key.to_s] = convert_element(value, sub_type)
+          hash[key.to_s] = decode_at(key.to_s) { convert_element(value, sub_type) }
         end
       else
         klass = begin
@@ -819,9 +877,11 @@ module Petstore::Client
       formats = klass.const_defined?(:OPENAPI_FORMATS) ? klass::OPENAPI_FORMATS : {}
       members = klass.members
       values = data.each_with_index.map do |value, index|
-        converted = value.nil? ? nil : convert_to_type(value, types[index])
-        fmt = formats[members[index]]
-        converted.nil? || fmt.nil? ? converted : apply_format_on_deserialize(converted, fmt)
+        decode_at(index) do
+          converted = value.nil? ? nil : convert_to_type(value, types[index])
+          fmt = formats[members[index]]
+          converted.nil? || fmt.nil? ? converted : apply_format_on_deserialize(converted, fmt)
+        end
       end
       klass.new(*values)
     end
@@ -869,18 +929,16 @@ module Petstore::Client
         next if value.nil? && !nulls_written[attr] && !klass.schema.key(attr).required?
 
         fmt = formats[attr]
-        converted = if value.nil?
-                      nil
-                    elsif fmt == 'decimal'
-                      parse_decimal_string(value)
-                    else
-                      convert_to_type(value, type.to_s)
-                    end
-        transformed[attr] = if !converted.nil? && fmt
-                              apply_format_on_deserialize(converted, fmt)
-                            else
-                              converted
-                            end
+        transformed[attr] = decode_at(json_key) do
+          converted = if value.nil?
+                        nil
+                      elsif fmt == 'decimal'
+                        parse_decimal_string(value)
+                      else
+                        convert_to_type(value, type.to_s)
+                      end
+          !converted.nil? && fmt ? apply_format_on_deserialize(converted, fmt) : converted
+        end
       end
 
       # additionalProperties:true — capture every JSON key not declared in the
@@ -905,23 +963,38 @@ module Petstore::Client
 
           # A typed bucket decodes each extra like the element of a map of the
           # same type: a null is rejected unless the value schema is nullable.
-          if value.nil?
-            unless extra_nullable
-              raise Errors::SerializationException,
-                    "Null additional property #{json_key.inspect}: the value schema is not nullable"
+          extras[json_key] = decode_at(json_key) do
+            if value.nil?
+              unless extra_nullable
+                raise Errors::SerializationException,
+                      "Null additional property #{json_key.inspect}: the value schema is not nullable"
+              end
+
+              next nil
             end
 
-            extras[json_key] = nil
-            next
+            converted = convert_to_type(value, extra_type.to_s)
+            extra_format ? apply_format_on_deserialize(converted, extra_format) : converted
           end
-
-          converted = convert_to_type(value, extra_type.to_s)
-          extras[json_key] = extra_format ? apply_format_on_deserialize(converted, extra_format) : converted
         end
         transformed[:additional_properties] = extras unless extras.empty?
       end
 
-      klass.new(transformed)
+      build_model(klass, transformed)
+    end
+
+    # Builds a decoded model. A value the model refuses for one of its attributes,
+    # such as a null for a required one, fails at that property; a missing
+    # property has no value to point at, so it fails at the model.
+    def self.build_model(klass, attributes)
+      klass.new(attributes)
+    rescue Dry::Struct::Error => e
+      refusal = e.cause
+      # @type var json_key: String?
+      json_key = refusal.is_a?(Dry::Types::SchemaError) ? klass::ATTRIBUTE_MAP[refusal.key] : nil
+      raise if json_key.nil?
+
+      raise located(e, json_key)
     end
 
     # Apply +format+-specific decoding after type conversion.
@@ -949,23 +1022,24 @@ module Petstore::Client
       when 'byte[]'
         raise Errors::SerializationException, "Expected Array for format: byte[], got #{value.class}" unless value.is_a?(Array)
 
-        value.map { |item| decode_byte(item) }
+        decode_items(value) { |item| decode_byte(item) }
       when 'int32[]'
-        value.each { |item| validate_int32(item) }
+        value.each_with_index { |item, index| decode_at(index) { validate_int32(item) } }
+        value
       when 'uuid[]'
         raise Errors::SerializationException, "Expected Array for format: uuid[], got #{value.class}" unless value.is_a?(Array)
 
-        value.map { |item| validate_uuid(item) }
+        decode_items(value) { |item| validate_uuid(item) }
       when 'byte{}'
         raise Errors::SerializationException, "Expected Hash for format: byte{}, got #{value.class}" unless value.is_a?(Hash)
 
-        value.transform_values { |item| decode_byte(item) }
+        decode_values(value) { |item| decode_byte(item) }
       when 'int32{}'
-        value.each_value { |item| validate_int32(item) }
+        decode_values(value) { |item| validate_int32(item) }
       when 'uuid{}'
         raise Errors::SerializationException, "Expected Hash for format: uuid{}, got #{value.class}" unless value.is_a?(Hash)
 
-        value.transform_values { |item| validate_uuid(item) }
+        decode_values(value) { |item| validate_uuid(item) }
       else
         value
       end
@@ -1189,7 +1263,8 @@ module Petstore::Client
       Base64.strict_encode64(value)
     end
 
-    private_class_method :sanitize_for_serialization, :deserialize_model, :deserialize_tuple
+    private_class_method :sanitize_for_serialization, :deserialize_model, :deserialize_tuple, :build_model,
+                         :decode_at, :located, :decode_path_text, :decode_items, :decode_values
 
     # Canonical RFC 4122 UUID textual form. Validated on both the
     # deserialize and serialize paths for any `format: uuid` property.

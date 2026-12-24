@@ -315,6 +315,8 @@ require '{{gemName}}'
 transport = {{moduleName}}::TransportOptions.builder.max_retries(0).build
 ```
 
+`TransportOptions.builder.idempotency_header('{{{idempotency.exampleHeader}}}')` (off by default) adds one generated key to every call whose method is not {{{idempotency.safeMethodsText}}}; every retry of the call sends the same value, and a key you send yourself is kept.
+
 The `clock:` keyword of the client's `new` injects the clock the SDK reads time from and waits on: an object that responds to `now`, `monotonic` and `sleep(seconds)` (by default `SystemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder.jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 `TransportOptions.builder.content_decoder(name, decoder)` registers a response decoder for a `Content-Encoding` the SDK has no codec for: on a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with it is decoded through the decoder, a function from the encoded body bytes to the decoded bytes.
@@ -463,7 +465,7 @@ A compressed response is decoded for you, and [README.md](README.md) lists the e
 
 Every operation calls one small, optional hook around the call. The hook can edit the request headers before the request is sent and observe the status or the error afterwards, and without a hook set the call does nothing extra.
 
-A hook is any object that responds to `start(info, headers)` and returns an observer that responds to `finish(outcome)`, or `nil`. `info` is a `CallInfo` (`operation_id`, `http_method`, `url_template`, `url`, `server_address` and `clock`, the clock the client was built with), `headers` is the final mutable request header Hash and `outcome` is a `CallOutcome` (`status_code`, `headers`, `error` and `duration`, the time from the start of the call to its end, on the client's clock). `start` runs once per call, `finish` exactly once on every way the call can end, an error raised by `start` reaches the caller and an error raised by `finish` is swallowed. `CallHook.chain(first, second)` runs several hooks in order.
+A hook is any object that responds to `start(info, headers)` and returns an observer that responds to `finish(outcome)`, or `nil`. `info` is a `CallInfo` (`operation_id`, `http_method`, `url_template`, `url`, `server_address` and `clock`, the clock the client was built with), `headers` is the final mutable request header Hash and `outcome` is a `CallOutcome` (`status_code`, `headers`, `error` and `duration`, the time from the start of the call to its end, on the client's clock). `start` runs once per call, `finish` exactly once on every way the call can end, an error raised by `start` reaches the caller and an error raised by `finish` is swallowed. An observer that responds to `retry(info)` is told of each retry before its wait with a `RetryInfo` (`attempt`, `delay`, `status_code` and `error`). `CallHook.chain(first, second)` runs several hooks in order.
 
 ```ruby statements
 require '{{gemName}}'
