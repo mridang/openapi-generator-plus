@@ -1298,13 +1298,16 @@ class ClientTest {
     ): Client {
         val engine =
             FakeEngine { request ->
+                val text = String(request.body.toByteArray(), Charsets.UTF_8)
+                // ktor labels an empty byte array body application/octet-stream; a request with no body declares no type.
+                val declared = (request.body.contentType?.toString() ?: request.headers["Content-Type"]).takeIf { text.isNotEmpty() }
                 sent.add(
                     Sent(
                         request.method.value,
                         request.url.toString(),
                         request.headers.entries().associate { it.key to it.value.joinToString(",") },
-                        request.body.contentType?.toString() ?: request.headers["Content-Type"],
-                        String(request.body.toByteArray(), Charsets.UTF_8),
+                        declared,
+                        text,
                     ),
                 )
                 handler()
@@ -1384,7 +1387,7 @@ class ClientTest {
                     .builder()
                     .defaultHeader("X-Default", "d")
                     .maxRetries(1)
-                    .httpClient(HttpClient(engine))
+                    .httpClient(HttpClient(engine) { followRedirects = false })
                     .build(),
             )
 
