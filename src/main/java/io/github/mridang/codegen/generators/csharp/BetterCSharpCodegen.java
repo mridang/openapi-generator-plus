@@ -249,7 +249,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add("api_client.mustache", invokerFolder, "ApiClient.cs");
             filePlan.add("default_api_client.mustache", invokerFolder, "DefaultApiClient.cs");
             filePlan.add("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".cs");
-            filePlan.add("api_error.mustache", errorsFolder, "ApiException.cs");
+            filePlan.add("api_exception.mustache", errorsFolder, "ApiException.cs");
             filePlan.add("errors/ErrorFactory.mustache", errorsFolder, "ErrorFactory.cs");
             filePlan.add("errors/SerializationException.mustache", errorsFolder, "SerializationException.cs");
             filePlan.add("errors/OAuth2ServerException.mustache", errorsFolder, "OAuth2ServerException.cs");
@@ -436,6 +436,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                             "test/ApiResultTest.mustache",
                             "Test",
                             "ApiResultTest.cs");
+            filePlan.add(
+                            "test/PageTest.mustache",
+                            "Test",
+                            "PageTest.cs");
         });
         filePlan.when(FileCondition.TESTS, () -> {
             final String testApiFolder = Path.of("Test", "Api").toString();

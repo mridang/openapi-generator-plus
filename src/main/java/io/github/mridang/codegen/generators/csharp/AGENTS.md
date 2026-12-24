@@ -15,7 +15,7 @@ This generator (`csharp-plus`, class `BetterCSharpCodegen`) emits a NuGet packag
 
 | Path (under `src/main/resources/templates/csharp/` unless noted) | What lives there | Edit this to change |
 |---|---|---|
-| `errors/*.mustache`, `api_error.mustache`, `root_exception.mustache` | Exception hierarchy, one class per file | Error classes and messages |
+| `errors/*.mustache`, `api_exception.mustache`, `root_exception.mustache` | Exception hierarchy, one class per file | Error classes and messages |
 | `auth/*.mustache`, `auth/oauth/*.mustache` | Authenticator base, api-key, basic, bearer, OAuth2 flows, token manager, OIDC | Auth behaviour; per-scheme wrappers are rendered by `renderSchemeAuthenticator` and scopes by `formatCSharpScopes` in the codegen |
 | `default_api_client.mustache`, `transport_options.mustache`, `trace_context_util.mustache` | HttpClient transport: TLS, proxy, timeouts, redirects, decompression, multipart | Transport options and wire behaviour |
 | `base_api.mustache`, `object_serializer.mustache`, `value_serializer.mustache`, `header_selector.mustache` | Parameter styles, query, form and multipart encoding, JSON converters, content negotiation | Anything about bytes on the wire |
@@ -211,7 +211,7 @@ Test: `DefaultApiClientUnitTest.mustache` (`BhvTransport801ARegisteredDecoderIsA
 ### Response size cap (D138)
 Rule: `TransportOptionsBuilder.MaxResponseBytes(long?)` (off by default; zero or negative is `ArgumentException` `Invalid maxResponseBytes: must be a positive number of bytes (got N)` from the setter, like `Timeout`) bounds a buffered body. With a limit, `SendAttemptAsync` opens the response with `ResponseHeadersRead` and `ReadBoundedAsync` reads it in 16 KiB chunks: a `Content-Length` over the limit fails before reading, a body that passes it drops the connection (`DropUnreadBody`, the cancelled-read trick of `HttpBodyStream`) instead of draining it; `DecodeContentEncoding` inflates in chunks with the same cap on the output. The failure is `Errors.ResponseTooLargeException`, a direct `ApiException` with the real status, lower-cased headers, an empty body and `Limit`; `IsRetryable` is virtual and overridden to false, and the retry loop retries only `NetworkException`. Streams are not capped. The limit applies to every request `DefaultApiClient` sends, including one carried by a supplied `HttpClient` or `HttpMessageHandler`, because the SDK reads the body itself; an injected `IApiClient` is untouched.
 Why: issue #112, owner decision.
-Where: `transport_options.mustache`, `default_api_client.mustache`, `errors/ResponseTooLargeException.mustache`, `api_error.mustache`, `BetterCSharpCodegen` (supporting file).
+Where: `transport_options.mustache`, `default_api_client.mustache`, `errors/ResponseTooLargeException.mustache`, `api_exception.mustache`, `BetterCSharpCodegen` (supporting file).
 Test: `TransportOptionsTest.mustache` (`BhvOptions069`), `DefaultApiClientUnitTest.mustache` (`BhvTransport095`, `BhvTransport096`), `ApiExceptionTest.mustache` (`BhvErrors044` row).
 
 ### Request content types (T1-7)
@@ -259,12 +259,12 @@ Test: `OAuth2AuthCodeAuthenticatorTest.mustache`, `OAuth2ImplicitAuthenticatorTe
 ### Error contract (D13, D14, D18)
 Rule: `ApiException` carries the response headers (a read-only copy) when a response arrived but was unusable; the error body is parsed with the BOM stripped by the shared helper; an over-deep body keeps the status type with a null body; `OAuth2ServerException` has the three-form message.
 Why: one contract for all twelve; null headers mean no response arrived.
-Where: `api_error.mustache`, `errors/*.mustache`, `object_serializer.mustache`.
+Where: `api_exception.mustache`, `errors/*.mustache`, `object_serializer.mustache`.
 Test: `ApiExceptionTest.mustache`, `OAuth2TokenManagerTest.mustache` (`OAuth2ServerErrorMessageHasThreeForms`).
 
 ### Typed errors per declared schema (issue 123, errors201-205)
 Rule: one `<Model>Exception` per distinct declared error schema, written by `errors/SchemaException.mustache` and subclassing the status class of its status (a status without a type of its own, a range or `default` gives `ClientException`, `ServerException` or `ApiException`, whose constructor takes the status). Each operation passes `errorSchemas` (status to `ErrorFactory` delegate) to `InvokeApiForResultAsync`; `ApiException.FromResponse(..., errorSchemas)` picks exact status, then `4XX`/`5XX`, then `default`. The schema class overrides the virtual `ApiException.ErrorBody` with a covariant read-only property of the model type, so `ApiException` is not generic. A body that does not match its schema gives the status class with the raw body and the decoding failure as `InnerException`. `IsRetryable` is status-only (408, 409, 429, 5xx except 501) and `RequestId` reads `x-request-id`. A response body that cannot be decoded raises `SerializationException` with `StatusCode`, `ResponseHeaders`, `ResponseBody`, `RequestMethod` and `RequestPath` (no query) set by `BaseApi`. The `errorSchemas` parameter sits before the `CancellationToken` (CA1068).
-Where: `api_error.mustache`, `errors/ErrorFactory.mustache`, `errors/SchemaException.mustache`, `errors/SerializationException.mustache`, `base_api.mustache`, `api/api.mustache`, `BetterCSharpCodegen.errorSchemaTemplate`.
+Where: `api_exception.mustache`, `errors/ErrorFactory.mustache`, `errors/SchemaException.mustache`, `errors/SerializationException.mustache`, `base_api.mustache`, `api/api.mustache`, `BetterCSharpCodegen.errorSchemaTemplate`.
 Test: `ApiExceptionTest.mustache` (`BhvErrors201` to `BhvErrors204`), `BaseApiTest.mustache` (`BhvErrors205`).
 
 ### Response media type and typed response headers (D167, D168)

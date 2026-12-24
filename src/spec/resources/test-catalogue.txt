@@ -647,6 +647,7 @@ langcsharp094 | A negative interval or expiry in a device authorization response
 langcsharp095 | A key from a provider function is checked like a fixed key each time it is obtained
 langcsharp096 | An anyOf value that matches two object variants is written in the order of the variants and their properties
 langcsharp097 | An additional property named like an unset declared property is not written
+langcsharp098 | A page prints its item count, whether a next page follows and its status and never its items
 langdart001 | a path or query value holding reserved punctuation is refused before any request is sent
 langdart002 | operation prose from the spec appears verbatim in the generated documentation
 langdart003 | a server variant substitutes each of its variables into the URL when selected
