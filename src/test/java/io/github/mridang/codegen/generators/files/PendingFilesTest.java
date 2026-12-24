@@ -13,8 +13,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 
 class PendingFilesTest {
@@ -56,6 +58,46 @@ class PendingFilesTest {
         assertEquals(List.of(path.toFile()), add(dir.resolve("SAME"), "third"));
         assertEquals("second", Files.readString(path));
         assertEquals(1, files.writeAll().size());
+    }
+
+    @Test
+    @Timeout(60)
+    @DisplayName("a second request for a path waits for the group of the first and not for another group")
+    void aRepeatedPathWaitsForItsOwnGroupOnly(@TempDir Path dir) throws IOException {
+        final CountDownLatch release = new CountDownLatch(1);
+        final Path other = dir.resolve("other");
+        files.add(other.toFile(), () -> {
+            try {
+                release.await();
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+            Files.writeString(other, "text");
+        });
+        files.startAll();
+        final Path path = dir.resolve("same");
+        add(path, "first");
+        files.startAll();
+        assertEquals(List.of(path.toFile()), add(path, "second"));
+        assertTrue(files.holds(other.toFile()));
+        assertFalse(Files.exists(other));
+        release.countDown();
+        assertEquals(List.of(other.toFile(), path.toFile()), files.writeAll());
+        assertEquals("second", Files.readString(path));
+    }
+
+    @Test
+    @DisplayName("more files than one group holds are all written, in the order they came")
+    void writesTheFilesOfSeveralGroups(@TempDir Path dir) throws IOException {
+        final List<File> expected = new ArrayList<>();
+        final AtomicInteger written = new AtomicInteger();
+        for (int i = 0; i < 2 * PendingFiles.GROUP_SIZE + 1; i++) {
+            final File file = dir.resolve("file" + i).toFile();
+            files.add(file, written::incrementAndGet);
+            expected.add(file);
+        }
+        assertEquals(expected, files.writeAll());
+        assertEquals(expected.size(), written.get());
     }
 
     @Test

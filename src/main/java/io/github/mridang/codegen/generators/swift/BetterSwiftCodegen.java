@@ -192,6 +192,24 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         return super.responseHeadersFiles(op, headers, context);
     }
 
+    /** The result {@link #tupleTypeNames} was collected from, compared by identity. */
+    @Nullable private SharedModelGenerator.Result tupleSource;
+
+    private Set<String> tupleTypeNames = Set.of();
+
+    /** The type names of the tuples of a result, collected once and not for every operation. */
+    @SuppressWarnings("ReferenceEquality")
+    private Set<String> tupleTypeNames(final SharedModelGenerator.Result generated) {
+        if (tupleSource != generated) {
+            tupleTypeNames = generated.models().values().stream()
+                    .filter(DecidedModel::positional)
+                    .map(DecidedModel::typeName)
+                    .collect(Collectors.toSet());
+            tupleSource = generated;
+        }
+        return tupleTypeNames;
+    }
+
     /** Marks each response type that is a tuple, which is decoded through its box. */
     @SuppressWarnings("unchecked")
     private void markTupleResponses(final CodegenOperation op) {
@@ -200,10 +218,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         if (generated == null || opDeco == null) {
             return;
         }
-        final Set<String> tuples = generated.models().values().stream()
-                .filter(DecidedModel::positional)
-                .map(DecidedModel::typeName)
-                .collect(Collectors.toSet());
+        final Set<String> tuples = tupleTypeNames(generated);
         opDeco.put("returnsTuple", op.returnType != null && tuples.contains(op.returnType));
         final Object streamItem = opDeco.get("streamItem");
         opDeco.put("streamsTuple", streamItem != null && tuples.contains(streamItem.toString()));

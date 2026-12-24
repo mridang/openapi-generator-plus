@@ -1,7 +1,7 @@
 package io.github.mridang.codegen.generators.files;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -23,29 +23,48 @@ public final class DecidedViews {
      * @param block how the language writes a value that may run over several lines
      */
     public static void docs(@Nullable Object data, UnaryOperator<String> prose, UnaryOperator<String> block) {
-        docs(data, prose, block, Collections.newSetFromMap(new IdentityHashMap<>()));
+        final Collection<?> values = valuesOf(data);
+        if (values == null) {
+            return;
+        }
+        // Most data is one flat entry, which needs no record of what was seen.
+        if (values.stream().anyMatch(value -> valuesOf(value) != null)) {
+            final Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+            seen.add(data);
+            nested(values, prose, block, seen);
+        }
+        attach(data, prose, block);
+    }
+
+    /** The values a map or a list holds, or null for any other value. */
+    @Nullable
+    private static Collection<?> valuesOf(@Nullable Object data) {
+        return data instanceof Map<?, ?> map ? map.values() : data instanceof List<?> list ? list : null;
+    }
+
+    /** Attaches the views inside each value that was not seen. The holder of the values was, so it does not change. */
+    private static void nested(Collection<?> values, UnaryOperator<String> prose, UnaryOperator<String> block,
+            Set<Object> seen) {
+        for (final Object value : values) {
+            final Collection<?> inner = valuesOf(value);
+            if (inner != null && seen.add(value)) {
+                nested(inner, prose, block, seen);
+                attach(value, prose, block);
+            }
+        }
     }
 
     @SuppressWarnings("unchecked")
-    private static void docs(@Nullable Object data, UnaryOperator<String> prose, UnaryOperator<String> block,
-            Set<Object> seen) {
-        if (data instanceof Map && seen.add(data)) {
-            final Map<String, Object> entry = (Map<String, Object>) data;
-            for (final Object value : new ArrayList<>(entry.values())) {
-                if (value instanceof Map || value instanceof List) {
-                    docs(value, prose, block, seen);
-                }
-            }
-            if ((entry.containsKey("value") || entry.containsKey("summary")) && !entry.containsKey("decidedDoc")) {
-                try {
-                    entry.put("decidedDoc", new Doc(entry, prose, block));
-                } catch (UnsupportedOperationException immutable) {
-                    /* An entry that cannot be extended is not one a template prints as documentation. */
-                }
-            }
-        } else if (data instanceof List && seen.add(data)) {
-            for (final Object value : (List<Object>) data) {
-                docs(value, prose, block, seen);
+    private static void attach(@Nullable Object data, UnaryOperator<String> prose, UnaryOperator<String> block) {
+        if (!(data instanceof Map)) {
+            return;
+        }
+        final Map<String, Object> entry = (Map<String, Object>) data;
+        if ((entry.containsKey("value") || entry.containsKey("summary")) && !entry.containsKey("decidedDoc")) {
+            try {
+                entry.put("decidedDoc", new Doc(entry, prose, block));
+            } catch (UnsupportedOperationException immutable) {
+                /* An entry that cannot be extended is not one a template prints as documentation. */
             }
         }
     }

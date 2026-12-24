@@ -1,5 +1,8 @@
 package io.github.mridang.codegen.generators;
 
+import com.fasterxml.jackson.core.JsonFactory;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.JsonNode;
 import io.github.mridang.codegen.GenerationRun;
 import io.github.mridang.codegen.LanguageOutcome;
@@ -66,8 +69,23 @@ public final class BenchmarkRunner {
       selectModelsOnly();
       props = modelsOnly(props);
     }
-    ClientGenerator.generateClient(
-        language + "-plus", props, Path.of(args[2]).toAbsolutePath(), args[1]);
+    // The same entry point as the image: a run of one language.
+    Map<String, Object> options = new HashMap<>(props);
+    options.put("generateExamples", "true");
+    LanguageOutcome outcome =
+        GenerationRun.run(
+                args[1],
+                List.of(new GenerationRun.Job(language, language + "-plus", Path.of(args[2]), options)),
+                runOptions())
+            .get(0);
+    if (!outcome.ok()) {
+      throw new IllegalStateException(outcome.firstErrorLine(), outcome.error());
+    }
+  }
+
+  /** What every run here has in common: no validation, no metadata folder, and an empty folder to start with. */
+  private static GenerationRun.Options runOptions() {
+    return new GenerationRun.Options().validateSpec(false).generateMetadata(false).cleanOutput(true);
   }
 
   /**
@@ -100,7 +118,7 @@ public final class BenchmarkRunner {
     Files.createDirectories(root);
     List<LanguageOutcome> outcomes =
         GenerationRun.run(
-            specPath, jobs, new GenerationRun.Options().validateSpec(false).generateMetadata(false).cleanOutput(true));
+            specPath, jobs, runOptions());
     StringBuilder results = new StringBuilder();
     int failed = 0;
     for (int i = 0; i < outcomes.size(); i++) {
@@ -165,6 +183,11 @@ public final class BenchmarkRunner {
     // The title is read before any generator class loads, so the YAML limit the generator raises
     // is not in force yet: a spec over 3 MB (Asana) would fail here first.
     SpecDocuments.raiseYamlCodePointLimit();
+    // A JSON document is read up to its title only, so the names cost the benchmark nothing.
+    String early = jsonTitle(Path.of(specPath));
+    if (early != null) {
+      return early;
+    }
     // A local document is read once for the whole run (SpecDocuments), and the generator reads the
     // same tree later, so the title comes from it and the document is not parsed again here. A
     // document that does not parse falls through to the parser, which names the reason.
@@ -185,6 +208,35 @@ public final class BenchmarkRunner {
       throw new IllegalArgumentException("cannot read info.title from " + specPath);
     }
     return openAPI.getInfo().getTitle();
+  }
+
+  /** The {@code info.title} of a JSON document, or null when it has none or is written in YAML. */
+  @Nullable
+  static String jsonTitle(Path spec) {
+    try (JsonParser json = new JsonFactory().createParser(spec.toFile())) {
+      if (json.nextToken() != JsonToken.START_OBJECT) {
+        return null;
+      }
+      while (json.nextToken() == JsonToken.FIELD_NAME) {
+        boolean info = "info".equals(json.currentName());
+        json.nextToken();
+        if (!info) {
+          json.skipChildren();
+          continue;
+        }
+        while (json.nextToken() == JsonToken.FIELD_NAME) {
+          boolean title = "title".equals(json.currentName());
+          if (json.nextToken() == JsonToken.VALUE_STRING && title) {
+            return json.getText();
+          }
+          json.skipChildren();
+        }
+        return null;
+      }
+      return null;
+    } catch (IOException e) {
+      return null;
+    }
   }
 
   /**

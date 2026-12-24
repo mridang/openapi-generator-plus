@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.MissingNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.github.mridang.codegen.DocumentCopier;
@@ -681,19 +682,57 @@ public final class RawSpecReader {
         return node != null && node.isTextual() && !node.asText().isBlank() ? node.asText().trim() : null;
     }
 
+    /** The fields of a path item that hold an operation the parser reads. */
+    private static final List<String> METHODS =
+            List.of("get", "put", "post", "delete", "options", "head", "patch", "trace");
+
     /**
-     * Reads the document again without resolving or merging anything, so that each operation holds only the
-     * parameters it declares itself (#833).
+     * Reads the parameters of the document again without resolving or merging anything, so that each operation holds
+     * only the parameters it declares itself (#833). Only a path item with parameters of its own can replace one of an
+     * operation, so the other path items are left out, and so is everything of an operation but its parameters: a
+     * large document is not parsed a second time for each language.
      *
      * @param location the path or URL of the specification, or null
-     * @return the document, or null when the location is null or cannot be read
+     * @return the path items that declare parameters, with their operations and the reusable parameters, or null when
+     *     there are none, or the location is null or cannot be read
      */
     @Nullable public static OpenAPI declaredOperations(@Nullable final String location) {
         final JsonNode root = read(location);
         if (root == null) {
             return null;
         }
-        return new OpenAPIV3Parser().readContents(root.toString(), null, null).getOpenAPI();
+        final ObjectNode reduced = JsonNodeFactory.instance.objectNode();
+        final ObjectNode paths = reduced.putObject("paths");
+        for (final Map.Entry<String, JsonNode> path : root.path("paths").properties()) {
+            if (path.getValue().path("parameters").isEmpty()) {
+                continue;
+            }
+            final ObjectNode item = paths.putObject(path.getKey());
+            item.set("parameters", path.getValue().get("parameters"));
+            for (final String method : METHODS) {
+                final JsonNode operation = path.getValue().get(method);
+                if (operation != null && operation.isObject()) {
+                    final JsonNode parameters = operation.get("parameters");
+                    final ObjectNode own = item.putObject(method);
+                    if (parameters != null) {
+                        own.set("parameters", parameters);
+                    }
+                }
+            }
+        }
+        if (paths.isEmpty()) {
+            return null;
+        }
+        for (final String field : List.of("openapi", "info")) {
+            if (root.has(field)) {
+                reduced.set(field, root.get(field));
+            }
+        }
+        final JsonNode shared = root.path("components").get("parameters");
+        if (shared != null) {
+            reduced.putObject("components").set("parameters", shared);
+        }
+        return new OpenAPIV3Parser().readContents(reduced.toString(), null, null).getOpenAPI();
     }
 
     @Nullable static JsonNode read(@Nullable final String location) {

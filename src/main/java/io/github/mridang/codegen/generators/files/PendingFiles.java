@@ -6,11 +6,12 @@ import java.io.UncheckedIOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
+import java.util.Map;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 
 /**
  * The files whose data is complete and that are rendered and written while the generation goes on. Upstream
@@ -19,7 +20,7 @@ import java.util.function.Supplier;
  *
  * <p>A file is handed over only when nothing changes the data it reads any more. The text of a file then depends
  * on its own data and the template alone, so the files can be written in any order. Two requests for one path
- * would not have that property, so the second one waits for the files before it.
+ * would not have that property, so the second one waits for the group of files the first one is in.
  */
 public final class PendingFiles {
 
@@ -47,14 +48,40 @@ public final class PendingFiles {
         }
     }
 
-    /** The files that were asked for and not started. */
-    private final List<Pending> waiting = new ArrayList<>();
+    /** Files one worker writes, one after another. */
+    private static final class Group {
+
+        private final List<Pending> files = new ArrayList<>();
+
+        /** Waits for the files, set once the group is started. */
+        @Nullable private Supplier<List<File>> written;
+
+        void start() {
+            written = GenerationPool.shared().start(() -> {
+                final List<File> done = new ArrayList<>(files.size());
+                for (final Pending one : files) {
+                    done.add(write(one));
+                }
+                return done;
+            });
+        }
+
+        List<File> get() {
+            return written == null ? List.of() : written.get();
+        }
+    }
+
+    /** How many files one group holds at most, so that the many files of the models keep several workers busy. */
+    static final int GROUP_SIZE = 1024;
+
+    /** The group that takes the files that are asked for and not started. */
+    private final List<Group> waiting = new ArrayList<>();
 
     /** The groups of files that were started, in order. */
-    private final List<Supplier<List<File>>> started = new ArrayList<>();
+    private final List<Group> started = new ArrayList<>();
 
-    /** The paths of the pending files in lower case, because some file systems do not tell the cases apart. */
-    private final Set<String> paths = new HashSet<>();
+    /** The group of each pending path in lower case, because some file systems do not tell the cases apart. */
+    private final Map<String, Group> paths = new HashMap<>();
 
     /**
      * Adds a file to the group that {@link #startAll} starts next.
@@ -64,9 +91,24 @@ public final class PendingFiles {
      * @return the files that had to be waited for, because one of them has the same path; mostly none
      */
     public List<File> add(File file, Writer writer) {
-        final List<File> written = holds(file) ? writeAll() : List.of();
-        waiting.add(new Pending(file, writer));
-        paths.add(key(file));
+        final Group before = paths.get(key(file));
+        final List<File> written = before == null ? List.of() : finish(before);
+        if (waiting.isEmpty() || waiting.getLast().files.size() >= GROUP_SIZE) {
+            waiting.add(new Group());
+        }
+        waiting.getLast().files.add(new Pending(file, writer));
+        paths.put(key(file), waiting.getLast());
+        return written;
+    }
+
+    /** Waits for one group, whose files are pending no more. */
+    private List<File> finish(Group group) {
+        if (waiting.contains(group)) {
+            startAll();
+        }
+        final List<File> written = group.get();
+        started.remove(group);
+        group.files.forEach(one -> paths.remove(key(one.file)));
         return written;
     }
 
@@ -77,26 +119,17 @@ public final class PendingFiles {
      * @return true until {@link #writeAll} returned
      */
     public boolean holds(File file) {
-        return paths.contains(key(file));
+        return paths.containsKey(key(file));
     }
 
     /**
-     * Starts the files added since the last call, one after another on one worker. The rest of the pool, and the
-     * core of the calling thread, stay free for the generation itself.
+     * Starts the files added since the last call. Up to {@value #GROUP_SIZE} of them are written one after another by
+     * one worker, so the few files of an API leave the rest of the pool free for the generation itself.
      */
     public void startAll() {
-        if (waiting.isEmpty()) {
-            return;
-        }
-        final List<Pending> group = new ArrayList<>(waiting);
+        waiting.forEach(Group::start);
+        started.addAll(waiting);
         waiting.clear();
-        started.add(GenerationPool.shared().start(() -> {
-            final List<File> written = new ArrayList<>(group.size());
-            for (final Pending one : group) {
-                written.add(write(one));
-            }
-            return written;
-        }));
     }
 
     /**
@@ -110,7 +143,7 @@ public final class PendingFiles {
      */
     public List<File> writeAll() {
         startAll();
-        final Deque<Supplier<List<File>>> due = takeStarted();
+        final Deque<Group> due = takeStarted();
         final List<File> written = new ArrayList<>();
         try {
             while (!due.isEmpty()) {
@@ -135,16 +168,16 @@ public final class PendingFiles {
     }
 
     /** The groups that were started, in order; none of their files counts as pending any more. */
-    private Deque<Supplier<List<File>>> takeStarted() {
-        final Deque<Supplier<List<File>>> due = new ArrayDeque<>(started);
+    private Deque<Group> takeStarted() {
+        final Deque<Group> due = new ArrayDeque<>(started);
         started.clear();
         paths.clear();
         return due;
     }
 
     /** Adds the files of every group to {@code written}, and the failures to {@code cause} as suppressed ones. */
-    private static void finish(Iterable<Supplier<List<File>>> due, List<File> written, Throwable cause) {
-        for (final Supplier<List<File>> group : due) {
+    private static void finish(Iterable<Group> due, List<File> written, Throwable cause) {
+        for (final Group group : due) {
             try {
                 written.addAll(group.get());
             } catch (RuntimeException | Error e) {

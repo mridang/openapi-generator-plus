@@ -53,11 +53,15 @@ class OnceWritingGeneratorTest {
         return files;
     }
 
-    /** Go cleans its text with a fixup, Ruby moves files after they are written, C# writes two files per API. */
+    /**
+     * The upstream generator is the serial reference: it builds, decides, renders and writes one thing after another.
+     * Go cleans its text with a fixup, Ruby moves files after they are written, C# writes two files per API.
+     */
     @Test
     @DisplayName("the files written together on the pool are the ones upstream writes one after another")
     void writesWhatUpstreamWrites(@TempDir Path dir) throws IOException {
-        for (final String name : List.of("go-plus", "ruby-plus", "csharp-plus")) {
+        for (final String name : List.of("go-plus", "ruby-plus", "csharp-plus", "java-plus", "kotlin-plus", "php-plus",
+                "python-plus", "node-plus", "dart-plus", "rust-plus", "swift-plus", "elixir-plus")) {
             final Path serial = dir.resolve(name + "-serial");
             final Path pooled = dir.resolve(name + "-pooled");
             final List<Path> expected = generate(new DefaultGenerator(), name, serial, true);

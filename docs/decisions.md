@@ -1295,7 +1295,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** The fraction is not in RFC 9110 and stays because servers send it. A header in any other format, which some SDKs used to honour, now gives the backoff in all twelve.
 
-## D308: The image starts from an AOT cache, and no other JVM flag is set
+## D308: The image starts from an AOT cache
 
 **Context.** More than half of the CPU time of a cold run on a large document is the JIT compiler ([#568](https://github.com/mridang/openapi-generator-plus/issues/568)). JVM flags and the JDK 25 AOT cache change that without a source change ([#570](https://github.com/mridang/openapi-generator-plus/issues/570)). A change was to be kept only if it is at least 5 percent faster in wall time, costs no more CPU and changes no byte.
 
@@ -1303,7 +1303,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Decision.** Option (c), recorded over all twelve languages on the petstore document. In the image, over eight runs each compared with the runs before and after it, Go on the Cloudflare document takes 32.4 s instead of 34.4 s, which is 5.6 percent and only just over the limit (single runs gave 2.7 to 8.3 percent). The petstore document takes 2.2 to 2.3 s instead of 3.6 s in Go, Python and Java, because start-up is most of a small run. None of the flags in (a) reached 5 percent alone. The parallel collector on top of the cache was one point faster, which is within the noise, and used about 900 MB more memory. Higher C2 thresholds cut the CPU time by about a fifth but gave a smaller gain in wall time than the cache alone.
 
-**Consequences.** The image is about 66 MB larger and its build runs the generator once, so a build in which any language fails to generate the petstore document fails. The options live in `etc/generator.jvmopts`, and `etc/benchmarks/run.sh` records its own cache, so the benchmark runs as the image does.
+**Consequences.** The image is about 66 MB larger and its build runs the generator once, so a build in which any language fails to generate the petstore document fails. The options live in `etc/generator.jvmopts`, and `etc/benchmarks/run.sh` records its own cache, so the benchmark runs as the image does. The flags that were left out here were measured again in combination and three of them are set now (D346).
 
 ## D310: Every construct OpenAPI allows loads with validation on
 
@@ -1447,6 +1447,36 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 **Decision.** For a response with a status of 400 or more, an `X-Should-Retry` header of `true` retries and `false` does not, whatever the status; the value is trimmed and matched without regard to case, and any other value leaves the status list (F823) to decide. A response below 400 is never retried. The wait is the `Retry-After-Ms` header when it is digits with an optional fraction (milliseconds, the fraction cut off, at most 60 seconds), else the `Retry-After` header (D307), else the backoff; an unreadable `Retry-After-Ms` falls through to the next. Both rules are in all twelve SDKs. Tests: `retries064`, `retries065`.
 
 **Consequences.** The retry budget, the idempotence rule for a dropped connection and the cap of 60 seconds are unchanged. The event-stream reconnects keep reading `Retry-After` only.
+
+## D345: The languages of one run are generated two at a time, not all at once
+
+**Context.** Generating all twelve languages in one JVM ran out of memory at `-Xmx9g` and was killed by the kernel at `-Xmx12g` on the 32.8 MB Cloudflare document ([#471](https://github.com/mridang/openapi-generator-plus/issues/471), [#568](https://github.com/mridang/openapi-generator-plus/issues/568), [#569](https://github.com/mridang/openapi-generator-plus/issues/569)). A language holds the whole model and operation graph of the document until it ends (about 1.2 to 1.4 GB live for Go: 10,225 models, about 4,200 operations, 286,000 properties). A thread dump 60 s into the old run showed all twelve languages inside `GenerationRun.generate` at once: the languages were twelve units of one ForkJoin pool, and a worker that waits for the units of its own stage picks up any waiting unit, which is another language. After a language ends, nothing of it stays: with one language at a time in one JVM the live heap falls from 1.28 GB to 330 MB (the shared document, the raw document held softly and the caches) after each language.
+
+**Options.** (1) Keep all twelve at once and ask for a bigger heap. (2) Trim the models and operations of a language as soon as their files are written. (3) Start only a few languages at a time, and hand the next one to the pool when one has ended.
+
+**Decision.** Option 3. `GenerationPool.mapSettledAtMost` hands an element to the pool only when fewer than the limit are under way, so no waiting worker can pick up a language early. `GenerationRun` uses `GenerationThreads.languagesAtOnce()`: the system property `codegen.languages`, else two, or the number of threads when that is smaller. Each running language still uses the whole pool for its own stages. The generated bytes are the same as before (all twelve trees hashed, path and content, against the old code run two languages per JVM). Measured on 4 cores, formatter skipped, JDK 25: all twelve in one JVM take 127 to 133 s and fit in `-Xmx4g`; with `-Dcodegen.languages=1` they take 190 s and fit in `-Xmx2g`; with three at once, measured together with string deduplication, they took 151 s, so two is the default. Twelve JVMs one after another took 342 s. Option 2 is not done: the template data of every language is shared with the bundle of the supporting files (the round-trip rows, the example operation), and each language would need its own proof.
+
+**Consequences.** `codegen.languages` is new and changes no generated byte. `-XX:+UseCompactObjectHeaders` is in `etc/generator.jvmopts` (live heap of Go alone -5 %, CPU of all twelve -7 %); string deduplication was measured and left out because it costs CPU the busy cores do not have. The formatter is not part of these numbers (Docker was not available).
+
+## D346: The JVM options of a run favour a short run
+
+**Context.** After D308 the C2 compiler still took 42 of the 75 CPU seconds of Go alone on the 32.8 MB Cloudflare document, more than the generator ([#569](https://github.com/mridang/openapi-generator-plus/issues/569)). D308 measured flags one at a time and kept none.
+
+**Options.** (1) Stop at C1. (2) Raise the C2 thresholds. (3) Lower the C2 inlining limits. (4) Give the common pool no thread, so the upstream Caffeine caches do not wake one while names are read. (5) The parallel collector.
+
+**Decision.** Options 3, 4 and 5 together, in `etc/generator.jvmopts`: `-XX:FreqInlineSize=100`, `-XX:InlineSmallCode=1000`, `-Djava.util.concurrent.ForkJoinPool.common.parallelism=0` and `-XX:+UseParallelGC`. `-XX:MetaspaceSize=256m` and `-XX:SweeperThreshold=100` go with the parallel collector, which otherwise runs two full collections in every run because the metaspace and the compiled code grow (0.9 s of Go alone). `-XX:+UseTransparentHugePages` makes the many lookups in a large heap wait less for memory (6 to 7 percent); only a JVM for Linux has it, so `-XX:+IgnoreUnrecognizedVMOptions` is set for the others, and a misspelt option in the file is no longer reported. On 4 cores, JDK 25, formatter skipped, runs interleaved with the old options: Go alone 21.5 to 24 s before and about 18 s after, all twelve in one JVM at `-Xmx4g` 144 s before and 108 s after (521 and 348 CPU seconds), Go with an AOT cache 19.3 s before and 15.5 s after, and Go on the petstore document 3.5 s before and 3.0 s after. Option 1 took 26 to 28 s for Go and option 2 between 22.6 and 26 s. The hash of every output tree is the same.
+
+**Consequences.** The options apply to the image and to `etc/benchmarks/run.sh`, and not to a program that embeds the generator, which chooses its own. `JAVA_OPTS` still overrides each of them.
+
+## D347: The languages of a run share the normalised document
+
+**Context.** Every language of a run normalised its own copy of the parsed document and moved its inline schemas into components, twelve times with the same result ([#569](https://github.com/mridang/openapi-generator-plus/issues/569)).
+
+**Options.** (1) Keep the stages per language. (2) Run them once and give each language a copy of the result. (3) Also share the stages after them (`preprocessOpenAPI`, the model graph).
+
+**Decision.** Option 2, in `PreparedDocuments`. The result is shared by the languages whose options for the two stages are equal; a language with a normaliser rule or an inline schema option of its own gets a result of its own. Option 3 is not possible as it is: from `preprocessOpenAPI` on, the document is changed by names that the language decides.
+
+**Consequences.** The normaliser logs the warnings of the document once for each set of options and not once for each language. The output is the same as that of a language that runs alone (`PreparedDocumentsTest`, `GenerationRunTest`). A run of one language prepares its document as before.
 
 ## D370: A path value is encoded once, and a content path value is encoded as a path segment
 
@@ -1614,4 +1644,4 @@ No text carries parser detail or the name of a class of the platform.
 
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D342 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

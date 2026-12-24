@@ -253,6 +253,19 @@ class BetterElixirCodegenTest {
     assertThat(codegen.markLongLine("lib/sdk/tier.ex", lines, 1)).isEqualTo(lines);
   }
 
+  /* A heredoc ends at a line that starts with its quotes, and quotes alone on a line open none. */
+  @Test
+  void aLongLineAfterAHeredocIsMarked() {
+    BetterElixirCodegen codegen = new BetterElixirCodegen();
+    String longLine = "  " + "x".repeat(130);
+    String mark = "  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength";
+
+    assertThat(codegen.markLongLine("lib/sdk/tier.ex", List.of("  @doc \"\"\"  ", "  A tier.", "  \"\"\"", longLine), 3))
+        .containsExactly("  @doc \"\"\"  ", "  A tier.", "  \"\"\"", mark, longLine);
+    assertThat(codegen.markLongLine("lib/sdk/tier.ex", List.of("\t\"\"\"\t", longLine), 1))
+        .containsExactly("\t\"\"\"\t", mark, longLine);
+  }
+
   /* Credo does not measure strings or sigils, so a line long only because of one is not marked. */
   @Test
   void aLineLongOnlyBecauseOfAStringOrSigilIsNotMarked() {

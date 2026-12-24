@@ -97,7 +97,7 @@ public final class ModelInvariants {
                 && d.casing(ModelDescriptor.CasingKind.FILE) == io.github.mridang.codegen.generators.NamingConvention.KEBAB_CASE;
         // A raw-identifier prefix such as Rust's r# is part of the spelling, not of the name.
         final String prefix = d.escapeText(casingOf(kind));
-        final boolean raw = !prefix.isEmpty() && !NAME.matcher(prefix + "a").matches() && name.startsWith(prefix);
+        final boolean raw = !prefix.isEmpty() && name.startsWith(prefix) && !NAME.matcher(prefix + "a").matches();
         final String spelled = raw ? name.substring(prefix.length()) : name;
         if (!(kebabFile ? KEBAB_FILE_NAME : NAME).matcher(spelled).matches()) {
             out.add("I2 " + id + " has an invalid " + kind + " name " + name);
