@@ -80,7 +80,7 @@ defmodule PetstoreClient.CallHookRecipeTest do
         Map.take(attributes, ["http.response.status_code", "error.type"])
       )
 
-      if failure, do: :otel_span.set_status(state.span, :opentelemetry.status(:error, failure))
+      if failure, do: :otel_span.set_status(state.span, :opentelemetry.status(:error, ""))
       :otel_span.end_span(state.span)
 
       seconds = outcome.duration.second + elem(outcome.duration.microsecond, 0) / 1_000_000
@@ -370,7 +370,7 @@ defmodule PetstoreClient.CallHookRecipeTest do
       span = next_span()
       assert span.attributes["error.type"] == Integer.to_string(status)
       assert span.attributes["http.response.status_code"] == status
-      assert {:status, :error, _message} = span.status
+      assert {:status, :error, ""} = span.status
     end
   end
 

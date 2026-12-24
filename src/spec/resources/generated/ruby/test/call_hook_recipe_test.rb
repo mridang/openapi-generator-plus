@@ -32,7 +32,7 @@ class TelemetryCallHook
       failure = error_type(outcome)
       attributes['error.type'] = failure if failure
       @span.add_attributes(attributes.slice('http.response.status_code', 'error.type'))
-      @span.status = OpenTelemetry::Trace::Status.error(failure) if failure
+      @span.status = OpenTelemetry::Trace::Status.error if failure
       @span.finish
       @count.add(1, attributes: attributes)
       @duration.record(outcome.duration.to_seconds.to_f, attributes: attributes)
@@ -233,6 +233,7 @@ describe TelemetryCallHook do
       _(span.attributes['error.type']).must_equal status.to_s
       _(span.attributes['http.response.status_code']).must_equal status
       _(span.status.code).must_equal OpenTelemetry::Trace::Status::ERROR
+      _(span.status.description).must_equal ''
     end
   end
 
