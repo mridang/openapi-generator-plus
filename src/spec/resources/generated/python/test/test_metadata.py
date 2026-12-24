@@ -1214,6 +1214,13 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.pet_api",
             "PetApi",
+            "update_pet_profile",
+            "UpdatePetProfileOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
             "upload_pet_certificate",
             "UploadPetCertificateOptions",
             False,

@@ -672,6 +672,18 @@ class ObjectSerializer
                 $normalized[$wireName] = null;
             }
         }
+        /* A null property of a PATCH body is written as null when it was set
+         * and left out when it was not (D460). */
+        foreach (self::dateProperties($value::class, 'THREE_STATE_PROPERTIES') as $wireName) {
+            if (
+                !array_key_exists($wireName, $normalized)
+                && isset($properties[$wireName])
+                && method_exists($value, 'isAbsent')
+                && $value->isAbsent($properties[$wireName]->getName()) === false
+            ) {
+                $normalized[$wireName] = null;
+            }
+        }
         /* A `format: date` property, or each element of an array of them, is
          * written as its calendar day, YYYY-MM-DD. */
         foreach (self::dateProperties($value::class) as $wireName) {

@@ -278,6 +278,10 @@
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
+{{#threeStateModels}}
+  /// A [{{threeStateType}}] field is cleared with `{{threeStateType}}.ofNull()` and taken
+  /// out of the body with `{{threeStateType}}.absent()`.
+{{/threeStateModels}}
   {{classname}} copyWith({
 {{#modelFields}}
 {{#typedCopies}}

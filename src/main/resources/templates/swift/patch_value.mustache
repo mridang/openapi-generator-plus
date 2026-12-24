@@ -1,0 +1,51 @@
+{{>api_info}}
+
+/// An optional nullable property of a PATCH body, which is absent, null or a
+/// value.
+///
+/// An absent property is not written, so the server leaves it as it is. A null
+/// one is written as `null`, so the server clears it.
+public enum {{threeStateType}}<Value> {
+    /// The property is left out of the body.
+    case absent
+    /// The property is written as `null`.
+    case null
+    /// The property is written with a value.
+    indirect case value(Value)
+
+    /// A property that is written as `value`, or as `null` when it is nil.
+    public static func of(_ value: Value?) -> {{threeStateType}}<Value> {
+        guard let value else {
+            return .null
+        }
+        return .value(value)
+    }
+
+    /// Whether the property is left out of the body.
+    public var isAbsent: Bool {
+        if case .absent = self {
+            return true
+        }
+        return false
+    }
+
+    /// Whether the property is written as `null`.
+    public var isNull: Bool {
+        if case .null = self {
+            return true
+        }
+        return false
+    }
+
+    /// The value, or nil when the property is absent or null.
+    public var value: Value? {
+        if case .value(let value) = self {
+            return value
+        }
+        return nil
+    }
+}
+
+extension {{threeStateType}}: Equatable where Value: Equatable {}
+extension {{threeStateType}}: Hashable where Value: Hashable {}
+extension {{threeStateType}}: Sendable where Value: Sendable {}

@@ -901,6 +901,9 @@ sealed interface {{classname}} {
 {{#ktClosed}}
 @{{invokerPackage}}.UnevaluatedPropertiesFalse
 {{/ktClosed}}
+{{#ktHasThreeStates}}
+@OptIn(ExperimentalSerializationApi::class)
+{{/ktHasThreeStates}}
 @Serializable{{#ktPositional}}(with = {{classname}}.Serializer::class){{/ktPositional}}
 data class {{classname}}(
 {{#ktProperties}}
@@ -941,16 +944,20 @@ data class {{classname}}(
   @Deprecated("This property is deprecated.")
   {{/ktDeprecatedProperty}}
   @SerialName("{{{decided.wireLiteral}}}")
-{{#decided.annotationLines}}
+{{#ktAnnotationLines}}
   {{{.}}}
-{{/decided.annotationLines}}
+{{/ktAnnotationLines}}
+{{#ktThreeStates}}
+  @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+  @{{invokerPackage}}.WritesNull
+{{/ktThreeStates}}
 {{#ktItemDeserializers}}
   {{{.}}}
 {{/ktItemDeserializers}}
 {{#ktWritesNulls}}
   {{{.}}}
 {{/ktWritesNulls}}
-  {{{ktOverride}}}val {{decided.name}}: {{{decided.typeText}}}{{{ktInitializer}}},
+  {{{ktOverride}}}val {{decided.name}}: {{{ktType}}}{{{ktInitializer}}},
 {{/ktProperties}}
 {{#ktOpenProperties}}
   {{! The overflow bucket is a constructor parameter so that copy() carries it and

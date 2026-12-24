@@ -475,6 +475,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             filePlan.add("errors/PaginationException.mustache", errorsFolder, "PaginationException.php");
             filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.php");
             filePlan.add("secret_string.mustache", invokerFolder, "SecretString.php");
+            filePlan.add(FileCondition.THREE_STATE, "patch_value.mustache", invokerFolder, "PatchValue.php");
             filePlan.add("event_stream.mustache", invokerFolder, "EventStream.php");
             filePlan.add("server_sent_event.mustache", invokerFolder, "ServerSentEvent.php");
             filePlan.add("sse_stream.mustache", invokerFolder, "SseStream.php");
@@ -555,7 +556,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         writeInlineEnumFiles(result.keySet());
         for (final ModelsMap models : result.values()) {
             for (final ModelMap entry : models.getModels()) {
-                PhpModelView.attach(entry.getModel(), docText());
+                PhpModelView.attach(entry.getModel(), docText(), invokerPackage);
                 printConstraintConditions(entry.getModel());
             }
         }

@@ -208,6 +208,7 @@ __all__ = [
     "PetEventPage",
     "PetFood",
     "PetFoodType",
+    "PetKeeperUpdate",
     "PetLabel",
     "PetMatchPage",
     "PetNextUrlPage",
@@ -215,6 +216,7 @@ __all__ = [
     "PetOffsetPage",
     "PetPageNumberPage",
     "PetPassport",
+    "PetProfileUpdate",
     "PetStoreCatalogEntryBatchOfRevisionHistoryEntries",
     "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields",
     "PetTreatment",
@@ -803,6 +805,9 @@ from petstore_client.models.pet_food import (
 from petstore_client.models.pet_food_type import (
     PetFoodType as PetFoodType,
 )
+from petstore_client.models.pet_keeper_update import (
+    PetKeeperUpdate as PetKeeperUpdate,
+)
 from petstore_client.models.pet_label import (
     PetLabel as PetLabel,
 )
@@ -823,6 +828,9 @@ from petstore_client.models.pet_page_number_page import (
 )
 from petstore_client.models.pet_passport import (
     PetPassport as PetPassport,
+)
+from petstore_client.models.pet_profile_update import (
+    PetProfileUpdate as PetProfileUpdate,
 )
 from petstore_client.models.pet_store_catalog_entry_batch_of_revision_history_entries import (
     PetStoreCatalogEntryBatchOfRevisionHistoryEntries as PetStoreCatalogEntryBatchOfRevisionHistoryEntries,

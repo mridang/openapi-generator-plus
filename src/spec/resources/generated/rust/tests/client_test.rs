@@ -2480,6 +2480,35 @@ impl PetApiTrait for FakePetApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn update_pet_profile(
+        &self,
+        pet_id: i64,
+        pet_profile_update: PetProfileUpdate,
+        options: Option<&UpdatePetProfileOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "update_pet_profile({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn update_pet_profile_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_profile_update: PetProfileUpdate,
+        options: Option<&UpdatePetProfileOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "update_pet_profile_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn upload_pet_certificate(
         &self,
         pet_id: i64,
@@ -4150,6 +4179,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(pet_listed.contains(&"set_pet_preferences_with_http_info".to_string()));
     assert!(pet_listed.contains(&"update_pet".to_string()));
     assert!(pet_listed.contains(&"update_pet_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"update_pet_profile".to_string()));
+    assert!(pet_listed.contains(&"update_pet_profile_with_http_info".to_string()));
     assert!(pet_listed.contains(&"upload_pet_certificate".to_string()));
     assert!(pet_listed.contains(&"upload_pet_certificate_with_http_info".to_string()));
     assert!(pet_listed.contains(&"upload_pet_document".to_string()));

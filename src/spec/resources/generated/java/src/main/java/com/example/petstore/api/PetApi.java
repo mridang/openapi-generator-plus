@@ -66,6 +66,7 @@ import com.example.petstore.api.options.SetPetAvatarPngOptions;
 import com.example.petstore.api.options.SetPetAvatarThumbnailOptions;
 import com.example.petstore.api.options.SetPetPreferencesOptions;
 import com.example.petstore.api.options.UpdatePetOptions;
+import com.example.petstore.api.options.UpdatePetProfileOptions;
 import com.example.petstore.api.options.UploadPetCertificateOptions;
 import com.example.petstore.api.options.UploadPetDocumentOctetOptions;
 import com.example.petstore.api.options.UploadPetDocumentOptions;
@@ -86,6 +87,7 @@ import com.example.petstore.models.PetNotePage;
 import com.example.petstore.models.PetOffsetPage;
 import com.example.petstore.models.PetPageNumberPage;
 import com.example.petstore.models.PetPassport;
+import com.example.petstore.models.PetProfileUpdate;
 import com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields;
 import com.example.petstore.models.PetTreatment;
 import com.example.petstore.models.Photo;
@@ -6171,6 +6173,112 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "updatePet",
         "/pet/{petId}",
+        callRawQuery);
+  }
+
+  /**
+   * Update a part of a pet's profile
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId ID of the pet to update (required)
+   * @param petProfileUpdate (required)
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public void updatePetProfile(Long petId, PetProfileUpdate petProfileUpdate) {
+    updatePetProfile(petId, petProfileUpdate, null);
+  }
+
+  /**
+   * Update a part of a pet's profile
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId ID of the pet to update (required)
+   * @param petProfileUpdate (required)
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Void> updatePetProfileWithHttpInfo(
+      Long petId, PetProfileUpdate petProfileUpdate) {
+    return updatePetProfileWithHttpInfo(petId, petProfileUpdate, null);
+  }
+
+  /**
+   * Update a part of a pet's profile A property that is left out keeps its value, and a property
+   * that is null is cleared.
+   *
+   * @param petId ID of the pet to update (required)
+   * @param petProfileUpdate (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public void updatePetProfile(
+      Long petId, PetProfileUpdate petProfileUpdate, @Nullable UpdatePetProfileOptions options) {
+    updatePetProfileWithHttpInfo(petId, petProfileUpdate, options);
+  }
+
+  /**
+   * Update a part of a pet's profile A property that is left out keeps its value, and a property
+   * that is null is cleared.
+   *
+   * @param petId ID of the pet to update (required)
+   * @param petProfileUpdate (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Void> updatePetProfileWithHttpInfo(
+      Long petId, PetProfileUpdate petProfileUpdate, @Nullable UpdatePetProfileOptions options) {
+    if (petId == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'petId' when calling PetApi.updatePetProfile");
+    }
+    if (petProfileUpdate == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'petProfileUpdate' when calling PetApi.updatePetProfile");
+    }
+    String path =
+        "/pet/{petId}/profile"
+            .replace(
+                "{" + "petId" + "}",
+                (String)
+                    ValueSerializer.serializeStyled(
+                        "petId", petId, "path", "integer", null, "simple", false));
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "updatePetProfile",
+        "PATCH",
+        path,
+        queryParams,
+        headerParams,
+        petProfileUpdate,
+        new String[] {},
+        "application/json",
+        null,
+        resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "updatePetProfile",
+        "/pet/{petId}/profile",
         callRawQuery);
   }
 

@@ -45,6 +45,8 @@ class PetKeeperUpdate {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
+  /// A [PatchValue] field is cleared with `PatchValue.ofNull()` and taken
+  /// out of the body with `PatchValue.absent()`.
   PetKeeperUpdate copyWith({PatchValue<String>? phone}) {
     return PetKeeperUpdate(phone: phone ?? this.phone);
   }

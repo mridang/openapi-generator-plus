@@ -754,6 +754,10 @@ describe 'Client' do
     _(listed).must_include 'update_pet_with_http_info'
     _(group).must_respond_to :update_pet
     _(group).must_respond_to :update_pet_with_http_info
+    _(listed).must_include 'update_pet_profile'
+    _(listed).must_include 'update_pet_profile_with_http_info'
+    _(group).must_respond_to :update_pet_profile
+    _(group).must_respond_to :update_pet_profile_with_http_info
     _(listed).must_include 'upload_pet_certificate'
     _(listed).must_include 'upload_pet_certificate_with_http_info'
     _(group).must_respond_to :upload_pet_certificate

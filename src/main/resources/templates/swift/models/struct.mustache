@@ -116,6 +116,10 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
     /// Returns a copy of this instance with the given properties replaced. A
     /// property left out keeps its value; to clear an optional property pass
     /// `.some(nil)`, since a bare `nil` also means "keep".
+{{#when.hasThreeState}}
+    /// A `{{threeStateType}}` property is cleared with `.null` and taken out of the
+    /// body with `.absent`.
+{{/when.hasThreeState}}
     public func copy({{#requiredThenOptional}}{{name}}: {{{fieldText.copyType}}}{{separator}}{{/requiredThenOptional}}{{#additionals}}{{lead}}additionalProperties: [String: {{{type}}}]? = nil{{/additionals}}) -> {{modelName}} {
         return {{modelName}}({{#requiredThenOptional}}{{name}}: {{name}} ?? self.{{name}}{{separator}}{{/requiredThenOptional}}{{#additionals}}{{lead}}additionalProperties: additionalProperties ?? self.additionalProperties{{/additionals}})
     }

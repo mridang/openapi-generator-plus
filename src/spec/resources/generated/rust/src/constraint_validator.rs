@@ -546,6 +546,13 @@ impl Validated for crate::models::Pet {
     }
 }
 
+impl Validated for crate::models::PetProfileUpdate {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
+        check(&self.nickname, &join(path, "nickname"), CHECKS_13)?;
+        Ok(())
+    }
+}
+
 impl Validated for crate::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         check(&self.label, &join(path, "label"), CHECKS_13)?;
@@ -626,6 +633,15 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
         return models.validate("");
     }
     if let Some(model) = body.downcast_ref::<Option<crate::models::Pet>>() {
+        return model.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<crate::models::PetProfileUpdate>() {
+        return model.validate("");
+    }
+    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetProfileUpdate>>() {
+        return models.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<Option<crate::models::PetProfileUpdate>>() {
         return model.validate("");
     }
     if let Some(model) = body.downcast_ref::<crate::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>() {

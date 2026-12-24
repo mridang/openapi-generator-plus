@@ -28,6 +28,7 @@ from petstore_client.models.pet_note_page import PetNotePage
 from petstore_client.models.pet_offset_page import PetOffsetPage
 from petstore_client.models.pet_page_number_page import PetPageNumberPage
 from petstore_client.models.pet_passport import PetPassport
+from petstore_client.models.pet_profile_update import PetProfileUpdate
 from petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields import (
     PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
 )
@@ -103,6 +104,7 @@ from .options.set_pet_avatar_png_options import SetPetAvatarPngOptions
 from .options.set_pet_avatar_thumbnail_options import SetPetAvatarThumbnailOptions
 from .options.set_pet_preferences_options import SetPetPreferencesOptions
 from .options.update_pet_options import UpdatePetOptions
+from .options.update_pet_profile_options import UpdatePetProfileOptions
 from .options.upload_pet_certificate_options import UploadPetCertificateOptions
 from .options.upload_pet_document_options import UploadPetDocumentOptions
 from .options.upload_pet_document_octet_options import UploadPetDocumentOctetOptions
@@ -1129,6 +1131,24 @@ class PetApiProtocol(Protocol):
         options: Optional[UpdatePetOptions] = None,
     ) -> "ApiResult[Pet]":
         """The ``update_pet`` operation with its status code, headers and body."""
+        ...
+
+    async def update_pet_profile(
+        self,
+        pet_id: Int64,
+        pet_profile_update: PetProfileUpdate,
+        options: Optional[UpdatePetProfileOptions] = None,
+    ) -> None:
+        """The ``update_pet_profile`` operation."""
+        ...
+
+    async def update_pet_profile_with_http_info(
+        self,
+        pet_id: Int64,
+        pet_profile_update: PetProfileUpdate,
+        options: Optional[UpdatePetProfileOptions] = None,
+    ) -> "ApiResult[None]":
+        """The ``update_pet_profile`` operation with its status code, headers and body."""
         ...
 
     async def upload_pet_certificate(
@@ -6036,6 +6056,79 @@ class PetApi(BaseApi):
             operation_name="update_pet",
             operation_id="updatePet",
             url_template="/pet/{petId}",
+            request_options=options,
+        )
+
+    async def update_pet_profile(
+        self,
+        pet_id: Int64,
+        pet_profile_update: PetProfileUpdate,
+        options: Optional[UpdatePetProfileOptions] = None,
+    ) -> None:
+        """Update a part of a pet's profile
+        A property that is left out keeps its value, and a property that is null is cleared.
+        :param pet_id: ID of the pet to update (required)
+        :param pet_profile_update:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.update_pet_profile_with_http_info(
+            pet_id,
+            pet_profile_update=pet_profile_update,
+            options=options,
+        )
+
+        return result.data
+
+    async def update_pet_profile_with_http_info(
+        self,
+        pet_id: Int64,
+        pet_profile_update: PetProfileUpdate,
+        options: Optional[UpdatePetProfileOptions] = None,
+    ) -> "ApiResult[None]":
+        """Update a part of a pet's profile (with HTTP info)
+        A property that is left out keeps its value, and a property that is null is cleared.
+        :param pet_id: ID of the pet to update (required)
+        :param pet_profile_update:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        if pet_id is None:
+            raise ValueError(
+                "Missing the required parameter 'petId' when calling PetApi.update_pet_profile"
+            )
+
+        if pet_profile_update is None:
+            raise ValueError(
+                "Missing the required parameter 'pet_profile_update' when calling PetApi.update_pet_profile"
+            )
+
+        path = "/pet/{petId}/profile"
+        path = path.replace(
+            "{" + "petId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "petId", pet_id, "path", "integer", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = pet_profile_update
+        return await self._invoke_api_for_result(
+            "PATCH",
+            path,
+            query_params,
+            header_params,
+            body,
+            [],
+            "application/json",
+            None,
+            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            operation_name="update_pet_profile",
+            operation_id="updatePetProfile",
+            url_template="/pet/{petId}/profile",
             request_options=options,
         )
 

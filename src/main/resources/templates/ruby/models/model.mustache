@@ -510,6 +510,20 @@ module {{moduleName}}
         {{/vendorExtensions.rubyM.nullables}}
       }
       REQUIRED_NULLABLE = required_nullable.freeze
+{{#vendorExtensions.rubyM.threeStateBlocks}}
+
+      # Optional nullable properties of a PATCH body (D460). One that was not
+      # given is not written, so the server leaves it as it is; one given as
+      # nil is written as null, so the server clears it. Both read as nil, and
+      # +attributes.key?+ tells them apart.
+      # @type var three_state: Hash[Symbol, bool]
+      three_state = {
+        {{#names}}
+        {{{.}}}: true,
+        {{/names}}
+      }
+      THREE_STATE = three_state.freeze
+{{/vendorExtensions.rubyM.threeStateBlocks}}
 
       # Properties declared +format: password+. #inspect prints them as +{{secretPlaceholder}}+
       # so a logged model never carries the secret; the value itself is

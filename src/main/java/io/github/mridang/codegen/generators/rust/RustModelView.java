@@ -200,6 +200,9 @@ public final class RustModelView {
         if (!field.redacted()) {
             return "&self." + field.name();
         }
+        if (field.threeState()) {
+            return "&self." + field.name() + ".as_ref().map(|held| held.as_ref().map(|_| \"***\"))";
+        }
         return field.typeText().startsWith("Option<")
                 ? "&self." + field.name() + ".as_ref().map(|_| \"***\")"
                 : "&\"***\"";

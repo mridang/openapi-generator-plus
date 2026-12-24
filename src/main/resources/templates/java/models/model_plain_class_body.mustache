@@ -54,6 +54,11 @@
     this.{{name}} =
         {{{coded.copyNullableProperty}}};
 {{/nullableValues}}
+{{#threeStates}}
+    this.{{name}} = builder.{{name}}IsSet
+        ? {{invokerPackage}}.{{threeStateType}}.of({{{coded.copyNullableProperty}}})
+        : {{invokerPackage}}.{{threeStateType}}.absent();
+{{/threeStates}}
 {{/own}}
 {{/vendorExtensions.javaModel.properties}}
 {{#vendorExtensions.javaModel.extras}}
@@ -79,7 +84,7 @@
   public Builder toBuilder() {
     Builder builder = new Builder();
 {{#vendorExtensions.javaModel.properties}}
-    builder.{{name}} = this.{{name}};
+    builder.{{name}} = this.{{name}}{{heldValue}};
 {{#fieldLines.markSetOnCopy}}
     {{{.}}}
 {{/fieldLines.markSetOnCopy}}
@@ -153,6 +158,9 @@
 {{#nullableValues}}
       return {{name}}({{name}} == null ? null : new {{secretTypeName}}({{name}}));
 {{/nullableValues}}
+{{#threeStates}}
+      return {{name}}({{name}} == null ? null : new {{secretTypeName}}({{name}}));
+{{/threeStates}}
     }
 {{/secretOverloads}}
 {{/vendorExtensions.javaModel.properties}}

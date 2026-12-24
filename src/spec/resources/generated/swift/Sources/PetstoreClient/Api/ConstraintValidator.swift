@@ -505,6 +505,27 @@ extension Pet: ConstraintValidated {
   }
 }
 
+extension PetProfileUpdate: ConstraintValidated {
+  /// The checks of each property with a keyword, by wire name, compiled once.
+  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [
+    (
+      "nickname",
+      [
+        ConstraintCheck(
+          .maxLength,
+          limit: 40,
+          rule: "must be at most 40 characters long")
+      ]
+    )
+  ]
+
+  func validateConstraints(path: String) throws {
+    try ConstraintValidator.check(
+      self.nickname.value, path: ConstraintValidator.join(path, "nickname"),
+      checks: Self.constraintChecks.first { $0.name == "nickname" }?.checks ?? [])
+  }
+}
+
 extension
   PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
     ConstraintValidated

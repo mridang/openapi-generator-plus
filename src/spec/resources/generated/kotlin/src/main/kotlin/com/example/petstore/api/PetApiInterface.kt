@@ -65,6 +65,7 @@ import com.example.petstore.api.options.SetPetAvatarPngOptions
 import com.example.petstore.api.options.SetPetAvatarThumbnailOptions
 import com.example.petstore.api.options.SetPetPreferencesOptions
 import com.example.petstore.api.options.UpdatePetOptions
+import com.example.petstore.api.options.UpdatePetProfileOptions
 import com.example.petstore.api.options.UploadPetCertificateOptions
 import com.example.petstore.api.options.UploadPetDocumentOctetOptions
 import com.example.petstore.api.options.UploadPetDocumentOptions
@@ -83,6 +84,7 @@ import com.example.petstore.models.PetNotePage
 import com.example.petstore.models.PetOffsetPage
 import com.example.petstore.models.PetPageNumberPage
 import com.example.petstore.models.PetPassport
+import com.example.petstore.models.PetProfileUpdate
 import com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 import com.example.petstore.models.PetTreatment
 import com.example.petstore.models.Photo
@@ -766,6 +768,20 @@ interface PetApiInterface {
         pet: Pet,
         options: UpdatePetOptions? = null,
     ): ApiResult<Pet>
+
+    /** The `updatePetProfile` operation. */
+    suspend fun updatePetProfile(
+        petId: Long,
+        petProfileUpdate: PetProfileUpdate,
+        options: UpdatePetProfileOptions? = null,
+    ): Unit
+
+    /** The `updatePetProfile` operation with its status code, headers and body. */
+    suspend fun updatePetProfileWithHttpInfo(
+        petId: Long,
+        petProfileUpdate: PetProfileUpdate,
+        options: UpdatePetProfileOptions? = null,
+    ): ApiResult<Unit>
 
     /** The `uploadPetCertificate` operation. */
     suspend fun uploadPetCertificate(

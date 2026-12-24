@@ -252,7 +252,22 @@ public final class PythonModelView {
     }
 
     public boolean nullWriters() {
-        return when(DecidedModel::hasWritesNull);
+        return when(DecidedModel::hasWritesNull) || threeStates();
+    }
+
+    /** True when a property of the model holds three states (D460). */
+    public boolean threeStates() {
+        return when(DecidedModel::hasThreeState);
+    }
+
+    /** The attribute names of the properties that hold three states, as the literals of a tuple. */
+    public String threeStateNames() {
+        final StringBuilder names = new StringBuilder("(");
+        if (model.vendorExtensions.get("decided") instanceof DecidedModel decided) {
+            decided.fields().stream().filter(DecidedModel.Field::threeState)
+                    .forEach(field -> names.append('\'').append(field.name()).append("', "));
+        }
+        return names.append(')').toString();
     }
 
     public boolean closed() {

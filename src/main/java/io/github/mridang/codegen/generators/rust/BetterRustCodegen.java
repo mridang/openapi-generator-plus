@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.rust;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.PresenceSyntax;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -778,7 +779,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .form("constructorParameter", "required", "%{name}: %{type}, ")
                 .form("constructorParameter", "optional", "")
                 .form("assignedValue", "required", "%{name}")
-                .form("assignedValue", "optional", "Some(%{name})");
+                .form("assignedValue", "optional", "Some(%{name})")
+                .form("assignedValue", PresenceSyntax.THREE_STATE, "Some(%{name})");
     }
 
     @Override

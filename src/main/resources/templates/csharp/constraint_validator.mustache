@@ -75,13 +75,13 @@ internal static class ConstraintValidator
     {
 {{#vendorExtensions.constraintProps}}
 {{#checks}}
-        {{{checkOpen}}}model.{{name}}, {{{checkOperand}}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{{csMessageLiteral}}}");
+        {{{checkOpen}}}model.{{access}}, {{{checkOperand}}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{{csMessageLiteral}}}");
 {{/checks}}
 {{#csNested}}
-        ValidateModel(model.{{name}}, prefix + "{{{vendorExtensions.wireLiteral}}}.");
+        ValidateModel(model.{{access}}, prefix + "{{{vendorExtensions.wireLiteral}}}.");
 {{/csNested}}
 {{#csNestedItems}}
-        ValidateItems(model.{{name}}, prefix, "{{{vendorExtensions.wireLiteral}}}");
+        ValidateItems(model.{{access}}, prefix, "{{{vendorExtensions.wireLiteral}}}");
 {{/csNestedItems}}
 {{/vendorExtensions.constraintProps}}
     }

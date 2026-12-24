@@ -353,10 +353,15 @@ public final class ElixirModelBlocks {
             row.put("exDeprecations", OptionalBlock.when(field.deprecated()));
             row.put("exReadOnlys", OptionalBlock.when(field.readOnly()));
             row.put("exWriteOnlys", OptionalBlock.when(field.writeOnly()));
-            final String defaultText = field.defaultText();
+            // Elixir takes no bare name after a name with a value, so a struct with a three-state field gives every
+            // field its value (D460).
+            final String declared = field.defaultText();
+            final String defaultText = !OptionalBlock.isSet(declared) && !field.threeState()
+                    && fields.stream().anyMatch(Field::threeState) ? "nil" : declared;
+            row.put("exThreeStates", OptionalBlock.when(field.threeState()));
             row.put("exDefaults", OptionalBlock.isSet(defaultText) ? OptionalBlock.of(defaultText)
                     : Collections.emptyList());
-            row.put("exUndefaulted", OptionalBlock.when(!OptionalBlock.isSet(defaultText)));
+            row.put("exUndefaulted", OptionalBlock.when(!OptionalBlock.isSet(defaultText) && !field.threeState()));
             final DecidedModel inline = field.inlineEnum();
             if (inline == null) {
                 row.put("exInlineTypes", Collections.emptyList());

@@ -1,0 +1,129 @@
+{{>api_info}}
+
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace {{packageName}};
+
+/// <summary>
+/// An optional nullable property of a PATCH body, which is absent, null or a value.
+/// An absent property is not written, so the server leaves it as it is. A null one is written as
+/// <c>null</c>, so the server clears it. The default of the type is the absent state, and a value or
+/// <c>null</c> converts to it, so an initializer assigns either one.
+/// </summary>
+/// <typeparam name="T">The nullable type of the value.</typeparam>
+[JsonConverter(typeof({{threeStateType}}ConverterFactory))]
+public readonly struct {{threeStateType}}<T> : IEquatable<{{threeStateType}}<T>>
+{
+    private readonly bool _present;
+
+    /// <summary>Creates a property that is written as the value, or as <c>null</c> when it is null.</summary>
+    /// <param name="value">The value.</param>
+    public {{threeStateType}}(T? value)
+    {
+        _present = true;
+        Value = value;
+    }
+
+    /// <summary>The value, or null when the property is absent or null.</summary>
+    public T? Value { get; }
+
+    /// <summary>Whether the property is left out of the body.</summary>
+    public bool IsAbsent => !_present;
+
+    /// <summary>Whether the property is written as <c>null</c>.</summary>
+    public bool IsNull => _present && Value is null;
+
+    /// <summary>Sets a property to a value, or to <c>null</c>.</summary>
+    /// <param name="value">The value.</param>
+    public static implicit operator {{threeStateType}}<T>(T? value) => new(value);
+
+    /// <summary>Whether two properties are equal.</summary>
+    /// <param name="left">One property.</param>
+    /// <param name="right">The other property.</param>
+    public static bool operator ==({{threeStateType}}<T> left, {{threeStateType}}<T> right) => left.Equals(right);
+
+    /// <summary>Whether two properties differ.</summary>
+    /// <param name="left">One property.</param>
+    /// <param name="right">The other property.</param>
+    public static bool operator !=({{threeStateType}}<T> left, {{threeStateType}}<T> right) => !left.Equals(right);
+
+    /// <summary>Equal when both are absent, both are null, or both hold equal values, compared by content.</summary>
+    /// <param name="other">The other property.</param>
+    public bool Equals({{threeStateType}}<T> other) =>
+        _present == other._present && ObjectSerializer.StructuralEquals(Value, other.Value);
+
+    /// <summary>Equal when both are absent, both are null, or both hold equal values, compared by content.</summary>
+    /// <param name="obj">The other property.</param>
+    public override bool Equals(object? obj) => obj is {{threeStateType}}<T> other && Equals(other);
+
+    /// <summary>The hash of the value, which agrees with <see cref="Equals({{threeStateType}}{T})"/>.</summary>
+    public override int GetHashCode() => HashCode.Combine(_present, ObjectSerializer.StructuralHashCode(Value));
+
+    /// <summary>The value as text, <c>null</c> or <c>absent</c>.</summary>
+    public override string ToString() => _present ? ObjectSerializer.Describe(Value) : "absent";
+}
+
+/// <summary>Makes the converter of a <see cref="{{threeStateType}}{T}"/> from the converter of its value.</summary>
+internal sealed class {{threeStateType}}ConverterFactory : JsonConverterFactory
+{
+    public override bool CanConvert(global::System.Type typeToConvert) =>
+        typeToConvert.IsGenericType && typeToConvert.GetGenericTypeDefinition() == typeof({{threeStateType}}<>);
+
+    public override JsonConverter? CreateConverter(
+        global::System.Type typeToConvert,
+        JsonSerializerOptions options
+    ) => Create(typeToConvert, null);
+
+    internal static JsonConverter? Create(global::System.Type typeToConvert, JsonConverter? held) =>
+        (JsonConverter?)
+            Activator.CreateInstance(
+                typeof({{threeStateType}}Converter<>).MakeGenericType(typeToConvert.GetGenericArguments()[0]),
+                held
+            );
+}
+
+/// <summary>Reads and writes the value of a property with a converter of its own.</summary>
+[AttributeUsage(AttributeTargets.Property)]
+internal sealed class {{threeStateType}}ConverterAttribute(global::System.Type held) : JsonConverterAttribute
+{
+    public override JsonConverter? CreateConverter(global::System.Type typeToConvert) =>
+        {{threeStateType}}ConverterFactory.Create(typeToConvert, (JsonConverter?)Activator.CreateInstance(held));
+}
+
+/// <summary>Reads and writes the value, or <c>null</c>; an absent property never reaches it.</summary>
+internal sealed class {{threeStateType}}Converter<T>(JsonConverter? held) : JsonConverter<{{threeStateType}}<T>>
+{
+    private JsonSerializerOptions? _source;
+    private JsonSerializerOptions? _withHeld;
+
+    public override bool HandleNull => true;
+
+    public override {{threeStateType}}<T> Read(
+        ref Utf8JsonReader reader,
+        global::System.Type typeToConvert,
+        JsonSerializerOptions options
+    ) => new(JsonSerializer.Deserialize<T>(ref reader, Options(options)));
+
+    public override void Write(Utf8JsonWriter writer, {{threeStateType}}<T> value, JsonSerializerOptions options) =>
+        JsonSerializer.Serialize(writer, value.Value, Options(options));
+
+    /// <summary>The options with the converter of the value first, when the property declares one.</summary>
+    private JsonSerializerOptions Options(JsonSerializerOptions options)
+    {
+        if (held is null)
+        {
+            return options;
+        }
+
+        if (!ReferenceEquals(_source, options) || _withHeld is null)
+        {
+            JsonSerializerOptions copy = new(options);
+            copy.Converters.Insert(0, held);
+            _withHeld = copy;
+            _source = options;
+        }
+
+        return _withHeld;
+    }
+}

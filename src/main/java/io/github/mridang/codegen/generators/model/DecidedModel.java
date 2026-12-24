@@ -760,6 +760,12 @@ public final class DecidedModel {
             return typeText;
         }
 
+        /** The expressions that read and write the bare value where it is held under the name of the field. */
+        public java.util.Map<String, String> codedByName() {
+            final Shape value = shape();
+            return value == null ? java.util.Map.of() : value.codedAs(name(), String.valueOf(wireLiteral()));
+        }
+
         /** The expressions that read and write the field, by the name of their rule set. */
         public java.util.Map<String, String> coded() {
             final Shape value = shape();
@@ -1005,12 +1011,7 @@ public final class DecidedModel {
 
         /** The field in each form the language declares by presence, by form name. */
         public Map<String, String> fieldText() {
-            return syntax.write(
-                    required,
-                    nullable,
-                    defaultText != null,
-                    false,
-                    key -> {
+            final java.util.function.Function<String, Object> placeholders = key -> {
                         return switch (key) {
                             case "name" -> name;
                             case "type" -> typeText;
@@ -1024,7 +1025,9 @@ public final class DecidedModel {
                             case "wire" -> wireName;
                             default -> null;
                         };
-                    });
+                    };
+            return threeState ? syntax.writeThreeState(placeholders)
+                    : syntax.write(required, nullable, defaultText != null, false, placeholders);
         }
 
         /** The description of the field as the language writes it in one line of documentation. */
@@ -2471,7 +2474,7 @@ public final class DecidedModel {
 
     /** The fields whose null is written as an explicit null. */
     public List<Field> nullWrittenFields() {
-        return select(structFields(), Field::writesNull);
+        return select(structFields(), field -> field.writesNull() || field.threeState());
     }
 
     /** The fields that are a 32-bit integer, which a decoder range checks. */

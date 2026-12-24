@@ -190,7 +190,7 @@ public final class ModelRenderer {
                 runtime = descriptor.runtimeScalar(s.kind(), s.wire());
             }
             DecidedModel.Field field = view.fields().get(i);
-            String cell = cell(f, declaresDefault(f)).type()
+            String cell = token(cell(f, declaresDefault(f)).type())
                     .replace(HOLE, annotationText(f.type(), false));
             field.annotated(new DecidedModel.Annotation(cell, runtime == null ? typeText(f.type()) : runtime,
                     inline == null ? "" : open.toString(), inline == null ? "" : close.toString(), inline));
@@ -1568,7 +1568,10 @@ public final class ModelRenderer {
      * compared with {@code equals}. A set (a unique list) is compared as a whole.
      */
     private DecidedModel.Equality equality(String name, Model.Field f) {
-        DecidedModel.Equality decided = equalityMode(name, f);
+        // The type that holds three states compares the value it holds by content itself (D460).
+        boolean held = f.threeState()
+                && descriptor.threeStateFieldCell().type().contains(ModelDescriptor.THREE_STATE_TYPE);
+        DecidedModel.Equality decided = held ? mode(DecidedModel.Equality.Mode.DEFAULT) : equalityMode(name, f);
         if (descriptor.equalityPattern(ModelDescriptor.EqualityRole.FIELD_EQUALS) == null) {
             return decided;
         }
@@ -1579,8 +1582,7 @@ public final class ModelRenderer {
             hash = ModelDescriptor.EqualityRole.CONTENT_HASH;
         } else if ((decided.mode() != DecidedModel.Equality.Mode.DEFAULT
                         && decided.mode() != DecidedModel.Equality.Mode.VALUE_BASED)
-                || f.type() instanceof TypeNode.ListOf
-                || f.type() instanceof TypeNode.MapOf) {
+                || (!held && (f.type() instanceof TypeNode.ListOf || f.type() instanceof TypeNode.MapOf))) {
             eq = ModelDescriptor.EqualityRole.STRUCTURAL_EQUALS;
             hash = ModelDescriptor.EqualityRole.STRUCTURAL_HASH;
         }

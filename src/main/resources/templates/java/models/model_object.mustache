@@ -60,13 +60,16 @@ public abstract class {{classname}} {
 {{#annotationLines}}
   {{{.}}}
 {{/annotationLines}}
-{{#nullables}}
+{{#threeStates}}
+  @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)
+{{/threeStates}}
+{{#fieldNullables}}
   {{{.}}}
-{{/nullables}}
+{{/fieldNullables}}
 {{#nullWriters}}
   {{{.}}}
 {{/nullWriters}}
-  public final {{{bareType}}} {{name}};
+  public final {{{fieldType}}} {{name}};
 
 {{/own}}
 {{/vendorExtensions.javaModel.properties}}

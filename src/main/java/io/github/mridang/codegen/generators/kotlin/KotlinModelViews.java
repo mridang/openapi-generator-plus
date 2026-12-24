@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.kotlin;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -64,6 +65,7 @@ final class KotlinModelViews {
         out.put("ktNoDefaultVariant", OptionalBlock.when(fallback == null));
         out.put("ktBaseProperties", base ? baseProperties(model) : List.of());
         out.put("ktProperties", properties(model));
+        out.put("ktHasThreeStates", OptionalBlock.when(view.hasThreeState()));
         out.put("ktClosed", OptionalBlock.when(view.closed()));
         out.put("ktPositional", OptionalBlock.when(view.positional()));
         out.put("ktWrittenEquality", OptionalBlock.when(view.writtenEquality()));
@@ -248,17 +250,37 @@ final class KotlinModelViews {
         row.put("ktDeprecatedProperty", OptionalBlock.when(field.notedDeprecated()));
         row.put("ktPluralExamples", pluralExamples(property.vendorExtensions.get("pluralExamples")));
         final Object deserializer = field.annotations().get("itemDeserializer");
-        row.put("ktItemDeserializers", OptionalBlock.of(OptionalBlock.isSet(deserializer) ? deserializer : null));
+        final boolean threeState = field.threeState();
+        // An annotation of the property does not reach the value a PatchValue holds, so a three-state property
+        // carries the codec of its value on the type argument (D460).
+        row.put("ktAnnotationLines", threeState ? List.of() : field.annotationLines());
+        row.put("ktItemDeserializers",
+                OptionalBlock.of(!threeState && OptionalBlock.isSet(deserializer) ? deserializer : null));
+        row.put("ktThreeStates", OptionalBlock.when(threeState));
+        row.put("ktType", threeState ? threeStateType(field) : field.typeText());
         row.put("ktWritesNulls", OptionalBlock.of(writesNull(field)));
         row.put("ktOverride", overrideKeyword(field.inherited()));
-        row.put("ktInitializer", initializer(field.defaultText(), field.required()));
-        row.put("ktValue", valueText(field.redacted(), field.name()));
+        row.put("ktInitializer", threeState
+                ? " = " + ModelDescriptor.THREE_STATE_TYPE + ".absent()"
+                : initializer(field.defaultText(), field.required()));
+        row.put("ktValue", valueText(field.redacted() && !threeState, field.name()));
         final DecidedModel.Equality.Mode mode = field.equality().mode();
-        final boolean present = field.required() && !field.nullable();
+        final boolean present = (field.required() && !field.nullable()) || threeState;
         row.put("ktEquality", Map.of(equalityKey(mode, present), List.of(true)));
         row.put("ktHash", Map.of(hashKey(mode, present), List.of(true)));
         row.put("receiver", receiver(field.name()));
         return row;
+    }
+
+    /** The type of a three-state property, with the annotations of its value before the type of the value. */
+    private static String threeStateType(DecidedModel.Field field) {
+        final List<String> codecs = new ArrayList<>(field.annotationLines());
+        final Object items = field.annotations().get("itemDeserializer");
+        if (OptionalBlock.isSet(items)) {
+            codecs.add(String.valueOf(items));
+        }
+        codecs.add(field.valueTypeText());
+        return ModelDescriptor.THREE_STATE_TYPE + "<" + String.join(" ", codecs) + ">";
     }
 
     /**
