@@ -36,3 +36,10 @@
 # alone is the same within the noise; four languages in one JVM at -Xmx4g take 42.7 s and 150 CPU seconds against
 # 50.2 s and 179.
 -XX:+UseParallelGC
+
+# No full collection only because the metaspace or the compiled code has grown. The parallel collector runs one when
+# the metaspace passes 21 MB and when the code cache has grown by 15 percent, twice in every run, for 0.9 s of Go
+# alone. The heap still starts one when it is full, and so does a code cache that is nearly full. Go alone 16.9 to
+# 16.3 s, four languages in one JVM 39.9 to 37.1 s.
+-XX:MetaspaceSize=256m
+-XX:SweeperThreshold=100
