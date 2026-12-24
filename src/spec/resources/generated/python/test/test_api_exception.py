@@ -69,7 +69,7 @@ ERROR_TREE = [
 ]
 
 
-class TestApiErrorShape:
+class TestApiExceptionShape:
     @pytest.mark.bhv("errors047")
     def test_a_typed_internal_server_error_is_an_api_error_a_server_error_and_the_branded_root(
         self,
@@ -1245,7 +1245,9 @@ class TestErrorBehaviours:
 
         text = str(error)
 
-        assert "... (177 more bytes)" in text
+        assert "a" + "é" * 511 + "... (178 more bytes)" in text, (
+            "the character that is cut is counted whole"
+        )
         assert "�" not in text
 
     @pytest.mark.bhv("errors076")

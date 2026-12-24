@@ -869,7 +869,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             filePlan.add(
                             "test/test_api_error.mustache",
                             "test",
-                            "test_api_error.py");
+                            "test_api_exception.py");
         });
     }
 
@@ -1457,7 +1457,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 .rule("checkOperand", "maximum", "_is_number(field_value) and field_value > %{limit}")
                 .rule("checkOperand", "exclusiveMinimum", "_is_number(field_value) and field_value <= %{limit}")
                 .rule("checkOperand", "exclusiveMaximum", "_is_number(field_value) and field_value >= %{limit}")
-                .rule("checkOperand", "multipleOf", "_is_number(field_value) and not _is_multiple_of(field_value, %{limit})")
+                .rule("checkOperand", "multipleOf", "not _is_multiple_of(field_value, %{limit})")
                 .rule("checkOperand", "minItems", "0 <= _size(field_value) < %{limit}")
                 .rule("checkOperand", "maxItems", "_size(field_value) > %{limit}")
                 .rule("checkOperand", "minProperties", "0 <= _size(field_value) < %{limit}")

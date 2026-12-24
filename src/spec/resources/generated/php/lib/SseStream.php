@@ -154,6 +154,15 @@ final class SseStream implements \IteratorAggregate, \Stringable
         );
     }
 
+    /**
+     * The id of the last event read, or the id the call started with; an empty string when there is
+     * none. Pass it as {@see StreamOptions::$lastEventId} to resume the stream later.
+     */
+    public function getLastEventId(): string
+    {
+        return $this->lastEventId;
+    }
+
     /** The status of the response of the connection that is open. */
     public function getStatusCode(): int
     {

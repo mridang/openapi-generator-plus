@@ -878,9 +878,14 @@ class TestGetMemoResponseHeaders:
         )
 
         with pytest.raises(SerializationException) as too_wide:
-            GetMemoResponseHeaders.from_headers(ResponseHeaders({'x-revision': '3000000000'}))
+            GetMemoResponseHeaders.from_headers(
+                ResponseHeaders({"x-revision": "3000000000"})
+            )
 
-        assert too_wide.value.message == "Response header 'X-Revision' is not a valid integer: '3000000000'"
+        assert (
+            too_wide.value.message
+            == "Response header 'X-Revision' is not a valid integer: '3000000000'"
+        )
 
     @pytest.mark.bhv("headers800")
     def test_a_date_time_response_header_is_read_into_the_date_time_type(self) -> None:

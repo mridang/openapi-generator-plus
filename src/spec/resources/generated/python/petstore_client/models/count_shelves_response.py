@@ -112,6 +112,8 @@ class CountShelvesResponse(ApiModel):
                 )
             super().__init__(actual_instance=args[0])
         else:
+            # An empty wrapper holds nothing; it is refused when it is serialized.
+            kwargs.setdefault("actual_instance", None)
             super().__init__(**kwargs)
 
     @field_validator("actual_instance")

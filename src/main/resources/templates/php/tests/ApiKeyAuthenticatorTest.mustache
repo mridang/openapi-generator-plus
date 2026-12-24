@@ -333,6 +333,17 @@ test('a key from a provider function is obtained again for each request', functi
 
     expect($auth->getQueryParams())->toBe(['api_key' => 'rotated-1']);
     expect($auth->getQueryParams())->toBe(['api_key' => 'rotated-2']);
+
+    $sent = 0;
+    $rotate = static function () use (&$sent): string {
+        return 'key-' . ++$sent;
+    };
+    $header = new ApiKeyAuthenticator('https://api.example.com', 'X-Key', null, ApiKeyLocation::HEADER, $rotate);
+    $cookie = new ApiKeyAuthenticator('https://api.example.com', 'sid', null, ApiKeyLocation::COOKIE, $rotate);
+    expect($header->getAuthHeaders())->toBe(['X-Key' => 'key-1']);
+    expect($header->getAuthHeaders())->toBe(['X-Key' => 'key-2']);
+    expect($cookie->getCookieParams())->toBe(['sid' => 'key-3']);
+    expect($cookie->getCookieParams())->toBe(['sid' => 'key-4']);
 })->group('auth005');
 
 test('supplying both an API key and an API key provider is refused', function (): void {

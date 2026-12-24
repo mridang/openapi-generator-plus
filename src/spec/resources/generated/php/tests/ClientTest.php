@@ -314,6 +314,7 @@ test('closing the client cancels open streams and the next read raises the close
     $client->close();
 
     expect(microtime(true) - $started)->toBeLessThan(5.0);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(fn (): string => $stream->read(1))->toThrow(\LogicException::class, 'ApiClient has been closed and can no longer send requests');
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(fn (): mixed => $open->invoke($api, 'GET', '/items/events', [], [], null, ['application/octet-stream'], null))
@@ -1184,3 +1185,9 @@ test('the generated server list and its variables cannot be changed after creati
         (new \ReflectionProperty(ServerConfiguration::class, 'variables'))->setValue($server, $variables);
     })->toThrow(\Error::class);
 })->group('servers028');
+
+test('the SDK version is one public constant that the default user agent carries', function (): void {
+    expect(Client::VERSION)->toMatch('/^\d+\.\d+/');
+    expect((string) TransportOptions::builder()->build()->userAgent)->toContain('/' . Client::VERSION . ' ');
+    expect((string) (new TransportOptions())->userAgent)->toContain('/' . Client::VERSION . ' ');
+})->group('langphp093');

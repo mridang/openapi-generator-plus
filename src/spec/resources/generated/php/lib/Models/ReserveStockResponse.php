@@ -19,8 +19,17 @@ namespace PetstoreClient\Models;
 /**
  * One of the success responses of reserveStock.
  */
-class ReserveStockResponse implements \Ds\Hashable
+class ReserveStockResponse implements \Ds\Hashable, \Stringable
 {
+    /**
+     * The types of the variants, which the serializer refuses any other value by; null when one of
+     * them has no type that tells it from the others.
+     *
+     * @var list<string>|null
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    protected const ?array VARIANT_TYPES = [\PetstoreClient\Models\Reservation::class, \PetstoreClient\Models\ReservationReceipt::class];
+
     /** @return array<callable> */
     private static function oneOfCandidates(): array
     {
@@ -103,6 +112,14 @@ class ReserveStockResponse implements \Ds\Hashable
     public static function build(mixed $data): self
     {
         return new self(\PetstoreClient\ObjectSerializer::resolveOneOf($data, self::oneOfCandidates()));
+    }
+
+    /**
+     * The name of this union and the value it holds, shown as a model shows a property.
+     */
+    public function __toString(): string
+    {
+        return \PetstoreClient\ObjectSerializer::describeUnion($this, [$this->actualInstance]);
     }
 
     /**

@@ -96,7 +96,7 @@ class GenerateCSharpClientTest {
     assertThat(union)
         .as("the union overrides ToString to print the values it holds (D23, #773)")
         .contains("public override string ToString()")
-        .contains("(MatchedInstances={global::PetstoreClient.ObjectSerializer.Describe(")
+        .contains("(MatchedInstances={(global::PetstoreClient.ObjectSerializer.Describe(")
         .doesNotContain("return base.ToString() ?? string.Empty;");
   }
 }

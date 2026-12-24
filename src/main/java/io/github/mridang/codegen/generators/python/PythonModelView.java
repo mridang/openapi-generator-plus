@@ -185,6 +185,11 @@ public final class PythonModelView {
         return when(DecidedModel::discriminatedByMapping);
     }
 
+    /** Whether a union chosen by its discriminator must hold a value; a nullable one may hold null. */
+    public boolean setMappedUnions() {
+        return when(d -> d.discriminatedByMapping() && !d.nullableUnion());
+    }
+
     public boolean validatedUnions() {
         return when(d -> !d.discriminatedByMapping());
     }

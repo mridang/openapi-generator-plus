@@ -74,7 +74,7 @@ describe("StoreApi", () => {
     }
   });
 
-  // bhv: serializationparam106
+  // bhv: langnode185
   test("a plain number query parameter is an exact Decimal", () => {
     const options: GetAdoptionOptions = {
       maxFee: new Decimal("10.12345678901234567890123"),
@@ -115,7 +115,7 @@ describe("StoreApi", () => {
     ).toEqual(["a", "b", ""]);
   });
 
-  // bhv: headers501
+  // bhv: langnode184
   test("a declared list header reads every line of a repeated header", () => {
     const headers = GetMemoResponseHeaders.from(
       new ResponseHeaders({ "X-Labels": ["a", "b, c", ""] }),

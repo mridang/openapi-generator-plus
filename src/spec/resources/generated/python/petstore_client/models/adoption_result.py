@@ -15,6 +15,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     SerializationInfo,
+    field_validator,
     model_serializer,
     model_validator,
 )
@@ -96,6 +97,14 @@ class AdoptionResult(ApiModel):
             )
         return instance
 
+    @field_validator("actual_instance")
+    def actual_instance_must_be_set(cls, v: Any) -> Any:
+        if v is None:
+            raise ValueError(
+                "No match found when setting `actual_instance` in AdoptionResult: it holds nothing"
+            )
+        return v
+
     discriminator_value_class_map: ClassVar[Dict[str, str]] = {
         "approved": "ApprovedAdoption",
         "rejected": "RejectedAdoption",
@@ -147,6 +156,8 @@ class AdoptionResult(ApiModel):
                 )
             super().__init__(actual_instance=args[0])
         else:
+            # An empty wrapper holds nothing; it is refused when it is serialized.
+            kwargs.setdefault("actual_instance", None)
             super().__init__(**kwargs)
 
 

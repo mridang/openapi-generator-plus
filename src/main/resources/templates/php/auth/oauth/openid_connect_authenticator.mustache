@@ -1,6 +1,7 @@
 {{>api_info}}
 namespace {{invokerPackage}}\Auth\OAuth;
 
+use {{invokerPackage}}\AbstractApiClient;
 use {{invokerPackage}}\ApiClient;
 use {{invokerPackage}}\CancellationToken;
 use {{invokerPackage}}\SystemClock;
@@ -160,15 +161,13 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
             throw new \InvalidArgumentException('OIDC discovery URL must use https');
         }
 
-        /* Discovery is an HTTP call like any other: a transport failure
-         * propagates unchanged as NetworkException / NetworkTimeoutException. */
-        $response = $apiClient->sendRequest(
-            'GET',
-            $this->openIdConnectUrl,
-            ['Accept' => 'application/json'],
-            null,
-            noDefaultHeaders: true
-        );
+        /* Discovery is an HTTP call like any other: it is retried after a transient
+         * failure, and a transport failure propagates unchanged as NetworkException /
+         * NetworkTimeoutException. A transport of the caller sends it once. */
+        $headers = ['Accept' => 'application/json'];
+        $response = $apiClient instanceof AbstractApiClient
+            ? $apiClient->sendAuxiliaryGet($this->openIdConnectUrl, $headers)
+            : $apiClient->sendRequest('GET', $this->openIdConnectUrl, $headers, null, noDefaultHeaders: true);
 
         if ($response->statusCode < 200 || $response->statusCode >= 300) {
             throw ApiException::fromResponse(
@@ -180,8 +179,13 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
             );
         }
 
-        $discovery = json_decode($response->body, true);
-        if (!is_array($discovery)) {
+        /* A parse failure carries no parser detail, as for the token response. */
+        try {
+            $discovery = json_decode($response->body, true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            throw new SerializationException('OIDC discovery document is not valid JSON');
+        }
+        if (!is_array($discovery) || ($discovery !== [] && array_is_list($discovery))) {
             throw new SerializationException('OIDC discovery document is not a JSON object');
         }
 
