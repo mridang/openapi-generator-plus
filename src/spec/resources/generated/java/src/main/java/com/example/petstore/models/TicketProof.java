@@ -140,8 +140,8 @@ public class TicketProof {
             p,
             TicketProof.class,
             found == null
-                ? "Missing discriminator property 'method'"
-                : "Unknown discriminator value for TicketProof: '" + found + "'");
+                ? "Missing discriminator property 'method' in TicketProof"
+                : "Unknown discriminator value '" + found + "' for TicketProof");
       }
       Object variant = ctxt.readTreeAsValue(node, ctxt.getTypeFactory().constructType(selected));
       return new TicketProof(variant);

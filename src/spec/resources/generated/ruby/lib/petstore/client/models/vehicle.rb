@@ -126,13 +126,13 @@ module Petstore::Client
         discriminator_value = data.transform_keys(&:to_s)[OPENAPI_DISCRIMINATOR_NAME]
         if discriminator_value.nil?
           raise ::Petstore::Client::Errors::SerializationException,
-                "Missing discriminator '#{OPENAPI_DISCRIMINATOR_NAME}' for Vehicle"
+                "Missing discriminator property '#{OPENAPI_DISCRIMINATOR_NAME}' in Vehicle"
         end
 
         klass_name = OPENAPI_DISCRIMINATOR_MAPPING[discriminator_value.to_s]
         unless klass_name
           raise ::Petstore::Client::Errors::SerializationException,
-                "Unknown discriminator value for Vehicle: '#{discriminator_value}'"
+                "Unknown discriminator value '#{discriminator_value}' for Vehicle"
         end
 
         ::Petstore::Client::ObjectSerializer.convert_to_type(data, klass_name)

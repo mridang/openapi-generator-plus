@@ -54,12 +54,12 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
                     "Circle" => global::PetstoreClient.DecodePath.Read<Circle>(raw, options),
                     "Square" => global::PetstoreClient.DecodePath.Read<Square>(raw, options),
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown discriminator value for Shape: '{discValue}'"
+                        $"Unknown discriminator value '{discValue}' for Shape"
                     ),
                 };
             }
             throw new global::System.Text.Json.JsonException(
-                "Missing discriminator property 'shapeType'"
+                "Missing discriminator property 'shapeType' in Shape"
             );
         }
 

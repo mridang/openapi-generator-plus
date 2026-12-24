@@ -3598,10 +3598,7 @@ class DefaultApiClientUnitTest {
                 assertThrowsExactly(IllegalArgumentException::class.java) {
                     DefaultApiClient(transport)
                 }
-            assertTrue(
-                ex.message!!.startsWith("failed to parse CA certificate from \"${file.path}\": "),
-                ex.message,
-            )
+            assertEquals("failed to parse CA certificate from \"${file.path}\": no PEM blocks found", ex.message)
         }
 
         @Test
@@ -4510,8 +4507,8 @@ class DefaultApiClientUnitTest {
         }
 
         @Test
-        @Tag("misc043")
-        @DisplayName("a user agent that is explicitly cleared is omitted from the request entirely")
+        @Tag("langkotlin061")
+        @DisplayName("a cleared user agent leaves the User-Agent header of the SDK out of the request it hands to the Ktor engine")
         fun aUserAgentThatIsExplicitlyClearedIsOmittedFromTheRequestEntirely() {
             var agent: String? = "unset"
             val engine =
@@ -6358,7 +6355,8 @@ class DefaultApiClientUnitTest {
                         server.clientGone.await(10, java.util.concurrent.TimeUnit.SECONDS),
                         "the server saw the connection dropped and was not made to finish the body",
                     )
-                    assertThrows(IllegalStateException::class.java) { runBlocking { stream.read(ByteArray(1)) } }
+                val refused = assertThrows(IllegalStateException::class.java) { runBlocking { stream.read(ByteArray(1)) } }
+                assertEquals("The byte stream is closed", refused.message)
                 }
             }
     }

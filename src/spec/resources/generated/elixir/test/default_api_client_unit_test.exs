@@ -4803,7 +4803,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
                    "the server saw the connection dropped and was not made to finish the body"
 
     error = assert_raise RuntimeError, fn -> Enum.to_list(stream) end
-    assert error.message == "ByteStream is closed and can no longer be read"
+    assert error.message == "The byte stream is closed"
   end
 
   @tag bhv: "streaming020"

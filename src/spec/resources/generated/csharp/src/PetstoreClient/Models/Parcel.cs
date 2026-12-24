@@ -47,7 +47,7 @@ public abstract record Parcel
             {
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
-                    throw new JsonException("Missing discriminator property 'kind'");
+                    throw new JsonException("Missing discriminator property 'kind' in Parcel");
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {
@@ -61,11 +61,11 @@ public abstract record Parcel
                     "letter" => global::PetstoreClient.DecodePath.Read<Letter>(raw, options),
                     "packet" => global::PetstoreClient.DecodePath.Read<Packet>(raw, options),
                     _ => throw new JsonException(
-                        $"Unknown discriminator value for Parcel: '{discValue}'"
+                        $"Unknown discriminator value '{discValue}' for Parcel"
                     ),
                 };
             }
-            throw new JsonException("Missing discriminator property 'kind'");
+            throw new JsonException("Missing discriminator property 'kind' in Parcel");
         }
 
         public override void Write(

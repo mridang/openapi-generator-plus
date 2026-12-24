@@ -125,8 +125,8 @@ class AdoptionResult(ApiModel):
         """
         if cls._discriminator_property_name not in obj:
             raise ValueError(
-                f"Missing discriminator field '{cls._discriminator_property_name}' "
-                f"in AdoptionResult payload"
+                f"Missing discriminator property '{cls._discriminator_property_name}' "
+                f"in AdoptionResult"
             )
         discriminator_value = obj[cls._discriminator_property_name]
         if discriminator_value:

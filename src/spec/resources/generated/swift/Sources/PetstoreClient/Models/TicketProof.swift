@@ -61,7 +61,7 @@ public struct TicketProof: Codable, @unchecked Sendable {
     let data = try container.decode(AnyCodable.self)
 
     struct DiscriminatorHelper: Decodable {
-      let value: String
+            let value: String?
 
       enum CodingKeys: String, CodingKey {
         case value = "method"
@@ -71,7 +71,15 @@ public struct TicketProof: Codable, @unchecked Sendable {
     let disc = try ObjectSerializer.decodeDiscriminator(
       rawData, as: DiscriminatorHelper.self, at: decoder.codingPath)
 
-    switch disc.value {
+        if disc.value == nil {
+            throw DecodingError.dataCorrupted(
+                DecodingError.Context(
+                    codingPath: decoder.codingPath,
+                    debugDescription: "Missing discriminator property 'method' in TicketProof"
+                )
+            )
+        }
+        switch disc.value ?? "" {
     case "key":
       let v = try ObjectSerializer.decodeVariant(
         rawData, as: TicketKeyProof.self, at: decoder.codingPath)
@@ -86,7 +94,7 @@ public struct TicketProof: Codable, @unchecked Sendable {
       throw DecodingError.dataCorrupted(
         DecodingError.Context(
           codingPath: decoder.codingPath,
-          debugDescription: "Unknown discriminator value: \(disc.value)"
+                    debugDescription: "Unknown discriminator value '\(disc.value ?? "")' for TicketProof"
         )
       )
     }

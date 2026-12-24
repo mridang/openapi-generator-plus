@@ -342,11 +342,22 @@ public final class DefaultApiClient implements ApiClient {
       throws IOException, GeneralSecurityException {
     CertificateFactory cf = CertificateFactory.getInstance("X.509");
     java.util.Collection<? extends java.security.cert.Certificate> certificates;
+    byte[] bytes;
     try (FileInputStream fis = new FileInputStream(caCertPath)) {
-      certificates = cf.generateCertificates(fis);
+      bytes = fis.readAllBytes();
+    }
+    boolean hasPemBlock =
+        new String(bytes, java.nio.charset.StandardCharsets.ISO_8859_1).contains("-----BEGIN ");
+    try {
+      certificates = cf.generateCertificates(new java.io.ByteArrayInputStream(bytes));
+    } catch (java.security.cert.CertificateException e) {
+      if (hasPemBlock) {
+        throw e;
+      }
+      throw new java.security.cert.CertificateException("no PEM blocks found", e);
     }
     if (certificates.isEmpty()) {
-      throw new java.security.cert.CertificateException("no PEM blocks found or unparseable");
+      throw new java.security.cert.CertificateException("no PEM blocks found");
     }
     KeyStore trustStore = KeyStore.getInstance(KeyStore.getDefaultType());
     trustStore.load(null, null);

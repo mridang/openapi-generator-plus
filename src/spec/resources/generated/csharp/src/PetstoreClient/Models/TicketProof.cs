@@ -115,7 +115,7 @@ public class TicketProof(object value)
                     raw,
                     options
                 ),
-                null => throw new JsonException("Missing discriminator property 'method'"),
+                null => throw new JsonException("Missing discriminator property 'method' in TicketProof"),
                 _ => throw new JsonException(
                     $"Unknown discriminator value for TicketProof: '{found}'"
                 ),

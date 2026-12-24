@@ -2416,13 +2416,11 @@ import Testing
     let jsonData = Data("{\"weightKg\":5.0}".utf8)
     do {
       _ = try JSONDecoder().decode(PetFood.self, from: jsonData)
-      Issue.record("expected DecodingError.keyNotFound for missing 'foodType'")
-    } catch let DecodingError.keyNotFound(key, _) {
-      #expect(
-        key.stringValue == "foodType",
-        "error must identify the missing discriminator key: \(key.stringValue)")
+      Issue.record("expected DecodingError.dataCorrupted for missing 'foodType'")
+    } catch let DecodingError.dataCorrupted(context) {
+      #expect(context.debugDescription == "Missing discriminator property 'foodType' in PetFood")
     } catch {
-      Issue.record("expected DecodingError.keyNotFound, got: \(error)")
+      Issue.record("expected DecodingError.dataCorrupted, got: \(error)")
     }
   }
 
@@ -2872,7 +2870,7 @@ import Testing
     let jsonData = Data("{\"photoUrls\":[\"http://example.com/fido.jpg\"]}".utf8)
     do {
       _ = try JSONDecoder().decode(Pet.self, from: jsonData)
-      Issue.record("expected DecodingError.keyNotFound for missing required 'name'")
+      Issue.record("expected DecodingError.dataCorrupted for missing required 'name'")
     } catch let DecodingError.keyNotFound(key, _) {
       #expect(
         key.stringValue == "name",

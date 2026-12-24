@@ -85,7 +85,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
 {{#vendorExtensions.rust.discriminatorErrorBlock}}
         let discriminator = found.ok_or_else(|| {
             D::Error::custom(
-                "missing discriminator field `{{{vendorExtensions.decided.discriminatorLiteral}}}` for {{classname}}"
+                "Missing discriminator property '{{{vendorExtensions.decided.discriminatorLiteral}}}' in {{classname}}"
                     .to_string(),
             )
         })?;
@@ -103,7 +103,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
 {{/vendorExtensions.rust.defaultVariants}}
 {{#vendorExtensions.rust.discriminatorErrorBlock}}
             other => Err(D::Error::custom(format!(
-                "unknown discriminator value `{}` for {{classname}}",
+                "Unknown discriminator value '{}' for {{classname}}",
                 other
             ))),
 {{/vendorExtensions.rust.discriminatorErrorBlock}}

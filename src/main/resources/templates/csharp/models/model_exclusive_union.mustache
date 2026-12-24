@@ -49,7 +49,7 @@ public abstract record {{classname}}
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
                     throw new JsonException(
-                        "Missing discriminator property '{{{vendorExtensions.decided.discriminatorLiteral}}}'");
+                        "Missing discriminator property '{{{vendorExtensions.decided.discriminatorLiteral}}}' in {{classname}}");
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {
@@ -63,10 +63,10 @@ public abstract record {{classname}}
                     "{{{discriminatorValueLiteral}}}" => global::{{packageName}}.DecodePath.Read<{{{typeText}}}>(raw, options),
                     {{/vendorExtensions.cs.derivedVariants}}
                     _ => throw new JsonException(
-                        $"Unknown discriminator value for {{classname}}: '{discValue}'")
+                        $"Unknown discriminator value '{discValue}' for {{classname}}")
                 };
             }
-            throw new JsonException("Missing discriminator property '{{{vendorExtensions.decided.discriminatorLiteral}}}'");
+            throw new JsonException("Missing discriminator property '{{{vendorExtensions.decided.discriminatorLiteral}}}' in {{classname}}");
         }
 
         public override void Write(Utf8JsonWriter writer, {{classname}} value, JsonSerializerOptions options)

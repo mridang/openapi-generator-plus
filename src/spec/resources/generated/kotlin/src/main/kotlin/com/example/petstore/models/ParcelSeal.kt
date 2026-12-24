@@ -150,7 +150,7 @@ class ParcelSeal(
                         as? kotlinx.serialization.json.JsonPrimitive
                 )?.content
                     ?: throw kotlinx.serialization.SerializationException(
-                        "ParcelSeal is missing the 'kind' discriminator property",
+                        "Missing discriminator property 'kind' in ParcelSeal",
                     )
             // Resolve the variant from the discriminator value, then decode the
             // matching concrete type. An unknown value fails loud rather than
@@ -163,7 +163,7 @@ class ParcelSeal(
                         com.example.petstore.ObjectSerializer
                             .decodeVariant(jsonDecoder, ParcelSealKeyed.serializer(), obj)
                     else -> throw kotlinx.serialization.SerializationException(
-                        "Unknown ParcelSeal discriminator value: '$discriminator'",
+                        "Unknown discriminator value '$discriminator' for ParcelSeal",
                     )
                 }
             return ParcelSeal(instance)

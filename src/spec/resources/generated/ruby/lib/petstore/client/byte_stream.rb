@@ -162,7 +162,7 @@ module Petstore::Client
     private
 
     def ensure_open
-      raise IOError, 'closed stream' if @closed
+      raise IOError, 'The byte stream is closed' if @closed
     end
 
     # Up to +length+ bytes, reading the source until it has them or ends.

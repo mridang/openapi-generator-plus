@@ -68,7 +68,7 @@ test('a missing discriminator raises a serialization error', function (): void {
     // Gap AU: missing discriminator field must throw, not silently wrap.
     $data = ['weightKg' => 2.5];
     expect(fn () => PetFood::build($data))
-        ->toThrow(\InvalidArgumentException::class, 'Missing discriminator');
+        ->toThrow(\InvalidArgumentException::class, "Missing discriminator property 'foodType' in PetFood");
 })->group('unions015');
 
 test('an empty discriminator value is refused', function (): void {
@@ -81,7 +81,7 @@ test('an unknown discriminator value raises a serialization error', function ():
     // Gap AU: unknown discriminator value must throw.
     $data = ['foodType' => 'raw', 'calories' => 300];
     expect(fn () => PetFood::build($data))
-        ->toThrow(\InvalidArgumentException::class, 'Unknown discriminator');
+        ->toThrow(\InvalidArgumentException::class, "Unknown discriminator value 'raw' for PetFood");
 })->group('unions016');
 
 test('a DryFood serializes back to JSON', function (): void {
@@ -297,12 +297,12 @@ test('an all Of base decodes to the subtype its implicit schema name mapping nam
 
 test('an unknown all Of discriminator value fails and the error names the value', function (): void {
     expect(fn () => ObjectSerializer::deserialize(['vehicleType' => 'boat', 'plate' => 'B-1'], Vehicle::class))
-        ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class, 'boat');
+        ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class, "Unknown discriminator value 'boat' for Vehicle");
 })->group('unions303');
 
 test('an all Of base payload without its discriminator fails', function (): void {
     expect(fn () => ObjectSerializer::deserialize(['plate' => 'AB-12'], Vehicle::class))
-        ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
+        ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class, "Missing discriminator property 'vehicleType' in Vehicle");
 })->group('unions304');
 
 test('an all Of subtype writes its discriminator value when serialized', function (): void {
@@ -451,7 +451,7 @@ test('treatment Record tries variants in declaration order', function (): void {
 
 test('unknown discriminator error names the offending value', function (): void {
     expect(fn () => PetFood::build(['foodType' => 'raw', 'calories' => 300]))
-        ->toThrow(\InvalidArgumentException::class, "Unknown discriminator value 'raw'");
+        ->toThrow(\InvalidArgumentException::class, "Unknown discriminator value 'raw' for PetFood");
 })->group('unions026');
 
 test('any Of wrappers have value equality and a matching hash', function (): void {

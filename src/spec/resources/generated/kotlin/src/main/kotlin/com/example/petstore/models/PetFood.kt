@@ -159,7 +159,7 @@ class PetFood(
                         as? kotlinx.serialization.json.JsonPrimitive
                 )?.content
                     ?: throw kotlinx.serialization.SerializationException(
-                        "PetFood is missing the 'foodType' discriminator property",
+                        "Missing discriminator property 'foodType' in PetFood",
                     )
             // Resolve the variant from the discriminator value, then decode the
             // matching concrete type. An unknown value fails loud rather than
@@ -173,7 +173,7 @@ class PetFood(
                         com.example.petstore.ObjectSerializer
                             .decodeVariant(jsonDecoder, WetFood.serializer(), obj)
                     else -> throw kotlinx.serialization.SerializationException(
-                        "Unknown PetFood discriminator value: '$discriminator'",
+                        "Unknown discriminator value '$discriminator' for PetFood",
                     )
                 }
             return PetFood(instance)

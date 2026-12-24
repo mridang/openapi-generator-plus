@@ -113,7 +113,7 @@ public class ParcelSeal(object value) : IEquatable<ParcelSeal>, global::Petstore
                     options
                 ),
                 "keyed" => global::PetstoreClient.DecodePath.Read<ParcelSealKeyed>(raw, options),
-                null => throw new JsonException("Missing discriminator property 'kind'"),
+                null => throw new JsonException("Missing discriminator property 'kind' in ParcelSeal"),
                 _ => throw new JsonException(
                     $"Unknown discriminator value for ParcelSeal: '{found}'"
                 ),

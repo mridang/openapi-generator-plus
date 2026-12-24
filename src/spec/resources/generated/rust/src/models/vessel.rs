@@ -45,7 +45,7 @@ impl<'de> serde::Deserialize<'de> for Vessel {
         let value: serde_json::Value = serde_json::from_str(&text).map_err(D::Error::custom)?;
         let found = value.get("vesselType").and_then(|v| v.as_str());
         let discriminator = found.ok_or_else(|| {
-            D::Error::custom("missing discriminator field `vesselType` for Vessel".to_string())
+            D::Error::custom("Missing discriminator property 'vesselType' in Vessel".to_string())
         })?;
         match discriminator {
             "boat" => crate::object_serializer::from_json_text::<Boat>(&text)
@@ -55,7 +55,7 @@ impl<'de> serde::Deserialize<'de> for Vessel {
                 .map(Vessel::Ship)
                 .map_err(D::Error::custom),
             other => Err(D::Error::custom(format!(
-                "unknown discriminator value `{}` for Vessel",
+                "Unknown discriminator value '{}' for Vessel",
                 other
             ))),
         }

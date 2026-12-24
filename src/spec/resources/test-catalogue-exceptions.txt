@@ -301,3 +301,5 @@ swift | serializationobject107 | A Swift Date is an absolute instant with no zon
 swift | serializationobject116 | A Swift Date is an absolute instant with no zone, so the input offset cannot be kept; the instant is kept and written in UTC
 rust | streaming046 | A Rust body length is a u64, so a negative length cannot be written
 swift | streaming046 | The Swift refusal is a precondition failure, which ends the process and cannot be asserted in a test
+java | misc043 | The JDK HttpClient adds its own User-Agent (Java-http-client/<version>) to every request that carries none and has no switch to drop it, so an explicitly cleared user agent cannot be omitted from the wire; the SDK sends no header of its own (langjava085)
+kotlin | misc043 | Ktor adds its own User-Agent (Ktor client) to every request that carries none, in the engine, with no switch to drop it, so an explicitly cleared user agent cannot be omitted from the wire; the SDK sends no header of its own (langkotlin061)

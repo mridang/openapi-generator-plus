@@ -37,7 +37,7 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
         let data = try container.decode(AnyCodable.self)
 
         struct DiscriminatorHelper: Decodable {
-            let value: String{{{discriminatorOptional}}}
+            let value: String?
 
             enum CodingKeys: String, CodingKey {
                 case value = "{{{discriminatorLiteral}}}"
@@ -46,7 +46,17 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
         let rawData = try ObjectSerializer.encodeToData(data)
         let disc = try ObjectSerializer.decodeDiscriminator(rawData, as: DiscriminatorHelper.self, at: decoder.codingPath)
 
-        switch disc.value{{{discriminatorFallback}}} {
+{{#undefaulted}}
+        if disc.value == nil {
+            throw DecodingError.dataCorrupted(
+                DecodingError.Context(
+                    codingPath: decoder.codingPath,
+                    debugDescription: "Missing discriminator property '{{{discriminatorLiteral}}}' in {{modelName}}"
+                )
+            )
+        }
+{{/undefaulted}}
+        switch disc.value ?? "" {
 {{#discriminatorMapping}}
         case "{{{valueLiteral}}}":
             let v = try ObjectSerializer.decodeVariant(rawData, as: {{{typeName}}}.self, at: decoder.codingPath)
@@ -62,7 +72,7 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
             throw DecodingError.dataCorrupted(
                 DecodingError.Context(
                     codingPath: decoder.codingPath,
-                    debugDescription: "Unknown discriminator value: \(disc.value)"
+                    debugDescription: "Unknown discriminator value '\(disc.value ?? "")' for {{modelName}}"
                 )
             )
 {{/undefaulted}}

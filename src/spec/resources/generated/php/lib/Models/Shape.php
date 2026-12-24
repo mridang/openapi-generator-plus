@@ -44,8 +44,8 @@ class Shape implements \Ds\Hashable, \Stringable
     {
         if (!isset($payload[self::DISCRIMINATOR_PROPERTY])) {
             throw new \InvalidArgumentException(
-                "Missing discriminator field '" . self::DISCRIMINATOR_PROPERTY
-                . "' in " . self::class . " payload"
+                "Missing discriminator property '" . self::DISCRIMINATOR_PROPERTY
+                . "' in Shape"
             );
         }
         $discValue = $payload[self::DISCRIMINATOR_PROPERTY];
@@ -58,7 +58,7 @@ class Shape implements \Ds\Hashable, \Stringable
         $class = self::DISCRIMINATOR_MAPPING[$discValue] ?? null;
         if ($class === null) {
             throw new \InvalidArgumentException(
-                "Unknown discriminator value '$discValue' for " . self::class
+                "Unknown discriminator value '$discValue' for Shape"
             );
         }
         return $class;

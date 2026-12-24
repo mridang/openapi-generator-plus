@@ -1122,6 +1122,7 @@ langjava081 | A NaN or an infinity in a path, query, header, cookie or form para
 langjava082 | The response header collection tells whether it is empty and gives a copy without one header, whatever the case of the name.
 langjava083 | A device authorization poll the caller cancels with its cancellation token ends with the cancelled error and sends no further token request.
 langjava084 | A renewal that fails after a 401 leaves the 401 as the answer instead of raising the renewal error.
+langjava085 | A cleared user agent leaves the User-Agent header of the SDK out of the request it hands to the JDK client.
 langkotlin001 | The generated scheme wrapper reads each of its credentials from its own environment variable
 langkotlin002 | A generated scheme wrapper with no credential of its own falls back to the authenticator it was built with
 langkotlin003 | An API key containing a line break or a NUL character is refused when the authenticator is built
@@ -1181,6 +1182,7 @@ langkotlin057 | A union wrapper prints the value it holds instead of its type na
 langkotlin058 | An integer bound above 2 to the power 53 is compared with the integer value exactly
 langkotlin059 | An anyOf value that matched several variants equals the value a factory builds from the same data
 langkotlin060 | An additional property named like an unset declared property is dropped, so a declared name is never written with an undeclared value
+langkotlin061 | A cleared user agent leaves the User-Agent header of the SDK out of the request it hands to the Ktor engine.
 langnode001 | An HTTP date in Retry-After is read as the seconds left until that moment
 langnode002 | An error constructor accepts an optional cause
 langnode003 | Reading an error's message property returns the rendered text

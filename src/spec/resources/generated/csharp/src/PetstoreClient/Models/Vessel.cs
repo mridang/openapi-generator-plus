@@ -54,12 +54,12 @@ public abstract record Vessel : global::System.Text.Json.Serialization.IJsonOnDe
                     "boat" => global::PetstoreClient.DecodePath.Read<Boat>(raw, options),
                     "ship" => global::PetstoreClient.DecodePath.Read<Ship>(raw, options),
                     _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown discriminator value for Vessel: '{discValue}'"
+                        $"Unknown discriminator value '{discValue}' for Vessel"
                     ),
                 };
             }
             throw new global::System.Text.Json.JsonException(
-                "Missing discriminator property 'vesselType'"
+                "Missing discriminator property 'vesselType' in Vessel"
             );
         }
 
