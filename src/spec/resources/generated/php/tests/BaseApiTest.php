@@ -3321,6 +3321,40 @@ test('a call gets one generated idempotency key and every retry redirect and 401
     hookedTransportApi([503], $seen, new Configuration('http://localhost', [], $replacing), null, $options)
         ->callOperation('createThing', '/things', 'POST', '/things');
     expect(array_column($seen->getArrayCopy(), $header))->toBe(['from-hook', 'from-hook']);
+
+    /* A request to an undocumented endpoint and a call whose only body is rawBody are calls like any other. */
+    $hook = new RecordingCallHook();
+    /** @var list<string> $sent */
+    $sent = [];
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $mock = new MockHttpClient(function (string $method, string $url, array $request) use (&$sent, $header): MockResponse {
+        /** @var array<int, string> $lines */
+        $lines = $request['headers'] ?? [];
+        foreach ($lines as $line) {
+            if (str_starts_with(strtolower($line), $header . ':')) {
+                $sent[] = trim(substr($line, strlen($header) + 1));
+            }
+        }
+
+        return new MockResponse('{}', [
+            'http_code' => count($sent) % 2 === 1 ? 503 : 200,
+            'response_headers' => ['Content-Type' => 'application/json'],
+        ]);
+    });
+    $client = new \PetstoreClient\Client(
+        new BearerAuthenticator('http://localhost', 'test-token'),
+        null,
+        new StubbedDefaultApiClient($mock, $options),
+        callHook: $hook
+    );
+    $client->request('POST', '/preview/items', null, null, ['name' => 'sample']);
+    $client->pet->deletePet(7, new DeletePetOptions(rawBody: ['reason' => 'moved']));
+    expect($sent)->toHaveCount(4);
+    expect($sent[1])->toBe($sent[0]);
+    expect($sent[3])->toBe($sent[2]);
+    expect($sent[2])->not->toBe($sent[0]);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect(array_map(static fn (\PetstoreClient\RetryInfo $info): int => $info->statusCode, $hook->retries))->toBe([503, 503]);
 })->group('retries066');
 
 test('an idempotency key of the caller is kept in any case of its name and repeated on every retry', function (): void {
