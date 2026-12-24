@@ -160,7 +160,6 @@ loop elixirView.appNameComments
 loop enumValues
 loop envVars
 loop ex.apiKeyHeaderNames
-loop ex.authorNames
 loop ex.binaryStreamCalls
 loop ex.clientSchemes
 loop ex.constraintModels
@@ -298,6 +297,11 @@ template elixir/models/model_discriminated_base.mustache
 template elixir/models/model_ex_discriminated.mustache
 template elixir/models/model_ex_discriminators.mustache
 template elixir/models/model_discriminator_functions.mustache
+template elixir/test/body_source_test.mustache
+template elixir/test/main_module_test.mustache
+template elixir/test/page_test.mustache
+template elixir/test/paginator_test.mustache
+template elixir/test/response_headers_test.mustache
 loop vendorExtensions.ex.orderedBodies
 loop exValueNotes
 loop vendorExtensions.decided.queryStrings
@@ -309,6 +313,7 @@ loop ex.oauthDeviceLines
 loop ex.digestLines
 loop ex.authorLines
 loop ex.closeWithoutExampleLines
+loop ex.maintainerNames
 loop readLines
 loop elixirHeaders.scalarHelperLines
 loop vendorExtensions.ex.deprecatedDocLines
