@@ -1,6 +1,7 @@
 #[non_exhaustive] enum petstore::errors::Error
 #[non_exhaustive] struct petstore::CallInfo
 #[non_exhaustive] struct petstore::CallOutcome<'a>
+async fn petstore::ApiStreamResponse::read_bounded(self, usize) -> petstore::ApiHttpResponse
 async fn petstore::BodySource::open(&self) -> Result<(petstore::body_source::BodyChunks, Option<u64>)>
 async fn petstore::ByteStream::read_all(&mut self) -> Result<Vec<u8>, Box<dyn Error + Send + Sync>>
 async fn petstore::api::AdoptionsApi::create_adoption(&self, petstore::models::Adoption, Option<&petstore::api::options::CreateAdoptionOptions>) -> Result<petstore::models::Adoption, petstore::errors::Error>
@@ -1099,8 +1100,8 @@ field petstore::models::DossierRecord::window: f64
 field petstore::models::DossierRemainder::form: Option<petstore::models::DossierFormType>
 field petstore::models::DossierRemainder::other: Option<String>
 field petstore::models::DossierRemainder::seal: Option<Vec<u8>>
-field petstore::models::DossierSeconds::rust_decimal_decimal2: Option<f64>
-field petstore::models::DossierSeconds::rust_decimal_decimal: Option<f64>
+field petstore::models::DossierSeconds::f642: Option<f64>
+field petstore::models::DossierSeconds::f64: Option<f64>
 field petstore::models::DossierSigner::initials: Option<String>
 field petstore::models::DossierStanding::credit: String
 field petstore::models::DossierStep::effect: Option<petstore::models::DossierStepEffectEnum>
@@ -1504,6 +1505,7 @@ fn petstore::Authenticator::accept_challenge(&self, &str) -> bool (provided)
 fn petstore::Authenticator::as_http_aware_mut(&mut self) -> Option<&mut dyn petstore::auth::HttpAwareAuthenticator> (provided)
 fn petstore::Authenticator::auth_headers<'a>(self: &'a Self) -> Pin<Box<dyn Future<Output = HashMap<String, String>> + Send + 'a>>
 fn petstore::Authenticator::challenge_authorization(&self, &str, &str) -> Option<String> (provided)
+fn petstore::Authenticator::cookie_order(&self) -> Vec<String> (provided)
 fn petstore::Authenticator::cookie_params(&self) -> HashMap<String, String> (provided)
 fn petstore::Authenticator::host(&self) -> &str
 fn petstore::Authenticator::inject_api_client(&self, Arc<dyn petstore::ApiClient>) (provided)

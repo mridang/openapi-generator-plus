@@ -198,7 +198,8 @@ import Testing
             let span = try #require(rig.spans.first)
             #expect(span.attributes["http.response.status_code"] == .int(status))
             #expect(span.attributes["error.type"] == .string(String(status)))
-            if case .error = span.status {
+            if case .error(let description) = span.status {
+                #expect(description.isEmpty)
             } else {
                 Issue.record("the span of status \(status) must be marked as an error")
             }

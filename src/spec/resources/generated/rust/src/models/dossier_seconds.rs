@@ -15,11 +15,11 @@ pub struct DossierSeconds {
     /// The `f64` view of this anyOf, present when the payload
     /// satisfied that member schema. Its fields are merged into the composite
     /// object on serialize.
-    pub rust_decimal_decimal: Option<f64>,
+    pub f64: Option<f64>,
     /// The `f64` view of this anyOf, present when the payload
     /// satisfied that member schema. Its fields are merged into the composite
     /// object on serialize.
-    pub rust_decimal_decimal2: Option<f64>,
+    pub f642: Option<f64>,
 }
 
 impl serde::Serialize for DossierSeconds {
@@ -29,13 +29,13 @@ impl serde::Serialize for DossierSeconds {
     {
         use serde::ser::Error;
         let mut merged = serde_json::Map::new();
-        if let Some(ref variant) = self.rust_decimal_decimal {
+        if let Some(ref variant) = self.f64 {
             match serde_json::to_value(variant).map_err(S::Error::custom)? {
                 serde_json::Value::Object(map) => merged.extend(map),
                 other => return other.serialize(serializer),
             }
         }
-        if let Some(ref variant) = self.rust_decimal_decimal2 {
+        if let Some(ref variant) = self.f642 {
             match serde_json::to_value(variant).map_err(S::Error::custom)? {
                 serde_json::Value::Object(map) => merged.extend(map),
                 other => return other.serialize(serializer),
@@ -54,10 +54,10 @@ impl DossierSeconds {
     /// Returns true when at least one anyOf member was retained — i.e. the
     /// value decoded as (or was built from) one or more variants.
     pub fn matches_any(&self) -> bool {
-        if self.rust_decimal_decimal.is_some() {
+        if self.f64.is_some() {
             return true;
         }
-        if self.rust_decimal_decimal2.is_some() {
+        if self.f642.is_some() {
             return true;
         }
         false
@@ -75,10 +75,10 @@ impl<'de> serde::Deserialize<'de> for DossierSeconds {
         let text = crate::object_serializer::json_text(deserializer)?;
         let mut composite = DossierSeconds::default();
         if let Ok(variant) = crate::object_serializer::from_json_text::<f64>(&text) {
-            composite.rust_decimal_decimal = Some(variant);
+            composite.f64 = Some(variant);
         }
         if let Ok(variant) = crate::object_serializer::from_json_text::<f64>(&text) {
-            composite.rust_decimal_decimal2 = Some(variant);
+            composite.f642 = Some(variant);
         }
         if !composite.matches_any() {
             return Err(D::Error::custom(

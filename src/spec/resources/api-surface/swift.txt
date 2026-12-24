@@ -1726,12 +1726,12 @@ PetstoreClient.DossierSeconds: func matchedInstances() -> [Any]
 PetstoreClient.DossierSeconds: init(from: any Decoder) throws
 PetstoreClient.DossierSeconds: init?(_: [Any])
 PetstoreClient.DossierSeconds: static func == (: DossierSeconds,: DossierSeconds) -> Bool
-PetstoreClient.DossierSeconds: static func fromExactDecimal(_: Double) -> DossierSeconds
-PetstoreClient.DossierSeconds: static func fromExactDecimal2(_: Double) -> DossierSeconds
-PetstoreClient.DossierSeconds: var asExactDecimal2: Double? { get }
-PetstoreClient.DossierSeconds: var asExactDecimal: Double? { get }
-PetstoreClient.DossierSeconds: var isExactDecimal2: Bool { get }
-PetstoreClient.DossierSeconds: var isExactDecimal: Bool { get }
+PetstoreClient.DossierSeconds: static func fromDouble(_: Double) -> DossierSeconds
+PetstoreClient.DossierSeconds: static func fromDouble2(_: Double) -> DossierSeconds
+PetstoreClient.DossierSeconds: var asDouble2: Double? { get }
+PetstoreClient.DossierSeconds: var asDouble: Double? { get }
+PetstoreClient.DossierSeconds: var isDouble2: Bool { get }
+PetstoreClient.DossierSeconds: var isDouble: Bool { get }
 PetstoreClient.DossierSigner: conforms to Swift.Decodable
 PetstoreClient.DossierSigner: conforms to Swift.Encodable
 PetstoreClient.DossierSigner: conforms to Swift.Equatable
@@ -5620,8 +5620,8 @@ PetstoreClient.StoreApi: func getGroupedCategories(options: GetGroupedCategories
 PetstoreClient.StoreApi: func getGroupedCategoriesWithHTTPInfo(options: GetGroupedCategoriesOptions? = nil) async throws -> ApiResult<[[String: Category]]>
 PetstoreClient.StoreApi: func getInventory(options: GetInventoryOptions? = nil) async throws -> [String: Int]
 PetstoreClient.StoreApi: func getInventoryWithHTTPInfo(options: GetInventoryOptions? = nil) async throws -> ApiResult<[String: Int]>
-PetstoreClient.StoreApi: func getLedgerEntry(accountId: String, path: String, options: GetLedgerEntryOptions? = nil) async throws -> ApiResponse
-PetstoreClient.StoreApi: func getLedgerEntryWithHTTPInfo(accountId: String, path: String, options: GetLedgerEntryOptions? = nil) async throws -> ApiResult<ApiResponse>
+PetstoreClient.StoreApi: func getLedgerEntry(accountId: String, pathParam: String, options: GetLedgerEntryOptions? = nil) async throws -> ApiResponse
+PetstoreClient.StoreApi: func getLedgerEntryWithHTTPInfo(accountId: String, pathParam: String, options: GetLedgerEntryOptions? = nil) async throws -> ApiResult<ApiResponse>
 PetstoreClient.StoreApi: func getMatrix(options: GetMatrixOptions? = nil) async throws -> [[Int]]
 PetstoreClient.StoreApi: func getMatrixWithHTTPInfo(options: GetMatrixOptions? = nil) async throws -> ApiResult<[[Int]]>
 PetstoreClient.StoreApi: func getMemo(memoId: String, server: (any GetMemoServer)? = nil, options: GetMemoOptions? = nil) async throws -> Memo
@@ -5739,10 +5739,10 @@ PetstoreClient.StoreApiProtocol: func getInventory() async throws -> [String: In
 PetstoreClient.StoreApiProtocol: func getInventory(options: GetInventoryOptions?) async throws -> [String: Int]
 PetstoreClient.StoreApiProtocol: func getInventoryWithHTTPInfo() async throws -> ApiResult<[String: Int]>
 PetstoreClient.StoreApiProtocol: func getInventoryWithHTTPInfo(options: GetInventoryOptions?) async throws -> ApiResult<[String: Int]>
-PetstoreClient.StoreApiProtocol: func getLedgerEntry(accountId: String, path: String) async throws -> ApiResponse
-PetstoreClient.StoreApiProtocol: func getLedgerEntry(accountId: String, path: String, options: GetLedgerEntryOptions?) async throws -> ApiResponse
-PetstoreClient.StoreApiProtocol: func getLedgerEntryWithHTTPInfo(accountId: String, path: String) async throws -> ApiResult<ApiResponse>
-PetstoreClient.StoreApiProtocol: func getLedgerEntryWithHTTPInfo(accountId: String, path: String, options: GetLedgerEntryOptions?) async throws -> ApiResult<ApiResponse>
+PetstoreClient.StoreApiProtocol: func getLedgerEntry(accountId: String, pathParam: String) async throws -> ApiResponse
+PetstoreClient.StoreApiProtocol: func getLedgerEntry(accountId: String, pathParam: String, options: GetLedgerEntryOptions?) async throws -> ApiResponse
+PetstoreClient.StoreApiProtocol: func getLedgerEntryWithHTTPInfo(accountId: String, pathParam: String) async throws -> ApiResult<ApiResponse>
+PetstoreClient.StoreApiProtocol: func getLedgerEntryWithHTTPInfo(accountId: String, pathParam: String, options: GetLedgerEntryOptions?) async throws -> ApiResult<ApiResponse>
 PetstoreClient.StoreApiProtocol: func getMatrix() async throws -> [[Int]]
 PetstoreClient.StoreApiProtocol: func getMatrix(options: GetMatrixOptions?) async throws -> [[Int]]
 PetstoreClient.StoreApiProtocol: func getMatrixWithHTTPInfo() async throws -> ApiResult<[[Int]]>

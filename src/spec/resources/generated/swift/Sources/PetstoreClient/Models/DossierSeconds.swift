@@ -43,32 +43,32 @@ public struct DossierSeconds: Codable, @unchecked Sendable {
   }
 
   /// Wraps a `Double` as this anyOf, without the failable initialiser: a single variant is never empty.
-  public static func fromExactDecimal(_ value: Double) -> DossierSeconds {
+  public static func fromDouble(_ value: Double) -> DossierSeconds {
     return DossierSeconds(unchecked: [value])
   }
 
   /// Whether any retained variant is a `Double`.
-  public var isExactDecimal: Bool {
+  public var isDouble: Bool {
     return _values.contains { $0 is Double }
   }
 
   /// The first retained variant that is a `Double`, or nil when none is.
-  public var asExactDecimal: Double? {
+  public var asDouble: Double? {
     return _values.lazy.compactMap { $0 as? Double }.first
   }
 
   /// Wraps a `Double` as this anyOf, without the failable initialiser: a single variant is never empty.
-  public static func fromExactDecimal2(_ value: Double) -> DossierSeconds {
+  public static func fromDouble2(_ value: Double) -> DossierSeconds {
     return DossierSeconds(unchecked: [value])
   }
 
   /// Whether any retained variant is a `Double`.
-  public var isExactDecimal2: Bool {
+  public var isDouble2: Bool {
     return _values.contains { $0 is Double }
   }
 
   /// The first retained variant that is a `Double`, or nil when none is.
-  public var asExactDecimal2: Double? {
+  public var asDouble2: Double? {
     return _values.lazy.compactMap { $0 as? Double }.first
   }
 

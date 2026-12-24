@@ -9,7 +9,7 @@ public sealed class RegisterPetWebhookOptions
 {
     public required Uri CallbackUri { get; init; }
 
-    public required Uri UrlParam { get; init; }
+    public required Uri Url { get; init; }
 
     public object? Filter { get; init; }
 

@@ -1604,6 +1604,15 @@ import Testing
         }
     }
 
+    /* The cookies of several credentials follow the order of the security requirement. */
+    // bhv: langswift118
+    @Test("several credential cookies are written in the order of the security requirement")
+    func testSeveralCredentialCookiesAreWrittenInTheOrderOfTheSecurityRequirement() throws {
+        let value = try BaseApi.cookieHeaderValue(
+            ["zCookie": "v", "aCookie": "v"], order: ["zCookie", "aCookie"])
+        #expect(value == "zCookie=v; aCookie=v")
+    }
+
     /* A Cookie header that is empty is no cookie: the credential cookie is not written after a separator. */
     // bhv: langswift101
     @Test("an empty cookie header is treated as absent when a credential cookie is added")
