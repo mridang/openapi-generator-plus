@@ -112,6 +112,7 @@ template ruby/paginator.mustache
 template ruby/rakefile.mustache
 template ruby/readme.mustache
 template ruby/response_headers.mustache
+template ruby/retry_info.mustache
 template ruby/rubocop.mustache
 template ruby/server_configuration.mustache
 template ruby/server_sent_event.mustache
@@ -167,6 +168,7 @@ template ruby/value_serializer.mustache
 template ruby/vendor_rbs.mustache
 template ruby/version.mustache
 template ruby/yardopts.mustache
+loop idempotency.safeMethods
 loop rubyHeaderNames
 loop rubyHeaderDescriptions
 loop rubyHeaderVersions

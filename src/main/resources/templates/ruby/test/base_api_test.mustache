@@ -47,6 +47,28 @@ class RecordingDefaultApiClient < {{moduleName}}::DefaultApiClient
   end
 end
 
+# A Faraday adapter that answers one request after the other from +answers+, with
+# 200 once they are used up: a status, a status with its response headers, or an
+# error to raise. It adds the headers of each request to +seen+, by lower-case name.
+class ScriptedAdapter < Faraday::Adapter
+  def initialize(app, answers, seen)
+    super(app)
+    @answers = answers
+    @seen = seen
+  end
+
+  def call(env)
+    super
+    @seen << env.request_headers.to_h.transform_keys(&:downcase)
+    answer = @answers[@seen.length - 1] || 200
+    raise answer if answer.is_a?(Exception)
+
+    status, headers = answer
+    save_response(env, status, '{"ok":true}', { 'content-type' => 'application/json' }.merge(headers || {}))
+    @app.call(env)
+  end
+end
+
 class RaisingApiClient
   def send_request(_method, _url, _headers, _body, **_kwargs)
     raise {{moduleName}}::Errors::NetworkException.new(message: 'connection refused')
@@ -2726,6 +2748,96 @@ describe {{moduleName}}::Api::BaseApi do
     SeamDefaultApiClient.new({{moduleName}}::TransportOptions.builder.connection(connection).build)
   end
 
+  # A DefaultApiClient over a ScriptedAdapter that does not wait between retries
+  # and takes no jitter off a wait.
+  def scripted_client(answers, seen, options = {{moduleName}}::TransportOptions.builder, on_pause: nil)
+    connection = Faraday.new { |f| f.adapter ScriptedAdapter, answers, seen }
+    SeamDefaultApiClient.new(options.connection(connection).build, jitter_sample: 0.0, on_pause: on_pause)
+  end
+
+  def keyed_options
+    {{moduleName}}::TransportOptions.builder.idempotency_header('{{{idempotency.exampleHeader}}}')
+  end
+
+  def idempotency_keys(seen)
+    seen.map { |headers| headers['{{{idempotency.exampleHeader}}}'.downcase] }
+  end
+
+  # bhv: retries066
+  it 'a call gets one generated idempotency key and every retry redirect and 401 replay sends it again' do
+    {
+      [503, 503, 201] => nil,
+      [[307, { 'location' => 'https://other.example.com/items' }], 201] => nil,
+      [401, 201] => RenewedElsewhereAuthenticator.new
+    }.each_case do |answers, auth|
+      seen = [] # : Array[Hash[String, String]]
+      hook = RecordingCallHook.new
+
+      hooked_call(hooked_api(hook, scripted_client(answers, seen, keyed_options), auth), method: :post)
+
+      keys = idempotency_keys(seen)
+      _(keys.length).must_equal answers.length
+      _(keys.uniq.length).must_equal 1
+      _(keys.first).must_match(/\A\h{8}-\h{4}-4\h{3}-[89ab]\h{3}-\h{12}\z/)
+      _(keys.first).must_equal keys.first.downcase
+      _(hook.seen_headers.first['{{{idempotency.exampleHeader}}}']).must_equal keys.first
+    end
+
+    seen = [] # : Array[Hash[String, String]]
+    hooked_call(hooked_api(nil, scripted_client([503], seen, keyed_options.inject_request_id(true))), method: :delete)
+    _(idempotency_keys(seen).uniq.length).must_equal 1
+    _(seen.map { |headers| headers['x-request-id'] }.uniq.length).must_equal 2
+
+    # The hook may replace the key, and its own value is then the one repeated.
+    replaced = [] # : Array[Hash[String, String]]
+    hook = RecordingCallHook.new { |headers| headers['{{{idempotency.exampleHeader}}}'] = 'from-hook' }
+    hooked_call(hooked_api(hook, scripted_client([503], replaced, keyed_options)), method: :post)
+    _(idempotency_keys(replaced)).must_equal %w[from-hook from-hook]
+  end
+
+  # bhv: retries067
+  it 'an idempotency key of the caller is kept in any case of its name and repeated on every retry' do
+    name = '{{{idempotency.exampleHeader}}}'.upcase
+    none = {} # : Hash[String, String]
+    mine = { name => 'mine' }
+    [
+      [keyed_options.default_header(name, 'mine'), none, nil],
+      [keyed_options, mine, nil],
+      [keyed_options, none, CallOptions.new(headers: mine)]
+    ].each_case do |options, defaults, call_options|
+      seen = [] # : Array[Hash[String, String]]
+      hook = RecordingCallHook.new
+      config = {{moduleName}}::Configuration.builder.base_url('https://api.example.com').default_headers(defaults)
+                                      .call_hook(hook).build
+
+      TestableApi.new(scripted_client([503, 503], seen, options), config)
+                 .call_for_result(:post, '/items', {}, {}, nil, ['application/json'], 'application/json', nil,
+                                  request_options: call_options)
+
+      _(idempotency_keys(seen)).must_equal %w[mine mine mine]
+      _(hook.seen_headers.first).wont_include '{{{idempotency.exampleHeader}}}'
+    end
+  end
+
+  # bhv: retries068
+  it 'no idempotency key is added without the option or to a safe method and each call gets a new one' do
+    keys_of = lambda do |method, options|
+      seen = [] # : Array[Hash[String, String]]
+      api = hooked_api(nil, scripted_client([], seen, options))
+      2.times { hooked_call(api, method: method) }
+      _(seen.length).must_equal 2
+      idempotency_keys(seen).compact
+    end
+
+    _(keys_of.call(:post, {{moduleName}}::TransportOptions.builder)).must_be_empty
+    %w[{{#idempotency.safeMethods}}{{.}} {{/idempotency.safeMethods}}].each_case do |method|
+      _(keys_of.call(method.downcase.to_sym, keyed_options)).must_be_empty
+    end
+    %i[post put patch delete].each_case do |method|
+      _(keys_of.call(method, keyed_options).uniq.length).must_equal 2
+    end
+  end
+
   # bhv: retries032
   it 'a stream body is never retried' do
     sent = []
@@ -3020,6 +3132,102 @@ describe {{moduleName}}::Api::BaseApi do
 
     client = FixedResponseApiClient.new(json_response(404))
     assert_raises({{moduleName}}::Errors::NotFoundException) { hooked_call(hooked_api(hook, client)) }
+  end
+
+  # bhv: hooks026
+  it 'the observer is told of each retry before its wait with the attempt the wait the status and the error' do
+    log = [] # : Array[String]
+    seen = [] # : Array[Hash[String, String]]
+    hook = RecordingCallHook.new('hook', log)
+    answers = [[503, { 'retry-after-ms' => '250' }], Faraday::ConnectionFailed.new('connection reset')]
+    client = scripted_client(answers, seen, on_pause: ->(_seconds) { log << "wait after #{seen.length}" })
+
+    hooked_call(hooked_api(hook, client))
+
+    _(log).must_equal ['start hook', 'retry hook', 'wait after 1', 'retry hook', 'wait after 2', 'finish hook']
+    first, second = hook.retries
+    _([first.attempt, first.delay.to_seconds.to_f, first.status_code, first.error]).must_equal [1, 0.25, 503, nil]
+    _([second.attempt, second.delay.to_seconds.to_f, second.status_code]).must_equal [2, 1.0, 0]
+    _(second.error).must_be_instance_of {{moduleName}}::Errors::NetworkException
+    _(client.pauses).must_equal [0.25, 1.0]
+    _(first).must_be :frozen?
+
+    streamed = RecordingCallHook.new
+    server = RawServer.serve do |_server, socket, hit, _head|
+      RawHttp.head(socket, hit == 1 ? 503 : 200, 'Content-Length: 0')
+    end
+    hooked_api(streamed, SeamDefaultApiClient.new, base_url: server.url('')).stream(:get, '/items/blob').data.close
+    _(streamed.retries.map { |info| [info.attempt, info.status_code] }).must_equal [[1, 503]]
+  ensure
+    server&.close
+  end
+
+  # bhv: hooks027
+  it 'a call that is not retried a redirect a 401 replay and a retry the budget refuses give no notification' do
+    unlimited = {{moduleName}}::TransportOptions.builder
+    short = {{moduleName}}::TransportOptions.builder.timeout(400)
+    [
+      [[200], nil, unlimited, 1],
+      [[404], nil, unlimited, 1],
+      [[[302, { 'location' => '/elsewhere' }], 200], nil, unlimited, 2],
+      [[401, 200], RenewedElsewhereAuthenticator.new, unlimited, 2],
+      [[503, 200], nil, short, 1]
+    ].each_case do |answers, auth, options, sends|
+      seen = [] # : Array[Hash[String, String]]
+      hook = RecordingCallHook.new
+      begin
+        hooked_call(hooked_api(hook, scripted_client(answers, seen, options), auth))
+      rescue {{moduleName}}::Errors::ApiException
+        nil
+      end
+      _(seen.length).must_equal sends
+      _(hook.retries).must_be_empty
+      _(hook.outcomes.length).must_equal 1
+    end
+
+    seen = [] # : Array[Hash[String, String]]
+    hook = RecordingCallHook.new
+    assert_raises({{moduleName}}::Errors::ServerException) do
+      hooked_call(hooked_api(hook, scripted_client([503, 503, 503], seen)))
+    end
+    _(seen.length).must_equal 3
+    _(hook.retries.map(&:attempt)).must_equal [1, 2]
+  end
+
+  # bhv: hooks028
+  it 'an error thrown by the retry notification is swallowed and a chain tells its observers in the order of the hooks' do
+    seen = [] # : Array[Hash[String, String]]
+    single = RecordingCallHook.new
+    single.fail_on_retry = RuntimeError.new('observer broke')
+    _(hooked_call(hooked_api(single, scripted_client([503, 503], seen))).status_code).must_equal 200
+    _(seen.length).must_equal 3
+    _(single.retries.length).must_equal 2
+    _(single.outcomes.first.error).must_be_nil
+
+    log = [] # : Array[String]
+    first = RecordingCallHook.new('first', log)
+    first.fail_on_retry = RuntimeError.new('observer broke')
+    last = RecordingCallHook.new('last', log)
+    # An observer that takes no retry notification keeps working and is passed over.
+    chain = {{moduleName}}::CallHook.chain(first, FailingFinishCallHook.new, last)
+    hooked_call(hooked_api(chain, scripted_client([503], [])))
+    _(log).must_equal ['start first', 'start last', 'retry first', 'retry last', 'finish last', 'finish first']
+    _(last.retries.first).must_be_same_as first.retries.first
+    _(hooked_call(hooked_api(FailingFinishCallHook.new, scripted_client([503], []))).status_code).must_equal 200
+
+    # A cancellation that reaches the thread while the observer runs is not swallowed.
+    token = {{moduleName}}::CancellationToken.new
+    cancelling = Class.new do
+      define_method(:start) { |_info, _headers| self }
+      define_method(:retry) { |_info| token.cancel }
+      define_method(:finish) { |_outcome| nil }
+    end.new
+    sent = [] # : Array[Hash[String, String]]
+    options = {{moduleName}}::TransportOptions.builder.cancellation_token(token)
+    assert_raises({{moduleName}}::Errors::CancelledException) do
+      hooked_call(hooked_api(cancelling, scripted_client([503], sent, options)))
+    end
+    _(sent.length).must_equal 1
   end
 
   # bhv: hooks021
