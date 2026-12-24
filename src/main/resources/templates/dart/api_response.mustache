@@ -54,6 +54,19 @@ final class ResponseHeaders {
 
   /// The lower-cased names of the headers the response carried.
   Iterable<String> get names => _lines.keys;
+
+  /// Whether the response carried no headers at all.
+  bool get isEmpty => _lines.isEmpty;
+
+  /// A copy without the headers named in [names] (any letter case). This
+  /// container is unchanged.
+  ResponseHeaders without(Iterable<String> names) {
+    final dropped = {for (final name in names) name.toLowerCase()};
+    return ResponseHeaders({
+      for (final entry in _lines.entries)
+        if (!dropped.contains(entry.key)) entry.key: entry.value,
+    });
+  }
 }
 
 /// Represents an HTTP API response.

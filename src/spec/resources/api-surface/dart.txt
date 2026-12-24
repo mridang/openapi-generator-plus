@@ -363,7 +363,7 @@ ApiResult::final String rawBody
 ApiResult::final T? data
 ApiResult::final int statusCode
 ApiStreamResponse::ApiStreamResponse({required int statusCode, required ResponseHeaders headers, required Stream<List<int>> body})
-ApiStreamResponse::Future<Uint8List> readBounded(int maxBytes)
+ApiStreamResponse::Future<ApiHttpResponse> readBounded(int maxBytes)
 ApiStreamResponse::Future<void> close()
 ApiStreamResponse::String toString()
 ApiStreamResponse::final ResponseHeaders headers
@@ -531,7 +531,6 @@ Boat::bool ==(Object other)
 Boat::final int? oarCount
 Boat::int get hashCode
 BodySource::BodySource.fromFactory(Stream<List<int>> Function() factory, {int? length})
-BodySource::BodySource.multipart(List<Object> parts)
 BodySource::BodySource.of(List<int> bytes)
 BodySource::BodySource.ofFile(String path)
 BodySource::BodySource.once(Stream<List<int>> stream, {int? length})
@@ -870,10 +869,12 @@ DefaultsMeasure::DefaultsMeasure(Object? actualInstance)
 DefaultsMeasure::DefaultsMeasure.fromJson(Object? json)
 DefaultsMeasure::DefaultsMeasure.int(int value)
 DefaultsMeasure::DefaultsMeasure.string(String value)
+DefaultsMeasure::List<Object?> get matchedInstances
 DefaultsMeasure::Object? get actualInstance
 DefaultsMeasure::Object? toJson()
 DefaultsMeasure::String toString()
 DefaultsMeasure::String? get asString
+DefaultsMeasure::T? valueOf<T>()
 DefaultsMeasure::bool ==(Object other)
 DefaultsMeasure::bool get isInt
 DefaultsMeasure::bool get isString
@@ -1134,9 +1135,11 @@ DossierSeconds::DossierSeconds(Object? actualInstance)
 DossierSeconds::DossierSeconds.double2(double value)
 DossierSeconds::DossierSeconds.double_(double value)
 DossierSeconds::DossierSeconds.fromJson(Object? json)
+DossierSeconds::List<Object?> get matchedInstances
 DossierSeconds::Object? get actualInstance
 DossierSeconds::Object? toJson()
 DossierSeconds::String toString()
+DossierSeconds::T? valueOf<T>()
 DossierSeconds::bool ==(Object other)
 DossierSeconds::bool get isDouble
 DossierSeconds::bool get isDouble2
@@ -1889,6 +1892,8 @@ JsonLinesStream::JsonLinesStream<T>(ByteStream _source, T Function(String) _deco
 JsonLinesStream::ResponseHeaders get headers
 JsonLinesStream::StreamSubscription<T> listen(void Function(T)? onData, {Function? onError, void Function()? onDone, bool? cancelOnError})
 JsonLinesStream::String toString()
+JsonLinesStream::bool get isClosed
+JsonLinesStream::int get linesRead
 JsonLinesStream::int get statusCode
 Label::Label copyWith({Object? text = copyUnset})
 Label::Label({String? text})
@@ -2315,7 +2320,7 @@ OAuth2ClientCredentialsAuthenticator::void invalidateRefusedToken(String refused
 OAuth2ClientCredentialsAuthenticator::void setApiClient(ApiClient client)
 OAuth2DeviceAuthorizationAuthenticator::Future<DeviceAuthorization> requestDeviceAuthorization()
 OAuth2DeviceAuthorizationAuthenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
-OAuth2DeviceAuthorizationAuthenticator::Future<void> pollForToken(DeviceAuthorization authorization)
+OAuth2DeviceAuthorizationAuthenticator::Future<void> pollForToken(DeviceAuthorization authorization, {CancellationToken? cancellationToken})
 OAuth2DeviceAuthorizationAuthenticator::Future<void> sleepBeforePoll(Duration delay)
 OAuth2DeviceAuthorizationAuthenticator::Map<String, String> authHeaders()
 OAuth2DeviceAuthorizationAuthenticator::OAuth2DeviceAuthorizationAuthenticator({required String host, String? clientId, String? clientIdVariable, required String deviceAuthorizationUrl, required String tokenUrl, List<String> scopes = const [], String? refreshUrl, Map<String, String>? environment})
@@ -2354,11 +2359,11 @@ OAuth2TokenException::String toString()
 OAuth2TokenException::final String message
 OAuth2TokenManager::Future<String> getAccessToken(String tokenUrl, Map<String, String> params, [Map<String, String> extraHeaders = const {}, String? refreshUrl, CancellationToken? cancellationToken])
 OAuth2TokenManager::Future<String> postForm(String url, Map<String, String> params)
-OAuth2TokenManager::Future<void> exchange(String tokenUrl, Map<String, String> params, [Map<String, String> extraHeaders = const {}, void Function(String?)? idTokenCheck])
+OAuth2TokenManager::Future<void> exchange(String tokenUrl, Map<String, String> params, [Map<String, String> extraHeaders = const {}, void Function(String?)? idTokenCheck, CancellationToken? cancellationToken])
 OAuth2TokenManager::OAuth2TokenManager forScopes(Iterable<String> scopes)
 OAuth2TokenManager::OAuth2TokenManager()
 OAuth2TokenManager::String get refreshToken
-OAuth2TokenManager::static int lifetimeSeconds(Object? raw)
+OAuth2TokenManager::static int lifetimeSeconds(Object? raw, {int malformed = 0})
 OAuth2TokenManager::void invalidateAccessToken()
 OAuth2TokenManager::void invalidateRefusedToken(String refusedToken)
 OAuth2TokenManager::void setAccessToken(String token)
@@ -3235,6 +3240,7 @@ Reading::final ReadingInlineLevel? inlineLevel
 Reading::final ReadingLevel level
 Reading::final ReadingShape? shape
 Reading::int get hashCode
+ReadingInlineLevel::List<Object?> get matchedInstances
 ReadingInlineLevel::Object? get actualInstance
 ReadingInlineLevel::Object? toJson()
 ReadingInlineLevel::ReadingInlineLevel(Object? actualInstance)
@@ -3243,11 +3249,13 @@ ReadingInlineLevel::ReadingInlineLevel.int(int value)
 ReadingInlineLevel::ReadingInlineLevel.string(String value)
 ReadingInlineLevel::String toString()
 ReadingInlineLevel::String? get asString
+ReadingInlineLevel::T? valueOf<T>()
 ReadingInlineLevel::bool ==(Object other)
 ReadingInlineLevel::bool get isInt
 ReadingInlineLevel::bool get isString
 ReadingInlineLevel::int get hashCode
 ReadingInlineLevel::int? get asInt
+ReadingLevel::List<Object?> get matchedInstances
 ReadingLevel::Object? get actualInstance
 ReadingLevel::Object? toJson()
 ReadingLevel::ReadingLevel(Object? actualInstance)
@@ -3256,16 +3264,19 @@ ReadingLevel::ReadingLevel.int(int value)
 ReadingLevel::ReadingLevel.string(String value)
 ReadingLevel::String toString()
 ReadingLevel::String? get asString
+ReadingLevel::T? valueOf<T>()
 ReadingLevel::bool ==(Object other)
 ReadingLevel::bool get isInt
 ReadingLevel::bool get isString
 ReadingLevel::int get hashCode
 ReadingLevel::int? get asInt
+ReadingShape::List<Object?> get matchedInstances
 ReadingShape::Object? get actualInstance
 ReadingShape::Object? toJson()
 ReadingShape::ReadingShape(Object? actualInstance)
 ReadingShape::ReadingShape.fromJson(Object? json)
 ReadingShape::String toString()
+ReadingShape::T? valueOf<T>()
 ReadingShape::bool ==(Object other)
 ReadingShape::int get hashCode
 RecordPetCatalogEntryOptions::RecordPetCatalogEntryOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
@@ -3399,9 +3410,11 @@ ReservedWordRequired::final String type
 ReservedWordRequired::int get hashCode
 ResponseHeaders::Iterable<String> get names
 ResponseHeaders::List<String> values(String name)
+ResponseHeaders::ResponseHeaders without(Iterable<String> names)
 ResponseHeaders::ResponseHeaders(Map<String, List<String>> lines)
 ResponseHeaders::ResponseHeaders.fromMap(Map<String, String> headers)
 ResponseHeaders::String? value(String name)
+ResponseHeaders::bool get isEmpty
 ResponseHeaders::static final ResponseHeaders empty
 ResponseTooLarge::Map<String, dynamic> toJson()
 ResponseTooLarge::ResponseTooLarge copyWith({Object? reason = copyUnset})
@@ -3752,6 +3765,8 @@ SseStream::ResponseHeaders get headers
 SseStream::StreamSubscription<ServerSentEvent<T>> listen(void Function(ServerSentEvent<T>)? onData, {Function? onError, void Function()? onDone, bool? cancelOnError})
 SseStream::String get lastEventId
 SseStream::String toString()
+SseStream::bool get isClosed
+SseStream::int get eventsDelivered
 SseStream::int get statusCode
 SseStream::static Future<SseStream<T>> open<T>({required Future<ByteStream> Function(String) opener, T Function(String)? decoder, String? terminator, StreamOptions? options, bool hasBody = false, bool singleUseBody = false, required String method, required String path, Clock clock = const SystemClock(), bool jitter = true})
 SseStream::static int reconnectWaitMillis(int attempt, int base, int? serverRetry, int? retryAfter, double jitterSample)
@@ -4656,9 +4671,11 @@ Workspace::final Thread? worker
 Workspace::final WorkspaceChannels? channels
 Workspace::final WorkspaceOutcomeEnum? outcome
 Workspace::int get hashCode
+WorkspaceChannels::List<Object?> get matchedInstances
 WorkspaceChannels::Object? get actualInstance
 WorkspaceChannels::Object? toJson()
 WorkspaceChannels::String toString()
+WorkspaceChannels::T? valueOf<T>()
 WorkspaceChannels::WorkspaceChannels(Object? actualInstance)
 WorkspaceChannels::WorkspaceChannels.bool_(bool value)
 WorkspaceChannels::WorkspaceChannels.fromJson(Object? json)
@@ -5180,6 +5197,7 @@ const List<ServerConfiguration> allServers
 const ServerConfiguration server0
 const ServerConfiguration server1
 const ServerConfiguration server2
+const String sdkVersion
 enum AdoptionClassEnum
 enum AdoptionStatusEnum
 enum AllowanceConfirmedEnum

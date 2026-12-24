@@ -96,8 +96,7 @@ export class EnumFlags {
       const flagValues = Object.values(EnumFlagsFlagEnum);
       if (!(flagValues as readonly unknown[]).includes(this.flag)) {
         throw new TypeError(
-          `Unknown enum value for flag (EnumFlagsFlagEnum): ${JSON.stringify(this.flag)}. ` +
-            `Expected one of [${flagValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.flag)}' for enum EnumFlagsFlagEnum`,
         );
       }
     }
@@ -105,8 +104,7 @@ export class EnumFlags {
       const ratioValues = Object.values(EnumFlagsRatioEnum);
       if (!(ratioValues as readonly unknown[]).includes(this.ratio)) {
         throw new TypeError(
-          `Unknown enum value for ratio (EnumFlagsRatioEnum): ${JSON.stringify(this.ratio)}. ` +
-            `Expected one of [${ratioValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.ratio)}' for enum EnumFlagsRatioEnum`,
         );
       }
     }

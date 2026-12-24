@@ -168,16 +168,6 @@ public final class GoModelView {
         return OptionalBlock.when(decided.openProperties());
     }
 
-    /** The String method of a model that masks a secret: it prints a copy with every secret replaced. */
-    public List<Boolean> secretStringLines() {
-        return OptionalBlock.when(decided.hasSecrets());
-    }
-
-    /** The String method of a model with no secret: it prints the model as JSON. */
-    public List<Boolean> plainStringLines() {
-        return OptionalBlock.when(!decided.hasSecrets());
-    }
-
     /** The marshal function of a model that keeps no undeclared keys. */
     public List<Boolean> closedJsonLines() {
         return OptionalBlock.when(!decided.openProperties());
@@ -224,17 +214,6 @@ public final class GoModelView {
     /** One item when an extra property holds base64 data. */
     public boolean byteExtras() {
         return decided.typedAdditionalProperties() && decided.additionalBytes();
-    }
-
-
-
-
-
-    /** The fields that are masked when the model is printed. */
-    public List<DecidedModel.Field> maskedFields() {
-        final List<DecidedModel.Field> masked = new ArrayList<>(decided.fields());
-        masked.removeIf(field -> !field.redacted());
-        return masked;
     }
 
     /** The fields of the model as the With, Without and UnmarshalJSON blocks need them. */

@@ -29,7 +29,7 @@ import {
   OpenAPIException,
 } from "../errors/index.js";
 import type { ErrorSchemas } from "../errors/index.js";
-import { AbstractApiClient } from "../abstract-api-client.js";
+import { AbstractApiClient, requestTimedOut } from "../abstract-api-client.js";
 import type { ApiStreamResponse } from "../api-stream-response.js";
 import { BodySource } from "../body-source.js";
 import { base64Decode, utf8Bytes, utf8Text } from "../bytes.js";
@@ -661,6 +661,18 @@ export abstract class BaseApi {
     ) {
       auth.setApiClient(this.apiClient);
     }
+    const callHeaders = BaseApi.checkedCallHeaders(requestOptions?.headers);
+    /* The client-level signal and the per-call signal are merged: either one
+     * cancels the request. */
+    const signals = [this.clientCancellation(), requestOptions?.signal].filter(
+      (s): s is AbortSignal => s != null,
+    );
+    const signal = signals.length > 1 ? AbortSignal.any(signals) : signals[0];
+    /* The headers come first: a credential from a provider is obtained by this call, and the
+     * query parameters and cookies below carry the value it obtained. */
+    const credentialHeaders = effectiveAuth
+      ? await BaseApi.untilAborted(effectiveAuth.getAuthHeadersAsync(), signal)
+      : {};
     if (effectiveAuth) {
       const authQueryParams = effectiveAuth.getQueryParams();
       for (const [k, v] of Object.entries(authQueryParams)) {
@@ -728,14 +740,7 @@ export abstract class BaseApi {
     overlay(headerParams);
     /* Per-call headers replace a header of the same name set by the client
      * defaults, the operation or the authenticator (D21). */
-    const callHeaders = BaseApi.checkedCallHeaders(requestOptions?.headers);
     overlay(callHeaders);
-    /* The client-level signal and the per-call signal are merged: either one
-     * cancels the request. */
-    const signals = [this.clientCancellation(), requestOptions?.signal].filter(
-      (s): s is AbortSignal => s != null,
-    );
-    const signal = signals.length > 1 ? AbortSignal.any(signals) : signals[0];
     const callHeaderNames = new Set(
       Object.keys(callHeaders).map((name) => name.toLowerCase()),
     );
@@ -757,13 +762,12 @@ export abstract class BaseApi {
      * transport asks for the headers again, so it may carry a newer token than the first one. */
     let sentHeaders: Record<string, string> = {};
     if (effectiveAuth) {
-      const authHeaders = withoutCallHeaders(
-        await BaseApi.untilAborted(effectiveAuth.getAuthHeadersAsync(), signal),
-      );
+      const authHeaders = withoutCallHeaders(credentialHeaders);
       sentHeaders = authHeaders;
       overlay(authHeaders);
-      const cookies = effectiveAuth.getCookieParams();
-      const cookieEntries = Object.entries(cookies);
+      /* A Cookie header carries several independent cookies, so the credential is joined to the
+       * one of the call, after it, and does not give way to it as another header does (D404). */
+      const cookieEntries = Object.entries(effectiveAuth.getCookieParams());
       if (cookieEntries.length > 0) {
         /* RFC 6265 — don't URL-encode cookie name/value; most cookie
          * parsers don't URL-decode, so `=` (base64 padding) would
@@ -784,8 +788,10 @@ export abstract class BaseApi {
             return `${k}=${v}`;
           })
           .join("; ");
-        const existing = headers["Cookie"];
-        headers["Cookie"] = existing ? `${existing}; ${cookieStr}` : cookieStr;
+        const existing = Object.entries(headers).find(
+          ([name]) => name.toLowerCase() === "cookie",
+        )?.[1];
+        overlay({ Cookie: existing ? `${existing}; ${cookieStr}` : cookieStr });
       }
       /* A challenge authenticator answers the challenge it remembers (D192). */
       if (isChallengeAuthenticator(renewableAuth)) {
@@ -847,13 +853,7 @@ export abstract class BaseApi {
         }
       }
 
-      /* The client-level signal and the per-call signal are merged: either one
-       * cancels the request. */
-      const signals = [
-        this.clientCancellation(),
-        requestOptions?.signal,
-      ].filter((s): s is AbortSignal => s != null);
-      const signal = signals.length > 1 ? AbortSignal.any(signals) : signals[0];
+      let retriesUsed = 0;
       const sendOptions = {
         ...(signal ? { signal } : {}),
         ...(callTimeout !== undefined ? { timeout: callTimeout } : {}),
@@ -864,6 +864,7 @@ export abstract class BaseApi {
         ...(effectiveAuth
           ? {
               refreshAuthHeaders: async (): Promise<Record<string, string>> => {
+                retriesUsed++;
                 sentHeaders = withoutCallHeaders(
                   await effectiveAuth.getAuthHeadersAsync(),
                 );
@@ -871,6 +872,34 @@ export abstract class BaseApi {
               },
             }
           : {}),
+      };
+      /* A replay after a 401 is part of the same call: it runs in the time and with
+       * the retries that the first send left (D137). */
+      const limits =
+        this.apiClient instanceof AbstractApiClient
+          ? this.apiClient.callLimits
+          : undefined;
+      const budget = callTimeout !== undefined ? callTimeout : limits?.timeout;
+      const retryLimit = callMaxRetries ?? limits?.maxRetries;
+      const sendStart = this.clockOf().monotonic();
+      const replayOptions = (): typeof sendOptions => {
+        const left =
+          budget == null
+            ? null
+            : budget - (this.clockOf().monotonic() - sendStart);
+        if (left !== null && left < 1) {
+          throw new NetworkTimeoutException(requestTimedOut(budget!), {
+            requestMethod: method.toUpperCase(),
+            requestPath: BaseApi.pathOf(url),
+          });
+        }
+        return {
+          ...sendOptions,
+          ...(left === null ? {} : { timeout: left }),
+          ...(retryLimit === undefined
+            ? {}
+            : { maxRetries: Math.max(retryLimit - retriesUsed, 0) }),
+        };
       };
       if (stream) {
         const opened = await this.sendStreamReplayingOnUnauthorized(
@@ -882,24 +911,15 @@ export abstract class BaseApi {
           () => sentHeaders,
           signal,
           sendOptions,
+          replayOptions,
         );
         statusCode = opened.statusCode;
         responseHeaders = opened.headers;
         if (opened.statusCode < 200 || opened.statusCode >= 300) {
           /* The error body is read up to a bound and the connection closed, so a
            * failing call never hands out a stream. */
-          const failedBytes = await opened.readBounded(
-            BaseApi.STREAM_ERROR_BODY_LIMIT,
-          );
           this.throwApiException(
-            {
-              statusCode: opened.statusCode,
-              headers: opened.headers,
-              body: AbstractApiClient.textOrBase64(
-                failedBytes,
-                opened.headers.get("content-type") ?? "",
-              ),
-            },
+            await opened.readBounded(BaseApi.STREAM_ERROR_BODY_LIMIT),
             method,
             url,
             errorSchemas,
@@ -969,7 +989,7 @@ export abstract class BaseApi {
             url,
             replayHeaders,
             serializedBody,
-            sendOptions,
+            replayOptions(),
           );
           statusCode = response.statusCode;
           responseHeaders = response.headers;
@@ -995,7 +1015,7 @@ export abstract class BaseApi {
             url,
             BaseApi.withAuthorization(headers, answer),
             serializedBody,
-            sendOptions,
+            replayOptions(),
           );
           statusCode = response.statusCode;
           responseHeaders = response.headers;
@@ -1180,6 +1200,7 @@ export abstract class BaseApi {
     sentHeaders: () => Record<string, string>,
     signal: AbortSignal | undefined,
     sendOptions: SendStreamingOptions,
+    replayOptions: () => SendStreamingOptions,
   ): Promise<ApiStreamResponse> {
     const transport = this.apiClient;
     if (typeof transport.sendStreaming !== "function") {
@@ -1231,7 +1252,7 @@ export abstract class BaseApi {
           url,
           replayHeaders,
           serializedBody,
-          sendOptions,
+          replayOptions(),
         );
       }
     }
@@ -1253,7 +1274,7 @@ export abstract class BaseApi {
           url,
           BaseApi.withAuthorization(headers, answer),
           serializedBody,
-          sendOptions,
+          replayOptions(),
         );
       }
     }
@@ -1419,15 +1440,13 @@ export abstract class BaseApi {
       headers.get("content-type")?.split(";")[0]?.trim() ?? "";
     const isJson =
       respContentType === "" || this.headerSelector.isJsonMime(respContentType);
-    if (returnKind === "string") {
-      /* A declared string return is the body text whatever its content type:
-       * a JSON document is not parsed into a value (it stays as written). Under
-       * a binary content type the transport carries the bytes as base64 text, an
-       * internal carrier that never reaches the caller: the string is the
-       * decoded body. */
+    if (returnKind === "string" && !isJson) {
+      /* A declared string return is the body text. Under a binary content type
+       * the transport carries the bytes as base64 text, an internal carrier that
+       * never reaches the caller: the string is the decoded body. A JSON body,
+       * and one with no content type (D32), is decoded below. */
       const stringMediaType = respContentType.toLowerCase();
       const carriesText =
-        isJson ||
         stringMediaType.startsWith("text/") ||
         stringMediaType === "application/xml" ||
         stringMediaType === "application/javascript" ||
@@ -1479,6 +1498,12 @@ export abstract class BaseApi {
        * and returns no value, and the convenience method raises the ApiException. */
       if (json === null) {
         return null as unknown as T;
+      }
+      if (returnKind === "string") {
+        return ObjectSerializer.deserializeLeaf<string>(
+          json,
+          "string",
+        ) as unknown as T;
       }
       /* A body that is one bare number is decoded with its own text as the
        * number source, so a decimal body keeps every digit. */

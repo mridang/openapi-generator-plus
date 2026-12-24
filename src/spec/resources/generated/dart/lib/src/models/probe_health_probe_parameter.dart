@@ -53,8 +53,24 @@ class ProbeHealthProbeParameter {
     return v is int ? v : null;
   }
 
-  /// Converts this union type back to its JSON wire value.
-  Object? toJson() => _encodeValue(_value);
+  /// Converts this union type back to its JSON wire value. A union that holds
+  /// nothing, or a value that is not one of its variants, fails with a
+  /// [SerializationException] naming the union.
+  Object? toJson() {
+    final v = _value;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize ProbeHealthProbeParameter: it holds no variant',
+      );
+    }
+    if (v is Map) return wireValue(v);
+    if (!(v is String || v is int || false)) {
+      throw SerializationException(
+        'Cannot serialize ProbeHealthProbeParameter: ${v.runtimeType} is not a variant of ProbeHealthProbeParameter',
+      );
+    }
+    return _encodeValue(v);
+  }
 
   /// Creates a [ProbeHealthProbeParameter] from a decoded JSON value.
   ///

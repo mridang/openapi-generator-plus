@@ -334,6 +334,7 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "python", "types", "python shared type aliases");
     allow(ALLOWED_EXTRA, "ruby", "types", "ruby shared type aliases for the RBS signatures");
     allow(ALLOWED_EXTRA, "ruby", "version", "ruby gem version constant");
+    allow(ALLOWED_EXTRA, "node", "version", "node exported SDK version constant");
     for (String language : Arrays.asList("java", "kotlin", "php")) {
       allow(
           ALLOWED_EXTRA,

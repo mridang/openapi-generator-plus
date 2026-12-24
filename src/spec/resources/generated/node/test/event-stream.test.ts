@@ -196,6 +196,39 @@ async function parts(
 }
 
 describe("the line splitter and the JSON Lines stream", () => {
+  // bhv: langnode204
+  test("a stream exposes its counters, its closed flag and its last event id", async () => {
+    const items = new JsonLinesStream<string>(
+      bytes("a\nb\n"),
+      (line) => line,
+      1024,
+      "GET",
+      "/items",
+    );
+    expect([items.linesRead, items.closed]).toEqual([0, false]);
+    await items.next();
+    expect([items.linesRead, items.closed]).toEqual([1, false]);
+    await items.close();
+    expect([items.linesRead, items.closed]).toEqual([1, true]);
+
+    const events = await sse(new Script("id: 7\ndata: a\n\ndata: b\n\n"), {
+      ...fast,
+      lastEventId: "3",
+      maxReconnects: 0,
+    });
+    expect([events.eventsDelivered, events.closed, events.lastEventId]).toEqual(
+      [0, false, "3"],
+    );
+    await events.next();
+    expect([events.eventsDelivered, events.closed, events.lastEventId]).toEqual(
+      [1, false, "7"],
+    );
+    await events.close();
+    expect([events.eventsDelivered, events.closed, events.lastEventId]).toEqual(
+      [1, true, "7"],
+    );
+  });
+
   // bhv: streaming002
   test("a JSON Lines stream yields one decoded item per line and skips blank lines", async () => {
     expect(await lines("a\n\n  \nb\nc\n")).toEqual(["a", "b", "c"]);

@@ -475,14 +475,22 @@ func (a *OpenIdConnectAuthenticator) discover(ctx context.Context) (*OAuth2Autho
 		return nil, failure
 	}
 
+	if !json.Valid([]byte(resp.Body)) {
+		return nil, errors_pkg.NewSerializationException("The discovery document is not valid JSON", nil)
+	}
+	var fields map[string]any
+	if err := json.Unmarshal([]byte(resp.Body), &fields); err != nil || fields == nil {
+		return nil, errors_pkg.NewSerializationException("The discovery document is not a JSON object", nil)
+	}
+	/* An endpoint that is not a string reads as missing. */
 	var discovery struct {
-		Issuer                any    `json:"issuer"`
-		AuthorizationEndpoint string `json:"authorization_endpoint"`
-		TokenEndpoint         string `json:"token_endpoint"`
+		Issuer                any
+		AuthorizationEndpoint string
+		TokenEndpoint         string
 	}
-	if err := json.Unmarshal([]byte(resp.Body), &discovery); err != nil {
-		return nil, errors_pkg.NewSerializationException("oidc discovery document is not valid JSON", nil)
-	}
+	discovery.Issuer = fields["issuer"]
+	discovery.AuthorizationEndpoint, _ = fields["authorization_endpoint"].(string)
+	discovery.TokenEndpoint, _ = fields["token_endpoint"].(string)
 
 	/* A discovery document missing authorization_endpoint or token_endpoint
 	 * must fail loud. Building the delegate with empty endpoint URLs would

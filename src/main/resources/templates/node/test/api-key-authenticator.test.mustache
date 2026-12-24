@@ -261,6 +261,36 @@ describe('ApiKeyAuthenticator', () => {
     expect(util.inspect(auth)).toContain('***');
   });
 
+  // bhv: auth005
+  it('a key from a provider function is obtained again for each request', async () => {
+    for (const [location, read] of [
+      [ApiKeyLocation.HEADER, (auth: ApiKeyAuthenticator, headers: Record<string, string>) => headers],
+      [ApiKeyLocation.QUERY, (auth: ApiKeyAuthenticator) => auth.getQueryParams()],
+      [ApiKeyLocation.COOKIE, (auth: ApiKeyAuthenticator) => auth.getCookieParams()]
+    ] as const) {
+      let asked = 0;
+      const auth = new ApiKeyAuthenticator('https://api.example.com', 'k', async () => `rotating-${++asked}`, location);
+      expect(read(auth, await auth.getAuthHeadersAsync())).toEqual({ k: 'rotating-1' });
+      expect(read(auth, await auth.getAuthHeadersAsync())).toEqual({ k: 'rotating-2' });
+      expect(asked).toBe(2);
+    }
+  });
+
+  // bhv: langnode185
+  it('a key from a provider function is checked before it is sent and never printed', async () => {
+    for (const key of ['', '  ', 'k\r\nInjected: yes', 'kéy']) {
+      const auth = new ApiKeyAuthenticator('https://api.example.com', 'X-Api-Key', () => key, ApiKeyLocation.HEADER);
+      await expect(auth.getAuthHeadersAsync()).rejects.toThrow(TypeError);
+      expect(() => auth.getAuthHeaders()).toThrow(TypeError);
+    }
+    const auth = new SessionCookieAuthenticator('https://api.example.com', () => 'provided-secret');
+    expect(await auth.getAuthHeadersAsync()).toEqual({});
+    expect(auth.getCookieParams()).toEqual({ SESSION_ID: 'provided-secret' });
+    expect(util.inspect(auth)).not.toContain('provided-secret');
+    const asynchronous = new ApiKeyAuthenticator('https://api.example.com', 'X-Api-Key', async () => 'k', ApiKeyLocation.HEADER);
+    expect(() => asynchronous.getAuthHeaders()).toThrow('The API key provider is asynchronous: use getAuthHeadersAsync');
+  });
+
   describe('credential resolution', () => {
     const variable = '{{envApiKeyVariable}}';
     const saved = process.env[variable];

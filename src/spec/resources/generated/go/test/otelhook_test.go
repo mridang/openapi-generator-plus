@@ -544,3 +544,11 @@ func (otelBearer) AuthHeaders() map[string]string {
 }
 func (otelBearer) QueryParams() map[string]string  { return nil }
 func (otelBearer) CookieParams() map[string]string { return nil }
+
+// bhv: langgo155
+func TestOtelHook_TheTelemetryScopeCarriesTheVersionThePackageExposes(t *testing.T) {
+	t.Parallel()
+	if petstore.Version != "2.4.1" || otelhook.ScopeVersion != petstore.Version {
+		t.Errorf("expected both to be 2.4.1, got %q and %q", petstore.Version, otelhook.ScopeVersion)
+	}
+}

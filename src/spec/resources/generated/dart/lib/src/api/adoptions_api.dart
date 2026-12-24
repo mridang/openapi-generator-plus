@@ -76,7 +76,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /// Create an adoption request
   /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `options` options carrying the per-call timeout, retry count, headers and raw query
   @override
   Future<Adoption> createAdoption(
     Adoption adoption,
@@ -150,17 +150,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   /// `filter` Filter criteria as key-value pairs
   /// `bornAfter` Only return pets born on or after this date
   /// `reportDate` Reference date for the report
-  /// `options` options for query, header, form, and cookie parameters
-  /// ### `status` — Available only
-  /// Show only pets currently in stock
-  /// ```json
-  /// available
-  /// ```
-  /// ### `status` — Sold pets
-  /// Show pets that have been sold
-  /// ```json
-  /// sold
-  /// ```
+  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
   /// See <https://example.com/docs/filtering> Find out more about filtering
   /// Throws `BadRequestException` on HTTP 400.
   @Deprecated('This operation is deprecated.')
@@ -287,7 +277,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   /// Fetch the decision on an adoption
   /// Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
   /// `maxFee` Highest fee in USD the caller will pay
-  /// `options` options for query, header, form, and cookie parameters
+  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<AdoptionResult> getAdoption(
@@ -408,7 +398,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   }
 
   /// Upload the signed adoption contract
-  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `options` options carrying the per-call timeout, retry count, headers and raw query
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> uploadAdoptionContract(

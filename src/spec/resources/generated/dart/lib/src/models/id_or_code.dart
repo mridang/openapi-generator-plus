@@ -52,8 +52,24 @@ class IdOrCode {
     return v is String ? v : null;
   }
 
-  /// Converts this union type back to its JSON wire value.
-  Object? toJson() => _encodeValue(_value);
+  /// Converts this union type back to its JSON wire value. A union that holds
+  /// nothing, or a value that is not one of its variants, fails with a
+  /// [SerializationException] naming the union.
+  Object? toJson() {
+    final v = _value;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize IdOrCode: it holds no variant',
+      );
+    }
+    if (v is Map) return wireValue(v);
+    if (!(v is String || false)) {
+      throw SerializationException(
+        'Cannot serialize IdOrCode: ${v.runtimeType} is not a variant of IdOrCode',
+      );
+    }
+    return _encodeValue(v);
+  }
 
   /// Creates a [IdOrCode] from a decoded JSON value.
   ///

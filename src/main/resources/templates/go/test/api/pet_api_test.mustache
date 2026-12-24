@@ -1327,7 +1327,7 @@ func TestPetApi_GetPetTagSendsByteParametersAsStandardPaddedBase64(t *testing.T)
 }
 
 // An empty object in a non-exploded form query is sent as an empty value, like an empty array.
-// bhv: langgo142
+// bhv: langgo163
 func TestPetApi_GetPetTagSendsAnEmptyObjectInANonExplodedFormQueryAsAnEmptyValue(t *testing.T) {
 	t.Parallel()
 	var query string
@@ -3916,5 +3916,26 @@ func TestPetApi_ARequiredCookieParameterIsSentInTheCookieHeaderWithItsValue(t *t
 	}
 	if cookie != "session=abc123" {
 		t.Errorf("expected the session cookie sent with its value, got %q", cookie)
+	}
+}
+
+// bhv: langgo156
+func TestPetApi_ADeprecatedOperationIsMarkedOnTheInterfaceOfItsGroup(t *testing.T) {
+	t.Parallel()
+	file, err := parser.ParseFile(token.NewFileSet(), "../pkg/adoptions_api.go", nil, parser.ParseComments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	marked := map[string]bool{}
+	ast.Inspect(file, func(node ast.Node) bool {
+		if iface, ok := node.(*ast.InterfaceType); ok {
+			for _, method := range iface.Methods.List {
+				marked[method.Names[0].Name] = hasDeprecatedParagraph(method.Doc.Text())
+			}
+		}
+		return true
+	})
+	if !marked["FindPetsByStatus"] || !marked["FindPetsByStatusWithHTTPInfo"] {
+		t.Errorf("expected both forms of FindPetsByStatus to be marked, got %v", marked)
 	}
 }

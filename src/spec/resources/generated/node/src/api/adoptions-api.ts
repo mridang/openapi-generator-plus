@@ -483,11 +483,3 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     );
   }
 }
-
-export const FindPetsByStatusStatusEnum = {
-  Available: "available",
-  Pending: "pending",
-  Sold: "sold",
-} as const;
-export type FindPetsByStatusStatusEnum =
-  (typeof FindPetsByStatusStatusEnum)[keyof typeof FindPetsByStatusStatusEnum];

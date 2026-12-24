@@ -440,14 +440,24 @@ func jsonMaxDepth(data []byte) int {
 // formatFloat formats a float64 such that whole-number values keep their
 // trailing ".0" (e.g. 1.0 → "1.0" rather than "1"). Other values use the
 // shortest decimal representation. Whole values match the "1.0" form the
-// Java, Kotlin, C#, Python, Ruby, Swift, Dart, Rust and Elixir SDKs send; large
-// magnitudes (e.g. 1e+20) keep Go's exponent spelling, which differs per SDK.
-func formatFloat(v float64) string {
+// Java, Kotlin, C#, Python, Ruby, Swift, Dart, Rust and Elixir SDKs send. A magnitude
+// below 1e-6 or from 1e21 on takes an exponent (1e+25, 1e-7), the text encoding/json and
+// JavaScript write for the same number, so a parameter and a JSON body agree. bits is the
+// size of the type the value came from, so a float32 0.1 is 0.1.
+func formatFloat(v float64, bits int) string {
 	if math.IsInf(v, 0) || math.IsNaN(v) {
-		return strconv.FormatFloat(v, 'g', -1, 64)
+		return strconv.FormatFloat(v, 'g', -1, bits)
 	}
-	s := strconv.FormatFloat(v, 'g', -1, 64)
-	if !strings.ContainsAny(s, ".eE") {
+	if size := math.Abs(v); size != 0 && (size < 1e-6 || size >= 1e21) {
+		s := strconv.FormatFloat(v, 'e', -1, bits)
+		/* strconv writes at least two exponent digits (1e-07) and JSON writes 1e-7. */
+		if mark := len(s) - 2; s[mark] == '0' {
+			s = s[:mark] + s[mark+1:]
+		}
+		return s
+	}
+	s := strconv.FormatFloat(v, 'f', -1, bits)
+	if !strings.Contains(s, ".") {
 		s += ".0"
 	}
 	return s
@@ -518,9 +528,12 @@ func stringify(value any) string {
 	case int64:
 		return fmt.Sprintf("%d", v)
 	case float32:
-		return formatFloat(float64(v))
+		return formatFloat(float64(v), 32)
 	case float64:
-		return formatFloat(v)
+		return formatFloat(v, 64)
+	case interface{ ActualInstance() any }:
+		/* A oneOf or anyOf wrapper is written as the variant it holds. */
+		return stringify(v.ActualInstance())
 	case fmt.Stringer:
 		return v.String()
 	default:

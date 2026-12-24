@@ -220,6 +220,10 @@ final class NodeSupportBlocks {
         for (final String key : List.of("authorsJson", "homepageUrlJson", "repositoryUrlJson", "issueTrackerUrlJson")) {
             data.put(key + "Lines", NodeTemplateBlocks.text(data.get(key), UnaryOperator.identity()));
         }
+        if (!on(data.get("authorsJson"))) {
+            // The contact of the document is the author when the authors option names none.
+            data.put("authorsJsonLines", NodeTemplateBlocks.text(data.get("contactPersonJson"), UnaryOperator.identity()));
+        }
     }
 
     /** Puts the lists of the constraint validator on its models, properties and checks. */
@@ -247,6 +251,10 @@ final class NodeSupportBlocks {
             check.put(keyword + "Blocks", OptionalBlock.when(keyword.equals(check.get("keyword"))));
         }
         check.put("messageLiteral", literal.apply(text(check.get("message"))));
+        // An integer limit above 2^53 is a bigint: a comparison of a number or bigint with it is exact.
+        final boolean exact = on(check.get("limitBeyondDouble")) && check.get("integerLimit") != null;
+        check.put("limitLiteral", exact ? check.get("integerLimit") + "n" : check.get("limitDouble"));
+        check.put("limitedValue", exact ? "(property as number | bigint)" : "Number(property)");
         check.put("patternLiteral", literal.apply(text(check.get("pattern"))));
     }
 

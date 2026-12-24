@@ -22,7 +22,8 @@ enum TicketTempo {
   static TicketTempo fromJson(int value) {
     return TicketTempo.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown TicketTempo value: $value'),
+      orElse: () =>
+          throw ArgumentError("Unexpected value '$value' for enum TicketTempo"),
     );
   }
 

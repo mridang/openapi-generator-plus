@@ -9,7 +9,7 @@
 
 import '../object_serializer.dart';
 
-/// PetLabel One label to add to a pet.
+/// One label to add to a pet.
 class PetLabel {
   /// The label text.
   /// Example: `vaccinated`

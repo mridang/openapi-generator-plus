@@ -70,7 +70,7 @@ type SseStream[T any] struct {
 	current     *ApiStreamResponse
 	stop        chan struct{}
 	parser      *sseParser
-	lastEventID string
+	lastEventID string // written by the reading goroutine under mu
 	serverRetry *int64
 	consecutive int
 	delivered   atomic.Int64
@@ -214,7 +214,9 @@ func (s *SseStream[T]) advance() (*ServerSentEvent[T], error) {
 				return nil, err
 			}
 		}
+		s.mu.Lock()
 		s.lastEventID = s.parser.lastEventID
+		s.mu.Unlock()
 		s.serverRetry = s.parser.retry
 		if raw != nil {
 			s.consecutive = 0
@@ -391,10 +393,19 @@ func (s *SseStream[T]) Close() error {
 	return nil
 }
 
+// LastEventID returns the id of the last event the stream read, or the one it started
+// from (WithLastEventID), or an empty string when there is none. Pass it to
+// WithLastEventID to resume later.
+func (s *SseStream[T]) LastEventID() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.lastEventID
+}
+
 // String describes the stream by its status code, the events delivered and the
 // last event id.
 func (s *SseStream[T]) String() string {
-	return fmt.Sprintf("SseStream{statusCode=%d, eventsDelivered=%d, lastEventID=%s}", s.StatusCode(), s.delivered.Load(), s.lastEventID)
+	return fmt.Sprintf("SseStream{statusCode=%d, eventsDelivered=%d, lastEventID=%s}", s.StatusCode(), s.delivered.Load(), s.LastEventID())
 }
 
 // GoString is String for the %#v verb, which would otherwise show the headers.

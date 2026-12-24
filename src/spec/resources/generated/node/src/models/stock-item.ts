@@ -121,8 +121,7 @@ export class StockItem {
       const priorityValues = Object.values(Priority);
       if (!(priorityValues as readonly unknown[]).includes(this.priority)) {
         throw new TypeError(
-          `Unknown enum value for priority (Priority): ${JSON.stringify(this.priority)}. ` +
-            `Expected one of [${priorityValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.priority)}' for enum Priority`,
         );
       }
     }
@@ -132,8 +131,7 @@ export class StockItem {
         !(availabilityValues as readonly unknown[]).includes(this.availability)
       ) {
         throw new TypeError(
-          `Unknown enum value for availability (Availability): ${JSON.stringify(this.availability)}. ` +
-            `Expected one of [${availabilityValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.availability)}' for enum Availability`,
         );
       }
     }

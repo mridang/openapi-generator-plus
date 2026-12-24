@@ -80,6 +80,15 @@ class _ClockedClient extends _FakeApiClient implements ClockedApiClient {
   bool get jitter => false;
 }
 
+/// A client that runs on a test clock and carries a retry policy.
+class _RetryingClient extends _ClockedClient implements RetryingApiClient {
+  @override
+  int get maxRetries => 2;
+
+  @override
+  int? get timeoutMillis => 60000;
+}
+
 /// A discovery document that names [issuer] and [tokenEndpoint].
 String _discoveryNaming(String issuer, String tokenEndpoint) => jsonEncode({
   'issuer': issuer,
@@ -721,7 +730,7 @@ void main() {
                 .having(
                   (e) => e.message,
                   'message',
-                  'OIDC discovery document is not a JSON object',
+                  'The discovery document is not a JSON object',
                 )
                 .having((e) => e.cause, 'cause', isNull)
                 .having(
@@ -779,7 +788,60 @@ void main() {
     );
 
     test(
-      'raises when no api client injected',
+      'a discovery document that is not JSON is refused with no parser detail',
+      tags: ['langdart101'],
+      () async {
+        final auth = _createAuthenticator()
+          ..setApiClient(_FakeApiClient()..enqueue('<html>not json</html>'));
+
+        await expectLater(
+          auth.buildAuthorizationUrl(),
+          throwsA(
+            isA<SerializationException>()
+                .having(
+                  (e) => e.message,
+                  'message',
+                  'The discovery document is not valid JSON',
+                )
+                .having((e) => e.cause, 'cause', isNull),
+          ),
+        );
+      },
+    );
+
+    test(
+      'discovery is retried under the retry settings of the transport',
+      tags: ['langdart102'],
+      () async {
+        final client = _RetryingClient()
+          ..enqueue('', statusCode: 503)
+          ..enqueue('', statusCode: 429, headers: {'retry-after': '3'})
+          ..enqueue(_issuerDiscovery);
+        final started = client.clock.elapsed();
+
+        await (_createAuthenticator()..setApiClient(client))
+            .buildAuthorizationUrl();
+        expect(client.getCount, equals(3));
+        expect(
+          client.clock.elapsed() - started,
+          equals(const Duration(milliseconds: 3500)),
+        );
+
+        final failing = _RetryingClient();
+        for (var i = 0; i < 4; i++) {
+          failing.enqueue('', statusCode: 503);
+        }
+        await expectLater(
+          (_createAuthenticator()..setApiClient(failing))
+              .buildAuthorizationUrl(),
+          throwsA(isA<ServiceUnavailableException>()),
+        );
+        expect(failing.getCount, equals(3));
+      },
+    );
+
+    test(
+      'throws when no api client injected',
       tags: ['authoauthtwotokenmgr030'],
       () {
         final auth = _createAuthenticator();

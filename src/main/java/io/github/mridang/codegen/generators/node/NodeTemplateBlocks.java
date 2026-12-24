@@ -56,9 +56,29 @@ final class NodeTemplateBlocks {
         data.put("lintedDirsSuffix", lintedDirsSuffix(tests));
         data.put("optionsBarrelBlocks", OptionalBlock.when(OptionalBlock.isSet(data.get("hasAnyOptionsClasses"))));
         data.put("npmNameLiteral", literal.apply(string(data.get("npmName"))));
-        data.put("packageVersionLiteral", literal.apply(string(data.get("packageVersion"))));
+        final String version = string(data.get("packageVersion"));
+        data.put("packageVersionLiteral", literal.apply(version));
+        data.put("userAgentExpression", userAgentExpression(string(data.get("userAgentDefault")), version, literal));
     }
 
+
+    /**
+     * The default User-Agent as an expression that reads the version from the {@code VERSION} constant.
+     *
+     * @param userAgent the default User-Agent, {@code <name>/<version> (<language>)}
+     * @param version the version of the package
+     * @param literal how a text is written as a TypeScript string literal
+     * @return the expression
+     */
+    static String userAgentExpression(String userAgent, String version, UnaryOperator<String> literal) {
+        final int at = userAgent.lastIndexOf("/" + version + " ");
+        if (at < 0) {
+            return literal.apply(userAgent);
+        }
+        final int start = at + 1;
+        return literal.apply(userAgent.substring(0, start)) + " + VERSION + "
+                + literal.apply(userAgent.substring(start + version.length()));
+    }
 
     /**
      * The words that add the test directory to the directories the linter covers.

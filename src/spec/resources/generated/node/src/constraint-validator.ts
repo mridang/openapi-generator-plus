@@ -111,6 +111,8 @@ export class ConstraintValidator {
 
   /**
    * Whether a number is a multiple of a limit, within 1e-9 of a whole quotient.
+   * `NaN` is a multiple of nothing, and it breaks every bound too, because a
+   * bound is written as the comparison that must hold (D403).
    *
    * @param value the number
    * @param limit the positive divisor
@@ -170,10 +172,10 @@ function checkAllowance(value: Record<string, unknown>, prefix: string): void {
     const property = value["count"];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, "count");
-      if (Number(property) < 1.0) {
+      if (!(Number(property) >= 1.0)) {
         ConstraintValidator.refuse(path, "must be greater than or equal to 1");
       }
-      if (Number(property) > 10.0) {
+      if (!(Number(property) <= 10.0)) {
         ConstraintValidator.refuse(path, "must be less than or equal to 10");
       }
     }
@@ -182,10 +184,10 @@ function checkAllowance(value: Record<string, unknown>, prefix: string): void {
     const property = value["ratio"];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, "ratio");
-      if (Number(property) <= 0.0) {
+      if (!(Number(property) > 0.0)) {
         ConstraintValidator.refuse(path, "must be greater than 0");
       }
-      if (Number(property) >= 1.0) {
+      if (!(Number(property) < 1.0)) {
         ConstraintValidator.refuse(path, "must be less than 1");
       }
     }
@@ -203,7 +205,7 @@ function checkAllowance(value: Record<string, unknown>, prefix: string): void {
     const property = value["fee"];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, "fee");
-      if (Number(property) > 100.0) {
+      if (!(Number(property) <= 100.0)) {
         ConstraintValidator.refuse(path, "must be less than or equal to 100");
       }
       if (!ConstraintValidator.isMultipleOf(property, 0.01)) {
@@ -313,7 +315,7 @@ function checkAllowanceTier(
     const property = value["level"];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, "level");
-      if (Number(property) < 0.0) {
+      if (!(Number(property) >= 0.0)) {
         ConstraintValidator.refuse(path, "must be greater than or equal to 0");
       }
     }
@@ -331,7 +333,7 @@ function checkAllowanceTier(
     const property = value["serial"];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, "serial");
-      if (Number(property) > 1.8014398509481984e16) {
+      if (!((property as number | bigint) <= 18014398509481983n)) {
         ConstraintValidator.refuse(
           path,
           "must be less than or equal to 18014398509481983",
@@ -370,10 +372,10 @@ function checkOrder(value: Record<string, unknown>, prefix: string): void {
     const property = value["quantity"];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, "quantity");
-      if (Number(property) < 1.0) {
+      if (!(Number(property) >= 1.0)) {
         ConstraintValidator.refuse(path, "must be greater than or equal to 1");
       }
-      if (Number(property) > 100.0) {
+      if (!(Number(property) <= 100.0)) {
         ConstraintValidator.refuse(path, "must be less than or equal to 100");
       }
     }

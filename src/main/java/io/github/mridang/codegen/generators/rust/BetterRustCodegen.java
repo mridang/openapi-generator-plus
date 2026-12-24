@@ -1373,14 +1373,14 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         final Object perCrate = additionalProperties.get("modelsPerCrate");
         final int limit = perCrate == null ? RustModelChunks.MAX_IN_ONE_CRATE : Integer.parseInt(perCrate.toString());
         final boolean split = RustWorkspaceLayout.split(
-                Path.of(getOutputDir()),
+                outputPath(getOutputDir()),
                 limit,
                 perCrate == null ? RustModelChunks.PER_CRATE : limit,
                 this::renderOptionsTemplate);
         if (!split) {
-            writeModFile(Path.of(getOutputDir(), "src", "models"));
+            writeModFile(outputPath(getOutputDir(), "src", "models"));
         }
-        writeModFile(Path.of(getOutputDir(), "src", "api"));
+        writeModFile(outputPath(getOutputDir(), "src", "api"));
         super.postProcess();
     }
 

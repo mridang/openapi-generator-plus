@@ -369,7 +369,7 @@ class GoOperationViewTest {
         "streamsBinary", true), "Pet", true);
     assertThat(events.callHead()).isEqualTo("streamed, err := a.invokeApiForStream(");
     assertThat(events.contentTypeHead()).isEqualTo("requestContentTypeValue");
-    assertThat(events.callOptionsNote()).isEqualTo(" and WithRequestContentType, WithIdleTimeout and WithMaxEventBytes,"
+    assertThat(events.callOptionsNote()).isEqualTo(", WithRequestContentType, WithIdleTimeout and WithMaxEventBytes,"
         + " and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID");
   }
 

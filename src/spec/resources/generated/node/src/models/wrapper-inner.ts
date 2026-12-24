@@ -96,8 +96,7 @@ export class WrapperInner {
       for (const __v of this.modes as Iterable<unknown>) {
         if (__v != null && !(modesValues as readonly unknown[]).includes(__v)) {
           throw new TypeError(
-            `Unknown enum value for modes (WrapperInnerModesEnum): ${JSON.stringify(__v)}. ` +
-              `Expected one of [${modesValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+            `Unexpected value '${String(__v)}' for enum WrapperInnerModesEnum`,
           );
         }
       }

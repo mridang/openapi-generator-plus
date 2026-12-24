@@ -438,6 +438,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add(
                             "test/base_api_test.mustache", "test", "base_api_test.dart");
             filePlan.add(
+                            "test/paginator_test.mustache", "test", "paginator_test.dart");
+            filePlan.add(
                             "test/client_test.mustache",
                             "test",
                             "client_test.dart");
@@ -448,7 +450,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add(
                             "test/api_error_test.mustache",
                             "test",
-                            "api_error_test.dart");
+                            "api_exception_test.dart");
             filePlan.add(
                             "test/metadata_test.mustache", "test", "metadata_test.dart");
             filePlan.add(
@@ -1700,7 +1702,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final Map<String, Object> ctx = new HashMap<>();
         ctx.put("exports", distinctExports(fileNames));
         final String content = renderOptionsTemplate("api/options_barrel.mustache", ctx);
-        final Path barrelPath = Path.of(getOutputDir(), "lib", packageName + ".dart");
+        final Path barrelPath = outputPath(getOutputDir(), "lib", packageName + ".dart");
         try {
             Files.writeString(
                     barrelPath,

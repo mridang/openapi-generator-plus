@@ -801,14 +801,13 @@ func TestOAuth2AuthorizationCodeAuthenticator_SecondExchangeCodeSendsTheNewCode(
 }
 
 // A second exchange whose response has no refresh_token leaves no refresh
-// token behind: the later refresh sends an empty one, not the first session's.
+// token behind: the later refresh fails without a request and never sends the first session's.
 // bhv: authoauthtwoauthcode022
 func TestOAuth2AuthorizationCodeAuthenticator_SecondExchangeWithoutRefreshTokenDropsTheOldRefreshToken(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}`, statusCode: 200},
 		{body: `{"access_token":"tok2","expires_in":0}`, statusCode: 200},
-		{body: `{"access_token":"tok3","expires_in":3600}`, statusCode: 200},
 	}}
 	authObj := createAuthCodeAuthenticator()
 	authObj.SetApiClient(client)
@@ -819,12 +818,11 @@ func TestOAuth2AuthorizationCodeAuthenticator_SecondExchangeWithoutRefreshTokenD
 	if err := authObj.ExchangeCode("b"); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if _, err := authObj.AuthHeadersOrError(); err != nil {
-		t.Fatalf("unexpected error: %v", err)
+	if _, err := authObj.AuthHeadersOrError(); err == nil || err.Error() != "The access token has expired and no refresh token is held" {
+		t.Errorf("expected the missing refresh token to be reported, got %v", err)
 	}
-
-	if got := client.requests[2].body; !strings.HasPrefix(got, "grant_type=refresh_token&refresh_token=&") {
-		t.Errorf("expected the refresh to carry no refresh token, got %q", got)
+	if len(client.requests) != 2 {
+		t.Errorf("expected no refresh request, got %d requests", len(client.requests))
 	}
 }
 

@@ -654,6 +654,15 @@ describe("TransportOptions", () => {
         .fetchOptions({ credentials: "secret-mode" })
         .build();
       expect(opts.toString()).not.toContain("secret-mode");
+      for (const userinfo of ["alice:s3cret", "tok3n"]) {
+        const text = TransportOptions.builder()
+          .proxy(`http://${userinfo}@proxy:8080`)
+          .build()
+          .toString();
+        expect(text).toContain("http://***@proxy:8080");
+        expect(text).not.toContain("proxy:8080/");
+        expect(text).not.toMatch(/alice|s3cret|tok3n/);
+      }
     });
   });
 });

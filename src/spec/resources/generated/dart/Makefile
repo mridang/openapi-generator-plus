@@ -1,9 +1,13 @@
-.PHONY: all get test lint analyze format docs clean examples examples-run
+.PHONY: all install get build test lint analyze format docs clean examples examples-run
 
-all: get
+all: build
 
-get:
+install:
 	dart pub get
+
+get: install
+
+build: install
 
 test:
 	mkdir -p .out/reports

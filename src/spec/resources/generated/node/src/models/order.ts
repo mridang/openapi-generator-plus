@@ -236,8 +236,7 @@ export class Order {
       const statusValues = Object.values(OrderStatusEnum);
       if (!(statusValues as readonly unknown[]).includes(this.status)) {
         throw new TypeError(
-          `Unknown enum value for status (OrderStatusEnum): ${JSON.stringify(this.status)}. ` +
-            `Expected one of [${statusValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          `Unexpected value '${String(this.status)}' for enum OrderStatusEnum`,
         );
       }
     }

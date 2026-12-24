@@ -365,6 +365,7 @@ abstract class AbstractApiClient
       throwIfCancelled([cancel]);
       final clock = _Deadline(timeout ?? _transportOptions.timeout, this.clock);
       final opened = await _mapped<http.StreamedResponse>(
+        clock.limit,
         () => _open(
           method,
           url,
@@ -560,51 +561,54 @@ abstract class AbstractApiClient
      * reset, read timeout, or truncated-chunked failure that occurs AFTER the
      * response headers arrive is wrapped in the same error type a send-phase
      * failure produces (status code 0, underlying error preserved). */
-    final fetched = await _mapped<(http.StreamedResponse, Uint8List)>(() async {
-      final opened = await _open(
-        method,
-        url,
-        headers,
-        body,
-        noRedirect,
-        noDefaultHeaders,
-        clock,
-        cancel,
-        streamed: false,
-      );
-      if (maxBytes == null) {
-        return (
-          opened,
-          await _readWithin(opened.stream, clock, cancel: cancel),
+    final fetched = await _mapped<(http.StreamedResponse, Uint8List)>(
+      clock.limit,
+      () async {
+        final opened = await _open(
+          method,
+          url,
+          headers,
+          body,
+          noRedirect,
+          noDefaultHeaders,
+          clock,
+          cancel,
+          streamed: false,
         );
-      }
-      /* D138: a declared length over the limit fails before any byte is
+        if (maxBytes == null) {
+          return (
+            opened,
+            await _readWithin(opened.stream, clock, cancel: cancel),
+          );
+        }
+        /* D138: a declared length over the limit fails before any byte is
        * read; otherwise the read stops as soon as the running count of the
        * bytes received passes it. Either way the body is cancelled, which
        * drops the connection instead of draining it. */
-      final declared = opened.contentLength;
-      if (declared != null &&
-          declared > maxBytes &&
-          method.toUpperCase() != 'HEAD' &&
-          opened.statusCode != 204 &&
-          opened.statusCode != 304) {
-        unawaited(opened.stream.listen(null).cancel());
-        throw _tooLarge(opened, maxBytes);
-      }
-      try {
-        return (
-          opened,
-          await _readWithin(
-            opened.stream,
-            clock,
-            maxBytes: maxBytes,
-            cancel: cancel,
-          ),
-        );
-      } on _BodyLimitExceeded {
-        throw _tooLarge(opened, maxBytes);
-      }
-    });
+        final declared = opened.contentLength;
+        if (declared != null &&
+            declared > maxBytes &&
+            method.toUpperCase() != 'HEAD' &&
+            opened.statusCode != 204 &&
+            opened.statusCode != 304) {
+          unawaited(opened.stream.listen(null).cancel());
+          throw _tooLarge(opened, maxBytes);
+        }
+        try {
+          return (
+            opened,
+            await _readWithin(
+              opened.stream,
+              clock,
+              maxBytes: maxBytes,
+              cancel: cancel,
+            ),
+          );
+        } on _BodyLimitExceeded {
+          throw _tooLarge(opened, maxBytes);
+        }
+      },
+    );
     final streamedResponse = fetched.$1;
     final rawBytes = fetched.$2;
     final contentEncoding = (streamedResponse.headers['content-encoding'] ?? '')
@@ -736,9 +740,14 @@ abstract class AbstractApiClient
 
   /// Runs [run] and maps what it raises to the SDK errors: a typed SDK error
   /// or an [ArgumentError] is rethrown unchanged, and a transport failure
-  /// becomes a [NetworkException] (a [NetworkTimeoutException] when a deadline
-  /// expired) with status code 0.
-  Future<T> _mapped<T>(Future<T> Function() run) async {
+  /// becomes a [NetworkException] (a [NetworkTimeoutException] when the deadline
+  /// of [limit] milliseconds expired) with status code 0.
+  Future<T> _mapped<T>(int? limit, Future<T> Function() run) async {
+    /* One text whichever timer fired: the end-to-end deadline or the connect
+     * deadline of the engine, whose own text names the host. */
+    final expired = limit == null
+        ? 'Request timed out'
+        : 'Request timed out after $limit ms';
     try {
       return await run();
     } on ApiException {
@@ -771,17 +780,14 @@ abstract class AbstractApiClient
        * NetworkException (an ApiException with status 0) -- unless the
        * connect deadline is what expired, which is a timeout. */
       if (isTimeoutMessage(e.message)) {
-        throw NetworkTimeoutException(message: e.message, cause: e);
+        throw NetworkTimeoutException(message: expired, cause: e);
       }
       throw NetworkException(message: e.message, cause: e);
     } on TimeoutException catch (e) {
       /* The deadlines throw dart:async's TimeoutException, which is
        * why the SDK type is NetworkTimeoutException and not a name that
        * would clash with it. */
-      throw NetworkTimeoutException(
-        message: e.message ?? 'Request timed out',
-        cause: e,
-      );
+      throw NetworkTimeoutException(message: expired, cause: e);
     } catch (e) {
       /* A raw dart:io SocketException / HandshakeException that surfaces
        * from the body-read stream on the native transport is a
@@ -790,7 +796,7 @@ abstract class AbstractApiClient
        * type escapes the SDK surface. */
       if (isNetworkError(e)) {
         if (isTimeoutMessage(e.toString())) {
-          throw NetworkTimeoutException(message: e.toString(), cause: e);
+          throw NetworkTimeoutException(message: expired, cause: e);
         }
         throw NetworkException(message: e.toString(), cause: e);
       }
@@ -883,7 +889,9 @@ abstract class AbstractApiClient
         throw ArgumentError('Invalid header name');
       }
       if (RegExp(r'[\r\n\x00]').hasMatch(value)) {
-        throw ArgumentError('Header "$name" contains CR, LF, or NUL');
+        throw ArgumentError(
+          "Header '$name' must not contain CR, LF or NUL characters",
+        );
       }
     });
     http.BaseRequest request;
@@ -1525,7 +1533,8 @@ abstract class AbstractApiClient
         /* A leading byte order mark stays in the text, as in every other SDK;
          * utf8.decode would drop it. */
         final text = utf8.decode(bytes, allowMalformed: true);
-        final hasMark = bytes.length >= 3 &&
+        final hasMark =
+            bytes.length >= 3 &&
             bytes[0] == 0xEF &&
             bytes[1] == 0xBB &&
             bytes[2] == 0xBF;

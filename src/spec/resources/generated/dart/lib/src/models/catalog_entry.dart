@@ -53,7 +53,11 @@ class CatalogEntry {
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
     final v = _value;
-    if (v == null) return null;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize CatalogEntry: it holds no variant',
+      );
+    }
     if (v is Map) return wireValue(v);
     if (!(v is TrackEntry || v is EpisodeEntry || false)) {
       throw SerializationException(
@@ -77,7 +81,7 @@ class CatalogEntry {
     final disc = json['type'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'type' in payload for CatalogEntry",
+        "Missing discriminator property 'type' in CatalogEntry",
       );
     }
     switch (disc) {
@@ -91,7 +95,7 @@ class CatalogEntry {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-          'Unknown discriminator value for CatalogEntry: $disc',
+          "Unknown discriminator value '$disc' for CatalogEntry",
         );
     }
   }

@@ -46,7 +46,7 @@ class HealthApi extends BaseApi implements HealthApiInterface {
   });
 
   /// Reports that the service is up, with a body that names no model
-  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `options` options carrying the per-call timeout, retry count, headers and raw query
   ///
   /// Response 200 example: Example
   /// ```json
@@ -109,7 +109,7 @@ class HealthApi extends BaseApi implements HealthApiInterface {
   }
 
   /// Probes one component, whose path parameter is an inline union with no schema name
-  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `options` options carrying the per-call timeout, retry count, headers and raw query
   ///
   /// Response 200 example: Example
   /// ```json

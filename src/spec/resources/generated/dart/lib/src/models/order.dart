@@ -28,8 +28,9 @@ enum OrderStatusEnum {
   static OrderStatusEnum fromJson(String value) {
     return OrderStatusEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown OrderStatusEnum value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum OrderStatusEnum",
+      ),
     );
   }
 

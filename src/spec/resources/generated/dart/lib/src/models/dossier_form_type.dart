@@ -25,8 +25,9 @@ enum DossierFormType {
   static DossierFormType fromJson(String value) {
     return DossierFormType.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown DossierFormType value: $value'),
+      orElse: () => throw ArgumentError(
+        "Unexpected value '$value' for enum DossierFormType",
+      ),
     );
   }
 

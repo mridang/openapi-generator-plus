@@ -23,49 +23,84 @@ class ReadingInlineLevel {
 
   /// Wraps an already-decoded value. The value must match one of the
   /// declared anyOf variants; it is re-encoded verbatim by [toJson].
-  const ReadingInlineLevel(Object? actualInstance) : _value = actualInstance;
+  const ReadingInlineLevel(Object? actualInstance)
+    : _value = actualInstance,
+      _decoded = null;
 
-  /// Returns the resolved variant of the union.
+  ReadingInlineLevel._(List<Object?> decoded)
+    : _value = decoded.first,
+      _decoded = decoded;
+
+  /* Every variant the JSON value decoded as, in declaration order; null for a
+     union built in code, which holds the one value it was given. */
+  final List<Object?>? _decoded;
+
+  /// Returns the first variant that matched.
   Object? get actualInstance => _value;
 
-  /// Wraps a [String] as this union.
-  const ReadingInlineLevel.string(String value) : _value = value;
+  /// Returns every variant the JSON value decoded as, in declaration order, or
+  /// the one value a union built in code holds.
+  List<Object?> get matchedInstances =>
+      List.unmodifiable(_decoded ?? [if (_value != null) _value]);
 
-  /// Whether this union holds a [String].
-  bool get isString => _value is String;
-
-  /// The held [String], or null when this union holds another variant.
-  String? get asString {
-    final v = _value;
-    return v is String ? v : null;
+  /// Returns the matched variant of type [T], or null when no variant is one.
+  T? valueOf<T>() {
+    for (final v in matchedInstances) {
+      if (v is T) return v;
+    }
+    return null;
   }
+
+  /// Wraps a [String] as this union.
+  const ReadingInlineLevel.string(String value) : this(value);
+
+  /// Whether a matched variant of this union is a [String].
+  bool get isString => valueOf<String>() != null;
+
+  /// The matched [String], or null when no variant is one.
+  String? get asString => valueOf<String>();
 
   /// Wraps a [int] as this union.
-  const ReadingInlineLevel.int(int value) : _value = value;
+  const ReadingInlineLevel.int(int value) : this(value);
 
-  /// Whether this union holds a [int].
-  bool get isInt => _value is int;
+  /// Whether a matched variant of this union is a [int].
+  bool get isInt => valueOf<int>() != null;
 
-  /// The held [int], or null when this union holds another variant.
-  int? get asInt {
+  /// The matched [int], or null when no variant is one.
+  int? get asInt => valueOf<int>();
+
+  /// Converts this union type back to its JSON wire value. A union that holds
+  /// nothing, or a value that is not one of its variants, fails with a
+  /// [SerializationException] naming the union.
+  Object? toJson() {
     final v = _value;
-    return v is int ? v : null;
+    if (v == null) {
+      throw SerializationException(
+        'Cannot serialize ReadingInlineLevel: it holds no variant',
+      );
+    }
+    if (v is Map) return wireValue(v);
+    if (!(v is String || v is int || false)) {
+      throw SerializationException(
+        'Cannot serialize ReadingInlineLevel: ${v.runtimeType} is not a variant of ReadingInlineLevel',
+      );
+    }
+    return _encodeValue(v);
   }
-
-  /// Converts this union type back to its JSON wire value.
-  Object? toJson() => _encodeValue(_value);
 
   /// Creates a [ReadingInlineLevel] from a decoded JSON value.
   ///
   /// Accepts a base64 [String] for a `byte` variant, a [List] for an array
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory ReadingInlineLevel.fromJson(Object? json) {
+    final decoded = <Object?>[];
     try {
-      return ReadingInlineLevel(((Object? e) => e as String)(json));
+      decoded.add(((Object? e) => e as String)(json));
     } catch (_) {}
     try {
-      return ReadingInlineLevel(readInt64(json));
+      decoded.add(readInt64(json));
     } catch (_) {}
+    if (decoded.isNotEmpty) return ReadingInlineLevel._(decoded);
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException rather than
        returning a silently-empty union that drops the payload. */
@@ -89,7 +124,8 @@ class ReadingInlineLevel {
     }
   }
 
-  /// Value-equality on the decoded payload. The wrapped value may be a
+  /// Value-equality on the first variant that matched, so a union decoded from
+  /// JSON equals the one a constructor builds from that value. The wrapped value may be a
   /// [Uint8List] (byte variant) or a [List] (array variant), whose built-in
   /// `==` is identity — so two unions decoded from identical wire bytes would
   /// otherwise compare unequal. `DeepCollectionEquality` compares those

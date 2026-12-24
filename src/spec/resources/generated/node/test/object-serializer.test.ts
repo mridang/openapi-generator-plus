@@ -1482,7 +1482,7 @@ describe("ObjectSerializer", () => {
     test("the unknown enum check applies to a nested model", () => {
       const json = { pet: { name: "x", photoUrls: [], status: "banana" } };
       expect(() => ObjectSerializer.deserialize(json, PetPassport)).toThrow(
-        /Unknown enum value for status \(PetStatusEnum\): "banana"/,
+        "Unexpected value 'banana' for enum PetStatusEnum",
       );
     });
 
@@ -3873,27 +3873,21 @@ describe("validation happens at decode, never at construction (F316)", () => {
   test("an unknown enum string fails at decode", () => {
     expect(() =>
       ObjectSerializer.deserialize({ status: "teleported" }, Order),
-    ).toThrow(
-      /Unknown enum value for status \(OrderStatusEnum\): "teleported"\. Expected one of \[/,
-    );
+    ).toThrow("Unexpected value 'teleported' for enum OrderStatusEnum");
   });
 
   // bhv: serializationobject192
   test("an unknown enum value in a map of enum values fails at decode", () => {
     expect(() =>
       ObjectSerializer.deserialize({ roles: { x: "root" } }, Quota),
-    ).toThrow(
-      /Unknown enum value for roles \(QuotaRolesValue\): "root"\. Expected one of \[/,
-    );
+    ).toThrow("Unexpected value 'root' for enum QuotaRolesValue");
   });
 
   // bhv: serializationobject192
   test("an unknown enum value in an array of arrays of enum values fails at decode", () => {
     expect(() =>
       ObjectSerializer.deserialize({ signers: [["fax"]] }, DocumentShapes),
-    ).toThrow(
-      /Unknown enum value for signers \(DocumentShapesSignersEnum\): "fax"\. Expected one of \[/,
-    );
+    ).toThrow("Unexpected value 'fax' for enum DocumentShapesSignersEnum");
   });
 
   // bhv: misc109
@@ -5315,7 +5309,7 @@ describe("toBinary", () => {
       ).toThrow(SerializationException);
       expect(() =>
         ObjectSerializer.deserialize({ rank: 1, tier: "xl" }, Subscription),
-      ).toThrow(/\(Tier\): "xl"/);
+      ).toThrow("Unexpected value 'xl' for enum Tier");
     });
 
     // bhv: enums009

@@ -65,7 +65,7 @@ func (v *SubscriptionIntervalEnum) UnmarshalJSON(data []byte) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("unexpected value %v for enum SubscriptionIntervalEnum", raw)
+	return fmt.Errorf("unexpected value '%v' for enum SubscriptionIntervalEnum", raw)
 }
 
 // MarshalJSON enforces the same membership on the way out, so a value outside
@@ -76,7 +76,7 @@ func (v SubscriptionIntervalEnum) MarshalJSON() ([]byte, error) {
 			return marshalJSON(string(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum SubscriptionIntervalEnum", string(v))
+	return nil, fmt.Errorf("unexpected value '%v' for enum SubscriptionIntervalEnum", string(v))
 }
 
 type Subscription struct {
@@ -92,27 +92,18 @@ type Subscription struct {
 // Models may carry map / slice fields (e.g. additionalProperties), so the
 // built-in `==` operator panics at runtime on such values. Comparing the
 // canonical JSON encodings gives a value-equality contract that works for every
-// field shape, matching the equality semantics of the other SDKs.
+// field shape, matching the equality semantics of the other SDKs. Decimals that
+// differ only in trailing zeros are equal.
 func (o *Subscription) Equal(other *Subscription) bool {
-	if o == nil || other == nil {
-		return o == other
-	}
-	a, errA := json.Marshal(o)
-	b, errB := json.Marshal(other)
-	if errA != nil || errB != nil {
-		return false
-	}
-	return string(a) == string(b)
+	return equalValues(o, other)
 }
 
 // String returns the model as JSON, so a list, map or byte field shows its contents
-// rather than the address fmt prints for a pointer.
+// rather than the address fmt prints for a pointer. A secret at any depth is printed
+// as its placeholder, so a logged value never shows it; the receiver is unchanged, and
+// MarshalJSON (the wire form) still sends the real value.
 func (o Subscription) String() string {
-	data, err := json.Marshal(o)
-	if err != nil {
-		return "Subscription{<unprintable>}"
-	}
-	return string(data)
+	return printed("Subscription", o)
 }
 
 // WithTier returns a copy of the model with Tier replaced; the receiver is unchanged.

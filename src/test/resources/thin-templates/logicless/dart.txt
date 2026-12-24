@@ -144,6 +144,7 @@ template dart/test/oauth2_password_authenticator_test.mustache
 template dart/test/oauth2_token_manager_test.mustache
 template dart/test/object_serializer_test.mustache
 template dart/test/openid_connect_authenticator_test.mustache
+template dart/test/paginator_test.mustache
 template dart/test/readme_test.mustache
 template dart/test/server_configuration_test.mustache
 template dart/test/server_variable_test.mustache

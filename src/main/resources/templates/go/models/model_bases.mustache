@@ -83,13 +83,9 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 {{/vendorExtensions.go.defaultVariants}}
 {{#vendorExtensions.go.when.strictDiscriminators}}
 	if discriminator == "" {
-		return fmt.Errorf("missing discriminator property %q for {{classname}}", "{{{vendorExtensions.decided.discriminatorLiteral}}}")
+		return fmt.Errorf("missing discriminator property '%s' in {{classname}}", "{{{vendorExtensions.decided.discriminatorLiteral}}}")
 	}
-	// Gap AU — unknown discriminator value. Other 11 SDKs throw; Go
-	// previously returned nil silently, leaving the union uninitialized
-	// and producing a hard-to-debug `nil` downstream. Align by surfacing
-	// the error so callers see the malformed server response.
-	return fmt.Errorf("unknown discriminator value %q for {{classname}}", discriminator)
+	return fmt.Errorf("unknown discriminator value '%s' for {{classname}}", discriminator)
 {{/vendorExtensions.go.when.strictDiscriminators}}
 {{/vendorExtensions.go.discriminatedLines}}
 {{#vendorExtensions.go.oneOfTryLines}}
@@ -113,15 +109,19 @@ func (o {{classname}}) ActualInstance() any {
 
 // Equal reports whether this {{classname}} is value-equal to other, comparing
 // the canonical JSON encodings so a union holding a slice variant compares
-// without the panic the built-in `==` raises on such values.
+// without the panic the built-in `==` raises on such values. Decimals that differ
+// only in trailing zeros are equal.
 func (o *{{classname}}) Equal(other *{{classname}}) bool {
-	if o == nil || other == nil {
-		return o == other
-	}
-	a, errA := json.Marshal(o)
-	b, errB := json.Marshal(other)
-	if errA != nil || errB != nil {
-		return false
-	}
-	return string(a) == string(b)
+	return equalValues(o, other)
+}
+
+// String returns the held value as JSON, so a logged union, alone or inside a model,
+// shows its content. A secret at any depth is printed as its placeholder.
+func (o {{classname}}) String() string {
+	return printed("{{classname}}", o)
+}
+
+// withLeaves returns a copy of the union whose held value went through rewriteLeaves.
+func (o {{classname}}) withLeaves(leaf leafRewrite) any {
+	return {{classname}}{value: rewriteHeld(o.value, leaf)}
 }

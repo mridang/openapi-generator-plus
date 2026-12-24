@@ -116,10 +116,10 @@ void _checkAllowance(Allowance value, String prefix) {
   }
   if (value.ratio case final field?) {
     final path = _at(prefix, 'ratio');
-    if (field <= 0) {
+    if (!(field > 0)) {
       _fail(path, 'must be greater than 0');
     }
-    if (field >= 1) {
+    if (!(field < 1)) {
       _fail(path, 'must be less than 1');
     }
   }
@@ -131,7 +131,7 @@ void _checkAllowance(Allowance value, String prefix) {
   }
   if (value.fee case final field?) {
     final path = _at(prefix, 'fee');
-    if (field > 100) {
+    if (!(field <= 100)) {
       _fail(path, 'must be less than or equal to 100');
     }
     if (!_multipleOf(field, 0.01)) {
@@ -200,7 +200,7 @@ void _checkAllowanceTier(AllowanceTier value, String prefix) {
   }
   if (value.serial case final field?) {
     final path = _at(prefix, 'serial');
-    if (field > 1.8014398509481984E16) {
+    if (BigInt.from(field) > BigInt.parse('18014398509481983')) {
       _fail(path, 'must be less than or equal to 18014398509481983');
     }
   }

@@ -3,6 +3,9 @@ import 'package:http/http.dart' as http;
 
 import 'cancellation_token.dart';
 
+/// The version of this package, as the default `User-Agent` names it.
+const String sdkVersion = '{{packageVersion}}';
+
 final _proxyUserInfo = RegExp(r'^([A-Za-z][A-Za-z0-9+.\-]*://)?[^/?#]*@');
 
 /// [proxy] for an error message, its `user:password@` shown as `{{secretPlaceholder}}@`.
@@ -206,8 +209,11 @@ class TransportOptions {
   String? _redactedProxy() {
     final url = proxy;
     if (url == null || url.userInfo.isEmpty) return url?.toString();
-    final user = url.userInfo.split(':').first;
-    return url.replace(userInfo: '$user:{{secretPlaceholder}}').toString();
+    /* A user name that stands alone may be a token, so it is masked too. */
+    final colon = url.userInfo.indexOf(':');
+    final shown =
+        colon < 0 ? '{{secretPlaceholder}}' : '${url.userInfo.substring(0, colon)}:{{secretPlaceholder}}';
+    return url.replace(userInfo: shown).toString();
   }
 
   static bool _isSecretHeader(String name) {
@@ -252,7 +258,7 @@ class TransportOptionsBuilder {
   int? _timeout = {{transportDefaults.timeoutMillis}};
   bool _followRedirects = true;
   int? _maxRedirects;
-  String? _userAgent = '{{userAgentDefault}}';
+  String? _userAgent = '{{packageName}}/$sdkVersion (dart)';
   final Map<String, String> _defaultHeaders = {};
   bool _injectRequestId = false;
   http.Client? _httpClient;

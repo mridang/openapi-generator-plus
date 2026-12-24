@@ -113,6 +113,20 @@ func (h ResponseHeaders) Names() []string {
 	return names
 }
 
+// IsEmpty reports whether the response carried no header.
+func (h ResponseHeaders) IsEmpty() bool {
+	return len(h.values) == 0
+}
+
+// Without returns a copy without the named headers, matched without regard to case.
+func (h ResponseHeaders) Without(names ...string) ResponseHeaders {
+	remaining := NewResponseHeaders(h.values)
+	for _, name := range names {
+		delete(remaining.values, strings.ToLower(name))
+	}
+	return remaining
+}
+
 // Values returns a copy of every line of a header, in the order received, or nil
 // when the response carried no such header.
 func (h ResponseHeaders) Values(name string) []string {

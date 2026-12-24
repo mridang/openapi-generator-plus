@@ -229,19 +229,19 @@ ApiException.readonly responseHeaders: ResponseHeaders | null
 ApiException.readonly statusCode: number
 ApiException.static fromResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }, errorSchemas?: ErrorSchemas): ApiException
 ApiException.toString(): string
-ApiKeyAuthenticator.constructor(host: string, keyParamName: string, apiKey: string | SecretString | undefined, location: ApiKeyLocation)
+ApiKeyAuthenticator.constructor(host: string, keyParamName: string, apiKey: string | SecretString | CredentialProvider | undefined, location: ApiKeyLocation)
 ApiKeyAuthenticator.getAuthHeaders(): Record<string, string>
 ApiKeyAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
 ApiKeyAuthenticator.getCookieParams(): Record<string, string>
 ApiKeyAuthenticator.getHost(): string
 ApiKeyAuthenticator.getQueryParams(): Record<string, string>
 ApiKeyAuthenticator.toJSON(): Record<string, string>
-ApiKeyHeaderAuthenticator.constructor(host: string, apiKey?: string | SecretString)
+ApiKeyHeaderAuthenticator.constructor(host: string, apiKey?: string | SecretString | CredentialProvider)
 ApiKeyLocation.COOKIE = "cookie"
 ApiKeyLocation.HEADER = "header"
 ApiKeyLocation.QUERY = "query"
-ApiKeyQueryAuthenticator.constructor(host: string, apiKey?: string | SecretString)
-ApiKeySchemeAuthenticator.constructor(host: string, apiKey?: string | SecretString)
+ApiKeyQueryAuthenticator.constructor(host: string, apiKey?: string | SecretString | CredentialProvider)
+ApiKeySchemeAuthenticator.constructor(host: string, apiKey?: string | SecretString | CredentialProvider)
 ApiResponse.__validate(): void
 ApiResponse.constructor(data?: Partial<ApiResponse>)
 ApiResponse.equals(other: unknown): boolean
@@ -261,7 +261,7 @@ ApiResult.readonly rawBody: string
 ApiResult.readonly statusCode: number
 ApiStreamResponse.close(): Promise<void>
 ApiStreamResponse.constructor(statusCode: number, headers: ResponseHeaders, body: ReadableStream<Uint8Array>)
-ApiStreamResponse.readBounded(maxBytes: number): Promise<Uint8Array>
+ApiStreamResponse.readBounded(maxBytes: number): Promise<ApiHttpResponse>
 ApiStreamResponse.readonly body: ReadableStream<Uint8Array<ArrayBufferLike>>
 ApiStreamResponse.readonly headers: ResponseHeaders
 ApiStreamResponse.readonly statusCode: number
@@ -413,6 +413,8 @@ BodySource.toString(): string
 BrowserAuthImplicitAuthenticator.constructor(host: string, clientId?: string)
 ByteStream.close(): Promise<void>
 ByteStream.constructor(statusCode: number, headers: ResponseHeaders, source: ReadableStream<Uint8Array>)
+ByteStream.get bytesDelivered: number
+ByteStream.get closed: boolean
 ByteStream.readAll(): Promise<Uint8Array>
 ByteStream.readonly headers: ResponseHeaders
 ByteStream.readonly statusCode: number
@@ -1268,7 +1270,7 @@ IPAM.static readonly __requiredNullableFields: ReadonlySet<string>
 IPAM.static readonly __stringDecimalFields: ReadonlySet<string>
 IPAM.static readonly __uuidFields: ReadonlySet<string>
 IPAM.with(patch: Partial<IPAM>): IPAM
-InternalApiKeyAuthenticator.constructor(host: string, apiKey?: string | SecretString)
+InternalApiKeyAuthenticator.constructor(host: string, apiKey?: string | SecretString | CredentialProvider)
 InternalServerErrorException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 JournalEntry.asLinesEntry(): LinesEntry | null
 JournalEntry.asTextEntry(): TextEntry | null
@@ -1283,7 +1285,9 @@ JournalEntry.static readonly ANY_OF_SCHEMAS: string[]
 JournalEntry.toJSON(): unknown
 JsonLinesStream.close(): Promise<void>
 JsonLinesStream.constructor<T>(source: ByteStream, decoder: (line: string) => T, maxLineBytes: number, method: string, path: string, recordSeparated?: boolean)
+JsonLinesStream.get closed: boolean
 JsonLinesStream.get headers: ResponseHeaders
+JsonLinesStream.get linesRead: number
 JsonLinesStream.get statusCode: number
 JsonLinesStream.next(): Promise<IteratorResult<T>>
 JsonLinesStream.return(): Promise<IteratorResult<T>>
@@ -1704,7 +1708,7 @@ OAuth2DeviceAuthorizationAuthenticator.getHost(): string
 OAuth2DeviceAuthorizationAuthenticator.getQueryParams(): Record<string, string>
 OAuth2DeviceAuthorizationAuthenticator.invalidateAccessToken(): void
 OAuth2DeviceAuthorizationAuthenticator.invalidateRefusedToken(refusedToken: string): void
-OAuth2DeviceAuthorizationAuthenticator.pollForToken(authorization: DeviceAuthorization): Promise<void>
+OAuth2DeviceAuthorizationAuthenticator.pollForToken(authorization: DeviceAuthorization, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2DeviceAuthorizationAuthenticator.requestDeviceAuthorization(): Promise<DeviceAuthorization>
 OAuth2DeviceAuthorizationAuthenticator.setApiClient(apiClient: ApiClient): void
 OAuth2DeviceAuthorizationAuthenticator.toJSON(): Record<string, string>
@@ -1806,8 +1810,7 @@ PaginationException.constructor(message: string, options?: { requestPath?: strin
 PaginationException.readonly requestPath: string | null
 Paginator.items(): AsyncGenerator<T, void, undefined>
 Paginator.pages(): AsyncGenerator<Page<T, C>, void, undefined>
-Paginator.static ofCursor<T, C extends string | number, B>(start: C | null | undefined, fetch: (cursor: C | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, next: (page: B) => C | null | undefined, requestPath: string): Paginator<T, C>
-Paginator.static ofId<T, C extends string | number, B>(start: C | null | undefined, fetch: (cursor: C | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, next: (page: B) => C | null | undefined, hasMore: ((page: B) => boolean | null | undefined) | undefined, requestPath: string): Paginator<T, C>
+Paginator.static ofCursor<T, C extends string | number, B>(start: C | null | undefined, fetch: (cursor: C | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, next: (page: B) => C | null | undefined, hasMore: ((page: B) => boolean | null | undefined) | undefined, requestPath: string): Paginator<T, C>
 Paginator.static ofLink<T, B>(baseUrl: string, fetch: (url: string | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, requestPath: string): Paginator<T, never>
 Paginator.static ofNextUrl<T, B>(baseUrl: string, fetch: (url: string | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, next: (page: B) => string | null | undefined, requestPath: string): Paginator<T, never>
 Paginator.static ofOffset<T, B>(start: number | null | undefined, fetch: (offset: number | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, hasMore: ((page: B) => boolean | null | undefined) | undefined, requestPath: string): Paginator<T, number>
@@ -2829,7 +2832,7 @@ Servers.static readonly SERVER_1: ServerConfiguration
 Servers.static readonly SERVER_2: ServerConfiguration
 ServiceTokenAuthenticator.constructor(host: string, token?: string | SecretString | CredentialProvider)
 ServiceUnavailableException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
-SessionCookieAuthenticator.constructor(host: string, apiKey?: string | SecretString)
+SessionCookieAuthenticator.constructor(host: string, apiKey?: string | SecretString | CredentialProvider)
 SetPetAvatarRequest.__validate(): void
 SetPetAvatarRequest.constructor(data?: Partial<SetPetAvatarRequest>)
 SetPetAvatarRequest.equals(other: unknown): boolean
@@ -3009,7 +3012,10 @@ Square.static readonly __stringDecimalFields: ReadonlySet<string>
 Square.static readonly __uuidFields: ReadonlySet<string>
 Square.with(patch: Partial<Square>): Square
 SseStream.close(): Promise<void>
+SseStream.get closed: boolean
+SseStream.get eventsDelivered: number
 SseStream.get headers: ResponseHeaders
+SseStream.get lastEventId: string
 SseStream.get statusCode: number
 SseStream.next(): Promise<IteratorResult<ServerSentEvent<T>>>
 SseStream.return(): Promise<IteratorResult<ServerSentEvent<T>>>
@@ -4168,7 +4174,6 @@ const EdgeCasesPhaseEnum: { readonly InStock: "In-Stock"; readonly OnHold: "on-h
 const EnumFlagsFlagEnum: { readonly True: true; }
 const EnumFlagsRatioEnum: { readonly Number1Dot5: 1.5; readonly Number2Dot5: 2.5; }
 const EpisodeEntryTypeEnum: { readonly Episode: "episode"; }
-const FindPetsByStatusStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
 const FulfilmentState: { readonly Pending: "pending"; readonly Shipped: "shipped"; }
 const GeoPoint: new () => GeoPoint
 const GetMultiServerPetInfoServerChannel: { readonly A_B: "a&b"; readonly IT_S: "it's"; }
@@ -4198,7 +4203,6 @@ const Reference: new () => Reference
 const ReferenceVariants: readonly string[]
 const RetentionLength: new () => RetentionLength
 const RetentionLengthVariants: readonly string[]
-const SearchDocumentsContentTypesEnum: { readonly Name: "name"; readonly Description: "description"; }
 const Separator: { readonly SPACE1: " "; readonly VALUE00400040: "@@"; readonly AB: "a-b"; readonly AB2: "a_b"; }
 const SetPetAvatarThumbnailRequest: new () => SetPetAvatarThumbnailRequest
 const SetPetAvatarThumbnailRequestVariants: readonly string[]
@@ -4220,8 +4224,8 @@ const TracingConfiguration: new () => TracingConfiguration
 const TracingConfigurationVariants: readonly string[]
 const TrackEntryMediumEnum: { readonly Audio: "audio"; }
 const TrackEntryTypeEnum: { readonly Track: "track"; }
-const UploadPetDocumentDocumentTypeEnum: { readonly HealthCertificate: "health_certificate"; readonly VaccinationRecord: "vaccination_record"; readonly MicrochipRecord: "microchip_record"; }
 const UploadPetDocumentRequestDocumentTypeEnum: { readonly HealthCertificate: "health_certificate"; readonly VaccinationRecord: "vaccination_record"; readonly MicrochipRecord: "microchip_record"; }
+const VERSION: "2.4.1"
 const WorkspaceOutcomeEnum: { readonly ReservedName: "reserved_name"; readonly InvalidProfile: "invalid_profile"; }
 const WrapperInnerModesEnum: { readonly Low: "low"; readonly High: "high"; }
 const systemClock: Clock
@@ -4355,7 +4359,6 @@ type EnumFlagsRatioEnum = (typeof EnumFlagsRatioEnum)[keyof typeof EnumFlagsRati
 type EpisodeEntryTypeEnum = (typeof EpisodeEntryTypeEnum)[keyof typeof EpisodeEntryTypeEnum]
 type ErrorSchemaFactory = (statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; },) => ApiException
 type ErrorSchemas = Readonly< Partial<Record<string, ErrorSchemaFactory>> >
-type FindPetsByStatusStatusEnum = (typeof FindPetsByStatusStatusEnum)[keyof typeof FindPetsByStatusStatusEnum]
 type FulfilmentState = (typeof FulfilmentState)[keyof typeof FulfilmentState]
 type GeoPoint = [number, number, string]
 type GetMultiServerPetInfoServerChannel = (typeof GetMultiServerPetInfoServerChannel)[keyof typeof GetMultiServerPetInfoServerChannel]
@@ -4391,7 +4394,6 @@ type ReadingShapeType = Array<string> | { [key: string]: string }
 type Reference = bigint | string
 type ReserveStockResponseType = Reservation | ReservationReceipt
 type RetentionLength = string
-type SearchDocumentsContentTypesEnum = (typeof SearchDocumentsContentTypesEnum)[keyof typeof SearchDocumentsContentTypesEnum]
 type Separator = (typeof Separator)[keyof typeof Separator]
 type SetPetAvatarThumbnailRequest = Uint8Array | Array<Uint8Array>
 type SlotChoice2Type = SlotChoice | object
@@ -4419,7 +4421,6 @@ type TreatmentChoiceType = Medication | Surgery
 type TreatmentRecordType = Surgery | Medication
 type URI = string & { readonly __brand: "URI" }
 type UUID = string & { readonly __brand: "UUID" }
-type UploadPetDocumentDocumentTypeEnum = (typeof UploadPetDocumentDocumentTypeEnum)[keyof typeof UploadPetDocumentDocumentTypeEnum]
 type UploadPetDocumentRequestDocumentTypeEnum = (typeof UploadPetDocumentRequestDocumentTypeEnum)[keyof typeof UploadPetDocumentRequestDocumentTypeEnum]
 type WorkspaceChannelsType = Array<string> | boolean
 type WorkspaceOutcomeEnum = (typeof WorkspaceOutcomeEnum)[keyof typeof WorkspaceOutcomeEnum]

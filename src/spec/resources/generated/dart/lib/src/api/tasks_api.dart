@@ -35,7 +35,7 @@ class TasksApi extends BaseApi implements TasksApiInterface {
     super.schemeAuthenticators,
   });
 
-  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `options` options carrying the per-call timeout, retry count, headers and raw query
   @override
   Future<Task> getCurrentTask(GetCurrentTaskOptions? options) async {
     final result = await getCurrentTaskWithHttpInfo(options);
