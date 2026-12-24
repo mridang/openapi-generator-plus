@@ -2982,6 +2982,36 @@ import FoundationNetworking
         #expect(DefaultApiClient.retryDelay(attempt: 2, retryAfter: "soon", jitter: 0) == 2)
     }
 
+    // bhv: retries064
+    @Test("an X-Should-Retry header decides whether an error response is retried")
+    func testAnXShouldRetryHeaderDecidesWhetherAnErrorResponseIsRetried() {
+        #expect(DefaultApiClient.shouldRetry(status: 400, hint: "true"))
+        #expect(DefaultApiClient.shouldRetry(status: 503, hint: " TRUE "))
+        #expect(!DefaultApiClient.shouldRetry(status: 503, hint: "false"))
+        #expect(!DefaultApiClient.shouldRetry(status: 429, hint: "False"))
+        #expect(DefaultApiClient.shouldRetry(status: 503, hint: "maybe"))
+        #expect(!DefaultApiClient.shouldRetry(status: 400, hint: "maybe"))
+        #expect(!DefaultApiClient.shouldRetry(status: 200, hint: "true"))
+        #expect(DefaultApiClient.shouldRetry(status: 503, hint: nil))
+    }
+
+    // bhv: retries065
+    @Test("a Retry-After-Ms header in milliseconds wins over Retry-After")
+    func testARetryAfterMsHeaderInMillisecondsWinsOverRetryAfter() {
+        let now = Date(timeIntervalSince1970: 0)
+        func delay(_ retryAfter: String?, _ retryAfterMs: String?) -> TimeInterval {
+            return DefaultApiClient.retryDelay(
+                attempt: 0, retryAfter: retryAfter, retryAfterMs: retryAfterMs, now: now, jitter: 0)
+        }
+        #expect(delay("7", "250") == 0.25)
+        #expect(delay(nil, "12.5") == 0.012)
+        #expect(delay(nil, "900000") == 60)
+        #expect(delay("7", nil) == 7)
+        #expect(delay("7", "soon") == 7)
+        #expect(delay(nil, "-5") == 0.5)
+        #expect(delay(nil, nil) == 0.5)
+    }
+
     /* The clock stands at Sun, 06 Nov 1994 08:49:37 GMT. The two-digit year 01 is 2001, seven years ahead, and not 1901. */
     // bhv: retries052
     @Test("the retry after header is read by one grammar and any other value falls back to the backoff")

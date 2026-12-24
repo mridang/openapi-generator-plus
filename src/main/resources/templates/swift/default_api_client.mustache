@@ -370,7 +370,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         return try await withRetries(
             method: method, headers: headers, maxRetries: maxRetries, total: total,
             refreshHeaders: refreshHeaders,
-            statusCode: { $0.statusCode }, retryAfter: { $0.headers.value(forName: "retry-after") },
+            statusCode: { $0.statusCode }, header: { $0.headers.value(forName: $1) },
             discard: { _ in },
             send: { current, remaining in
                 try await self.sendOnce(
@@ -479,7 +479,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         return try await withRetries(
             method: method, headers: headers, maxRetries: maxRetries, total: total,
             refreshHeaders: refreshHeaders,
-            statusCode: { $0.statusCode }, retryAfter: { $0.headers.value(forName: "retry-after") },
+            statusCode: { $0.statusCode }, header: { $0.headers.value(forName: $1) },
             discard: { $0.close() },
             send: { current, remaining in
                 try await self.openStreamOnce(
@@ -657,13 +657,13 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     ///
     /// - Parameters:
     ///   - statusCode: The status of a response, to tell a retryable one.
-    ///   - retryAfter: The `Retry-After` value of a response, if any.
+    ///   - header: The value of a response header by name, if any.
     ///   - discard: Releases a response that is retried instead of returned.
     ///   - send: One attempt, given the headers and the budget left.
     private func withRetries<R>(
         method: String, headers: [String: String], maxRetries: Int, total: TimeInterval?,
         refreshHeaders: (@Sendable () async throws -> [String: String])?,
-        statusCode: (R) -> Int, retryAfter: (R) -> String?, discard: (R) -> Void,
+        statusCode: (R) -> Int, header: (R, String) -> String?, discard: (R) -> Void,
         send: ([String: String], TimeInterval?) async throws -> R
     ) async throws -> R {
         let clock = self.clock
@@ -678,12 +678,15 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
             var response: R?
             do {
                 let received = try await send(current, remaining)
-                if attempt >= maxRetries || !DefaultApiClient.isRetryableStatus(statusCode(received)) {
+                let status = statusCode(received)
+                let hint = header(received, "x-should-retry")
+                if attempt >= maxRetries || !DefaultApiClient.shouldRetry(status: status, hint: hint) {
                     return received
                 }
                 response = received
                 delay = DefaultApiClient.retryDelay(
-                    attempt: attempt, retryAfter: retryAfter(received), now: clock.now(), jitter: jitter)
+                    attempt: attempt, retryAfter: header(received, "retry-after"),
+                    retryAfterMs: header(received, "retry-after-ms"), now: clock.now(), jitter: jitter)
             } catch let error where DefaultApiClient.isRetryableError(error, method: method) {
                 if attempt >= maxRetries { throw error }
                 failure = error
@@ -753,6 +756,20 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         return status == 408 || status == 409 || status == 429 || (status >= 500 && status <= 599 && status != 501)
     }
 
+    /// Whether a response is worth another attempt. An `X-Should-Retry` header
+    /// (`hint`) of `true` or `false` decides for a status of 400 or more; without
+    /// it, or with another value, the status decides. A status below 400 is never
+    /// retried.
+    static func shouldRetry(status: Int, hint: String?) -> Bool {
+        if status < 400 {
+            return false
+        }
+        let text = hint?.trimmingCharacters(in: .whitespaces).lowercased()
+        if text == "true" { return true }
+        if text == "false" { return false }
+        return isRetryableStatus(status)
+    }
+
     /// Methods that may be sent again after the connection drops before any
     /// response (RFC 9110 section 9.2.2, and QUERY, which is idempotent).
     static let idempotentMethods: Set<String> = ["GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE", "QUERY"]
@@ -809,19 +826,28 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         return text.contains("ssl") || text.contains("tls") || text.contains("certificate")
     }
 
-    /// Seconds to wait before retry number `attempt + 1`: the `Retry-After`
-    /// value (delta seconds or an HTTP date, capped at 60 s) when the server
-    /// sent a usable one, otherwise 0.5 s doubling up to 8 s with up to 25%
-    /// jitter taken off.
+    /// Seconds to wait before retry number `attempt + 1`: the `Retry-After-Ms`
+    /// value (milliseconds, capped at 60 s), else the `Retry-After` value (delta
+    /// seconds or an HTTP date, capped at 60 s) when the server sent a usable
+    /// one, otherwise 0.5 s doubling up to 8 s with up to 25% jitter taken off.
     static func retryDelay(
-        attempt: Int, retryAfter: String?, now: Date = Date(),
+        attempt: Int, retryAfter: String?, retryAfterMs: String? = nil, now: Date = Date(),
         jitter: Double = Double.random(in: 0..<1)
     ) -> TimeInterval {
-        if let wait = parseRetryAfter(retryAfter, now: now) {
+        if let wait = parseRetryAfterMs(retryAfterMs) ?? parseRetryAfter(retryAfter, now: now) {
             return wait
         }
         let base = min(0.5 * pow(2.0, Double(min(attempt, 10))), 8.0)
         return base * (1.0 - 0.25 * jitter)
+    }
+
+    /// The wait a `Retry-After-Ms` header asks for, in seconds and capped at 60:
+    /// milliseconds as digits with an optional fraction. Nil when the header is
+    /// absent or anything else.
+    static func parseRetryAfterMs(_ value: String?) -> TimeInterval? {
+        let header = value?.trimmingCharacters(in: .whitespaces) ?? ""
+        guard let digits = groups(of: "[0-9]+(?:\\.[0-9]+)?", in: header) else { return nil }
+        return Double(digits[0]).map { min($0.rounded(.down) / 1000.0, 60) }
     }
 
     /// The wait a `Retry-After` header asks for, in seconds and capped at 60:
