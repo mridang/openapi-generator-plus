@@ -911,7 +911,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                             "test",
                             "client_test.exs");
             filePlan.add(
-                            "test/api_error_test.mustache", "test", "api_error_test.exs");
+                            "test/api_exception_test.mustache", "test", "api_exception_test.exs");
             filePlan.add(
                             "test/metadata_test.mustache", "test", "metadata_test.exs");
             filePlan.add("test/readme_test.mustache", "test", "readme_test.exs");
