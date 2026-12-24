@@ -50,7 +50,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     # A best effort target does not hold back the release of the others.
     continue-on-error: ${{ matrix.best-effort || false }}
-    timeout-minutes: 60
+    # The macOS runners have little memory for native-image and take several times as long as the others.
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
