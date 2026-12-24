@@ -46,14 +46,14 @@ public final class ElixirTemplateView {
         return isSet("generateExamples") ? " examples examples-run" : "";
     }
 
-    /** One item when the package has tests, so the Credo list includes their directory. */
-    public List<Boolean> testsDirectories() {
-        return OptionalBlock.when(isSet("hasUnitTests"));
+    /** The entry of the Credo list for the tests, none when the package has no tests. */
+    public List<String> testsDirectories() {
+        return OptionalBlock.of(isSet("hasUnitTests") ? "\"test/\"," : null);
     }
 
-    /** One item when the package has tests, so the Credo list includes the test directory of each app. */
-    public List<Boolean> appsTestsDirectories() {
-        return OptionalBlock.when(isSet("hasUnitTests"));
+    /** The entry of the Credo list for the tests of each app, none when the package has no tests. */
+    public List<String> appsTestsDirectories() {
+        return OptionalBlock.of(isSet("hasUnitTests") ? "\"apps/*/test/\"," : null);
     }
 
     /** The line of the dependency list for the round trip test, which only the whole test tree has. */

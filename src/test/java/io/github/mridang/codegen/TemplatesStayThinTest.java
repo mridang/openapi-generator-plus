@@ -18,6 +18,8 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * The rule that a template prints decided values and decides nothing, as a ratchet. Every {@code
@@ -78,6 +80,19 @@ public class TemplatesStayThinTest {
         problems.isEmpty(),
         "A template that is marked finished is not logicless. Make the decision in Java and hand the"
             + " template a value or a list (see \"Logicless templates\" in generators/AGENTS.md):\n  "
+            + String.join("\n  ", problems));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"elixir"})
+  void aFlagHandedOverAsAListAddsABlockAndNothingElse(String language) throws IOException {
+    final List<String> problems =
+        LogiclessTemplates.misusedFlagLists(
+            Paths.get("src/main/java/io/github/mridang/codegen/generators", language), TEMPLATES_DIR.resolve(language));
+    assertTrue(
+        problems.isEmpty(),
+        "A yes or no in a list is still a flag. Hand over the line as a text (OptionalBlock.of), or move the"
+            + " inner block to a partial (D490):\n  "
             + String.join("\n  ", problems));
   }
 

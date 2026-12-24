@@ -61,10 +61,6 @@ public final class ElixirOperationBlocks {
         this.optionsModule = moduleName + ".Api.Options." + decorators.get("optionsClassName");
     }
 
-    private static List<Boolean> when(@Nullable Object flag) {
-        return OptionalBlock.when(isSet(flag));
-    }
-
     private static String text(@Nullable Object value) {
         return value == null ? "" : value.toString();
     }
@@ -210,7 +206,6 @@ public final class ElixirOperationBlocks {
         for (int i = 0; i < list.size(); i++) {
             @SuppressWarnings("unchecked")
             final Map<String, Object> row = new HashMap<>((Map<String, Object>) list.get(i));
-            row.put("exDescriptions", when(row.get("hasDescription")));
             row.put("exBreaks", OptionalBlock.when(i + 1 < list.size()));
             rows.add(row);
         }
@@ -653,9 +648,9 @@ public final class ElixirOperationBlocks {
         return "{\"" + multiple.getFirst().get("type") + "\", " + responses + "}";
     }
 
-    /** One item when no status of the operation has an error schema, so the error map is the empty map. */
-    public List<Boolean> emptyErrorMaps() {
-        return OptionalBlock.when(errorModules().isEmpty());
+    /** The empty error map of an operation where no status has an error schema, none otherwise. */
+    public List<String> emptyErrorMaps() {
+        return OptionalBlock.of(errorModules().isEmpty() ? "%{}" : null);
     }
 
     /** The function that picks the items of a paged response: the body itself, or one of its properties. */
@@ -702,9 +697,9 @@ public final class ElixirOperationBlocks {
             return io.github.mridang.codegen.generators.DecidedFlags.when(this);
         }
 
-        /** One item when the parameter is an argument of the function itself. */
-        public List<Boolean> exArguments() {
-            return OptionalBlock.when(param.isBodyParam || param.isPathParam);
+        /** Whether the parameter is an argument of the function itself. */
+        private boolean exArgument() {
+            return param.isBodyParam || param.isPathParam;
         }
 
         private boolean exEmptyArguments() {
@@ -722,7 +717,7 @@ public final class ElixirOperationBlocks {
         public String condition() {
             final String name = param.paramName;
             final StringBuilder out = new StringBuilder();
-            if (!exArguments().isEmpty()) {
+            if (exArgument()) {
                 out.append("is_nil(").append(name).append(')');
                 if (exEmptyArguments()) {
                     out.append(" or ").append(name).append(" == \"\"");

@@ -1741,6 +1741,16 @@ No text carries parser detail or the name of a class of the platform.
 
 **Consequences.** Ruby only: the other 11 languages state their types in one form that every checker of the language reads. `RubySorbetSpec` runs Sorbet over the shipped tree, over the shipped example and over a caller with mistakes, and `mocking010` compares the RBI files with the classes. This replaces the design that numbers itself D432 on another branch.
 
+## D490: A flag handed over as a list is still a flag
+
+**Context.** D325 lets a flag stand only around a block of several lines or a partial, and never inside another flag. A view that returned `OptionalBlock.when(flag)`, a list of one item or none, was outside the rule: `TemplatesStayThinTest` read the name as a loop over prepared data. The Elixir, Rust, Kotlin and Swift templates chose a single line, or a part of one, by such a list in some 200 places, and nested one in a flag in some 80 ([#400](https://github.com/mridang/openapi-generator-plus/issues/400)).
+
+**Options.** (a) List the names as flags by hand. The vocabulary is shared by the twelve languages, so a name that is a flag in one and a list of rows in another could not be listed. (b) Read the names from the generator classes of the language: an accessor that returns `List<Boolean>`, and a key that holds the result of `OptionalBlock.when`.
+
+**Decision.** Option (b). The rule of D325 holds for those names. A single line is a text that Java decides and hands over with `OptionalBlock.of`, and the template prints it. A block with an inner condition is a partial. A section that holds only a line break is layout, so it stays. Within one language a name is either a flag or a list of rows, never both.
+
+**Consequences.** `TemplatesStayThinTest.aFlagHandedOverAsAListAddsABlockAndNothingElse` checks the languages that have been moved. The generated SDKs do not change.
+
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D412 and D413, which are those of the final review (the language completions use D500, D600, D700 and D800 onward), and D480, which is the Sorbet definitions of Ruby (D481 to D489 are held for the same work). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D412 and D413, which are those of the final review (the language completions use D500, D600, D700 and D800 onward), D490, which is the flags in lists of the templates (D491 to D499 are held for that work), and D480, which is the Sorbet definitions of Ruby (D481 to D489 are held for the same work). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

@@ -61,9 +61,9 @@ class ElixirTemplateViewTest {
 
     @Test
     void theCredoTestDirectoriesAreListedOnlyWithTests() {
-        assertEquals(List.of(true), of(Map.of("hasUnitTests", true)).testsDirectories());
+        assertEquals(List.of("\"test/\","), of(Map.of("hasUnitTests", true)).testsDirectories());
         assertEquals(List.of(), of(Map.of("hasUnitTests", false)).testsDirectories());
-        assertEquals(List.of(true), of(Map.of("hasUnitTests", true)).appsTestsDirectories());
+        assertEquals(List.of("\"apps/*/test/\","), of(Map.of("hasUnitTests", true)).appsTestsDirectories());
         assertEquals(List.of(), of(Map.of()).appsTestsDirectories());
     }
 }

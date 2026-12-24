@@ -64,7 +64,7 @@ class ElixirModelBlocksTest {
                 SharedModelGenerator.generate(components, ElixirModelDescriptor.DESCRIPTOR)
                         .models().get(ModelId.of(name)));
         model.vendorExtensions.put("decided", decided);
-        return new ElixirModelBlocks(model, text -> "<" + text + ">");
+        return new ElixirModelBlocks(model, "Acme", text -> "<" + text + ">");
     }
 
     @Test
@@ -92,12 +92,12 @@ class ElixirModelBlocksTest {
         blocks("Owner");
         model.vendorExtensions.put("decided",
                 ((DecidedModel) Objects.requireNonNull(model.vendorExtensions.get("decided"))).withFields(List.of()));
-        assertThat(new ElixirModelBlocks(model, text -> text).when().getOrDefault("exFieldless", java.util.List.of())).containsExactly(true);
+        assertThat(new ElixirModelBlocks(model, "Acme", text -> text).when().getOrDefault("exFieldless", java.util.List.of())).containsExactly(true);
     }
 
     @Test
     void aSchemaWithoutADecidedViewIsFieldless() {
-        assertThat(new ElixirModelBlocks(new CodegenModel(), text -> text).when().getOrDefault("exFieldless", java.util.List.of())).containsExactly(true);
+        assertThat(new ElixirModelBlocks(new CodegenModel(), "Acme", text -> text).when().getOrDefault("exFieldless", java.util.List.of())).containsExactly(true);
     }
 
     @Test
@@ -149,10 +149,10 @@ class ElixirModelBlocksTest {
     }
 
     @Test
-    void aFieldKnowsWhetherItHasADefault() {
+    void theStructEntryOfAFieldHoldsItsDefault() {
         final List<Map<String, Object>> fields = blocks("Owner").exStructFields();
-        assertThat(fields.get(0)).containsEntry("exUndefaulted", List.of(true)).containsEntry("exDefaults", List.of());
-        assertThat(fields.get(2)).containsEntry("exUndefaulted", List.of()).containsEntry("exDefaults", List.of("3"))
+        assertThat(fields.get(0)).containsEntry("structEntry", ":" + fields.get(0).get("name"));
+        assertThat(fields.get(2)).containsEntry("structEntry", fields.get(2).get("name") + ": 3")
                 .containsEntry("structComma", "").containsEntry("comma", "");
     }
 
@@ -162,6 +162,72 @@ class ElixirModelBlocksTest {
         assertThat(owner.exInlineEnums()).extracting(row -> row.get("wireLiteral")).containsExactly("state");
         assertThat(owner.exFields().get(0)).containsEntry("exInlineTypes", List.of());
         assertThat(owner.exFields().get(1)).containsEntry("exPlainTypes", List.of());
+    }
+
+    private ElixirModelBlocks owner(Schema<?> property, Object additional) {
+        final ObjectSchema owner = new ObjectSchema();
+        owner.addProperty("field", property);
+        owner.setAdditionalProperties(additional);
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Owner", owner);
+        return of(components, "Owner");
+    }
+
+    @Test
+    void anOpenSchemaHasAnEntryForItsAdditionalProperties() {
+        final ElixirModelBlocks open = owner(new StringSchema(), new IntegerSchema());
+        assertThat(open.exAdditionalTypes()).singleElement().asString()
+                .startsWith("additional_properties: %{String.t() => ").endsWith("}");
+        assertThat(open.exAdditionalEntries()).containsExactly("additional_properties: %{}");
+        final ElixirModelBlocks closed = owner(new StringSchema(), false);
+        assertThat(closed.exAdditionalTypes()).isEmpty();
+        assertThat(closed.exAdditionalEntries()).isEmpty();
+    }
+
+    @Test
+    void aSecretFieldNeedsTheAliasOfItsType() {
+        assertThat(owner(new StringSchema().format("password"), false).exSecretAliases())
+                .containsExactly("alias Acme.SecretString");
+        assertThat(owner(new StringSchema(), false).exSecretAliases()).isEmpty();
+    }
+
+    @Test
+    void aFieldSaysItIsDeprecatedReadOnlyOrWriteOnly() {
+        final StringSchema marked = new StringSchema();
+        marked.setDeprecated(true);
+        marked.setReadOnly(true);
+        assertThat(owner(marked, false).exStructFields().get(0))
+                .containsEntry("exDeprecations", List.of("**Deprecated field** `field` — this property is deprecated."))
+                .containsEntry("exReadOnlys", List.of("**Read-only field** `field` — set by the server; it is sent and"
+                        + " received like any other field."))
+                .containsEntry("exWriteOnlys", List.of());
+        final StringSchema written = new StringSchema();
+        written.setWriteOnly(true);
+        assertThat(owner(written, false).exStructFields().get(0))
+                .containsEntry("exDeprecations", List.of()).containsEntry("exReadOnlys", List.of())
+                .containsEntry("exWriteOnlys", List.of("**Write-only field** `field` — never returned by the server; it"
+                        + " is sent and received like any other field."));
+    }
+
+    @Test
+    void aThreeStateFieldStartsAbsentAndGivesEveryFieldAValue() {
+        final StringSchema patched = new StringSchema();
+        patched.setNullable(true);
+        final List<Map<String, Object>> rows = owner(patched, false).exStructFields();
+        assertThat(rows).extracting(row -> row.get("structEntry"))
+                .containsExactly("field: Acme.PatchValue.absent()");
+    }
+
+    @Test
+    void onlyADeprecatedSchemaCarriesTheAttribute() {
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        final ObjectSchema old = new ObjectSchema();
+        old.addProperty("name", new StringSchema());
+        old.setDeprecated(true);
+        components.put("Old", old);
+        assertThat(of(components, "Old").exDeprecations())
+                .containsExactly("@moduledoc deprecated: \"This schema is deprecated.\"");
+        assertThat(blocks("Owner").exDeprecations()).isEmpty();
     }
 
     @Test

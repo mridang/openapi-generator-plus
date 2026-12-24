@@ -76,7 +76,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
-                model.vendorExtensions.put("ex", List.of(new ElixirModelBlocks(model, text -> docText().singleLine(text))));
+                model.vendorExtensions.put("ex", List.of(new ElixirModelBlocks(model, moduleName, text -> docText().singleLine(text))));
             }
         }
         return result;
@@ -184,12 +184,12 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     @SuppressWarnings("unchecked")
     static void decideServerVariant(Map<String, Object> variant, UnaryOperator<String> literal) {
         final boolean described = OptionalBlock.isSet(variant.get("hasDescription"));
-        variant.put("elixirDescriptions",
-                OptionalBlock.of(described ? literal.apply(String.valueOf(variant.get("description"))) : null));
-        variant.put("elixirDefaultDescriptions", OptionalBlock.when(!described));
+        variant.put("elixirModuleDoc", described
+                ? literal.apply(String.valueOf(variant.get("description")))
+                : "\"" + variant.get("variantName") + " server variant.\"");
         final boolean variables = OptionalBlock.isSet(variant.get("hasVariables"));
         variant.put("elixirStructs", OptionalBlock.when(variables));
-        variant.put("elixirPlain", OptionalBlock.when(!variables));
+        variant.put("elixirPlainUrls", OptionalBlock.of(variables ? null : "\"" + variant.get("urlLiteral") + "\""));
         variant.put("urlArgument", variables ? "%__MODULE__{} = server" : "_server");
         final List<Map<String, Object>> vars = variant.get("serverVariables") instanceof List
                 ? (List<Map<String, Object>>) variant.get("serverVariables") : List.of();
@@ -1087,7 +1087,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             param.put("name", NamingConvention.SNAKE_CASE.apply(p.paramName));
             param.put("typespec", toElixirTypespec(p, moduleName));
             param.put("exExamples", toExampleDocs(p));
-            param.put("exDeprecations", OptionalBlock.when(p.isDeprecated));
+            param.put("exDeprecations",
+                    OptionalBlock.of(p.isDeprecated ? "# @deprecated This parameter is deprecated." : null));
         }
 
         context.put("moduleName", moduleName);
@@ -1272,7 +1273,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     /** Adds the blocks and the separated lists the logicless scheme authenticator template loops over. */
     static void putSchemeBlocks(final Map<String, Object> ctx) {
-        ctx.put("exDeprecations", OptionalBlock.when(OptionalBlock.isSet(ctx.get("schemeDeprecated"))));
+        ctx.put("exDeprecations", OptionalBlock.of(OptionalBlock.isSet(ctx.get("schemeDeprecated"))
+                ? "Deprecated: the API marks the security scheme '" + ctx.get("schemeName") + "' as deprecated." : null));
         ctx.put("exEnvironments", OptionalBlock.when(OptionalBlock.isSet(ctx.get("hasEnvVars"))));
         ctx.put("exMetadataUrls", OptionalBlock.isSet(ctx.get("hasOAuth2MetadataUrl"))
                 ? OptionalBlock.of(ctx.get("metadataUrlLiteral")) : List.of());

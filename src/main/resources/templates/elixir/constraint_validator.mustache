@@ -39,7 +39,7 @@ defmodule {{moduleName}}.ConstraintValidator do
       if {{{checkCondition}}}, do: fail(path, "{{{messageBody}}}")
 {{/checks}}
 {{#exNestedModels}}
-      validate_value(field, path <> ".")
+      {{{.}}}
 {{/exNestedModels}}
 {{#exNestedItemModels}}
       field

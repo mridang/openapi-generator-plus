@@ -457,12 +457,9 @@ collection vendorExtensions.cs.arguments
 collection csParameters
 collection vendorExtensions.cs.pageArguments
 collection nullables
-collection elixirDefaultDescriptions
-collection elixirDescriptions
 collection elixirEnums
 collection elixirGroups
 collection elixirHeaders.rows
-collection elixirPlain
 collection elixirStructs
 collection elixirTagDescriptions
 collection elixirTagDocs
@@ -507,7 +504,6 @@ collection ex.summaries
 collection ex.termsOfService
 collection exAncestorClassNamesSeparated
 collection exArguments
-collection exBasics
 collection exBreaks
 collection exCallSettingsOnlyNotes
 collection exClassVariants
@@ -518,7 +514,6 @@ collection exDefaults
 collection exDeprecations
 collection exDescriptionDocs
 collection exDescriptions
-collection exDeviceTests
 collection exDocs
 collection exEnforcedFields
 collection exEnvironments
@@ -549,7 +544,6 @@ collection exStatusesSeparated
 collection exStructFields
 collection exSuperArguments
 collection exTypedAdditionalProperties
-collection exUndefaulted
 collection exUrls
 collection exValueTypes
 collection exVariableMaps
@@ -2830,3 +2824,9 @@ collection vendorExtensions.swiftView.recordSeparatedLines
 collection vendorExtensions.swiftView.requestContentTypeDocLines
 collection vendorExtensions.swiftView.streamMethodNames
 collection vendorExtensions.swiftView.streamOptionsDocLines
+collection ex.basicSchemeEntries
+collection ex.deviceSchemeEntries
+collection elixirPlainUrls
+collection exAdditionalTypes
+collection exAdditionalEntries
+collection exSecretAliases

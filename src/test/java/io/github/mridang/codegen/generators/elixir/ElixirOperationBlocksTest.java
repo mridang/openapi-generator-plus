@@ -181,11 +181,11 @@ class ElixirOperationBlocksTest {
     }
 
     @Test
-    void anExampleKnowsItsDescriptionAndWhetherAnotherFollows() {
+    void anExampleKnowsWhetherAnotherFollows() {
         decided.put("operationExamples", List.of(Map.of("hasDescription", true), Map.of("hasDescription", false)));
         final List<Map<String, Object>> rows = blocks().operationExamples();
-        assertThat(rows.get(0)).containsEntry("exDescriptions", List.of(true)).containsEntry("exBreaks", List.of(true));
-        assertThat(rows.get(1)).containsEntry("exDescriptions", List.of()).containsEntry("exBreaks", List.of());
+        assertThat(rows.get(0)).containsEntry("exBreaks", List.of(true));
+        assertThat(rows.get(1)).containsEntry("exBreaks", List.of());
     }
 
     @Test
@@ -511,7 +511,7 @@ class ElixirOperationBlocksTest {
 
     @Test
     void theErrorMapIsEmptyOnlyWhenNoStatusHasASchema() {
-        assertThat(blocks().emptyErrorMaps()).containsExactly(true);
+        assertThat(blocks().emptyErrorMaps()).containsExactly("%{}");
         decided.put("hasErrorSchemaResponses", true);
         decided.put("errorSchemaResponses", List.of(
                 Map.of("status", "400", "schemaClassName", "Bad", "isLast", false),

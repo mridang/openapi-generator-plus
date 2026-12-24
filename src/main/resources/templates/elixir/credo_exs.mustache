@@ -25,13 +25,13 @@
           "lib/",
           "src/",
 {{#elixirView.testsDirectories}}
-          "test/",
+          {{{.}}}
 {{/elixirView.testsDirectories}}
           "web/",
           "apps/*/lib/",
           "apps/*/src/",
 {{#elixirView.appsTestsDirectories}}
-          "apps/*/test/",
+          {{{.}}}
 {{/elixirView.appsTestsDirectories}}
           "apps/*/web/"
         ],

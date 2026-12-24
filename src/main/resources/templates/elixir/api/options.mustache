@@ -25,7 +25,7 @@ defmodule {{moduleName}}.Api.Options.{{className}} do
   @type t :: %__MODULE__{
 {{#params}}
 {{#exDeprecations}}
-          # @deprecated This parameter is deprecated.
+          {{{.}}}
 {{/exDeprecations}}
           {{name}}: {{{typespec}}},
 {{/params}}
