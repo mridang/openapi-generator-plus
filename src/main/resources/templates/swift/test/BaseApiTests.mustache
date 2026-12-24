@@ -1484,6 +1484,14 @@ import Testing
     }
 
     // bhv: serialization007
+    @Test("a byte field of a form urlencoded body is written as its base64 text")
+    func testAByteFieldOfAFormUrlencodedBodyIsWrittenAsItsBase64Text() throws {
+        let params: [String: Any] = ["thumb": Data("hi".utf8)]
+        let result = try BaseApi.serializeBody(params, contentType: "application/x-www-form-urlencoded")
+        #expect(result.flatMap { String(data: $0, encoding: .utf8) } == "thumb=aGk%3D")
+    }
+
+    // bhv: serialization007
     @Test("a literal plus sign is sent as %2B and non-ASCII text as percent-encoded UTF-8 bytes")
     func testALiteralPlusSignIsSentAs2BAndNonASCIITextAsPercentEncodedUTF8Bytes() {
         let params: [String: Any] = ["q": "a+b"]

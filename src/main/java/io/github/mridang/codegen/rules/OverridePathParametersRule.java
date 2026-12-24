@@ -28,14 +28,37 @@ public class OverridePathParametersRule implements CustomNormalizationRule {
     private static final String PREFIX = "#/components/parameters/";
     private static final int MAX_HOPS = 32;
 
+    @Nullable private final OpenAPI declared;
+
+    /** A rule for a document whose operations still hold their own parameters. */
+    public OverridePathParametersRule() {
+        this(null);
+    }
+
+    /**
+     * A rule that can restore the parameters the operations declare themselves.
+     *
+     * @param declared the document read again without merging path-level parameters into its operations, or
+     *     null when it cannot be read again. A 3.0 document is merged by the reader before any rule runs: the
+     *     path-level parameter replaces the operation's own, which only this copy still holds (#833).
+     */
+    public OverridePathParametersRule(@Nullable final OpenAPI declared) {
+        this.declared = declared;
+    }
+
     @Override
     public void apply(OpenAPI openAPI, Map<String, String> ruleConfig, Logger logger) {
         if (openAPI.getPaths() == null) {
             return;
         }
         final Components components = openAPI.getComponents();
-        for (PathItem item : openAPI.getPaths().values()) {
-            if (item == null || item.getParameters() == null || item.getParameters().isEmpty()) {
+        for (Map.Entry<String, PathItem> pathEntry : openAPI.getPaths().entrySet()) {
+            final PathItem item = pathEntry.getValue();
+            if (item == null) {
+                continue;
+            }
+            restoreDeclared(pathEntry.getKey(), item, components);
+            if (item.getParameters() == null || item.getParameters().isEmpty()) {
                 continue;
             }
             for (Operation operation : item.readOperations()) {
@@ -56,6 +79,46 @@ public class OverridePathParametersRule implements CustomNormalizationRule {
                 }
             }
             item.setParameters(null);
+        }
+    }
+
+    /**
+     * Puts back the parameter an operation declares where the reader replaced it with the path-level
+     * parameter of the same name and place.
+     */
+    private void restoreDeclared(final String path, final PathItem item, @Nullable final Components components) {
+        if (declared == null || declared.getPaths() == null) {
+            return;
+        }
+        final PathItem raw = declared.getPaths().get(path);
+        if (raw == null) {
+            return;
+        }
+        final Set<String> inherited = new HashSet<>();
+        if (raw.getParameters() != null) {
+            for (Parameter parameter : raw.getParameters()) {
+                inherited.add(identity(resolve(parameter, declared.getComponents())));
+            }
+        }
+        final Map<PathItem.HttpMethod, Operation> processed = item.readOperationsMap();
+        for (Map.Entry<PathItem.HttpMethod, Operation> entry : raw.readOperationsMap().entrySet()) {
+            final Operation operation = processed.get(entry.getKey());
+            if (operation == null || operation.getParameters() == null || entry.getValue().getParameters() == null) {
+                continue;
+            }
+            for (Parameter own : entry.getValue().getParameters()) {
+                if (own.get$ref() != null || own.getName() == null || own.getIn() == null
+                        || !inherited.contains(identity(own))) {
+                    continue;
+                }
+                final List<Parameter> parameters = operation.getParameters();
+                for (int i = 0; i < parameters.size(); i++) {
+                    final Parameter held = resolve(parameters.get(i), components);
+                    if (identity(held).equals(identity(own))) {
+                        parameters.set(i, own);
+                    }
+                }
+            }
         }
     }
 

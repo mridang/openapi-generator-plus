@@ -18,6 +18,7 @@ import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
+import io.swagger.v3.parser.OpenAPIV3Parser;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -678,6 +679,21 @@ public final class RawSpecReader {
 
     @Nullable private static String text(@Nullable final JsonNode node) {
         return node != null && node.isTextual() && !node.asText().isBlank() ? node.asText().trim() : null;
+    }
+
+    /**
+     * Reads the document again without resolving or merging anything, so that each operation holds only the
+     * parameters it declares itself (#833).
+     *
+     * @param location the path or URL of the specification, or null
+     * @return the document, or null when the location is null or cannot be read
+     */
+    @Nullable public static OpenAPI declaredOperations(@Nullable final String location) {
+        final JsonNode root = read(location);
+        if (root == null) {
+            return null;
+        }
+        return new OpenAPIV3Parser().readContents(root.toString(), null, null).getOpenAPI();
     }
 
     @Nullable static JsonNode read(@Nullable final String location) {
