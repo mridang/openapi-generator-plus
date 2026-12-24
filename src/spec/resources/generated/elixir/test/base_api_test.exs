@@ -5725,6 +5725,47 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert length(attempts()) == 1
   end
 
+  @tag bhv: "retries064"
+  test "an X-Should-Retry header decides whether an error response is retried" do
+    should_retry = &PetstoreClient.Api.BaseApi.should_retry?(&1, %{"x-should-retry" => &2})
+
+    assert should_retry.(400, "true")
+    assert should_retry.(503, " TRUE ")
+    refute should_retry.(503, "false")
+    refute should_retry.(429, "False")
+    assert should_retry.(503, "maybe")
+    refute should_retry.(400, "maybe")
+    refute should_retry.(200, "true")
+
+    forced = retry_state([{400, [{"x-should-retry", "true"}, {"retry-after", "0"}]}, 200])
+    assert {:ok, _} = get_thing(forced)
+    assert length(attempts()) == 2
+
+    stopped = retry_state([{503, [{"x-should-retry", "false"}, {"retry-after", "0"}]}, 200])
+    assert {:error, _} = get_thing(stopped)
+    assert length(attempts()) == 1
+  end
+
+  @tag bhv: "retries065"
+  test "a Retry-After-Ms header in milliseconds wins over Retry-After" do
+    now = ~U[2026-01-01 00:00:00Z]
+    delay = &PetstoreClient.Api.BaseApi.server_delay_ms(&1, now)
+
+    assert delay.(%{"retry-after-ms" => "250", "retry-after" => "7"}) == 250
+    assert delay.(%{"retry-after-ms" => "12.5"}) == 12
+    assert delay.(%{"retry-after-ms" => "900000"}) == 60_000
+    assert delay.(%{"retry-after" => "7"}) == 7000
+    assert delay.(%{"retry-after-ms" => "soon", "retry-after" => "7"}) == 7000
+    assert delay.(%{"retry-after-ms" => "-5"}) == nil
+    assert delay.(%{"x-other" => "1"}) == nil
+
+    script = [{503, [{"retry-after-ms", "250"}, {"retry-after", "7"}]}, 200]
+    state = retry_state(script, clock: RecordingClock, jitter: false)
+
+    assert {:ok, _} = get_thing(state)
+    assert RecordingClock.sleeps() == [250]
+  end
+
   @tag bhv: "retries023"
   test "a Retry-After delay is capped at 60 seconds" do
     now = ~U[1994-11-06 08:49:00Z]
