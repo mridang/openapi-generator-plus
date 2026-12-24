@@ -81,7 +81,7 @@ describe Petstore::Client::TransportOptions do
   # bhv: options068
   it 'a SOCKS proxy scheme fails at construction with the documented error message' do
     err = assert_raises(ArgumentError) do
-      Petstore::Client::TransportOptions.builder.proxy('socks5://proxy.example.com:1080')
+      Petstore::Client::TransportOptions.builder.proxy('socks5://proxy.example.com:1080').build
     end
 
     _(err.message).must_equal 'Invalid proxy URL (must use http or https scheme): socks5://proxy.example.com:1080'
@@ -224,7 +224,7 @@ describe Petstore::Client::TransportOptions do
 
   # bhv: options051
   it 'a proxy URL with a scheme other than http or https is rejected' do
-    err = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.proxy('ftp://proxy.example.com') }
+    err = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.proxy('ftp://proxy.example.com').build }
     _(err.message).must_equal 'Invalid proxy URL (must use http or https scheme): ftp://proxy.example.com'
   end
 
@@ -248,6 +248,7 @@ describe Petstore::Client::TransportOptions do
 
   # bhv: options013
   it 'an invalid proxy URL is rejected at build not in the setter' do
+    _(Petstore::Client::TransportOptions.builder.proxy('http://[bad')).wont_be_nil
     error = assert_raises(ArgumentError) do
       Petstore::Client::TransportOptions.builder.proxy('http://[bad').build
     end
@@ -265,7 +266,7 @@ describe Petstore::Client::TransportOptions do
     error = assert_raises(ArgumentError) do
       Petstore::Client::TransportOptions.builder.proxy('http://[::1:3128').build
     end
-    _(error.message).must_match(%r{\AInvalid proxy URL \(.*\): http://\[::1:3128\z}m)
+    _(error.message).must_match(%r{\AInvalid proxy URL: http://\[::1:3128\z}m)
   end
 
   # bhv: options046
@@ -429,7 +430,7 @@ describe Petstore::Client::TransportOptions do
       '' => 'Invalid proxy URL (must use http or https scheme): ',
       'http://' => 'Invalid proxy URL (missing host): http://'
     }.each_case do |proxy, message|
-      error = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.proxy(proxy) }
+      error = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.proxy(proxy).build }
       _(error.message).must_equal message
     end
   end
@@ -440,7 +441,7 @@ describe Petstore::Client::TransportOptions do
   }.each do |proxy, message|
     # bhv: options008
     it 'a proxy URL error never carries the user info' do
-      error = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.proxy(proxy) }
+      error = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.proxy(proxy).build }
       _(error.message).must_equal message
       _(error.message).wont_include 'secret'
     end

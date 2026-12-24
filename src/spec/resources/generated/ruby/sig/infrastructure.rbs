@@ -1229,6 +1229,7 @@ module Petstore::Client
       class OAuth2TokenManager
         EXPIRY_SAFETY_MARGIN_S: Integer
         MAX_EXPIRES_IN_S: Integer
+        TOKEN_FORM_KEY_ORDER: Array[String]
         attr_writer api_client: ApiClient?
         attr_reader refresh_token: String?
         def initialize: () -> void
@@ -1252,6 +1253,7 @@ module Petstore::Client
         def fetch_token: (String, Hash[String, String], ?Hash[String, String]) -> void
         def post_token_form: (String, Hash[String, String], Hash[String, String]) -> ApiHttpResponse
         def parse_oauth2_server_error: (Integer, String) -> ::Petstore::Client::Errors::OAuth2ServerException
+        def token_form_pairs: (Hash[String, String]) -> Array[[String, String]]
         def parse_token_response: (String?) -> Hash[String, untyped]
         def require_api_client: () -> ApiClient
         def apply_token_response: (Hash[String, untyped]) -> void

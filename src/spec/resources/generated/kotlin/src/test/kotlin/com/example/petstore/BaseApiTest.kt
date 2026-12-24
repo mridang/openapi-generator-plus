@@ -482,7 +482,7 @@ class BaseApiTest {
         assertThrowsExactly(UnauthorizedException::class.java) { runBlocking { api.call() } }
 
         assertEquals(1, client.sentHeaders.size)
-        assertEquals(1, auth.invalidations, "the cached token is still dropped")
+        assertEquals(0, auth.invalidations, "the cached token is kept when the request is not replayed")
     }
 
     @Test
@@ -530,7 +530,7 @@ class BaseApiTest {
 
         assertEquals(401, refused.statusCode)
         assertEquals(1, client.sentHeaders.size)
-        assertEquals(1, auth.invalidations)
+        assertEquals(0, auth.invalidations)
     }
 
     @Test

@@ -15,6 +15,8 @@ defmodule PetstoreClient.CallHookTest do
       if opts[:report_headers], do: send(opts.pid, {:seen, headers})
 
       if opts[:start_raises], do: raise(opts.start_raises)
+      if opts[:start_exits], do: exit(opts.start_exits)
+      if opts[:start_throws], do: throw(opts.start_throws)
 
       if opts[:nothing] do
         nil
@@ -101,6 +103,19 @@ defmodule PetstoreClient.CallHookTest do
                      }}
 
     assert events() == [started: :a, started: :b, started: :refusing, finished: :b, finished: :a]
+  end
+
+  @tag bhv: "langelixir098"
+  test "a later hook that exits or throws from start is reported to the observers as a tagged tuple" do
+    chained = PetstoreClient.CallHook.chain([hook(:a, %{watch: true}), hook(:exiting, %{start_exits: :shutdown})])
+
+    assert catch_exit(PetstoreClient.CallHook.start_one(chained, info(), %{})) == :shutdown
+    assert_received {:outcome, %PetstoreClient.CallOutcome{status_code: 0, error: {:exit, :shutdown}}}
+
+    chained = PetstoreClient.CallHook.chain([hook(:a, %{watch: true}), hook(:throwing, %{start_throws: :boom})])
+
+    assert catch_throw(PetstoreClient.CallHook.start_one(chained, info(), %{})) == :boom
+    assert_received {:outcome, %PetstoreClient.CallOutcome{status_code: 0, error: {:throw, :boom}}}
   end
 
   @tag bhv: "hooks024"

@@ -1396,11 +1396,12 @@ func TestOAuth2TokenManager_TheTokenRequestBodyIsSerialisedWithItsParametersInOn
 	params := map[string]string{
 		"resource": "r", "scope": "a b", "audience": "x", "client_secret": "s",
 		"client_id": "c", "password": "p", "username": "u", "grant_type": "password",
+		"code_verifier": "v",
 	}
 	if _, err := manager.GetAccessToken("https://auth.example.com/token", params); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	want := "grant_type=password&username=u&password=p&client_id=c&client_secret=s&scope=a+b&audience=x&resource=r"
+	want := "grant_type=password&username=u&password=p&client_id=c&client_secret=s&scope=a+b&audience=x&code_verifier=v&resource=r"
 	if got := client.requests[0].body; got != want {
 		t.Errorf("expected body %q, got %q", want, got)
 	}

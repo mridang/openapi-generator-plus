@@ -814,7 +814,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		if streamed != nil {
 			return response, streamed, nil
 		}
-		if !stream && response.StatusCode >= 200 && response.StatusCode < 400 {
+		if !stream && response.StatusCode >= 200 && response.StatusCode < 300 {
 			return response, nil, nil
 		}
 		failure := throwAPIError(response, params.method, requestPath, params.errorFactories)

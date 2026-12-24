@@ -1700,7 +1700,7 @@ test('sending a request after the client is closed raises the invalid-state erro
     expect(fn (): mixed => $client->sendRequest('GET', 'http://example.com/after-close', [], null))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\LogicException::class);
-            expect($e->getMessage())->toBe('client closed');
+            expect($e->getMessage())->toBe('ApiClient has been closed and can no longer send requests');
             expect($e)->not->toBeInstanceOf(\PetstoreClient\Errors\OpenAPIException::class);
         });
 })->group('lifecycle023');

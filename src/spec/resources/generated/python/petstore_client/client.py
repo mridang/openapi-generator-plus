@@ -340,7 +340,7 @@ class Client:
             )
         if token_provider is not None:
             if access_token is not None:
-                raise ValueError("Give an access token or a token provider, not both")
+                raise ValueError("Pass either token or token_provider, not both")
             authenticator = BearerAuthenticator(
                 resolved_host, token_provider=token_provider
             )

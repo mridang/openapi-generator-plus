@@ -10,6 +10,20 @@ from ...clock import Clock, SystemClock, clock_of
 from ...errors.oauth2_server_exception import OAuth2ServerException
 from ...errors.oauth2_token_exception import OAuth2TokenException
 
+# The fixed order of the token request body keys shared by every SDK; keys outside it
+# follow, sorted.
+_TOKEN_FORM_KEY_ORDER = (
+    'grant_type',
+    'code',
+    'refresh_token',
+    'username',
+    'password',
+    'client_id',
+    'client_secret',
+    'redirect_uri',
+    'scope',
+)
+
 
 class OAuth2TokenManager:
     """Manages OAuth2 token lifecycle: fetching, caching, and refreshing.
@@ -375,7 +389,9 @@ class OAuth2TokenManager:
 
         from urllib.parse import urlencode
 
-        body = urlencode(params)
+        ordered = [key for key in _TOKEN_FORM_KEY_ORDER if key in params]
+        ordered += sorted(key for key in params if key not in _TOKEN_FORM_KEY_ORDER)
+        body = urlencode([(key, params[key]) for key in ordered])
 
         headers: Dict[str, str] = {
             'Content-Type': 'application/x-www-form-urlencoded',

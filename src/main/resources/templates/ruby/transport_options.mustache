@@ -172,8 +172,8 @@ module {{moduleName}}
 
       begin
         uri = URI.parse(val)
-      rescue URI::InvalidURIError => e
-        raise ArgumentError, mask_userinfo("Invalid proxy URL (#{e.message}): #{val}")
+      rescue URI::InvalidURIError
+        raise ArgumentError, mask_userinfo("Invalid proxy URL: #{val}")
       end
       unless uri.scheme && %w[http https].include?(uri.scheme.downcase)
         raise ArgumentError, mask_userinfo("Invalid proxy URL (must use http or https scheme): #{val}")
@@ -452,9 +452,7 @@ module {{moduleName}}
       # Set the HTTP/HTTPS proxy URL.
       # @param val [String, nil] proxy URL (e.g. "http://proxy:3128")
       # @return [self]
-      # @raise [ArgumentError] if the URL is invalid
       def proxy(val)
-        TransportOptions.validate_proxy!(val)
         @proxy = val
         self
       end

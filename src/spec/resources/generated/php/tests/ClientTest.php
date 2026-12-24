@@ -291,7 +291,7 @@ test('a request after close fails with the closed client error and never reaches
     $api = $client->adoptions;
     $method = new \ReflectionMethod($api, 'invokeApiForResult');
     expect(fn () => $method->invoke($api, 'GET', '/ping', [], [], null, ['application/json'], null, null))
-        ->toThrow(\LogicException::class, 'client closed');
+        ->toThrow(\LogicException::class, 'ApiClient has been closed and can no longer send requests');
     expect($counts->sent)->toBe(0);
 })->group('lifecycle035');
 
@@ -314,10 +314,10 @@ test('closing the client cancels open streams and the next read raises the close
     $client->close();
 
     expect(microtime(true) - $started)->toBeLessThan(5.0);
-    expect(fn (): string => $stream->read(1))->toThrow(\LogicException::class, 'client closed');
+    expect(fn (): string => $stream->read(1))->toThrow(\LogicException::class, 'ApiClient has been closed and can no longer send requests');
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(fn (): mixed => $open->invoke($api, 'GET', '/items/events', [], [], null, ['application/octet-stream'], null))
-        ->toThrow(\LogicException::class, 'client closed');
+        ->toThrow(\LogicException::class, 'ApiClient has been closed and can no longer send requests');
 })->group('streaming021');
 
 test('closing a client never closes a transport the caller supplied', function (): void {

@@ -229,8 +229,9 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
         params.put("client_secret", clientSecret.expose());
         params.put("redirect_uri", redirectUri);
         /* RFC 7636 section 4.5: prove the challenge sent with the authorization
-         * request. The verifier is single use. */
-        String verifier = pkceVerifier.getAndSet(null);
+         * request. It is spent by a successful exchange only, so a retry after a
+         * failed one still carries it. */
+        String verifier = pkceVerifier.get();
         if (verifier != null) {
             params.put("code_verifier", verifier);
         }
@@ -238,6 +239,9 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
          * bypasses the token cache and the refresh grant, replaces the session
          * on success and keeps the previous one on failure. */
         tokenManager.exchange(tokenUrl, params, Collections.emptyMap(), idTokenCheck);
+        if (verifier != null) {
+            pkceVerifier.compareAndSet(verifier, null);
+        }
     }
 
     /**

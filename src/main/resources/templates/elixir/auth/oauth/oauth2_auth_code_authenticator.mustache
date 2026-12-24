@@ -162,11 +162,9 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator do
 
     # Prove the PKCE challenge of the authorization URL built last; a code
     # exchange without one (no URL built here) sends no verifier.
-    params =
-      case {{moduleName}}.Auth.OAuth.OAuth2TokenManager.code_verifier(self.token_manager) do
-        nil -> params
-        verifier -> Map.put(params, "code_verifier", verifier)
-      end
+    verifier = {{moduleName}}.Auth.OAuth.OAuth2TokenManager.code_verifier(self.token_manager)
+
+    params = if verifier, do: Map.put(params, "code_verifier", verifier), else: params
 
     # Always POSTs this code (never answers from the cache or the refresh path)
     # and replaces the session; a rejected code keeps the previous session.
@@ -178,6 +176,11 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator do
         %{},
         id_token_check
       )
+
+    # The verifier is spent by a successful exchange only: after a failed one
+    # the same code can be tried again with it.
+    :ok = {{moduleName}}.Auth.OAuth.OAuth2TokenManager.clear_pkce(self.token_manager, verifier)
+
     self
   end
 
