@@ -1039,4 +1039,15 @@ class ComposedSchemaTest {
         assertTrue(treatment.toString().startsWith("PetTreatment(matchedInstances=[Medication("), treatment.toString())
         assertTrue(treatment.toString().contains("drugName=Amoxicillin"), treatment.toString())
     }
+
+    @Test
+    @Tag("langkotlin059")
+    @DisplayName("an any Of value that matched two variants equals the value a factory builds from the same number")
+    fun anAnyOfValueThatMatchedTwoVariantsEqualsTheValueAFactoryBuildsFromTheSameNumber() {
+        val decoded = json.decodeFromString<DossierSeconds>("45")
+        assertEquals(2, decoded.matchedInstances.size)
+        val built = DossierSeconds.fromBigDecimal(java.math.BigDecimal("45"))
+        assertEquals(built, decoded)
+        assertEquals(built.hashCode(), decoded.hashCode())
+    }
 }

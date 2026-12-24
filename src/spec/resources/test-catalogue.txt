@@ -1057,6 +1057,7 @@ langkotlin055 | An invalidate that lands while a refresh stores its token never 
 langkotlin056 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
 langkotlin057 | A union wrapper prints the value it holds instead of its type name and an identity hash
 langkotlin058 | An integer bound above 2 to the power 53 is compared with the integer value exactly
+langkotlin059 | An anyOf value that matched several variants equals the value a factory builds from the same data
 langnode001 | An HTTP date in Retry-After is read as the seconds left until that moment
 langnode002 | An error constructor accepts an optional cause
 langnode003 | Reading an error's message property returns the rendered text
