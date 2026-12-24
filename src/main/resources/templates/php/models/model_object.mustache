@@ -47,12 +47,12 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
 {{#refusals}}
         if (!isset($payload[self::DISCRIMINATOR_PROPERTY])) {
             throw new \InvalidArgumentException(
-                "Missing discriminator field '" . self::DISCRIMINATOR_PROPERTY
-                . "' in " . self::class . " payload"
+                "Missing discriminator property '" . self::DISCRIMINATOR_PROPERTY
+                . "' in {{classname}}"
             );
         }
         throw new \InvalidArgumentException(
-            "Unknown discriminator value for " . self::class
+            "Unknown discriminator value '" . ($payload[self::DISCRIMINATOR_PROPERTY] ?? '') . "' for {{classname}}"
         );
 {{/refusals}}
     }

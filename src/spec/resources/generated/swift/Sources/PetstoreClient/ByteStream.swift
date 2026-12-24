@@ -56,7 +56,7 @@ public final class ByteStream: AsyncSequence, @unchecked Sendable {
     public mutating func next() async throws -> Data? {
       if owner.response.isClosed {
         if let failure = owner.response.control?.abortFailure { throw failure }
-        throw ConfigurationException.invalidState("ByteStream is closed and can no longer be read")
+                throw ConfigurationException.invalidState("The byte stream is closed")
       }
       let chunk: Data?
       do {

@@ -4547,7 +4547,8 @@ describe 'DefaultApiClientUnit' do
     stream.close
     response.close
     _(server.client_gone?).must_equal true
-    assert_raises(IOError) { stream.read(1) }
+    refused = assert_raises(IOError) { stream.read(1) }
+    _(refused.message).must_equal 'The byte stream is closed'
   ensure
     server&.close
   end

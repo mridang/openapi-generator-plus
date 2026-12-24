@@ -150,7 +150,7 @@ class TicketProof(
                         as? kotlinx.serialization.json.JsonPrimitive
                 )?.content
                     ?: throw kotlinx.serialization.SerializationException(
-                        "TicketProof is missing the 'method' discriminator property",
+                        "Missing discriminator property 'method' in TicketProof",
                     )
             // Resolve the variant from the discriminator value, then decode the
             // matching concrete type. An unknown value fails loud rather than
@@ -162,7 +162,7 @@ class TicketProof(
                     "none" ->
                         jsonDecoder.json.decodeFromJsonElement(jsonDecoder.json.serializersModule.getContextual(Any::class)!!, obj)
                     else -> throw kotlinx.serialization.SerializationException(
-                        "Unknown TicketProof discriminator value: '$discriminator'",
+                        "Unknown discriminator value '$discriminator' for TicketProof",
                     )
                 }
             return TicketProof(instance)

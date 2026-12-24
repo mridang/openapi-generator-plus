@@ -78,7 +78,7 @@ sealed interface Shape {
                         as? kotlinx.serialization.json.JsonPrimitive
                 )?.content
                     ?: throw kotlinx.serialization.SerializationException(
-                        "Shape is missing the 'shapeType' discriminator property",
+                        "Missing discriminator property 'shapeType' in Shape",
                     )
             return when (discriminator) {
                 "Circle" ->
@@ -86,7 +86,7 @@ sealed interface Shape {
                 "Square" ->
                     jsonDecoder.json.decodeFromJsonElement(Square.serializer(), obj)
                 else -> throw kotlinx.serialization.SerializationException(
-                    "Unknown Shape discriminator value: '$discriminator'",
+                    "Unknown discriminator value '$discriminator' for Shape",
                 )
             }
         }

@@ -1617,6 +1617,8 @@ A C# `anyOf` also has a typed factory per variant (`ReadingLevel.FromLong`), as 
 
 No text carries parser detail or the name of a class of the platform.
 
+Go writes the two discriminator texts and the CA texts with a lowercase first letter, because its linter (ST1005) refuses a capitalised error string; that is the one forced difference.
+
 ## D403: Behaviour that was left to each SDK
 
 **Context.** Several cases had no shared rule, and each SDK did something different ([#735](https://github.com/mridang/openapi-generator-plus/issues/735), [#749](https://github.com/mridang/openapi-generator-plus/issues/749), [#754](https://github.com/mridang/openapi-generator-plus/issues/754), [#755](https://github.com/mridang/openapi-generator-plus/issues/755), [#719](https://github.com/mridang/openapi-generator-plus/issues/719), [#801](https://github.com/mridang/openapi-generator-plus/issues/801), [#802](https://github.com/mridang/openapi-generator-plus/issues/802), [#806](https://github.com/mridang/openapi-generator-plus/issues/806)).
@@ -1644,6 +1646,32 @@ No text carries parser detail or the name of a class of the platform.
 - A per-call `Cookie` header is joined with the cookie credentials of the authenticator and does not replace them: `Cookie: x=1; sid=abc` (the credential is last). This is the one exception to D21, because a cookie header carries several independent cookies.
 - Several cookie credentials are written in the order of the security requirement, never sorted, and an empty `Cookie` header from the caller is treated as absent.
 - The API class carries the tag description and the tag's external documentation in every SDK that has a class (Dart documents the class, not the interface), and a deprecated operation is marked on the interface member wherever the language has one (Go and Python included).
+
+## D420: A bad CA certificate file is refused where the client is made, with the text of D79
+
+**Context.** A CA certificate file that is missing or does not parse was refused when the options were built in Go and Rust and when the client was made in the other ten SDKs, and the reason for a file with no PEM block had three forms ([#763](https://github.com/mridang/openapi-generator-plus/issues/763)). D73 did not name the point.
+
+**Options.** (1) Refuse at the options build in all twelve, which means reading a file in a value builder. (2) Refuse when the client is made in all twelve. (3) Refuse when the client is made, and where the client constructor cannot fail or the options already hold the parsed bytes, refuse when the options are built.
+
+**Decision.** Option 3. The point is the construction of the client, the first step that can fail before a request is sent. Go (`NewDefaultApiClient` returns no error) and Rust (the options hold the certificate bytes) refuse it in `Build()` of the options, which is the step that makes the same options usable by a client. The text is the one of D79 in all twelve: `failed to read CA certificate from "<path>": <cause>` for a file that cannot be read, and `failed to parse CA certificate from "<path>": no PEM blocks found` for a file that holds no `-----BEGIN ` marker. A file that holds a marker and does not parse says the cause of the platform. The words `or unparseable` are not used.
+
+**Consequences.** Java, Kotlin and Python now say `no PEM blocks found` for a file with no PEM block; their tests compare the whole text.
+
+## D421: A supplied HTTP client refuses a proxy, a CA path and `verifySsl(false)`, with one sentence
+
+**Context.** The SDKs refused a supplied HTTP client combined with settings for different sets of settings, at different points and with a sentence of their own ([#764](https://github.com/mridang/openapi-generator-plus/issues/764)). Shared rule S9 and row `lifecycle041` say "proxy, TLS verification or redirect settings".
+
+**Decision.** The set is the proxy, a CA path and `verifySsl(false)`: eight SDKs refuse exactly these, and they are the settings the native client owns and the SDK cannot apply to it afterwards. A redirect setting is not refused: the SDK applies its own redirect policy to a supplied client (Dart, Node) or the setting is a no-op for the caller and the redirect settings of the supplied client stay with it. The refusal is raised when the options are built. The sentence is `A supplied <NativeClient> owns its proxy and TLS settings; do not combine it with proxy, caCertPath or verifySsl(false)`, where `<NativeClient>` is the name of the native client type (`HttpClient`, `HttpClient`, `fetch`, `Net::HTTP`, `URLSession`, `reqwest::Client`, ...) and the setting names are those of the language.
+
+**Consequences.** Swift and Rust drop the redirect refusal; Python and Rust move their refusal from the client constructor to the options build; every SDK words the refusal as above. Not yet implemented in the templates: the issue stays open.
+
+## D422: The generic OAuth 2 authenticators take the client id as an argument and read no environment
+
+**Context.** Dart and Elixir read the client id and secret from the environment when none is given, and the other ten require them ([#756](https://github.com/mridang/openapi-generator-plus/issues/756)); the constructors also differ in shape.
+
+**Decision.** The generic OAuth 2 authenticators (password, client credentials, authorization code, device) require the client id and read nothing from the environment, as ten SDKs do. The environment fallback stays where a generated scheme class builds its authenticator from the scheme name (F862). Optional values (client secret, refresh URL, scopes) are optional in every language with the idiom of the language: Go and Rust take the refresh URL as a string where the empty string means none. Dart takes the positional shape of D191.
+
+**Consequences.** Dart and Elixir remove the environment fallback from the generic authenticators. Not yet implemented in the templates: the issue stays open.
 
 ## D430: Three-state optional and nullable properties are an opt-in of PATCH request bodies (built as D460)
 

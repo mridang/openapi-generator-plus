@@ -78,7 +78,7 @@ sealed interface Vessel {
                         as? kotlinx.serialization.json.JsonPrimitive
                 )?.content
                     ?: throw kotlinx.serialization.SerializationException(
-                        "Vessel is missing the 'vesselType' discriminator property",
+                        "Missing discriminator property 'vesselType' in Vessel",
                     )
             return when (discriminator) {
                 "boat" ->
@@ -86,7 +86,7 @@ sealed interface Vessel {
                 "ship" ->
                     jsonDecoder.json.decodeFromJsonElement(Ship.serializer(), obj)
                 else -> throw kotlinx.serialization.SerializationException(
-                    "Unknown Vessel discriminator value: '$discriminator'",
+                    "Unknown discriminator value '$discriminator' for Vessel",
                 )
             }
         }

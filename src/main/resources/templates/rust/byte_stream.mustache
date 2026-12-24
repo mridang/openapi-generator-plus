@@ -101,7 +101,7 @@ impl ByteStream {
 /// The failure of a read on a stream the caller has closed.
 fn read_after_close() -> Box<dyn std::error::Error + Send + Sync> {
     Box::new(crate::errors::ConfigurationException::InvalidState(
-        "ByteStream has been closed and can no longer be read".to_string(),
+        "The byte stream is closed".to_string(),
     ))
 }
 

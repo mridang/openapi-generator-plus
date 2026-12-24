@@ -142,13 +142,13 @@ module Petstore::Client
           # SDKs already strict; we promote the other 7 here).
           if discriminator_value.nil?
             raise ::Petstore::Client::Errors::SerializationException,
-                  "Missing discriminator '#{openapi_discriminator_name}' for ConstUnion"
+                  "Missing discriminator property '#{openapi_discriminator_name}' in ConstUnion"
           end
 
           klass_name = openapi_discriminator_mapping[discriminator_value.to_s]
           unless klass_name
             raise ::Petstore::Client::Errors::SerializationException,
-                  "Unknown discriminator value for ConstUnion: '#{discriminator_value}'"
+                  "Unknown discriminator value '#{discriminator_value}' for ConstUnion"
           end
 
           ::Petstore::Client::ObjectSerializer.convert_to_type(data, klass_name.to_s)
