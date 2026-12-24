@@ -183,10 +183,10 @@ public final class PythonSdkView {
         return OptionalBlock.when(has("generateTests"));
     }
 
-    /** The authors line of the manifest, as no item or one. */
+    /** The authors line of the manifest, as no item or one: the authors option, or else the contact of the document. */
     public List<String> authorsLines() {
         if (!has("hasAuthors")) {
-            return List.of();
+            return OptionalBlock.of(contactAuthor());
         }
         final StringBuilder authors = new StringBuilder("authors = [");
         for (final Map<String, Object> author : authorNames()) {
@@ -194,6 +194,25 @@ public final class PythonSdkView {
                     .append(Objects.toString(author.get("separator"), ""));
         }
         return List.of(authors.append(']').toString());
+    }
+
+    /** The contact of the document as the one author of the manifest, or null when it names nobody. */
+    @Nullable
+    private String contactAuthor() {
+        final List<String> fields = new ArrayList<>();
+        if (has("infoContactName")) {
+            fields.add("name = \"" + manifestText("infoContactName") + "\"");
+        }
+        // The build backend refuses an address with no @ sign.
+        if (text("infoContactEmail").contains("@")) {
+            fields.add("email = \"" + manifestText("infoContactEmail") + "\"");
+        }
+        return fields.isEmpty() ? null : "authors = [{ " + String.join(", ", fields) + " }]";
+    }
+
+    /** A value of the document as the body of a quoted manifest string. */
+    private String manifestText(String key) {
+        return PythonModelDescriptor.DESCRIPTOR.stringBody(text(key), '"');
     }
 
     /** The authors line of the readme, as no item or one. */

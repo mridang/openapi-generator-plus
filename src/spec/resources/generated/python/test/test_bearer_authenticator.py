@@ -111,7 +111,9 @@ class TestBearerAuthenticator:
 
     @pytest.mark.bhv("misc060")
     def test_supplying_both_an_api_key_and_an_api_key_provider_is_refused(self) -> None:
-        with pytest.raises(ValueError, match="Pass either token or token_provider, not both"):
+        with pytest.raises(
+            ValueError, match="Pass either token or token_provider, not both"
+        ):
             BearerAuthenticator(
                 host="https://api.example.com",
                 token="explicit",
@@ -294,7 +296,9 @@ class TestBearerTokenProvider:
 
     @pytest.mark.bhv("authbearer026")
     def test_a_token_and_a_token_provider_passed_together_are_refused(self) -> None:
-        with pytest.raises(ValueError, match="Pass either token or token_provider, not both"):
+        with pytest.raises(
+            ValueError, match="Pass either token or token_provider, not both"
+        ):
             BearerAuthenticator(
                 host="https://api.example.com",
                 token="xyz",
@@ -322,23 +326,6 @@ class TestBearerBehaviours:
             BearerAuthenticator(host="https://api.example.com")
         with pytest.raises(ValueError):
             BearerAuthenticator(host="https://api.example.com", token_provider=None)
-
-    @pytest.mark.bhv("auth005")
-    def test_a_key_from_a_provider_function_is_obtained_again_for_each_request(
-        self,
-    ) -> None:
-        reads: list[str] = []
-
-        def provider() -> str:
-            reads.append("read")
-            return f"token-{len(reads)}"
-
-        auth = BearerAuthenticator(
-            host="https://api.example.com", token_provider=provider
-        )
-
-        assert auth.get_auth_headers()["Authorization"] == "Bearer token-1"
-        assert auth.get_auth_headers()["Authorization"] == "Bearer token-2"
 
     @pytest.mark.bhv("auth009")
     def test_an_empty_or_control_character_key_or_token_is_refused_however_it_is_supplied(

@@ -156,6 +156,11 @@ public final class PythonOperationView {
         return operation.isDeprecated;
     }
 
+    /** The sentence that marks a deprecated operation in the one-line text of its protocol, or none. */
+    public String deprecatedSentence() {
+        return operation.isDeprecated ? " This operation is deprecated." : "";
+    }
+
     public boolean typedErrors() {
         return flag("hasErrorSchemaResponses");
     }

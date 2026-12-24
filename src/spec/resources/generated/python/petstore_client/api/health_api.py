@@ -29,7 +29,7 @@ from .options.probe_health_options import ProbeHealthOptions
 
 
 class HealthApiProtocol(Protocol):
-    """The contract of :class:`HealthApi`: every operation of the health API group and its
+    """The contract of :class:`HealthApi`: every operation of the Health API group and its
     ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
@@ -66,7 +66,7 @@ class HealthApiProtocol(Protocol):
 
 
 class HealthApi(BaseApi):
-    r"""HealthApi provides methods for the health API group.
+    r"""HealthApi provides methods for the Health API group.
     Liveness of the service, with no model in its operations
     """
 

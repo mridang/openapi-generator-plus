@@ -23,7 +23,7 @@ from pydantic import (
     model_validator,
 )
 
-from petstore_client._types import ApiModel, hash_model, lenient_init
+from petstore_client._types import ApiModel, hash_union, lenient_init, same_union
 
 
 class SlotChoice2(ApiModel):
@@ -60,8 +60,11 @@ class SlotChoice2(ApiModel):
         protected_namespaces=(),
     )
 
+    def __eq__(self, other: object) -> bool:
+        return same_union(self, other)
+
     def __hash__(self) -> int:
-        return hash_model(self)
+        return hash_union(self)
 
     @model_validator(mode="wrap")
     @classmethod
@@ -112,12 +115,12 @@ class SlotChoice2(ApiModel):
             else:
                 super().__init__(actual_instance=arg, matched_instances=[arg])
         else:
+            # An empty wrapper holds nothing; it is refused when it is serialized.
+            kwargs.setdefault("actual_instance", None)
             super().__init__(**kwargs)
 
     @field_validator("actual_instance")
     def actual_instance_must_validate_anyof(cls, v: Any) -> Any:
-        if v is None:
-            return v
         match = 0
         if isinstance(v, SlotChoice):
             match += 1
