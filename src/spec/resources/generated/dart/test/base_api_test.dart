@@ -10430,6 +10430,18 @@ void main() {
         ).invokeApi(method: 'POST', path: '/x');
         expect(keys(), equals(['from-hook', 'from-hook']));
 
+        /* A request to an endpoint the document does not describe is a call like any other. */
+        seen.clear();
+        statuses = [503, 200];
+        final told = _RetryHook('request', []);
+        await apiOf(
+          named(),
+          hook: told,
+        ).invokeRequest(method: 'post', path: '/x', body: {'a': 1});
+        expect(keys(), hasLength(2));
+        expect(keys().toSet().single, isNotNull);
+        expect(told.retries.single.statusCode, equals(503));
+
         /* A credential header stays a credential when it is named as the idempotency header. */
         seen.clear();
         statuses = [307, 200];
