@@ -12,7 +12,7 @@ defmodule PetstoreClient.ServerVariableTest do
     end
 
     @tag bhv: "servers015"
-    test "allows a null description" do
+    test "a null description is allowed" do
       variable = %ServerVariable{default_value: "v1", description: nil}
 
       assert variable.description == nil

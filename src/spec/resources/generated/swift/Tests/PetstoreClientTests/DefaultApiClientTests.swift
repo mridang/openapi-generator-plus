@@ -186,7 +186,7 @@ import Testing
   }
 
   // bhv: redirects008
-  @Test("returns redirect when disabled")
+  @Test("a redirect response is returned to the caller when following redirects is disabled")
   func testReturnsRedirectWhenDisabled() async throws {
     let transport = try TransportOptionsBuilder().followRedirects(false).build()
     #expect(!(transport.followRedirects))
@@ -360,7 +360,7 @@ import Testing
 
   /* A 3xx response that has no Location header is returned to the caller as the final response. */
   // bhv: misc225
-  @Test("a 3 xx response with no location header is returned to the caller as the final response")
+  @Test("a 3xx response with no location header is returned to the caller as the final response")
   func testA3xxResponseWithNoLocationHeaderIsReturnedToTheCallerAsTheFinalResponse() async throws {
     let transport = try TransportOptionsBuilder().followRedirects(true).build()
     let (client, origin) = try makeClient(transport: transport) { _ in (Data(), 302, [:]) }
@@ -406,7 +406,7 @@ import Testing
 
   /* An ISO-8859-1 error response body decodes to UTF-8 text in the error. */
   // bhv: misc237
-  @Test("an ISO 88591 error response body decodes to UTF 8 text in the error")
+  @Test("an ISO 88591 error response body decodes to UTF-8 text in the error")
   func testAnISO88591ErrorResponseBodyDecodesToUTF8TextInTheError() async throws {
     let (client, origin) = try makeClient(transport: nil) { _ in
       (
@@ -478,7 +478,7 @@ import Testing
 
   /* The request-id header carries a UUID v4 when enabled and is omitted when disabled. */
   // bhv: misc273
-  @Test("the request id header carries AUUIDV 4 when enabled and is omitted when disabled")
+  @Test("the request id header carries a UUIDv4 when enabled and is omitted when disabled")
   func testTheRequestIdHeaderCarriesAUUIDV4WhenEnabledAndIsOmittedWhenDisabled() async throws {
     var enabled: String?
     var disabled: String?
@@ -503,7 +503,7 @@ import Testing
 
   /* A non-2xx response is returned to the caller with its status code intact. */
   // bhv: misc274
-  @Test("a non 2 xx response is returned to the caller with its status code intact")
+  @Test("a non 2xx response is returned to the caller with its status code intact")
   func testANon2xxResponseIsReturnedToTheCallerWithItsStatusCodeIntact() async throws {
     let (client, origin) = try makeClient { _ in
       (Data("{}".utf8), 418, ["Content-Type": "application/json"])
@@ -933,7 +933,7 @@ import Testing
 
   /* The identity provider is another origin: discovery never carries the API's default headers. */
   // bhv: redirects016
-  @Test("no default headers leaves the transport default headers off a request")
+  @Test("a request that opts out of default headers sends none of the transport default headers")
   func testNoDefaultHeadersLeavesTheTransportDefaultHeadersOffARequest() async throws {
     let transport = try TransportOptionsBuilder()
       .defaultHeader(name: "Authorization", value: "Bearer api-token")
@@ -1086,7 +1086,7 @@ private final class HopCounter: @unchecked Sendable {
 
   /* Each Set-Cookie line of a response is its own value, kept whole and in the order received, and out of the joined value. */
   // bhv: transport097
-  @Test("every Set-Cookie line is kept apart, in order")
+  @Test("each Set-Cookie response line stays its own value, in order, and get returns the first")
   func testEverySetCookieLineIsKeptApartInOrder() async throws {
     let response = try await DefaultApiClient().sendRequest(
       method: "GET", url: "\(chasmHttpUrl)/test/response-headers", headers: [:], body: nil)
@@ -1245,7 +1245,7 @@ private final class HopCounter: @unchecked Sendable {
      mock server's certificate is signed by the fixture CA, which no system trusts, and a retried call would wait
      at least 1.1 seconds of backoff before its second attempt. */
   // bhv: misc170
-  @Test("ATLS or certificate failure is a network error on the first attempt and is never retried")
+  @Test("a TLS or certificate failure is a network error on the first attempt and is never retried")
   func testATLSOrCertificateFailureIsANetworkErrorOnTheFirstAttemptAndIsNeverRetried() async throws
   {
     let client = try DefaultApiClient(
@@ -1337,7 +1337,7 @@ private final class HopCounter: @unchecked Sendable {
 
   /* A client built with the default options follows a redirect, because nothing suppresses it. */
   // bhv: redirects017
-  @Test("a redirect is followed when redirect following is not suppressed")
+  @Test("a redirect is followed when the call does not suppress redirects")
   func testARedirectIsFollowedWhenRedirectFollowingIsNotSuppressed() async throws {
     let client = try DefaultApiClient(transportOptions: nil)
     let response = try await client.sendRequest(
@@ -1676,7 +1676,7 @@ private final class HopCounter: @unchecked Sendable {
 
   /* A zstd body whose frame declares no decoded size is decoded completely, whatever its expansion ratio. */
   // bhv: transport075
-  @Test("a zstd frame with no declared size is decoded completely")
+  @Test("a zstd body whose frame does not declare its size is decoded whatever the expansion ratio")
   func testAZstdFrameWithNoDeclaredSizeIsDecodedCompletely() async throws {
     /* One frame of 174 bytes that expands to five million letters a, written by a streaming encoder so the
        frame header carries no content size. */
@@ -1887,7 +1887,7 @@ private final class HopCounter: @unchecked Sendable {
 
   /* A final 3xx without a Location, reached when the redirect budget is used up, is returned. */
   // bhv: redirects023
-  @Test("returns the last 3 xx without a location when the redirect budget is used up")
+  @Test("the client returns the last 3xx without a Location when the redirect budget is used up")
   func testReturnsTheLast3xxWithoutALocationWhenTheRedirectBudgetIsUsedUp() async throws {
     let server = try LoopbackServer { _, position in
       position == 1 ? .redirect(302, to: "/landing") : .redirect(302, to: nil)
@@ -1975,7 +1975,7 @@ private final class HopCounter: @unchecked Sendable {
 
   /* A 303 drops the request body and its Content-Length; a 307 forwards the body unchanged. */
   // bhv: misc223
-  @Test("a redirect that turns the follow up into AGET drops the body and its length")
+  @Test("a redirect that turns the follow up into a GET drops the body and its length")
   func testARedirectThatTurnsTheFollowUpIntoAGETDropsTheBodyAndItsLength() async throws {
     let dropped = try await followUp(
       status: 303, method: "POST", headers: ["Content-Type": "application/json"],

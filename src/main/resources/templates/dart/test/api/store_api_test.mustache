@@ -403,7 +403,7 @@ void main() {
       }
     });
 
-    test('get order by tracking id puts the lowercase uuid in the path', tags: ['operations124'], () async {
+    test('test get order by tracking id puts the lowercase uuid in the path', tags: ['operations124'], () async {
       String? path;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -526,7 +526,7 @@ void main() {
       );
     });
 
-    test('a 404 response header is read into its own typed headers type', tags: ['headers802'], () {
+    test('a header declared on a 404 response is read in its declared type whatever the case of its name, and an absent one stays empty', tags: ['headers802'], () {
       final headers = GetMemo404ResponseHeaders.from(ResponseHeaders.fromMap({'x-request-id': 'r1', 'RETRY-AFTER': '7'}));
 
       expect(headers.xRequestId, equals('r1'));
@@ -534,7 +534,7 @@ void main() {
       expect(GetMemo404ResponseHeaders.from(ResponseHeaders.fromMap({})).xRequestId, isNull);
     });
 
-    test('a 5XX response header is read into its own typed headers type', tags: ['headers803'], () {
+    test('a header declared on a 5XX response is read in its declared type, and an absent one stays empty', tags: ['headers803'], () {
       final headers = GetMemoServerResponseHeaders.from(ResponseHeaders.fromMap({'x-trace-id': 't1'}));
 
       expect(headers.xTraceId, equals('t1'));
@@ -943,7 +943,7 @@ void main() {
       }
     });
 
-    test('get defaults applies the schema defaults to missing fields', tags: ['operations123'], () async {
+    test('test get defaults applies the schema defaults to missing fields', tags: ['operations123'], () async {
       final server = await _serveJson('{}');
       try {
         final defaults = await _storeApiFor(server).getDefaults(null);

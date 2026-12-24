@@ -373,7 +373,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
   @Test
   @Tag("authoauthtwoauthcode010")
-  @DisplayName("exchange code rejects empty code")
+  @DisplayName("exchanging an empty authorization code is refused")
   void exchangeCodeRejectsEmptyCode() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(

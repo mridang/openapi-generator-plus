@@ -527,7 +527,7 @@ describe('DefaultApiClient CA certificate fail-fast', () => {
   });
 
   // bhv: errors041
-  it('non existent caCertPath throws ArgumentError at construction', () => {
+  it('a CA certificate path that does not exist raises an argument error at construction', () => {
     // ca-cert-fail-fast: an explicitly configured CA certificate path that
     // cannot be read or parsed must fail fast at construction with a
     // TypeError rather than silently falling back to the system trust store
@@ -580,7 +580,7 @@ describe('DefaultApiClient CA certificate fail-fast', () => {
   });
 
   // bhv: errors039
-  it('garbage PEM caCertPath throws ArgumentError at construction', () => {
+  it('garbage PEM caCertPath raises ArgumentError at construction', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ca-cert-'));
     const garbage = path.join(dir, 'garbage.pem');
     fs.writeFileSync(garbage, 'this is not a certificate');
@@ -724,7 +724,7 @@ describe('DefaultApiClient transport-failure responseHeaders', () => {
   });
 
   // bhv: transport031
-  it('connect deadline raises network timeout exception', async () => {
+  it('a connect deadline raises a network timeout error', async () => {
     /* The client sets one deadline of its own, `AbortSignal.timeout`, which
      * rejects with a DOMException named TimeoutError. undici times the
      * connect, headers and body phases separately and reports each as a
@@ -780,7 +780,7 @@ describe('DefaultApiClient transport-failure responseHeaders', () => {
   });
 
   // bhv: clock002
-  it('the per call deadline is read on the injected clock and ends the call when that clock passes it', async () => {
+  it('a call whose credential fetch moves the injected clock past its timeout fails before it is sent', async () => {
     const hanging = neverAnsweringFetch();
     const clock = new FakeClock();
     const client = new DefaultApiClient(TransportOptions.builder().fetch(hanging.stub).maxRetries(0).build(), clock);
@@ -948,7 +948,7 @@ describe('DefaultApiClient transport-failure responseHeaders', () => {
   });
 
   // bhv: langnode064
-  it('a client used after close throws an invalid state error', async () => {
+  it('a client used after close raises an invalid state error', async () => {
     // A wrong call order is a programming error, not an SDK error.
     const client = new DefaultApiClient();
     await client.close();
@@ -963,7 +963,7 @@ describe('DefaultApiClient transport-failure responseHeaders', () => {
   });
 
   // bhv: errors040
-  it('malformed request URL raises ArgumentError', async () => {
+  it('a malformed request URL raises an invalid argument error', async () => {
     const client = new DefaultApiClient();
     let caught: unknown;
     try {
@@ -1027,13 +1027,13 @@ describe('DefaultApiClient.decodeBody charset handling', () => {
   });
 
   // bhv: serializationwire034
-  it('defaults to UTF 8 when no charset is declared', () => {
+  it('a response body with no declared charset is decoded as UTF-8', () => {
     const buf = Buffer.from([0xC3, 0xA9]);
     expect(DefaultApiClient.decodeBody(buf, 'text/plain')).toBe('é');
   });
 
   // bhv: serializationwire035
-  it('falls back to utf8 when charset is unknown', () => {
+  it('a response body with an unknown charset is decoded as UTF-8', () => {
     const buf = Buffer.from([0xC3, 0xA9]);
     expect(() =>
       DefaultApiClient.decodeBody(buf, 'text/plain; charset=not-a-real-charset')
@@ -1127,7 +1127,7 @@ describe('DefaultApiClient.buildContentDisposition multipart filename safety', (
   });
 
   // bhv: serializationwire044
-  it('multipart filename non ascii emits rfc 5987', () => {
+  it('a non-ASCII multipart filename is sent with an RFC 5987 encoded form', () => {
     const header = DefaultApiClient.buildContentDisposition('file', '日本.pdf');
     expect(header).toContain("filename*=UTF-8''%E6%97%A5%E6%9C%AC.pdf");
     expect(header).toMatch(/filename="[^"]*\.pdf"/);
@@ -1440,7 +1440,7 @@ describe('DefaultApiClient multipart wire form (canonical behaviors #4, #5)', ()
   });
 
   // bhv: serializationwire046
-  it('multipart non ascii field name preserved as utf8', async () => {
+  it('a multipart field name with non-ASCII characters stays UTF-8 in the part header', async () => {
     const { url, getBody, close } = await captureRawBody();
     try {
       const client = new DefaultApiClient();
@@ -1475,7 +1475,7 @@ describe('DefaultApiClient.mimeTypeForFilename per-part MIME sniffing', () => {
   });
 
   // bhv: serializationwire036
-  it('is case insensitive on the extension', () => {
+  it('a file extension is matched to its media type without regard to case', () => {
     expect(DefaultApiClient.mimeTypeForFilename('PHOTO.PNG')).toBe('image/png');
   });
 
@@ -1497,7 +1497,7 @@ describe('DefaultApiClient.mimeTypeForFilename per-part MIME sniffing', () => {
  */
 describe('SENSITIVE_HEADER_NAMES allowlist', () => {
   // bhv: transport057
-  it('sensitive header names includes static triple', () => {
+  it('the sensitive header names include Authorization, Cookie and Proxy-Authorization', () => {
     expect(SENSITIVE_HEADER_NAMES.has('authorization')).toBe(true);
     expect(SENSITIVE_HEADER_NAMES.has('cookie')).toBe(true);
     expect(SENSITIVE_HEADER_NAMES.has('proxy-authorization')).toBe(true);
@@ -1641,7 +1641,7 @@ describe('cross-origin redirect strips API-key headers', () => {
   });
 
   // bhv: redirects052
-  it('a redirect to a different origin removes Authorization Cookie and secret headers', async () => {
+  it('a redirect to a different origin removes authorization cookie and secret headers', async () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().followRedirects(true).defaultHeaders({ 'X-Client-Secret': 'shh' }).build(),
     );
@@ -2529,7 +2529,7 @@ describe('redirect responses release their body', () => {
   });
 
   // bhv: redirects014
-  it('no redirect false follows redirects as before', async () => {
+  it('a call that does not turn redirects off follows redirects as before', async () => {
     const cancelled: string[] = [];
     global.fetch = (async (): Promise<Response> =>
       redirectWithTrackedBody('file:///etc/passwd', 'refused', cancelled)) as typeof fetch;
@@ -2647,7 +2647,7 @@ describe('redirect exhaustion throws', () => {
   });
 
   // bhv: redirects026
-  it('throws ApiException when maxRedirects is exceeded', async () => {
+  it('exceeding the redirect limit raises an API error', async () => {
     let n = 0;
     global.fetch = (async (): Promise<Response> => {
       n++;
@@ -2673,7 +2673,7 @@ describe('redirect exhaustion throws', () => {
   });
 
   // bhv: redirects023
-  it('the client returns the last 3xx without a location when the redirect budget is used up', async () => {
+  it('the client returns the last 3xx without a Location when the redirect budget is used up', async () => {
     let n = 0;
     global.fetch = (async (): Promise<Response> => {
       n++;
@@ -2697,7 +2697,7 @@ describe('redirect exhaustion throws', () => {
  */
 describe('use-after-close', () => {
   // bhv: lifecycle023
-  it('calling send after close throws the invalid state error', async () => {
+  it('sending a request after the client is closed raises the invalid-state error', async () => {
     const client = new DefaultApiClient();
     await client.close();
     const error = await client
@@ -2922,7 +2922,7 @@ describe('request header and byte body handling', () => {
   });
 
   // bhv: redirects016
-  it('no Default Headers leaves the transport default headers off a request', async () => {
+  it('a request that opts out of default headers sends none of the transport default headers', async () => {
     let seen: Record<string, string> = {};
     global.fetch = (async (_url: unknown, init: { headers: Record<string, string> }) => {
       seen = init.headers;
@@ -3034,7 +3034,7 @@ describe('body-read error is wrapped in NetworkError', () => {
     });
 
     // bhv: errors038
-    it('a body truncated after the headers throws NetworkError with status 0', async () => {
+    it('a body truncated after the headers raises NetworkError with status 0', async () => {
       const client = new DefaultApiClient();
       const error = await client
         .sendRequest('GET', `${brokenUrl}/truncated`, {}, null)
@@ -3046,7 +3046,7 @@ describe('body-read error is wrapped in NetworkError', () => {
     });
 
     // bhv: transport029
-    it('a response body that stalls after the headers throws NetworkTimeoutException', async () => {
+    it('a response body that stalls after the headers raises a network timeout error', async () => {
       const client = new DefaultApiClient(TransportOptions.builder().timeout(300).build());
       const error = await client
         .sendRequest('GET', `${brokenUrl}/stalled`, {}, null)
@@ -3698,7 +3698,7 @@ describe('automatic retries (TransportOptions.maxRetries)', () => {
   });
 
   // bhv: retries007
-  it('does not replay other statuses', async () => {
+  it('a status other than 401 is not replayed', async () => {
     for (const status of [400, 401, 404, 422, 501]) {
       calls = [];
       const response = await send(clientPlaying([reply(status)]));
@@ -3731,7 +3731,7 @@ describe('automatic retries (TransportOptions.maxRetries)', () => {
   });
 
   // bhv: retries019
-  it('the retry budget starts afresh for every call', async () => {
+  it('the timeout budget starts afresh for every call', async () => {
     const client = clientPlaying([reply(503)]);
     await send(client);
     await send(client);
@@ -3767,7 +3767,7 @@ describe('automatic retries (TransportOptions.maxRetries)', () => {
   });
 
   // bhv: retries018
-  it('maxRetries 0 sends the request once', async () => {
+  it('a retry limit of 0 sends the request once', async () => {
     const response = await send(clientPlaying([reply(503)], (builder) => builder.maxRetries(0)));
 
     expect(response.statusCode).toBe(503);
@@ -3866,7 +3866,7 @@ describe('automatic retries (TransportOptions.maxRetries)', () => {
   });
 
   // bhv: retries022
-  it('retry After as an HTTP date is honoured', async () => {
+  it('a Retry-After header given as an HTTP date is honoured', async () => {
     const at = new Date(Date.now() + 30_000).toUTCString();
 
     await send(clientPlaying([reply(503, { 'Retry-After': at }), reply(200)], (builder) => builder.timeout(null)));
@@ -3888,7 +3888,7 @@ describe('automatic retries (TransportOptions.maxRetries)', () => {
   });
 
   // bhv: retries023
-  it('retry After is capped at 60 seconds', async () => {
+  it('a Retry-After delay is capped at 60 seconds', async () => {
     await send(clientPlaying([reply(503, { 'Retry-After': '3600' }), reply(200)], (builder) => builder.timeout(null)));
 
     expect(delays).toEqual([60_000]);
@@ -4729,7 +4729,7 @@ describe('DefaultApiClient transport and multipart behaviours', () => {
   });
 
   // bhv: serialization119
-  it('a response body decodes with its declared charset falling back to UTF 8', () => {
+  it('a response body decodes with its declared charset falling back to UTF-8', () => {
     expect(DefaultApiClient.decodeBody(Buffer.from([0xe9]), 'text/plain; charset=iso-8859-1')).toBe('é');
     expect(DefaultApiClient.decodeBody(Buffer.from('é', 'utf-8'), 'text/plain')).toBe('é');
     expect(DefaultApiClient.decodeBody(Buffer.from('hi', 'utf-8'), 'text/plain; charset=bogus-label')).toBe('hi');
@@ -4770,7 +4770,7 @@ describe('DefaultApiClient transport and multipart behaviours', () => {
   });
 
   // bhv: serialization126
-  it('a non ASCII multipart field name is preserved as UTF 8 in the part header', async () => {
+  it('a non ASCII multipart field name is preserved as UTF-8 in the part header', async () => {
     const { url, getBody, close } = await captureRawMultipart();
     try {
       await new DefaultApiClient().sendRequest('POST', url, {}, { 'nom-é': 'x' });
@@ -4896,7 +4896,7 @@ describe('DefaultApiClient redirect and body misc behaviours', () => {
   });
 
   // bhv: misc237
-  it('an ISO 8859 1 error response body decodes to UTF 8 text in the error', async () => {
+  it('an ISO 8859 1 error response body decodes to UTF-8 text in the error', async () => {
     global.fetch = (async (): Promise<Response> => new Response(new Uint8Array([0xE9]), {
       status: 400,
       headers: { 'Content-Type': 'text/plain; charset=ISO-8859-1' },

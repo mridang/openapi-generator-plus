@@ -326,7 +326,7 @@ async fn the_authorization_url_always_requests_the_openid_scope_once() {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc010 */
-async fn the_discovery_document_is_fetched() {
+async fn the_open_id_connect_authenticator_fetches_the_discovery_document() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
         r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
@@ -430,7 +430,7 @@ async fn does_not_send_the_transport_default_headers_to_the_discovery_endpoint()
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc027 */
-async fn discovery_that_returns_a_non_2xx_status_raises_an_error() {
+async fn a_discovery_response_with_a_non_2xx_status_raises_an_error() {
     let client = Arc::new(FakeApiClient::new());
     // Server returns 500 with an HTML body that is not valid discovery JSON.
     client.enqueue("<html><body>Internal Server Error</body></html>", 500);
@@ -451,7 +451,7 @@ async fn discovery_that_returns_a_non_2xx_status_raises_an_error() {
 /// A 404 from discovery is a `NotFoundException`.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc007 */
-async fn a_404_from_the_discovery_endpoint_raises_a_not_found_error() {
+async fn a_discovery_response_with_status_404_raises_the_not_found_error() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue("missing", 404);
     let mut auth = create_authenticator();
@@ -680,7 +680,7 @@ async fn a_discovery_document_without_a_token_endpoint_is_refused() {
 
 #[tokio::test]
 /* bhv: authoauthtwotokenmgr030 */
-async fn throws_when_no_api_client_injected() {
+async fn raises_when_no_api_client_injected() {
     let auth = create_authenticator();
 
     let err = auth

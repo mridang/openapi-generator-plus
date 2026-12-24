@@ -91,7 +91,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
 
   @Test
   @Tag("authoauthtwoclientcred013")
-  @DisplayName("sends scopes")
+  @DisplayName("the token request sends the configured scopes")
   void sendsScopes() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
@@ -386,7 +386,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
 
   @Test
   @Tag("authoauthtwoclientcred003")
-  @DisplayName("caches token across calls")
+  @DisplayName("a fetched token is reused across calls")
   void cachesTokenAcrossCalls() {
     // The token manager caches the access token until expiry, so two
     // consecutive header requests must reuse the same token and issue only

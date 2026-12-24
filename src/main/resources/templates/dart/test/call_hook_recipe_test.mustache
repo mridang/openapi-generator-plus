@@ -218,7 +218,7 @@ void main() {
       expect(sent.single.containsKey('traceparent'), isFalse);
     });
 
-    test('the span ends exactly once also when the call throws', tags: ['telemetry013'], () async {
+    test('the span ends exactly once, also when the call fails', tags: ['telemetry013'], () async {
       final setup = _Setup(status: 500, maxRetries: 0);
 
       await expectLater(setup.call(), throwsA(isA<InternalServerErrorException>()));

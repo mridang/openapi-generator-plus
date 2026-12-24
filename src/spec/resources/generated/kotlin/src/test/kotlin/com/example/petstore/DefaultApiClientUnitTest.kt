@@ -103,7 +103,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("transport052")
-        @DisplayName("sends an empty User Agent header when the option is the empty string")
+        @DisplayName("sends an empty User-Agent header when the option is the empty string")
         fun sendsEmptyUserAgentWhenOptionIsEmpty() {
             var capturedUserAgent: String? = "unset"
             val client =
@@ -124,7 +124,7 @@ class DefaultApiClientUnitTest {
     inner class RequestIdInjection {
         @Test
         @Tag("transport043")
-        @DisplayName("injects request id")
+        @DisplayName("a request id header is added when request id injection is turned on")
         fun injectsRequestId() {
             var capturedRequestId: String? = null
             val client =
@@ -312,7 +312,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("misc273")
-        @DisplayName("the request id header carries AUUIDV 4 when enabled and is omitted when disabled")
+        @DisplayName("the request id header carries a UUIDv4 when enabled and is omitted when disabled")
         fun theRequestIdHeaderCarriesAUUIDV4WhenEnabledAndIsOmittedWhenDisabled() =
             runBlocking<Unit> {
                 var enabledRequestId: String? = null
@@ -477,7 +477,7 @@ class DefaultApiClientUnitTest {
     inner class MultipartFilenameDirective {
         @Test
         @Tag("serializationwire044")
-        @DisplayName("a non-ASCII multipart filename is written in the RFC 5987 form")
+        @DisplayName("a non-ASCII multipart filename is sent with an RFC 5987 encoded form")
         fun multipartFilenameNonAsciiEmitsRFC5987() {
             val directive = buildFilenameDirective("日本.pdf")
             assertTrue(
@@ -1379,7 +1379,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("serializationobject183")
-        @DisplayName("handles null")
+        @DisplayName("a response with a declared charset is decoded with it")
         fun handlesANullBody() {
             val engine =
                 FakeEngine { _ ->
@@ -1598,7 +1598,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("redirects015")
-        @DisplayName("a redirect response is returned as is when the call turns redirects off")
+        @DisplayName("a redirect response is returned as is when redirects are turned off for the call")
         fun noRedirectReturns302() {
             var hopCount = 0
             val engine =
@@ -2305,7 +2305,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("redirects026")
-        @DisplayName("throws Api Exception when max Redirects is exceeded")
+        @DisplayName("exceeding the redirect limit raises an API error")
         fun throwsApiExceptionWhenMaxRedirectsIsExceeded() {
             val engine =
                 FakeEngine { _ ->
@@ -2331,7 +2331,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("redirects018")
-        @DisplayName("raises Api Error when the redirect budget is exhausted")
+        @DisplayName("raises API error when the redirect budget is exhausted")
         fun throwsWhenRedirectBudgetExhausted() {
             // Server returns a 302 to itself on every hop. With maxRedirects=2
             // the budget is exhausted while the response is still a 3xx; the
@@ -2435,7 +2435,7 @@ class DefaultApiClientUnitTest {
     inner class ResponseBodyReadError {
         @Test
         @Tag("errors038")
-        @DisplayName("a body truncated after the headers throws Network Error with status 0")
+        @DisplayName("a body truncated after the headers raises NetworkError with status 0")
         fun truncatedBodyAfterHeadersThrowsNetworkExceptionWithStatusZero() {
             val engine =
                 FakeEngine { _ ->
@@ -2463,7 +2463,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("errors043")
-        @DisplayName("wraps a body read failure in Network Exception")
+        @DisplayName("wraps a body read failure in network error")
         fun bodyReadFailureWrappedInNetworkException() {
             // Headers are received (status 200) but the body channel is closed
             // with a failure cause, simulating a connection reset / truncated
@@ -2520,7 +2520,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("misc037")
-        @DisplayName("a response body that is not decoded keeps its Content Length header")
+        @DisplayName("a response body that is not decoded keeps its Content-Length header")
         fun aResponseBodyThatIsNotDecodedKeepsItsContentLengthHeader() {
             val body = "plain body"
             val engine =
@@ -2561,7 +2561,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("transport027")
-        @DisplayName("a decoded body drops the Content Encoding and Content Length headers")
+        @DisplayName("a decoded body drops the Content-Encoding and Content-Length headers")
         fun decodedBodyDropsEncodingAndLength() {
             val gzipped =
                 java.io
@@ -2597,7 +2597,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("retries015")
-        @DisplayName("does not replay a Set Cookie response header on the next request")
+        @DisplayName("does not replay a Set-Cookie response header on the next request")
         fun setCookieIsNeverReplayed() {
             val cookies = mutableListOf<String?>()
             val engine =
@@ -2657,7 +2657,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("errors042")
-        @DisplayName("surfaces Api Error for an unsupported Content Encoding")
+        @DisplayName("surfaces API error for an unsupported Content-Encoding")
         fun unknownContentEncodingWrappedInApiException() {
             // An unrecognised Content-Encoding the client cannot decode must
             // surface a typed ApiException carrying the real status (200), never
@@ -2803,7 +2803,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("transport049")
-        @DisplayName("raw headerless deflate surfaces Api Exception with the real status")
+        @DisplayName("raw headerless deflate surfaces API exception with the real status")
         fun rawDeflateIsRefused() {
             val engine =
                 FakeEngine { _ ->
@@ -2835,7 +2835,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("serializationwire029")
-        @DisplayName("advertises the codecs it can decode in Accept Encoding by default")
+        @DisplayName("advertises the codecs it can decode in Accept-Encoding by default")
         fun advertisesTheSupportedEncodingsByDefault() {
             var acceptEncoding: String? = null
             val client = mockClient(requestCapture = { req -> acceptEncoding = req.headers["Accept-Encoding"] })
@@ -2848,7 +2848,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("transport045")
-        @DisplayName("keeps a caller supplied Accept Encoding")
+        @DisplayName("keeps a caller supplied Accept-Encoding")
         fun callerAcceptEncodingWins() {
             var acceptEncoding: String? = null
             val client = mockClient(requestCapture = { req -> acceptEncoding = req.headers["Accept-Encoding"] })
@@ -2922,7 +2922,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("transport075")
-        @DisplayName("a zstd frame without a declared content size decodes beyond four to one")
+        @DisplayName("a zstd body whose frame does not declare its size is decoded whatever the expansion ratio")
         fun zstdFrameWithoutContentSizeDecodesBeyondFourToOne() {
             withLoopback { baseUrl ->
                 val response =
@@ -2936,7 +2936,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("transport801")
-        @DisplayName("a registered decoder is advertised in Accept Encoding after the built in codecs and decodes it")
+        @DisplayName("a registered decoder is advertised in Accept-Encoding after the built in codecs and decodes it")
         fun aRegisteredDecoderIsAdvertisedInAcceptEncodingAfterTheBuiltInCodecsAndDecodesIt() {
             val options =
                 TransportOptions
@@ -2962,7 +2962,7 @@ class DefaultApiClientUnitTest {
     inner class CharsetParsing {
         @Test
         @Tag("serializationwire036")
-        @DisplayName("is case insensitive on the extension")
+        @DisplayName("a file extension is matched to its media type without regard to case")
         fun matchesTheParameterNameLeniently() {
             assertEquals(Charsets.ISO_8859_1, charsetFor("text/plain; Charset=ISO-8859-1"))
             assertEquals(Charsets.ISO_8859_1, charsetFor("text/plain; CHARSET = \"ISO-8859-1\""))
@@ -3168,7 +3168,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("transport029")
-        @DisplayName("a response body that stalls after the headers throws Network Timeout Exception")
+        @DisplayName("a response body that stalls after the headers raises a network timeout error")
         fun stalledResponseBodyRaisesNetworkTimeoutException() {
             withServer({ exchange ->
                 exchange.sendResponseHeaders(200, 0)
@@ -3460,7 +3460,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("lifecycle023")
-        @DisplayName("calling send after close throws the invalid state error")
+        @DisplayName("sending a request after the client is closed raises the invalid-state error")
         fun sendAfterCloseThrowsIllegalStateException() {
             // Using a client after close() is a wrong call order: the built-in
             // invalid-state error, not an SDK error.
@@ -3581,7 +3581,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("errors039")
-        @DisplayName("garbage PEM ca Cert Path throws Argument Error at construction")
+        @DisplayName("garbage PEM ca cert path raises argument error at construction")
         fun nonPemCaCertFileNamesTheParseFailure(
             @org.junit.jupiter.api.io.TempDir dir: java.nio.file.Path,
         ) {
@@ -3651,7 +3651,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("transport032")
-        @DisplayName("connection refused raises Network Error")
+        @DisplayName("connection refused raises network error")
         fun connectionRefusedRaisesNetworkException() {
             val apiClient = DefaultApiClient(TransportOptions.builder().maxRetries(0).build())
             val ex =
@@ -3671,7 +3671,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("transport058")
-        @DisplayName("timeout raises Network Timeout Error")
+        @DisplayName("timeout raises network timeout error")
         fun requestTimeoutRaisesNetworkTimeoutException() {
             val engine =
                 FakeEngine { _ ->
@@ -3721,7 +3721,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("transport031")
-        @DisplayName("connect deadline raises network timeout exception")
+        @DisplayName("a connect deadline raises a network timeout error")
         fun connectAndSocketDeadlinesRaiseNetworkTimeoutException() {
             // The `timeout` option arms three Ktor deadlines from one budget —
             // request, connect and socket — so every one of them must classify
@@ -4018,7 +4018,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("retries018")
-        @DisplayName("with max retries 0 a failing request is sent once")
+        @DisplayName("a retry limit of 0 sends the request once")
         fun maxRetriesZeroDisablesRetries() {
             val apiClient = retrying(listOf(503, 200), maxRetries = 0)
 
@@ -4136,7 +4136,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("retries026")
-        @DisplayName("waits for a Retry After given in seconds")
+        @DisplayName("waits for a Retry-After given in seconds")
         fun retryAfterSecondsIsHonoured() {
             val apiClient = retrying(listOf(429, 200), retryAfter = "2")
 
@@ -4147,7 +4147,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("retries029")
-        @DisplayName("falls back to the backoff when Retry After is not understood")
+        @DisplayName("falls back to the backoff when Retry-After is not understood")
         fun unreadableRetryAfterFallsBackToTheBackoff() {
             val apiClient = retrying(listOf(503, 200), retryAfter = "soon")
 
@@ -4202,7 +4202,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("retries023")
-        @DisplayName("retry After is capped at 60 seconds")
+        @DisplayName("a Retry-After delay is capped at 60 seconds")
         fun retryAfterIsCappedAtSixtySeconds() {
             val apiClient = retrying(listOf(503, 200), retryAfter = "3600")
 
@@ -4213,7 +4213,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("retries022")
-        @DisplayName("retry After as an HTTP date is honoured")
+        @DisplayName("a Retry-After header given as an HTTP date is honoured")
         fun retryAfterParsing() {
             val now = kotlin.time.Instant.parse("2030-01-01T00:00:00Z")
             assertEquals(
@@ -4365,7 +4365,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("retries050")
-        @DisplayName("a Retry After header given as an HTTP date is honoured as the time left until that date")
+        @DisplayName("a Retry-After header given as an HTTP date is honoured as the time left until that date")
         fun aRetryAfterHeaderGivenAsAnHTTPDateIsHonouredAsTheTimeLeftUntilThatDate() {
             val date =
                 java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME.format(
@@ -4383,7 +4383,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("clock007")
-        @DisplayName("a Retry After given as an HTTP date is counted down on the injected clock")
+        @DisplayName("a retry after given as an HTTP date is counted on the injected clock")
         fun aRetryAfterHttpDateIsCountedDownOnTheInjectedClock() {
             val now = java.time.Instant.ofEpochMilli(fakeClock.now().toEpochMilliseconds())
             val date =
@@ -4711,7 +4711,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("redirects038")
-        @DisplayName("a 307 or 308 redirect keeps the method and resends the original body with its Content Type")
+        @DisplayName("a 307 or 308 redirect keeps the method and resends the original body with its Content-Type")
         fun temporaryRedirectResendsBodyAndType() {
             val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
             val apiClient =
@@ -4834,7 +4834,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("misc096")
-        @DisplayName("a multipart part has no Content Transfer Encoding and a text part only its disposition")
+        @DisplayName("a multipart part has no Content-Transfer-Encoding and a text part only its disposition")
         fun aMultipartPartHasNoContentTransferEncodingAndATextPartOnlyItsDisposition() {
             var bodyBytes: ByteArray? = null
             val client =
@@ -5359,7 +5359,7 @@ class DefaultApiClientUnitTest {
 
     @Test
     @Tag("misc274")
-    @DisplayName("a non 2 xx response is returned to the caller with its status code intact")
+    @DisplayName("a non 2xx response is returned to the caller with its status code intact")
     fun aNon2xxResponseIsReturnedToTheCallerWithItsStatusCodeIntact() =
         runBlocking<Unit> {
             val client = mockClient(statusCode = HttpStatusCode.NotFound, body = "missing")
@@ -5428,7 +5428,7 @@ class DefaultApiClientUnitTest {
 
     @Test
     @Tag("serialization119")
-    @DisplayName("a response body decodes with its declared charset falling back to UTF 8")
+    @DisplayName("a response body decodes with its declared charset falling back to UTF-8")
     fun aResponseBodyDecodesWithItsDeclaredCharsetFallingBackToUTF8() =
         runBlocking<Unit> {
             val engine =
@@ -5723,7 +5723,7 @@ class DefaultApiClientUnitTest {
 
     @Test
     @Tag("misc237")
-    @DisplayName("an ISO 8859 1 error response body decodes to UTF 8 text in the error")
+    @DisplayName("an ISO 8859 1 error response body decodes to UTF-8 text in the error")
     fun anISO88591ErrorResponseBodyDecodesToUTF8TextInTheError() {
         val bytes = "café".toByteArray(Charsets.ISO_8859_1)
         val client =
@@ -6110,7 +6110,7 @@ class DefaultApiClientUnitTest {
 
     @Test
     @Tag("clock006")
-    @DisplayName("the response header deadline of a streamed call fires when the injected clock passes it")
+    @DisplayName("the response header deadline of a streamed call is read on the injected clock")
     fun theResponseHeaderDeadlineOfAStreamedCallFiresWhenTheInjectedClockPassesIt() {
         RawServer.serve { self, _, _, _ -> self.awaitRelease() }.use { silent ->
             runBlocking {
@@ -6190,7 +6190,7 @@ class DefaultApiClientUnitTest {
 
     @Test
     @Tag("streaming013")
-    @DisplayName("a body shorter than its Content Length raises a network error never a silent short success")
+    @DisplayName("a body shorter than its Content-Length raises a network error never a silent short success")
     fun aBodyShorterThanItsContentLengthRaisesANetworkErrorNeverASilentShortSuccess() {
         RawServer
             .serve { _, socket, _, _ ->
@@ -6848,7 +6848,7 @@ class DefaultApiClientUnitTest {
 
     @Test
     @Tag("streaming024")
-    @DisplayName("a streamed upload with a known length sends Content Length")
+    @DisplayName("a streamed upload with a known length sends Content-Length")
     fun aStreamedUploadWithAKnownLengthSendsContentLength() {
         val data = patterned(100_000)
         val file =

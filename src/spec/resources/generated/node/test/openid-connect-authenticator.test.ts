@@ -137,7 +137,7 @@ describe("OpenIdConnectAuthenticator", () => {
   });
 
   // bhv: authoidc024
-  test("throws when discovery issuer does not match the discovery url", async () => {
+  test("a discovery issuer that does not match the discovery URL is refused", async () => {
     mockClient.responses = [
       {
         statusCode: 200,
@@ -156,7 +156,7 @@ describe("OpenIdConnectAuthenticator", () => {
   });
 
   // bhv: authoidc007
-  test("discovery404 raises not found exception", async () => {
+  test("a discovery response with status 404 raises the not found error", async () => {
     mockClient.responses = [
       {
         statusCode: 404,
@@ -244,7 +244,7 @@ describe("OpenIdConnectAuthenticator", () => {
   });
 
   // bhv: authoidc027
-  test("discovery that returns a non-2xx status raises an error", async () => {
+  test("a discovery response with a non-2xx status raises an error", async () => {
     mockClient.responses = [
       {
         statusCode: 500,
@@ -572,7 +572,7 @@ describe("OpenIdConnectAuthenticator", () => {
   });
 
   // bhv: authoauthtwotokenmgr030
-  test("throws when no api client injected", async () => {
+  test("raises when no api client injected", async () => {
     const auth = new OpenIdConnectAuthenticator(
       "https://api.example.com",
       "https://auth.example.com/.well-known/openid-configuration",
@@ -835,7 +835,7 @@ describe("OpenIdConnectAuthenticator", () => {
   // authorization/token endpoint should fail loudly rather than build a
   // delegate with an undefined endpoint URL.
   // bhv: authoidc025
-  test("throws when discovery missing authorization endpoint", async () => {
+  test("a discovery document without an authorization endpoint is refused", async () => {
     // getDelegate() now guards the discovery document: an absent
     // authorization_endpoint surfaces a clear discovery error rather than
     // building a delegate with an `undefined` endpoint URL.
@@ -858,7 +858,7 @@ describe("OpenIdConnectAuthenticator", () => {
   });
 
   // bhv: authoidc026
-  test("throws when discovery missing token endpoint", async () => {
+  test("a discovery document without a token endpoint is refused", async () => {
     // getDelegate() now guards the discovery document: an absent
     // token_endpoint surfaces a clear discovery error rather than building a
     // delegate with an `undefined` endpoint URL.

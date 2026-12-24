@@ -30,7 +30,7 @@ import Testing
   }
 
   // bhv: servers015
-  @Test("allows a null description")
+  @Test("a null description is allowed")
   func testAllowsANullDescription() {
     let variable = ServerVariable(
       defaultValue: "prod",

@@ -53,7 +53,7 @@ class _FakeClient implements {{clientInterfaceName}} {
 
 void main() {
   group('{{clientClassName}}', () {
-    test('with Token takes a token provider instead of a token', tags: ['lifecycle017'], () async {
+    test('a client built with a token provider asks it for the token', tags: ['lifecycle017'], () async {
       final tokens = ['one', 'two'];
       final seen = <String?>[];
       final client = {{clientClassName}}.withToken(
@@ -115,7 +115,7 @@ void main() {
       expect(client, isNotNull);
     });
 
-    test('a client can be built with an authenticator and no transport options', tags: ['lifecycle010'], () {
+    test('a client can be built with an authenticator and null transport options', tags: ['lifecycle010'], () {
       final authenticator = BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'test-token');
 
       final client = {{clientClassName}}(authenticator: authenticator, transportOptions: null);
@@ -200,7 +200,7 @@ void main() {
       expect(client.close, returnsNormally);
     });
 
-    test('the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230', tags: ['lifecycle006'], () {
+    test('the bearer authenticator rejects CRLF and non ASCII characters per RFC 7230', tags: ['lifecycle006'], () {
       expect(
         () => BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'tok\r\nInjected: yes'),
         throwsArgumentError,
@@ -258,7 +258,7 @@ void main() {
       expect(queryAuth.queryParams(), equals({'api_key': 'kéy'}));
     });
 
-    test('api key header rejects crlf and non ascii', tags: ['lifecycle002'], () {
+    test('an API key in header mode rejects CRLF and non-ASCII characters', tags: ['lifecycle002'], () {
       expect(
         () => ApiKeyAuthenticator(
           host: '{{{basePathLiteral}}}',
@@ -356,7 +356,7 @@ void main() {
 {{/credentialSchemes}}
     });
 
-    test('api groups are accessible', tags: ['lifecycle001'], () {
+    test('the client exposes every API group', tags: ['lifecycle001'], () {
       final authenticator = BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'test-token');
 
       final client = {{clientClassName}}(authenticator: authenticator);

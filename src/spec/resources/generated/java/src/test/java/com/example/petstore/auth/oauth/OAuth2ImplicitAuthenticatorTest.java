@@ -144,7 +144,7 @@ class OAuth2ImplicitAuthenticatorTest {
 
   @Test
   @Tag("authoauthtwoimplicit012")
-  @DisplayName("throws when access token not set")
+  @DisplayName("a request fails when the access token is not set")
   void throwsWhenAccessTokenNotSet() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
 
@@ -157,7 +157,7 @@ class OAuth2ImplicitAuthenticatorTest {
 
   @Test
   @Tag("authoauthtwoimplicit013")
-  @DisplayName("throws when access token set to empty")
+  @DisplayName("an empty access token is refused")
   void throwsWhenAccessTokenSetToEmpty() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
     auth.setAccessToken("");

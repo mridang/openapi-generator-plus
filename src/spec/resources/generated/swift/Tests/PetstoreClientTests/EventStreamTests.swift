@@ -494,7 +494,7 @@ import Testing
 
   /* An SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream. */
   // bhv: sse011
-  @Test("an SSE stream does not reconnect after a 204 a 4 xx or a non event stream response")
+  @Test("an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream")
   func testAnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse() async throws {
     let none = Script([.stream(noContent())])
     #expect(try await data(of: try await sse(none)).isEmpty)

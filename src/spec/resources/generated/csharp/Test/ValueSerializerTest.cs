@@ -1073,7 +1073,7 @@ public class ValueSerializerTest
         Assert.Equal(new List<string> { "blue" }, result);
     }
 
-    [Fact(DisplayName = "form null returns nil for query location")]
+    [Fact(DisplayName = "form null returns null for query location")]
     [Trait("bhv", "serializationparam040")]
     public void FormNullReturnsNilForQueryLocation()
     {
@@ -1281,7 +1281,7 @@ public class ValueSerializerTest
         );
     }
 
-    [Fact(DisplayName = "unicode encoded as UTF 8 percent")]
+    [Fact(DisplayName = "unicode encoded as UTF-8 percent")]
     [Trait("bhv", "serializationparam103")]
     public void UnicodeEncodedAsUTF8Percent()
     {
@@ -1295,7 +1295,7 @@ public class ValueSerializerTest
         Assert.Equal("", ValueSerializer.Serialize("", "path", "string"));
     }
 
-    [Fact(DisplayName = "path encoding parity null returns empty")]
+    [Fact(DisplayName = "a null path value is written as an empty string")]
     [Trait("bhv", "serializationparam070")]
     public void PathEncodingParityNullReturnsEmpty()
     {
@@ -1413,7 +1413,7 @@ public class ValueSerializerTest
         );
     }
 
-    [Fact(DisplayName = "empty string path param throws")]
+    [Fact(DisplayName = "an empty string path parameter is refused")]
     [Trait("bhv", "serializationparam033")]
     public void EmptyStringPathParamThrows()
     {
@@ -1694,7 +1694,7 @@ public class ValueSerializerTest
         );
     }
 
-    [Fact(DisplayName = "a byte array is encoded as one base 64 string rather than a list")]
+    [Fact(DisplayName = "a byte array is encoded as one base64 string rather than a list")]
     [Trait("bhv", "langcsharp041")]
     public void AByteArrayIsEncodedAsOneBase64StringRatherThanAList()
     {
@@ -1893,7 +1893,7 @@ public class ValueSerializerTest
     }
 
     [Fact(
-        DisplayName = "an absent or nil value is sent as null in the query and as an empty value elsewhere"
+        DisplayName = "an absent or null value is sent as null in the query and as an empty value elsewhere"
     )]
     [Trait("bhv", "serialization110")]
     public void AnAbsentOrNilValueIsSentAsNullInTheQueryAndAsAnEmptyValueElsewhere()

@@ -80,7 +80,7 @@ class StoreApiTest {
 
     @Test
     @Tag("operations103")
-    @DisplayName("get inventory with http info")
+    @DisplayName("get inventory with http info returns the full result with its status code")
     void getInventoryWithHttpInfo() throws Exception {
         ApiResult<Map<String, Integer>> result = api.getInventoryWithHttpInfo();
         assertNotNull(result);
@@ -90,7 +90,7 @@ class StoreApiTest {
 
     @Test
     @Tag("operations119")
-    @DisplayName("place order with http info")
+    @DisplayName("place order with http info returns the full result with its status code")
     void placeOrderWithHttpInfo() throws Exception {
         Order order = Order.builder().id(1L).petId(12345L).quantity(1).shipDate(OffsetDateTime.now(ZoneOffset.UTC)).status(Order.StatusEnum.PLACED).complete(false).build();
 
@@ -112,7 +112,7 @@ class StoreApiTest {
 
     @Test
     @Tag("operations105")
-    @DisplayName("get order by id with http info")
+    @DisplayName("get order by id with http info returns the full result with its status code")
     void getOrderByIdWithHttpInfo() throws Exception {
         ApiResult<Order> result = api.getOrderByIdWithHttpInfo(1L);
         assertNotNull(result);
@@ -630,7 +630,7 @@ class StoreApiTest {
 
     @Test
     @Tag("misc012")
-    @DisplayName("a call whose required argument is nil raises an argument error naming it and nothing is sent")
+    @DisplayName("a call whose required argument is null raises an argument error naming it and nothing is sent")
     void callWhoseRequiredArgumentIsNilRaisesAnArgumentErrorNamingItAndNothingIsSent() {
         int[] sends = new int[1];
         ApiClient counting = (method, url, headers, body) -> {

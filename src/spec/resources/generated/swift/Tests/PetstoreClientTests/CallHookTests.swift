@@ -150,7 +150,7 @@ import Testing
   }
 
   // bhv: langswift080
-  @Test("a call hook chain finishes every observer even when one throws and throws the first error")
+  @Test("a call hook chain finishes every observer even when one raises and raises the first error")
   func testACallHookChainFinishesEveryObserverEvenWhenOneThrowsAndThrowsTheFirstError() throws {
     let log = Log()
     let failing = LoggingHook("b", log: log)

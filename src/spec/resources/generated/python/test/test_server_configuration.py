@@ -40,7 +40,7 @@ class TestServerConfiguration:
         )
 
     @pytest.mark.bhv("servers015")
-    def test_allows_a_null_description(self) -> None:
+    def test_a_null_description_is_allowed(self) -> None:
         config = ServerConfiguration(
             url_template="https://api.example.com", description=None
         )
@@ -357,7 +357,7 @@ class TestServerVariableOrderAndResolution:
         assert config.get_url() == "https://prod.{region}.example.com"
 
     @pytest.mark.bhv("misc260")
-    def test_passing_none_for_an_enum_variable_is_rejected_with_an_error_instead_of_being_substituted(
+    def test_passing_null_for_an_enum_variable_is_rejected_with_an_error_instead_of_being_substituted(
         self,
     ) -> None:
         config = ServerConfiguration(

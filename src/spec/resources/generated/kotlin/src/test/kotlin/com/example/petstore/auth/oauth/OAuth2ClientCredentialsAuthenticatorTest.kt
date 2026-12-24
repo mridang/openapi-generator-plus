@@ -114,7 +114,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
 
     @Test
     @Tag("authoauthtwoclientcred013")
-    @DisplayName("sends scopes")
+    @DisplayName("the token request sends the configured scopes")
     fun sendsScopes() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
@@ -222,7 +222,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
 
     @Test
     @Tag("authoauthtwoclientcred003")
-    @DisplayName("caches token across calls")
+    @DisplayName("a fetched token is reused across calls")
     fun cachesTokenAcrossCalls() {
         // The token manager caches the access token until expiry, so two
         // consecutive header requests reuse the same token and issue only a

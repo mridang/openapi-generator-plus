@@ -117,7 +117,7 @@ class TestOAuth2PasswordAuthenticator:
         )
 
     @pytest.mark.bhv("authoauthtwopassword014")
-    def test_sends_password_grant_type(self) -> None:
+    def test_the_token_request_uses_the_password_grant_type(self) -> None:
         auth, api_client = _create_authenticator_with_client()
 
         auth.get_auth_headers()
@@ -127,7 +127,7 @@ class TestOAuth2PasswordAuthenticator:
         assert "grant_type=password" in body
 
     @pytest.mark.bhv("authoauthtwopassword016")
-    def test_sends_username_and_password(self) -> None:
+    def test_the_token_request_carries_the_username_and_password(self) -> None:
         auth, api_client = _create_authenticator_with_client()
 
         auth.get_auth_headers()

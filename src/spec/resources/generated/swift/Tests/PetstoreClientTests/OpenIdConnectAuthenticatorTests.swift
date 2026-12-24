@@ -319,7 +319,7 @@ import Testing
   }
 
   // bhv: authoidc010
-  @Test("the discovery document is fetched")
+  @Test("the OpenID Connect authenticator fetches the discovery document")
   func testTheDiscoveryDocumentIsFetched() async throws {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: Self.discoveryJSON)))
@@ -371,7 +371,7 @@ import Testing
   }
 
   // bhv: authoauthtwotokenmgr030
-  @Test("throws when no api client injected")
+  @Test("raises when no api client injected")
   func testThrowsWhenNoApiClientInjected() async {
     let auth = createAuthenticator()
 
@@ -432,7 +432,7 @@ import Testing
   // must throw a status-based error rather than attempt to JSON-decode the
   // body and surface a misleading "invalid JSON" failure.
   // bhv: authoidc027
-  @Test("discovery that returns a non-2xx status raises an error")
+  @Test("a discovery response with a non-2xx status raises an error")
   func testDiscoveryThatReturnsANon2xxStatusRaisesAnError() async {
     let client = MockApiClient()
     // A 500 with an HTML body that is NOT valid discovery JSON.
@@ -764,7 +764,7 @@ import Testing
   }
 
   // bhv: authoidc007
-  @Test("a 404 from the discovery endpoint raises a not-found error")
+  @Test("a discovery response with status 404 raises the not found error")
   func testA404FromTheDiscoveryEndpointRaisesANotFoundError() async throws {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: "missing", statusCode: 404)))

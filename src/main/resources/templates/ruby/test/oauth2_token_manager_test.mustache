@@ -283,7 +283,7 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
   end
 
   # bhv: authoauthtwotokenmgr021
-  it 'refetches token when expired' do
+  it 'an expired token is fetched again on the next call' do
     client = FakeTokenClient.new([
       { status: 200, body: { 'access_token' => 'tok_first', 'expires_in' => -1 } },
       { status: 200, body: { 'access_token' => 'tok_second', 'expires_in' => 3600 } }
@@ -400,7 +400,7 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
   end
 
   # bhv: authoauthtwotokenmgr036
-  it 'token response missing access token raises typed error' do
+  it 'a token response without an access token raises the typed token error' do
     # A 2xx response whose body omits access_token must surface as the typed
     # OAuth2TokenException, not silently cache an empty token.
     client = FakeTokenClient.new([
@@ -611,7 +611,7 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
   end
 
   # bhv: authoauthtwotokenmgr013
-  it 'expires in short lived token does not storm' do
+  it 'a token with a very short expires_in is not refetched on every call' do
     # Gap CM: short-lived token must produce exactly ONE network call.
     client = FakeTokenClient.new([
       { status: 200, body: { 'access_token' => 'short', 'expires_in' => 10 } }
@@ -780,7 +780,7 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
   end
 
   # bhv: authoauthtwotokenmgr011
-  it 'expires in negative skips caching' do
+  it 'a token response with a negative lifetime is not cached' do
     # D1: a negative expires_in (e.g. -1) must mark the token as
     # immediately stale so the very next call refetches.
     client = FakeTokenClient.new([
@@ -800,7 +800,7 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
   end
 
   # bhv: authoauthtwotokenmgr031
-  it 'raises when token request fails' do
+  it 'a failed token request raises an error' do
     client = FakeTokenClient.new([
       { status: 401, body: { 'error' => 'invalid_client' } }
     ])
@@ -990,7 +990,7 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
   end
 
   # bhv: authoauthtwotokenmgr037
-  it 'token transport failure propagates network exception' do
+  it 'a transport failure during the token request surfaces as a network error' do
     failure = {{moduleName}}::Errors::NetworkException.new(message: 'connection refused')
     manager = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = FailingTokenClient.new(failure)

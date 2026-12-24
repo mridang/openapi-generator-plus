@@ -162,7 +162,7 @@ func TestBearerAuthenticator_TheBearerAuthenticatorNamesItselfWithTheTokenMasked
 // authenticator-secret-in-default-string-repr: the bearer token must not leak
 // through the default string/format representation.
 // bhv: authbearer011
-func TestBearerAuthenticator_TheStringFormOfTheBearerAuthenticatorMasksTheToken(t *testing.T) {
+func TestBearerAuthenticator_TheStringFormOfABearerAuthenticatorMasksTheToken(t *testing.T) {
 	t.Parallel()
 	a := mustBearer(t, "https://api.example.com", "super-secret-token")
 	for _, s := range []string{a.String(), fmt.Sprintf("%v", a), fmt.Sprintf("%+v", a), fmt.Sprintf("%#v", a), fmt.Sprintf("%v", *a), fmt.Sprintf("%+v", *a), fmt.Sprintf("%#v", *a)} {

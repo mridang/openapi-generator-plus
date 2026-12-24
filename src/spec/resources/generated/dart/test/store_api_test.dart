@@ -526,7 +526,7 @@ void main() {
     );
 
     test(
-      'get order by tracking id puts the lowercase uuid in the path',
+      'test get order by tracking id puts the lowercase uuid in the path',
       tags: ['operations124'],
       () async {
         String? path;
@@ -714,7 +714,7 @@ void main() {
     );
 
     test(
-      'a 404 response header is read into its own typed headers type',
+      'a header declared on a 404 response is read in its declared type whatever the case of its name, and an absent one stays empty',
       tags: ['headers802'],
       () {
         final headers = GetMemo404ResponseHeaders.from(
@@ -733,7 +733,7 @@ void main() {
     );
 
     test(
-      'a 5XX response header is read into its own typed headers type',
+      'a header declared on a 5XX response is read in its declared type, and an absent one stays empty',
       tags: ['headers803'],
       () {
         final headers = GetMemoServerResponseHeaders.from(
@@ -1262,7 +1262,7 @@ void main() {
     );
 
     test(
-      'get defaults applies the schema defaults to missing fields',
+      'test get defaults applies the schema defaults to missing fields',
       tags: ['operations123'],
       () async {
         final server = await _serveJson('{}');

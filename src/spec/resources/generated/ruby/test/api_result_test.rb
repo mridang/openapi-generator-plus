@@ -33,7 +33,7 @@ describe Petstore::Client::ApiResult do
   end
 
   # bhv: results001
-  it 'an API result allows nil data for an empty response' do
+  it 'an API result allows null data for an empty response' do
     result = Petstore::Client::ApiResult.new(
       status_code: 204, data: nil, raw_body: '', headers: {}
     )
@@ -49,7 +49,7 @@ describe Petstore::Client::ApiResult do
   end
 
   # bhv: results002
-  it 'an API result exposes the response headers' do
+  it 'an API result exposes the response headers it was built with' do
     headers = { 'Content-Type' => 'application/json', 'X-Request-Id' => 'abc123' }
     result = Petstore::Client::ApiResult.new(
       status_code: 200, data: nil, raw_body: '', headers: headers

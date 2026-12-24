@@ -40,7 +40,7 @@ func TestTraceContextUtil_AddingTraceContextDoesNothingWhenNoTracerIsActive(t *t
 }
 
 // bhv: tracing003
-func TestTraceContextUtil_EmptyHeadersAreAccepted(t *testing.T) {
+func TestTraceContextUtil_EmptyHeadersDoNotCauseException(t *testing.T) {
 	t.Parallel()
 	headers := make(map[string]string)
 
@@ -73,7 +73,7 @@ func TestTraceContextUtil_DoesNotInjectTracestateWithoutOTel(t *testing.T) {
 }
 
 // bhv: tracing010
-func TestTraceContextUtil_PreservesAuthorizationHeader(t *testing.T) {
+func TestTraceContextUtil_AddingTraceContextPreservesTheAuthorizationHeader(t *testing.T) {
 	t.Parallel()
 	headers := map[string]string{
 		"Authorization": "Bearer token123",
@@ -87,7 +87,7 @@ func TestTraceContextUtil_PreservesAuthorizationHeader(t *testing.T) {
 }
 
 // bhv: tracing011
-func TestTraceContextUtil_PreservesContentTypeHeader(t *testing.T) {
+func TestTraceContextUtil_AddingTraceContextPreservesTheContentTypeHeader(t *testing.T) {
 	t.Parallel()
 	headers := map[string]string{
 		"Content-Type": "application/json",
@@ -115,7 +115,7 @@ func TestTraceContextUtil_PreservesXRequestIDHeader(t *testing.T) {
 }
 
 // bhv: tracing009
-func TestTraceContextUtil_PreservesAllExistingHeaders(t *testing.T) {
+func TestTraceContextUtil_AddingTraceContextPreservesAllExistingHeaders(t *testing.T) {
 	t.Parallel()
 	headers := map[string]string{
 		"Authorization": "Bearer token",

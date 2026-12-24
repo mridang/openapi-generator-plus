@@ -47,7 +47,7 @@ defmodule PetstoreClient.ValueSerializerTest do
     end
 
     @tag bhv: "serialization110"
-    test "an absent or nil value is sent as null in the query and as an empty value elsewhere" do
+    test "an absent or null value is sent as null in the query and as an empty value elsewhere" do
       assert PetstoreClient.ValueSerializer.serialize(nil, :query, "string") == nil
       assert PetstoreClient.ValueSerializer.serialize(nil, :header, "string") == ""
       assert PetstoreClient.ValueSerializer.serialize(nil, :path, "string") == ""
@@ -87,7 +87,7 @@ defmodule PetstoreClient.ValueSerializerTest do
 
   describe "query location" do
     @tag bhv: "serializationparam067"
-    test "null returns nil" do
+    test "null returns null" do
       assert PetstoreClient.ValueSerializer.serialize(nil, :query, "string") == nil
     end
 
@@ -603,7 +603,7 @@ defmodule PetstoreClient.ValueSerializerTest do
     end
 
     @tag bhv: "serializationparam040"
-    test "form null returns nil for query location" do
+    test "form null returns null for query location" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "color",
@@ -800,7 +800,7 @@ defmodule PetstoreClient.ValueSerializerTest do
 
   describe "uniqueItems (MapSet) parameters" do
     @tag bhv: "serializationparam083"
-    test "serialize Value expands a Set like a List" do
+    test "a set parameter is expanded like a list" do
       set = MapSet.new(["red", "blue"])
 
       assert PetstoreClient.ValueSerializer.serialize_styled(
@@ -1138,7 +1138,7 @@ defmodule PetstoreClient.ValueSerializerTest do
   # Every SDK must produce identical encoded strings for these inputs.
   describe "path encoding parity" do
     @tag bhv: "serializationparam070"
-    test "path encoding parity null returns empty" do
+    test "a null path value is written as an empty string" do
       assert PetstoreClient.ValueSerializer.serialize(nil, :path, "string") == ""
     end
 
@@ -1395,7 +1395,7 @@ defmodule PetstoreClient.ValueSerializerTest do
     end
 
     @tag bhv: "serializationparam029"
-    test "dot segment path values raise Argument Error" do
+    test "dot segment path values raise argument error" do
       for value <- [".", ".."], style <- [nil, "", "simple"] do
         error =
           assert_raise ArgumentError, fn ->
@@ -1581,7 +1581,7 @@ defmodule PetstoreClient.ValueSerializerTest do
 
   describe "allowReserved query encoding" do
     @tag bhv: "serializationparam003"
-    test "allow reserved still percent encodes non ascii" do
+    test "an allowReserved value still percent-encodes non-ASCII characters" do
       assert PetstoreClient.ValueSerializer.encode_query_allowing_reserved("ñ/é a") ==
                "%C3%B1/%C3%A9%20a"
     end
@@ -1605,7 +1605,7 @@ defmodule PetstoreClient.ValueSerializerTest do
     end
 
     @tag bhv: "serializationparam060"
-    test "maybe Allow Reserved wraps only when allow Reserved is true" do
+    test "a value is marked allow-reserved only when the parameter allows reserved characters" do
       assert PetstoreClient.ValueSerializer.maybe_allow_reserved("plain", false) == "plain"
 
       assert PetstoreClient.ValueSerializer.maybe_allow_reserved("v1/beta", true) ==

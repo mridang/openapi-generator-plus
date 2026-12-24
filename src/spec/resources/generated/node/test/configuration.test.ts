@@ -16,7 +16,7 @@ import {
 
 describe("Configuration", () => {
   // bhv: config005
-  test("builder produces correct defaults", () => {
+  test("a configuration built with no settings has the documented defaults", () => {
     const config = Configuration.builder().build();
 
     expect(config.baseUrl).toBe("/api/v3");
@@ -31,7 +31,7 @@ describe("Configuration", () => {
   });
 
   // bhv: config011
-  test("builder sets base url", () => {
+  test("the base URL that is set is read back", () => {
     const config = Configuration.builder()
       .baseUrl("https://custom.example.com")
       .build();
@@ -148,7 +148,7 @@ describe("Configuration", () => {
   });
 
   // bhv: config016
-  test("invalid server variable enum value throws", () => {
+  test("a server variable value outside its enum is refused", () => {
     const server = new ServerConfiguration("https://{env}.example.com", null, {
       env: new ServerVariable("api", null, ["api", "staging"]),
     });
@@ -159,7 +159,7 @@ describe("Configuration", () => {
   });
 
   // bhv: config001
-  test("baseUrl overrides server", () => {
+  test("a base URL set on the builder takes precedence over a chosen server", () => {
     const server = new ServerConfiguration("https://api.example.com", null, {});
 
     const config = Configuration.builder()
@@ -263,7 +263,7 @@ describe("Configuration", () => {
   });
 
   // bhv: config017
-  test("configuration is immutable", () => {
+  test("a built configuration cannot be modified", () => {
     const config = Configuration.builder()
       .defaultHeader("X-Key", "value")
       .build();
@@ -272,7 +272,7 @@ describe("Configuration", () => {
   });
 
   // bhv: config003
-  test("each configuration builder setter returns the same builder", () => {
+  test("every builder setter returns the same builder so calls chain", () => {
     const builder = Configuration.builder();
 
     expect(builder.baseUrl("https://example.com")).toBe(builder);

@@ -27,7 +27,7 @@ describe 'Metadata' do
   end
 
   # bhv: models003
-  it 'deserialize empty object' do
+  it 'an empty JSON object decodes to an empty model' do
     metadata = Petstore::Client::ObjectSerializer.deserialize('{}', 'Metadata')
 
     _(metadata).wont_be_nil
@@ -191,7 +191,7 @@ describe 'Metadata', 'with' do
   parallelize_me!
 
   # bhv: models012
-  it 'toString dumps the fields and the additionalProperties map' do
+  it 'the string form shows the fields and the additional properties map' do
     metadata = Petstore::Client::Models::Metadata.new(
       created_at: Time.utc(2024, 1, 1, 0, 0, 0),
       additional_properties: { 'customField' => 'a' }

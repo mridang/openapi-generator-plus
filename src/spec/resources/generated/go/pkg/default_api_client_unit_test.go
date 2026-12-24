@@ -113,7 +113,7 @@ func TestDefaultApiClientUnit_InjectsDefaultUserAgentWhenNotExplicitlySet(t *tes
 }
 
 // bhv: transport043
-func TestDefaultApiClientUnit_ARequestIdHeaderIsInjected(t *testing.T) {
+func TestDefaultApiClientUnit_ARequestIdHeaderIsAddedWhenRequestIdInjectionIsTurnedOn(t *testing.T) {
 	t.Parallel()
 	var receivedRequestID string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -305,7 +305,7 @@ func TestDefaultApiClientUnit_LetsACallerHeaderReplaceADefaultOfAnotherCase(t *t
 }
 
 // bhv: serializationwire036
-func TestDefaultApiClientUnit_IsCaseInsensitiveOnTheExtension(t *testing.T) {
+func TestDefaultApiClientUnit_AFileExtensionIsMatchedToItsMediaTypeWithoutRegardToCase(t *testing.T) {
 	t.Parallel()
 	dst := map[string]string{"content-type": "a", "X-Other": "keep"}
 	mergeHeaders(dst, map[string]string{"Content-Type": "b"})
@@ -449,7 +449,7 @@ func TestDefaultApiClientUnit_TheTransportReturnsTheStatusCodeOfANon2xxResponse(
 }
 
 // bhv: transport055
-func TestDefaultApiClientUnit_TheTransportSendsAPUTRequest(t *testing.T) {
+func TestDefaultApiClientUnit_TheTransportSendsAPUTRequestWithItsBody(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -518,7 +518,7 @@ func TestDefaultApiClientUnit_ReturnsJsonBodyForVendorJsonContentType(t *testing
 }
 
 // bhv: transport044
-func TestDefaultApiClientUnit_JoinsMultiValueResponseHeaders(t *testing.T) {
+func TestDefaultApiClientUnit_KeepsMultiValueResponseHeadersAsSeparateValues(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Add("X-Custom-Value", "val1")
@@ -571,7 +571,7 @@ func TestDefaultApiClientUnit_DecodesResponseBodyUsingDeclaredCharset(t *testing
 }
 
 // bhv: serializationwire031
-func TestDefaultApiClientUnit_DecodesBomLessUtf16BodyAsBigEndian(t *testing.T) {
+func TestDefaultApiClientUnit_AUTF16BodyWithoutABOMIsDecodedAsBigEndian(t *testing.T) {
 	t.Parallel()
 	/* A BOM-less utf-16 body must decode as big-endian per RFC 2781. The
 	 * bytes below are "Tag" in UTF-16BE with no byte-order mark; decoded
@@ -600,7 +600,7 @@ func TestDefaultApiClientUnit_DecodesBomLessUtf16BodyAsBigEndian(t *testing.T) {
 }
 
 // bhv: serializationwire034
-func TestDefaultApiClientUnit_DefaultsToUTF8WhenNoCharsetIsDeclared(t *testing.T) {
+func TestDefaultApiClientUnit_AResponseBodyWithNoDeclaredCharsetIsDecodedAsUTF8(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain")
@@ -620,7 +620,7 @@ func TestDefaultApiClientUnit_DefaultsToUTF8WhenNoCharsetIsDeclared(t *testing.T
 }
 
 // bhv: serializationwire035
-func TestDefaultApiClientUnit_FallsBackToUtf8WhenCharsetIsUnknown(t *testing.T) {
+func TestDefaultApiClientUnit_AResponseBodyWithAnUnknownCharsetIsDecodedAsUTF8(t *testing.T) {
 	t.Parallel()
 	/* Unknown charset must not panic and must fall back to UTF-8. */
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -644,7 +644,7 @@ func TestDefaultApiClientUnit_FallsBackToUtf8WhenCharsetIsUnknown(t *testing.T) 
 // every 3xx response, even when the transport itself follows redirects.
 // Pins the protection used by OAuth2TokenManager on token endpoint POSTs.
 // bhv: redirects015
-func TestDefaultApiClientUnit_A307IsReturnedAsTheResponseWhenRedirectsAreOff(t *testing.T) {
+func TestDefaultApiClientUnit_ARedirectResponseIsReturnedAsIsWhenRedirectsAreTurnedOffForTheCall(t *testing.T) {
 	t.Parallel()
 	var followUpHit bool
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1473,7 +1473,7 @@ func TestDefaultApiClientUnit_ARequestThatOnlyRefusesRedirectsStillCarriesTheTra
 // The static credential headers are always stripped across origins, whatever
 // the spec declares: Authorization, Cookie and Proxy-Authorization.
 // bhv: transport057
-func TestDefaultApiClientUnit_SensitiveHeaderNamesIncludesStaticTriple(t *testing.T) {
+func TestDefaultApiClientUnit_TheSensitiveHeaderNamesIncludeAuthorizationCookieAndProxyAuthorization(t *testing.T) {
 	t.Parallel()
 	for _, want := range []string{"Authorization", "Cookie", "Proxy-Authorization"} {
 		found := false
@@ -1757,7 +1757,7 @@ func TestDefaultApiClientUnit_ATransportFailureMessageNeverShowsTheQueryStringOf
 // A redirect whose budget is spent, and whose last 3xx has no Location, is
 // returned as that response: the missing Location is not an error here.
 // bhv: redirects023
-func TestDefaultApiClientUnit_ReturnsTheLast3xxWithoutALocationWhenTheRedirectBudgetIsUsedUp(t *testing.T) {
+func TestDefaultApiClientUnit_TheClientReturnsTheLast3xxWithoutALocationWhenTheRedirectBudgetIsUsedUp(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/start" {
@@ -1930,7 +1930,7 @@ func (r *redirectingTripper) assertEveryRedirectResponseWasClosed(t *testing.T) 
 }
 
 // bhv: redirects017
-func TestDefaultApiClientUnit_ARedirectIsFollowedWhenRedirectFollowingIsNotSuppressed(t *testing.T) {
+func TestDefaultApiClientUnit_ARedirectIsFollowedWhenTheCallDoesNotSuppressRedirects(t *testing.T) {
 	t.Parallel()
 	tripper := &redirectingTripper{location: "https://example.test/next", redirects: 1}
 	transport, err := NewTransportOptionsBuilder().FollowRedirects(true).RoundTripper(tripper).Build()
@@ -1964,7 +1964,7 @@ func TestDefaultApiClientUnit_TheIntermediateResponseOfARefusedRedirectIsRelease
 }
 
 // bhv: retries019
-func TestDefaultApiClientUnit_Psr18TimeoutBudgetStartsAfreshForEveryCall(t *testing.T) {
+func TestDefaultApiClientUnit_TheTimeoutBudgetStartsAfreshForEveryCall(t *testing.T) {
 	t.Parallel()
 	tripper := &redirectingTripper{location: "https://example.test/again", redirects: -1}
 	transport, err := NewTransportOptionsBuilder().FollowRedirects(true).MaxRedirects(2).RoundTripper(tripper).Build()
@@ -1988,7 +1988,7 @@ func TestDefaultApiClientUnit_Psr18TimeoutBudgetStartsAfreshForEveryCall(t *test
 // falling back to the system trust store (security theater). Build returns
 // ErrInvalidCACertificate: a configuration mistake, not an API failure.
 // bhv: errors041
-func TestDefaultApiClientUnit_NonExistentCaCertPathThrowsArgumentErrorAtConstruction(t *testing.T) {
+func TestDefaultApiClientUnit_ACACertificatePathThatDoesNotExistRaisesAnArgumentErrorAtConstruction(t *testing.T) {
 	t.Parallel()
 	transport, err := NewTransportOptionsBuilder().
 		CACertPath("/nonexistent/ca.pem").
@@ -2138,7 +2138,7 @@ func (b clockBlockingBody) Close() error { return nil }
 // The headers budget of a stream is a timer on the injected clock: it ends the
 // call with a timeout once the clock passes the budget, with no real waiting.
 // bhv: clock006
-func TestDefaultApiClientUnit_TheStreamHeadersBudgetFiresWhenTheInjectedClockPassesIt(t *testing.T) {
+func TestDefaultApiClientUnit_TheResponseHeaderDeadlineOfAStreamedCallIsReadOnTheInjectedClock(t *testing.T) {
 	t.Parallel()
 	clk := newTimerClock()
 	timeout := 3000
@@ -2493,7 +2493,7 @@ func TestDefaultApiClientUnit_WithAResponseSizeLimitASmallCompressedBodyThatInfl
 // directly (it is package-private) and the emitted body is parsed back to read
 // the field name the receiver would see.
 // bhv: serializationwire046
-func TestDefaultApiClientUnit_MultipartNonAsciiFieldNamePreservedAsUtf8(t *testing.T) {
+func TestDefaultApiClientUnit_AMultipartFieldNameWithNonASCIICharactersStaysUTF8InThePartHeader(t *testing.T) {
 	t.Parallel()
 	const fieldName = "café"
 	boundary := "test-boundary-nonascii"
@@ -3072,7 +3072,7 @@ func TestDefaultApiClientUnit_DoesNotReplayASetCookieResponseHeaderOnTheNextRequ
 // request sent through the authenticator adapter leaves them off, while the
 // SDK's own User-Agent stays.
 // bhv: redirects016
-func TestDefaultApiClientUnit_NoDefaultHeadersLeavesTheTransportDefaultHeadersOffARequest(t *testing.T) {
+func TestDefaultApiClientUnit_ARequestThatOptsOutOfDefaultHeadersSendsNoneOfTheTransportDefaultHeaders(t *testing.T) {
 	t.Parallel()
 	var received http.Header
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3422,7 +3422,7 @@ func TestDefaultApiClientUnit_ACABundleFileTrustsEveryCertificateItContains(t *t
 // *NetworkException with status 0 and the read error kept as the cause, and not a
 // timeout, an *ApiException(200) or a body handed back truncated.
 // bhv: errors038
-func TestDefaultApiClientUnit_ABodyTruncatedAfterTheHeadersThrowsNetworkErrorWithStatus0(t *testing.T) {
+func TestDefaultApiClientUnit_ABodyTruncatedAfterTheHeadersRaisesNetworkErrorWithStatus0(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Length", "1024")
@@ -3604,7 +3604,7 @@ func TestDefaultApiClientUnit_FallsBackToTheBackoffWhenRetryAfterIsNotUnderstood
 // jitter; a Retry-After replaces it.
 // A UTF-16 body whose byte order mark says little-endian decodes little-endian, even under a bare utf-16 label.
 // bhv: serializationwire054
-func TestDefaultApiClientUnit_DecodesALittleEndianBOMUtf16BodyAsLittleEndian(t *testing.T) {
+func TestDefaultApiClientUnit_AUTF16BodyWithALittleEndianBOMIsDecodedAsLittleEndian(t *testing.T) {
 	t.Parallel()
 	body := []byte{0xFF, 0xFE, 'T', 0, 'a', 0, 'g', 0}
 	if got := decodeUtf16(body, true); got != "Tag" {
@@ -4006,7 +4006,7 @@ func TestDefaultApiClientUnit_ACallerSuppliedStreamIsLeftOpenAfterTheRequestBody
 }
 
 // bhv: serializationwire030
-func TestDefaultApiClientUnit_DecodesABigEndianBOMUtf16BodyAsBigEndian(t *testing.T) {
+func TestDefaultApiClientUnit_AUTF16BodyWithABigEndianBOMIsDecodedAsBigEndian(t *testing.T) {
 	t.Parallel()
 	/* A big-endian byte-order mark (FE FF) selects big-endian; "Tag" follows. */
 	body := []byte{0xFE, 0xFF, 0x00, 0x54, 0x00, 0x61, 0x00, 0x67}
@@ -4868,7 +4868,7 @@ func TestDefaultApiClientUnit_ClosingAClientReturnsWithoutWaitingForARunningRequ
 }
 
 // bhv: misc186
-func TestDefaultApiClientUnit_ANonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt(t *testing.T) {
+func TestDefaultApiClientUnit_AValueThatIsNotAnHTTPConnectionOrAReadyMadeConnectionCombinedWithACABundleIsRefusedWhenTheOptionsAreBuilt(t *testing.T) {
 	t.Parallel()
 	_, err := NewTransportOptionsBuilder().HttpClient(&http.Client{}).CACertPath("/tmp/ca.pem").Build()
 	if !errors.Is(err, ErrTransportConflict) {
