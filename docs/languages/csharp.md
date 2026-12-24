@@ -76,6 +76,7 @@ The project also builds with documentation file and symbol package (`.snupkg`) o
 | `targetFramework` | `net10.0` | target framework moniker of the library project; only `net10.0` is accepted until a Docker spec builds the SDK on another one (#904) |
 | `generateTests` | `false` | emit the full test suite, including the petstore-coupled tests (the golden only; a client never needs it) |
 | `generateUnitTests` | `false` | emit only the spec-independent unit tests |
+| `threeStateOptional` | `false` | keep an absent key, a null and a value apart in the optional nullable properties of a JSON PATCH body ([D460](../decisions.md)) |
 
 The model namespace is always `Models` and the API namespace is always `Api`; they are not options.
 
@@ -114,6 +115,7 @@ The model namespace is always `Models` and the API namespace is always `Api`; th
 - Testing your code: `I<Group>Api` (file `I<Group>Api.cs`, named by an `apiFilename` override in `BetterCSharpCodegen`) and `IClient : IDisposable`. `Client` implements `IClient` and each group property through an explicit implementation, so `client.Pet` keeps its concrete type. The interface repeats the default parameter values of the class.
 - With `generateExamples` on, the project ships `examples/Quickstart/` (`Quickstart.csproj` and a top-level `Program.cs`) that builds a client with `Client.WithToken` from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN`, awaits the example operation and disposes the client with `using var`. It is a project of its own with the same analyzer settings as the SDK, the test project leaves `examples/**` out of its compile items, `make examples` builds it and `make examples-run` runs it.
 - `OAuth2TokenManager.Stop()` ends the manager: a later token request faults with `OAuth2TokenException` and the message "The token manager has been stopped." and sends nothing. Stopping twice does nothing.
+- **Three states in a PATCH body (D460).** With `threeStateOptional` on, an optional nullable property of a JSON `PATCH` body is a `PatchValue<T>`; an initializer assigns the value or `null`, and one that does not name it leaves the property absent. An absent one is not written, a null one is written as `null`, and no optional property of such a body takes its schema default.
 
 Ordered multipart bodies (OpenAPI 3.2, D287). A multipart request body whose schema is an array, or that declares `itemSchema`, takes one ordered `List` argument typed by the item schema, with no wrapper type. Part `i` is sent with the Content-Type and headers of `prefixEncoding[i]`, and every later part with `itemEncoding`. A part has no `name` in its Content-Disposition. An encoding one level inside a part is supported: the part is sent as a multipart body of its own, a named body as its JSON form with each property under its declared encoding and a positional body as an ordered list, and a binary property of a named nested body is sent as base64 text in that JSON form.
 
