@@ -1672,7 +1672,6 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 **Decision.** The generic OAuth 2 authenticators (password, client credentials, authorization code, device) require the client id and read nothing from the environment, as ten SDKs do. The environment fallback stays where a generated scheme class builds its authenticator from the scheme name (F862). Optional values (client secret, refresh URL, scopes) are optional in every language with the idiom of the language: Go and Rust take the refresh URL as a string where the empty string means none. Dart takes the positional shape of D191.
 
 **Consequences.** Dart and Elixir remove the environment fallback from the generic authenticators. Not yet implemented in the templates: the issue stays open.
-||||||| 7c44338332
 
 ## D430: Three-state optional and nullable properties are an opt-in of PATCH request bodies (design, not yet built)
 
