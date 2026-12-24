@@ -9,8 +9,16 @@
 
 import { PetKeeperUpdate } from "./pet-keeper-update.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { Temporal } from "temporal-polyfill";
+import { Decimal, UUID } from "../brand.js";
 import {
+  decodeBase64,
+  decodeStringDecimal,
+  durationFromProtoJson,
+  durationToProtoJson,
+  encodeBase64,
   isDateTime,
+  isTemporalValue,
   plainDate,
   reattachAdditionalProperties,
 } from "../object-serializer.js";
@@ -41,6 +49,10 @@ export class PetProfileUpdate {
     "temperament",
     "aliases",
     "accessCode",
+    "trackerId",
+    "insuredFor",
+    "walkTime",
+    "pawPrint",
     "motto",
     "keeper",
     "listed",
@@ -50,14 +62,16 @@ export class PetProfileUpdate {
    * The `type: string` decimal fields: a Decimal under one of these names is
    * written as a JSON string holding its plain-notation text.
    */
-  static readonly __stringDecimalFields: ReadonlySet<string> = new Set([]);
+  static readonly __stringDecimalFields: ReadonlySet<string> = new Set([
+    "insuredFor",
+  ]);
 
   /**
    * `format: uuid` fields. ObjectSerializer.serialize writes them in the
    * canonical lowercase 8-4-4-4-12 form (RFC 9562 section 4) whatever case
    * the caller used. Empty when the model has no uuid fields.
    */
-  static readonly __uuidFields: ReadonlySet<string> = new Set([]);
+  static readonly __uuidFields: ReadonlySet<string> = new Set(["trackerId"]);
 
   /**
    * Nullable fields whose null is written as null: the required ones, and
@@ -74,6 +88,10 @@ export class PetProfileUpdate {
     "temperament",
     "aliases",
     "accessCode",
+    "trackerId",
+    "insuredFor",
+    "walkTime",
+    "pawPrint",
     "motto",
     "keeper",
   ]);
@@ -122,6 +140,45 @@ export class PetProfileUpdate {
     { toPlainOnly: true },
   )
   readonly accessCode?: SecretString | null;
+  @Expose({ name: "trackerId" })
+  readonly trackerId?: UUID | null;
+  @Expose({ name: "insuredFor" })
+  /* A `type: string` decimal is a JSON string: decode keeps its text and
+   * rejects a bare number. */
+  @Transform(({ obj }) => decodeStringDecimal(obj, "insuredFor"), {
+    toClassOnly: true,
+  })
+  readonly insuredFor?: Decimal | null;
+  @Expose({ name: "walkTime" })
+  /*
+   * 4.8 — `format: duration` is a google.protobuf.Duration. The native
+   * type stays Temporal.Duration, but the wire form is protobuf-JSON
+   * ("3600s"), not ISO-8601 ("PT1H") — protobuf-JSON APIs reject the ISO form.
+   */
+  @Transform(
+    ({ value }) =>
+      typeof value === "string" ? durationFromProtoJson(value) : value,
+    { toClassOnly: true },
+  )
+  @Transform(
+    ({ value }) =>
+      isTemporalValue(value, "Duration")
+        ? durationToProtoJson(value as Temporal.Duration)
+        : value,
+    { toPlainOnly: true },
+  )
+  readonly walkTime?: Temporal.Duration | null;
+  @Expose({ name: "pawPrint" })
+  /** 2.1 — `format: byte` round-trips Uint8Array <-> base64 string at the serde boundary. */
+  @Transform(
+    ({ value }) => (typeof value === "string" ? decodeBase64(value) : value),
+    { toClassOnly: true },
+  )
+  @Transform(
+    ({ value }) => (value instanceof Uint8Array ? encodeBase64(value) : value),
+    { toPlainOnly: true },
+  )
+  readonly pawPrint?: Uint8Array | null;
   @Expose({ name: "motto" })
   readonly motto?: string | null;
   @Expose({ name: "keeper" })
@@ -196,6 +253,71 @@ export class PetProfileUpdate {
     ) {
       throw new TypeError(
         `accessCode must be a string, got ${typeof this.accessCode}`,
+      );
+    }
+    /**
+     * 2.2 — `format: uuid`. Branded string; validate the canonical
+     * 8-4-4-4-12 hex shape at construction. Re-uses the regex bundled with
+     * the {@link UUID} type so callers and codegen agree.
+     */
+    if (this.trackerId != null) {
+      if (typeof this.trackerId !== "string") {
+        throw new TypeError(
+          `trackerId must be a UUID string, got ${typeof this.trackerId}`,
+        );
+      }
+      if (
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          this.trackerId as unknown as string,
+        )
+      ) {
+        throw new TypeError(
+          `trackerId is not a canonical UUID: ${JSON.stringify(this.trackerId)}`,
+        );
+      }
+      /* Input is case-insensitive; the canonical form is lowercase. */
+      Object.assign(this, {
+        trackerId: (this.trackerId as unknown as string).toLowerCase(),
+      });
+    }
+    /* A `type: string` decimal is decoded into a decimal.js Decimal. */
+    if (this.insuredFor != null && !Decimal.isDecimal(this.insuredFor)) {
+      throw new TypeError(
+        `insuredFor must be a Decimal, got ${typeof this.insuredFor}`,
+      );
+    }
+    /**
+     * 4.8 — `format: duration` (google.protobuf.Duration). Accept a
+     * protobuf-JSON string ("3600s", parsed via durationFromProtoJson,
+     * which throws on bad input) or an already-constructed Duration
+     * instance.
+     */
+    if (this.walkTime != null) {
+      if (typeof this.walkTime === "string") {
+        Object.assign(this, {
+          walkTime: durationFromProtoJson(this.walkTime as unknown as string),
+        });
+      } else if (!isTemporalValue(this.walkTime, "Duration")) {
+        throw new TypeError(
+          `walkTime must be a Temporal.Duration or protobuf-JSON duration string, got ${typeof this.walkTime}`,
+        );
+      }
+    }
+    /**
+     * 2.1 — format: byte. The wire form is base64; the model field is a
+     * Uint8Array. Lives outside the isString block because typeMapping
+     * (ByteArray to Uint8Array) flips isString to false at codegen time.
+     */
+    if (this.pawPrint != null && typeof this.pawPrint === "string") {
+      Object.assign(this, {
+        pawPrint: decodeBase64(this.pawPrint as unknown as string),
+      });
+    } else if (
+      this.pawPrint != null &&
+      !(this.pawPrint instanceof Uint8Array)
+    ) {
+      throw new TypeError(
+        `pawPrint must be a Uint8Array or base64 string, got ${typeof this.pawPrint}`,
       );
     }
     if (this.motto != null && typeof this.motto !== "string") {
@@ -400,6 +522,67 @@ export class PetProfileUpdate {
       !PetProfileUpdate.__deepEquals(
         this.accessCode,
         (other as PetProfileUpdate).accessCode,
+      )
+    ) {
+      return false;
+    }
+    /* An explicit null and an absent property of a PATCH body are two states (D460). */
+    if (
+      (this.trackerId === null) !==
+      ((other as PetProfileUpdate).trackerId === null)
+    ) {
+      return false;
+    }
+    if (
+      !PetProfileUpdate.__deepEquals(
+        this.trackerId,
+        (other as PetProfileUpdate).trackerId,
+      )
+    ) {
+      return false;
+    }
+    /* An explicit null and an absent property of a PATCH body are two states (D460). */
+    if (
+      (this.insuredFor === null) !==
+      ((other as PetProfileUpdate).insuredFor === null)
+    ) {
+      return false;
+    }
+    if (
+      !PetProfileUpdate.__deepEquals(
+        this.insuredFor,
+        (other as PetProfileUpdate).insuredFor,
+        true,
+      )
+    ) {
+      return false;
+    }
+    /* An explicit null and an absent property of a PATCH body are two states (D460). */
+    if (
+      (this.walkTime === null) !==
+      ((other as PetProfileUpdate).walkTime === null)
+    ) {
+      return false;
+    }
+    if (
+      !PetProfileUpdate.__deepEquals(
+        this.walkTime,
+        (other as PetProfileUpdate).walkTime,
+      )
+    ) {
+      return false;
+    }
+    /* An explicit null and an absent property of a PATCH body are two states (D460). */
+    if (
+      (this.pawPrint === null) !==
+      ((other as PetProfileUpdate).pawPrint === null)
+    ) {
+      return false;
+    }
+    if (
+      !PetProfileUpdate.__deepEquals(
+        this.pawPrint,
+        (other as PetProfileUpdate).pawPrint,
       )
     ) {
       return false;
