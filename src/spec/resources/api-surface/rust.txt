@@ -365,13 +365,13 @@ field petstore::Client::pet: petstore::api::PetApi
 field petstore::Client::problems: petstore::api::ProblemsApi
 field petstore::Client::store: petstore::api::StoreApi
 field petstore::Client::tasks: petstore::api::TasksApi
+field petstore::RequestOptions::cancellation_token: Option<tokio_util::CancellationToken>
+field petstore::RequestOptions::max_retries: Option<u32>
+field petstore::RequestOptions::timeout: Option<Duration>
 field petstore::RetryInfo::attempt: u32
 field petstore::RetryInfo::delay: chrono::TimeDelta
 field petstore::RetryInfo::error: Option<&'a dyn Error + 'static>
 field petstore::RetryInfo::status_code: u16
-field petstore::RequestOptions::cancellation_token: Option<tokio_util::CancellationToken>
-field petstore::RequestOptions::max_retries: Option<u32>
-field petstore::RequestOptions::timeout: Option<Duration>
 field petstore::ServerSentEvent::data: T
 field petstore::ServerSentEvent::event: String
 field petstore::ServerSentEvent::id: Option<String>

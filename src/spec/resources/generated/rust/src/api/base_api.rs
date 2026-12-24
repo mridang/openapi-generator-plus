@@ -84,6 +84,11 @@ impl Authenticator for CombinedAuthenticator {
     fn query_params(&self) -> HashMap<String, String> {
         self.parts.iter().flat_map(|p| p.query_params()).collect()
     }
+
+    fn cookie_params(&self) -> HashMap<String, String> {
+        self.parts.iter().flat_map(|p| p.cookie_params()).collect()
+    }
+
     fn cookie_order(&self) -> Vec<String> {
         self.parts
             .iter()
@@ -96,10 +101,6 @@ impl Authenticator for CombinedAuthenticator {
                 names
             })
             .collect()
-    }
-
-    fn cookie_params(&self) -> HashMap<String, String> {
-        self.parts.iter().flat_map(|p| p.cookie_params()).collect()
     }
 
     fn invalidate_access_token<'a>(
