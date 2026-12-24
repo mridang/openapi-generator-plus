@@ -2823,4 +2823,3 @@ collection vendorExtensions.swiftView.recordSeparatedLines
 collection vendorExtensions.swiftView.requestContentTypeDocLines
 collection vendorExtensions.swiftView.streamMethodNames
 collection vendorExtensions.swiftView.streamOptionsDocLines
-collection idempotency.safeMethods
