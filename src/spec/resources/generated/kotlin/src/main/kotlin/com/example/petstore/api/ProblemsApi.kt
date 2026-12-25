@@ -49,7 +49,7 @@ class ProblemsApi :
     /**
      * Read a fallback, declaring a default response
      * @param fallbackId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.UnexpectedFailureException on HTTP default with a `UnexpectedFailure` body
@@ -80,6 +80,7 @@ class ProblemsApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         val callRawBody: Map<String, Any?>? = options?.rawBody
+        val callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = options?.shouldRetry
         requireNotNull(fallbackId) {
             "Missing the required parameter 'fallbackId' when calling ProblemsApi.getFallback"
         }
@@ -111,6 +112,7 @@ class ProblemsApi :
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
             callRawBody = callRawBody,
+            callShouldRetry = callShouldRetry,
             operationId = "getFallback",
             urlTemplate = "/fallbacks/{fallbackId}",
             errorSchemas =
@@ -127,7 +129,7 @@ class ProblemsApi :
     /**
      * Read a member, declaring a 404 with a different schema
      * @param memberId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.MemberNotFoundException on HTTP 404 with a `MemberNotFound` body
@@ -158,6 +160,7 @@ class ProblemsApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         val callRawBody: Map<String, Any?>? = options?.rawBody
+        val callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = options?.shouldRetry
         requireNotNull(memberId) {
             "Missing the required parameter 'memberId' when calling ProblemsApi.getMember"
         }
@@ -189,6 +192,7 @@ class ProblemsApi :
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
             callRawBody = callRawBody,
+            callShouldRetry = callShouldRetry,
             operationId = "getMember",
             urlTemplate = "/members/{memberId}",
             errorSchemas =
@@ -205,7 +209,7 @@ class ProblemsApi :
     /**
      * Read a project, declaring a 404 with its own schema
      * @param projectId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.ProjectNotFoundException on HTTP 404 with a `ProjectNotFound` body
@@ -236,6 +240,7 @@ class ProblemsApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         val callRawBody: Map<String, Any?>? = options?.rawBody
+        val callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = options?.shouldRetry
         requireNotNull(projectId) {
             "Missing the required parameter 'projectId' when calling ProblemsApi.getProject"
         }
@@ -267,6 +272,7 @@ class ProblemsApi :
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
             callRawBody = callRawBody,
+            callShouldRetry = callShouldRetry,
             operationId = "getProject",
             urlTemplate = "/projects/{projectId}",
             errorSchemas =
@@ -283,7 +289,7 @@ class ProblemsApi :
     /**
      * Read a range, declaring one schema for every 4XX status
      * @param rangeId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.RejectedRequestException on HTTP 4XX with a `RejectedRequest` body
@@ -314,6 +320,7 @@ class ProblemsApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         val callRawBody: Map<String, Any?>? = options?.rawBody
+        val callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = options?.shouldRetry
         requireNotNull(rangeId) {
             "Missing the required parameter 'rangeId' when calling ProblemsApi.getRange"
         }
@@ -345,6 +352,7 @@ class ProblemsApi :
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
             callRawBody = callRawBody,
+            callShouldRetry = callShouldRetry,
             operationId = "getRange",
             urlTemplate = "/ranges/{rangeId}",
             errorSchemas =
@@ -361,7 +369,7 @@ class ProblemsApi :
     /**
      * Read an upstream, declaring one schema for every 5XX status
      * @param upstreamId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.UpstreamFailureException on HTTP 5XX with a `UpstreamFailure` body
@@ -392,6 +400,7 @@ class ProblemsApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         val callRawBody: Map<String, Any?>? = options?.rawBody
+        val callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = options?.shouldRetry
         requireNotNull(upstreamId) {
             "Missing the required parameter 'upstreamId' when calling ProblemsApi.getUpstream"
         }
@@ -423,6 +432,7 @@ class ProblemsApi :
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
             callRawBody = callRawBody,
+            callShouldRetry = callShouldRetry,
             operationId = "getUpstream",
             urlTemplate = "/upstreams/{upstreamId}",
             errorSchemas =
@@ -439,7 +449,7 @@ class ProblemsApi :
     /**
      * Take a lock, declaring one schema under two statuses
      * @param lockId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.StateConflictException on HTTP 409 with a `StateConflict` body
@@ -471,6 +481,7 @@ class ProblemsApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         val callRawBody: Map<String, Any?>? = options?.rawBody
+        val callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = options?.shouldRetry
         requireNotNull(lockId) {
             "Missing the required parameter 'lockId' when calling ProblemsApi.takeLock"
         }
@@ -502,6 +513,7 @@ class ProblemsApi :
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
             callRawBody = callRawBody,
+            callShouldRetry = callShouldRetry,
             operationId = "takeLock",
             urlTemplate = "/locks/{lockId}",
             errorSchemas =

@@ -74,6 +74,8 @@ import com.example.petstore.TransportOptions
 val transport = TransportOptions.builder().maxRetries(0).build()
 ```
 
+`shouldRetry` in the per-call options decides for one call. It is given the failed attempt (a `RetryInfo`) and whether the SDK would send it again, and its answer replaces that decision: `false` stops, `true` retries a status or a dropped connection the SDK would not retry. It is asked only while a retry is still possible, so `maxRetries`, the timeout and a single-use body keep their limits, and it is not asked after a timeout. An error it throws ends the call. An operation whose document turns retries off (`x-fern-retries` with `disabled: true`) is sent once, whatever the options say.
+
 `TransportOptions.builder().clock(clock)` injects the clock the SDK reads time from and waits on: a `Clock` (by default `SystemClock`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `CallInfo.clock` is the clock the client was built with, so a call hook that needs the start of a call reads it there. `TransportOptions.builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 ### Idempotency key
@@ -574,7 +576,7 @@ When an operation declares several 2xx responses with different schemas, it retu
 
 ### Models
 
-Models are immutable: a model is a `data class` whose properties are all `val`. `copy(name = "x")` returns a changed copy and leaves the original as it was. The copy is shallow, so a list or map property still refers to the same collection. A union (`oneOf` or `anyOf`) is read with `asVariant()`, which returns `null` when it holds another schema.
+Models are immutable: a model is a `data class` whose properties are all `val`. `copy(name = "x")` returns a changed copy and leaves the original as it was. The copy is shallow, so a list or map property still refers to the same collection. A union (`oneOf` or `anyOf`) is read with `asVariant()`, which returns `null` when it holds another schema. `match` takes one function per variant and returns the result of the one that holds, so a variant the document gains later is a compile error and not a missed case; a union with a variant that is a list, a map or a free-form value has no `match`.
 
 ### Closing the client
 
@@ -600,6 +602,10 @@ masked in the string form of an exception.
 ### Configuration and transport options
 
 `Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
+
+### Default query parameters
+
+`Client(host, defaultQueryParams = map)` (or `Configuration.builder().defaultQueryParams(map)`) sets query parameters once for every request, for example a tenant or an API version. A value is a string, a number, a boolean or a list of them, and a parameter the call sends itself under the same name wins. Like a default header it goes to every URL the client calls, and never to the token endpoint.
 
 ### Versioning
 

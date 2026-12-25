@@ -57,6 +57,8 @@ final class KotlinApiViews {
                 ? "@param requestContentType one of the declared request content-types; when null the first declared"
                         + " type is used (defaults to the first declared content-type)" : null));
         out.put("selectsArguments", OptionalBlock.of(selects ? "requestContentType," : null));
+        out.put("maxRetriesValue", maxRetriesValue(call.callNeverRetries(),
+                String.valueOf(op.vendorExtensions.get("kotlinOptionsAccess"))));
         out.put("contentTypeArgument", contentTypeArgument(selects, String.valueOf(view.get("effectiveConsumes"))));
         out.put("optionsDocLine", OptionalBlock.of(optionsDocLine(call.callHasOptions())));
         out.put("deprecatedDocs",
@@ -132,8 +134,19 @@ final class KotlinApiViews {
      */
     static String optionsDocLine(boolean hasOptions) {
         return hasOptions
-                ? "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody"
-                : "the per-call timeout, headers, maxRetries, rawQuery and rawBody";
+                ? "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry"
+                : "the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry";
+    }
+
+    /**
+     * The retry count of a call: the caller's own, or 0 when the document turns the retries off (D1102).
+     *
+     * @param never whether the document turns the retries off
+     * @param access how the options are read, which may be absent
+     * @return the Kotlin expression
+     */
+    static String maxRetriesValue(boolean never, String access) {
+        return never ? "0" : "options" + access + "maxRetries";
     }
 
     /**

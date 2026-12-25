@@ -95,10 +95,17 @@ class Client : ClientInterface {
      * @param authenticator provides host URL and auth headers
      * @param transportOptions HTTP transport configuration (proxy, TLS, timeouts, etc.)
      * @param callHook the hook that runs around every operation call, or null for none
+     * @param defaultQueryParams query parameters that every request of the client carries, for example a
+     *   tenant or an API version: a string, number or boolean, or a list of them. One the call sends
+     *   itself under the same name wins
      * @throws IllegalArgumentException if a configured custom CA certificate cannot be read or parsed
      */
-    constructor(authenticator: Authenticator, transportOptions: TransportOptions, callHook: CallHook? = null) :
-        this(emptyMap(), authenticator, authenticator.getHost(), transportOptions, callHook)
+    constructor(
+        authenticator: Authenticator,
+        transportOptions: TransportOptions,
+        callHook: CallHook? = null,
+        defaultQueryParams: Map<String, Any?> = emptyMap(),
+    ) : this(emptyMap(), authenticator, authenticator.getHost(), transportOptions, callHook, defaultQueryParams)
 
     /**
      * Creates a new client that holds one optional credential per security scheme the spec
@@ -129,6 +136,9 @@ class Client : ClientInterface {
      * @param partnerAuth credential for the `partnerAuth` security scheme, or null for none
      * @param transportOptions optional HTTP transport configuration (proxy, TLS, timeouts, etc.)
      * @param callHook the hook that runs around every operation call, or null for none
+     * @param defaultQueryParams query parameters that every request of the client carries, for example a
+     *   tenant or an API version: a string, number or boolean, or a list of them. One the call sends
+     *   itself under the same name wins
      * @throws IllegalArgumentException if a configured custom CA certificate cannot be read or parsed
      */
     constructor(
@@ -155,6 +165,7 @@ class Client : ClientInterface {
         partnerAuth: com.example.petstore.auth.oauth.PartnerAuthClientCredentialsAuthenticator? = null,
         transportOptions: TransportOptions? = null,
         callHook: CallHook? = null,
+        defaultQueryParams: Map<String, Any?> = emptyMap(),
     ) : this(
         mapOfNotNull(
             "petStoreBasic" to petStoreBasic,
@@ -182,6 +193,7 @@ class Client : ClientInterface {
         host,
         transportOptions ?: TransportOptions.builder().build(),
         callHook,
+        defaultQueryParams,
     )
 
     private constructor(
@@ -190,6 +202,7 @@ class Client : ClientInterface {
         host: String,
         transportOptions: TransportOptions,
         callHook: CallHook?,
+        defaultQueryParams: Map<String, Any?>,
     ) {
         val apiClient: ApiClient = DefaultApiClient(transportOptions)
         this.apiClient = apiClient
@@ -208,6 +221,7 @@ class Client : ClientInterface {
                 .builder()
                 .baseUrl(host)
                 .callHook(callHook)
+                .defaultQueryParams(defaultQueryParams)
                 .build()
 
         this.adoptions = AdoptionsApi(apiClient, config, authenticator, schemeAuthenticators)
@@ -223,8 +237,8 @@ class Client : ClientInterface {
 
     /**
      * Sends a request to an endpoint the document does not describe. It goes through the same
-     * authentication, retries, call hook, timeout and errors as a documented call, and returns the
-     * same result as a `...WithHttpInfo` call, with the decoded JSON of the response as `data`. A
+     * authentication, default headers and query parameters, retries, call hook, timeout and errors as a
+     * documented call, and returns the same result as a `...WithHttpInfo` call, with the decoded JSON of the response as `data`. A
      * failure raises the typed error of its status, as for a documented operation that declares
      * no error schema.
      *
@@ -238,7 +252,7 @@ class Client : ClientInterface {
      * @param query query values: a string, number or boolean, or a list of those; null is left out
      * @param headers headers of this call; they win over the default headers
      * @param body any JSON value, sent as JSON; null sends no body
-     * @param options the timeout and retries of this call, or null for the client's own
+     * @param options the timeout and the retries of this call, or null for the client's own
      * @return the status code, headers, raw body and, for a JSON response, the decoded `data`
      * @throws IllegalArgumentException if the method or the path is not accepted
      * @throws com.example.petstore.errors.ApiException if the call fails
@@ -290,6 +304,9 @@ class Client : ClientInterface {
          *   `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` is used, and a missing token fails here
          * @param transportOptions optional HTTP transport configuration (proxy, TLS, timeouts, etc.)
          * @param callHook the hook that runs around every operation call, or null for none
+         * @param defaultQueryParams query parameters that every request of the client carries, for example a
+         *   tenant or an API version: a string, number or boolean, or a list of them. One the call sends
+         *   itself under the same name wins
          * @return configured client instance
          * @throws IllegalArgumentException if no token is given or set, or a configured custom CA certificate cannot be read or parsed
          */
@@ -298,11 +315,13 @@ class Client : ClientInterface {
             accessToken: String? = null,
             transportOptions: TransportOptions? = null,
             callHook: CallHook? = null,
+            defaultQueryParams: Map<String, Any?> = emptyMap(),
         ): Client =
             Client(
                 BearerAuthenticator(host, accessToken),
                 transportOptions ?: TransportOptions.builder().build(),
                 callHook,
+                defaultQueryParams,
             )
 
         /**
@@ -317,6 +336,9 @@ class Client : ClientInterface {
          * @param authenticator provides host URL and auth headers
          * @param transportOptions optional HTTP transport configuration (proxy, TLS, timeouts, etc.)
          * @param callHook the hook that runs around every operation call, or null for none
+         * @param defaultQueryParams query parameters that every request of the client carries, for example a
+         *   tenant or an API version: a string, number or boolean, or a list of them. One the call sends
+         *   itself under the same name wins
          * @return configured client instance
          * @throws IllegalArgumentException if a configured custom CA certificate cannot be read or parsed
          */
@@ -324,11 +346,13 @@ class Client : ClientInterface {
             authenticator: Authenticator,
             transportOptions: TransportOptions? = null,
             callHook: CallHook? = null,
+            defaultQueryParams: Map<String, Any?> = emptyMap(),
         ): Client =
             Client(
                 authenticator,
                 transportOptions ?: TransportOptions.builder().build(),
                 callHook,
+                defaultQueryParams,
             )
     }
 }

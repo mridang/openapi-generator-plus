@@ -86,6 +86,25 @@ class TicketSettingsPace(
     /** The held variant as a [TicketTempo], or null when this union holds another variant. */
     fun asTicketTempo(): TicketTempo? = actualInstance as? TicketTempo
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onTicketMood called with the held [TicketMood]
+     * @param onTicketTempo called with the held [TicketTempo]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onTicketMood: (TicketMood) -> R,
+        onTicketTempo: (TicketTempo) -> R,
+    ): R {
+        asTicketMood()?.let { return onTicketMood(it) }
+        asTicketTempo()?.let { return onTicketTempo(it) }
+        throw IllegalStateException("The TicketSettingsPace union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [TicketMood] as this union. */
         fun fromTicketMood(value: TicketMood): TicketSettingsPace = TicketSettingsPace(value)

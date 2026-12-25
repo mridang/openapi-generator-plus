@@ -251,6 +251,7 @@ abstract class BaseApi {
      * @param urlTemplate the spec path template of the operation, told to the call hook
      * @param callRawQuery optional query text appended verbatim after the encoded query, for this call only
      * @param callRawBody optional fields merged into the top level of a JSON object body, for this call only
+     * @param callShouldRetry decides for this call whether a failed attempt is sent again, or null for the SDK's own rule
      * @return ApiHttpResponse containing status code, body, and headers
      * @throws ApiException if the API call fails
      */
@@ -271,6 +272,7 @@ abstract class BaseApi {
         urlTemplate: String? = null,
         callRawQuery: String? = null,
         callRawBody: Map<String, Any?>? = null,
+        callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = null,
     ): ApiHttpResponse {
         val tracker = newCallTracker()
         val response =
@@ -292,6 +294,7 @@ abstract class BaseApi {
                 tracker,
                 callRawQuery,
                 callRawBody,
+                callShouldRetry,
             )
         tracker.finishOk(response.statusCode, response.headers)
         return response
@@ -324,6 +327,7 @@ abstract class BaseApi {
         tracker: CallTracker,
         callRawQuery: String? = null,
         callRawBody: Map<String, Any?>? = null,
+        callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = null,
     ): ApiHttpResponse =
         runCall(
             method,
@@ -345,6 +349,7 @@ abstract class BaseApi {
             null,
             callRawQuery,
             callRawBody,
+            callShouldRetry,
         )
 
     /**
@@ -431,6 +436,7 @@ abstract class BaseApi {
         idleTimeout: Long?,
         callRawQuery: String?,
         callRawBody: Map<String, Any?>?,
+        callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)?,
     ): R {
         require(callTimeout == null || callTimeout > 0) {
             "Invalid timeout: must be a positive number of milliseconds (got $callTimeout)"
@@ -502,6 +508,7 @@ abstract class BaseApi {
         if (query.isNotEmpty()) {
             url += (if (url.contains('?')) "&" else "?") + query
         }
+        url = withDefaultQuery(url, callRawQuery)
         /* D208: the per-call raw query goes after the whole encoded query, the credential's
          * query included, exactly as written. */
         url = appendRawQuery(url, callRawQuery)
@@ -674,8 +681,15 @@ abstract class BaseApi {
                 }
             val retryListener = tracker.retryListener
             val callSettings =
-                if (callTimeout != null || callMaxRetries != null || idleTimeout != null || retryHeaders != null || retryListener != null) {
-                    CallSettings(callTimeout, callMaxRetries, idleTimeout, retryHeaders, retryListener)
+                if (
+                    callTimeout != null ||
+                    callMaxRetries != null ||
+                    idleTimeout != null ||
+                    retryHeaders != null ||
+                    retryListener != null ||
+                    callShouldRetry != null
+                ) {
+                    CallSettings(callTimeout, callMaxRetries, idleTimeout, retryHeaders, retryListener, callShouldRetry)
                 } else {
                     null
                 }
@@ -951,7 +965,7 @@ abstract class BaseApi {
      * @param query query values: a string, number or boolean, or a list of those; null is left out
      * @param headers headers of this call; they win over the default headers
      * @param body any JSON value, sent as JSON; null sends no body
-     * @param options the timeout and retries of this call
+     * @param options the timeout and the retries of this call
      * @return the status code, headers and raw body, and the decoded JSON as `data`
      * @throws IllegalArgumentException if the method or the path is not accepted
      * @throws ApiException if the call fails
@@ -971,14 +985,7 @@ abstract class BaseApi {
             "The path must start with '/' or be an absolute URL"
         }
         val upperMethod = method.uppercase(java.util.Locale.ROOT)
-        val queryParams = mutableMapOf<String, Any?>()
-        for ((key, value) in query.orEmpty()) {
-            if (value is Iterable<*>) {
-                queryParams[key] = value.filterNotNull()
-            } else if (value != null) {
-                queryParams[key] = value
-            }
-        }
+        val queryParams = presentQuery(query.orEmpty())
         val tracker = newCallTracker()
         val response =
             invokeApiTracked(
@@ -997,6 +1004,7 @@ abstract class BaseApi {
                 "request",
                 path,
                 tracker,
+                callShouldRetry = options?.shouldRetry,
             )
         val data: Any? =
             try {
@@ -1057,6 +1065,7 @@ abstract class BaseApi {
      * @param urlTemplate the spec path template of the operation, told to the call hook
      * @param callRawQuery optional query text appended verbatim after the encoded query, for this call only
      * @param callRawBody optional fields merged into the top level of a JSON object body, for this call only
+     * @param callShouldRetry decides for this call whether a failed attempt is sent again, or null for the SDK's own rule
      * @return ApiResult containing deserialized data, status code, raw body, and headers
      * @throws ApiException if the API call fails
      */
@@ -1079,6 +1088,7 @@ abstract class BaseApi {
         urlTemplate: String? = null,
         callRawQuery: String? = null,
         callRawBody: Map<String, Any?>? = null,
+        noinline callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = null,
     ): ApiResult<T> {
         val tracker = newCallTracker()
         val response =
@@ -1100,6 +1110,7 @@ abstract class BaseApi {
                 tracker,
                 callRawQuery,
                 callRawBody,
+                callShouldRetry,
             )
         val responseContentType = response.headers["content-type"] ?: ""
         // A void operation (T is Unit) never decodes its body: any success body,
@@ -1232,6 +1243,7 @@ abstract class BaseApi {
      * @param callRawQuery optional query text appended verbatim after the encoded query, for this call only
      * @param callRawBody optional fields merged into the top level of a JSON object body, for this call only
      * @param idleTimeout optional idle timeout of the body in milliseconds for this call only; `0` disables it
+     * @param callShouldRetry decides for this call whether a failed attempt is sent again, or null for the SDK's own rule
      * @return the result whose data is the open [ByteStream]; its raw body is empty
      * @throws ApiException if the API call fails
      */
@@ -1253,6 +1265,7 @@ abstract class BaseApi {
         idleTimeout: Long? = null,
         callRawQuery: String? = null,
         callRawBody: Map<String, Any?>? = null,
+        callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = null,
     ): ApiResult<ByteStream> {
         val tracker = newCallTracker()
         val response =
@@ -1276,6 +1289,7 @@ abstract class BaseApi {
                 idleTimeout,
                 callRawQuery,
                 callRawBody,
+                callShouldRetry,
             )
         tracker.finishOk(response.statusCode, response.headers)
         return ApiResult(
@@ -1310,6 +1324,7 @@ abstract class BaseApi {
      * @param decoder decodes one line into an item, or null to hand each line over as a string
      * @param streamOptions the stream settings, or null
      * @param recordSeparated true when the body is a JSON text sequence (RFC 7464), not JSON Lines
+     * @param callShouldRetry decides for this call whether a failed attempt is sent again, or null for the SDK's own rule
      * @return the open stream of items
      * @throws ApiException if the API call fails
      */
@@ -1333,6 +1348,7 @@ abstract class BaseApi {
         callRawQuery: String? = null,
         callRawBody: Map<String, Any?>? = null,
         recordSeparated: Boolean = false,
+        callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = null,
     ): JsonLinesStream<T> {
         val options = streamOptions ?: StreamOptions()
         val stream =
@@ -1354,6 +1370,7 @@ abstract class BaseApi {
                 options.idleTimeout,
                 callRawQuery,
                 callRawBody,
+                callShouldRetry,
             ).data!!
 
         @Suppress("UNCHECKED_CAST")
@@ -1393,6 +1410,7 @@ abstract class BaseApi {
      * @param decoder decodes the `data` field, or null to hand it over as a string
      * @param terminator a `data` value that ends the stream, or null
      * @param streamOptions the stream settings, or null
+     * @param callShouldRetry decides for this call whether a failed attempt is sent again, or null for the SDK's own rule
      * @return the open stream of events
      * @throws ApiException if the first request fails
      */
@@ -1416,6 +1434,7 @@ abstract class BaseApi {
         streamOptions: StreamOptions? = null,
         callRawQuery: String? = null,
         callRawBody: Map<String, Any?>? = null,
+        callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = null,
     ): SseStream<T> {
         val options = streamOptions ?: StreamOptions()
         val sseHeaders = LinkedHashMap(headerParams)
@@ -1451,6 +1470,7 @@ abstract class BaseApi {
                 options.idleTimeout,
                 callRawQuery,
                 callRawBody,
+                callShouldRetry,
             ).data!!
         }
         return SseStream.open(
@@ -1516,6 +1536,38 @@ abstract class BaseApi {
     }
 
     private fun isHexDigit(c: Char): Boolean = c in '0'..'9' || c in 'a'..'f' || c in 'A'..'F'
+
+    /* Adds the default query parameters of the client to a URL, in their own order (D1100). One whose
+     * name the URL or the raw query of the call already carries is left out, so what the call sends
+     * wins. */
+    private fun withDefaultQuery(
+        url: String,
+        rawQuery: String?,
+    ): String {
+        if (config.defaultQueryParams.isEmpty()) {
+            return url
+        }
+        val sent =
+            (url.substringAfter('?', "") + "&" + rawQuery.orEmpty())
+                .split('&')
+                .map { it.substringBefore('=') }
+                .toSet()
+        val missing = presentQuery(config.defaultQueryParams).filterKeys { it !in sent && encodeQuery(it) !in sent }
+        return appendRawQuery(url, buildQueryString(missing))
+    }
+
+    /** The query values by name without the absent ones: a null value, or a null item of a list. */
+    private fun presentQuery(query: Map<String, Any?>): MutableMap<String, Any?> {
+        val present = mutableMapOf<String, Any?>()
+        for ((key, value) in query) {
+            if (value is Iterable<*>) {
+                present[key] = value.filterNotNull()
+            } else if (value != null) {
+                present[key] = value
+            }
+        }
+        return present
+    }
 
     /* Appends a raw query to a URL exactly as written: after `&` when the URL already has a
      * non-empty query, after `?` otherwise; nothing for a null or empty one. */

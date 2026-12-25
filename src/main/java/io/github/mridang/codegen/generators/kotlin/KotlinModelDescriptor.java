@@ -67,7 +67,7 @@ public final class KotlinModelDescriptor {
                 .operationCasing(NamingConvention.CAMEL_CASE)
                 .operationEscapeSuffix("Value")
                 .injectedArguments("Param", "options", "server", "requestContentType", "auth", "timeout",
-                        "headers", "maxRetries", "path", "url", "headerParams", "queryParams", "formBody",
+                        "headers", "maxRetries", "shouldRetry", "path", "url", "headerParams", "queryParams", "formBody",
                         "serverUrl", "declaredConsumes", "effectiveRequestContentType")
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.CAMEL_CASE)

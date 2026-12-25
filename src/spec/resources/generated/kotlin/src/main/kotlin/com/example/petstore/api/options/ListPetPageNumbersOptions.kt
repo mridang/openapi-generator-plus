@@ -37,11 +37,20 @@ class ListPetPageNumbersOptions(
      * as the whole body; a body that is not a JSON object refuses the call.
      */
     val rawBody: Map<String, Any?>? = null,
+    /**
+     * Decides for this call only whether a failed attempt is sent again. It is asked before each
+     * retry that is still possible, with the attempt that failed and whether the SDK would retry it
+     * by its own rule, and its answer decides: `false` stops, `true` retries. It is not asked when no
+     * retry is left, when the body can be sent only once, when the timeout leaves no time for the
+     * wait, or after a timeout. What it throws ends the call. Null keeps the SDK's own rule.
+     */
+    val shouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = null,
 ) {
     /**
      * Returns a copy of these options with the given values: every parameter, the timeout, the retry
-     * count, the headers, the raw query and the raw body keep the value they have here unless a new one is passed. A paged list
-     * uses it to send each page with its own cursor and leaves the caller's options untouched.
+     * count, the headers, the raw query, the raw body and the retry decision keep the value they have here
+     * unless a new one is passed. A paged list uses it to send each page with its own cursor and leaves
+     * the caller's options untouched.
      */
     internal fun copy(
         page: Int? = this.page,
@@ -51,6 +60,7 @@ class ListPetPageNumbersOptions(
         maxRetries: Int? = this.maxRetries,
         rawQuery: String? = this.rawQuery,
         rawBody: Map<String, Any?>? = this.rawBody,
+        shouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = this.shouldRetry,
     ): ListPetPageNumbersOptions =
         ListPetPageNumbersOptions(
             page = page,
@@ -60,5 +70,6 @@ class ListPetPageNumbersOptions(
             maxRetries = maxRetries,
             rawQuery = rawQuery,
             rawBody = rawBody,
+            shouldRetry = shouldRetry,
         )
 }

@@ -86,6 +86,25 @@ class LabelOrNote(
     /** The held variant as a [Note], or null when this union holds another variant. */
     fun asNote(): Note? = actualInstance as? Note
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onString called with the held [String]
+     * @param onNote called with the held [Note]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onString: (String) -> R,
+        onNote: (Note) -> R,
+    ): R {
+        asString()?.let { return onString(it) }
+        asNote()?.let { return onNote(it) }
+        throw IllegalStateException("The LabelOrNote union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [String] as this union. */
         fun fromString(value: String): LabelOrNote = LabelOrNote(value)

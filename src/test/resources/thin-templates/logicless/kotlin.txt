@@ -452,3 +452,6 @@ loop vendorExtensions.kt.selectsDocs
 loop vendorExtensions.kt.serverDocs
 loop vendorExtensions.kt.serverOverrides
 loop voidCallLines
+template kotlin/models/union_match.mustache
+loop ktMatches
+loop matchCases

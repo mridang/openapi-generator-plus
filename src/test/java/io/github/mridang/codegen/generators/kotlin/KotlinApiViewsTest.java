@@ -430,10 +430,17 @@ class KotlinApiViewsTest {
     @Test
     void theOptionsDocLineNamesTheOptionsOnlyWhenThereAreSome() {
         assertEquals(
-                "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody",
+                "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry",
                 KotlinApiViews.optionsDocLine(true));
         assertEquals(
-                "the per-call timeout, headers, maxRetries, rawQuery and rawBody", KotlinApiViews.optionsDocLine(false));
+                "the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry", KotlinApiViews.optionsDocLine(false));
+    }
+
+    @Test
+    void theRetryCountIsZeroWhenTheDocumentTurnsRetriesOff() {
+        assertEquals("0", KotlinApiViews.maxRetriesValue(true, "?."));
+        assertEquals("options?.maxRetries", KotlinApiViews.maxRetriesValue(false, "?."));
+        assertEquals("options.maxRetries", KotlinApiViews.maxRetriesValue(false, "."));
     }
 
     @Test
