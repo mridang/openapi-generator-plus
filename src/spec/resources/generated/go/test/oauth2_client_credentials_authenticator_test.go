@@ -772,3 +772,35 @@ func TestOAuth2ClientCredentialsAuthenticator_SendsItsTokenParametersHandsItsTok
 		t.Errorf("unexpected client authentication %q", got)
 	}
 }
+
+// An error of the token listener on the renewal after a 401 reaches the caller and is not reported as the 401.
+// bhv: authintegration950
+func TestOAuth2ClientCredentialsAuthenticator_AnErrorOfTheTokenListenerOnTheRenewalAfterA401ReachesTheCaller(t *testing.T) {
+	t.Parallel()
+	var tokens atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path != "/token" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		_, _ = fmt.Fprintf(w, `{"access_token":"tok%d"}`, tokens.Add(1))
+	}))
+	t.Cleanup(server.Close)
+	authObj := oauth.NewOAuth2ClientCredentialsAuthenticator(server.URL, "id", "sec", server.URL+"/token", nil)
+	failure := errors.New("the disk is full")
+	authObj.SetTokenListener(func(_ context.Context, token oauth.OAuth2Token) error {
+		if token.AccessToken.Expose() == "tok2" {
+			return failure
+		}
+		return nil
+	})
+	client := petstore.NewClient(authObj, nil)
+	t.Cleanup(func() { _ = client.Close() })
+
+	_, err := client.Request(context.Background(), "GET", "/v1/things", nil, nil, nil)
+
+	if !errors.Is(err, failure) {
+		t.Errorf("expected the error of the listener, got %T: %v", err, err)
+	}
+}

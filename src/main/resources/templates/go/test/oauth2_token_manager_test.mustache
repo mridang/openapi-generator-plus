@@ -2362,6 +2362,83 @@ func TestOAuth2TokenManager_AScopeSetSharesTheTokenParametersAndTheListenerAndIs
 	}
 }
 
+// pausedTokenClient holds each request until the test lets it go, so that a test can act while one is in flight.
+type pausedTokenClient struct {
+	entered chan string
+	answers chan string
+}
+
+func (c *pausedTokenClient) SendRequest(method, url string, headers map[string]string, body any) (*auth.ApiHttpResponse, error) {
+	return c.SendRequestWithOptions(method, url, headers, body, nil)
+}
+
+func (c *pausedTokenClient) SendRequestWithOptions(_, _ string, _ map[string]string, body any, _ *auth.RequestOptions) (*auth.ApiHttpResponse, error) {
+	form, _ := body.([]byte)
+	c.entered <- string(form)
+	return &auth.ApiHttpResponse{StatusCode: 200, Body: <-c.answers}, nil
+}
+
+func newPausedTokenClient() *pausedTokenClient {
+	return &pausedTokenClient{entered: make(chan string, 4), answers: make(chan string, 4)}
+}
+
+// A token restored while a token request is in flight is the session that is kept, and the answer of that request does not replace it.
+// bhv: authoauthtwotokenmgr956
+func TestOAuth2TokenManager_ATokenRestoredWhileATokenRequestIsInFlightIsTheSessionThatIsKept(t *testing.T) {
+	t.Parallel()
+	client := newPausedTokenClient()
+	manager := oauth.NewOAuth2TokenManager()
+	manager.SetApiClient(client)
+	grant := map[string]string{"grant_type": "client_credentials"}
+	var running sync.WaitGroup
+	running.Go(func() { _, _ = manager.GetAccessToken("https://auth.example.com/token", grant) })
+	<-client.entered
+
+	running.Go(func() {
+		manager.RestoreToken(oauth.OAuth2Token{AccessToken: secret.New{{secretTypeName}}("restored")})
+	})
+	client.answers <- `{"access_token":"late","refresh_token":"late-refresh"}`
+	running.Wait()
+
+	token, err := manager.GetAccessToken("https://auth.example.com/token", grant)
+	if err != nil || token != "restored" || manager.RefreshToken() != "" {
+		t.Errorf("expected the restored session, got %q with the refresh token %q (%v)", token, manager.RefreshToken(), err)
+	}
+}
+
+// A call that waited for a revocation does not refresh with the revoked refresh token.
+// bhv: authoauthtwotokenmgr957
+func TestOAuth2TokenManager_ACallThatWaitedForARevocationDoesNotRefreshWithTheRevokedToken(t *testing.T) {
+	t.Parallel()
+	client := newPausedTokenClient()
+	manager := oauth.NewOAuth2TokenManager()
+	manager.SetApiClient(client)
+	manager.RestoreToken(oauth.OAuth2Token{RefreshToken: secret.New{{secretTypeName}}("revoked")})
+	var running sync.WaitGroup
+	running.Go(func() {
+		if err := manager.RevokeToken(context.Background(), "https://auth.example.com/revoke", nil, nil); err != nil {
+			t.Errorf("unexpected error: %v", err)
+		}
+	})
+	<-client.entered
+
+	/* The params hold the refresh token as it was before the revocation. */
+	running.Go(func() {
+		_, err := manager.GetAccessToken("https://auth.example.com/token", map[string]string{"grant_type": "refresh_token", "refresh_token": "revoked"})
+		var refused *apierrors.OAuth2TokenException
+		if !errors.As(err, &refused) {
+			t.Errorf("expected *OAuth2TokenException, got %T: %v", err, err)
+		}
+	})
+	client.answers <- ""
+	client.answers <- `{"access_token":"wrong"}`
+	running.Wait()
+
+	if len(client.entered) != 0 {
+		t.Errorf("expected no token request, got %q", <-client.entered)
+	}
+}
+
 {{#goClient.deviceAuthorizationLines}}
 
 // newDeviceAuthenticator builds a device authorization authenticator against

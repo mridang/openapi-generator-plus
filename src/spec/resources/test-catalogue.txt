@@ -152,6 +152,7 @@ authintegration018 | A configured client authenticator is applied to a secured o
 authintegration019 | An invalid auth cookie fails the call with an invalid argument error before any request is sent
 authintegration020 | A per-call Authorization header replaces the one of the client's authenticator, and a 401 to it is returned without renewing the credential or sending the request again
 authintegration021 | A 401 sends the request again with the token another call has renewed, and drops only the token the refused request carried
+authintegration950 | An error of the token listener on the renewal after a 401 reaches the caller and is not reported as the 401
 authoauthtwoauthcode001 | A code exchange without a built authorization url sends no code verifier
 authoauthtwoauthcode002 | A rejected refresh surfaces the OAuth2 server error after one POST
 authoauthtwoauthcode003 | Auth headers before exchange returns recoverable error
@@ -283,6 +284,8 @@ authoauthtwotokenmgr952 | A restored token is used without a token request until
 authoauthtwotokenmgr953 | An error of the token listener fails the call and keeps the token, and the original grant is not run again
 authoauthtwotokenmgr954 | Revoking posts the refresh token, or the access token when no refresh token is held, with the client authentication and forgets the session, and a refused revocation keeps it
 authoauthtwotokenmgr955 | A scope set shares the token parameters and the listener of its manager, and its token is saved, restored and revoked with its scopes
+authoauthtwotokenmgr956 | A token restored while a token request is in flight is the session that is kept, and the answer of that request does not replace it
+authoauthtwotokenmgr957 | A call that waited for a revocation does not refresh with the revoked refresh token
 authoidc001 | A max-age beyond one year is clamped to one year
 authoidc002 | Builds authorization url from discovery
 authoidc003 | Caches the discovery document for the Cache-Control max-age

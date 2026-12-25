@@ -826,8 +826,11 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		if buildErr != nil {
 			/* Failing to authenticate a second time leaves the failure that
 			 * made it necessary as the answer, unless the caller cancelled the
-			 * call, which is always reported as the cancellation. */
-			if lastFailure != nil && !errors.Is(streamCtx.Err(), context.Canceled) && !errors.Is(buildErr, context.Canceled) {
+			 * call, which is always reported as the cancellation, or the error is
+			 * not one of the SDK: that is the caller's own, of a token listener or
+			 * a token provider, and is returned unchanged. */
+			var sdkError errors_pkg.{{rootErrorClassName}}
+			if lastFailure != nil && errors.As(buildErr, &sdkError) && !errors.Is(streamCtx.Err(), context.Canceled) && !errors.Is(buildErr, context.Canceled) {
 				return nil, nil, lastFailure
 			}
 			return nil, nil, buildErr

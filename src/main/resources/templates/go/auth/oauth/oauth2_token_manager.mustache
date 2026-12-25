@@ -57,6 +57,8 @@ type OAuth2TokenManager struct {
 	// exchanged reports that a grant the user took part in (a code exchange, an
 	// approved device, a restored token) gave the session.
 	exchanged bool
+	// revoked reports that RevokeToken ended the session and none has replaced it.
+	revoked bool
 	/* The fields SetTokenParams adds to every token request. */
 	tokenParams map[string]string
 	/* Told of every token this manager obtains; nil when nobody listens. */
@@ -140,7 +142,8 @@ func (m *OAuth2TokenManager) SetTokenListener(listener TokenListener) {
 }
 
 // RestoreToken replaces the session with a token saved earlier. A token with
-// scopes becomes the token of that scope set. The listener is not told.
+// scopes becomes the token of that scope set. The listener is not told. It waits
+// for a token request in flight, so that its answer cannot replace the token.
 func (m *OAuth2TokenManager) RestoreToken(token OAuth2Token) {
 	if len(token.Scopes) > 0 {
 		scopes := token.Scopes
@@ -148,12 +151,16 @@ func (m *OAuth2TokenManager) RestoreToken(token OAuth2Token) {
 		m.ForScopes(scopes).RestoreToken(token)
 		return
 	}
+	/* The background context never ends, so the wait cannot fail. */
+	_ = m.beginRequest(context.Background())
+	defer m.endRequest()
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.accessToken = token.AccessToken.Expose()
 	m.refreshToken = token.RefreshToken.Expose()
 	m.tokenExpiry = token.ExpiresAt
 	m.exchanged = true
+	m.revoked = false
 }
 
 // isExchanged reports whether the session came from a grant the user took part
@@ -199,6 +206,7 @@ func (m *OAuth2TokenManager) RevokeToken(ctx context.Context, revocationURL stri
 	m.refreshToken = ""
 	m.tokenExpiry = time.Time{}
 	m.exchanged = false
+	m.revoked = true
 	m.mu.Unlock()
 	for _, manager := range m.scopedManagers() {
 		if err := manager.RevokeToken(ctx, revocationURL, params, extraHeaders); err != nil {
@@ -346,6 +354,7 @@ func (m *OAuth2TokenManager) notify(ctx context.Context) error {
 // grant of params, and keeps the answer. The caller holds the request lock.
 func (m *OAuth2TokenManager) requestToken(ctx context.Context, tokenURL, refreshURL string, params map[string]string, extraHeaders map[string]string) (string, error) {
 	if params["grant_type"] == "refresh_token" {
+		params = m.withHeldRefreshToken(params)
 		if params["refresh_token"] == "" {
 			return "", errors_pkg.NewOAuth2TokenException("The access token has expired and no refresh token is held")
 		}
@@ -377,6 +386,23 @@ func (m *OAuth2TokenManager) requestToken(ctx context.Context, tokenURL, refresh
 	}
 
 	return m.fetchAndKeep(ctx, tokenURL, params, extraHeaders)
+}
+
+// withHeldRefreshToken returns the params of a refresh grant with the refresh
+// token the manager holds now. The caller read its own before it waited for the
+// request lock, and a refresh, a restore or a revocation may have ended it.
+func (m *OAuth2TokenManager) withHeldRefreshToken(params map[string]string) map[string]string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.refreshToken == "" && !m.revoked {
+		return params
+	}
+	current := make(map[string]string, len(params))
+	for name, value := range params {
+		current[name] = value
+	}
+	current["refresh_token"] = m.refreshToken
+	return current
 }
 
 // errStopped is the failure of every token request after Stop.
@@ -460,6 +486,7 @@ func (m *OAuth2TokenManager) keep(response *tokenResponse) error {
 	m.accessToken = response.accessToken
 	m.refreshToken = response.refreshToken
 	m.tokenExpiry = response.expiry
+	m.revoked = false
 	return nil
 }
 
