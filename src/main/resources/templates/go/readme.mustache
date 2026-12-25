@@ -67,6 +67,8 @@ Every operation has a `...WithHTTPInfo` variant returning an `*ApiResult[T]` wit
 
 A failed request is retried automatically, up to `MaxRetries` times (default 2; `MaxRetries(0)` disables retries). The retry applies to a network error that happened before a response and to the statuses 408, 409, 429 and 500-599 except 501. The wait starts at 0.5 seconds, doubles up to 8 seconds and loses up to 25% to jitter; a `Retry-After` header (seconds or an HTTP date, capped at 60 seconds) replaces it. A `Retry-After-Ms` header (milliseconds, at most 60 seconds) is read before it, and an `X-Should-Retry` header of `true` or `false` overrides the status list for a status of 400 or more. The retries never extend the end-to-end `Timeout`: a wait that would outlast it ends the retries and the last failure is returned. Cancelling the context stops them. Every retry is a fresh request, so the authentication headers are applied again. A request whose body is a single-use `BodySource`, or a multipart body with a single-use file part, is sent once and never retried.
 
+`WithShouldRetry` in the per-call options decides for one call. It is given the failed attempt (a `RetryInfo`) and whether the SDK would send it again, and its answer replaces that decision: `false` stops, `true` retries a status or a dropped connection the SDK would not retry. It is asked only while a retry is still possible, so `MaxRetries`, the timeout and a single-use body keep their limits, and it is not asked after a timeout. A panic in it is not recovered. An operation whose document turns retries off (`x-fern-retries` with `disabled: true`) is sent once, whatever the options say.
+
 ```go file
 import "{{packageName}}/pkg"
 
@@ -501,6 +503,8 @@ The SDK writes no log lines. To log requests, pass your own `http.RoundTripper` 
 ### Configuration and transport options
 
 `Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
+
+The client option `WithDefaultQueryParams(map)` (or `NewConfigurationBuilder().DefaultQueryParams(map)`) sets query parameters once for every request, for example a tenant or an API version. A value is a string, a number, a boolean or a list of them, and a parameter the call sends itself under the same name wins. Like a default header it goes to every URL the client calls, and never to the token endpoint.
 
 ### Versioning
 

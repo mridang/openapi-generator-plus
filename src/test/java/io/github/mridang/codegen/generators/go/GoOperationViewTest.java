@@ -58,6 +58,13 @@ class GoOperationViewTest {
   }
 
   @Test
+  void theDocumentCanFixTheRetriesOfACallAtNone() {
+    assertEquals("newCallSettings(callOptions)", view().settingsCall());
+    op.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+    assertEquals("newCallSettings(callOptions, WithMaxRetries(0))", view().settingsCall());
+  }
+
+  @Test
   void flagsBecomeListsOfOneItemOrNone() {
     GoOperationView v = view();
     assertEquals(false, v.deprecations());

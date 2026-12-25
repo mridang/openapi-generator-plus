@@ -48,7 +48,7 @@ var _ DocumentsApiInterface = (*DocumentsApi)(nil)
 
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithShouldRetry, WithRawQuery.
 //
 // GET /search/documents
 func (a *DocumentsApi) SearchDocuments(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*DocumentShapes, error) {

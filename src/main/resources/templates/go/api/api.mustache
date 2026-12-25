@@ -154,7 +154,7 @@ var _ {{operations.apiInterfaceName}} = (*{{operations.classname}})(nil)
 {{#vendorExtensions.go.serverDocLines}}
 // {{{.}}}
 {{/vendorExtensions.go.serverDocLines}}
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery{{{vendorExtensions.go.callOptionsNote}}}.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithShouldRetry, WithRawQuery{{{vendorExtensions.go.callOptionsNote}}}.
 {{#allParams}}
 {{#vendorExtensions.decided.namedExamples}}
 // Example for `{{paramName}}` — {{{summary}}}: {{{value}}}

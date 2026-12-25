@@ -145,3 +145,14 @@ func TestRequestOption_RequestOptionNewCallSettingsReportsTheFirstInvalidOption(
 		t.Errorf("expected only the first failure, got %v", err)
 	}
 }
+
+func TestRequestOption_AFixedOptionOfTheOperationWinsOverTheOptionOfTheCall(t *testing.T) {
+	t.Parallel()
+	settings, err := newCallSettings([]RequestOption{WithMaxRetries(3)}, WithMaxRetries(0))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if settings.maxRetries == nil || *settings.maxRetries != 0 {
+		t.Errorf("expected no retries, got %v", settings.maxRetries)
+	}
+}
