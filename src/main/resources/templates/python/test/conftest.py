@@ -1,10 +1,12 @@
 import datetime
 import importlib.util
 import os
+import re
 import socket
 import struct
 import threading
 import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
@@ -150,6 +152,7 @@ def squid_container(proxy_network):
         yield None
         return
     from testcontainers.core.container import DockerContainer
+    from testcontainers.core.wait_strategies import CompositeWaitStrategy, HttpWaitStrategy
 
     host_app_path = os.environ.get("HOST_APP_PATH", os.getcwd())
     squid_conf_path = os.path.join(host_app_path, "test", "fixtures", "proxy", "squid.conf")
@@ -159,16 +162,23 @@ def squid_container(proxy_network):
     # behind after the suite stops it. Mounting both as tmpfs keeps the
     # container writable without allocating a volume. mode=1777 because squid
     # drops to the unprivileged `proxy` user before it opens its logs.
+    # The port is open before Squid serves, so readiness is an answer from the
+    # proxy itself: 400 for a request that names no target.
     container = (
         DockerContainer("ubuntu/squid:6.10-24.10_beta")
         .with_exposed_ports(3128, 3129)
         .with_volume_mapping(squid_conf_path, "/etc/squid/squid.conf", "ro")
         .with_tmpfs_mount("/var/log/squid", "rw,mode=1777")
         .with_tmpfs_mount("/var/spool/squid", "rw,mode=1777")
+        .waiting_for(
+            CompositeWaitStrategy(
+                HttpWaitStrategy(3128).for_status_code(400),
+                HttpWaitStrategy(3129).for_status_code(400),
+            )
+        )
     )
     container.start()
     proxy_network.connect(container.get_wrapped_container().id)
-    time.sleep(3)
     yield container
     container.stop()
 
@@ -201,7 +211,6 @@ def ca_cert_path():
 def system_root_pem():
     """The first certificate of the system trust bundle, as PEM text, for a CA file
     that must hold a certificate unrelated to the chasm server."""
-    import re
     import ssl
 
     cafile = ssl.get_default_verify_paths().cafile
@@ -213,6 +222,80 @@ def system_root_pem():
         )
     assert block is not None, "the system trust bundle holds no certificate"
     return block.group(0) + "\n"
+
+
+@pytest.fixture
+def refused_url():
+    """A URL that refuses every connection. Its port stays bound for the whole test and is
+    never listened on, so nothing else can take it."""
+    with socket.socket() as bound:
+        bound.bind(("127.0.0.1", 0))
+        yield f"http://127.0.0.1:{bound.getsockname()[1]}"
+
+
+class _MountedRequest(BaseHTTPRequestHandler):
+    """A request to the shared server, handed to the handler mounted under its first path segment."""
+
+    def parse_request(self):
+        if not super().parse_request():
+            return False
+        name, rest = re.match(r"/?([^/?]*)/?(.*)", self.path).groups()
+        handler = self.server.handlers.get(name)
+        if handler is None:
+            self.send_error(404)
+            return False
+        # The handler sees the path as if it had a server of its own.
+        self.path = "/" + rest
+        self.__class__ = handler
+        return True
+
+
+class _SharedServer(ThreadingHTTPServer):
+    """The HTTP server the tests share. Each test mounts its handler under a path of its own,
+    so no test opens a port, and none gives one back that something else could take."""
+
+    def __init__(self):
+        super().__init__(("127.0.0.1", 0), _MountedRequest)
+        self.handlers = {}
+        self._mounted = 0
+
+    def mount(self, handler):
+        self._mounted += 1
+        name = f"mount-{self._mounted}"
+        self.handlers[name] = handler
+        return f"http://127.0.0.1:{self.server_address[1]}/{name}"
+
+
+@pytest.fixture(scope="session")
+def shared_server():
+    with _SharedServer() as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        yield server
+        server.shutdown()
+
+
+@pytest.fixture
+def mount(shared_server):
+    """Serves a request handler class on the shared server until the test ends and returns its URL."""
+    yield shared_server.mount
+    shared_server.handlers.clear()
+
+
+@pytest.fixture
+def own_server():
+    """Like ``mount``, on a server of its own, for a test that needs an origin or a whole path."""
+    servers = []
+
+    def start(handler):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        servers.append(server)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        return f"http://127.0.0.1:{server.server_address[1]}"
+
+    yield start
+    for server in servers:
+        server.shutdown()
+        server.server_close()
 
 
 class RawConnection:

@@ -19,7 +19,7 @@ using Xunit;
 
 namespace Test;
 
-[Collection("Environment")]
+[Collection("ProcessState")]
 public sealed class ClientTest : IDisposable
 {
     private readonly BearerAuthenticator _authenticator = new("/api/v3", "test-token");
@@ -2623,7 +2623,7 @@ public sealed class ClientTest : IDisposable
     {
         List<string> bodies = [];
         using RawServer server = ReplyingServer(bodies);
-        using var client = new Client(new BearerAuthenticator("http://127.0.0.1:1", "test-token"));
+        using var client = new Client(new BearerAuthenticator("http://api.invalid", "test-token"));
 
         await client.RequestAsync(
             "GET",

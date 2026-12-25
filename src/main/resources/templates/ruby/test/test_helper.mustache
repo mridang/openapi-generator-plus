@@ -179,9 +179,23 @@ unless shared_helpers
     nil
   end
 
-  sleep 3
-
   squid_host = ENV['TESTCONTAINERS_HOST_OVERRIDE'] || SQUID.host
+  # The port is open before Squid serves, so readiness is an answer from the
+  # proxy itself: 400 for a request that names no target.
+  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 60
+  [3128, 3129].each do |port|
+    status = begin
+      Net::HTTP.start(squid_host, SQUID.mapped_port(port), nil, open_timeout: 5, read_timeout: 5) { |http| http.get('/').code }
+    rescue IOError, SystemCallError, Timeout::Error => e
+      e.class.name
+    end
+    next if status == '400'
+    raise "Squid did not serve port #{port} within 60 seconds: #{status}" if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+
+    sleep 0.1
+    redo
+  end
+
   ENV['PROXY_URL'] = "http://#{squid_host}:#{SQUID.mapped_port(3128)}"
   # host:port of the fixture proxy port that requires Basic proxy credentials.
   ENV['PROXY_AUTH_HOST_PORT'] = "#{squid_host}:#{SQUID.mapped_port(3129)}"
@@ -463,6 +477,20 @@ module RawHttp
     socket.flush
   end
 
+  # A whole response with this media type and body.
+  def self.reply(socket, status, media_type, body)
+    head(socket, status, "Content-Type: #{media_type}", "Content-Length: #{body.bytesize}")
+    socket.write(body)
+  end
+
+  # The header fields of a request head in the order they were sent, with lower-case names.
+  def self.fields(head)
+    head.split("\r\n").drop(1).map do |line|
+      name, value = line.split(':', 2)
+      [name.to_s.downcase, value.to_s.strip]
+    end
+  end
+
   # The body of the request a script was called for: the head says how it is framed
   # (Content-Length or chunked), and the whole body is read off the socket.
   def self.read_body(socket, head)
@@ -506,6 +534,71 @@ module RawHttp
     socket.write('ok')
   end
 end
+
+# The HTTP server the tests of this process share. Each test mounts its handler under a path of its
+# own, so no test opens a port, and none gives one back that something else could take.
+class SharedServer
+  def initialize
+    @lock = Mutex.new
+    @mounted = 0
+    @handlers = {} # : Hash[String, Proc]
+    @raw = RawServer.serve { |_server, socket, _hit, head| answer(socket, head) }
+  end
+
+  def mount(handler)
+    @lock.synchronize do
+      name = "mount-#{@mounted += 1}"
+      @handlers[name] = handler
+      @raw.url("/#{name}")
+    end
+  end
+
+  def unmount(url)
+    @lock.synchronize { @handlers.delete(url.split('/').last.to_s) }
+  end
+
+  private
+
+  # Hands the request to the handler mounted under its first path segment, which
+  # sees the head as if it had a server of its own.
+  def answer(socket, head)
+    name = head[%r{\A\S+ /([^/? ]*)}, 1].to_s
+    handler = @lock.synchronize { @handlers[name] }
+    return RawHttp.reply(socket, 404, 'text/plain', 'nothing is mounted here') unless handler
+
+    handler.call(socket, head.sub(%r{ /#{name}/?}, ' /'))
+  end
+end
+
+SHARED_SERVER = SharedServer.new
+
+# What every test can use for its network: a handler on the shared server and an address that refuses.
+module NetworkFixtures
+  # Serves +handler+, which gets the socket and the request head, on the shared
+  # server until the test ends and returns its base URL.
+  def mount(&handler)
+    url = SHARED_SERVER.mount(handler)
+    (@mounts ||= []) << url
+    url
+  end
+
+  # Yields a URL that refuses every connection. Its port stays bound for the
+  # whole block and is never listened on, so nothing else can take it.
+  def with_refused_url
+    bound = Socket.new(:INET, :STREAM)
+    bound.bind(Addrinfo.tcp('127.0.0.1', 0))
+    yield "http://127.0.0.1:#{bound.local_address.ip_port}"
+  ensure
+    bound&.close
+  end
+
+  def after_teardown
+    super
+    @mounts&.each { |url| SHARED_SERVER.unmount(url) }
+  end
+end
+
+Minitest::Test.include(NetworkFixtures)
 
 # One request a paged-list server saw: the path, the decoded query and the headers (lower-cased names).
 class SeenRequest

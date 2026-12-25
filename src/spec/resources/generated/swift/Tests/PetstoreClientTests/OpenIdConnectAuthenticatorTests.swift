@@ -835,7 +835,7 @@ import Testing
   func testDiscoveryFollowsARedirectAndCarriesNoneOfTheTransportDefaultHeaders() async throws {
     var seenHeaders: [[String: String]] = []
     var issuer = ""
-    let server = try scriptedServer { request in
+    let server = try scriptedServer(ownOrigin: true) { request in
       seenHeaders.append(request.allHTTPHeaderFields ?? [:])
       if request.url?.path == "/.well-known/openid-configuration" {
         let target = (request.url?.absoluteString ?? "").replacingOccurrences(

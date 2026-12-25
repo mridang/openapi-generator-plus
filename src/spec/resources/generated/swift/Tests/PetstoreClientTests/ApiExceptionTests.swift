@@ -831,7 +831,7 @@ import Testing
     let task = _Concurrency.Task { () -> ApiHttpResponse in
       withUnsafeCurrentTask { $0?.cancel() }
       return try await client.sendRequest(
-        method: "GET", url: "http://127.0.0.1:9/cancelled", headers: [:], body: nil)
+        method: "GET", url: "http://api.invalid/cancelled", headers: [:], body: nil)
     }
     do {
       _ = try await task.value
@@ -847,13 +847,13 @@ import Testing
   @Test("a refused loopback connection with no response raises a network error with status zero")
   func testARefusedLoopbackConnectionWithNoResponseRaisesANetworkErrorWithStatusZero() async throws
   {
-    // Port 9 (discard) on loopback is not listening, so the connection is
-    // refused and no HTTP response exists.
+    // The port is taken and does not listen, so the connection is refused
+    // and no HTTP response exists.
     let client = try DefaultApiClient(
       transportOptions: try TransportOptionsBuilder().maxRetries(0).build())
     do {
       _ = try await client.sendRequest(
-        method: "GET", url: "http://127.0.0.1:9/refused", headers: [:], body: nil)
+        method: "GET", url: refusedOrigin() + "/refused", headers: [:], body: nil)
       Issue.record("expected NetworkException")
     } catch let error as NetworkException {
       #expect(error.statusCode == 0)

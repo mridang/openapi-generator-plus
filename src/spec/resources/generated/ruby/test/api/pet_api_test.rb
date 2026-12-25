@@ -3,12 +3,7 @@
 # Integration tests for the Pet API endpoints.
 
 require 'test_helper'
-# The stdlib signature of TCPServer#initialize, (?String host, Integer port),
-# puts a required parameter after an optional one, which steep reads as a
-# single positional, so each TCPServer.new(host, port) below carries a
-# steep:ignore for that one diagnostic.
 require 'stringio'
-require 'socket'
 require 'date'
 
 # An ApiClient that records the URL, headers and body it is handed and answers
@@ -63,39 +58,20 @@ describe Petstore::Client::Api::PetApi do
     @authed_api = Petstore::Client::Api::PetApi.new(nil, TEST_CONFIGURATION, @auth)
   end
 
-  # Starts a one-shot TCP server that records the real outgoing request line,
+  # Mounts a handler on the shared server that records the real outgoing request line,
   # headers (lower-cased names) and body off the wire, then answers 200 with
   # the given JSON +response_body+. The returned Queue receives one
   # { request_line:, headers:, body: } Hash. Exercises the operation, the
   # serializers and the transport end-to-end against a canned response.
   def capture_wire_request(response_body)
-    server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
-    port = server.addr[1]
     captured = Queue.new
-    thread = Thread.new do
-      client = begin
-        server.accept
-      rescue StandardError
-        next
-      end
-      request_line = client.gets.to_s.strip
-      headers = {}
-      header_names = []
-      while (line = client.gets)
-        break if line.strip.empty?
-
-        name, value = line.split(':', 2)
-        header_names << name.to_s.strip.downcase
-        headers[name.to_s.strip.downcase] = value.to_s.strip
-      end
-      captured << { request_line: request_line, headers: headers, header_names: header_names,
-                    body: RawHttp.body_of(client, headers) }
-      client.print("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n" \
-                   "Content-Length: #{response_body.bytesize}\r\nConnection: close\r\n\r\n#{response_body}")
-      client.close
+    url = mount do |socket, head|
+      fields = RawHttp.fields(head)
+      captured << { request_line: head.lines.first.to_s.strip, headers: fields.to_h, header_names: fields.map(&:first),
+                    body: RawHttp.read_body(socket, head) }
+      RawHttp.reply(socket, 200, 'application/json', response_body)
     end
-    config = Petstore::Client::Configuration.new(base_url: "http://127.0.0.1:#{port}", default_headers: {})
-    [Petstore::Client::Api::PetApi.new(nil, config), server, thread, captured]
+    [Petstore::Client::Api::PetApi.new(nil, Petstore::Client::Configuration.new(base_url: url, default_headers: {})), captured, url]
   end
 
   describe '#add_pet' do
@@ -118,25 +94,15 @@ describe Petstore::Client::Api::PetApi do
   describe '#find_pets_by_status with no options' do
     # bhv: misc003
     it 'an operation whose parameters are all optional runs with no arguments and sends none' do
-      api, server, thread, captured = capture_wire_request('[]')
-      begin
-        api.find_pets_by_status
-        _(captured.pop[:request_line]).wont_include '?'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_wire_request('[]')
+      api.find_pets_by_status
+      _(captured.pop[:request_line]).wont_include '?'
     end
 
     # bhv: misc005
     it 'a list operation that receives a bare JSON null body raises an API error' do
-      api, server, thread, = capture_wire_request('null')
-      begin
-        _(-> { api.find_pets_by_status }).must_raise Petstore::Client::Errors::ApiException
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, = capture_wire_request('null')
+      _(-> { api.find_pets_by_status }).must_raise Petstore::Client::Errors::ApiException
     end
   end
 
@@ -155,24 +121,19 @@ describe Petstore::Client::Api::PetApi do
     # time component, never an ISO date-time like 2024-01-01T00:00:00Z.
     # bhv: operations069
     it 'date format query and header parameters serialize as YYYY MM DD' do
-      api, server, thread, captured = capture_wire_request('[]')
-      begin
-        api.find_pets_by_status(
-          Petstore::Client::Api::Options::FindPetsByStatusOptions.new(
-            born_after: Date.new(2024, 1, 1),
-            report_date: Date.new(2024, 1, 1)
-          )
+      api, captured = capture_wire_request('[]')
+      api.find_pets_by_status(
+        Petstore::Client::Api::Options::FindPetsByStatusOptions.new(
+          born_after: Date.new(2024, 1, 1),
+          report_date: Date.new(2024, 1, 1)
         )
-        request = captured.pop
+      )
+      request = captured.pop
 
-        _(request[:request_line]).must_include 'bornAfter=2024-01-01'
-        _(request[:request_line]).wont_include 'T00'
-        _(request[:request_line]).wont_include '2024-01-01T'
-        _(request[:headers]['report-date']).must_equal '2024-01-01'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      _(request[:request_line]).must_include 'bornAfter=2024-01-01'
+      _(request[:request_line]).wont_include 'T00'
+      _(request[:request_line]).wont_include '2024-01-01T'
+      _(request[:headers]['report-date']).must_equal '2024-01-01'
     end
   end
 
@@ -181,14 +142,9 @@ describe Petstore::Client::Api::PetApi do
   describe '#find_pets_by_status digit-leading parameter' do
     # bhv: operations021
     it 'a digit leading query parameter keeps its wire name' do
-      api, server, thread, captured = capture_wire_request('[]')
-      begin
-        api.find_pets_by_status(Petstore::Client::Api::Options::FindPetsByStatusOptions.new(n2nd_page: 2))
-        _(captured.pop[:request_line]).must_include '2ndPage=2'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_wire_request('[]')
+      api.find_pets_by_status(Petstore::Client::Api::Options::FindPetsByStatusOptions.new(n2nd_page: 2))
+      _(captured.pop[:request_line]).must_include '2ndPage=2'
     end
   end
 
@@ -322,80 +278,50 @@ describe Petstore::Client::Api::PetApi do
   describe '#find_pets_by_status explicit empty status' do
     # bhv: operations040
     it 'find pets by status explicit empty status sends status key in query' do
-      api, server, thread, captured = capture_wire_request('[]')
-      begin
-        api.find_pets_by_status(Petstore::Client::Api::Options::FindPetsByStatusOptions.new(status: ''))
-        _(captured.pop[:request_line]).must_match(/[?&]status=(?:[& ]|\z)/)
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_wire_request('[]')
+      api.find_pets_by_status(Petstore::Client::Api::Options::FindPetsByStatusOptions.new(status: ''))
+      _(captured.pop[:request_line]).must_match(/[?&]status=(?:[& ]|\z)/)
     end
   end
 
   describe '#get_pet_avatar_thumbnail malformed base64' do
     # bhv: operations063
     it 'getPetAvatarThumbnail rejects malformed base64 with a SerializationError' do
-      api, server, thread, captured = capture_wire_request('"not*base64*!"')
-      begin
-        _(-> { api.get_pet_avatar_thumbnail(1) }).must_raise Petstore::Client::Errors::SerializationException
-        captured.pop
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_wire_request('"not*base64*!"')
+      _(-> { api.get_pet_avatar_thumbnail(1) }).must_raise Petstore::Client::Errors::SerializationException
+      captured.pop
     end
   end
 
   describe '#get_pet_by_name required query on the wire' do
     # bhv: operations065
     it 'getPetByName sends the required query param on the wire' do
-      api, server, thread, captured = capture_wire_request('{"name":"Rex","photoUrls":["u"]}')
-      begin
-        api.get_pet_by_name('Rex', Petstore::Client::Api::Options::GetPetByNameOptions.new(category: 'dogs', x_correlation_id: 'corr-1'))
-        _(captured.pop[:request_line]).must_include 'category=dogs'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_wire_request('{"name":"Rex","photoUrls":["u"]}')
+      api.get_pet_by_name('Rex', Petstore::Client::Api::Options::GetPetByNameOptions.new(category: 'dogs', x_correlation_id: 'corr-1'))
+      _(captured.pop[:request_line]).must_include 'category=dogs'
     end
   end
 
   describe '#get_pet_by_note required nullable query on the wire' do
     # bhv: operations157
     it 'a null required nullable query parameter is sent as the key with an empty value' do
-      api, server, thread, captured = capture_wire_request('{"name":"Rex","photoUrls":["u"]}')
-      begin
-        api.get_pet_by_note(Petstore::Client::Api::Options::GetPetByNoteOptions.new(note: nil, rank: 3))
-        _(captured.pop[:request_line]).must_include '?note=&rank=3 '
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_wire_request('{"name":"Rex","photoUrls":["u"]}')
+      api.get_pet_by_note(Petstore::Client::Api::Options::GetPetByNoteOptions.new(note: nil, rank: 3))
+      _(captured.pop[:request_line]).must_include '?note=&rank=3 '
     end
 
     # bhv: operations158
     it 'every null required nullable query parameter is sent as an empty value in declaration order' do
-      api, server, thread, captured = capture_wire_request('{"name":"Rex","photoUrls":["u"]}')
-      begin
-        api.get_pet_by_note(Petstore::Client::Api::Options::GetPetByNoteOptions.new(note: nil, rank: nil))
-        _(captured.pop[:request_line]).must_include '?note=&rank= '
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_wire_request('{"name":"Rex","photoUrls":["u"]}')
+      api.get_pet_by_note(Petstore::Client::Api::Options::GetPetByNoteOptions.new(note: nil, rank: nil))
+      _(captured.pop[:request_line]).must_include '?note=&rank= '
     end
 
     # bhv: operations159
     it 'a non null required nullable query parameter is sent with its value' do
-      api, server, thread, captured = capture_wire_request('{"name":"Rex","photoUrls":["u"]}')
-      begin
-        api.get_pet_by_note(Petstore::Client::Api::Options::GetPetByNoteOptions.new(note: 'a b', rank: 3))
-        _(captured.pop[:request_line]).must_include '?note=a%20b&rank=3 '
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_wire_request('{"name":"Rex","photoUrls":["u"]}')
+      api.get_pet_by_note(Petstore::Client::Api::Options::GetPetByNoteOptions.new(note: 'a b', rank: 3))
+      _(captured.pop[:request_line]).must_include '?note=a%20b&rank=3 '
     end
   end
 
@@ -403,7 +329,7 @@ describe Petstore::Client::Api::PetApi do
     # bhv: misc007
     it 'a missing required path parameter and options object are named and nothing is sent' do
       client = RecordingPetClient.new
-      config = Petstore::Client::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
+      config = Petstore::Client::Configuration.new(base_url: 'http://api.invalid', default_headers: {})
       api = Petstore::Client::Api::PetApi.new(client, config)
 
       operation = :get_pet_by_name
@@ -422,7 +348,7 @@ describe Petstore::Client::Api::PetApi do
     # bhv: operations125
     it 'a null required query parameter raises the languages argument error naming the parameter' do
       client = RecordingPetClient.new
-      config = Petstore::Client::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
+      config = Petstore::Client::Configuration.new(base_url: 'http://api.invalid', default_headers: {})
       api = Petstore::Client::Api::PetApi.new(client, config)
       # @type var missing: untyped
       missing = nil
@@ -438,19 +364,14 @@ describe Petstore::Client::Api::PetApi do
   describe '#find_pets_by_status deepObject filter' do
     # bhv: operations044
     it 'findPetsByStatus sends the deepObject filter as bracketed pairs' do
-      api, server, thread, captured = capture_wire_request('[]')
-      begin
-        api.find_pets_by_status(
-          Petstore::Client::Api::Options::FindPetsByStatusOptions.new(filter: { 'color' => 'brown', 'size' => 'large' })
-        )
-        line = captured.pop[:request_line]
+      api, captured = capture_wire_request('[]')
+      api.find_pets_by_status(
+        Petstore::Client::Api::Options::FindPetsByStatusOptions.new(filter: { 'color' => 'brown', 'size' => 'large' })
+      )
+      line = captured.pop[:request_line]
 
-        _(line).must_include 'filter%5Bcolor%5D=brown'
-        _(line).must_include 'filter%5Bsize%5D=large'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      _(line).must_include 'filter%5Bcolor%5D=brown'
+      _(line).must_include 'filter%5Bsize%5D=large'
     end
   end
 
@@ -501,85 +422,55 @@ describe Petstore::Client::Api::PetApi do
     # and the outgoing Content-Type must stay exactly "image/jpeg", never
     # overridden to application/octet-stream or application/json.
     #
-    # A one-shot TCP server captures the real outgoing body and Content-Type
+    # A handler on the shared server captures the real outgoing body and Content-Type
     # off the wire, exercising the operation's request_body construction plus
     # BaseApi#serialize_body end-to-end rather than a helper in isolation.
     def capture_avatar_request
-      server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
-      port = server.addr[1]
       captured_body = Queue.new
       captured_content_type = Queue.new
-      thread = Thread.new do
-        client = begin
-          server.accept
-        rescue StandardError
-          next
-        end
-        head = +''
-        request_content_type = ''
-        client.gets # request line
-        while (line = client.gets)
-          head << line
-          request_content_type = line.split(':', 2).last.strip if line.downcase.start_with?('content-type:')
-          break if line.strip.empty?
-        end
-        captured_content_type << request_content_type
-        captured_body << RawHttp.read_body(client, head)
-        body = '{"code":200,"type":"","message":"ok"}'
-        response = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n" \
-                   "Content-Length: #{body.bytesize}\r\nConnection: close\r\n\r\n#{body}"
-        client.print(response)
-        client.close
+      url = mount do |socket, head|
+        captured_content_type << RawHttp.fields(head).to_h['content-type']
+        captured_body << RawHttp.read_body(socket, head)
+        RawHttp.reply(socket, 200, 'application/json', '{"code":200,"type":"","message":"ok"}')
       end
-      config = Petstore::Client::Configuration.new(base_url: "http://127.0.0.1:#{port}", default_headers: {})
-      api = Petstore::Client::Api::PetApi.new(nil, config)
-      [api, server, thread, captured_body, captured_content_type]
+      api = Petstore::Client::Api::PetApi.new(nil, Petstore::Client::Configuration.new(base_url: url, default_headers: {}))
+      [api, captured_body, captured_content_type]
     end
 
     # bhv: operations073
     it 'set pet avatar streams raw bytes with declared content type' do
-      api, server, thread, captured_body, captured_content_type = capture_avatar_request
-      begin
-        # JPEG SOI marker — a known, non-trivial binary payload. The high bytes
-        # (0xFF) and the non-printable run make every wrong encoding distinct
-        # from the raw form.
-        raw = "\xFF\xD8\xFF\xE0".b
-        api.set_pet_avatar_jpeg(1, Petstore::Client::BodySource.of(raw))
+      api, captured_body, captured_content_type = capture_avatar_request
+      # JPEG SOI marker — a known, non-trivial binary payload. The high bytes
+      # (0xFF) and the non-printable run make every wrong encoding distinct
+      # from the raw form.
+      raw = "\xFF\xD8\xFF\xE0".b
+      api.set_pet_avatar_jpeg(1, Petstore::Client::BodySource.of(raw))
 
-        request_content_type = captured_content_type.pop
-        sent = captured_body.pop.b
+      request_content_type = captured_content_type.pop
+      sent = captured_body.pop.b
 
-        # (1) The body is the exact raw bytes — not JSON-marshaled, not a JSON
-        # int-array, not base64.
-        _(sent).must_equal raw
-        _(sent).wont_include '[255'
-        _(sent).wont_include '255,216'
-        _(sent).wont_equal '{}'
-        _(sent).wont_equal '//j/4A==' # base64 of the four bytes
+      # (1) The body is the exact raw bytes — not JSON-marshaled, not a JSON
+      # int-array, not base64.
+      _(sent).must_equal raw
+      _(sent).wont_include '[255'
+      _(sent).wont_include '255,216'
+      _(sent).wont_equal '{}'
+      _(sent).wont_equal '//j/4A==' # base64 of the four bytes
 
-        # (2) The declared Content-Type is preserved verbatim.
-        _(request_content_type).must_equal 'image/jpeg'
-        _(request_content_type).wont_match(/octet-stream/)
-        _(request_content_type).wont_match(%r{application/json})
-      ensure
-        server.close
-        thread.join(2)
-      end
+      # (2) The declared Content-Type is preserved verbatim.
+      _(request_content_type).must_equal 'image/jpeg'
+      _(request_content_type).wont_match(/octet-stream/)
+      _(request_content_type).wont_match(%r{application/json})
     end
 
     # The image/png variant of setPetAvatar (D261) sends its own declared type.
     # bhv: operations150
     it 'set pet avatar as png sends the image/png variant' do
-      api, server, thread, captured_body, captured_content_type = capture_avatar_request
-      begin
-        raw = "\x89PNG\r\n\x1A\n".b
-        api.set_pet_avatar_png(1, Petstore::Client::BodySource.of(raw))
-        _(captured_content_type.pop).must_equal 'image/png'
-        _(captured_body.pop.b).must_equal raw
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured_body, captured_content_type = capture_avatar_request
+      raw = "\x89PNG\r\n\x1A\n".b
+      api.set_pet_avatar_png(1, Petstore::Client::BodySource.of(raw))
+      _(captured_content_type.pop).must_equal 'image/png'
+      _(captured_body.pop.b).must_equal raw
     end
 
     # bhv: operations151
@@ -593,33 +484,13 @@ describe Petstore::Client::Api::PetApi do
     # One request: captures its Content-Type, Accept and body, and answers with
     # the processed scan as image/png.
     def capture_scan_request
-      server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
-      port = server.addr[1]
       captured = Queue.new
-      thread = Thread.new do
-        client = begin
-          server.accept
-        rescue StandardError
-          next
-        end
-        headers = {}
-        client.gets # request line
-        while (line = client.gets)
-          break if line.strip.empty?
-
-          name, value = line.split(':', 2)
-          headers[name.to_s.strip.downcase] = value.to_s.strip
-        end
-        body = RawHttp.body_of(client, headers)
-        captured << [headers['content-type'], headers['accept'], body]
-        scan = 'processed-scan'
-        client.print("HTTP/1.1 200 OK\r\nContent-Type: image/png\r\n" \
-                     "Content-Length: #{scan.bytesize}\r\nConnection: close\r\n\r\n#{scan}")
-        client.close
+      url = mount do |socket, head|
+        headers = RawHttp.fields(head).to_h
+        captured << [headers['content-type'], headers['accept'], RawHttp.read_body(socket, head)]
+        RawHttp.reply(socket, 200, 'image/png', 'processed-scan')
       end
-      config = Petstore::Client::Configuration.new(base_url: "http://127.0.0.1:#{port}", default_headers: {})
-      api = Petstore::Client::Api::PetApi.new(nil, config)
-      [api, server, thread, captured]
+      [Petstore::Client::Api::PetApi.new(nil, Petstore::Client::Configuration.new(base_url: url, default_headers: {})), captured]
     end
 
     # upload_pet_scan declares its request body under image/* and its response
@@ -632,17 +503,12 @@ describe Petstore::Client::Api::PetApi do
       payload = 'RIFF'.b
       sent = []
       ['image/webp', nil].each do |selector|
-        api, server, thread, captured = capture_scan_request
-        begin
-          scan = api.upload_pet_scan(1, Petstore::Client::BodySource.of(payload), request_content_type: selector)
-          _(scan.read_all).must_equal 'processed-scan'
-          sent << captured.pop
-        ensure
-          server.close
-          thread.join(2)
-        end
+        api, captured = capture_scan_request
+        scan = api.upload_pet_scan(1, Petstore::Client::BodySource.of(payload), request_content_type: selector)
+        _(scan.read_all).must_equal 'processed-scan'
+        sent << captured.pop
       end
-      api = Petstore::Client::Api::PetApi.new(nil, Petstore::Client::Configuration.new(base_url: 'http://127.0.0.1:9', default_headers: {}))
+      api = Petstore::Client::Api::PetApi.new(nil, Petstore::Client::Configuration.new(base_url: 'http://api.invalid', default_headers: {}))
       %w[text/plain image/*].each do |refused|
         error = _(lambda {
           api.upload_pet_scan(1, Petstore::Client::BodySource.of(payload), request_content_type: refused)
@@ -709,19 +575,14 @@ describe Petstore::Client::Api::PetApi do
     # must be JSON-parsed and then base64-decoded to the raw bytes.
     # bhv: operations062
     it 'get pet avatar thumbnail decodes a JSON string literal as base64 bytes' do
-      api, server, thread, captured = capture_wire_request('"dGVzdC1pbWFnZQ=="')
-      begin
-        result = api.get_pet_avatar_thumbnail(1)
-        captured.pop
+      api, captured = capture_wire_request('"dGVzdC1pbWFnZQ=="')
+      result = api.get_pet_avatar_thumbnail(1)
+      captured.pop
 
-        _(result).must_be_kind_of(String)
-        _(result.b).must_equal 'test-image'.b
-        _(result).wont_equal 'dGVzdC1pbWFnZQ=='
-        _(result).wont_include '"'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      _(result).must_be_kind_of(String)
+      _(result.b).must_equal 'test-image'.b
+      _(result).wont_equal 'dGVzdC1pbWFnZQ=='
+      _(result).wont_include '"'
     end
   end
 
@@ -741,14 +602,9 @@ describe Petstore::Client::Api::PetApi do
   describe '#set_pet_avatar_thumbnail on the wire' do
     # bhv: operations077
     it 'setPetAvatarThumbnail still sends a byte body as a base64 json string' do
-      api, server, thread, captured = capture_wire_request('{}')
-      begin
-        api.set_pet_avatar_thumbnail(1, [0x89, 0x50, 0x4E, 0x47].pack('C*'))
-        _(captured.pop[:body]).must_equal '"iVBORw=="'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_wire_request('{}')
+      api.set_pet_avatar_thumbnail(1, [0x89, 0x50, 0x4E, 0x47].pack('C*'))
+      _(captured.pop[:body]).must_equal '"iVBORw=="'
     end
   end
 
@@ -781,24 +637,19 @@ describe Petstore::Client::Api::PetApi do
 
     # bhv: operations147
     it 'multipart parts are sent in declaration order' do
-      api, server, thread, captured_body, _captured_content_type = capture_document_request
-      begin
-        api.upload_pet_document(
-          1,
-          Petstore::Client::Api::Options::UploadPetDocumentOptions.new(
-            file: Petstore::Client::BodySource.once(StringIO.new('doc-data')),
-            document_type: 'vaccination_record',
-            notes: 'Annual checkup'
-          )
+      api, captured_body, _captured_content_type = capture_document_request
+      api.upload_pet_document(
+        1,
+        Petstore::Client::Api::Options::UploadPetDocumentOptions.new(
+          file: Petstore::Client::BodySource.once(StringIO.new('doc-data')),
+          document_type: 'vaccination_record',
+          notes: 'Annual checkup'
         )
-        body = captured_body.pop
-        offsets = %w[file documentType notes].map { |part| body.index("name=\"#{part}\"") }
-        _(offsets.compact.size).must_equal 3
-        _(offsets).must_equal offsets.sort
-      ensure
-        server.close
-        thread.join(2)
-      end
+      )
+      body = captured_body.pop
+      offsets = %w[file documentType notes].map { |part| body.index("name=\"#{part}\"") }
+      _(offsets.compact.size).must_equal 3
+      _(offsets).must_equal offsets.sort
     end
 
     # octet-stream-raw-body parity: uploadPetDocument declares TWO request
@@ -809,135 +660,95 @@ describe Petstore::Client::Api::PetApi do
     # as a form-parts Hash for the multipart case; the bug is that the transport
     # dispatches multipart on `body.is_a?(Hash)`, so without unwrapping the single
     # binary part an octet-stream selection silently still ships multipart. A
-    # one-shot TCP server captures the real outgoing Content-Type and body off the
+    # handler on the shared server captures the real outgoing Content-Type and body off the
     # wire, exercising request_body construction plus BaseApi#serialize_body and
     # the transport end-to-end.
     def capture_document_request
-      server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
-      port = server.addr[1]
       captured_body = Queue.new
       captured_content_type = Queue.new
-      thread = Thread.new do
-        client = begin
-          server.accept
-        rescue StandardError
-          next
-        end
-        head = +''
-        request_content_type = ''
-        client.gets # request line
-        while (line = client.gets)
-          head << line
-          request_content_type = line.split(':', 2).last.strip if line.downcase.start_with?('content-type:')
-          break if line.strip.empty?
-        end
-        captured_content_type << request_content_type
-        captured_body << RawHttp.read_body(client, head)
-        body = '{"code":200,"type":"","message":"ok"}'
-        response = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n" \
-                   "Content-Length: #{body.bytesize}\r\nConnection: close\r\n\r\n#{body}"
-        client.print(response)
-        client.close
+      url = mount do |socket, head|
+        captured_content_type << RawHttp.fields(head).to_h['content-type']
+        captured_body << RawHttp.read_body(socket, head)
+        RawHttp.reply(socket, 200, 'application/json', '{"code":200,"type":"","message":"ok"}')
       end
-      config = Petstore::Client::Configuration.new(base_url: "http://127.0.0.1:#{port}", default_headers: {})
-      api = Petstore::Client::Api::PetApi.new(nil, config)
-      [api, server, thread, captured_body, captured_content_type]
+      api = Petstore::Client::Api::PetApi.new(nil, Petstore::Client::Configuration.new(base_url: url, default_headers: {}))
+      [api, captured_body, captured_content_type]
     end
 
     # bhv: operations092
     it 'upload pet document octet stream selection sends raw bytes not multipart' do
-      api, server, thread, captured_body, captured_content_type = capture_document_request
-      begin
-        raw = "\x00\x01\x02PDFBYTES\xFF".b
-        api.upload_pet_document_octet(1, Petstore::Client::BodySource.once(StringIO.new(raw)))
+      api, captured_body, captured_content_type = capture_document_request
+      raw = "\x00\x01\x02PDFBYTES\xFF".b
+      api.upload_pet_document_octet(1, Petstore::Client::BodySource.once(StringIO.new(raw)))
 
-        request_content_type = captured_content_type.pop
-        sent = captured_body.pop.b
+      request_content_type = captured_content_type.pop
+      sent = captured_body.pop.b
 
-        # (1) Content-Type is the selected raw binary type — NOT multipart.
-        _(request_content_type).must_equal 'application/octet-stream'
-        _(request_content_type).wont_match(/multipart/)
-        _(request_content_type).wont_match(/boundary/)
+      # (1) Content-Type is the selected raw binary type — NOT multipart.
+      _(request_content_type).must_equal 'application/octet-stream'
+      _(request_content_type).wont_match(/multipart/)
+      _(request_content_type).wont_match(/boundary/)
 
-        # (2) The body is the exact raw bytes — not a multipart envelope, no
-        # boundary delimiter, no Content-Disposition part header, not base64.
-        _(sent).must_equal raw
-        _(sent).wont_include 'Content-Disposition'
-        _(sent).wont_include 'form-data'
-        _(sent).wont_match(/\A--/) # multipart boundary delimiter
-        _(sent).wont_include [raw].pack('m0')
-      ensure
-        server.close
-        thread.join(2)
-      end
+      # (2) The body is the exact raw bytes — not a multipart envelope, no
+      # boundary delimiter, no Content-Disposition part header, not base64.
+      _(sent).must_equal raw
+      _(sent).wont_include 'Content-Disposition'
+      _(sent).wont_include 'form-data'
+      _(sent).wont_match(/\A--/) # multipart boundary delimiter
+      _(sent).wont_include [raw].pack('m0')
     end
 
     # F1125: non-string scalar form fields go out as plain text parts in their
     # canonical wire form, not as JSON parts and not through to_s.
     # bhv: operations095
     it 'uploadPetDocument sends primitive fields as plain text parts' do
-      api, server, thread, captured_body, = capture_document_request
-      begin
-        api.upload_pet_document(
-          1,
-          Petstore::Client::Api::Options::UploadPetDocumentOptions.new(
-            file: Petstore::Client::BodySource.once(StringIO.new('doc')), is_primary: true, page_count: 3,
-            taken_at: Time.utc(2024, 1, 2, 3, 4, 5), swatch: 'red' # steep:ignore ArgumentTypeMismatch
-          )
+      api, captured_body = capture_document_request
+      api.upload_pet_document(
+        1,
+        Petstore::Client::Api::Options::UploadPetDocumentOptions.new(
+          file: Petstore::Client::BodySource.once(StringIO.new('doc')), is_primary: true, page_count: 3,
+          taken_at: Time.utc(2024, 1, 2, 3, 4, 5), swatch: 'red' # steep:ignore ArgumentTypeMismatch
         )
-        body = captured_body.pop
+      )
+      body = captured_body.pop
 
-        _(body).must_include("name=\"isPrimary\"\r\n\r\ntrue\r\n")
-        _(body).must_include("name=\"pageCount\"\r\n\r\n3\r\n")
-        _(body).must_include("name=\"takenAt\"\r\n\r\n2024-01-02T03:04:05.000+00:00\r\n")
-        _(body).must_include("name=\"swatch\"\r\n\r\nred\r\n")
-      ensure
-        server.close
-        thread.join(2)
-      end
+      _(body).must_include("name=\"isPrimary\"\r\n\r\ntrue\r\n")
+      _(body).must_include("name=\"pageCount\"\r\n\r\n3\r\n")
+      _(body).must_include("name=\"takenAt\"\r\n\r\n2024-01-02T03:04:05.000+00:00\r\n")
+      _(body).must_include("name=\"swatch\"\r\n\r\nred\r\n")
     end
 
     # S16 / F406: a caller-supplied stream is read, never closed.
     # bhv: transport091
     it 'the SDK leaves a caller supplied file or upload stream open after sending the request' do
-      api, server, thread, captured_body, = capture_document_request
-      begin
-        io = StringIO.new('doc')
-        api.upload_pet_document(1, Petstore::Client::Api::Options::UploadPetDocumentOptions.new(file: Petstore::Client::BodySource.once(io)))
-        captured_body.pop
+      api, captured_body = capture_document_request
+      io = StringIO.new('doc')
+      api.upload_pet_document(1, Petstore::Client::Api::Options::UploadPetDocumentOptions.new(file: Petstore::Client::BodySource.once(io)))
+      captured_body.pop
 
-        _(io.closed?).must_equal(false)
-      ensure
-        server.close
-        thread.join(2)
-      end
+      _(io.closed?).must_equal(false)
     end
 
     # bhv: operations094
     it 'uploadPetDocument default selection still sends a multipart body' do
       # Guards against over-correction: the plain method (the first declared
       # type) must keep shipping a multipart/form-data envelope.
-      api, server, thread, captured_body, captured_content_type = capture_document_request
-      begin
-        api.upload_pet_document(
-          1,
-          Petstore::Client::Api::Options::UploadPetDocumentOptions.new(
-            file: Petstore::Client::BodySource.once(StringIO.new('doc-data')),
-            document_type: 'vaccination_record'
-          )
+      api, captured_body, captured_content_type = capture_document_request
+      api.upload_pet_document(
+        1,
+        Petstore::Client::Api::Options::UploadPetDocumentOptions.new(
+          file: Petstore::Client::BodySource.once(StringIO.new('doc-data')),
+          document_type: 'vaccination_record'
         )
+      )
 
-        request_content_type = captured_content_type.pop
-        sent = captured_body.pop.b
+      request_content_type = captured_content_type.pop
+      sent = captured_body.pop.b
 
-        _(request_content_type).must_match(%r{\Amultipart/form-data})
-        _(request_content_type).must_match(/boundary=/)
-        _(sent).must_include 'Content-Disposition'
-        _(sent).must_include 'doc-data'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      _(request_content_type).must_match(%r{\Amultipart/form-data})
+      _(request_content_type).must_match(/boundary=/)
+      _(sent).must_include 'Content-Disposition'
+      _(sent).must_include 'doc-data'
     end
   end
 
@@ -980,47 +791,32 @@ describe Petstore::Client::Api::PetApi do
 
     # bhv: operations501
     it 'a per call Accept header replaces the declared response media types on the wire' do
-      api, server, thread, captured = capture_wire_request('{}')
-      begin
-        api.get_pet_photo(
-          1, 1, Petstore::Client::Api::Options::GetPetPhotoOptions.new(headers: { 'Accept' => 'image/png' })
-        ).close
-        request = captured.pop
+      api, captured = capture_wire_request('{}')
+      api.get_pet_photo(
+        1, 1, Petstore::Client::Api::Options::GetPetPhotoOptions.new(headers: { 'Accept' => 'image/png' })
+      ).close
+      request = captured.pop
 
-        _(request[:header_names].count('accept')).must_equal 1
-        _(request[:headers]['accept']).must_equal 'image/png'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      _(request[:header_names].count('accept')).must_equal 1
+      _(request[:headers]['accept']).must_equal 'image/png'
     end
 
     # bhv: operations502
     it 'a method named for a non primary media type sends only that type in Accept' do
-      api, server, thread, captured = capture_wire_request('{}')
-      begin
-        api.get_pet_photo_jpeg(1, 1).close
-        request = captured.pop
+      api, captured = capture_wire_request('{}')
+      api.get_pet_photo_jpeg(1, 1).close
+      request = captured.pop
 
-        _(request[:headers]['accept']).must_equal 'image/jpeg'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      _(request[:headers]['accept']).must_equal 'image/jpeg'
     end
 
     # bhv: operations503
     it 'a call without a per call Accept sends every declared media type in order' do
-      api, server, thread, captured = capture_wire_request('{}')
-      begin
-        api.get_pet_photo(1, 1).close
-        request = captured.pop
+      api, captured = capture_wire_request('{}')
+      api.get_pet_photo(1, 1).close
+      request = captured.pop
 
-        _(request[:headers]['accept']).must_equal 'image/jpeg, image/png, application/json'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      _(request[:headers]['accept']).must_equal 'image/jpeg, image/png, application/json'
     end
   end
 
@@ -1051,41 +847,31 @@ describe Petstore::Client::Api::PetApi do
     # style tables say, never as an object's to_s.
     # bhv: operations060
     it 'get pet tag uses the matrix and label path styles' do
-      api, server, thread, captured = capture_wire_request('{"name":"Rex","photoUrls":["u"]}')
-      begin
-        api.get_pet_tag(5, 'cute')
-        request = captured.pop
+      api, captured = capture_wire_request('{"name":"Rex","photoUrls":["u"]}')
+      api.get_pet_tag(5, 'cute')
+      request = captured.pop
 
-        _(request[:request_line]).must_match(%r{\AGET /pet/(;|%3B)petId(=|%3D)5/tag/\.cute[ ?]})
-      ensure
-        server.close
-        thread.join(2)
-      end
+      _(request[:request_line]).must_match(%r{\AGET /pet/(;|%3B)petId(=|%3D)5/tag/\.cute[ ?]})
     end
 
     # bhv: operations067
     it 'getPetTag sends object valued query and header parameters in their styles' do
-      api, server, thread, captured = capture_wire_request('{"name":"Rex","photoUrls":["u"]}')
-      begin
-        criteria = Petstore::Client::Models::PetCriteria.new(breed: 'lab', min_age: 3)
-        api.get_pet_tag(
-          5, 'cute',
-          Petstore::Client::Api::Options::GetPetTagOptions.new(
-            criteria: criteria, criteria_csv: criteria, criteria_deep: criteria, x_criteria: criteria
-          )
+      api, captured = capture_wire_request('{"name":"Rex","photoUrls":["u"]}')
+      criteria = Petstore::Client::Models::PetCriteria.new(breed: 'lab', min_age: 3)
+      api.get_pet_tag(
+        5, 'cute',
+        Petstore::Client::Api::Options::GetPetTagOptions.new(
+          criteria: criteria, criteria_csv: criteria, criteria_deep: criteria, x_criteria: criteria
         )
-        request = captured.pop
-        line = request[:request_line]
+      )
+      request = captured.pop
+      line = request[:request_line]
 
-        _(line).must_include 'breed=lab&min_age=3'
-        _(line).must_include 'criteriaCsv=breed%2Clab%2Cmin_age%2C3'
-        _(line).must_include 'criteriaDeep%5Bbreed%5D=lab'
-        _(line).must_include 'criteriaDeep%5Bmin_age%5D=3'
-        _(request[:headers]['x-criteria']).must_equal 'breed,lab,min_age,3'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      _(line).must_include 'breed=lab&min_age=3'
+      _(line).must_include 'criteriaCsv=breed%2Clab%2Cmin_age%2C3'
+      _(line).must_include 'criteriaDeep%5Bbreed%5D=lab'
+      _(line).must_include 'criteriaDeep%5Bmin_age%5D=3'
+      _(request[:headers]['x-criteria']).must_equal 'breed,lab,min_age,3'
     end
   end
 
@@ -1094,7 +880,7 @@ describe Petstore::Client::Api::PetApi do
   # refused before anything is sent.
   describe '#get_pet_summary' do
     def summary_api(client)
-      config = Petstore::Client::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
+      config = Petstore::Client::Configuration.new(base_url: 'http://api.invalid', default_headers: {})
       Petstore::Client::Api::PetApi.new(client, config)
     end
 
@@ -1133,7 +919,7 @@ describe Petstore::Client::Api::PetApi do
     it 'get pet by name refuses an empty required header before sending' do
       [nil, ''].each_case do |value|
         client = RecordingPetClient.new
-        config = Petstore::Client::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
+        config = Petstore::Client::Configuration.new(base_url: 'http://api.invalid', default_headers: {})
         api = Petstore::Client::Api::PetApi.new(client, config)
         # @type var missing: untyped
         missing = value
@@ -1152,13 +938,13 @@ describe Petstore::Client::Api::PetApi do
     # bhv: operations024
     it 'add pet treatment sends the chosen anyOf variant as the body' do
       client = RecordingPetClient.new(body: '{"drugName":"aspirin","dosage":"5mg"}')
-      config = Petstore::Client::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
+      config = Petstore::Client::Configuration.new(base_url: 'http://api.invalid', default_headers: {})
       api = Petstore::Client::Api::PetApi.new(client, config, @auth)
       treatment = Petstore::Client::Models::Medication.new(drug_name: 'aspirin', dosage: '5mg')
 
       result = api.add_pet_treatment(7, treatment) # steep:ignore ArgumentTypeMismatch
 
-      _(client.url).must_equal('http://127.0.0.1:1/pet/7/treatment')
+      _(client.url).must_equal('http://api.invalid/pet/7/treatment')
       _(JSON.parse(client.request_body)).must_equal('drugName' => 'aspirin', 'dosage' => '5mg')
       _(client.headers['Authorization']).must_equal('Bearer test-token')
       _(result).must_be_kind_of(Petstore::Client::Models::Medication)
@@ -1228,13 +1014,13 @@ describe Petstore::Client::Api::PetApi do
     # bhv: operations061
     it 'getExternalPetInfo uses the per operation server' do
       # The operation's own server wins over the client's base URL: the client
-      # points at a closed port, the per-operation server at the mock server.
+      # points at a host that never resolves, the per-operation server at the mock server.
       mock_url = @base_url
       server = Class.new(Petstore::Client::Api::GetExternalPetInfoServer) do
         define_method(:url) { mock_url }
       end.new
       config = Petstore::Client::Configuration.new(
-        base_url: 'http://127.0.0.1:1',
+        base_url: 'http://api.invalid',
         default_headers: { 'Authorization' => 'Bearer test-token' }
       )
       api = Petstore::Client::Api::PetApi.new(nil, config)
@@ -1312,7 +1098,7 @@ describe Petstore::Client::Api::PetApi do
     it 'get pet by name rejects a dot segment before dispatch' do
       ['.', '..'].each_case do |segment|
         client = RecordingPetClient.new
-        config = Petstore::Client::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
+        config = Petstore::Client::Configuration.new(base_url: 'http://api.invalid', default_headers: {})
         api = Petstore::Client::Api::PetApi.new(client, config)
         options = Petstore::Client::Api::Options::GetPetByNameOptions.new(category: 'c', x_correlation_id: 'corr-1')
         err = assert_raises(ArgumentError) { api.get_pet_by_name(segment, options) }
@@ -1324,7 +1110,7 @@ describe Petstore::Client::Api::PetApi do
     # bhv: operations064
     it 'getPetByName keeps a name that only contains dots' do
       client = RecordingPetClient.new
-      config = Petstore::Client::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
+      config = Petstore::Client::Configuration.new(base_url: 'http://api.invalid', default_headers: {})
       api = Petstore::Client::Api::PetApi.new(client, config)
       options = Petstore::Client::Api::Options::GetPetByNameOptions.new(category: 'c', x_correlation_id: 'corr-1')
       api.get_pet_by_name('a..b', options)
@@ -1333,80 +1119,43 @@ describe Petstore::Client::Api::PetApi do
   end
 
   describe 'error handling' do
-    def new_pet_api_for_mock(status, request_content_type, body)
-      server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
-      port = server.addr[1]
-      thread = Thread.new do
-        loop do
-          client = begin
-            server.accept
-          rescue StandardError
-            break
-          end
-          client.gets # read request line
-          while (line = client.gets)
-            break if line.strip.empty?
-          end
-          response = "HTTP/1.1 #{status} OK\r\nContent-Type: #{request_content_type}\r\n" \
-                     "Content-Length: #{body.bytesize}\r\nConnection: close\r\n\r\n#{body}"
-          client.print(response)
-          client.close
-        end
+    def new_pet_api_for_mock(status, response_content_type, body)
+      url = mount do |socket, head|
+        # The body is read first: a close with it unread can reset the connection under the client.
+        RawHttp.read_body(socket, head)
+        RawHttp.reply(socket, status, response_content_type, body)
       end
-
-      config = Petstore::Client::Configuration.new(base_url: "http://127.0.0.1:#{port}", default_headers: {})
-      # The server answers one request, so the transport must not send a second.
+      # The transport must not send a second request.
       transport = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.max_retries(0).build)
-      api = Petstore::Client::Api::PetApi.new(transport, config)
-      [api, server, thread]
+      Petstore::Client::Api::PetApi.new(transport, Petstore::Client::Configuration.new(base_url: url, default_headers: {}))
     end
 
     # bhv: operations037
     it 'error handling returns a not found error for a missing pet' do
-      api, server, thread = new_pet_api_for_mock(404, 'application/json', '{"message":"Pet not found"}')
-      begin
-        _(-> { api.get_pet_by_id(99_999) }).must_raise Petstore::Client::Errors::NotFoundException
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api = new_pet_api_for_mock(404, 'application/json', '{"message":"Pet not found"}')
+      _(-> { api.get_pet_by_id(99_999) }).must_raise Petstore::Client::Errors::NotFoundException
     end
 
     # bhv: mocking004
     it 'a fake raises the SDK typed error from an operation as the real client does' do
       fake = new_fake_pet_api(fail_with: Petstore::Client::Errors::NotFoundException.new(message: 'missing'))
-      real, server, thread = new_pet_api_for_mock(404, 'application/json', '{"message":"Pet not found"}')
-      begin
-        _(classify { look_up(fake, 1) }).must_equal 'not found'
-        _(classify { look_up(real, 1) }).must_equal(classify { look_up(fake, 1) })
-        _(-> { look_up(fake, 1) }).must_raise Petstore::Client::Errors::ApiException
-      ensure
-        server.close
-        thread.join(2)
-      end
+      real = new_pet_api_for_mock(404, 'application/json', '{"message":"Pet not found"}')
+      _(classify { look_up(fake, 1) }).must_equal 'not found'
+      _(classify { look_up(real, 1) }).must_equal(classify { look_up(fake, 1) })
+      _(-> { look_up(fake, 1) }).must_raise Petstore::Client::Errors::ApiException
     end
 
     # bhv: operations038
     it 'error handling raises the server error for a failing pet call' do
-      api, server, thread = new_pet_api_for_mock(500, 'application/json', '{"message":"Internal server error"}')
-      begin
-        _(-> { api.get_pet_by_id(1) }).must_raise Petstore::Client::Errors::InternalServerErrorException
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api = new_pet_api_for_mock(500, 'application/json', '{"message":"Internal server error"}')
+      _(-> { api.get_pet_by_id(1) }).must_raise Petstore::Client::Errors::InternalServerErrorException
     end
 
     # bhv: operations034
     it 'downloading a binary mock returns the bytes' do
-      api, server, thread = new_pet_api_for_mock(200, 'application/octet-stream', 'FAKE_BINARY_DATA')
-      begin
-        result = api.get_pet_avatar(1)
-        _(result.read_all).must_equal 'FAKE_BINARY_DATA'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api = new_pet_api_for_mock(200, 'application/octet-stream', 'FAKE_BINARY_DATA')
+      result = api.get_pet_avatar(1)
+      _(result.read_all).must_equal 'FAKE_BINARY_DATA'
     end
 
     # bhv: serialization860
@@ -1414,47 +1163,32 @@ describe Petstore::Client::Api::PetApi do
       ['"dGVzdA=="', '[1,2,3]', '5', 'true', 'null'].each do |body|
         expected = { get_pet_avatar: body, get_pet_avatar_thumbnail: body.start_with?('"') ? 'test' : body }
         expected.each do |operation, bytes|
-          api, server, thread = new_pet_api_for_mock(200, 'application/json', body)
-          begin
-            result = api.public_send(operation, 1)
-            _(operation == :get_pet_avatar ? result.read_all : result).must_equal bytes
-          ensure
-            server.close
-            thread.join(2)
-          end
+          api = new_pet_api_for_mock(200, 'application/json', body)
+          result = api.public_send(operation, 1)
+          _(operation == :get_pet_avatar ? result.read_all : result).must_equal bytes
         end
       end
     end
 
     # bhv: operations089
     it 'uploading a multipart mock sends the parts and returns the result' do
-      api, server, thread = new_pet_api_for_mock(200, 'application/json', '{"code":200,"type":"","message":"success"}')
-      begin
-        options = Petstore::Client::Api::Options::UploadPetCertificateOptions.new(
-          file: Petstore::Client::BodySource.once(StringIO.new('fake-cert-data'))
-        )
-        result = api.upload_pet_certificate(1, options)
-        _(result.code).must_equal 200
-        _(result.message).must_equal 'success'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api = new_pet_api_for_mock(200, 'application/json', '{"code":200,"type":"","message":"success"}')
+      options = Petstore::Client::Api::Options::UploadPetCertificateOptions.new(
+        file: Petstore::Client::BodySource.once(StringIO.new('fake-cert-data'))
+      )
+      result = api.upload_pet_certificate(1, options)
+      _(result.code).must_equal 200
+      _(result.message).must_equal 'success'
     end
 
     # bhv: operations136
     it 'a bare JSON null body from a model operation raises an API error naming the operation' do
-      api, server, thread = new_pet_api_for_mock(200, 'application/json', 'null')
-      begin
-        err = assert_raises(Petstore::Client::Errors::ApiException) do
-          api.get_pet_by_id(1)
-        end
-        _(err.status_code).must_equal 200
-        _(err.message).must_include 'Expected a response body for get_pet_by_id but received none'
-      ensure
-        server.close
-        thread.join(2)
+      api = new_pet_api_for_mock(200, 'application/json', 'null')
+      err = assert_raises(Petstore::Client::Errors::ApiException) do
+        api.get_pet_by_id(1)
       end
+      _(err.status_code).must_equal 200
+      _(err.message).must_include 'Expected a response body for get_pet_by_id but received none'
     end
 
     # convenience-empty-body-handling: a body-returning operation that
@@ -1462,39 +1196,24 @@ describe Petstore::Client::Api::PetApi do
     # unwrapped convenience method, never return a silent nil.
     # bhv: operations036
     it 'an empty body on an operation that returns a value raises an API error' do
-      api, server, thread = new_pet_api_for_mock(200, 'application/json', '')
-      begin
-        err = assert_raises(Petstore::Client::Errors::ApiException) do
-          api.get_pet_by_id(1)
-        end
-        _(err.status_code).must_equal 200
-        _(err.message).must_include 'Expected a response body for get_pet_by_id but received none'
-      ensure
-        server.close
-        thread.join(2)
+      api = new_pet_api_for_mock(200, 'application/json', '')
+      err = assert_raises(Petstore::Client::Errors::ApiException) do
+        api.get_pet_by_id(1)
       end
+      _(err.status_code).must_equal 200
+      _(err.message).must_include 'Expected a response body for get_pet_by_id but received none'
     end
 
     # bhv: operations127
     it 'a malformed 2xx body fails with a serialization error instead of returning the raw string' do
-      api, server, thread = new_pet_api_for_mock(200, 'application/json', '{not valid json')
-      begin
-        _(-> { api.get_pet_by_id(1) }).must_raise Petstore::Client::Errors::SerializationException
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api = new_pet_api_for_mock(200, 'application/json', '{not valid json')
+      _(-> { api.get_pet_by_id(1) }).must_raise Petstore::Client::Errors::SerializationException
     end
 
     # bhv: operations138
     it 'an error response is thrown as the exception class for its status through the typed routes' do
-      api, server, thread = new_pet_api_for_mock(400, 'application/json', '{"message":"Bad request"}')
-      begin
-        _(-> { api.get_pet_by_id(1) }).must_raise Petstore::Client::Errors::BadRequestException
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api = new_pet_api_for_mock(400, 'application/json', '{"message":"Bad request"}')
+      _(-> { api.get_pet_by_id(1) }).must_raise Petstore::Client::Errors::BadRequestException
     end
 
     # malformed-2xx-body-fails-loud (canonical 11): a 200 response whose body
@@ -1504,13 +1223,8 @@ describe Petstore::Client::Api::PetApi do
     # must let it surface so a corrupt-upstream bug is loud at the call site.
     # bhv: operations130
     it 'a malformed 2xx JSON body propagates the deserialization error' do
-      api, server, thread = new_pet_api_for_mock(200, 'application/json', '{"id":1,"name":')
-      begin
-        _(-> { api.get_pet_by_id(1) }).must_raise Petstore::Client::Errors::SerializationException
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api = new_pet_api_for_mock(200, 'application/json', '{"id":1,"name":')
+      _(-> { api.get_pet_by_id(1) }).must_raise Petstore::Client::Errors::SerializationException
     end
   end
 
@@ -1519,34 +1233,19 @@ describe Petstore::Client::Api::PetApi do
   # template wrapped the already-encoded serializer output in a second
   # encode_path_segment pass, turning a space into %2520 instead of %20.
   describe 'path encoding' do
-    def capture_request_line(status, request_content_type, body)
-      server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
-      port = server.addr[1]
+    def capture_request_line(status, response_content_type, body)
       captured = Queue.new
-      thread = Thread.new do
-        client = begin
-          server.accept
-        rescue StandardError
-          next
-        end
-        captured << client.gets.to_s
-        while (line = client.gets)
-          break if line.strip.empty?
-        end
-        response = "HTTP/1.1 #{status} OK\r\nContent-Type: #{request_content_type}\r\n" \
-                   "Content-Length: #{body.bytesize}\r\nConnection: close\r\n\r\n#{body}"
-        client.print(response)
-        client.close
+      url = mount do |socket, head|
+        captured << head.lines.first.to_s
+        RawHttp.reply(socket, status, response_content_type, body)
       end
-      config = Petstore::Client::Configuration.new(base_url: "http://127.0.0.1:#{port}", default_headers: {})
-      api = Petstore::Client::Api::PetApi.new(nil, config)
-      [api, server, thread, captured]
+      [Petstore::Client::Api::PetApi.new(nil, Petstore::Client::Configuration.new(base_url: url, default_headers: {})), captured]
     end
 
     # bhv: operations059
     it 'get pet tag sends byte parameters as standard padded base64' do
       client = RecordingPetClient.new
-      config = Petstore::Client::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
+      config = Petstore::Client::Configuration.new(base_url: 'http://api.invalid', default_headers: {})
       api = Petstore::Client::Api::PetApi.new(client, config)
       api.get_pet_tag(5, 'cute', Petstore::Client::Api::Options::GetPetTagOptions.new(fingerprint: 'hi', x_fingerprint: 'hi'))
       _(client.url).must_include 'fingerprint=aGk%3D'
@@ -1561,7 +1260,7 @@ describe Petstore::Client::Api::PetApi do
     # bhv: operations066
     it 'an allowReserved tag value keeps reserved characters and percent encodes the hash sign' do
       client = RecordingPetClient.new
-      config = Petstore::Client::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
+      config = Petstore::Client::Configuration.new(base_url: 'http://api.invalid', default_headers: {})
       api = Petstore::Client::Api::PetApi.new(client, config)
       api.get_pet_tag(5, 'cute', Petstore::Client::Api::Options::GetPetTagOptions.new(revision: 'v1.0/beta:rc1#frag'))
       _(client.url).must_include 'revision=v1.0/beta:rc1%23frag'
@@ -1578,34 +1277,29 @@ describe Petstore::Client::Api::PetApi do
     # bhv: operations068
     it 'getPetTag serializes optional array query params as styled values' do
       body = '{"id":1,"name":"x","photoUrls":[],"status":"available"}'
-      api, server, thread, captured = capture_request_line(200, 'application/json', body)
-      begin
-        api.get_pet_tag(
-          5,
-          'cute',
-          Petstore::Client::Api::Options::GetPetTagOptions.new(
-            colors: %w[blue black], sizes: %w[S M]
-          )
+      api, captured = capture_request_line(200, 'application/json', body)
+      api.get_pet_tag(
+        5,
+        'cute',
+        Petstore::Client::Api::Options::GetPetTagOptions.new(
+          colors: %w[blue black], sizes: %w[S M]
         )
-        request_line = captured.pop
+      )
+      request_line = captured.pop
 
-        # colors is pipeDelimited -> "blue|black"; the pipe is percent-encoded
-        # to %7C by CGI on the way out.
-        _(request_line).must_include 'colors=blue%7Cblack'
-        # sizes is spaceDelimited -> "S M"; the space percent-encodes to %20.
-        _(request_line).must_include 'sizes=S%20M'
+      # colors is pipeDelimited -> "blue|black"; the pipe is percent-encoded
+      # to %7C by CGI on the way out.
+      _(request_line).must_include 'colors=blue%7Cblack'
+      # sizes is spaceDelimited -> "S M"; the space percent-encodes to %20.
+      _(request_line).must_include 'sizes=S%20M'
 
-        # The Array#inspect / to_s debug forms must NOT appear: no literal
-        # brackets, no quoted-element list, no `, ` joiner from Array#to_s.
-        _(request_line).wont_include '%5B' # '['
-        _(request_line).wont_include '%5D' # ']'
-        _(request_line).wont_include '%22' # '"'
-        _(request_line).wont_include 'colors=%5B'
-        _(request_line).wont_include '%2C+' # ', ' debug joiner
-      ensure
-        server.close
-        thread.join(2)
-      end
+      # The Array#inspect / to_s debug forms must NOT appear: no literal
+      # brackets, no quoted-element list, no `, ` joiner from Array#to_s.
+      _(request_line).wont_include '%5B' # '['
+      _(request_line).wont_include '%5D' # ']'
+      _(request_line).wont_include '%22' # '"'
+      _(request_line).wont_include 'colors=%5B'
+      _(request_line).wont_include '%2C+' # ', ' debug joiner
     end
   end
 
@@ -1695,36 +1389,17 @@ describe Petstore::Client::Api::PetApi do
   end
 
   describe 'scheme credentials on the wire' do
-    # capture_auth_header: spin up a one-shot TCP server that records the
+    # capture_auth_header: a handler on the shared server that records the
     # Authorization header (if any) of the first request and returns a
     # minimal Pet JSON body so the body-returning convenience method is happy.
     def capture_auth_header
-      server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
-      port = server.addr[1]
       captured = Queue.new
-      thread = Thread.new do
-        client = begin
-          server.accept
-        rescue StandardError
-          next
-        end
-        client.gets # request line
-        saw_auth = false
-        while (line = client.gets)
-          if line.downcase.start_with?('authorization:')
-            captured << line
-            saw_auth = true
-          end
-          break if line.strip.empty?
-        end
-        captured << :none unless saw_auth
-        body = '{"id":1,"name":"x","photoUrls":[]}'
-        response = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n" \
-                   "Content-Length: #{body.bytesize}\r\nConnection: close\r\n\r\n#{body}"
-        client.print(response)
-        client.close
+      url = mount do |socket, head|
+        captured << (head[/^authorization:.*$/i] || :none)
+        RawHttp.read_body(socket, head)
+        RawHttp.reply(socket, 200, 'application/json', '{"id":1,"name":"x","photoUrls":[]}')
       end
-      [server, port, thread, captured]
+      [url, captured]
     end
 
     # F857: the credential the client holds for the scheme the operation names
@@ -1732,29 +1407,23 @@ describe Petstore::Client::Api::PetApi do
     # the scheme credential carries a different one and must win on the wire.
     # bhv: operations079
     it 'add pet uses the credential of the scheme the spec requires' do
-      server, port, thread, captured = capture_auth_header
+      url, captured = capture_auth_header
+      config = Petstore::Client::Configuration.new(
+        base_url: url,
+        default_headers: { 'Authorization' => 'Bearer default-token' }
+      )
+      scheme_auth = Petstore::Client::Auth::BearerAuthenticator.new(url, 'scheme-token')
+      api = Petstore::Client::Api::PetApi.new(nil, config, nil, { 'petStoreBearer' => scheme_auth })
 
-      begin
-        config = Petstore::Client::Configuration.new(
-          base_url: "http://127.0.0.1:#{port}",
-          default_headers: { 'Authorization' => 'Bearer default-token' }
-        )
-        scheme_auth = Petstore::Client::Auth::BearerAuthenticator.new("http://127.0.0.1:#{port}", 'scheme-token')
-        api = Petstore::Client::Api::PetApi.new(nil, config, nil, { 'petStoreBearer' => scheme_auth })
+      pet = Petstore::Client::Models::Pet.new(
+        id: 1,
+        name: 'OverrideDog',
+        photo_urls: Set['http://example.com/p.jpg']
+      )
+      api.add_pet(pet)
 
-        pet = Petstore::Client::Models::Pet.new(
-          id: 1,
-          name: 'OverrideDog',
-          photo_urls: Set['http://example.com/p.jpg']
-        )
-        api.add_pet(pet)
-
-        header_line = captured.pop
-        _(header_line).must_include 'Bearer scheme-token'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      header_line = captured.pop
+      _(header_line).must_include 'Bearer scheme-token'
     end
 
     # no-scheme-credential-uses-config-default: when the client holds no
@@ -1762,115 +1431,84 @@ describe Petstore::Client::Api::PetApi do
     # the credentials configured on the Configuration object.
     # bhv: operations081
     it 'adding a pet with a client level authenticator sends its credential' do
-      server, port, thread, captured = capture_auth_header
+      url, captured = capture_auth_header
+      config = Petstore::Client::Configuration.new(
+        base_url: url,
+        default_headers: { 'Authorization' => 'Bearer config-default-token' }
+      )
+      api = Petstore::Client::Api::PetApi.new(nil, config)
 
-      begin
-        config = Petstore::Client::Configuration.new(
-          base_url: "http://127.0.0.1:#{port}",
-          default_headers: { 'Authorization' => 'Bearer config-default-token' }
-        )
-        api = Petstore::Client::Api::PetApi.new(nil, config)
+      pet = Petstore::Client::Models::Pet.new(
+        id: 1,
+        name: 'DefaultCredsDog',
+        photo_urls: Set['http://example.com/p.jpg']
+      )
+      # No scheme credential and no client authenticator: the configured
+      # default credentials apply.
+      api.add_pet(pet, Petstore::Client::Api::Options::AddPetOptions.new)
 
-        pet = Petstore::Client::Models::Pet.new(
-          id: 1,
-          name: 'DefaultCredsDog',
-          photo_urls: Set['http://example.com/p.jpg']
-        )
-        # No scheme credential and no client authenticator: the configured
-        # default credentials apply.
-        api.add_pet(pet, Petstore::Client::Api::Options::AddPetOptions.new)
-
-        header_line = captured.pop
-        _(header_line).must_include 'Bearer config-default-token'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      header_line = captured.pop
+      _(header_line).must_include 'Bearer config-default-token'
     end
 
     # bhv: operations020
     it 'a credential held for a scheme the operation does not name is never sent' do
-      server, port, thread, captured = capture_auth_header
+      url, captured = capture_auth_header
+      config = Petstore::Client::Configuration.new(base_url: url, default_headers: {})
+      admin_auth = Petstore::Client::Auth::BasicAuthenticator.new(url, 'admin', 's3cret')
+      api = Petstore::Client::Api::PetApi.new(nil, config, nil, { 'adminBasic' => admin_auth })
 
-      begin
-        config = Petstore::Client::Configuration.new(base_url: "http://127.0.0.1:#{port}", default_headers: {})
-        admin_auth = Petstore::Client::Auth::BasicAuthenticator.new("http://127.0.0.1:#{port}", 'admin', 's3cret')
-        api = Petstore::Client::Api::PetApi.new(nil, config, nil, { 'adminBasic' => admin_auth })
+      pet = Petstore::Client::Models::Pet.new(id: 1, name: 'UnnamedDog', photo_urls: Set['http://example.com/p.jpg'])
+      api.add_pet(pet)
 
-        pet = Petstore::Client::Models::Pet.new(id: 1, name: 'UnnamedDog', photo_urls: Set['http://example.com/p.jpg'])
-        api.add_pet(pet)
-
-        _(captured.pop).must_equal :none
-      ensure
-        server.close
-        thread.join(2)
-      end
+      _(captured.pop).must_equal :none
     end
 
     # bhv: operations026
     it 'an operation no scheme credential matches uses the client level authenticator' do
-      server, port, thread, captured = capture_auth_header
+      url, captured = capture_auth_header
+      config = Petstore::Client::Configuration.new(base_url: url, default_headers: {})
+      client_auth = Petstore::Client::Auth::BearerAuthenticator.new(url, 'client-token')
+      admin_auth = Petstore::Client::Auth::BasicAuthenticator.new(url, 'admin', 's3cret')
+      api = Petstore::Client::Api::PetApi.new(nil, config, client_auth, { 'adminBasic' => admin_auth })
 
-      begin
-        config = Petstore::Client::Configuration.new(base_url: "http://127.0.0.1:#{port}", default_headers: {})
-        client_auth = Petstore::Client::Auth::BearerAuthenticator.new("http://127.0.0.1:#{port}", 'client-token')
-        admin_auth = Petstore::Client::Auth::BasicAuthenticator.new("http://127.0.0.1:#{port}", 'admin', 's3cret')
-        api = Petstore::Client::Api::PetApi.new(nil, config, client_auth, { 'adminBasic' => admin_auth })
+      pet = Petstore::Client::Models::Pet.new(id: 1, name: 'ClientAuthDog', photo_urls: Set['http://example.com/p.jpg'])
+      api.add_pet(pet)
 
-        pet = Petstore::Client::Models::Pet.new(id: 1, name: 'ClientAuthDog', photo_urls: Set['http://example.com/p.jpg'])
-        api.add_pet(pet)
-
-        _(captured.pop).must_include 'Bearer client-token'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      _(captured.pop).must_include 'Bearer client-token'
     end
 
     # bhv: operations078
     it 'add pet uses the client credentials when no scheme credential is held' do
-      server, port, thread, captured = capture_auth_header
+      url, captured = capture_auth_header
+      config = Petstore::Client::Configuration.new(
+        base_url: url,
+        default_headers: { 'Authorization' => 'Bearer config-no-options-token' }
+      )
+      api = Petstore::Client::Api::PetApi.new(nil, config)
 
-      begin
-        config = Petstore::Client::Configuration.new(
-          base_url: "http://127.0.0.1:#{port}",
-          default_headers: { 'Authorization' => 'Bearer config-no-options-token' }
-        )
-        api = Petstore::Client::Api::PetApi.new(nil, config)
+      pet = Petstore::Client::Models::Pet.new(id: 1, name: 'NoOptionsDog', photo_urls: Set['http://example.com/p.jpg'])
+      api.add_pet(pet)
 
-        pet = Petstore::Client::Models::Pet.new(id: 1, name: 'NoOptionsDog', photo_urls: Set['http://example.com/p.jpg'])
-        api.add_pet(pet)
-
-        _(captured.pop).must_include 'Bearer config-no-options-token'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      _(captured.pop).must_include 'Bearer config-no-options-token'
     end
 
     # bhv: operations080
     it 'test add pet uses the first declared scheme the client holds a credential for' do
-      _api, server, thread, captured = capture_wire_request('{"id":1,"name":"x","photoUrls":[]}')
+      _api, captured, url = capture_wire_request('{"id":1,"name":"x","photoUrls":[]}')
+      config = Petstore::Client::Configuration.new(base_url: url, default_headers: {})
+      schemes = {
+        'petStoreBearer' => Petstore::Client::Auth::BearerAuthenticator.new(url, 'bearer-second'),
+        'apiKeyHeader' => Petstore::Client::Auth::ApiKeyAuthenticator.new(url, 'X-API-Key', 'key-first', Petstore::Client::Auth::ApiKeyLocation::HEADER)
+      }
+      api = Petstore::Client::Api::PetApi.new(nil, config, nil, schemes)
 
-      begin
-        base = "http://127.0.0.1:#{server.addr[1]}"
-        config = Petstore::Client::Configuration.new(base_url: base, default_headers: {})
-        schemes = {
-          'petStoreBearer' => Petstore::Client::Auth::BearerAuthenticator.new(base, 'bearer-second'),
-          'apiKeyHeader' => Petstore::Client::Auth::ApiKeyAuthenticator.new(base, 'X-API-Key', 'key-first', Petstore::Client::Auth::ApiKeyLocation::HEADER)
-        }
-        api = Petstore::Client::Api::PetApi.new(nil, config, nil, schemes)
+      pet = Petstore::Client::Models::Pet.new(id: 1, name: 'FirstSchemeDog', photo_urls: Set['http://example.com/p.jpg'])
+      api.add_pet(pet)
 
-        pet = Petstore::Client::Models::Pet.new(id: 1, name: 'FirstSchemeDog', photo_urls: Set['http://example.com/p.jpg'])
-        api.add_pet(pet)
-
-        headers = captured.pop[:headers]
-        _(headers['x-api-key']).must_equal 'key-first'
-        _(headers).wont_include 'authorization'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      headers = captured.pop[:headers]
+      _(headers['x-api-key']).must_equal 'key-first'
+      _(headers).wont_include 'authorization'
     end
 
     # immutable-options: Options objects are constructed via keyword
@@ -1907,344 +1545,241 @@ describe Petstore::Client::Api::PetApi do
   # operation's request_body construction plus BaseApi#serialize_body, not
   # just a helper in isolation.
   describe 'form-urlencoded body assembly (set_pet_preferences)' do
-    # capture_request_body: one-shot TCP server that records the full request
-    # body and returns a minimal ApiResponse JSON so the convenience method
+    # capture_request_body: a handler on the shared server that records the
+    # request body and returns a minimal ApiResponse JSON so the convenience method
     # is satisfied.
     def capture_request_body
-      server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
-      port = server.addr[1]
       captured = Queue.new
-      thread = Thread.new do
-        client = begin
-          server.accept
-        rescue StandardError
-          next
-        end
-        head = +''
-        client.gets # request line
-        while (line = client.gets)
-          head << line
-          break if line.strip.empty?
-        end
-        captured << RawHttp.read_body(client, head)
-        body = '{"code":200,"type":"","message":"ok"}'
-        response = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n" \
-                   "Content-Length: #{body.bytesize}\r\nConnection: close\r\n\r\n#{body}"
-        client.print(response)
-        client.close
+      url = mount do |socket, head|
+        captured << RawHttp.read_body(socket, head)
+        RawHttp.reply(socket, 200, 'application/json', '{"code":200,"type":"","message":"ok"}')
       end
-      config = Petstore::Client::Configuration.new(base_url: "http://127.0.0.1:#{port}", default_headers: {})
-      api = Petstore::Client::Api::PetApi.new(nil, config)
-      [api, server, thread, captured]
+      api = Petstore::Client::Api::PetApi.new(nil, Petstore::Client::Configuration.new(base_url: url, default_headers: {}))
+      [api, captured, url]
     end
 
     # bhv: operations156
     it 'an operation sends its form encoded body fields in the order the specification declares them' do
-      api, server, thread, captured = capture_request_body
-      begin
-        options = Petstore::Client::Api::Options::SetPetPreferencesOptions.new(
-          nickname: 'Rex', tags: %w[a b], note: 'n'
-        )
-        api.set_pet_preferences(1, options)
-        sent = captured.pop
-        _(sent.split('&').map { |pair| pair.split('=', 2).first }).must_equal(%w[nickname tags tags note])
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_request_body
+      options = Petstore::Client::Api::Options::SetPetPreferencesOptions.new(
+        nickname: 'Rex', tags: %w[a b], note: 'n'
+      )
+      api.set_pet_preferences(1, options)
+      sent = captured.pop
+      _(sent.split('&').map { |pair| pair.split('=', 2).first }).must_equal(%w[nickname tags tags note])
     end
 
     # Canonical behavior 1 — a repeated-key array (`tags=a&tags=b`), not a
     # comma-joined value or a bracketed `tags[]` form.
     # bhv: serializationwire053
     it 'an array form field emits repeated keys' do
-      api, server, thread, captured = capture_request_body
-      begin
-        options = Petstore::Client::Api::Options::SetPetPreferencesOptions.new(
-          nickname: 'Rex', tags: %w[a b]
-        )
-        api.set_pet_preferences(1, options)
-        sent = captured.pop
-        _(sent).must_include 'tags=a&tags=b'
-        _(sent).wont_include 'tags=a,b'
-        _(sent).wont_include 'tags%5B%5D'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_request_body
+      options = Petstore::Client::Api::Options::SetPetPreferencesOptions.new(
+        nickname: 'Rex', tags: %w[a b]
+      )
+      api.set_pet_preferences(1, options)
+      sent = captured.pop
+      _(sent).must_include 'tags=a&tags=b'
+      _(sent).wont_include 'tags=a,b'
+      _(sent).wont_include 'tags%5B%5D'
     end
 
     # A form field whose Encoding Object sets allowReserved keeps the RFC 3986
     # reserved characters literal and still encodes a space and a '#'.
     # bhv: serializationwire501
     it 'a form field whose encoding sets allowReserved keeps reserved characters literal' do
-      api, server, thread, captured = capture_request_body
-      begin
-        options = Petstore::Client::Api::Options::SetPetPreferencesOptions.new(
-          nickname: 'rex', route: 'v1.0/beta:rc1 a#b'
-        )
-        api.set_pet_preferences(1, options)
-        _(captured.pop).must_equal 'nickname=rex&route=v1.0/beta:rc1%20a%23b'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_request_body
+      options = Petstore::Client::Api::Options::SetPetPreferencesOptions.new(
+        nickname: 'rex', route: 'v1.0/beta:rc1 a#b'
+      )
+      api.set_pet_preferences(1, options)
+      _(captured.pop).must_equal 'nickname=rex&route=v1.0/beta:rc1%20a%23b'
     end
 
     # A form field whose Encoding Object sets style is written with the
     # query-parameter styling, then form-encoded as one field.
     # bhv: serializationwire502
     it 'a form field whose encoding declares a style is written with that styles separator' do
-      api, server, thread, captured = capture_request_body
-      begin
-        options = Petstore::Client::Api::Options::SetPetPreferencesOptions.new(
-          nickname: 'rex', aliases: ['a b', 'c']
-        )
-        api.set_pet_preferences(1, options)
-        _(captured.pop).must_equal 'nickname=rex&aliases=a+b%7Cc'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_request_body
+      options = Petstore::Client::Api::Options::SetPetPreferencesOptions.new(
+        nickname: 'rex', aliases: ['a b', 'c']
+      )
+      api.set_pet_preferences(1, options)
+      _(captured.pop).must_equal 'nickname=rex&aliases=a+b%7Cc'
     end
 
     # A multipart part whose Encoding Object declares a Content-Type and a
     # part header carries both after its Content-Disposition line.
     # bhv: serializationwire503
     it 'a multipart part whose encoding declares a content type sends it after its disposition' do
-      api, server, thread, captured = capture_request_body
-      begin
-        options = Petstore::Client::Api::Options::AttachPetFilesOptions.new(
-          file: Petstore::Client::BodySource.once(StringIO.new('bin')), caption: 'hello'
-        )
-        api.attach_pet_files(1, options)
-        sent = captured.pop
-        _(sent).must_include "name=\"caption\"\r\nContent-Type: text/markdown\r\nX-Caption-Format: commonmark\r\n\r\nhello\r\n"
-        _(sent).must_include "name=\"file\"; filename=\"file\"\r\nContent-Type: application/octet-stream\r\n\r\nbin\r\n"
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_request_body
+      options = Petstore::Client::Api::Options::AttachPetFilesOptions.new(
+        file: Petstore::Client::BodySource.once(StringIO.new('bin')), caption: 'hello'
+      )
+      api.attach_pet_files(1, options)
+      sent = captured.pop
+      _(sent).must_include "name=\"caption\"\r\nContent-Type: text/markdown\r\nX-Caption-Format: commonmark\r\n\r\nhello\r\n"
+      _(sent).must_include "name=\"file\"; filename=\"file\"\r\nContent-Type: application/octet-stream\r\n\r\nbin\r\n"
     end
 
     # bhv: langruby862
     it 'a nested multipart part keeps the property order and ends with its delimiter and a blank line' do
-      _api, server, thread, captured = capture_request_body
-      begin
-        nested = Petstore::Client::ValueSerializer::NestedEncoding.new({}, [], nil)
-        part = Petstore::Client::ValueSerializer::EncodedPart.new(
-          Petstore::Client::Models::Medication.new(drug_name: '1', dosage: '2'), 'multipart/mixed', {}, nested
-        )
-        Petstore::Client::DefaultApiClient.new.send_request(
-          'POST', "http://127.0.0.1:#{server.addr[1]}/items", { 'Content-Type' => 'multipart/form-data' }, { 'outer' => part }
-        )
-        sent = captured.pop
-        inner = sent[%r{multipart/mixed; boundary="?([0-9a-f-]{36})}, 1]
-        _(sent).must_include "\r\n\r\n--#{inner}\r\nContent-Disposition: form-data; name=\"drugName\"\r\n\r\n1\r\n" \
-                             "--#{inner}\r\nContent-Disposition: form-data; name=\"dosage\"\r\n\r\n2\r\n" \
-                             "--#{inner}--\r\n\r\n--"
-      ensure
-        server.close
-        thread.join(2)
-      end
+      _api, captured, url = capture_request_body
+      nested = Petstore::Client::ValueSerializer::NestedEncoding.new({}, [], nil)
+      part = Petstore::Client::ValueSerializer::EncodedPart.new(
+        Petstore::Client::Models::Medication.new(drug_name: '1', dosage: '2'), 'multipart/mixed', {}, nested
+      )
+      Petstore::Client::DefaultApiClient.new.send_request(
+        'POST', "#{url}/items", { 'Content-Type' => 'multipart/form-data' }, { 'outer' => part }
+      )
+      sent = captured.pop
+      inner = sent[%r{multipart/mixed; boundary="?([0-9a-f-]{36})}, 1]
+      _(sent).must_include "\r\n\r\n--#{inner}\r\nContent-Disposition: form-data; name=\"drugName\"\r\n\r\n1\r\n" \
+                           "--#{inner}\r\nContent-Disposition: form-data; name=\"dosage\"\r\n\r\n2\r\n" \
+                           "--#{inner}--\r\n\r\n--"
     end
 
     # A multipart part whose Encoding Object lists several types sends the one
     # the caller chose as its Content-Type.
     # bhv: serializationwire504
     it 'a multipart part whose encoding lists several content types is sent with the one the caller picks' do
-      api, server, thread, captured = capture_request_body
-      begin
-        options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
-          image: Petstore::Client::BodySource.once(StringIO.new('bin')), image_content_type: 'image/jpeg'
-        )
-        api.attach_pet_image(1, options)
-        sent = captured.pop
-        _(sent).must_include "name=\"image\"; filename=\"image\"\r\nContent-Type: image/jpeg\r\n\r\nbin\r\n"
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_request_body
+      options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
+        image: Petstore::Client::BodySource.once(StringIO.new('bin')), image_content_type: 'image/jpeg'
+      )
+      api.attach_pet_image(1, options)
+      sent = captured.pop
+      _(sent).must_include "name=\"image\"; filename=\"image\"\r\nContent-Type: image/jpeg\r\n\r\nbin\r\n"
     end
 
     # With no content type chosen, the multipart part is sent as it was before.
     # bhv: serializationwire505
     it 'a multipart part whose encoding lists several content types sends the SDK default when none is picked' do
-      api, server, thread, captured = capture_request_body
-      begin
-        options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
-          image: Petstore::Client::BodySource.once(StringIO.new('bin'))
-        )
-        api.attach_pet_image(1, options)
-        sent = captured.pop
-        _(sent).must_include "name=\"image\"; filename=\"image\"\r\nContent-Type: application/octet-stream\r\n\r\nbin\r\n"
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_request_body
+      options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
+        image: Petstore::Client::BodySource.once(StringIO.new('bin'))
+      )
+      api.attach_pet_image(1, options)
+      sent = captured.pop
+      _(sent).must_include "name=\"image\"; filename=\"image\"\r\nContent-Type: application/octet-stream\r\n\r\nbin\r\n"
     end
 
     # A content type the Encoding Object does not list is refused before anything is sent.
     # bhv: serializationwire506
     it 'a chosen content type outside the declared list is refused and nothing is sent' do
-      api, server, thread, captured = capture_request_body
-      begin
-        options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
-          image: Petstore::Client::BodySource.once(StringIO.new('bin')), image_content_type: 'text/html'
-        )
-        error = _(-> { api.attach_pet_image(1, options) }).must_raise Petstore::Client::Errors::SerializationException
-        _(error.message).must_equal "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg"
-        _(captured.empty?).must_equal true
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_request_body
+      options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
+        image: Petstore::Client::BodySource.once(StringIO.new('bin')), image_content_type: 'text/html'
+      )
+      error = _(-> { api.attach_pet_image(1, options) }).must_raise Petstore::Client::Errors::SerializationException
+      _(error.message).must_equal "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg"
+      _(captured.empty?).must_equal true
     end
 
     # A supplied part header is sent after the fixed header of the same part.
     # bhv: serializationwire507
     it 'a supplied part header with no fixed value is sent on its part after the fixed headers' do
-      api, server, thread, captured = capture_request_body
-      begin
-        options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
-          image: Petstore::Client::BodySource.once(StringIO.new('bin')), note: 'hello', note_x_note_id: 'n-1'
-        )
-        api.attach_pet_image(1, options)
-        sent = captured.pop
-        _(sent).must_include "name=\"note\"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\nX-Note-Id: n-1\r\n\r\nhello\r\n"
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_request_body
+      options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
+        image: Petstore::Client::BodySource.once(StringIO.new('bin')), note: 'hello', note_x_note_id: 'n-1'
+      )
+      api.attach_pet_image(1, options)
+      sent = captured.pop
+      _(sent).must_include "name=\"note\"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\nX-Note-Id: n-1\r\n\r\nhello\r\n"
     end
 
     # A supplied part header holding a line break is refused before anything is sent.
     # bhv: serializationwire508
     it 'a part header value holding a line break is refused and nothing is sent' do
-      api, server, thread, captured = capture_request_body
-      begin
-        options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
-          image: Petstore::Client::BodySource.once(StringIO.new('bin')), note: 'hello', note_x_note_id: "a\r\nb"
-        )
-        error = _(-> { api.attach_pet_image(1, options) }).must_raise Petstore::Client::Errors::SerializationException
-        _(error.message).must_equal "Part header 'X-Note-Id' of part 'note' contains a line break or control character"
-        _(captured.empty?).must_equal true
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_request_body
+      options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
+        image: Petstore::Client::BodySource.once(StringIO.new('bin')), note: 'hello', note_x_note_id: "a\r\nb"
+      )
+      error = _(-> { api.attach_pet_image(1, options) }).must_raise Petstore::Client::Errors::SerializationException
+      _(error.message).must_equal "Part header 'X-Note-Id' of part 'note' contains a line break or control character"
+      _(captured.empty?).must_equal true
     end
 
     # A part header the caller does not supply is left out, and the fixed header stays.
     # bhv: serializationwire509
     it 'a part header the caller does not supply is not sent and the fixed one still is' do
-      api, server, thread, captured = capture_request_body
-      begin
-        options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
-          image: Petstore::Client::BodySource.once(StringIO.new('bin')), note: 'hello'
-        )
-        api.attach_pet_image(1, options)
-        sent = captured.pop
-        _(sent).must_include "name=\"note\"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\n\r\nhello\r\n"
-        _(sent).wont_include 'X-Note-Id'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_request_body
+      options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
+        image: Petstore::Client::BodySource.once(StringIO.new('bin')), note: 'hello'
+      )
+      api.attach_pet_image(1, options)
+      sent = captured.pop
+      _(sent).must_include "name=\"note\"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\n\r\nhello\r\n"
+      _(sent).wont_include 'X-Note-Id'
     end
 
     # bhv: operations900
     it 'a multipart file part is streamed from a single-use source' do
-      api, server, thread, captured = capture_request_body
-      begin
-        payload = '0123456789abcdef' * (3 * 1024 * 1024 / 16)
-        options = Petstore::Client::Api::Options::AttachPetFilesOptions.new(
-          file: Petstore::Client::BodySource.once(StringIO.new(payload), length: payload.bytesize), caption: 'hello'
-        )
-        api.attach_pet_files(1, options)
-        sent = captured.pop
-        _(sent).must_include payload
-        _(sent).must_include "\r\n\r\nhello\r\n"
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_request_body
+      payload = '0123456789abcdef' * (3 * 1024 * 1024 / 16)
+      options = Petstore::Client::Api::Options::AttachPetFilesOptions.new(
+        file: Petstore::Client::BodySource.once(StringIO.new(payload), length: payload.bytesize), caption: 'hello'
+      )
+      api.attach_pet_files(1, options)
+      sent = captured.pop
+      _(sent).must_include payload
+      _(sent).must_include "\r\n\r\nhello\r\n"
     end
 
     # Canonical behavior 2 — optional `tags`/`note` left absent are omitted
     # from the body entirely; only the required `nickname` is sent.
     # bhv: langruby005
     it 'a form urlencoded body omits optional properties that the caller did not set' do
-      api, server, thread, captured = capture_request_body
-      begin
-        options = Petstore::Client::Api::Options::SetPetPreferencesOptions.new(nickname: 'Rex')
-        api.set_pet_preferences(1, options)
-        sent = captured.pop
-        _(sent).must_equal 'nickname=Rex'
-        _(sent).wont_include 'tags'
-        _(sent).wont_include 'note'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_request_body
+      options = Petstore::Client::Api::Options::SetPetPreferencesOptions.new(nickname: 'Rex')
+      api.set_pet_preferences(1, options)
+      sent = captured.pop
+      _(sent).must_equal 'nickname=Rex'
+      _(sent).wont_include 'tags'
+      _(sent).wont_include 'note'
     end
 
     # Case 14 — a `format: date` form field serializes date-only (YYYY-MM-DD),
     # never as a date-time.
     # bhv: operations019
     it 'a date only form field serializes as YYYY MM DD' do
-      api, server, thread, captured = capture_request_body
-      begin
-        options = Petstore::Client::Api::Options::SetPetPreferencesOptions.new(
-          nickname: 'Rex', renewal_date: Date.new(2024, 1, 1)
-        )
-        api.set_pet_preferences(1, options)
-        sent = captured.pop
-        _(sent).must_include 'renewalDate=2024-01-01'
-        _(sent).wont_include '2024-01-01T'
-        _(sent).wont_include '2024-01-01%20'
-        _(sent).wont_include '00%3A00'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_request_body
+      options = Petstore::Client::Api::Options::SetPetPreferencesOptions.new(
+        nickname: 'Rex', renewal_date: Date.new(2024, 1, 1)
+      )
+      api.set_pet_preferences(1, options)
+      sent = captured.pop
+      _(sent).must_include 'renewalDate=2024-01-01'
+      _(sent).wont_include '2024-01-01T'
+      _(sent).wont_include '2024-01-01%20'
+      _(sent).wont_include '00%3A00'
     end
 
     # bhv: operations075
     it 'a date time form field is serialised in its canonical form' do
-      api, server, thread, captured = capture_request_body
-      begin
-        options = Petstore::Client::Api::Options::SetPetPreferencesOptions.new(
-          nickname: 'Rex', reminder: Time.utc(2024, 1, 15, 10, 30, 0)
-        )
-        api.set_pet_preferences(1, options)
-        sent = captured.pop
-        _(sent).must_include 'reminder=2024-01-15T10%3A30%3A00.000%2B00%3A00'
-        _(sent).wont_include '%20'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_request_body
+      options = Petstore::Client::Api::Options::SetPetPreferencesOptions.new(
+        nickname: 'Rex', reminder: Time.utc(2024, 1, 15, 10, 30, 0)
+      )
+      api.set_pet_preferences(1, options)
+      sent = captured.pop
+      _(sent).must_include 'reminder=2024-01-15T10%3A30%3A00.000%2B00%3A00'
+      _(sent).wont_include '%20'
     end
 
     # Canonical behavior 3 — a space inside a form value is encoded as '+',
     # never '%20' (WHATWG application/x-www-form-urlencoded rules).
     # bhv: serializationwire055
     it 'a space in a form value encodes as plus' do
-      api, server, thread, captured = capture_request_body
-      begin
-        options = Petstore::Client::Api::Options::SetPetPreferencesOptions.new(
-          nickname: 'Mr Whiskers', note: 'good boy'
-        )
-        api.set_pet_preferences(1, options)
-        sent = captured.pop
-        _(sent).must_include 'nickname=Mr+Whiskers'
-        _(sent).must_include 'note=good+boy'
-        _(sent).wont_include '%20'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      api, captured = capture_request_body
+      options = Petstore::Client::Api::Options::SetPetPreferencesOptions.new(
+        nickname: 'Mr Whiskers', note: 'good boy'
+      )
+      api.set_pet_preferences(1, options)
+      sent = captured.pop
+      _(sent).must_include 'nickname=Mr+Whiskers'
+      _(sent).must_include 'note=good+boy'
+      _(sent).wont_include '%20'
     end
   end
 
@@ -2347,15 +1882,10 @@ describe Petstore::Client::Api::PetApi do
   describe 'format:date path parameter' do
     # bhv: operations043
     it 'a date format path parameter serializes as YYYY MM DD' do
-      api, server, thread, captured = capture_wire_request('[]')
-      begin
-        api.find_pets_born_on(Date.new(2024, 1, 1))
+      api, captured = capture_wire_request('[]')
+      api.find_pets_born_on(Date.new(2024, 1, 1))
 
-        _(captured.pop[:request_line]).must_equal 'GET /pet/born-on/2024-01-01 HTTP/1.1'
-      ensure
-        server.close
-        thread.join(2)
-      end
+      _(captured.pop[:request_line]).must_equal 'GET /pet/born-on/2024-01-01 HTTP/1.1'
     end
   end
 
@@ -2367,7 +1897,7 @@ describe Petstore::Client::Api::PetApi do
     it 'delete pet cookie param with CRLF fails closed' do
       ["abc\r\nInjected: yes", "abc\ndef", "abc\0def", 'a b', 'a"b', 'a,b', 'a;b', 'a\\b', "caf\u00e9"].each_case do |value|
         client = RecordingPetClient.new
-        config = Petstore::Client::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
+        config = Petstore::Client::Configuration.new(base_url: 'http://api.invalid', default_headers: {})
         api = Petstore::Client::Api::PetApi.new(client, config)
 
         err = assert_raises(ArgumentError) do
@@ -2381,7 +1911,7 @@ describe Petstore::Client::Api::PetApi do
     # bhv: operations028
     it 'delete pet cookie param with a character outside cookie octet fails before sending' do
       client = RecordingPetClient.new
-      config = Petstore::Client::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
+      config = Petstore::Client::Configuration.new(base_url: 'http://api.invalid', default_headers: {})
       api = Petstore::Client::Api::PetApi.new(client, config)
 
       api.delete_pet(1, Petstore::Client::Api::Options::DeletePetOptions.new(api_key: 'abc123'))
@@ -2394,7 +1924,7 @@ describe Petstore::Client::Api::PetApi do
     it 'delete pet sends a legal cookie value raw' do
       ['a=b==', 'a%20b', 'a/b+c', 'a.b~c_d-e', 'a:b@c!d'].each_case do |value|
         client = RecordingPetClient.new
-        config = Petstore::Client::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
+        config = Petstore::Client::Configuration.new(base_url: 'http://api.invalid', default_headers: {})
         api = Petstore::Client::Api::PetApi.new(client, config)
 
         api.delete_pet(1, Petstore::Client::Api::Options::DeletePetOptions.new(api_key: value))
@@ -2406,7 +1936,7 @@ describe Petstore::Client::Api::PetApi do
   describe 'generated operation server variants' do
     def url_sent_to(operation_server)
       client = RecordingPetClient.new
-      config = Petstore::Client::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
+      config = Petstore::Client::Configuration.new(base_url: 'http://api.invalid', default_headers: {})
       api = Petstore::Client::Api::PetApi.new(client, config)
       yield api, operation_server
       client.url
@@ -2431,7 +1961,7 @@ describe Petstore::Client::Api::PetApi do
     # bhv: operations153
     it 'an operation with no chosen server is sent to the client base URL' do
       url = url_sent_to(nil) { |api, server| api.get_external_pet_info(7, server: server) }
-      _(url).must_equal 'http://127.0.0.1:1/pet/7/external'
+      _(url).must_equal 'http://api.invalid/pet/7/external'
     end
 
     # bhv: langruby010
@@ -2541,7 +2071,7 @@ describe Petstore::Client::Api::PetApi do
   # two variants of an operation the caller uses.
   describe 'call hook' do
     def hooked_pet_api(hook)
-      config = Petstore::Client::Configuration.builder.base_url('http://127.0.0.1:1').call_hook(hook).build
+      config = Petstore::Client::Configuration.builder.base_url('http://api.invalid').call_hook(hook).build
       Petstore::Client::Api::PetApi.new(RecordingPetClient.new(body: '[]'), config)
     end
 

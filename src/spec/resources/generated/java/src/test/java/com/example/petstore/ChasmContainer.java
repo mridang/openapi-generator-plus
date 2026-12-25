@@ -10,8 +10,17 @@
 
 package com.example.petstore;
 
+import com.sun.net.httpserver.HttpContext;
+import com.sun.net.httpserver.HttpHandler;
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.UUID;
+import java.util.concurrent.Executors;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -137,5 +146,73 @@ public final class ChasmContainer {
 
   public static String getInternalHttpsUrl() {
     return "https://chasm:8443";
+  }
+
+  /** One in-process server for every test in this JVM, started on first use. */
+  private static final class InProcess {
+
+    static final HttpServer SERVER = start();
+
+    private static HttpServer start() {
+      try {
+        HttpServer server =
+            HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        // The tests run at the same time, so a slow handler must not hold up the others.
+        server.setExecutor(
+            Executors.newCachedThreadPool(
+                task -> {
+                  Thread thread = new Thread(task);
+                  thread.setDaemon(true);
+                  return thread;
+                }));
+        server.start();
+        return server;
+      } catch (IOException e) {
+        throw new UncheckedIOException(e);
+      }
+    }
+  }
+
+  /** The handler of one test below a path of its own on the in-process server. */
+  public static final class Mount implements AutoCloseable {
+
+    private final HttpContext context;
+
+    private Mount(HttpContext context) {
+      this.context = context;
+    }
+
+    /**
+     * Returns the URL the handler answers for, along with everything below it.
+     *
+     * @return the base URL
+     */
+    public String url() {
+      return "http://127.0.0.1:" + InProcess.SERVER.getAddress().getPort() + path();
+    }
+
+    /**
+     * Returns the path the handler is mounted at, which starts the path of every request.
+     *
+     * @return the path
+     */
+    public String path() {
+      return context.getPath();
+    }
+
+    @Override
+    public void close() {
+      InProcess.SERVER.removeContext(context);
+    }
+  }
+
+  /**
+   * Serves a handler on the in-process server until the mount is closed.
+   *
+   * @param handler answers every request below the mount
+   * @return the mount
+   */
+  public static Mount mount(HttpHandler handler) {
+    return new Mount(InProcess.SERVER.createContext("/" + UUID.randomUUID(), handler));
   }
 }

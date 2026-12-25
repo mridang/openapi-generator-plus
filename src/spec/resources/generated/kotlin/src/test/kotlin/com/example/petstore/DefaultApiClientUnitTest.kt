@@ -42,6 +42,12 @@ internal data class WireNamedFixture(
     val n2fa: Boolean? = null,
 )
 
+/** A port that refuses every connection: bound, so no other process gets it, and never listening. */
+private fun refusingPort(): java.net.Socket =
+    java.net.Socket().apply {
+        bind(java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0))
+    }
+
 class DefaultApiClientUnitTest {
     private fun mockClient(
         statusCode: HttpStatusCode = HttpStatusCode.OK,
@@ -3060,6 +3066,8 @@ class DefaultApiClientUnitTest {
         fun ambientProxySelectorIsConsultedWhenNoProxyIsConfigured() {
             val savedSelector = java.net.ProxySelector.getDefault()
             var selectorConsulted = false
+            // The ambient proxy refuses connections, so a request sent through it fails.
+            val refusingProxy = refusingPort()
             withServer({ exchange ->
                 val bytes = "direct".toByteArray()
                 exchange.sendResponseHeaders(200, bytes.size.toLong())
@@ -3071,7 +3079,7 @@ class DefaultApiClientUnitTest {
                             override fun select(uri: java.net.URI?): List<java.net.Proxy> {
                                 selectorConsulted = true
                                 return listOf(
-                                    java.net.Proxy(java.net.Proxy.Type.HTTP, java.net.InetSocketAddress("127.0.0.1", 1)),
+                                    java.net.Proxy(java.net.Proxy.Type.HTTP, refusingProxy.localSocketAddress),
                                 )
                             }
 
@@ -3097,6 +3105,7 @@ class DefaultApiClientUnitTest {
                     assertTrue(selectorConsulted, "the JVM default ProxySelector is expected to be consulted")
                 } finally {
                     java.net.ProxySelector.setDefault(savedSelector)
+                    refusingProxy.close()
                 }
             }
         }
@@ -3658,9 +3667,11 @@ class DefaultApiClientUnitTest {
         fun connectionRefusedRaisesNetworkException() {
             val apiClient = DefaultApiClient(TransportOptions.builder().maxRetries(0).build())
             val ex =
-                assertThrowsExactly(com.example.petstore.errors.NetworkException::class.java) {
-                    runBlocking {
-                        apiClient.sendRequest("GET", "http://127.0.0.1:1/never", emptyMap(), null)
+                refusingPort().use { refusing ->
+                    assertThrowsExactly(com.example.petstore.errors.NetworkException::class.java) {
+                        runBlocking {
+                            apiClient.sendRequest("GET", "http://127.0.0.1:${refusing.localPort}/never", emptyMap(), null)
+                        }
                     }
                 }
             assertInstanceOf(ApiException::class.java, ex)
@@ -3772,8 +3783,12 @@ class DefaultApiClientUnitTest {
         @DisplayName("a connection that cannot be established raises the SDKs network error")
         fun aConnectionThatCannotBeEstablishedRaisesTheSDKsNetworkError() {
             val apiClient = DefaultApiClient(TransportOptions.builder().maxRetries(0).build())
-            assertThrowsExactly(com.example.petstore.errors.NetworkException::class.java) {
-                runBlocking { apiClient.sendRequest("GET", "http://127.0.0.1:1/unreachable", emptyMap(), null) }
+            refusingPort().use { refusing ->
+                assertThrowsExactly(com.example.petstore.errors.NetworkException::class.java) {
+                    runBlocking {
+                        apiClient.sendRequest("GET", "http://127.0.0.1:${refusing.localPort}/unreachable", emptyMap(), null)
+                    }
+                }
             }
         }
     }

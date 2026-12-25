@@ -140,7 +140,13 @@ export default async function globalSetup() {
       ])
       .withNetwork(proxyNetwork)
       .withNetworkAliases("chasm")
-      .withWaitStrategy(Wait.forLogMessage("Listening on"))
+      .withWaitStrategy(
+        Wait.forAll([
+          Wait.forLogMessage("Listening on"),
+          // Any status will do: a published port can lag behind the server.
+          Wait.forHttp("/", 4010).forStatusCodeMatching(() => true),
+        ]),
+      )
       .withStartupTimeout(120000)
       .start(),
   );
@@ -169,12 +175,17 @@ export default async function globalSetup() {
         { source: squidConfPath, target: "/etc/squid/squid.conf", mode: "ro" },
       ])
       .withNetwork(proxyNetwork)
+      /* The ports are open before Squid serves, so readiness is an answer from
+       * the proxy itself: 400 for a request that names no target. */
+      .withWaitStrategy(
+        Wait.forAll([
+          Wait.forHttp("/", 3128).forStatusCode(400),
+          Wait.forHttp("/", 3129).forStatusCode(400),
+        ]),
+      )
       .withStartupTimeout(120000)
       .start(),
   );
-
-  // Give Squid a moment to initialize
-  await new Promise((resolve) => setTimeout(resolve, 3000));
 
   const chasmHost = chasm.getHost();
   const chasmHttpUrl = `http://${chasmHost}:${chasm.getMappedPort(4010)}`;
@@ -183,15 +194,6 @@ export default async function globalSetup() {
   const chasmInternalHttpsUrl = "https://chasm:8443";
   const baseUrl = chasmHttpUrl;
 
-  // Verify Chasm is reachable before proceeding (Docker for Mac port forwarding can be slow)
-  for (let i = 0; i < 10; i++) {
-    try {
-      await fetch(baseUrl);
-      break;
-    } catch {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-    }
-  }
   const proxyUrl = `http://${squid.getHost()}:${squid.getMappedPort(3128)}`;
   // host:port of the fixture proxy port that requires Basic proxy credentials.
   const proxyAuthHostPort = `${squid.getHost()}:${squid.getMappedPort(3129)}`;

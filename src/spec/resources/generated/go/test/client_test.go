@@ -49,12 +49,11 @@ func TestClient_AClientCanBeBuiltWithAnAuthenticatorAlone(t *testing.T) {
 func TestClient_TheBaseURLComesFromTheDefaultAuthenticatorThenTheFirstSchemeCredential(t *testing.T) {
 	t.Parallel()
 	var seenPath string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seenPath = r.URL.Path
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 
 	client := petstore.NewClient(mustBearer(t, server.URL, "test-token"), nil)
 	defer func() { _ = client.Close() }()
@@ -102,11 +101,10 @@ func TestClient_ConstructWithAuthenticatorAndTransportOptions(t *testing.T) {
 func TestClient_WithTokenTakesATokenProviderInsteadOfAToken(t *testing.T) {
 	t.Parallel()
 	var seen []string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = append(seen, r.Header.Get("Authorization"))
 		w.WriteHeader(http.StatusNoContent)
 	}))
-	defer server.Close()
 	tokens := []string{"one", "two"}
 	provider := func(context.Context) (string, error) {
 		token := tokens[0]
@@ -206,12 +204,11 @@ func TestClient_ClientSubAccessorsUseShortGroupNames(t *testing.T) {
 // bhv: authbearer010
 func TestClient_AClientBuiltWithoutATokenReadsItFromTheEnvironment(t *testing.T) {
 	var seen string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", server.URL)
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token")
 
@@ -230,12 +227,11 @@ func TestClient_AClientBuiltWithoutATokenReadsItFromTheEnvironment(t *testing.T)
 // bhv: lifecycle032
 func TestClient_ATokenPassedToTheClientIsPreferredToTheOneInTheEnvironment(t *testing.T) {
 	var seen string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "http://unused.invalid")
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token")
 
@@ -272,18 +268,16 @@ func TestClient_AClientBuiltWithNoCredentialAtAllIsRefused(t *testing.T) {
 // bhv: lifecycle028
 func TestClient_AnExplicitHostAndTokenWinOverTheEnvironment(t *testing.T) {
 	var envHits int
-	envServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	envServer := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		envHits++
 		w.WriteHeader(http.StatusOK)
 	}))
-	defer envServer.Close()
 	var seen string
-	explicitServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	explicitServer := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer explicitServer.Close()
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", envServer.URL)
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token")
 
@@ -325,12 +319,11 @@ func TestClient_ClientWithTokenFailsWhenAcredentialCannotBeResolved(t *testing.T
 func TestClient_ATokenOrCredentialsProviderIsAskedAgainForEachRequest(t *testing.T) {
 	t.Parallel()
 	var seen []string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = append(seen, r.Header.Get("Authorization"))
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	type markerKey struct{}
 	calls := 0
 	provider := func(ctx context.Context) (string, error) {
@@ -359,8 +352,7 @@ func TestClient_ATokenOrCredentialsProviderIsAskedAgainForEachRequest(t *testing
 func TestClient_WithTokenFailsWhenNoTokenProviderOrEnvironmentVariableGivesOne(t *testing.T) {
 	t.Parallel()
 	hit := false
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { hit = true }))
-	defer server.Close()
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { hit = true }))
 	boom := errors.New("vault unavailable")
 	client, err := petstore.NewClientWithTokenProvider(server.URL, func(context.Context) (string, error) { return "", boom }, nil)
 	if err != nil {
@@ -395,12 +387,11 @@ func TestClient_FailsWhenTheClientIsBuiltWithNoTokenAndNoVariable(t *testing.T) 
 // bhv: authbearer010
 func TestClient_ReadsTheTokenFromTheEnvironmentWhenNoneIsPassed(t *testing.T) {
 	var seen string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", server.URL)
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token")
 
@@ -582,7 +573,7 @@ type fakeTasksApi struct {
 // bhv: mocking007
 func TestClient_TheTopLevelClientInterfaceExposesEveryGroupAsItsGroupInterfacePlusClose(t *testing.T) {
 	t.Parallel()
-	client, err := petstore.NewClientWithToken("http://127.0.0.1:1", "test-token", nil)
+	client, err := petstore.NewClientWithToken("http://api.invalid", "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -671,10 +662,9 @@ func TestClient_AHookSetOnTheConfigurationStillFiresWhenTheCallerSuppliedTheTran
 // bhv: hooks023
 func TestClient_TheCallHookReachesEveryAPIGroupOfTheClient(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 	}))
-	defer server.Close()
 	hook := &hookRecorder{}
 	client := petstore.NewClient(mustBearer(t, server.URL, "test-token"), nil, petstore.WithCallHook(hook))
 	defer func() { _ = client.Close() }()
@@ -720,12 +710,11 @@ func TestClient_TheCallHookReachesEveryAPIGroupOfTheClient(t *testing.T) {
 func TestClient_APassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken(t *testing.T) {
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token")
 	var seen string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	provider := func(context.Context) (string, error) { return "provider-token", nil }
 	client, err := petstore.NewClientWithTokenProvider(server.URL, provider, nil)
 	if err != nil {
@@ -754,12 +743,11 @@ func TestClient_AnEnvironmentVariableThatIsSetButEmptyIsTreatedAsUnset(t *testin
 func TestClient_AValuePassedToAConstructorTakesPrecedenceOverTheSameEnvironmentVariable(t *testing.T) {
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token")
 	var seen string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "explicit-token", nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -886,8 +874,7 @@ func TestClient_TakesOneOptionalKeywordCredentialPerSecuritySchemeNamedAfterIt(t
 func TestClient_AfterCloseANewRequestFailsWithAClosedClientErrorAndNeverReachesTheNetwork(t *testing.T) {
 	t.Parallel()
 	var hits atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { hits.Add(1) }))
-	defer server.Close()
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { hits.Add(1) }))
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -911,7 +898,7 @@ func TestClient_ARequestInFlightWhenTheClientIsClosedRetriesIncludedStillComplet
 	t.Parallel()
 	started := make(chan struct{}, 1)
 	release := make(chan struct{})
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
 		case started <- struct{}{}:
 		default:
@@ -920,7 +907,6 @@ func TestClient_ARequestInFlightWhenTheClientIsClosedRetriesIncludedStillComplet
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -993,13 +979,12 @@ func TestClient_ClosingTheSDKClientDoesNotCloseAnHTTPClientOrSessionTheCallerSup
 // bhv: transport084
 func TestClient_CancellingTheCallStopsTheRequestAtOnce(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
 		case <-r.Context().Done():
 		case <-time.After(2 * time.Second):
 		}
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -1022,13 +1007,12 @@ func TestClient_CancellingTheCallStopsTheRequestAtOnce(t *testing.T) {
 // bhv: transport085
 func TestClient_ATimeoutStillRaisesTheNetworkTimeoutErrorWhenAnUnusedCancellationTokenIsSupplied(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
 		case <-r.Context().Done():
 		case <-time.After(2 * time.Second):
 		}
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -1048,10 +1032,11 @@ func TestClient_ATimeoutStillRaisesTheNetworkTimeoutErrorWhenAnUnusedCancellatio
 // bhv: transport087
 func TestClient_AConnectionThatCannotBeEstablishedRaisesTheSDKsNetworkError(t *testing.T) {
 	t.Parallel()
-	/* Port 1 refuses the connection; a closed test server's port can be taken by a
-	 * parallel test, which then answers this request. */
-	url := "http://127.0.0.1:1"
-	client, err := petstore.NewClientWithToken(url, "test-token", nil)
+	transport, err := petstore.NewTransportOptionsBuilder().RoundTripper(refusingTransport()).Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	client, err := petstore.NewClientWithToken("http://api.invalid", "test-token", transport)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1068,10 +1053,11 @@ func TestClient_AConnectionThatCannotBeEstablishedRaisesTheSDKsNetworkError(t *t
 // bhv: errors092
 func TestClient_EveryRequestErrorIncludingNetworkAndTimeoutFailuresCarriesMethodAndPath(t *testing.T) {
 	t.Parallel()
-	/* Port 1 refuses the connection; a closed test server's port can be taken by a
-	 * parallel test, which then answers this request. */
-	url := "http://127.0.0.1:1"
-	client, err := petstore.NewClientWithToken(url, "test-token", nil)
+	transport, err := petstore.NewTransportOptionsBuilder().RoundTripper(refusingTransport()).Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	client, err := petstore.NewClientWithToken("http://api.invalid", "test-token", transport)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1109,10 +1095,11 @@ func TestClient_TheRequestPathAnErrorReportsKeepsTheBaseURLPathPrefixAndDropsThe
 // bhv: misc024
 func TestClient_ATransportFailureKeepsTheUnderlyingTransportErrorReachableAsItsCause(t *testing.T) {
 	t.Parallel()
-	/* Port 1 refuses the connection; a closed test server's port can be taken by a
-	 * parallel test, which then answers this request. */
-	url := "http://127.0.0.1:1"
-	client, err := petstore.NewClientWithToken(url, "test-token", nil)
+	transport, err := petstore.NewTransportOptionsBuilder().RoundTripper(refusingTransport()).Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	client, err := petstore.NewClientWithToken("http://api.invalid", "test-token", transport)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1129,10 +1116,11 @@ func TestClient_ATransportFailureKeepsTheUnderlyingTransportErrorReachableAsItsC
 // bhv: misc027
 func TestClient_ATransportFailureWithNoResponseBecomesATimeoutOrNetworkErrorWithItsCause(t *testing.T) {
 	t.Parallel()
-	/* Port 1 refuses the connection; a closed test server's port can be taken by a
-	 * parallel test, which then answers this request. */
-	url := "http://127.0.0.1:1"
-	client, err := petstore.NewClientWithToken(url, "test-token", nil)
+	transport, err := petstore.NewTransportOptionsBuilder().RoundTripper(refusingTransport()).Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	client, err := petstore.NewClientWithToken("http://api.invalid", "test-token", transport)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1149,13 +1137,12 @@ func TestClient_ATransportFailureWithNoResponseBecomesATimeoutOrNetworkErrorWith
 // bhv: misc029
 func TestClient_ACancellationOrDeadlineSetByTheCallerSurfacesAsTheCallersOwnError(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
 		case <-r.Context().Done():
 		case <-time.After(2 * time.Second):
 		}
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -1176,14 +1163,13 @@ func TestClient_ACancellationOrDeadlineSetByTheCallerSurfacesAsTheCallersOwnErro
 func TestClient_ARequestWhoseDeadlineHasAlreadyPassedRaisesATimeoutErrorAndSendsNothing(t *testing.T) {
 	t.Parallel()
 	hits := make(chan struct{}, 1)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
 		case hits <- struct{}{}:
 		default:
 		}
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -1211,10 +1197,9 @@ func TestClient_ARequestWhoseDeadlineHasAlreadyPassedRaisesATimeoutErrorAndSends
 // bhv: misc035
 func TestClient_ACallWhoseSignalIsAlreadyAbortedIsRejectedWithAnAbortErrorNotATimeout(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -1235,12 +1220,11 @@ func TestClient_ACallWhoseSignalIsAlreadyAbortedIsRejectedWithAnAbortErrorNotATi
 func TestClient_AnOperationThatDeclaresNoSecurityNeverSendsTheClientsDefaultCredential(t *testing.T) {
 	t.Parallel()
 	var gotAuth string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotAuth = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"available":1}`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "client-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -1260,12 +1244,11 @@ func TestClient_AnOperationThatDeclaresNoSecurityNeverSendsTheClientsDefaultCred
 func TestClient_SchemeCredentialsAreCopiedWhenTheAPIIsBuiltSoLaterMapChangesDoNotReachIt(t *testing.T) {
 	t.Parallel()
 	var gotAuth string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotAuth = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	first, _ := auth.NewPetStoreBearerAuthenticator(server.URL, "first-token")
 	second, _ := auth.NewPetStoreBearerAuthenticator(server.URL, "second-token")
 	credentials := petstore.Credentials{PetStoreBearer: first}
@@ -1290,12 +1273,11 @@ func TestClient_SchemeCredentialsAreCopiedWhenTheAPIIsBuiltSoLaterMapChangesDoNo
 func TestClient_ATokenProvidersValueIsSentAsTheBearerCredentialOnTheAuthenticatedRequest(t *testing.T) {
 	t.Parallel()
 	var gotAuth string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotAuth = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	provider := func(context.Context) (string, error) { return "provider-token", nil }
 	client, err := petstore.NewClientWithTokenProvider(server.URL, provider, nil)
 	if err != nil {
@@ -1316,8 +1298,7 @@ func TestClient_ATokenProvidersValueIsSentAsTheBearerCredentialOnTheAuthenticate
 func TestClient_WhenATokenProviderRaisesAnErrorTheRequestFailsWithThatSameError(t *testing.T) {
 	t.Parallel()
 	boom := errors.New("vault unavailable")
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
-	defer server.Close()
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
 	client, err := petstore.NewClientWithTokenProvider(server.URL, func(context.Context) (string, error) { return "", boom }, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -1350,12 +1331,11 @@ func TestClient_AnAPIKeyConfiguredForOneLocationIsNeverSentAtAnotherLocation(t *
 func TestClient_AnEnvironmentCredentialThatIsSetButEmptyCountsAsUnsetAndAnEmptyValueIsRefused(t *testing.T) {
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token")
 	var gotAuth string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotAuth = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "", nil)
 	if err != nil {
 		t.Fatalf("expected the environment to supply the token, got %v", err)
@@ -1388,11 +1368,10 @@ func TestClient_TheClientProvidesAGeneratedWrapperClassForEverySecuritySchemeThe
 func TestClient_ACallWhoseCancelSignalIsAlreadyAbortedRejectsAtOnceAndSendsNothing(t *testing.T) {
 	t.Parallel()
 	var hits atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		hits.Add(1)
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -1414,13 +1393,12 @@ func TestClient_ACallWhoseCancelSignalIsAlreadyAbortedRejectsAtOnceAndSendsNothi
 // bhv: transport083
 func TestClient_ACancellationSuppliedAtClientLevelAbortsARequestThatIsAlreadyInFlight(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
 		case <-r.Context().Done():
 		case <-time.After(5 * time.Second):
 		}
 	}))
-	defer server.Close()
 	clientCtx, cancel := context.WithCancel(context.Background())
 	opts, err := petstore.NewTransportOptionsBuilder().Context(clientCtx).Build()
 	if err != nil {
@@ -1455,14 +1433,13 @@ func TestClient_ACancelSignalSetOnTheClientOrOnACallCancelsTheSameInFlightReques
 		t.Run(place, func(t *testing.T) {
 			t.Parallel()
 			var hits atomic.Int32
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				hits.Add(1)
 				select {
 				case <-r.Context().Done():
 				case <-time.After(5 * time.Second):
 				}
 			}))
-			defer server.Close()
 			ctx, cancel := context.WithCancel(context.Background())
 			builder := petstore.NewTransportOptionsBuilder()
 			callCtx := context.Background()

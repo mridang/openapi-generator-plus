@@ -244,6 +244,45 @@ final class RawConnection: @unchecked Sendable {
     }
 }
 
+enum LoopbackError: Error { case socket }
+
+/// Takes a free port of 127.0.0.1 with a socket that does not listen yet.
+private func bindLoopbackPort() throws -> (descriptor: Int32, port: Int) {
+#if canImport(Glibc) || canImport(Musl)
+    let stream = Int32(SOCK_STREAM.rawValue)
+#else
+    let stream = SOCK_STREAM
+#endif
+    let fd = socket(AF_INET, stream, 0)
+    guard fd >= 0 else { throw LoopbackError.socket }
+    var address = sockaddr_in()
+    address.sin_family = sa_family_t(AF_INET)
+    address.sin_port = 0
+    address.sin_addr.s_addr = UInt32(0x7F00_0001).bigEndian
+    var length = socklen_t(MemoryLayout<sockaddr_in>.size)
+    let bound = withUnsafeMutablePointer(to: &address) {
+        $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+            bind(fd, $0, length) == 0 && getsockname(fd, $0, &length) == 0
+        }
+    }
+    guard bound else {
+        close(fd)
+        throw LoopbackError.socket
+    }
+    return (fd, Int(UInt16(bigEndian: address.sin_port)))
+}
+
+/// An origin on 127.0.0.1 that refuses every connection. Its socket stays bound for the whole
+/// test run, so nothing else can be given the port, and it never listens.
+func refusedOrigin() throws -> String {
+    return try refusedPort.get()
+}
+
+private let refusedPort = Result {
+    let taken = try bindLoopbackPort()
+    return "http://127.0.0.1:\(taken.port)"
+}
+
 /// An HTTP/1.1 server on a raw loopback socket that runs a script for every
 /// connection, so a test can hold a body half-sent, stall it, cut it short or
 /// reset the connection, which neither the shared mock server nor
@@ -264,34 +303,12 @@ final class RawServer: @unchecked Sendable {
     init(_ script: @escaping Script) throws {
         self.script = script
         signal(SIGPIPE, SIG_IGN)
-#if canImport(Glibc) || canImport(Musl)
-        let stream = Int32(SOCK_STREAM.rawValue)
-#else
-        let stream = SOCK_STREAM
-#endif
-        let fd = socket(AF_INET, stream, 0)
-        guard fd >= 0 else { throw LoopbackServer.LoopbackError.socket }
-        var on: Int32 = 1
-        setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &on, socklen_t(MemoryLayout<Int32>.size))
-        var address = sockaddr_in()
-        address.sin_family = sa_family_t(AF_INET)
-        address.sin_port = 0
-        address.sin_addr.s_addr = UInt32(0x7F00_0001).bigEndian
-        let bound = withUnsafePointer(to: &address) {
-            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                bind(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
-            }
-        }
-        guard bound == 0, listen(fd, 64) == 0 else {
+        let (fd, assigned) = try bindLoopbackPort()
+        guard listen(fd, 64) == 0 else {
             close(fd)
-            throw LoopbackServer.LoopbackError.socket
+            throw LoopbackError.socket
         }
-        var assigned = sockaddr_in()
-        var length = socklen_t(MemoryLayout<sockaddr_in>.size)
-        _ = withUnsafeMutablePointer(to: &assigned) {
-            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &length) }
-        }
-        port = Int(UInt16(bigEndian: assigned.sin_port))
+        port = assigned
         let thread = {{{builtin.Thread}}} { [self] in acceptLoop(fd) }
         thread.start()
     }
@@ -430,7 +447,7 @@ final class RawServer: @unchecked Sendable {
 /// One request as a ``LoopbackServer`` read it off the wire.
 struct LoopbackRequest: Sendable {
     let method: String
-    let target: String
+    var target: String
     let headers: [String: String]
     let body: Data
 
@@ -468,56 +485,70 @@ struct LoopbackResponse: Sendable {
 /// connection, a Content-Length or chunked request body, and a response
 /// carrying Content-Length and `Connection: close`. It is plain sockets, so the
 /// same code serves Linux and the Apple platforms.
+///
+/// ``mount(handler:)`` is the server to use where a test does not need an origin
+/// or a connection of its own: it adds a handler to the one server that every
+/// test shares.
 final class LoopbackServer: @unchecked Sendable {
     private let lock = NSLock()
     private var requestLog: [LoopbackRequest] = []
     private var stopped = false
     private let handler: @Sendable (LoopbackRequest, Int) -> LoopbackResponse
     private(set) var port: Int = 0
+    /* The first path segment a mounted server answers under, with its slash; empty for a server
+     * that has its own port. */
+    private let segment: String
+    private var mounts: [String: LoopbackServer] = [:]
+    private var mounted = 0
+
+    private static let shared = Result {
+        try LoopbackServer { _, _ in LoopbackResponse(status: 404, body: Data("no such mount".utf8)) }
+    }
+
+    /// Adds a handler to the shared server, under a first path segment of its own, until
+    /// ``stop()``. The handler and ``requests`` see the target without that segment, and the
+    /// position counts the requests of this mount only.
+    static func mount(
+        handler: @escaping @Sendable (LoopbackRequest, Int) -> LoopbackResponse
+    ) throws -> LoopbackServer {
+        let host = try shared.get()
+        return host.lock.withLock {
+            host.mounted += 1
+            let segment = "/m\(host.mounted)"
+            let mount = LoopbackServer(segment: segment, port: host.port, handler: handler)
+            host.mounts[segment] = mount
+            return mount
+        }
+    }
+
+    private init(
+        segment: String, port: Int, handler: @escaping @Sendable (LoopbackRequest, Int) -> LoopbackResponse
+    ) {
+        self.segment = segment
+        self.handler = handler
+        self.port = port
+    }
 
     /// Starts listening on a free loopback port. The handler gets each request
     /// and its 1-based position in the order the server received them.
     init(handler: @escaping @Sendable (LoopbackRequest, Int) -> LoopbackResponse) throws {
+        self.segment = ""
         self.handler = handler
-#if canImport(Glibc) || canImport(Musl)
-        let stream = Int32(SOCK_STREAM.rawValue)
-#else
-        let stream = SOCK_STREAM
-#endif
-        let fd = socket(AF_INET, stream, 0)
-        guard fd >= 0 else { throw LoopbackError.socket }
-        var on: Int32 = 1
-        setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &on, socklen_t(MemoryLayout<Int32>.size))
-        var address = sockaddr_in()
-        address.sin_family = sa_family_t(AF_INET)
-        address.sin_port = 0
-        address.sin_addr.s_addr = UInt32(0x7F00_0001).bigEndian
-        let bound = withUnsafePointer(to: &address) {
-            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                bind(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
-            }
-        }
-        guard bound == 0, listen(fd, 64) == 0 else {
+        let (fd, assigned) = try bindLoopbackPort()
+        guard listen(fd, 64) == 0 else {
             close(fd)
             throw LoopbackError.socket
         }
-        var assigned = sockaddr_in()
-        var length = socklen_t(MemoryLayout<sockaddr_in>.size)
-        _ = withUnsafeMutablePointer(to: &assigned) {
-            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &length) }
-        }
-        port = Int(UInt16(bigEndian: assigned.sin_port))
+        port = assigned
         let thread = {{{builtin.Thread}}} { [self] in acceptLoop(fd) }
         thread.start()
     }
 
-    enum LoopbackError: Error { case socket }
-
     /// The origin this server answers on.
-    var origin: String { return "http://127.0.0.1:\(port)" }
+    var origin: String { return "http://127.0.0.1:\(port)" + segment }
 
     /// The same server under another host name, which is another origin.
-    var alternateOrigin: String { return "http://localhost:\(port)" }
+    var alternateOrigin: String { return "http://localhost:\(port)" + segment }
 
     /// Every request received so far, in arrival order.
     var requests: [LoopbackRequest] {
@@ -526,13 +557,23 @@ final class LoopbackServer: @unchecked Sendable {
         return requestLog
     }
 
-    /// Stops accepting connections; one already being served finishes.
+    /// The number of requests received so far.
+    var hits: Int { return requests.count }
+
+    /// Stops accepting connections, or takes a mounted handler off the shared
+    /// server; a request already being served finishes.
     func stop() {
         lock.lock()
         let wasStopped = stopped
         stopped = true
         lock.unlock()
         if wasStopped { return }
+        if !segment.isEmpty {
+            if let host = try? LoopbackServer.shared.get() {
+                host.lock.withLock { host.mounts[segment] = nil }
+            }
+            return
+        }
         /* A connection to ourselves wakes the accept loop, which closes the
          * listening socket itself: closing it here could let another socket
          * take its descriptor number while the loop still accepts on it. */
@@ -564,10 +605,12 @@ final class LoopbackServer: @unchecked Sendable {
             lock.lock()
             let done = stopped
             lock.unlock()
-            if client < 0 || done {
+            if done {
                 if client >= 0 { close(client) }
                 return
             }
+            /* A connection that was dropped before it was accepted does not end the server. */
+            if client < 0 { continue }
             let thread = {{{builtin.Thread}}} { [self] in serve(client) }
             thread.start()
         }
@@ -576,11 +619,7 @@ final class LoopbackServer: @unchecked Sendable {
     private func serve(_ client: Int32) {
         defer { close(client) }
         guard let request = LoopbackServer.read(client) else { return }
-        lock.lock()
-        requestLog.append(request)
-        let position = requestLog.count
-        lock.unlock()
-        let response = handler(request, position)
+        let response = answer(request)
         if response.delay > 0 { {{{builtin.Thread}}}.sleep(forTimeInterval: response.delay) }
         if response.status == 0 { return }
         var head = "HTTP/1.1 \(response.status) Status\r\n"
@@ -588,6 +627,21 @@ final class LoopbackServer: @unchecked Sendable {
         head += "Content-Length: \(response.body.count)\r\n"
         head += "Connection: close\r\n\r\n"
         LoopbackServer.write(client, Data(head.utf8) + response.body)
+    }
+
+    /// Hands the request to the handler mounted under its first path segment, else to this server's own.
+    private func answer(_ request: LoopbackRequest) -> LoopbackResponse {
+        let rest = request.target.dropFirst().firstIndex { $0 == "/" || $0 == "?" } ?? request.target.endIndex
+        if let mount = lock.withLock({ mounts[String(request.target[..<rest])] }) {
+            var inner = request
+            inner.target = (request.target[rest...].hasPrefix("/") ? "" : "/") + request.target[rest...]
+            return mount.answer(inner)
+        }
+        let position = lock.withLock {
+            requestLog.append(request)
+            return requestLog.count
+        }
+        return handler(request, position)
     }
 
     private static func write(_ client: Int32, _ data: Data) {
@@ -693,10 +747,14 @@ private final class RequestScript: @unchecked Sendable {
 /// A ``LoopbackServer`` whose script sees each request as it arrived on the
 /// wire (the method, the target on this origin, the headers and the body) as a
 /// `URLRequest`, and answers with the body, status and headers it returns. A
-/// status of 0 closes the connection without an answer.
-func scriptedServer(_ script: @escaping (URLRequest) -> ScriptedReply) throws -> LoopbackServer {
+/// status of 0 closes the connection without an answer. The script is mounted on
+/// the shared server unless the test needs an origin of its own.
+func scriptedServer(
+    ownOrigin: Bool = false, _ script: @escaping (URLRequest) -> ScriptedReply
+) throws -> LoopbackServer {
     let runner = RequestScript(script)
-    let server = try LoopbackServer { request, _ in runner.answer(request) }
+    let handler: @Sendable (LoopbackRequest, Int) -> LoopbackResponse = { request, _ in runner.answer(request) }
+    let server = try ownOrigin ? LoopbackServer(handler: handler) : LoopbackServer.mount(handler: handler)
     runner.origin = server.origin
     return server
 }

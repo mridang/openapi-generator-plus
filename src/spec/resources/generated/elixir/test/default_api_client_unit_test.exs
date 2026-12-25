@@ -28,6 +28,16 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
   # ── Helpers ────────────────────────────────────────────────────────────────
 
+  # A port of 127.0.0.1 that refuses every connection: a socket stays bound to it for the whole
+  # test and never listens, so nothing else can take it.
+  defp refusing_port do
+    {:ok, socket} = :socket.open(:inet, :stream, :tcp)
+    :ok = :socket.bind(socket, %{family: :inet, addr: {127, 0, 0, 1}, port: 0})
+    {:ok, %{port: port}} = :socket.sockname(socket)
+    on_exit(fn -> :socket.close(socket) end)
+    port
+  end
+
   # Starts a TCP server that handles ONE request and returns the given response.
   # Returns the base URL.
   defp start_server(status, content_type, body, extra_headers \\ []) do
@@ -67,8 +77,6 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       send(caller, :server_done)
     end)
 
-    # Small delay to ensure socket is listening
-    Process.sleep(20)
     base_url
   end
 
@@ -108,7 +116,6 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       :gen_tcp.close(listen_socket)
     end)
 
-    Process.sleep(20)
     {"http://127.0.0.1:#{port}", port}
   end
 
@@ -397,7 +404,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :get,
-          "http://127.0.0.1:1/refused",
+          "http://127.0.0.1:#{refusing_port()}/refused",
           %{},
           nil
         )
@@ -557,8 +564,6 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       :gen_tcp.close(socket)
       :gen_tcp.close(listen_socket)
     end)
-
-    Process.sleep(20)
 
     client = PetstoreClient.DefaultApiClient.new()
 
@@ -1224,7 +1229,6 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       :gen_tcp.close(listen_socket)
     end)
 
-    Process.sleep(20)
     {"http://127.0.0.1:#{port}", port}
   end
 
@@ -1304,7 +1308,6 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       :gen_tcp.close(listen_socket)
     end)
 
-    Process.sleep(20)
     "http://127.0.0.1:#{port}"
   end
 
@@ -2448,7 +2451,6 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       :gen_tcp.close(listen_socket)
     end)
 
-    Process.sleep(20)
     "http://127.0.0.1:#{port}"
   end
 
@@ -2499,10 +2501,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   # Req's default transient retry is off, so it fails once and fast.
   @tag bhv: "transport032"
   test "connection refused raises network error" do
-    {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false])
-    {:ok, port} = :inet.port(socket)
-    :ok = :gen_tcp.close(socket)
-
+    port = refusing_port()
     client = PetstoreClient.DefaultApiClient.new()
     started = System.monotonic_time(:millisecond)
 
@@ -2530,10 +2529,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   # raises NetworkTimeoutException with status 0.
   @tag bhv: "errors078"
   test "a transport failure message never shows the query string of the request URL" do
-    {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false])
-    {:ok, port} = :inet.port(socket)
-    :ok = :gen_tcp.close(socket)
-
+    port = refusing_port()
     client = PetstoreClient.DefaultApiClient.new()
 
     err =
@@ -2775,7 +2771,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
           PetstoreClient.DefaultApiClient.send_request(
             client,
             :get,
-            "http://127.0.0.1:1/slow",
+            "http://api.invalid/slow",
             %{},
             nil,
             cancellation_token: token
@@ -3188,7 +3184,6 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       :gen_tcp.close(listen_socket)
     end)
 
-    Process.sleep(20)
     "http://127.0.0.1:#{port}"
   end
 
