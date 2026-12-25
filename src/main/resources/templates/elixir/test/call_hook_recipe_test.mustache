@@ -63,6 +63,23 @@ defmodule {{moduleName}}.CallHookRecipeTest do
     def requests(%__MODULE__{agent: agent}), do: Agent.get(agent, & &1)
   end
 
+  # Writes one header of its own instead of the W3C ones.
+  defmodule MarkerPropagator do
+    @moduledoc false
+    @behaviour :otel_propagator_text_map
+
+    @impl true
+    def fields(_opts), do: ["x-marker"]
+
+    @impl true
+    def inject(context, carrier, set, _opts) do
+      set.("x-marker", :otel_span.hex_span_id(:otel_tracer.current_span_ctx(context)), carrier)
+    end
+
+    @impl true
+    def extract(context, _carrier, _keys, _get, _opts), do: context
+  end
+
   defmodule ExitingApiClient do
     def send_request(_method, _url, _headers, _body), do: exit(:shutdown)
   end
@@ -187,9 +204,9 @@ defmodule {{moduleName}}.CallHookRecipeTest do
 
   defp point_for(name, template) do
     metric = name |> metrics_named(template) |> List.last()
-    {:metric, _name, scope, _description, unit, _data} = metric
+    {:metric, _name, scope, description, unit, _data} = metric
     [{attributes, value}] = Enum.filter(datapoints(metric), fn {attributes, _} -> attributes["url.template"] == template end)
-    %{attributes: attributes, value: value, scope: scope, unit: unit}
+    %{attributes: attributes, value: value, scope: scope, unit: unit, description: description}
   end
 
   @tag bhv: "telemetry001"
@@ -314,6 +331,7 @@ defmodule {{moduleName}}.CallHookRecipeTest do
     assert point.value == 1
     assert point.attributes == span.attributes
     assert point.unit == :"{request}"
+    assert point.description in [:undefined, nil, ""]
   end
 
   @tag bhv: "telemetry009"
@@ -326,6 +344,7 @@ defmodule {{moduleName}}.CallHookRecipeTest do
     assert sum >= 0 and sum < 5
     assert point.attributes == span.attributes
     assert point.unit == :s
+    assert point.description in [:undefined, nil, ""]
   end
 
   @tag bhv: "clock001"
@@ -384,6 +403,17 @@ defmodule {{moduleName}}.CallHookRecipeTest do
 
     refute_receive {:span, _span}, 100
     assert metrics_named(:"http.client.request.count", template("t011b")) == []
+  end
+
+  @tag bhv: "telemetry040"
+  test "a propagator handed to the adapter writes the trace headers instead of the global one" do
+    client = ok_client()
+
+    assert {:ok, _} = call(client, template("t015"), [], propagator: MarkerPropagator)
+
+    [{_url, headers}] = AnsweringApiClient.requests(client)
+    assert headers["x-marker"] == hex_span_id(next_span().span_id)
+    refute Enum.any?(headers, fn {name, _} -> String.downcase(name) == "traceparent" end)
   end
 
   @tag bhv: "telemetry012"

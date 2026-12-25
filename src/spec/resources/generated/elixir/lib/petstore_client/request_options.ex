@@ -18,6 +18,10 @@ defmodule PetstoreClient.RequestOptions do
     `max_retries` of the transport.
   * `cancellation_token` - A `#{inspect(PetstoreClient.CancellationToken)}`: cancelling it ends this
     call, which returns `{:error, %#{inspect(PetstoreClient.Errors.CancelledException)}{}}`.
+  * `credential_origins` - The origins, such as `"https://files.example.com"`, that a
+    request with an absolute URL may send the credential of the client to, besides the
+    origin of the base URL. An origin is the scheme, the host and the port. A request to
+    any other origin goes out without the credential.
 
   A field that is `nil` keeps the setting of the client. `request/7` also takes a keyword list
   with the same keys.
@@ -30,8 +34,9 @@ defmodule PetstoreClient.RequestOptions do
   @type t :: %__MODULE__{
           timeout: pos_integer() | nil,
           max_retries: non_neg_integer() | nil,
-          cancellation_token: PetstoreClient.CancellationToken.t() | nil
+          cancellation_token: PetstoreClient.CancellationToken.t() | nil,
+          credential_origins: [String.t()] | nil
         }
 
-  defstruct timeout: nil, max_retries: nil, cancellation_token: nil
+  defstruct timeout: nil, max_retries: nil, cancellation_token: nil, credential_origins: nil
 end

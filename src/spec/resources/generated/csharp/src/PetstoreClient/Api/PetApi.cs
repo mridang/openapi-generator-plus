@@ -3936,6 +3936,7 @@ public class PetApi : BaseApi, IPetApi
                 ListPetCatalogWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Items,
             page => page.NextCursor,
+            null,
             "/pet/catalog",
             cancellationToken
         );
@@ -4063,6 +4064,7 @@ public class PetApi : BaseApi, IPetApi
                 ListPetEventsWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Events,
             page => page.Upto,
+            null,
             "/pet/events",
             cancellationToken
         );
@@ -4560,6 +4562,7 @@ public class PetApi : BaseApi, IPetApi
                 ListPetNotesWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Rows,
             page => page.Following,
+            null,
             "/pet/notes",
             cancellationToken
         );
@@ -4983,7 +4986,7 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         ListPetsAfterOptions pageOptions = options ?? new ListPetsAfterOptions();
-        return Paginator<Pet, string?>.OfId<PetAfterPage>(
+        return Paginator<Pet, string?>.OfCursor<PetAfterPage>(
             pageOptions.StartingAfter,
             (pageCursor, pageToken) =>
                 ListPetsAfterWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
@@ -5785,6 +5788,7 @@ public class PetApi : BaseApi, IPetApi
                 SearchPetsByOwnerWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Rows,
             page => page.Following,
+            null,
             "/pet/search",
             cancellationToken
         );

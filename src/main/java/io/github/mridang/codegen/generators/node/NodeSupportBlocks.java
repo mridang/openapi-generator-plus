@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
@@ -165,6 +166,9 @@ final class NodeSupportBlocks {
                 "OpenIdConnect")) {
             data.put("barrel" + flag + "Blocks", when(data.get("has" + flag)));
         }
+        data.put("barrelOAuth2TokenBlocks", OptionalBlock.when(Stream.of("OAuth2ClientCredentials", "OAuth2Password",
+                "OAuth2AuthorizationCode", "OAuth2DeviceAuthorization", "OpenIdConnect")
+                .anyMatch(flag -> on(data.get("has" + flag)))));
         data.put("barrelClientAuthMethodBlocks", OptionalBlock.when(
                 on(data.get("hasOAuth2ClientCredentials")) || on(data.get("hasOAuth2Password"))));
     }

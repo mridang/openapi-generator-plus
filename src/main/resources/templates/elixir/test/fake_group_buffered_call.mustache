@@ -21,6 +21,6 @@
   @impl true
   def {{vendorExtensions.op.pagesMethodName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
     send(self(), {:called, :{{vendorExtensions.op.pagesMethodName}}, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
-    {{moduleName}}.Paginator.of_cursor(nil, fn _cursor -> {:error, failure()} end, fn _page -> [] end, fn _page -> nil end, "/")
+    {{moduleName}}.Paginator.of_cursor(nil, fn _cursor -> {:error, failure()} end, fn _page -> [] end, fn _page -> nil end, nil, "/")
   end
 {{/vendorExtensions.ex.when.opHasPagesMethod}}

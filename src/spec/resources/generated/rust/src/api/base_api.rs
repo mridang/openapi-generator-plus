@@ -481,6 +481,29 @@ impl BaseApi {
         self.config.base_url()
     }
 
+    /// Whether an undocumented call may send the credential of the client to
+    /// `path`: always for a path under the base URL, and for an absolute URL only
+    /// when its origin is that of the base URL or one of `origins`. A URL that
+    /// holds user information or a backslash before its path is refused, because
+    /// two URL parsers can read a different host from it.
+    pub(crate) fn credential_allowed(&self, path: &str, origins: &[String]) -> bool {
+        if path.starts_with('/') {
+            return true;
+        }
+        let rest = path.split_once("://").map_or("", |(_, rest)| rest);
+        let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+        let Ok(target) = reqwest::Url::parse(path) else {
+            return false;
+        };
+        if authority.contains(['@', '\\']) {
+            return false;
+        }
+        std::iter::once(self.config.base_url())
+            .chain(origins.iter().map(String::as_str))
+            .filter_map(|origin| reqwest::Url::parse(origin).ok())
+            .any(|origin| crate::default_api_client::same_origin(&origin, &target))
+    }
+
     /// Creates an API instance with a custom API client, configuration, and
     /// default authenticator (used for operations without explicit auth).
     pub fn new(
@@ -1051,7 +1074,7 @@ impl BaseApi {
                                 params.method,
                                 &request_url,
                             )
-                            .await
+                            .await?
                         {
                             scope.retrying(attempt - spent + 1, delay, 0, Some(err.as_ref()));
                             clock.sleep(delay).await;
@@ -1067,7 +1090,8 @@ impl BaseApi {
              * was revoked or rotated: drop it, get a new one (a refresh grant
              * first) and replay the request once. A multipart body with a
              * single-use file part is not replayed, and a failure to
-             * re-authenticate leaves the original 401 to be reported. */
+             * re-authenticate leaves the original 401 to be reported, unless the
+             * failure is an error of the caller's own. */
             /* A 401 to the caller's own Authorization says nothing about the
              * authenticator's credential, so nothing is renewed and nothing is sent again. */
             let own_authorization = params
@@ -1104,12 +1128,15 @@ impl BaseApi {
                         None => auth.invalidate_access_token().await,
                     };
                     if renewable {
-                        if let Ok(fresh) = auth.try_auth_headers().await {
-                            for (k, v) in fresh {
-                                insert_header(&mut headers, k, v);
+                        match auth.try_auth_headers().await {
+                            Ok(fresh) => {
+                                for (k, v) in fresh {
+                                    insert_header(&mut headers, k, v);
+                                }
+                                spent = attempt;
+                                continue;
                             }
-                            spent = attempt;
-                            continue;
+                            Err(error) => callers_error(error)?,
                         }
                     }
                 }
@@ -1146,7 +1173,7 @@ impl BaseApi {
                         params.method,
                         &request_url,
                     )
-                    .await
+                    .await?
                 {
                     scope.retrying(attempt - spent + 1, delay, response.status_code(), None);
                     clock.sleep(delay).await;
@@ -1915,10 +1942,24 @@ fn fits_budget(
     }
 }
 
+/// Tells the two kinds of failure to authenticate a second time apart. An error of
+/// the SDK leaves the failure that made it necessary as the answer, so it is
+/// dropped here. Any other error is the caller's own, of a token listener or a
+/// token provider, or their cancellation, and is returned unchanged.
+fn callers_error(
+    error: Box<dyn std::error::Error + Send + Sync>,
+) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    match crate::errors::Error::from(error) {
+        crate::errors::Error::Other(error) => Err(error),
+        _ => Ok(()),
+    }
+}
+
 /// Prepares the headers of a retry: the authentication headers are asked for
 /// again (a token may have been renewed since the first attempt) and the trace
 /// context is injected again. `false` when the authenticator cannot produce
-/// credentials, in which case the call is not retried.
+/// credentials, in which case the call is not retried; an error of the caller's
+/// own is returned.
 async fn refresh_request_headers(
     auth: Option<&dyn Authenticator>,
     headers: &mut HashMap<String, String>,
@@ -1927,7 +1968,7 @@ async fn refresh_request_headers(
     hooked: bool,
     method: &str,
     request_url: &str,
-) -> bool {
+) -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
     if let Some(auth) = auth {
         match auth.try_auth_headers().await {
             Ok(fresh) => {
@@ -1935,7 +1976,10 @@ async fn refresh_request_headers(
                     insert_header(headers, k, v);
                 }
             }
-            Err(_) => return false,
+            Err(error) => {
+                callers_error(error)?;
+                return Ok(false);
+            }
         }
         /* A Digest answer carries a nonce count, so a retry answers again. */
         if let Some(answer) = auth.challenge_authorization(method, &request_target_of(request_url))
@@ -1953,7 +1997,7 @@ async fn refresh_request_headers(
     if !hooked {
         trace.inject(headers);
     }
-    true
+    Ok(true)
 }
 
 /// The Bearer token of a set of request headers, if they carry one.

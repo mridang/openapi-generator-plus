@@ -22,14 +22,13 @@ use crate::errors::pagination_exception::PaginationException;
 type Failure = crate::Error;
 
 /// The request of one page, not sent until it is polled.
-pub type PageFuture<B> = Pin<Box<dyn Future<Output = Result<ApiResult<B>, Failure>> + Send>>;
+pub(crate) type PageFuture<B> = Pin<Box<dyn Future<Output = Result<ApiResult<B>, Failure>> + Send>>;
 
 type PageStream<T, C, B> = Pin<Box<dyn Stream<Item = Result<Page<T, C, B>, Failure>> + Send>>;
 
 /// A cursor value: the type of the cursor request parameter. A cursor that is
 /// blank (an empty string) ends the list, like an absent one.
-#[doc(hidden)]
-pub trait CursorValue: Clone + PartialEq + Send + Sync + 'static {
+pub(crate) trait CursorValue: Clone + PartialEq + Send + Sync + 'static {
     /// Whether the value ends the list.
     fn is_blank(&self) -> bool;
 }
@@ -55,8 +54,7 @@ macro_rules! numeric_cursor {
 numeric_cursor!(i32, i64, u32, u64);
 
 /// Reads the items of a decoded page, whether the property is optional or not.
-#[doc(hidden)]
-pub trait ItemsOf<T> {
+pub(crate) trait ItemsOf<T> {
     /// The items, in order; none for a property that is absent.
     fn items_of(&self) -> Vec<T>;
 }
@@ -74,8 +72,7 @@ impl<T: Clone> ItemsOf<T> for Option<Vec<T>> {
 }
 
 /// Reads the next cursor of a decoded page, whether the property is optional or not.
-#[doc(hidden)]
-pub trait CursorOf<C> {
+pub(crate) trait CursorOf<C> {
     /// The cursor of the next page, or `None` when the property is absent.
     fn cursor_of(&self) -> Option<C>;
 }
@@ -101,8 +98,7 @@ macro_rules! plain_cursor {
 plain_cursor!(String, i32, i64, u32, u64);
 
 /// Reads the `has_more` flag of a decoded page, whether the property is optional or not.
-#[doc(hidden)]
-pub trait MoreOf {
+pub(crate) trait MoreOf {
     /// Whether a further page follows; a flag that is absent does not end the list.
     fn more_of(&self) -> bool;
 }
@@ -120,8 +116,7 @@ impl MoreOf for Option<bool> {
 }
 
 /// Reads the URL of the next page from a decoded page. An absent, `null` or empty URL ends the list.
-#[doc(hidden)]
-pub trait UrlOf {
+pub(crate) trait UrlOf {
     /// The URL of the next page, or `None` when the page does not name one.
     fn url_of(&self) -> Option<String>;
 }
@@ -223,9 +218,8 @@ where
     B: Send + 'static,
 {
     /// Creates a paginator from a function that opens a fresh stream of pages
-    /// every time it is called. The generated `_pages` methods use the two
-    /// functions below instead.
-    pub fn from_pages<F, S>(open: F) -> Self
+    /// every time it is called.
+    fn from_pages<F, S>(open: F) -> Self
     where
         F: Fn() -> S + Send + Sync + 'static,
         S: Stream<Item = Result<Page<T, C, B>, Failure>> + Send + 'static,
@@ -266,7 +260,7 @@ struct CursorState<C> {
 impl<T, C, B> Paginator<T, C, B>
 where
     T: Send + 'static,
-    C: CursorValue,
+    C: Send + 'static,
     B: Send + 'static,
 {
     /// Creates a paginator that follows a cursor: a token, the id of the last
@@ -279,7 +273,7 @@ where
     /// and the number of items it held; an absent or empty cursor ends the list,
     /// and so does a page after which `more` is false. `request_path` is the path
     /// of the operation, for errors.
-    pub fn of_cursor<F, I, N, M>(
+    pub(crate) fn of_cursor<F, I, N, M>(
         start: Option<C>,
         fetch: F,
         items: I,
@@ -288,6 +282,7 @@ where
         request_path: String,
     ) -> Self
     where
+        C: CursorValue,
         F: Fn(Option<C>) -> PageFuture<B> + Send + Sync + 'static,
         I: Fn(&B) -> Vec<T> + Send + Sync + 'static,
         N: Fn(&B, Option<&C>, usize) -> Option<C> + Send + Sync + 'static,
@@ -375,7 +370,7 @@ where
     /// scheme, host or port is refused. `fetch` sends the request for a URL
     /// (`None` for the first page) and `items` reads the items of a decoded
     /// page. `request_path` is the path of the operation, for errors.
-    pub fn of_link<F, I>(base_url: String, fetch: F, items: I, request_path: String) -> Self
+    pub(crate) fn of_link<F, I>(base_url: String, fetch: F, items: I, request_path: String) -> Self
     where
         F: Fn(Option<String>) -> PageFuture<B> + Send + Sync + 'static,
         I: Fn(&B) -> Vec<T> + Send + Sync + 'static,
@@ -397,7 +392,7 @@ where
     /// It is followed exactly as a `Link` list is: `next` reads the URL of the
     /// next page from the decoded body, and a URL that is absent, `null` or
     /// empty ends the list. A URL on another origin is refused.
-    pub fn of_next_url<F, I, N>(
+    pub(crate) fn of_next_url<F, I, N>(
         base_url: String,
         fetch: F,
         items: I,
@@ -516,4 +511,125 @@ fn resolve(
         ));
     }
     Ok(target.to_string())
+}
+
+/* These tests live in-crate because only the crate can build a paginator from a factory. */
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::api_http_response::ResponseHeaders;
+    use std::collections::HashMap;
+    use std::sync::Mutex;
+
+    #[tokio::test]
+    /* bhv: pagination033 */
+    async fn a_link_header_on_several_lines_is_read_whole_and_a_rel_next_on_the_second_line_is_followed(
+    ) {
+        let asked: Arc<Mutex<Vec<Option<String>>>> = Arc::new(Mutex::new(Vec::new()));
+        let seen = asked.clone();
+        let pages: Paginator<String, (), Vec<String>> = Paginator::of_link(
+            "http://localhost/items".to_string(),
+            move |url: Option<String>| {
+                let mut headers = HashMap::new();
+                if url.is_none() {
+                    headers.insert(
+                        "Link".to_string(),
+                        "</items?page=0>; rel=\"prev\"".to_string(),
+                    );
+                    headers.insert(
+                        "link".to_string(),
+                        "</items?page=2>; rel=\"next\"".to_string(),
+                    );
+                }
+                seen.lock().unwrap().push(url);
+                Box::pin(async move {
+                    Ok(ApiResult::new(
+                        200,
+                        Some(vec!["item".to_string()]),
+                        String::new(),
+                        ResponseHeaders::from(headers),
+                    ))
+                })
+            },
+            |body: &Vec<String>| body.clone(),
+            "/items".to_string(),
+        );
+
+        let items: Vec<_> = futures_util::StreamExt::collect(pages.items()).await;
+
+        assert_eq!(2, items.len());
+        assert_eq!(
+            vec![None, Some("http://localhost/items?page=2".to_string())],
+            *asked.lock().unwrap()
+        );
+    }
+
+    #[tokio::test]
+    /* bhv: pagination034 */
+    async fn an_empty_or_blank_next_url_in_the_body_ends_the_list_after_one_request() {
+        for next in ["", "  "] {
+            let requests = Arc::new(Mutex::new(0));
+            let seen = requests.clone();
+            let pages: Paginator<String, (), Vec<String>> = Paginator::of_next_url(
+                "http://localhost/items".to_string(),
+                move |_url: Option<String>| {
+                    *seen.lock().unwrap() += 1;
+                    Box::pin(async move {
+                        Ok(ApiResult::new(
+                            200,
+                            Some(vec!["item".to_string()]),
+                            String::new(),
+                            ResponseHeaders::default(),
+                        ))
+                    })
+                },
+                |body: &Vec<String>| body.clone(),
+                move |_body: &Vec<String>| Some(next.to_string()),
+                "/items".to_string(),
+            );
+
+            let items: Vec<_> = futures_util::StreamExt::collect(pages.items()).await;
+
+            assert_eq!(1, items.len());
+            assert!(items[0].is_ok());
+            assert_eq!(1, *requests.lock().unwrap(), "for {:?}", next);
+        }
+    }
+
+    #[tokio::test]
+    /* bhv: pagination035 */
+    async fn white_space_around_a_next_link_is_trimmed_line_breaks_included() {
+        let asked = Arc::new(Mutex::new(Vec::new()));
+        let seen = asked.clone();
+        let pages: Paginator<String, (), Vec<String>> = Paginator::of_next_url(
+            "http://localhost/items".to_string(),
+            move |url: Option<String>| {
+                let item = if url.is_none() { "i0" } else { "i1" };
+                seen.lock().unwrap().push(url);
+                Box::pin(async move {
+                    Ok(ApiResult::new(
+                        200,
+                        Some(vec![item.to_string()]),
+                        String::new(),
+                        ResponseHeaders::default(),
+                    ))
+                })
+            },
+            |body: &Vec<String>| body.clone(),
+            |body: &Vec<String>| (body[0] == "i0").then(|| " \r\n/items?page=2\n ".to_string()),
+            "/items".to_string(),
+        );
+
+        let items: Vec<String> = futures_util::StreamExt::collect::<Vec<_>>(pages.items())
+            .await
+            .into_iter()
+            .map(|item| item.expect("a page"))
+            .collect();
+
+        assert_eq!(vec!["i0", "i1"], items);
+        assert_eq!(
+            vec![None, Some("http://localhost/items?page=2".to_string())],
+            *asked.lock().unwrap()
+        );
+    }
 }

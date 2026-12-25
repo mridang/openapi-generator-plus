@@ -668,6 +668,16 @@ class MetadataTest {
     }
 
     @Test
+    @Tag("metadata040")
+    @DisplayName("the Makefile has the target names that every SDK shares")
+    fun theMakefileHasTheTargetNamesThatEverySDKShares() {
+        val makefile = java.io.File("Makefile").readText()
+        listOf("install", "build", "test", "lint", "format", "analyze", "docs", "clean").forEach { target ->
+            assertTrue(makefile.contains("\n$target:"), "the Makefile must have the target $target")
+        }
+    }
+
+    @Test
     @Tag("mocking009")
     @DisplayName("the README has a Testing your code section that names the interfaces and shows a fake")
     fun theREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShowsAFake() {

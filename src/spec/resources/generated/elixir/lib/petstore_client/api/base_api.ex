@@ -279,7 +279,14 @@ defmodule PetstoreClient.Api.BaseApi do
     method = request_method(method)
     path = checked_request_path(path)
     query_params = request_query(query)
-    call = call_settings(nil, [{:headers, headers} | request_settings(options)])
+    {origins, settings} = Keyword.pop(request_settings(options), :credential_origins)
+    call = call_settings(nil, [{:headers, headers} | settings])
+    # A nil authenticator is the credential of the client, the sentinel is none.
+    auth =
+      if credential_allowed?(path, state.config.base_url, credential_origins(origins)),
+        do: nil,
+        else: @no_auth
+
     operation = {"request", path}
 
     invoke_api_for_result(
@@ -292,7 +299,7 @@ defmodule PetstoreClient.Api.BaseApi do
       ["application/json"],
       "application/json",
       @untyped_json,
-      nil,
+      auth,
       Keyword.put(call, :operation, operation),
       %{}
     )
@@ -322,6 +329,34 @@ defmodule PetstoreClient.Api.BaseApi do
 
   defp checked_request_path(_path) do
     raise ArgumentError, "The path must start with '/' or be an absolute URL"
+  end
+
+  # Whether a `request` call may send the credential of the client to `path`: always for a path
+  # under the base URL, and for an absolute URL only when its origin is that of the base URL or
+  # one of `origins`. A URL that holds user information or a backslash before its path is refused,
+  # because two URL parsers can read a different host from it.
+  defp credential_allowed?("/" <> _path, _base_url, _origins), do: true
+
+  defp credential_allowed?(url, base_url, origins) do
+    [_scheme, rest] = String.split(url, "://", parts: 2)
+    [authority | _path] = String.split(rest, ["/", "?", "#"], parts: 2)
+
+    not String.contains?(authority, ["@", "\\"]) and match?({:ok, _uri}, URI.new(url)) and
+      Enum.any?([base_url | origins], fn origin ->
+        match?({:ok, _uri}, URI.new(origin)) and
+          PetstoreClient.DefaultApiClient.same_origin?(origin, url)
+      end)
+  end
+
+  defp credential_origins(nil), do: []
+
+  defp credential_origins(origins) do
+    if is_list(origins) and Enum.all?(origins, &is_binary/1) do
+      origins
+    else
+      raise ArgumentError,
+            "Invalid credential_origins: must be a list of strings (got #{inspect(origins)})"
+    end
   end
 
   # The query of a `request` call as the list of `{name, value}` pairs that is sent, in order: a
@@ -374,11 +409,13 @@ defmodule PetstoreClient.Api.BaseApi do
   defp request_settings(nil), do: []
 
   defp request_settings(%PetstoreClient.RequestOptions{} = options) do
-    options |> Map.take([:timeout, :max_retries, :cancellation_token]) |> Map.to_list()
+    options
+    |> Map.take([:timeout, :max_retries, :cancellation_token, :credential_origins])
+    |> Map.to_list()
   end
 
   defp request_settings(options) when is_list(options) do
-    Keyword.validate!(options, [:timeout, :max_retries, :cancellation_token])
+    Keyword.validate!(options, [:timeout, :max_retries, :cancellation_token, :credential_origins])
   end
 
   defp request_settings(_options) do

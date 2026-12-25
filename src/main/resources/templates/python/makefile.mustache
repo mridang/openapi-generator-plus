@@ -1,4 +1,4 @@
-.PHONY: install build test lint format typecheck audit docs examples examples-run clean
+.PHONY: install build test lint format analyze typecheck audit docs examples examples-run clean
 
 install:
 	pip install --quiet -e . --group dev
@@ -19,9 +19,11 @@ format: install
 	ruff check --select F401,F811 --fix --exit-zero --quiet .
 	ruff format .
 
-typecheck: install
+analyze: install
 	# spec/ holds hand-written specs; check it only when it has python files.
 	mypy {{packageName}}/{{{pySdk.typecheckTestsText}}}
+
+typecheck: analyze
 
 examples: install
 	mypy examples/

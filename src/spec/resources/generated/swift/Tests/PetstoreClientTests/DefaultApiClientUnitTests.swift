@@ -3104,6 +3104,14 @@ import Testing
       })
     #expect(response.statusCode == 200)
     #expect(seen == ["Bearer t0", "Bearer t1"])
+
+    /* An error of the SDK leaves the response that was to be retried as the answer. */
+    calls = 0
+    let refused = try await client.sendRequest(
+      method: "GET", url: origin + "/auth", headers: [:], body: nil, noRedirect: false,
+      refreshHeaders: { throw OAuth2TokenException.stopped })
+    #expect(refused.statusCode == 503)
+    #expect(calls == 1)
   }
 
   // bhv: retries044

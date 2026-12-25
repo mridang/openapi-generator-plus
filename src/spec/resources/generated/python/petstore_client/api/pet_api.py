@@ -4019,7 +4019,7 @@ class PetApi(BaseApi):
                 options=_replace_options(page_options, cursor=cursor),
             )
 
-        return Paginator.of_cursor(
+        return Paginator._of_cursor(
             page_options.cursor,
             fetch,
             lambda page: page.items,
@@ -4122,7 +4122,7 @@ class PetApi(BaseApi):
                 options=_replace_options(page_options, since=cursor),
             )
 
-        return Paginator.of_cursor(
+        return Paginator._of_cursor(
             page_options.since,
             fetch,
             lambda page: page.events,
@@ -4242,7 +4242,7 @@ class PetApi(BaseApi):
                 page_url=page_url,
             )
 
-        return Paginator.of_link(
+        return Paginator._of_link(
             self._config.base_url,
             fetch,
             lambda page: page,
@@ -4434,7 +4434,7 @@ class PetApi(BaseApi):
                 page_url=page_url,
             )
 
-        return Paginator.of_next_url(
+        return Paginator._of_next_url(
             self._config.base_url,
             fetch,
             lambda page: page.items,
@@ -4531,7 +4531,7 @@ class PetApi(BaseApi):
                 options=_replace_options(page_options, pos=cursor),
             )
 
-        return Paginator.of_cursor(
+        return Paginator._of_cursor(
             page_options.pos,
             fetch,
             lambda page: page.rows,
@@ -4653,7 +4653,7 @@ class PetApi(BaseApi):
                 options=_replace_options(page_options, offset=cursor),
             )
 
-        return Paginator.of_offset(
+        return Paginator._of_offset(
             page_options.offset,
             fetch,
             lambda page: page.items,
@@ -4769,7 +4769,7 @@ class PetApi(BaseApi):
                 options=_replace_options(page_options, page=cursor),
             )
 
-        return Paginator.of_page(
+        return Paginator._of_page(
             page_options.page,
             fetch,
             lambda page: page.items,
@@ -4891,7 +4891,7 @@ class PetApi(BaseApi):
                 options=_replace_options(page_options, starting_after=cursor),
             )
 
-        return Paginator.of_cursor(
+        return Paginator._of_cursor(
             page_options.starting_after,
             fetch,
             lambda page: page.data,
@@ -5546,7 +5546,7 @@ class PetApi(BaseApi):
                 options=_replace_options(page_options, cursor=cursor),
             )
 
-        return Paginator.of_cursor(
+        return Paginator._of_cursor(
             page_options.cursor,
             fetch,
             lambda page: page.rows,

@@ -39,6 +39,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     private readonly List<(
         string Name,
         string Unit,
+        string? Description,
         object Value,
         Dictionary<string, object?> Tags,
         Meter Meter
@@ -97,6 +98,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
                 (
                     instrument.Name,
                     instrument.Unit ?? string.Empty,
+                    instrument.Description,
                     measurement,
                     copy,
                     instrument.Meter
@@ -179,6 +181,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
             TagsOf(span)["error.type"]
         );
         Assert.Equal(ActivityStatusCode.Error, span.Status);
+        Assert.Null(span.StatusDescription);
     }
 
     private static Exception ErrorOfKind(string kind) =>
@@ -358,6 +361,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         var count = Assert.Single(_measurements, m => m.Name == "http.client.request.count");
         Assert.Equal(1L, count.Value);
         Assert.Equal("{request}", count.Unit);
+        Assert.Null(count.Description);
         Assert.Equal(TagsOf(Assert.Single(_stopped)), count.Tags);
     }
 
@@ -373,6 +377,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
 
         var duration = Assert.Single(_measurements, m => m.Name == "http.client.request.duration");
         Assert.Equal("s", duration.Unit);
+        Assert.Null(duration.Description);
         Assert.True((double)duration.Value >= 0.0);
         Assert.Equal(TagsOf(Assert.Single(_stopped)), duration.Tags);
     }
@@ -411,6 +416,54 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
             }
         );
         Assert.NotEmpty(_measurements);
+    }
+
+    /* Writes one header of its own instead of the W3C ones. */
+    private sealed class MarkerPropagator : DistributedContextPropagator
+    {
+        public override IReadOnlyCollection<string> Fields { get; } = ["x-marker"];
+
+        public override void Inject(
+            Activity? activity,
+            object? carrier,
+            PropagatorSetterCallback? setter
+        ) => setter?.Invoke(carrier, "x-marker", activity?.SpanId.ToString() ?? string.Empty);
+
+        public override void ExtractTraceIdAndState(
+            object? carrier,
+            PropagatorGetterCallback? getter,
+            out string? traceId,
+            out string? traceState
+        )
+        {
+            traceId = null;
+            traceState = null;
+        }
+
+        public override IEnumerable<KeyValuePair<string, string?>>? ExtractBaggage(
+            object? carrier,
+            PropagatorGetterCallback? getter
+        ) => null;
+    }
+
+    [Fact(
+        DisplayName = "a propagator handed to the adapter writes the trace headers instead of the global one"
+    )]
+    [Trait("bhv", "telemetry040")]
+    public void APropagatorHandedToTheAdapterWritesTheTraceHeadersInsteadOfTheGlobalOne()
+    {
+        using var hook = new OpenTelemetryCallHook(null, new MarkerPropagator());
+        var headers = new Dictionary<string, string>();
+
+        Run(hook, new CallOutcome(200, NoHeaders, null, TimeSpan.Zero), headers);
+
+        Assert.Equal(
+            new Dictionary<string, string>
+            {
+                ["x-marker"] = Assert.Single(_stopped).SpanId.ToString(),
+            },
+            headers
+        );
     }
 
     private sealed class RecordingMeterFactory : IMeterFactory

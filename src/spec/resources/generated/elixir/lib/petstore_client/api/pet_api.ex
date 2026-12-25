@@ -7041,6 +7041,7 @@ defmodule PetstoreClient.Api.PetApi do
       end,
       fn page -> page.items end,
       fn page -> page.next_cursor end,
+      nil,
       "/pet/catalog"
     )
   end
@@ -7214,6 +7215,7 @@ defmodule PetstoreClient.Api.PetApi do
       end,
       fn page -> page.events end,
       fn page -> page.upto end,
+      nil,
       "/pet/events"
     )
   end
@@ -7886,6 +7888,7 @@ defmodule PetstoreClient.Api.PetApi do
       end,
       fn page -> page.rows end,
       fn page -> page.following end,
+      nil,
       "/pet/notes"
     )
   end
@@ -8476,7 +8479,7 @@ defmodule PetstoreClient.Api.PetApi do
   def list_pets_after_pages(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     page_options = options || %PetstoreClient.Api.Options.ListPetsAfterOptions{}
 
-    PetstoreClient.Paginator.of_id(
+    PetstoreClient.Paginator.of_cursor(
       page_options.starting_after,
       fn cursor ->
         list_pets_after_with_http_info(api, %{page_options | starting_after: cursor}, opts)
@@ -9759,6 +9762,7 @@ defmodule PetstoreClient.Api.PetApi do
       end,
       fn page -> page.rows end,
       fn page -> page.following end,
+      nil,
       "/pet/search"
     )
   end

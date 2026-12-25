@@ -1288,6 +1288,53 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
     end
   end
 
+  @tag bhv: "authoauthtwoauthcode950"
+  test "a restored token needs no code exchange and a revoked one needs a new one" do
+    fake_client =
+      FakeApiClient.new([
+        %PetstoreClient.ApiHttpResponse{
+          status_code: 200,
+          body: ~s({"access_token":"tok2","refresh_token":"ref2","expires_in":3600})
+        },
+        %PetstoreClient.ApiHttpResponse{status_code: 200, body: ""}
+      ])
+
+    test_pid = self()
+
+    saved = %PetstoreClient.Auth.OAuth.OAuth2Token{
+      access_token: PetstoreClient.SecretString.new(""),
+      refresh_token: PetstoreClient.SecretString.new("ref1")
+    }
+
+    auth =
+      create_authenticator()
+      |> PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.set_api_client(
+        fake_client
+      )
+      |> PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.restore_token(saved)
+      |> PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.set_token_listener(
+        &send(test_pid, {:saved, PetstoreClient.SecretString.expose(&1.refresh_token)})
+      )
+
+    assert PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.auth_headers(auth) == %{
+             "Authorization" => "Bearer tok2"
+           }
+
+    assert_received {:saved, "ref2"}
+
+    assert PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.revoke_token(
+             auth,
+             "https://auth.example.com/revoke"
+           ) == :ok
+
+    assert FakeApiClient.last_body(fake_client) ==
+             "client_id=my-client-id&client_secret=my-client-secret&token=ref2&token_type_hint=refresh_token"
+
+    assert_raise RuntimeError, "Must call exchange_code() before making API requests", fn ->
+      PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.auth_headers(auth)
+    end
+  end
+
   @tag bhv: "misc028"
   test "a transport failure during the code exchange reaches the caller as the same error" do
     {:ok, listen_socket} =

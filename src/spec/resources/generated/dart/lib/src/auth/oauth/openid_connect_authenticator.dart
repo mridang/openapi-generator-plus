@@ -23,6 +23,8 @@ import '../../retry_after.dart';
 import '../base_authenticator.dart';
 import '../http_aware_authenticator.dart';
 import 'oauth2_authorization_code_authenticator.dart';
+import 'oauth2_token.dart';
+import 'oauth2_token_manager.dart';
 
 /// OpenIdConnectAuthenticator provides OpenID Connect authentication.
 ///
@@ -50,6 +52,9 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   ApiClient? _apiClient;
   Clock _clock = const SystemClock();
   OAuth2AuthorizationCodeAuthenticator? _delegate;
+
+  /// The session of the user, which outlives every delegate.
+  final OAuth2TokenManager _tokenManager = OAuth2TokenManager();
   String _authorizationEndpoint = '';
   String _tokenEndpoint = '';
   DateTime _discoveryExpiry = DateTime.fromMillisecondsSinceEpoch(0);
@@ -124,6 +129,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     _clock = client is ClockedApiClient
         ? (client as ClockedApiClient).clock
         : const SystemClock();
+    _tokenManager.setApiClient(client);
   }
 
   /// Builds the authorization URL using the discovered authorization endpoint.
@@ -219,11 +225,51 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     return base64Url.encode(bytes).replaceAll('=', '');
   }
 
-  /// Drops the cached access token of the discovered delegate (none before the
-  /// first discovery). Called by the SDK when the API answers 401.
+  /// Sets fields to add to every token request, refreshes included, such as the
+  /// audience some servers require. A field the grant itself sends keeps its
+  /// value. The map is copied.
+  void setTokenParams(Map<String, String> params) {
+    _tokenManager.setTokenParams(params);
+  }
+
+  /// Sets the function told of every token this authenticator obtains, by a
+  /// grant or a refresh, so that it can be saved for a later process. Null
+  /// removes it.
+  void setTokenListener(TokenListener? listener) {
+    _tokenManager.setTokenListener(listener);
+  }
+
+  /// Makes the authenticator use a token saved earlier, as if it had obtained
+  /// it itself. No code exchange is needed then.
+  void restoreToken(OAuth2Token token) {
+    _tokenManager.restoreToken(token);
+  }
+
+  /// Revokes the held tokens at [revocationUrl] (RFC 7009) and forgets them,
+  /// for a sign-out: a new code must be
+  /// exchanged before the next request. It sends the refresh token, which ends its access
+  /// tokens too, or the access token when there is no refresh token.
+  ///
+  /// A refusal throws an `OAuth2ServerException`, and the token is then kept.
+  /// Cancelling [cancellationToken] aborts the request.
+  Future<void> revokeToken(
+    String revocationUrl, {
+    CancellationToken? cancellationToken,
+  }) async {
+    final params = {'client_id': _clientId, 'client_secret': _clientSecret};
+    await _tokenManager.revokeToken(
+      revocationUrl,
+      params,
+      const {},
+      cancellationToken,
+    );
+  }
+
+  /// Drops the cached access token and keeps the refresh token. Called by the
+  /// SDK when the API answers 401.
   @override
   void invalidateAccessToken() {
-    _delegate?.invalidateAccessToken();
+    _tokenManager.invalidateAccessToken();
   }
 
   /// Drops the cached access token only when it is still [refusedToken], the
@@ -231,7 +277,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   /// obtained meanwhile is kept.
   @override
   void invalidateRefusedToken(String refusedToken) {
-    _delegate?.invalidateRefusedToken(refusedToken);
+    _tokenManager.invalidateRefusedToken(refusedToken);
   }
 
   @override
@@ -377,8 +423,8 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     _discoveredIssuer = issuer;
 
     /* A re-fetched document that names the same endpoints keeps the existing
-     * delegate: replacing it would drop the exchanged tokens it holds and the
-     * next authHeadersAsync would fail until the code was exchanged again. */
+     * delegate. The session is safe either way: it lives in the token manager
+     * of this authenticator. */
     if (_delegate != null &&
         _authorizationEndpoint == authorizationEndpoint &&
         _tokenEndpoint == tokenEndpoint) {
@@ -400,8 +446,8 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
       tokenUrl: tokenEndpoint,
       redirectUri: _redirectUri,
       scopes: _scopes,
+      tokenManager: _tokenManager,
     );
-    _delegate!.setApiClient(client);
     _delegate!.resumePkce(pendingVerifier);
     _discoveryExpiry = expiry;
 

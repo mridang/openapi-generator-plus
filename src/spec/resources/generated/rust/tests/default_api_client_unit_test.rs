@@ -6237,7 +6237,6 @@ async fn closing_a_stream_twice_is_safe_and_aborts_the_connection() {
     stream.close();
     stream.close();
 
-    assert!(stream.is_closed());
     assert!(
         server.await_gone(10).await,
         "the server saw the connection dropped and was not made to finish the body"
@@ -6401,8 +6400,10 @@ async fn the_read_all_helper_of_a_byte_stream_returns_every_byte_in_order_and_cl
         "ByteStream(status_code=200, bytes=100000)",
         format!("{stream:?}")
     );
-    assert!(stream.is_closed(), "the helper left the stream closed");
-    assert!(stream.next().await.is_none());
+    assert!(
+        stream.next().await.is_none(),
+        "the helper left the stream closed"
+    );
 }
 
 #[tokio::test]

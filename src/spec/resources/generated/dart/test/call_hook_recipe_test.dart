@@ -49,7 +49,7 @@ class OpenTelemetryCallHook implements CallHook {
   CallObserver? start(CallInfo info, Map<String, String> headers) {
     final tracer = (tracerProvider ?? otel.globalTracerProvider).getTracer(
       'petstore_client',
-      version: '2.4.1',
+      version: sdkVersion,
     );
     final parent = (currentContext ?? () => otel.Context.current)();
     final attributes = [
@@ -188,6 +188,7 @@ void main() {
         expect(span.attributes.get('http.response.status_code'), equals(404));
         expect(span.attributes.get('error.type'), equals('404'));
         expect(span.status.code, equals(otel.StatusCode.error));
+        expect(span.status.description, isEmpty);
       },
     );
 
@@ -391,6 +392,40 @@ void main() {
     );
 
     test(
+      'a propagator handed to the adapter writes the trace headers instead of the global one',
+      tags: ['telemetry040'],
+      () {
+        final setup = _Setup();
+        final hook = OpenTelemetryCallHook(
+          tracerProvider: setup.provider,
+          propagator: _MarkerPropagator(),
+        );
+        final headers = <String, String>{};
+
+        hook
+            .start(
+              CallInfo.of(
+                operationId: 'listItems',
+                method: 'GET',
+                urlTemplate: '/items/{id}',
+                target: 'https://api.example.com/items/7',
+                clock: const SystemClock(),
+              ),
+              headers,
+            )!
+            .finish(CallOutcome(statusCode: 200, headers: null, error: null));
+
+        expect(
+          headers,
+          equals({
+            'x-marker': setup.exporter.spans.single.spanContext.spanId
+                .toString(),
+          }),
+        );
+      },
+    );
+
+    test(
       'with no provider configured the adapter does nothing and the call is unchanged',
       tags: ['telemetry012'],
       () async {
@@ -588,6 +623,29 @@ class _MapSetter implements otel.TextMapSetter<Map<String, String>> {
   @override
   void set(Map<String, String> carrier, String key, String value) {
     carrier[key] = value;
+  }
+}
+
+/// Writes one header of its own instead of the W3C ones.
+class _MarkerPropagator implements otel.TextMapPropagator<Map<String, String>> {
+  @override
+  otel.Context extract(
+    otel.Context context,
+    Map<String, String> carrier,
+    otel.TextMapGetter<Map<String, String>> getter,
+  ) => context;
+
+  @override
+  void inject(
+    otel.Context context,
+    Map<String, String> carrier,
+    otel.TextMapSetter<Map<String, String>> setter,
+  ) {
+    setter.set(
+      carrier,
+      'x-marker',
+      otel.spanContextFromContext(context).spanId.toString(),
+    );
   }
 }
 

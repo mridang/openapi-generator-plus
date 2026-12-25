@@ -158,7 +158,7 @@ class TransportOptions private constructor(
         private var timeout: Long? = 60000L
         private var followRedirects: Boolean = true
         private var maxRedirects: Int? = null
-        private var userAgent: String? = "petstore-client/2.4.1 (kotlin)"
+        private var userAgent: String? = "petstore-client/" + Client.VERSION + " (kotlin)"
         private val defaultHeaders: MutableMap<String, String> = mutableMapOf()
         private var injectRequestId: Boolean = false
         private var idempotencyHeader: String? = null

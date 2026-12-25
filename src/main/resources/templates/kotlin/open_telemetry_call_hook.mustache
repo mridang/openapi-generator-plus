@@ -40,7 +40,7 @@ class OpenTelemetryCallHook private constructor(openTelemetry: OpenTelemetry) : 
     private val tracer: Tracer =
         openTelemetry.tracerProvider
             .tracerBuilder(SCOPE_NAME)
-            .setInstrumentationVersion(SCOPE_VERSION)
+            .setInstrumentationVersion({{clientClassName}}.VERSION)
             .build()
     private val propagator: TextMapPropagator = openTelemetry.propagators.textMapPropagator
     private val requestCount: LongCounter
@@ -50,7 +50,7 @@ class OpenTelemetryCallHook private constructor(openTelemetry: OpenTelemetry) : 
         val meter =
             openTelemetry.meterProvider
                 .meterBuilder(SCOPE_NAME)
-                .setInstrumentationVersion(SCOPE_VERSION)
+                .setInstrumentationVersion({{clientClassName}}.VERSION)
                 .build()
         requestCount =
             meter
@@ -121,7 +121,6 @@ class OpenTelemetryCallHook private constructor(openTelemetry: OpenTelemetry) : 
 
     companion object {
         private const val SCOPE_NAME = "{{artifactId}}"
-        private const val SCOPE_VERSION = "{{artifactVersion}}"
         private const val HTTP_ERROR_FLOOR = 400
         private const val NANOS_PER_SECOND = 1_000_000_000.0
         private val METHOD = AttributeKey.stringKey("http.request.method")

@@ -3188,6 +3188,7 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
     end
@@ -3219,6 +3220,7 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
     end
@@ -3250,6 +3252,7 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
     end
@@ -3299,6 +3302,7 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
     end
@@ -3330,6 +3334,7 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
     end
@@ -3361,6 +3366,7 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
     end
@@ -3392,6 +3398,7 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
     end
@@ -3423,6 +3430,7 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
     end
@@ -3589,6 +3597,7 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
     end

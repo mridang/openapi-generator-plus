@@ -1,5 +1,6 @@
 {{>api_info}}
 {{#decided.clientWhen.hasAnyOAuth2}}
+from {{packageName}}.auth.oauth.oauth2_token import OAuth2Token as OAuth2Token
 from {{packageName}}.auth.oauth.oauth2_token_manager import (
     OAuth2TokenManager as OAuth2TokenManager,
 )

@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Callable, Dict, Mapping, Optional
 
+from {{packageName}} import __version__
 from {{packageName}}.cancellation_token import CancellationToken
 from urllib.parse import urlparse, urlsplit
 
@@ -336,7 +337,7 @@ class TransportOptions:
     uses the HTTP client's built-in default.
     """
 
-    user_agent: Optional[str] = '{{userAgentDefault}}'
+    user_agent: Optional[str] = f'{{userAgentProduct}}/{__version__} (python)'
     """Custom ``User-Agent`` header value.
 
     When set, this value is sent as the ``User-Agent`` header on every
@@ -433,6 +434,16 @@ class TransportOptions:
     headers, is kept.
     """
 
+    async_transport: bool = False
+    """Whether calls are sent on the event loop with httpx instead of with urllib3 on worker threads.
+
+    With ``False`` (the default) a call occupies a worker thread until its response is read, so
+    the thread pool of the event loop bounds how many calls run at once. With ``True`` a call
+    waits on the event loop, and only the connections bound it. It needs httpx, which
+    ``pip install {{projectName}}[httpx]`` adds. A call behaves the same with both. It is
+    read by :class:`{{clientClassName}}` and cannot be combined with its ``pool_manager``.
+    """
+
     def __post_init__(self) -> None:
         """Validate the proxy, the timeout, the retry count, the redirect budget, the body limit, the idempotency header name and the content decoder names, and make default_headers and content_decoders immutable MappingProxyTypes."""
         _assert_valid_proxy(self.proxy)
@@ -467,7 +478,8 @@ class TransportOptions:
             f'max_retries={self.max_retries!r}, jitter={self.jitter!r}, idle_timeout={self.idle_timeout!r}, '
             f'max_response_bytes={self.max_response_bytes!r}, '
             f'content_decoders={list(self.content_decoders)!r}, '
-            f'idempotency_header={self.idempotency_header!r})'
+            f'idempotency_header={self.idempotency_header!r}, '
+            f'async_transport={self.async_transport!r})'
         )
 
     @classmethod
@@ -514,7 +526,7 @@ class TransportOptionsBuilder:
         self._timeout: Optional[int] = {{transportDefaults.timeoutMillis}}
         self._follow_redirects: bool = True
         self._max_redirects: Optional[int] = None
-        self._user_agent: Optional[str] = '{{userAgentDefault}}'
+        self._user_agent: Optional[str] = f'{{userAgentProduct}}/{__version__} (python)'
         self._default_headers: Dict[str, str] = {}
         self._inject_request_id: bool = False
         self._max_retries: int = {{transportDefaults.maxRetries}}
@@ -522,6 +534,7 @@ class TransportOptionsBuilder:
         self._idle_timeout: Optional[int] = {{transportDefaults.timeoutMillis}}
         self._max_response_bytes: Optional[int] = None
         self._content_decoders: Dict[str, Callable[[bytes], bytes]] = {}
+        self._async_transport: bool = False
         self._cancellation_token: Optional[CancellationToken] = None
         self._idempotency_header: Optional[str] = None
 
@@ -768,6 +781,20 @@ class TransportOptionsBuilder:
         self._idempotency_header = idempotency_header
         return self
 
+    def async_transport(self, async_transport: bool) -> 'TransportOptionsBuilder':
+        """Set whether calls are sent on the event loop with httpx.
+
+        Args:
+            async_transport: ``True`` sends with httpx, which
+                ``pip install {{projectName}}[httpx]`` adds; ``False`` (the default)
+                sends with urllib3 on worker threads.
+
+        Returns:
+            This builder.
+        """
+        self._async_transport = async_transport
+        return self
+
     def build(self) -> TransportOptions:
         """Build and return an immutable :class:`TransportOptions` instance.
 
@@ -791,4 +818,5 @@ class TransportOptionsBuilder:
             content_decoders=self._content_decoders,
             cancellation_token=self._cancellation_token,
             idempotency_header=self._idempotency_header,
+            async_transport=self._async_transport,
         )

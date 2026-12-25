@@ -1764,6 +1764,7 @@ collection barrelOAuth2ImplicitBlocks
 collection barrelOAuth2DeviceAuthorizationBlocks
 collection barrelOpenIdConnectBlocks
 collection barrelClientAuthMethodBlocks
+collection barrelOAuth2TokenBlocks
 collection perSchemeAuthExports
 collection serverNames
 collection serverRows

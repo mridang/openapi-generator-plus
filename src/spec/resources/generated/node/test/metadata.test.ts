@@ -56,7 +56,7 @@ describe("Metadata", () => {
       );
     });
 
-    // bhv: langnode201
+    // bhv: options940
     test("one exported version constant is the version of the manifest and of the default user agent", () => {
       const pkgPath = path.resolve(__dirname, "..", "package.json");
       const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8")) as {
@@ -69,8 +69,8 @@ describe("Metadata", () => {
       );
     });
 
-    // bhv: langnode202
-    test("the Makefile has the shared targets", () => {
+    // bhv: metadata040
+    test("the Makefile has the target names that every SDK shares", () => {
       const makefile = fs.readFileSync(
         path.resolve(__dirname, "..", "Makefile"),
         "utf-8",

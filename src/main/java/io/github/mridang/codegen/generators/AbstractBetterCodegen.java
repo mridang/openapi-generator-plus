@@ -1682,6 +1682,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         m.put("oauth2_device_authorization_authenticator", "OAuth2DeviceAuthorizationAuthenticator");
         m.put("openid_connect_authenticator", "OpenIdConnectAuthenticator");
         m.put("client_auth_method", "ClientAuthMethod");
+        m.put("oauth2_token", "OAuth2Token");
         return Collections.unmodifiableMap(m);
     }
 
@@ -1795,6 +1796,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     "auth/oauth/oauth2_token_manager.mustache",
                     getOAuthDir(),
                     toAuthFilename("oauth2_token_manager"));
+            filePlan.add(
+                    "auth/oauth/oauth2_token.mustache",
+                    getOAuthDir(),
+                    toAuthFilename("oauth2_token"));
         });
         filePlan.when(FileCondition.CLIENT_AUTHENTICATED_FLOW, () -> {
             filePlan.add(
@@ -7587,8 +7592,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Puts the default User-Agent of the client, {@code <name>/<version> (<language>)}, where the templates
-     * read it.
+     * Puts the default User-Agent of the client, {@code <name>/<version> (<language>)}, and its product
+     * name alone, where the templates read them. The runtime joins the product name with the public version
+     * constant of the SDK, so the version is written once (D409).
      *
      * @param name the name of the package as its registry knows it
      * @param version the version of the package
@@ -7598,6 +7604,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String language = generator.endsWith("-plus")
                 ? generator.substring(0, generator.length() - "-plus".length())
                 : generator;
+        additionalProperties.put("userAgentProduct", name);
         additionalProperties.put("userAgentDefault", name + "/" + version + " (" + language + ")");
     }
 

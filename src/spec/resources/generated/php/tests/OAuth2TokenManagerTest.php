@@ -25,7 +25,9 @@ use PetstoreClient\DefaultApiClient;
 use PetstoreClient\TransportOptions;
 use PetstoreClient\Errors\OAuth2ServerException;
 use PetstoreClient\Errors\OAuth2TokenException;
+use PetstoreClient\Auth\OAuth\OAuth2Token;
 use PetstoreClient\Auth\OAuth\OAuth2TokenManager;
+use PetstoreClient\SecretString;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use PetstoreClient\Auth\OAuth\DeviceAuthorization;
@@ -1387,6 +1389,208 @@ test('token state set and read from several threads never shows a value that was
     );
 })->group('auth030');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a token restored while a token request is in flight is the session that is kept', function (string $request): void {
+    /** @var \ArrayObject<int, string> $requests */
+    $requests = new \ArrayObject();
+    $manager = new OAuth2TokenManager();
+    $manager->setApiClient(inFlightTokenClient($requests));
+    $told = false;
+    $manager->setTokenListener(function (OAuth2Token $token) use (&$told): void {
+        $told = true;
+    });
+    $running = new \Fiber(static fn (): string => $request === 'exchange'
+        ? $manager->exchange('https://auth.example.com/token', ['grant_type' => 'authorization_code'])
+        : $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']));
+    $running->start();
+    expect($requests)->toHaveCount(1);
+
+    $manager->restoreToken(new OAuth2Token(new SecretString('restored')));
+    $running->resume();
+
+    expect($running->getReturn())->toBe('late');
+    expect($told)->toBeFalse();
+    expect($manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']))
+        ->toBe('restored');
+    expect($requests)->toHaveCount(1);
+})->group('authoauthtwotokenmgr956')->with(['grant', 'exchange']);
+
+test('a call that waited for a revocation does not refresh with the revoked token', function (): void {
+    /** @var \ArrayObject<int, string> $requests */
+    $requests = new \ArrayObject();
+    $manager = new OAuth2TokenManager();
+    $manager->setApiClient(inFlightTokenClient($requests));
+    $manager->restoreToken(new OAuth2Token(new SecretString(''), new SecretString('revoked')));
+    $signOut = new \Fiber(static function () use ($manager): void {
+        $manager->revokeToken('https://auth.example.com/revoke');
+    });
+    $signOut->start();
+    /* The call reads the refresh token, then waits for the sign-out of the other fiber. */
+    $call = new \Fiber(static function () use ($manager): string {
+        $params = ['grant_type' => 'refresh_token', 'refresh_token' => (string) $manager->getRefreshToken()];
+        \Fiber::suspend('waiting');
+
+        return $manager->getAccessToken('https://auth.example.com/token', $params);
+    });
+    $call->start();
+
+    $signOut->resume();
+
+    expect(fn () => $call->resume())
+        ->toThrow(OAuth2TokenException::class, 'The access token has expired and no refresh token is held');
+    expect($requests->getArrayCopy())->toBe(['https://auth.example.com/revoke']);
+})->group('authoauthtwotokenmgr957');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('the token parameters are sent with every token request and never replace a field of the grant', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(makeOAuth2TokenManagerResponse('tok1', 0, 'ref1'));
+    $client->enqueueResponse(makeOAuth2TokenManagerResponse('tok2', 3600));
+    $manager = new OAuth2TokenManager();
+    $manager->setApiClient($client);
+    $manager->setTokenParams(['audience' => 'https://api.example.com', 'grant_type' => 'ignored']);
+
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials', 'client_id' => 'id']);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials', 'client_id' => 'id']);
+
+    expect(array_column($client->capturedRequests, 'body'))->toBe([
+        'grant_type=client_credentials&client_id=id&audience=https%3A%2F%2Fapi.example.com',
+        'grant_type=refresh_token&refresh_token=ref1&client_id=id&audience=https%3A%2F%2Fapi.example.com',
+    ]);
+})->group('authoauthtwotokenmgr950');
+
+test('the token listener is given every token a grant or a refresh obtains and no cached one', function (): void {
+    $clock = new FakeClock(1_700_000_000.0);
+    $http = new MockHttpClient([
+        new MockResponse('{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}'),
+        new MockResponse('{"access_token":"tok2"}'),
+    ]);
+    $manager = new OAuth2TokenManager();
+    $manager->setApiClient(new StubbedDefaultApiClient($http, TransportOptions::builder()->clock($clock)->build()));
+    $seen = [];
+    $manager->setTokenListener(function (OAuth2Token $token) use (&$seen): void {
+        $seen[] = [
+            $token->accessToken->expose(),
+            $token->refreshToken?->expose(),
+            $token->expiresAt?->getTimestamp(),
+        ];
+    });
+
+    foreach ([0, 60, 3600] as $wait) {
+        $clock->advance($wait);
+        $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']);
+    }
+
+    expect($seen)->toBe([['tok1', 'ref1', 1_700_003_540], ['tok2', 'ref1', null]]);
+})->group('authoauthtwotokenmgr951');
+
+test('a restored token is used until it expires and its refresh token then obtains the next one', function (): void {
+    $clock = new FakeClock(1_700_000_000.0);
+    $bodies = [];
+    $http = new MockHttpClient(function (string $method, string $url, array $options) use (&$bodies): MockResponse {
+        $bodies[] = $options['body'];
+
+        return new MockResponse('{"access_token":"tok2","expires_in":3600}');
+    });
+    $manager = new OAuth2TokenManager();
+    $manager->setApiClient(new StubbedDefaultApiClient($http, TransportOptions::builder()->clock($clock)->build()));
+    $manager->restoreToken(new OAuth2Token(
+        new SecretString('saved'),
+        new SecretString('saved-refresh'),
+        $clock->now()->modify('+60 seconds')
+    ));
+    $grant = ['grant_type' => 'client_credentials'];
+
+    expect($manager->getAccessToken('https://auth.example.com/token', $grant))->toBe('saved');
+    expect($bodies)->toBe([]);
+    $clock->advance(60);
+    expect($manager->getAccessToken('https://auth.example.com/token', $grant))->toBe('tok2');
+    expect($bodies)->toBe(['grant_type=refresh_token&refresh_token=saved-refresh']);
+})->group('authoauthtwotokenmgr952');
+
+test('an error of the token listener fails the call and keeps the token', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(makeOAuth2TokenManagerResponse('tok2', 3600));
+    $manager = new OAuth2TokenManager();
+    $manager->setApiClient($client);
+    $manager->restoreToken(new OAuth2Token(new SecretString(''), new SecretString('saved-refresh')));
+    /* An SDK error, which the fallback from a failed refresh would swallow. */
+    $failure = new OAuth2TokenException('the disk is full');
+    $manager->setTokenListener(function (OAuth2Token $token) use ($failure): void {
+        throw $failure;
+    });
+    $grant = ['grant_type' => 'client_credentials'];
+
+    expect(fn () => $manager->getAccessToken('https://auth.example.com/token', $grant))->toThrow($failure);
+    expect($manager->getAccessToken('https://auth.example.com/token', $grant))->toBe('tok2');
+    expect($client->capturedRequests)->toHaveCount(1);
+})->group('authoauthtwotokenmgr953');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('revoking posts the refresh token or the access token and forgets the session while a refusal keeps it', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(503, '{"error":"temporarily_unavailable"}', new ResponseHeaders([])));
+    $client->enqueueResponse(new ApiHttpResponse(200, '', new ResponseHeaders([])));
+    $client->enqueueResponse(new ApiHttpResponse(200, '', new ResponseHeaders([])));
+    $manager = new OAuth2TokenManager();
+    $manager->setApiClient($client);
+    $manager->setTokenParams(['audience' => 'a']);
+    $manager->restoreToken(new OAuth2Token(new SecretString('acc'), new SecretString('ref')));
+    $revoke = fn () => $manager->revokeToken('https://auth.example.com/revoke', ['client_id' => 'id']);
+
+    expect($revoke)->toThrow(OAuth2ServerException::class);
+    expect($manager->getRefreshToken())->toBe('ref');
+    $revoke();
+    expect($manager->getRefreshToken())->toBeNull();
+    $revoke();
+    expect($client->capturedRequests)->toHaveCount(2);
+    $manager->restoreToken(new OAuth2Token(new SecretString('acc')));
+    $cancelled = new CancellationToken();
+    $cancelled->cancel();
+    expect(fn () => $manager->revokeToken('https://auth.example.com/revoke', [], [], $cancelled))
+        ->toThrow(CancelledException::class);
+    $revoke();
+
+    expect($client->capturedRequests)->toHaveCount(3);
+    expect($client->capturedRequests[1]['url'])->toBe('https://auth.example.com/revoke');
+    expect($client->capturedRequests[1]['noRedirect'])->toBeTrue();
+    expect($client->capturedRequests[1]['body'])->toBe('client_id=id&token=ref&token_type_hint=refresh_token');
+    expect($client->capturedRequests[2]['body'])->toBe('client_id=id&token=acc&token_type_hint=access_token');
+})->group('authoauthtwotokenmgr954');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a scope set shares the token parameters and the listener and is restored and revoked with its scopes', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, '{"access_token":"tok1"}', new ResponseHeaders([])));
+    $client->enqueueResponse(new ApiHttpResponse(200, '', new ResponseHeaders([])));
+    $manager = new OAuth2TokenManager();
+    $manager->setApiClient($client);
+    $manager->setTokenParams(['audience' => 'a']);
+    /** @var \ArrayObject<int, OAuth2Token> $saved */
+    $saved = new \ArrayObject();
+    $manager->setTokenListener(function (OAuth2Token $token) use ($saved): void {
+        $saved->append($token);
+    });
+    $grant = ['grant_type' => 'client_credentials'];
+
+    $manager->forScopes(['write', 'read'])->getAccessToken('https://auth.example.com/token', $grant);
+
+    expect($saved)->toHaveCount(1);
+    expect($saved[0]?->scopes)->toBe(['read', 'write']);
+    expect($client->capturedRequests[0]['body'])->toBe('grant_type=client_credentials&audience=a');
+
+    $later = new OAuth2TokenManager();
+    $later->setApiClient($client);
+    assert($saved[0] instanceof OAuth2Token);
+    $later->restoreToken($saved[0]);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect($later->forScopes(['read', 'write'])->getAccessToken('https://auth.example.com/token', $grant))->toBe('tok1');
+    $later->revokeToken('https://auth.example.com/revoke');
+    expect($client->capturedRequests[1]['body'])->toBe('token=tok1&token_type_hint=access_token');
+})->group('authoauthtwotokenmgr955');
+
 function deviceAnswer(int $status, string $body): ApiHttpResponse
 {
     return new ApiHttpResponse($status, $body, new ResponseHeaders(['Content-Type' => 'application/json']));
@@ -1616,6 +1820,21 @@ test('before polling completes the authenticator refuses and afterwards sends th
     expect($authenticator->getAuthHeaders())->toBe(['Authorization' => 'Bearer device-token']);
     expect(print_r($authenticator, true))->not->toContain('device-token');
 })->group('authoauthtwodevice705');
+
+test('a restored token needs no poll and a revoked one needs a new approval', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(deviceAnswer(200, ''));
+    $authenticator = deviceAuthenticator($client);
+    $authenticator->restoreToken(new OAuth2Token(new SecretString('saved')));
+
+    expect($authenticator->getAuthHeaders())->toBe(['Authorization' => 'Bearer saved']);
+    $authenticator->revokeToken('https://auth.example.com/revoke');
+
+    expect(array_column($client->capturedRequests, 'body'))
+        ->toBe(['client_id=device-client&token=saved&token_type_hint=access_token']);
+    expect(fn () => $authenticator->getAuthHeaders())
+        ->toThrow(new \LogicException('Must call pollForToken() before making API requests'));
+})->group('authoauthtwodevice950');
 
 test('the generated device scheme wrapper passes the spec URLs and scopes in declared order', function (): void {
     $client = new MockTokenApiClient();

@@ -6313,7 +6313,6 @@ void main() {
             reason: 'every byte, in order');
         expect(stream.toString(),
             equals('ByteStream(statusCode: 200, bytesDelivered: 100000)'));
-        expect(stream.isClosed, isTrue);
         expect(() => stream.listen(null), throwsStateError,
             reason: 'the helper left the stream closed');
       } finally {

@@ -1760,6 +1760,49 @@ defmodule PetstoreClient.ClientTest do
     assert to_string(relative_request.url) == "http://request.invalid/things?x=1&y=2"
   end
 
+  @tag bhv: "options950"
+  test "the request method sends an absolute URL on another origin without the credential of the client and never trusts a URL that hides its host behind user information" do
+    client = request_client([{200, [], ""}], max_retries: 0)
+
+    {:ok, _result} =
+      PetstoreClient.Client.request(client, :get, "https://other.example.com/elsewhere", nil, %{
+        "X-Probe" => "1"
+      })
+
+    # A transport may refuse such a URL, so only what was sent is checked.
+    _hidden = PetstoreClient.Client.request(client, :get, "http://user@request.invalid/hidden")
+
+    assert [other | hidden] = attempts()
+    assert Req.Request.get_header(other, "x-probe") == ["1"]
+    assert Req.Request.get_header(other, "authorization") == []
+
+    for request <- hidden,
+        do: refute("Bearer token" in Req.Request.get_header(request, "authorization"))
+  end
+
+  @tag bhv: "options951"
+  test "the request method sends the credential of the client to an absolute URL on the origin of the base URL and to the origins the call allows and to no other" do
+    client = request_client([{200, [], ""}])
+    other = "https://other.example.com/elsewhere"
+
+    {:ok, _result} =
+      PetstoreClient.Client.request(client, :get, "http://request.invalid/v1/things")
+
+    for origin <- ["https://other.example.com", "https://files.example.com"] do
+      options = %PetstoreClient.RequestOptions{credential_origins: [origin]}
+      {:ok, _result} = PetstoreClient.Client.request(client, :get, other, nil, nil, nil, options)
+    end
+
+    sent = Enum.map(attempts(), &Req.Request.get_header(&1, "authorization"))
+    assert sent == [["Bearer token"], ["Bearer token"], []]
+
+    assert_raise ArgumentError, ~r/Invalid credential_origins/, fn ->
+      PetstoreClient.Client.request(client, :get, other, nil, nil, nil,
+        credential_origins: "https://other.example.com"
+      )
+    end
+  end
+
   describe "Servers.all/0" do
     @tag bhv: "misc156"
     test "the list of all generated servers keeps the order in which they are declared" do

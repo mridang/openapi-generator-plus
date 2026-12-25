@@ -771,7 +771,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                         : defaultComposerName(invokerPackage);
         final String composerPackage = composerName.substring(composerName.indexOf('/') + 1);
         putUserAgentDefault(composerPackage, packageVersion);
-        additionalProperties.put("userAgentProduct", composerPackage);
         additionalProperties.put("composerPackageName", composerName);
 
         additionalProperties.put("credentialSchemeEnvVars", new ArrayList<Map<String, Object>>());

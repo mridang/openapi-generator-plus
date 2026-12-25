@@ -17,12 +17,10 @@ use std::sync::Arc;
 
 use crate::api_client::ApiClient;
 use crate::auth::http_aware_authenticator::HttpAwareAuthenticator;
-use crate::auth::oauth::client_auth_method::ClientAuthMethod;
+use crate::auth::oauth::client_auth_method::{client_credentials, ClientAuthMethod};
+use crate::auth::oauth::oauth2_token::{OAuth2Token, TokenListener};
 use crate::auth::oauth::oauth2_token_manager::OAuth2TokenManager;
 use crate::auth::Authenticator;
-use crate::utils::form_url_encode;
-use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
-use base64::Engine as _;
 
 /// Authenticator for the OAuth2 Resource Owner Password flow.
 ///
@@ -86,6 +84,46 @@ impl OAuth2PasswordAuthenticator {
         self.client_auth_method = method;
         self
     }
+
+    /// Sets fields to add to every token request, refreshes included, such as
+    /// the `audience` some servers require. A field the grant itself sends keeps
+    /// its value.
+    pub fn set_token_params(&self, params: HashMap<String, String>) {
+        self.token_manager.set_token_params(params);
+    }
+
+    /// Sets the function told of every token this authenticator obtains, by a
+    /// grant or a refresh, so that it can be saved for a later process. `None`
+    /// removes it.
+    pub fn set_token_listener(&self, listener: Option<TokenListener>) {
+        self.token_manager.set_token_listener(listener);
+    }
+
+    /// Makes the authenticator use a token saved earlier, as if it had obtained
+    /// it itself.
+    pub async fn restore_token(&self, token: OAuth2Token) {
+        self.token_manager.restore_token(token).await;
+    }
+
+    /// Revokes the held tokens at `revocation_url` (RFC 7009) and forgets them,
+    /// for a sign-out. It
+    /// sends the refresh token, which ends its access tokens too, or the access
+    /// token when there is no refresh token. A refusal is an
+    /// [`OAuth2ServerException`](crate::errors::oauth2_server_exception::OAuth2ServerException),
+    /// and the token is then kept.
+    pub async fn revoke_token(
+        &self,
+        revocation_url: &str,
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+        let (params, extra_headers) = client_credentials(
+            &self.client_id,
+            &self.client_secret,
+            self.client_auth_method,
+        );
+        self.token_manager
+            .revoke_token(revocation_url, &params, &extra_headers)
+            .await
+    }
 }
 
 /// Renders a representation that redacts the client secret and the resource
@@ -143,30 +181,17 @@ impl Authenticator for OAuth2PasswordAuthenticator {
         >,
     > {
         Box::pin(async move {
-            let mut extra_headers = HashMap::new();
-            if self.client_auth_method == ClientAuthMethod::Basic {
-                /* RFC 6749 §2.3.1: form-urlencode the client_id and client_secret
-                 * separately before joining with ':' and base64-encoding. */
-                let encoded_id = form_url_encode(&self.client_id);
-                let encoded_secret = form_url_encode(&self.client_secret);
-                let credentials =
-                    BASE64_STANDARD.encode(format!("{}:{}", encoded_id, encoded_secret).as_bytes());
-                extra_headers.insert(
-                    "Authorization".to_string(),
-                    format!("Basic {}", credentials),
-                );
-            }
+            let (mut params, extra_headers) = client_credentials(
+                &self.client_id,
+                &self.client_secret,
+                self.client_auth_method,
+            );
 
             /* Always the password grant: once a refresh token is held the
              * manager refreshes at refresh_url with the same client
              * authentication (client_id/client_secret in BODY mode, the Basic
              * header otherwise) and falls back to re-running this grant. */
-            let mut params = HashMap::new();
             params.insert("grant_type".to_string(), "password".to_string());
-            if self.client_auth_method != ClientAuthMethod::Basic {
-                params.insert("client_id".to_string(), self.client_id.clone());
-                params.insert("client_secret".to_string(), self.client_secret.clone());
-            }
             params.insert("username".to_string(), self.username.clone());
             params.insert("password".to_string(), self.password.clone());
             if !self.scopes.is_empty() {

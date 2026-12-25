@@ -19,10 +19,15 @@ import io.ktor.http.headersOf
 import io.opentelemetry.api.GlobalOpenTelemetry
 import io.opentelemetry.api.OpenTelemetry
 import io.opentelemetry.api.common.AttributeKey
+import io.opentelemetry.api.trace.Span
 import io.opentelemetry.api.trace.SpanKind
 import io.opentelemetry.api.trace.StatusCode
 import io.opentelemetry.api.trace.propagation.W3CTraceContextPropagator
+import io.opentelemetry.context.Context
 import io.opentelemetry.context.propagation.ContextPropagators
+import io.opentelemetry.context.propagation.TextMapGetter
+import io.opentelemetry.context.propagation.TextMapPropagator
+import io.opentelemetry.context.propagation.TextMapSetter
 import io.opentelemetry.sdk.OpenTelemetrySdk
 import io.opentelemetry.sdk.metrics.SdkMeterProvider
 import io.opentelemetry.sdk.metrics.data.MetricData
@@ -46,7 +51,9 @@ import kotlin.time.Duration.Companion.milliseconds
  */
 @Isolated
 class OpenTelemetryCallHookTest {
-    private class Telemetry {
+    private class Telemetry(
+        propagator: TextMapPropagator = W3CTraceContextPropagator.getInstance(),
+    ) {
         val exporter: InMemorySpanExporter = InMemorySpanExporter.create()
         val reader: InMemoryMetricReader = InMemoryMetricReader.create()
         private val tracerProvider =
@@ -57,7 +64,7 @@ class OpenTelemetryCallHookTest {
                 .builder()
                 .setTracerProvider(tracerProvider)
                 .setMeterProvider(meterProvider)
-                .setPropagators(ContextPropagators.create(W3CTraceContextPropagator.getInstance()))
+                .setPropagators(ContextPropagators.create(propagator))
                 .build()
 
         fun spans(): List<SpanData> = exporter.finishedSpanItems
@@ -180,6 +187,7 @@ class OpenTelemetryCallHookTest {
             assertEquals(status.toString(), attr(span, "error.type"))
             assertEquals(status.toLong(), attr(span, "http.response.status_code"))
             assertEquals(StatusCode.ERROR, span.status.statusCode)
+            assertEquals("", span.status.description)
         }
     }
 
@@ -290,6 +298,8 @@ class OpenTelemetryCallHookTest {
         runCall(Replying(404), OpenTelemetryCallHook.create(telemetry.sdk))
         val metric = telemetry.metric("http.client.request.count")
         assertEquals("{request}", metric.unit)
+        assertEquals("", metric.description)
+        assertEquals("", telemetry.metric("http.client.request.duration").description)
         val point = metric.longSumData.points.single()
         assertEquals(1L, point.value)
         assertEquals(
@@ -398,6 +408,42 @@ class OpenTelemetryCallHookTest {
             assertTrue(globalTelemetry.spans().isEmpty())
             runCall(Replying(200), OpenTelemetryCallHook.create())
             assertEquals(1, globalTelemetry.spans().size)
+        } finally {
+            GlobalOpenTelemetry.resetForTest()
+        }
+    }
+
+    /** Writes one header of its own instead of the W3C ones. */
+    private class MarkerPropagator : TextMapPropagator {
+        override fun fields(): Collection<String> = listOf("x-marker")
+
+        override fun <C : Any?> inject(
+            context: Context,
+            carrier: C?,
+            setter: TextMapSetter<C>,
+        ) {
+            setter.set(carrier, "x-marker", Span.fromContext(context).spanContext.spanId)
+        }
+
+        override fun <C : Any?> extract(
+            context: Context,
+            carrier: C?,
+            getter: TextMapGetter<C>,
+        ): Context = context
+    }
+
+    @Test
+    @Tag("telemetry040")
+    @DisplayName("a propagator handed to the adapter writes the trace headers instead of the global one")
+    fun aGivenPropagatorBeatsTheGlobalOne() {
+        GlobalOpenTelemetry.resetForTest()
+        try {
+            GlobalOpenTelemetry.set(Telemetry().sdk)
+            val given = Telemetry(MarkerPropagator())
+            val client = Replying(200)
+            runCall(client, OpenTelemetryCallHook.create(given.sdk))
+            assertEquals(given.spans().single().spanId, client.capturedHeaders["x-marker"])
+            assertTrue(client.capturedHeaders.keys.none { it.equals("traceparent", ignoreCase = true) })
         } finally {
             GlobalOpenTelemetry.resetForTest()
         }

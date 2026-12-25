@@ -172,7 +172,7 @@ void main() {
           matches(RegExp(r'^{{packageName}}/[^ ]+ \(dart\)$')));
     });
 
-    test('the version constant is the version the default user agent names', tags: ['langdart107'], () {
+    test('the version constant is the version the default user agent names', tags: ['options940'], () {
       expect(sdkVersion, equals('{{packageVersion}}'));
       expect(TransportOptionsBuilder().build().userAgent, contains('/$sdkVersion '));
     });
