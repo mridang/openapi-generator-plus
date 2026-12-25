@@ -10,7 +10,7 @@ namespace {{packageName}}.{{apiPackage}};
 {{#csOperationGroups}}
 /// <summary>
 /// Contract of <see cref="{{classname}}"/>: every operation of the {{baseName}} API group and its
-/// <c>WithHttpInfo</c> variant. Depend on it instead of the class to substitute a hand-written
+/// <c>WithHttpInfo</c>, <c>AsRequest</c> and <c>WithStreamingResponse</c> variants. Depend on it instead of the class to substitute a hand-written
 /// fake in your own tests.
 /// </summary>
 public interface {{apiInterfaceName}}
@@ -22,6 +22,7 @@ public interface {{apiInterfaceName}}
     {{{.}}}
 {{/vendorExtensions.cs.deprecationLines}}
     {{builtin.Task}}<{{{returnType}}}> {{vendorExtensions.cs.streamAsyncName}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}{{{vendorExtensions.cs.streamOptionsParam}}}CancellationToken cancellationToken = default);
+{{>api/api_interface_companions}}
 {{/vendorExtensions.cs.when.callStreamOnly}}
 {{#vendorExtensions.cs.when.bufferedCall}}
 {{>api/api_interface_buffered_call}}

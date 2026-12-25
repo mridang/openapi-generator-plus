@@ -1,10 +1,12 @@
 (String, int) letterRouteFromJson(Object? json)
 (double, double, String) geoPointFromJson(Object? json)
-AUDITR153Options::AUDITR153Options({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+AUDITR153Options::AUDITR153Options({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 AUDITR153Options::final CancellationToken? cancellationToken
+AUDITR153Options::final List<String>? omitHeaders
 AUDITR153Options::final Map<String, Object?>? rawBody
 AUDITR153Options::final Map<String, String>? headers
 AUDITR153Options::final String? rawQuery
+AUDITR153Options::final String? requestUrl
 AUDITR153Options::final int? maxRetries
 AUDITR153Options::final int? timeout
 AbstractApiClient::AbstractApiClient(TransportOptions _transportOptions, Client _httpClient, String? _proxyAuthHeader, [bool _ownsClient = true, Clock clock = const SystemClock()]) [uses http:Client]
@@ -13,12 +15,15 @@ AbstractApiClient::Future<ApiHttpResponse> sendAdmittedRequest(String method, St
 AbstractApiClient::Future<ApiHttpResponse> sendRequest(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false, CancellationToken? cancellationToken})
 AbstractApiClient::Future<ApiStreamResponse> sendAdmittedStreaming(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false, int? idleTimeout, CancellationToken? cancellationToken})
 AbstractApiClient::Future<ApiStreamResponse> sendStreaming(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false, int? idleTimeout, CancellationToken? cancellationToken})
+AbstractApiClient::Future<Uint8List>? compressBytes(Uint8List bytes)
 AbstractApiClient::Map<String, String> idempotencyHeaders(String method)
 AbstractApiClient::Set<String> get runtimeDecodedEncodings
 AbstractApiClient::Stream<List<int>> decompressStream(Stream<List<int>> body, String contentEncoding)
+AbstractApiClient::String? get attemptHeader
 AbstractApiClient::String? get proxyAuthHeader
 AbstractApiClient::Uint8List decompressBytes(Uint8List bytes, String contentEncoding)
 AbstractApiClient::Uint8List decompressBytesWithin(Uint8List bytes, String contentEncoding, int maxBytes)
+AbstractApiClient::bool get compressesRequests
 AbstractApiClient::bool get jitter
 AbstractApiClient::bool isNetworkError(Object error)
 AbstractApiClient::final Clock clock
@@ -63,12 +68,14 @@ Account::final SecretString? password
 Account::final String username
 Account::final int? id
 Account::int get hashCode
-AcknowledgeNoticeOptions::AcknowledgeNoticeOptions({String? reference, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+AcknowledgeNoticeOptions::AcknowledgeNoticeOptions({String? reference, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 AcknowledgeNoticeOptions::final CancellationToken? cancellationToken
+AcknowledgeNoticeOptions::final List<String>? omitHeaders
 AcknowledgeNoticeOptions::final Map<String, Object?>? rawBody
 AcknowledgeNoticeOptions::final Map<String, String>? headers
 AcknowledgeNoticeOptions::final String? rawQuery
 AcknowledgeNoticeOptions::final String? reference
+AcknowledgeNoticeOptions::final String? requestUrl
 AcknowledgeNoticeOptions::final int? maxRetries
 AcknowledgeNoticeOptions::final int? timeout
 AcknowledgeNoticeRequest::AcknowledgeNoticeRequest copyWith({Object? reference = copyUnset})
@@ -79,35 +86,43 @@ AcknowledgeNoticeRequest::String toString()
 AcknowledgeNoticeRequest::bool ==(Object other)
 AcknowledgeNoticeRequest::final String? reference
 AcknowledgeNoticeRequest::int get hashCode
-AddPetLabelFormOptions::AddPetLabelFormOptions({required String label, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+AddPetLabelFormOptions::AddPetLabelFormOptions({required String label, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 AddPetLabelFormOptions::final CancellationToken? cancellationToken
+AddPetLabelFormOptions::final List<String>? omitHeaders
 AddPetLabelFormOptions::final Map<String, Object?>? rawBody
 AddPetLabelFormOptions::final Map<String, String>? headers
 AddPetLabelFormOptions::final String label
 AddPetLabelFormOptions::final String? rawQuery
+AddPetLabelFormOptions::final String? requestUrl
 AddPetLabelFormOptions::final int? maxRetries
 AddPetLabelFormOptions::final int? timeout
-AddPetLabelOptions::AddPetLabelOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+AddPetLabelOptions::AddPetLabelOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 AddPetLabelOptions::final CancellationToken? cancellationToken
+AddPetLabelOptions::final List<String>? omitHeaders
 AddPetLabelOptions::final Map<String, Object?>? rawBody
 AddPetLabelOptions::final Map<String, String>? headers
 AddPetLabelOptions::final String? rawQuery
+AddPetLabelOptions::final String? requestUrl
 AddPetLabelOptions::final int? maxRetries
 AddPetLabelOptions::final int? timeout
-AddPetOptions::AddPetOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+AddPetOptions::AddPetOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 AddPetOptions::final CancellationToken? cancellationToken
+AddPetOptions::final List<String>? omitHeaders
 AddPetOptions::final Map<String, Object?>? rawBody
 AddPetOptions::final Map<String, String>? headers
 AddPetOptions::final String? rawQuery
+AddPetOptions::final String? requestUrl
 AddPetOptions::final int? maxRetries
 AddPetOptions::final int? timeout
-AddPetPhotosOptions::AddPetPhotosOptions({required List<BodySource> files, required PhotoMetadata metadata, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+AddPetPhotosOptions::AddPetPhotosOptions({required List<BodySource> files, required PhotoMetadata metadata, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 AddPetPhotosOptions::final CancellationToken? cancellationToken
 AddPetPhotosOptions::final List<BodySource> files
+AddPetPhotosOptions::final List<String>? omitHeaders
 AddPetPhotosOptions::final Map<String, Object?>? rawBody
 AddPetPhotosOptions::final Map<String, String>? headers
 AddPetPhotosOptions::final PhotoMetadata metadata
 AddPetPhotosOptions::final String? rawQuery
+AddPetPhotosOptions::final String? requestUrl
 AddPetPhotosOptions::final int? maxRetries
 AddPetPhotosOptions::final int? timeout
 AddPetPhotosRequest::AddPetPhotosRequest copyWith({List<Uint8List>? files, PhotoMetadata? metadata})
@@ -119,11 +134,13 @@ AddPetPhotosRequest::bool ==(Object other)
 AddPetPhotosRequest::final List<Uint8List> files
 AddPetPhotosRequest::final PhotoMetadata metadata
 AddPetPhotosRequest::int get hashCode
-AddPetTreatmentOptions::AddPetTreatmentOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+AddPetTreatmentOptions::AddPetTreatmentOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 AddPetTreatmentOptions::final CancellationToken? cancellationToken
+AddPetTreatmentOptions::final List<String>? omitHeaders
 AddPetTreatmentOptions::final Map<String, Object?>? rawBody
 AddPetTreatmentOptions::final Map<String, String>? headers
 AddPetTreatmentOptions::final String? rawQuery
+AddPetTreatmentOptions::final String? requestUrl
 AddPetTreatmentOptions::final int? maxRetries
 AddPetTreatmentOptions::final int? timeout
 AdminBasicAuthenticator::AdminBasicAuthenticator({required String host, String? username, String? password, (String, String) Function()? credentialsProvider, Map<String, String>? environment})
@@ -194,6 +211,13 @@ AdoptionsApi::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Adoption ad
 AdoptionsApi::Future<ApiResult<AdoptionResult>> getAdoptionWithHttpInfo(UuidValue adoptionId, GetAdoptionOptions? options)
 AdoptionsApi::Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(FindPetsByStatusOptions? options)
 AdoptionsApi::Future<ApiResult<void>> uploadAdoptionContractWithHttpInfo(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
+AdoptionsApi::Future<BuiltRequest> createAdoptionAsRequest(Adoption adoption, CreateAdoptionOptions? options)
+AdoptionsApi::Future<BuiltRequest> findPetsByStatusAsRequest(FindPetsByStatusOptions? options)
+AdoptionsApi::Future<BuiltRequest> getAdoptionAsRequest(UuidValue adoptionId, GetAdoptionOptions? options)
+AdoptionsApi::Future<BuiltRequest> uploadAdoptionContractAsRequest(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
+AdoptionsApi::Future<ByteStream> createAdoptionWithStreamingResponse(Adoption adoption, CreateAdoptionOptions? options)
+AdoptionsApi::Future<ByteStream> findPetsByStatusWithStreamingResponse(FindPetsByStatusOptions? options)
+AdoptionsApi::Future<ByteStream> getAdoptionWithStreamingResponse(UuidValue adoptionId, GetAdoptionOptions? options)
 AdoptionsApi::Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options)
 AdoptionsApi::Future<void> uploadAdoptionContract(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
 AdoptionsApiInterface::AdoptionsApiInterface()
@@ -203,6 +227,13 @@ AdoptionsApiInterface::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Ad
 AdoptionsApiInterface::Future<ApiResult<AdoptionResult>> getAdoptionWithHttpInfo(UuidValue adoptionId, GetAdoptionOptions? options)
 AdoptionsApiInterface::Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(FindPetsByStatusOptions? options)
 AdoptionsApiInterface::Future<ApiResult<void>> uploadAdoptionContractWithHttpInfo(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
+AdoptionsApiInterface::Future<BuiltRequest> createAdoptionAsRequest(Adoption adoption, CreateAdoptionOptions? options)
+AdoptionsApiInterface::Future<BuiltRequest> findPetsByStatusAsRequest(FindPetsByStatusOptions? options)
+AdoptionsApiInterface::Future<BuiltRequest> getAdoptionAsRequest(UuidValue adoptionId, GetAdoptionOptions? options)
+AdoptionsApiInterface::Future<BuiltRequest> uploadAdoptionContractAsRequest(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
+AdoptionsApiInterface::Future<ByteStream> createAdoptionWithStreamingResponse(Adoption adoption, CreateAdoptionOptions? options)
+AdoptionsApiInterface::Future<ByteStream> findPetsByStatusWithStreamingResponse(FindPetsByStatusOptions? options)
+AdoptionsApiInterface::Future<ByteStream> getAdoptionWithStreamingResponse(UuidValue adoptionId, GetAdoptionOptions? options)
 AdoptionsApiInterface::Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options)
 AdoptionsApiInterface::Future<void> uploadAdoptionContract(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
 AliasContainers::AliasContainers copyWith({Object? ids = copyUnset, Object? uniqueIds = copyUnset, Object? idsByName = copyUnset, Object? sessions = copyUnset, Object? bags = copyUnset, Object? bagsByName = copyUnset, Object? describedBag = copyUnset, Object? describedBags = copyUnset, Object? wrappedNotes = copyUnset, Object? bagsOrNone = copyUnset})
@@ -370,12 +401,14 @@ ApiStreamResponse::String toString()
 ApiStreamResponse::final ResponseHeaders headers
 ApiStreamResponse::final Stream<List<int>> body
 ApiStreamResponse::final int statusCode
-AppendPetNoteOptions::AppendPetNoteOptions({String? note, bool? pinned, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+AppendPetNoteOptions::AppendPetNoteOptions({String? note, bool? pinned, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 AppendPetNoteOptions::final CancellationToken? cancellationToken
+AppendPetNoteOptions::final List<String>? omitHeaders
 AppendPetNoteOptions::final Map<String, Object?>? rawBody
 AppendPetNoteOptions::final Map<String, String>? headers
 AppendPetNoteOptions::final String? note
 AppendPetNoteOptions::final String? rawQuery
+AppendPetNoteOptions::final String? requestUrl
 AppendPetNoteOptions::final bool? pinned
 AppendPetNoteOptions::final int? maxRetries
 AppendPetNoteOptions::final int? timeout
@@ -399,20 +432,24 @@ ApprovedAdoption::final String outcome
 ApprovedAdoption::final UuidValue adoptionId
 ApprovedAdoption::int get hashCode
 ArchiveDigestAuthenticator::ArchiveDigestAuthenticator({required String host, String? username, String? password, Map<String, String>? environment})
-AttachNoticeImageOptions::AttachNoticeImageOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+AttachNoticeImageOptions::AttachNoticeImageOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 AttachNoticeImageOptions::final CancellationToken? cancellationToken
+AttachNoticeImageOptions::final List<String>? omitHeaders
 AttachNoticeImageOptions::final Map<String, Object?>? rawBody
 AttachNoticeImageOptions::final Map<String, String>? headers
 AttachNoticeImageOptions::final String? rawQuery
+AttachNoticeImageOptions::final String? requestUrl
 AttachNoticeImageOptions::final int? maxRetries
 AttachNoticeImageOptions::final int? timeout
-AttachPetFilesOptions::AttachPetFilesOptions({required BodySource file, String? caption, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+AttachPetFilesOptions::AttachPetFilesOptions({required BodySource file, String? caption, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 AttachPetFilesOptions::final BodySource file
 AttachPetFilesOptions::final CancellationToken? cancellationToken
+AttachPetFilesOptions::final List<String>? omitHeaders
 AttachPetFilesOptions::final Map<String, Object?>? rawBody
 AttachPetFilesOptions::final Map<String, String>? headers
 AttachPetFilesOptions::final String? caption
 AttachPetFilesOptions::final String? rawQuery
+AttachPetFilesOptions::final String? requestUrl
 AttachPetFilesOptions::final int? maxRetries
 AttachPetFilesOptions::final int? timeout
 AttachPetFilesRequest::AttachPetFilesRequest copyWith({Uint8List? file, Object? caption = copyUnset})
@@ -424,15 +461,17 @@ AttachPetFilesRequest::bool ==(Object other)
 AttachPetFilesRequest::final String? caption
 AttachPetFilesRequest::final Uint8List file
 AttachPetFilesRequest::int get hashCode
-AttachPetImageOptions::AttachPetImageOptions({required BodySource image, String? note, String? imageContentType, String? noteXNoteId, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+AttachPetImageOptions::AttachPetImageOptions({required BodySource image, String? note, String? imageContentType, String? noteXNoteId, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 AttachPetImageOptions::final BodySource image
 AttachPetImageOptions::final CancellationToken? cancellationToken
+AttachPetImageOptions::final List<String>? omitHeaders
 AttachPetImageOptions::final Map<String, Object?>? rawBody
 AttachPetImageOptions::final Map<String, String>? headers
 AttachPetImageOptions::final String? imageContentType
 AttachPetImageOptions::final String? note
 AttachPetImageOptions::final String? noteXNoteId
 AttachPetImageOptions::final String? rawQuery
+AttachPetImageOptions::final String? requestUrl
 AttachPetImageOptions::final int? maxRetries
 AttachPetImageOptions::final int? timeout
 AttachPetImageRequest::AttachPetImageRequest copyWith({Uint8List? image, Object? note = copyUnset})
@@ -454,11 +493,13 @@ Audit::final List<String>? tags
 Audit::final String? payload
 Audit::final int? score
 Audit::int get hashCode
-AuditShelvesOptions::AuditShelvesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+AuditShelvesOptions::AuditShelvesOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 AuditShelvesOptions::final CancellationToken? cancellationToken
+AuditShelvesOptions::final List<String>? omitHeaders
 AuditShelvesOptions::final Map<String, Object?>? rawBody
 AuditShelvesOptions::final Map<String, String>? headers
 AuditShelvesOptions::final String? rawQuery
+AuditShelvesOptions::final String? requestUrl
 AuditShelvesOptions::final int? maxRetries
 AuditShelvesOptions::final int? timeout
 AuditShelvesResponse::AuditShelvesResponse(Object? actualInstance)
@@ -531,6 +572,8 @@ Boat::String toString()
 Boat::bool ==(Object other)
 Boat::final int? oarCount
 Boat::int get hashCode
+BodySource::BodySource withContentType(String contentType)
+BodySource::BodySource withFilename(String filename)
 BodySource::BodySource.fromFactory(Stream<List<int>> Function() factory, {int? length})
 BodySource::BodySource.of(List<int> bytes)
 BodySource::BodySource.ofFile(String path)
@@ -538,6 +581,8 @@ BodySource::BodySource.once(Stream<List<int>> stream, {int? length})
 BodySource::Stream<List<int>> open()
 BodySource::String toString()
 BodySource::bool get isReplayable
+BodySource::final String? contentType
+BodySource::final String? filename
 BodySource::int? get length
 BrowserAuthImplicitAuthenticator::BrowserAuthImplicitAuthenticator({required String host, String? clientId, Map<String, String>? environment})
 Bucket::Bucket(int value)
@@ -551,6 +596,12 @@ Bucket::enum value number8
 Bucket::final int value
 Bucket::int toJson()
 Bucket::static Bucket fromJson(int value)
+BuiltRequest::BuiltRequest({required String method, required String url, required Map<String, String> headers, required Object? body})
+BuiltRequest::String toString()
+BuiltRequest::final Map<String, String> headers
+BuiltRequest::final Object? body
+BuiltRequest::final String method
+BuiltRequest::final String url
 ByteStream::ByteStream({required int statusCode, required ResponseHeaders headers, required Stream<List<int>> source})
 ByteStream::Future<Uint8List> readAll()
 ByteStream::Future<void> close()
@@ -750,11 +801,13 @@ ConstUnion::bool ==(Object other)
 ConstUnion::bool get isConstChildA
 ConstUnion::bool get isConstChildB
 ConstUnion::int get hashCode
-CountShelvesOptions::CountShelvesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+CountShelvesOptions::CountShelvesOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 CountShelvesOptions::final CancellationToken? cancellationToken
+CountShelvesOptions::final List<String>? omitHeaders
 CountShelvesOptions::final Map<String, Object?>? rawBody
 CountShelvesOptions::final Map<String, String>? headers
 CountShelvesOptions::final String? rawQuery
+CountShelvesOptions::final String? requestUrl
 CountShelvesOptions::final int? maxRetries
 CountShelvesOptions::final int? timeout
 CountShelvesResponse::CountShelvesResponse(Object? actualInstance)
@@ -785,18 +838,22 @@ Coverage::enum value gold
 Coverage::enum value try_
 Coverage::final String value
 Coverage::static Coverage fromJson(String value)
-CreateAccountOptions::CreateAccountOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+CreateAccountOptions::CreateAccountOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 CreateAccountOptions::final CancellationToken? cancellationToken
+CreateAccountOptions::final List<String>? omitHeaders
 CreateAccountOptions::final Map<String, Object?>? rawBody
 CreateAccountOptions::final Map<String, String>? headers
 CreateAccountOptions::final String? rawQuery
+CreateAccountOptions::final String? requestUrl
 CreateAccountOptions::final int? maxRetries
 CreateAccountOptions::final int? timeout
-CreateAdoptionOptions::CreateAdoptionOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+CreateAdoptionOptions::CreateAdoptionOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 CreateAdoptionOptions::final CancellationToken? cancellationToken
+CreateAdoptionOptions::final List<String>? omitHeaders
 CreateAdoptionOptions::final Map<String, Object?>? rawBody
 CreateAdoptionOptions::final Map<String, String>? headers
 CreateAdoptionOptions::final String? rawQuery
+CreateAdoptionOptions::final String? requestUrl
 CreateAdoptionOptions::final int? maxRetries
 CreateAdoptionOptions::final int? timeout
 CrewRoster::CrewRoster copyWith({List<String>? names})
@@ -826,6 +883,7 @@ DecimalContainers::final Map<String, Decimal>? amountsByName [uses decimal:Decim
 DecimalContainers::final Set<Decimal>? uniqueAmounts [uses decimal:Decimal]
 DecimalContainers::int get hashCode
 DefaultApiClient::DefaultApiClient({TransportOptions? transportOptions, Clock clock = const SystemClock()})
+DefaultApiClient::Future<Uint8List> compressBytes(Uint8List bytes)
 DefaultApiClient::Stream<List<int>> decompressStream(Stream<List<int>> body, String contentEncoding)
 DefaultApiClient::Uint8List decompressBytes(Uint8List bytes, String contentEncoding)
 DefaultApiClient::Uint8List decompressBytesWithin(Uint8List bytes, String contentEncoding, int maxBytes)
@@ -897,19 +955,23 @@ DefaultsModesEnum::enum value low
 DefaultsModesEnum::enum value medium
 DefaultsModesEnum::final String value
 DefaultsModesEnum::static DefaultsModesEnum fromJson(String value)
-DeleteOrderOptions::DeleteOrderOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+DeleteOrderOptions::DeleteOrderOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 DeleteOrderOptions::final CancellationToken? cancellationToken
+DeleteOrderOptions::final List<String>? omitHeaders
 DeleteOrderOptions::final Map<String, Object?>? rawBody
 DeleteOrderOptions::final Map<String, String>? headers
 DeleteOrderOptions::final String? rawQuery
+DeleteOrderOptions::final String? requestUrl
 DeleteOrderOptions::final int? maxRetries
 DeleteOrderOptions::final int? timeout
-DeletePetOptions::DeletePetOptions({String? apiKey, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+DeletePetOptions::DeletePetOptions({String? apiKey, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 DeletePetOptions::final CancellationToken? cancellationToken
+DeletePetOptions::final List<String>? omitHeaders
 DeletePetOptions::final Map<String, Object?>? rawBody
 DeletePetOptions::final Map<String, String>? headers
 DeletePetOptions::final String? apiKey
 DeletePetOptions::final String? rawQuery
+DeletePetOptions::final String? requestUrl
 DeletePetOptions::final int? maxRetries
 DeletePetOptions::final int? timeout
 Department::Department copyWith({String? name, Object? lead = copyUnset})
@@ -976,9 +1038,13 @@ DocumentShapesSignersEnum::final String value
 DocumentShapesSignersEnum::static DocumentShapesSignersEnum fromJson(String value)
 DocumentsApi::DocumentsApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
 DocumentsApi::Future<ApiResult<DocumentShapes>> searchDocumentsWithHttpInfo(SearchDocumentsOptions? options)
+DocumentsApi::Future<BuiltRequest> searchDocumentsAsRequest(SearchDocumentsOptions? options)
+DocumentsApi::Future<ByteStream> searchDocumentsWithStreamingResponse(SearchDocumentsOptions? options)
 DocumentsApi::Future<DocumentShapes> searchDocuments(SearchDocumentsOptions? options)
 DocumentsApiInterface::DocumentsApiInterface()
 DocumentsApiInterface::Future<ApiResult<DocumentShapes>> searchDocumentsWithHttpInfo(SearchDocumentsOptions? options)
+DocumentsApiInterface::Future<BuiltRequest> searchDocumentsAsRequest(SearchDocumentsOptions? options)
+DocumentsApiInterface::Future<ByteStream> searchDocumentsWithStreamingResponse(SearchDocumentsOptions? options)
 DocumentsApiInterface::Future<DocumentShapes> searchDocuments(SearchDocumentsOptions? options)
 DossierClassification::DossierClassification copyWith({Object? template = copyUnset})
 DossierClassification::DossierClassification({DossierClassificationTemplateEnum? template})
@@ -1222,11 +1288,13 @@ DossierVerdict::bool ==(Object other)
 DossierVerdict::bool get isString
 DossierVerdict::bool get isString2
 DossierVerdict::int get hashCode
-DownloadPetDocumentOptions::DownloadPetDocumentOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+DownloadPetDocumentOptions::DownloadPetDocumentOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 DownloadPetDocumentOptions::final CancellationToken? cancellationToken
+DownloadPetDocumentOptions::final List<String>? omitHeaders
 DownloadPetDocumentOptions::final Map<String, Object?>? rawBody
 DownloadPetDocumentOptions::final Map<String, String>? headers
 DownloadPetDocumentOptions::final String? rawQuery
+DownloadPetDocumentOptions::final String? requestUrl
 DownloadPetDocumentOptions::final int? maxRetries
 DownloadPetDocumentOptions::final int? timeout
 DryFood::DryFood copyWith({String? foodType, double? weightKg, Object? pricePerKg = copyUnset})
@@ -1330,32 +1398,40 @@ EpisodeEntryTypeEnum::String toString()
 EpisodeEntryTypeEnum::enum value episode
 EpisodeEntryTypeEnum::final String value
 EpisodeEntryTypeEnum::static EpisodeEntryTypeEnum fromJson(String value)
-ExportOrderLinesOptions::ExportOrderLinesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ExportOrderLinesOptions::ExportOrderLinesOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ExportOrderLinesOptions::final CancellationToken? cancellationToken
+ExportOrderLinesOptions::final List<String>? omitHeaders
 ExportOrderLinesOptions::final Map<String, Object?>? rawBody
 ExportOrderLinesOptions::final Map<String, String>? headers
 ExportOrderLinesOptions::final String? rawQuery
+ExportOrderLinesOptions::final String? requestUrl
 ExportOrderLinesOptions::final int? maxRetries
 ExportOrderLinesOptions::final int? timeout
-ExportOrderPartsOptions::ExportOrderPartsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ExportOrderPartsOptions::ExportOrderPartsOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ExportOrderPartsOptions::final CancellationToken? cancellationToken
+ExportOrderPartsOptions::final List<String>? omitHeaders
 ExportOrderPartsOptions::final Map<String, Object?>? rawBody
 ExportOrderPartsOptions::final Map<String, String>? headers
 ExportOrderPartsOptions::final String? rawQuery
+ExportOrderPartsOptions::final String? requestUrl
 ExportOrderPartsOptions::final int? maxRetries
 ExportOrderPartsOptions::final int? timeout
-ExportOrdersOptions::ExportOrdersOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ExportOrdersOptions::ExportOrdersOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ExportOrdersOptions::final CancellationToken? cancellationToken
+ExportOrdersOptions::final List<String>? omitHeaders
 ExportOrdersOptions::final Map<String, Object?>? rawBody
 ExportOrdersOptions::final Map<String, String>? headers
 ExportOrdersOptions::final String? rawQuery
+ExportOrdersOptions::final String? requestUrl
 ExportOrdersOptions::final int? maxRetries
 ExportOrdersOptions::final int? timeout
-ExportOrdersSequenceOptions::ExportOrdersSequenceOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ExportOrdersSequenceOptions::ExportOrdersSequenceOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ExportOrdersSequenceOptions::final CancellationToken? cancellationToken
+ExportOrdersSequenceOptions::final List<String>? omitHeaders
 ExportOrdersSequenceOptions::final Map<String, Object?>? rawBody
 ExportOrdersSequenceOptions::final Map<String, String>? headers
 ExportOrdersSequenceOptions::final String? rawQuery
+ExportOrdersSequenceOptions::final String? requestUrl
 ExportOrdersSequenceOptions::final int? maxRetries
 ExportOrdersSequenceOptions::final int? timeout
 File2::File2 copyWith({Object? checksum = copyUnset})
@@ -1374,30 +1450,36 @@ File::String toString()
 File::bool ==(Object other)
 File::final int? size
 File::int get hashCode
-FindPetsBornOnOptions::FindPetsBornOnOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+FindPetsBornOnOptions::FindPetsBornOnOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 FindPetsBornOnOptions::final CancellationToken? cancellationToken
+FindPetsBornOnOptions::final List<String>? omitHeaders
 FindPetsBornOnOptions::final Map<String, Object?>? rawBody
 FindPetsBornOnOptions::final Map<String, String>? headers
 FindPetsBornOnOptions::final String? rawQuery
+FindPetsBornOnOptions::final String? requestUrl
 FindPetsBornOnOptions::final int? maxRetries
 FindPetsBornOnOptions::final int? timeout
-FindPetsByStatusOptions::FindPetsByStatusOptions({String? status, Map<String, String>? filter, DateTime? bornAfter, int? n2ndPage, DateTime? reportDate, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+FindPetsByStatusOptions::FindPetsByStatusOptions({String? status, Map<String, String>? filter, DateTime? bornAfter, int? n2ndPage, DateTime? reportDate, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 FindPetsByStatusOptions::final CancellationToken? cancellationToken
 FindPetsByStatusOptions::final DateTime? bornAfter
 FindPetsByStatusOptions::final DateTime? reportDate
+FindPetsByStatusOptions::final List<String>? omitHeaders
 FindPetsByStatusOptions::final Map<String, Object?>? rawBody
 FindPetsByStatusOptions::final Map<String, String>? filter
 FindPetsByStatusOptions::final Map<String, String>? headers
 FindPetsByStatusOptions::final String? rawQuery
+FindPetsByStatusOptions::final String? requestUrl
 FindPetsByStatusOptions::final String? status
 FindPetsByStatusOptions::final int? maxRetries
 FindPetsByStatusOptions::final int? n2ndPage
 FindPetsByStatusOptions::final int? timeout
-FollowOrdersOptions::FollowOrdersOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+FollowOrdersOptions::FollowOrdersOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 FollowOrdersOptions::final CancellationToken? cancellationToken
+FollowOrdersOptions::final List<String>? omitHeaders
 FollowOrdersOptions::final Map<String, Object?>? rawBody
 FollowOrdersOptions::final Map<String, String>? headers
 FollowOrdersOptions::final String? rawQuery
+FollowOrdersOptions::final String? requestUrl
 FollowOrdersOptions::final int? maxRetries
 FollowOrdersOptions::final int? timeout
 ForbiddenException::ForbiddenException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
@@ -1436,115 +1518,143 @@ FulfilmentState::enum value shipped
 FulfilmentState::final String value
 FulfilmentState::static FulfilmentState fromJson(String value)
 GatewayTimeoutException::GatewayTimeoutException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
-GetAdoptionOptions::GetAdoptionOptions({double? maxFee, double? minFee, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetAdoptionOptions::GetAdoptionOptions({double? maxFee, double? minFee, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetAdoptionOptions::final CancellationToken? cancellationToken
+GetAdoptionOptions::final List<String>? omitHeaders
 GetAdoptionOptions::final Map<String, Object?>? rawBody
 GetAdoptionOptions::final Map<String, String>? headers
 GetAdoptionOptions::final String? rawQuery
+GetAdoptionOptions::final String? requestUrl
 GetAdoptionOptions::final double? maxFee
 GetAdoptionOptions::final double? minFee
 GetAdoptionOptions::final int? maxRetries
 GetAdoptionOptions::final int? timeout
-GetAuditTrailOptions::GetAuditTrailOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetAuditTrailOptions::GetAuditTrailOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetAuditTrailOptions::final CancellationToken? cancellationToken
+GetAuditTrailOptions::final List<String>? omitHeaders
 GetAuditTrailOptions::final Map<String, Object?>? rawBody
 GetAuditTrailOptions::final Map<String, String>? headers
 GetAuditTrailOptions::final String? rawQuery
+GetAuditTrailOptions::final String? requestUrl
 GetAuditTrailOptions::final int? maxRetries
 GetAuditTrailOptions::final int? timeout
-GetBySwatchOptions::GetBySwatchOptions({Swatch? querySwatch, Swatch? preferredSwatch, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetBySwatchOptions::GetBySwatchOptions({Swatch? querySwatch, Swatch? preferredSwatch, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetBySwatchOptions::final CancellationToken? cancellationToken
+GetBySwatchOptions::final List<String>? omitHeaders
 GetBySwatchOptions::final Map<String, Object?>? rawBody
 GetBySwatchOptions::final Map<String, String>? headers
 GetBySwatchOptions::final String? rawQuery
+GetBySwatchOptions::final String? requestUrl
 GetBySwatchOptions::final Swatch? preferredSwatch
 GetBySwatchOptions::final Swatch? querySwatch
 GetBySwatchOptions::final int? maxRetries
 GetBySwatchOptions::final int? timeout
-GetCurrentTaskOptions::GetCurrentTaskOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetCurrentTaskOptions::GetCurrentTaskOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetCurrentTaskOptions::final CancellationToken? cancellationToken
+GetCurrentTaskOptions::final List<String>? omitHeaders
 GetCurrentTaskOptions::final Map<String, Object?>? rawBody
 GetCurrentTaskOptions::final Map<String, String>? headers
 GetCurrentTaskOptions::final String? rawQuery
+GetCurrentTaskOptions::final String? requestUrl
 GetCurrentTaskOptions::final int? maxRetries
 GetCurrentTaskOptions::final int? timeout
-GetDefaultsOptions::GetDefaultsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetDefaultsOptions::GetDefaultsOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetDefaultsOptions::final CancellationToken? cancellationToken
+GetDefaultsOptions::final List<String>? omitHeaders
 GetDefaultsOptions::final Map<String, Object?>? rawBody
 GetDefaultsOptions::final Map<String, String>? headers
 GetDefaultsOptions::final String? rawQuery
+GetDefaultsOptions::final String? requestUrl
 GetDefaultsOptions::final int? maxRetries
 GetDefaultsOptions::final int? timeout
-GetDepartmentOptions::GetDepartmentOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetDepartmentOptions::GetDepartmentOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetDepartmentOptions::final CancellationToken? cancellationToken
+GetDepartmentOptions::final List<String>? omitHeaders
 GetDepartmentOptions::final Map<String, Object?>? rawBody
 GetDepartmentOptions::final Map<String, String>? headers
 GetDepartmentOptions::final String? rawQuery
+GetDepartmentOptions::final String? requestUrl
 GetDepartmentOptions::final int? maxRetries
 GetDepartmentOptions::final int? timeout
-GetExternalPetInfoOptions::GetExternalPetInfoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetExternalPetInfoOptions::GetExternalPetInfoOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetExternalPetInfoOptions::final CancellationToken? cancellationToken
+GetExternalPetInfoOptions::final List<String>? omitHeaders
 GetExternalPetInfoOptions::final Map<String, Object?>? rawBody
 GetExternalPetInfoOptions::final Map<String, String>? headers
 GetExternalPetInfoOptions::final String? rawQuery
+GetExternalPetInfoOptions::final String? requestUrl
 GetExternalPetInfoOptions::final int? maxRetries
 GetExternalPetInfoOptions::final int? timeout
 GetExternalPetInfoServer::GetExternalPetInfoServer()
 GetExternalPetInfoServer::String getUrl()
 GetExternalPetInfoServerServer0::GetExternalPetInfoServerServer0()
 GetExternalPetInfoServerServer0::String getUrl()
-GetFallbackOptions::GetFallbackOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetFallbackOptions::GetFallbackOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetFallbackOptions::final CancellationToken? cancellationToken
+GetFallbackOptions::final List<String>? omitHeaders
 GetFallbackOptions::final Map<String, Object?>? rawBody
 GetFallbackOptions::final Map<String, String>? headers
 GetFallbackOptions::final String? rawQuery
+GetFallbackOptions::final String? requestUrl
 GetFallbackOptions::final int? maxRetries
 GetFallbackOptions::final int? timeout
-GetGroupedCategoriesOptions::GetGroupedCategoriesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetGroupedCategoriesOptions::GetGroupedCategoriesOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetGroupedCategoriesOptions::final CancellationToken? cancellationToken
+GetGroupedCategoriesOptions::final List<String>? omitHeaders
 GetGroupedCategoriesOptions::final Map<String, Object?>? rawBody
 GetGroupedCategoriesOptions::final Map<String, String>? headers
 GetGroupedCategoriesOptions::final String? rawQuery
+GetGroupedCategoriesOptions::final String? requestUrl
 GetGroupedCategoriesOptions::final int? maxRetries
 GetGroupedCategoriesOptions::final int? timeout
-GetInventoryOptions::GetInventoryOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetInventoryOptions::GetInventoryOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetInventoryOptions::final CancellationToken? cancellationToken
+GetInventoryOptions::final List<String>? omitHeaders
 GetInventoryOptions::final Map<String, Object?>? rawBody
 GetInventoryOptions::final Map<String, String>? headers
 GetInventoryOptions::final String? rawQuery
+GetInventoryOptions::final String? requestUrl
 GetInventoryOptions::final int? maxRetries
 GetInventoryOptions::final int? timeout
-GetLedgerEntryOptions::GetLedgerEntryOptions({String? accountId2, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetLedgerEntryOptions::GetLedgerEntryOptions({String? accountId2, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetLedgerEntryOptions::final CancellationToken? cancellationToken
+GetLedgerEntryOptions::final List<String>? omitHeaders
 GetLedgerEntryOptions::final Map<String, Object?>? rawBody
 GetLedgerEntryOptions::final Map<String, String>? headers
 GetLedgerEntryOptions::final String? accountId2
 GetLedgerEntryOptions::final String? rawQuery
+GetLedgerEntryOptions::final String? requestUrl
 GetLedgerEntryOptions::final int? maxRetries
 GetLedgerEntryOptions::final int? timeout
-GetMatrixOptions::GetMatrixOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetMatrixOptions::GetMatrixOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetMatrixOptions::final CancellationToken? cancellationToken
+GetMatrixOptions::final List<String>? omitHeaders
 GetMatrixOptions::final Map<String, Object?>? rawBody
 GetMatrixOptions::final Map<String, String>? headers
 GetMatrixOptions::final String? rawQuery
+GetMatrixOptions::final String? requestUrl
 GetMatrixOptions::final int? maxRetries
 GetMatrixOptions::final int? timeout
-GetMemberOptions::GetMemberOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetMemberOptions::GetMemberOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetMemberOptions::final CancellationToken? cancellationToken
+GetMemberOptions::final List<String>? omitHeaders
 GetMemberOptions::final Map<String, Object?>? rawBody
 GetMemberOptions::final Map<String, String>? headers
 GetMemberOptions::final String? rawQuery
+GetMemberOptions::final String? requestUrl
 GetMemberOptions::final int? maxRetries
 GetMemberOptions::final int? timeout
 GetMemo404ResponseHeaders::GetMemo404ResponseHeaders({String? xRequestId, int? retryAfter})
 GetMemo404ResponseHeaders::GetMemo404ResponseHeaders.from(ResponseHeaders headers)
 GetMemo404ResponseHeaders::final String? xRequestId
 GetMemo404ResponseHeaders::final int? retryAfter
-GetMemoOptions::GetMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetMemoOptions::GetMemoOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetMemoOptions::final CancellationToken? cancellationToken
+GetMemoOptions::final List<String>? omitHeaders
 GetMemoOptions::final Map<String, Object?>? rawBody
 GetMemoOptions::final Map<String, String>? headers
 GetMemoOptions::final String? rawQuery
+GetMemoOptions::final String? requestUrl
 GetMemoOptions::final int? maxRetries
 GetMemoOptions::final int? timeout
 GetMemoResponseHeaders::GetMemoResponseHeaders({int? xRevision, List<String>? xLabels, bool? xArchived, DateTime? xExpiresAt})
@@ -1560,11 +1670,13 @@ GetMemoServerMemos::String getUrl()
 GetMemoServerResponseHeaders::GetMemoServerResponseHeaders({String? xTraceId})
 GetMemoServerResponseHeaders::GetMemoServerResponseHeaders.from(ResponseHeaders headers)
 GetMemoServerResponseHeaders::final String? xTraceId
-GetMultiServerPetInfoOptions::GetMultiServerPetInfoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetMultiServerPetInfoOptions::GetMultiServerPetInfoOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetMultiServerPetInfoOptions::final CancellationToken? cancellationToken
+GetMultiServerPetInfoOptions::final List<String>? omitHeaders
 GetMultiServerPetInfoOptions::final Map<String, Object?>? rawBody
 GetMultiServerPetInfoOptions::final Map<String, String>? headers
 GetMultiServerPetInfoOptions::final String? rawQuery
+GetMultiServerPetInfoOptions::final String? requestUrl
 GetMultiServerPetInfoOptions::final int? maxRetries
 GetMultiServerPetInfoOptions::final int? timeout
 GetMultiServerPetInfoServer::GetMultiServerPetInfoServer()
@@ -1591,125 +1703,154 @@ GetMultiServerPetInfoServerRegionalRegion::enum value AP
 GetMultiServerPetInfoServerRegionalRegion::enum value EU
 GetMultiServerPetInfoServerRegionalRegion::enum value US
 GetMultiServerPetInfoServerRegionalRegion::final String value
-GetNativeAmountOptions::GetNativeAmountOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetNativeAmountOptions::GetNativeAmountOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetNativeAmountOptions::final CancellationToken? cancellationToken
+GetNativeAmountOptions::final List<String>? omitHeaders
 GetNativeAmountOptions::final Map<String, Object?>? rawBody
 GetNativeAmountOptions::final Map<String, String>? headers
 GetNativeAmountOptions::final String? rawQuery
+GetNativeAmountOptions::final String? requestUrl
 GetNativeAmountOptions::final int? maxRetries
 GetNativeAmountOptions::final int? timeout
-GetNativeValuesOptions::GetNativeValuesOptions({String? address4, Duration? delay, Decimal? amount, bool? wait, bool? toString_, String? xAddress6, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken}) [uses decimal:Decimal]
+GetNativeValuesOptions::GetNativeValuesOptions({String? address4, Duration? delay, Decimal? amount, bool? wait, bool? toString_, String? xAddress6, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken}) [uses decimal:Decimal]
 GetNativeValuesOptions::final CancellationToken? cancellationToken
 GetNativeValuesOptions::final Decimal? amount [uses decimal:Decimal]
 GetNativeValuesOptions::final Duration? delay
+GetNativeValuesOptions::final List<String>? omitHeaders
 GetNativeValuesOptions::final Map<String, Object?>? rawBody
 GetNativeValuesOptions::final Map<String, String>? headers
 GetNativeValuesOptions::final String? address4
 GetNativeValuesOptions::final String? rawQuery
+GetNativeValuesOptions::final String? requestUrl
 GetNativeValuesOptions::final String? xAddress6
 GetNativeValuesOptions::final bool? toString_
 GetNativeValuesOptions::final bool? wait
 GetNativeValuesOptions::final int? maxRetries
 GetNativeValuesOptions::final int? timeout
-GetOrderByIdOptions::GetOrderByIdOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetOrderByIdOptions::GetOrderByIdOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetOrderByIdOptions::final CancellationToken? cancellationToken
+GetOrderByIdOptions::final List<String>? omitHeaders
 GetOrderByIdOptions::final Map<String, Object?>? rawBody
 GetOrderByIdOptions::final Map<String, String>? headers
 GetOrderByIdOptions::final String? rawQuery
+GetOrderByIdOptions::final String? requestUrl
 GetOrderByIdOptions::final int? maxRetries
 GetOrderByIdOptions::final int? timeout
-GetOrderByTrackingIdOptions::GetOrderByTrackingIdOptions({required UuidValue sessionId, required DateTime since, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetOrderByTrackingIdOptions::GetOrderByTrackingIdOptions({required UuidValue sessionId, required DateTime since, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetOrderByTrackingIdOptions::final CancellationToken? cancellationToken
 GetOrderByTrackingIdOptions::final DateTime since
+GetOrderByTrackingIdOptions::final List<String>? omitHeaders
 GetOrderByTrackingIdOptions::final Map<String, Object?>? rawBody
 GetOrderByTrackingIdOptions::final Map<String, String>? headers
 GetOrderByTrackingIdOptions::final String? rawQuery
+GetOrderByTrackingIdOptions::final String? requestUrl
 GetOrderByTrackingIdOptions::final UuidValue sessionId
 GetOrderByTrackingIdOptions::final int? maxRetries
 GetOrderByTrackingIdOptions::final int? timeout
-GetPetAvatarOptions::GetPetAvatarOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetPetAvatarOptions::GetPetAvatarOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetPetAvatarOptions::final CancellationToken? cancellationToken
+GetPetAvatarOptions::final List<String>? omitHeaders
 GetPetAvatarOptions::final Map<String, Object?>? rawBody
 GetPetAvatarOptions::final Map<String, String>? headers
 GetPetAvatarOptions::final String? rawQuery
+GetPetAvatarOptions::final String? requestUrl
 GetPetAvatarOptions::final int? maxRetries
 GetPetAvatarOptions::final int? timeout
-GetPetAvatarThumbnailOptions::GetPetAvatarThumbnailOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetPetAvatarThumbnailOptions::GetPetAvatarThumbnailOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetPetAvatarThumbnailOptions::final CancellationToken? cancellationToken
+GetPetAvatarThumbnailOptions::final List<String>? omitHeaders
 GetPetAvatarThumbnailOptions::final Map<String, Object?>? rawBody
 GetPetAvatarThumbnailOptions::final Map<String, String>? headers
 GetPetAvatarThumbnailOptions::final String? rawQuery
+GetPetAvatarThumbnailOptions::final String? requestUrl
 GetPetAvatarThumbnailOptions::final int? maxRetries
 GetPetAvatarThumbnailOptions::final int? timeout
-GetPetByIdOptions::GetPetByIdOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetPetByIdOptions::GetPetByIdOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetPetByIdOptions::final CancellationToken? cancellationToken
+GetPetByIdOptions::final List<String>? omitHeaders
 GetPetByIdOptions::final Map<String, Object?>? rawBody
 GetPetByIdOptions::final Map<String, String>? headers
 GetPetByIdOptions::final String? rawQuery
+GetPetByIdOptions::final String? requestUrl
 GetPetByIdOptions::final int? maxRetries
 GetPetByIdOptions::final int? timeout
 GetPetByIdServer::GetPetByIdServer()
 GetPetByIdServer::String getUrl()
 GetPetByIdServerCDNBackedReadEndpointForPetDetails::GetPetByIdServerCDNBackedReadEndpointForPetDetails()
 GetPetByIdServerCDNBackedReadEndpointForPetDetails::String getUrl()
-GetPetByNameOptions::GetPetByNameOptions({required String category, required String xCorrelationId, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetPetByNameOptions::GetPetByNameOptions({required String category, required String xCorrelationId, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetPetByNameOptions::final CancellationToken? cancellationToken
+GetPetByNameOptions::final List<String>? omitHeaders
 GetPetByNameOptions::final Map<String, Object?>? rawBody
 GetPetByNameOptions::final Map<String, String>? headers
 GetPetByNameOptions::final String category
 GetPetByNameOptions::final String xCorrelationId
 GetPetByNameOptions::final String? rawQuery
+GetPetByNameOptions::final String? requestUrl
 GetPetByNameOptions::final int? maxRetries
 GetPetByNameOptions::final int? timeout
-GetPetByNoteOptions::GetPetByNoteOptions({required String? note, required int? rank, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetPetByNoteOptions::GetPetByNoteOptions({required String? note, required int? rank, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetPetByNoteOptions::final CancellationToken? cancellationToken
+GetPetByNoteOptions::final List<String>? omitHeaders
 GetPetByNoteOptions::final Map<String, Object?>? rawBody
 GetPetByNoteOptions::final Map<String, String>? headers
 GetPetByNoteOptions::final String? note
 GetPetByNoteOptions::final String? rawQuery
+GetPetByNoteOptions::final String? requestUrl
 GetPetByNoteOptions::final int? maxRetries
 GetPetByNoteOptions::final int? rank
 GetPetByNoteOptions::final int? timeout
-GetPetPassportOptions::GetPetPassportOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetPetPassportOptions::GetPetPassportOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetPetPassportOptions::final CancellationToken? cancellationToken
+GetPetPassportOptions::final List<String>? omitHeaders
 GetPetPassportOptions::final Map<String, Object?>? rawBody
 GetPetPassportOptions::final Map<String, String>? headers
 GetPetPassportOptions::final String? rawQuery
+GetPetPassportOptions::final String? requestUrl
 GetPetPassportOptions::final int? maxRetries
 GetPetPassportOptions::final int? timeout
-GetPetPhotoJpegOptions::GetPetPhotoJpegOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetPetPhotoJpegOptions::GetPetPhotoJpegOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetPetPhotoJpegOptions::final CancellationToken? cancellationToken
+GetPetPhotoJpegOptions::final List<String>? omitHeaders
 GetPetPhotoJpegOptions::final Map<String, Object?>? rawBody
 GetPetPhotoJpegOptions::final Map<String, String>? headers
 GetPetPhotoJpegOptions::final String? rawQuery
+GetPetPhotoJpegOptions::final String? requestUrl
 GetPetPhotoJpegOptions::final int? maxRetries
 GetPetPhotoJpegOptions::final int? timeout
-GetPetPhotoOptions::GetPetPhotoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetPetPhotoOptions::GetPetPhotoOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetPetPhotoOptions::final CancellationToken? cancellationToken
+GetPetPhotoOptions::final List<String>? omitHeaders
 GetPetPhotoOptions::final Map<String, Object?>? rawBody
 GetPetPhotoOptions::final Map<String, String>? headers
 GetPetPhotoOptions::final String? rawQuery
+GetPetPhotoOptions::final String? requestUrl
 GetPetPhotoOptions::final int? maxRetries
 GetPetPhotoOptions::final int? timeout
-GetPetPhotoPngOptions::GetPetPhotoPngOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetPetPhotoPngOptions::GetPetPhotoPngOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetPetPhotoPngOptions::final CancellationToken? cancellationToken
+GetPetPhotoPngOptions::final List<String>? omitHeaders
 GetPetPhotoPngOptions::final Map<String, Object?>? rawBody
 GetPetPhotoPngOptions::final Map<String, String>? headers
 GetPetPhotoPngOptions::final String? rawQuery
+GetPetPhotoPngOptions::final String? requestUrl
 GetPetPhotoPngOptions::final int? maxRetries
 GetPetPhotoPngOptions::final int? timeout
-GetPetSummaryOptions::GetPetSummaryOptions({required String session, List<DateTime>? days, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetPetSummaryOptions::GetPetSummaryOptions({required String session, List<DateTime>? days, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetPetSummaryOptions::final CancellationToken? cancellationToken
 GetPetSummaryOptions::final List<DateTime>? days
+GetPetSummaryOptions::final List<String>? omitHeaders
 GetPetSummaryOptions::final Map<String, Object?>? rawBody
 GetPetSummaryOptions::final Map<String, String>? headers
 GetPetSummaryOptions::final String session
 GetPetSummaryOptions::final String? rawQuery
+GetPetSummaryOptions::final String? requestUrl
 GetPetSummaryOptions::final int? maxRetries
 GetPetSummaryOptions::final int? timeout
-GetPetTagOptions::GetPetTagOptions({List<String>? colors, List<String>? sizes, String? filter, String? revision, PetCriteria? criteria, PetCriteria? criteriaCsv, PetCriteria? criteriaDeep, Uint8List? fingerprint, PetCriteria? xCriteria, Uint8List? xFingerprint, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetPetTagOptions::GetPetTagOptions({List<String>? colors, List<String>? sizes, String? filter, String? revision, PetCriteria? criteria, PetCriteria? criteriaCsv, PetCriteria? criteriaDeep, Uint8List? fingerprint, PetCriteria? xCriteria, Uint8List? xFingerprint, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetPetTagOptions::final CancellationToken? cancellationToken
 GetPetTagOptions::final List<String>? colors
+GetPetTagOptions::final List<String>? omitHeaders
 GetPetTagOptions::final List<String>? sizes
 GetPetTagOptions::final Map<String, Object?>? rawBody
 GetPetTagOptions::final Map<String, String>? headers
@@ -1719,30 +1860,37 @@ GetPetTagOptions::final PetCriteria? criteriaDeep
 GetPetTagOptions::final PetCriteria? xCriteria
 GetPetTagOptions::final String? filter
 GetPetTagOptions::final String? rawQuery
+GetPetTagOptions::final String? requestUrl
 GetPetTagOptions::final String? revision
 GetPetTagOptions::final Uint8List? fingerprint
 GetPetTagOptions::final Uint8List? xFingerprint
 GetPetTagOptions::final int? maxRetries
 GetPetTagOptions::final int? timeout
-GetProjectOptions::GetProjectOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetProjectOptions::GetProjectOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetProjectOptions::final CancellationToken? cancellationToken
+GetProjectOptions::final List<String>? omitHeaders
 GetProjectOptions::final Map<String, Object?>? rawBody
 GetProjectOptions::final Map<String, String>? headers
 GetProjectOptions::final String? rawQuery
+GetProjectOptions::final String? requestUrl
 GetProjectOptions::final int? maxRetries
 GetProjectOptions::final int? timeout
-GetRangeOptions::GetRangeOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetRangeOptions::GetRangeOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetRangeOptions::final CancellationToken? cancellationToken
+GetRangeOptions::final List<String>? omitHeaders
 GetRangeOptions::final Map<String, Object?>? rawBody
 GetRangeOptions::final Map<String, String>? headers
 GetRangeOptions::final String? rawQuery
+GetRangeOptions::final String? requestUrl
 GetRangeOptions::final int? maxRetries
 GetRangeOptions::final int? timeout
-GetStagingPetInfoOptions::GetStagingPetInfoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetStagingPetInfoOptions::GetStagingPetInfoOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetStagingPetInfoOptions::final CancellationToken? cancellationToken
+GetStagingPetInfoOptions::final List<String>? omitHeaders
 GetStagingPetInfoOptions::final Map<String, Object?>? rawBody
 GetStagingPetInfoOptions::final Map<String, String>? headers
 GetStagingPetInfoOptions::final String? rawQuery
+GetStagingPetInfoOptions::final String? requestUrl
 GetStagingPetInfoOptions::final int? maxRetries
 GetStagingPetInfoOptions::final int? timeout
 GetStagingPetInfoServer::GetStagingPetInfoServer()
@@ -1767,56 +1915,70 @@ GetStagingPetInfoServerVersion::GetStagingPetInfoServerVersion(String value)
 GetStagingPetInfoServerVersion::enum value V2
 GetStagingPetInfoServerVersion::enum value V3
 GetStagingPetInfoServerVersion::final String value
-GetStockItemOptions::GetStockItemOptions({DateTime? asOf, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetStockItemOptions::GetStockItemOptions({DateTime? asOf, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetStockItemOptions::final CancellationToken? cancellationToken
 GetStockItemOptions::final DateTime? asOf
+GetStockItemOptions::final List<String>? omitHeaders
 GetStockItemOptions::final Map<String, Object?>? rawBody
 GetStockItemOptions::final Map<String, String>? headers
 GetStockItemOptions::final String? rawQuery
+GetStockItemOptions::final String? requestUrl
 GetStockItemOptions::final int? maxRetries
 GetStockItemOptions::final int? timeout
-GetSwatchGroupsOptions::GetSwatchGroupsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetSwatchGroupsOptions::GetSwatchGroupsOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetSwatchGroupsOptions::final CancellationToken? cancellationToken
+GetSwatchGroupsOptions::final List<String>? omitHeaders
 GetSwatchGroupsOptions::final Map<String, Object?>? rawBody
 GetSwatchGroupsOptions::final Map<String, String>? headers
 GetSwatchGroupsOptions::final String? rawQuery
+GetSwatchGroupsOptions::final String? requestUrl
 GetSwatchGroupsOptions::final int? maxRetries
 GetSwatchGroupsOptions::final int? timeout
-GetSwatchOptions::GetSwatchOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetSwatchOptions::GetSwatchOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetSwatchOptions::final CancellationToken? cancellationToken
+GetSwatchOptions::final List<String>? omitHeaders
 GetSwatchOptions::final Map<String, Object?>? rawBody
 GetSwatchOptions::final Map<String, String>? headers
 GetSwatchOptions::final String? rawQuery
+GetSwatchOptions::final String? requestUrl
 GetSwatchOptions::final int? maxRetries
 GetSwatchOptions::final int? timeout
-GetTimestampGroupsOptions::GetTimestampGroupsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetTimestampGroupsOptions::GetTimestampGroupsOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetTimestampGroupsOptions::final CancellationToken? cancellationToken
+GetTimestampGroupsOptions::final List<String>? omitHeaders
 GetTimestampGroupsOptions::final Map<String, Object?>? rawBody
 GetTimestampGroupsOptions::final Map<String, String>? headers
 GetTimestampGroupsOptions::final String? rawQuery
+GetTimestampGroupsOptions::final String? requestUrl
 GetTimestampGroupsOptions::final int? maxRetries
 GetTimestampGroupsOptions::final int? timeout
-GetTreeOptions::GetTreeOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetTreeOptions::GetTreeOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetTreeOptions::final CancellationToken? cancellationToken
+GetTreeOptions::final List<String>? omitHeaders
 GetTreeOptions::final Map<String, Object?>? rawBody
 GetTreeOptions::final Map<String, String>? headers
 GetTreeOptions::final String? rawQuery
+GetTreeOptions::final String? requestUrl
 GetTreeOptions::final int? maxRetries
 GetTreeOptions::final int? timeout
-GetUpstreamOptions::GetUpstreamOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetUpstreamOptions::GetUpstreamOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetUpstreamOptions::final CancellationToken? cancellationToken
+GetUpstreamOptions::final List<String>? omitHeaders
 GetUpstreamOptions::final Map<String, Object?>? rawBody
 GetUpstreamOptions::final Map<String, String>? headers
 GetUpstreamOptions::final String? rawQuery
+GetUpstreamOptions::final String? requestUrl
 GetUpstreamOptions::final int? maxRetries
 GetUpstreamOptions::final int? timeout
-GetWorkspaceOptions::GetWorkspaceOptions({required GetWorkspaceWindowParameter window, List<String>? expand, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+GetWorkspaceOptions::GetWorkspaceOptions({required GetWorkspaceWindowParameter window, List<String>? expand, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 GetWorkspaceOptions::final CancellationToken? cancellationToken
 GetWorkspaceOptions::final GetWorkspaceWindowParameter window
 GetWorkspaceOptions::final List<String>? expand
+GetWorkspaceOptions::final List<String>? omitHeaders
 GetWorkspaceOptions::final Map<String, Object?>? rawBody
 GetWorkspaceOptions::final Map<String, String>? headers
 GetWorkspaceOptions::final String? rawQuery
+GetWorkspaceOptions::final String? requestUrl
 GetWorkspaceOptions::final int? maxRetries
 GetWorkspaceOptions::final int? timeout
 GetWorkspaceWindowParameter::GetWorkspaceWindowParameter copyWith({String? from})
@@ -1828,11 +1990,13 @@ GetWorkspaceWindowParameter::bool ==(Object other)
 GetWorkspaceWindowParameter::final String from
 GetWorkspaceWindowParameter::int get hashCode
 GoneException::GoneException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
-HeadMemoOptions::HeadMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+HeadMemoOptions::HeadMemoOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 HeadMemoOptions::final CancellationToken? cancellationToken
+HeadMemoOptions::final List<String>? omitHeaders
 HeadMemoOptions::final Map<String, Object?>? rawBody
 HeadMemoOptions::final Map<String, String>? headers
 HeadMemoOptions::final String? rawQuery
+HeadMemoOptions::final String? requestUrl
 HeadMemoOptions::final int? maxRetries
 HeadMemoOptions::final int? timeout
 HeadMemoResponseHeaders::HeadMemoResponseHeaders({int? xRevision})
@@ -1840,11 +2004,19 @@ HeadMemoResponseHeaders::HeadMemoResponseHeaders.from(ResponseHeaders headers)
 HeadMemoResponseHeaders::final int? xRevision
 HealthApi::Future<ApiResult<String>> pingHealthWithHttpInfo(PingHealthOptions? options)
 HealthApi::Future<ApiResult<String>> probeHealthWithHttpInfo(ProbeHealthProbeParameter probe, ProbeHealthOptions? options)
+HealthApi::Future<BuiltRequest> pingHealthAsRequest(PingHealthOptions? options)
+HealthApi::Future<BuiltRequest> probeHealthAsRequest(ProbeHealthProbeParameter probe, ProbeHealthOptions? options)
+HealthApi::Future<ByteStream> pingHealthWithStreamingResponse(PingHealthOptions? options)
+HealthApi::Future<ByteStream> probeHealthWithStreamingResponse(ProbeHealthProbeParameter probe, ProbeHealthOptions? options)
 HealthApi::Future<String> pingHealth(PingHealthOptions? options)
 HealthApi::Future<String> probeHealth(ProbeHealthProbeParameter probe, ProbeHealthOptions? options)
 HealthApi::HealthApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
 HealthApiInterface::Future<ApiResult<String>> pingHealthWithHttpInfo(PingHealthOptions? options)
 HealthApiInterface::Future<ApiResult<String>> probeHealthWithHttpInfo(ProbeHealthProbeParameter probe, ProbeHealthOptions? options)
+HealthApiInterface::Future<BuiltRequest> pingHealthAsRequest(PingHealthOptions? options)
+HealthApiInterface::Future<BuiltRequest> probeHealthAsRequest(ProbeHealthProbeParameter probe, ProbeHealthOptions? options)
+HealthApiInterface::Future<ByteStream> pingHealthWithStreamingResponse(PingHealthOptions? options)
+HealthApiInterface::Future<ByteStream> probeHealthWithStreamingResponse(ProbeHealthProbeParameter probe, ProbeHealthOptions? options)
 HealthApiInterface::Future<String> pingHealth(PingHealthOptions? options)
 HealthApiInterface::Future<String> probeHealth(ProbeHealthProbeParameter probe, ProbeHealthOptions? options)
 HealthApiInterface::HealthApiInterface()
@@ -1981,115 +2153,139 @@ LinesEntryTypeEnum::String toString()
 LinesEntryTypeEnum::enum value entry
 LinesEntryTypeEnum::final String value
 LinesEntryTypeEnum::static LinesEntryTypeEnum fromJson(String value)
-ListNativeAmountsOptions::ListNativeAmountsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ListNativeAmountsOptions::ListNativeAmountsOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ListNativeAmountsOptions::final CancellationToken? cancellationToken
+ListNativeAmountsOptions::final List<String>? omitHeaders
 ListNativeAmountsOptions::final Map<String, Object?>? rawBody
 ListNativeAmountsOptions::final Map<String, String>? headers
 ListNativeAmountsOptions::final String? rawQuery
+ListNativeAmountsOptions::final String? requestUrl
 ListNativeAmountsOptions::final int? maxRetries
 ListNativeAmountsOptions::final int? timeout
-ListPetArchiveOptions::ListPetArchiveOptions({String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ListPetArchiveOptions::ListPetArchiveOptions({String? cursor, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ListPetArchiveOptions::final CancellationToken? cancellationToken
+ListPetArchiveOptions::final List<String>? omitHeaders
 ListPetArchiveOptions::final Map<String, Object?>? rawBody
 ListPetArchiveOptions::final Map<String, String>? headers
 ListPetArchiveOptions::final String? cursor
 ListPetArchiveOptions::final String? rawQuery
+ListPetArchiveOptions::final String? requestUrl
 ListPetArchiveOptions::final int? maxRetries
 ListPetArchiveOptions::final int? timeout
 ListPetCatalogOptions::ListPetCatalogOptions withCursor(String cursor)
-ListPetCatalogOptions::ListPetCatalogOptions({Bucket? bucket, int? limit, String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ListPetCatalogOptions::ListPetCatalogOptions({Bucket? bucket, int? limit, String? cursor, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ListPetCatalogOptions::final Bucket? bucket
 ListPetCatalogOptions::final CancellationToken? cancellationToken
+ListPetCatalogOptions::final List<String>? omitHeaders
 ListPetCatalogOptions::final Map<String, Object?>? rawBody
 ListPetCatalogOptions::final Map<String, String>? headers
 ListPetCatalogOptions::final String? cursor
 ListPetCatalogOptions::final String? rawQuery
+ListPetCatalogOptions::final String? requestUrl
 ListPetCatalogOptions::final int? limit
 ListPetCatalogOptions::final int? maxRetries
 ListPetCatalogOptions::final int? timeout
 ListPetEventsOptions::ListPetEventsOptions withCursor(String cursor)
-ListPetEventsOptions::ListPetEventsOptions({String? since, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ListPetEventsOptions::ListPetEventsOptions({String? since, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ListPetEventsOptions::final CancellationToken? cancellationToken
+ListPetEventsOptions::final List<String>? omitHeaders
 ListPetEventsOptions::final Map<String, Object?>? rawBody
 ListPetEventsOptions::final Map<String, String>? headers
 ListPetEventsOptions::final String? rawQuery
+ListPetEventsOptions::final String? requestUrl
 ListPetEventsOptions::final String? since
 ListPetEventsOptions::final int? maxRetries
 ListPetEventsOptions::final int? timeout
-ListPetFeedOptions::ListPetFeedOptions({int? limit, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ListPetFeedOptions::ListPetFeedOptions({int? limit, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ListPetFeedOptions::final CancellationToken? cancellationToken
+ListPetFeedOptions::final List<String>? omitHeaders
 ListPetFeedOptions::final Map<String, Object?>? rawBody
 ListPetFeedOptions::final Map<String, String>? headers
 ListPetFeedOptions::final String? rawQuery
+ListPetFeedOptions::final String? requestUrl
 ListPetFeedOptions::final int? limit
 ListPetFeedOptions::final int? maxRetries
 ListPetFeedOptions::final int? timeout
 ListPetFeedResponseHeaders::ListPetFeedResponseHeaders({String? link})
 ListPetFeedResponseHeaders::ListPetFeedResponseHeaders.from(ResponseHeaders headers)
 ListPetFeedResponseHeaders::final String? link
-ListPetMatchesOptions::ListPetMatchesOptions({String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ListPetMatchesOptions::ListPetMatchesOptions({String? cursor, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ListPetMatchesOptions::final CancellationToken? cancellationToken
+ListPetMatchesOptions::final List<String>? omitHeaders
 ListPetMatchesOptions::final Map<String, Object?>? rawBody
 ListPetMatchesOptions::final Map<String, String>? headers
 ListPetMatchesOptions::final String? cursor
 ListPetMatchesOptions::final String? rawQuery
+ListPetMatchesOptions::final String? requestUrl
 ListPetMatchesOptions::final int? maxRetries
 ListPetMatchesOptions::final int? timeout
-ListPetNextUrlOptions::ListPetNextUrlOptions({int? limit, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ListPetNextUrlOptions::ListPetNextUrlOptions({int? limit, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ListPetNextUrlOptions::final CancellationToken? cancellationToken
+ListPetNextUrlOptions::final List<String>? omitHeaders
 ListPetNextUrlOptions::final Map<String, Object?>? rawBody
 ListPetNextUrlOptions::final Map<String, String>? headers
 ListPetNextUrlOptions::final String? rawQuery
+ListPetNextUrlOptions::final String? requestUrl
 ListPetNextUrlOptions::final int? limit
 ListPetNextUrlOptions::final int? maxRetries
 ListPetNextUrlOptions::final int? timeout
 ListPetNotesOptions::ListPetNotesOptions withCursor(String cursor)
-ListPetNotesOptions::ListPetNotesOptions({String? pos, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ListPetNotesOptions::ListPetNotesOptions({String? pos, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ListPetNotesOptions::final CancellationToken? cancellationToken
+ListPetNotesOptions::final List<String>? omitHeaders
 ListPetNotesOptions::final Map<String, Object?>? rawBody
 ListPetNotesOptions::final Map<String, String>? headers
 ListPetNotesOptions::final String? pos
 ListPetNotesOptions::final String? rawQuery
+ListPetNotesOptions::final String? requestUrl
 ListPetNotesOptions::final int? maxRetries
 ListPetNotesOptions::final int? timeout
 ListPetOffsetsOptions::ListPetOffsetsOptions withCursor(int cursor)
-ListPetOffsetsOptions::ListPetOffsetsOptions({int? offset, int? limit, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ListPetOffsetsOptions::ListPetOffsetsOptions({int? offset, int? limit, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ListPetOffsetsOptions::final CancellationToken? cancellationToken
+ListPetOffsetsOptions::final List<String>? omitHeaders
 ListPetOffsetsOptions::final Map<String, Object?>? rawBody
 ListPetOffsetsOptions::final Map<String, String>? headers
 ListPetOffsetsOptions::final String? rawQuery
+ListPetOffsetsOptions::final String? requestUrl
 ListPetOffsetsOptions::final int? limit
 ListPetOffsetsOptions::final int? maxRetries
 ListPetOffsetsOptions::final int? offset
 ListPetOffsetsOptions::final int? timeout
 ListPetPageNumbersOptions::ListPetPageNumbersOptions withCursor(int cursor)
-ListPetPageNumbersOptions::ListPetPageNumbersOptions({int? page, int? perPage, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ListPetPageNumbersOptions::ListPetPageNumbersOptions({int? page, int? perPage, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ListPetPageNumbersOptions::final CancellationToken? cancellationToken
+ListPetPageNumbersOptions::final List<String>? omitHeaders
 ListPetPageNumbersOptions::final Map<String, Object?>? rawBody
 ListPetPageNumbersOptions::final Map<String, String>? headers
 ListPetPageNumbersOptions::final String? rawQuery
+ListPetPageNumbersOptions::final String? requestUrl
 ListPetPageNumbersOptions::final int? maxRetries
 ListPetPageNumbersOptions::final int? page
 ListPetPageNumbersOptions::final int? perPage
 ListPetPageNumbersOptions::final int? timeout
 ListPetsAfterOptions::ListPetsAfterOptions withCursor(String cursor)
-ListPetsAfterOptions::ListPetsAfterOptions({String? startingAfter, int? limit, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ListPetsAfterOptions::ListPetsAfterOptions({String? startingAfter, int? limit, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ListPetsAfterOptions::final CancellationToken? cancellationToken
+ListPetsAfterOptions::final List<String>? omitHeaders
 ListPetsAfterOptions::final Map<String, Object?>? rawBody
 ListPetsAfterOptions::final Map<String, String>? headers
 ListPetsAfterOptions::final String? rawQuery
+ListPetsAfterOptions::final String? requestUrl
 ListPetsAfterOptions::final String? startingAfter
 ListPetsAfterOptions::final int? limit
 ListPetsAfterOptions::final int? maxRetries
 ListPetsAfterOptions::final int? timeout
 LockedException::LockedException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
-LookupAccountOptions::LookupAccountOptions({required SecretString passphrase, SecretString? xAccountPin, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+LookupAccountOptions::LookupAccountOptions({required SecretString passphrase, SecretString? xAccountPin, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 LookupAccountOptions::final CancellationToken? cancellationToken
+LookupAccountOptions::final List<String>? omitHeaders
 LookupAccountOptions::final Map<String, Object?>? rawBody
 LookupAccountOptions::final Map<String, String>? headers
 LookupAccountOptions::final SecretString passphrase
 LookupAccountOptions::final SecretString? xAccountPin
 LookupAccountOptions::final String? rawQuery
+LookupAccountOptions::final String? requestUrl
 LookupAccountOptions::final int? maxRetries
 LookupAccountOptions::final int? timeout
 LooseListing::LooseListing copyWith({Object? members = copyUnset})
@@ -2262,11 +2458,17 @@ NoticeAcknowledgement::final bool ok
 NoticeAcknowledgement::int get hashCode
 NoticesApi::Future<ApiResult<NoticeAcknowledgement>> acknowledgeNoticeWithHttpInfo(AcknowledgeNoticeOptions? options)
 NoticesApi::Future<ApiResult<void>> attachNoticeImageWithHttpInfo(BodySource body, AttachNoticeImageOptions? options, [String? requestContentType])
+NoticesApi::Future<BuiltRequest> acknowledgeNoticeAsRequest(AcknowledgeNoticeOptions? options)
+NoticesApi::Future<BuiltRequest> attachNoticeImageAsRequest(BodySource body, AttachNoticeImageOptions? options, [String? requestContentType])
+NoticesApi::Future<ByteStream> acknowledgeNoticeWithStreamingResponse(AcknowledgeNoticeOptions? options)
 NoticesApi::Future<NoticeAcknowledgement> acknowledgeNotice(AcknowledgeNoticeOptions? options)
 NoticesApi::Future<void> attachNoticeImage(BodySource body, AttachNoticeImageOptions? options, [String? requestContentType])
 NoticesApi::NoticesApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
 NoticesApiInterface::Future<ApiResult<NoticeAcknowledgement>> acknowledgeNoticeWithHttpInfo(AcknowledgeNoticeOptions? options)
 NoticesApiInterface::Future<ApiResult<void>> attachNoticeImageWithHttpInfo(BodySource body, AttachNoticeImageOptions? options, [String? requestContentType])
+NoticesApiInterface::Future<BuiltRequest> acknowledgeNoticeAsRequest(AcknowledgeNoticeOptions? options)
+NoticesApiInterface::Future<BuiltRequest> attachNoticeImageAsRequest(BodySource body, AttachNoticeImageOptions? options, [String? requestContentType])
+NoticesApiInterface::Future<ByteStream> acknowledgeNoticeWithStreamingResponse(AcknowledgeNoticeOptions? options)
 NoticesApiInterface::Future<NoticeAcknowledgement> acknowledgeNotice(AcknowledgeNoticeOptions? options)
 NoticesApiInterface::Future<void> attachNoticeImage(BodySource body, AttachNoticeImageOptions? options, [String? requestContentType])
 NoticesApiInterface::NoticesApiInterface()
@@ -2385,11 +2587,13 @@ OpenIdConnectAuthenticator::String toString()
 OpenIdConnectAuthenticator::void invalidateAccessToken()
 OpenIdConnectAuthenticator::void invalidateRefusedToken(String refusedToken)
 OpenIdConnectAuthenticator::void setApiClient(ApiClient client)
-OptionsMemoOptions::OptionsMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+OptionsMemoOptions::OptionsMemoOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 OptionsMemoOptions::final CancellationToken? cancellationToken
+OptionsMemoOptions::final List<String>? omitHeaders
 OptionsMemoOptions::final Map<String, Object?>? rawBody
 OptionsMemoOptions::final Map<String, String>? headers
 OptionsMemoOptions::final String? rawQuery
+OptionsMemoOptions::final String? requestUrl
 OptionsMemoOptions::final int? maxRetries
 OptionsMemoOptions::final int? timeout
 OptionsMemoResponseHeaders::OptionsMemoResponseHeaders({String? allow})
@@ -2521,11 +2725,13 @@ ParcelSealKeyed::final String key
 ParcelSealKeyed::final String kind
 ParcelSealKeyed::int get hashCode
 PartnerAuthClientCredentialsAuthenticator::PartnerAuthClientCredentialsAuthenticator({required String host, String? clientId, String? clientSecret, Map<String, String>? environment})
-PatchMemoOptions::PatchMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+PatchMemoOptions::PatchMemoOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 PatchMemoOptions::final CancellationToken? cancellationToken
+PatchMemoOptions::final List<String>? omitHeaders
 PatchMemoOptions::final Map<String, Object?>? rawBody
 PatchMemoOptions::final Map<String, String>? headers
 PatchMemoOptions::final String? rawQuery
+PatchMemoOptions::final String? requestUrl
 PatchMemoOptions::final int? maxRetries
 PatchMemoOptions::final int? timeout
 PatchMemoResponseHeaders::PatchMemoResponseHeaders({int? xRevision, List<String>? xLabels, bool? xArchived, DateTime? xExpiresAt})
@@ -2639,11 +2845,101 @@ PetApi::Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(int petId, BodySourc
 PetApi::Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
 PetApi::Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options)
 PetApi::Future<ApiResult<void>> updatePetProfileWithHttpInfo(int petId, PetProfileUpdate petProfileUpdate, UpdatePetProfileOptions? options)
+PetApi::Future<BuiltRequest> addPetAsRequest(Pet pet, AddPetOptions? options)
+PetApi::Future<BuiltRequest> addPetLabelAsRequest(int petId, PetLabel petLabel, AddPetLabelOptions? options)
+PetApi::Future<BuiltRequest> addPetLabelFormAsRequest(int petId, AddPetLabelFormOptions options)
+PetApi::Future<BuiltRequest> addPetPhotosAsRequest(int petId, AddPetPhotosOptions options)
+PetApi::Future<BuiltRequest> addPetTreatmentAsRequest(int petId, PetTreatment petTreatment, AddPetTreatmentOptions? options)
+PetApi::Future<BuiltRequest> appendPetNoteAsRequest(int petId, AppendPetNoteOptions? options)
+PetApi::Future<BuiltRequest> attachPetFilesAsRequest(int petId, AttachPetFilesOptions options)
+PetApi::Future<BuiltRequest> attachPetImageAsRequest(int petId, AttachPetImageOptions options)
+PetApi::Future<BuiltRequest> createAdoptionAsRequest(Adoption adoption, CreateAdoptionOptions? options)
+PetApi::Future<BuiltRequest> deletePetAsRequest(int petId, DeletePetOptions? options)
+PetApi::Future<BuiltRequest> downloadPetDocumentAsRequest(int petId, int documentId, DownloadPetDocumentOptions? options)
+PetApi::Future<BuiltRequest> findPetsBornOnAsRequest(DateTime bornOn, FindPetsBornOnOptions? options)
+PetApi::Future<BuiltRequest> findPetsByStatusAsRequest(FindPetsByStatusOptions? options)
+PetApi::Future<BuiltRequest> getExternalPetInfoAsRequest(int petId, GetExternalPetInfoServer? server, GetExternalPetInfoOptions? options)
+PetApi::Future<BuiltRequest> getMultiServerPetInfoAsRequest(int petId, GetMultiServerPetInfoServer? server, GetMultiServerPetInfoOptions? options)
+PetApi::Future<BuiltRequest> getPetAvatarAsRequest(int petId, GetPetAvatarOptions? options)
+PetApi::Future<BuiltRequest> getPetAvatarThumbnailAsRequest(int petId, GetPetAvatarThumbnailOptions? options)
+PetApi::Future<BuiltRequest> getPetByIdAsRequest(int petId, GetPetByIdServer? server, GetPetByIdOptions? options)
+PetApi::Future<BuiltRequest> getPetByNameAsRequest(String name, GetPetByNameOptions options)
+PetApi::Future<BuiltRequest> getPetByNoteAsRequest(GetPetByNoteOptions options)
+PetApi::Future<BuiltRequest> getPetPassportAsRequest(int petId, GetPetPassportOptions? options)
+PetApi::Future<BuiltRequest> getPetPhotoAsRequest(int petId, int photoId, GetPetPhotoOptions? options)
+PetApi::Future<BuiltRequest> getPetPhotoJpegAsRequest(int petId, int photoId, GetPetPhotoJpegOptions? options)
+PetApi::Future<BuiltRequest> getPetPhotoPngAsRequest(int petId, int photoId, GetPetPhotoPngOptions? options)
+PetApi::Future<BuiltRequest> getPetSummaryAsRequest(int petId, DateTime asOf, GetPetSummaryOptions options)
+PetApi::Future<BuiltRequest> getPetTagAsRequest(int petId, String tagName, GetPetTagOptions? options)
+PetApi::Future<BuiltRequest> getStagingPetInfoAsRequest(int petId, GetStagingPetInfoServer? server, GetStagingPetInfoOptions? options)
+PetApi::Future<BuiltRequest> listPetArchiveAsRequest(ListPetArchiveOptions? options)
+PetApi::Future<BuiltRequest> listPetCatalogAsRequest(ListPetCatalogOptions? options)
+PetApi::Future<BuiltRequest> listPetEventsAsRequest(ListPetEventsOptions? options)
+PetApi::Future<BuiltRequest> listPetFeedAsRequest(ListPetFeedOptions? options)
+PetApi::Future<BuiltRequest> listPetMatchesAsRequest(ListPetMatchesOptions? options)
+PetApi::Future<BuiltRequest> listPetNextUrlAsRequest(ListPetNextUrlOptions? options)
+PetApi::Future<BuiltRequest> listPetNotesAsRequest(ListPetNotesOptions? options)
+PetApi::Future<BuiltRequest> listPetOffsetsAsRequest(ListPetOffsetsOptions? options)
+PetApi::Future<BuiltRequest> listPetPageNumbersAsRequest(ListPetPageNumbersOptions? options)
+PetApi::Future<BuiltRequest> listPetsAfterAsRequest(ListPetsAfterOptions? options)
+PetApi::Future<BuiltRequest> postNoteAsRequest(PostNoteRequest postNoteRequest, PostNoteOptions? options)
+PetApi::Future<BuiltRequest> postNoteXmlAsRequest(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options)
+PetApi::Future<BuiltRequest> readPetAsMachineAsRequest(int petId, ReadPetAsMachineOptions? options)
+PetApi::Future<BuiltRequest> recordPetCatalogEntryAsRequest(int petId, PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, RecordPetCatalogEntryOptions? options)
+PetApi::Future<BuiltRequest> registerPetWebhookAsRequest(int petId, RegisterPetWebhookOptions options)
+PetApi::Future<BuiltRequest> schedulePetReminderAsRequest(int petId, PetLabel? petLabel, SchedulePetReminderOptions options)
+PetApi::Future<BuiltRequest> searchPetsByOwnerAsRequest(SearchPetsByOwnerOptions options)
+PetApi::Future<BuiltRequest> setPetAvatarAsRequest(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options)
+PetApi::Future<BuiltRequest> setPetAvatarJpegAsRequest(int petId, BodySource body, SetPetAvatarJpegOptions? options)
+PetApi::Future<BuiltRequest> setPetAvatarPngAsRequest(int petId, BodySource body, SetPetAvatarPngOptions? options)
+PetApi::Future<BuiltRequest> setPetAvatarThumbnailAsRequest(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
+PetApi::Future<BuiltRequest> setPetPreferencesAsRequest(int petId, SetPetPreferencesOptions options)
+PetApi::Future<BuiltRequest> updatePetAsRequest(int petId, Pet pet, UpdatePetOptions? options)
+PetApi::Future<BuiltRequest> updatePetProfileAsRequest(int petId, PetProfileUpdate petProfileUpdate, UpdatePetProfileOptions? options)
+PetApi::Future<BuiltRequest> uploadPetCertificateAsRequest(int petId, UploadPetCertificateOptions options)
+PetApi::Future<BuiltRequest> uploadPetDocumentAsRequest(int petId, UploadPetDocumentOptions options)
+PetApi::Future<BuiltRequest> uploadPetDocumentOctetAsRequest(int petId, BodySource body, UploadPetDocumentOctetOptions? options)
+PetApi::Future<BuiltRequest> uploadPetScanAsRequest(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType])
+PetApi::Future<ByteStream> addPetPhotosWithStreamingResponse(int petId, AddPetPhotosOptions options)
+PetApi::Future<ByteStream> addPetTreatmentWithStreamingResponse(int petId, PetTreatment petTreatment, AddPetTreatmentOptions? options)
+PetApi::Future<ByteStream> addPetWithStreamingResponse(Pet pet, AddPetOptions? options)
+PetApi::Future<ByteStream> attachPetFilesWithStreamingResponse(int petId, AttachPetFilesOptions options)
+PetApi::Future<ByteStream> attachPetImageWithStreamingResponse(int petId, AttachPetImageOptions options)
+PetApi::Future<ByteStream> createAdoptionWithStreamingResponse(Adoption adoption, CreateAdoptionOptions? options)
 PetApi::Future<ByteStream> downloadPetDocument(int petId, int documentId, DownloadPetDocumentOptions? options)
+PetApi::Future<ByteStream> findPetsBornOnWithStreamingResponse(DateTime bornOn, FindPetsBornOnOptions? options)
+PetApi::Future<ByteStream> findPetsByStatusWithStreamingResponse(FindPetsByStatusOptions? options)
+PetApi::Future<ByteStream> getExternalPetInfoWithStreamingResponse(int petId, GetExternalPetInfoServer? server, GetExternalPetInfoOptions? options)
+PetApi::Future<ByteStream> getMultiServerPetInfoWithStreamingResponse(int petId, GetMultiServerPetInfoServer? server, GetMultiServerPetInfoOptions? options)
 PetApi::Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options)
+PetApi::Future<ByteStream> getPetAvatarThumbnailWithStreamingResponse(int petId, GetPetAvatarThumbnailOptions? options)
+PetApi::Future<ByteStream> getPetByIdWithStreamingResponse(int petId, GetPetByIdServer? server, GetPetByIdOptions? options)
+PetApi::Future<ByteStream> getPetByNameWithStreamingResponse(String name, GetPetByNameOptions options)
+PetApi::Future<ByteStream> getPetByNoteWithStreamingResponse(GetPetByNoteOptions options)
+PetApi::Future<ByteStream> getPetPassportWithStreamingResponse(int petId, GetPetPassportOptions? options)
 PetApi::Future<ByteStream> getPetPhoto(int petId, int photoId, GetPetPhotoOptions? options)
 PetApi::Future<ByteStream> getPetPhotoJpeg(int petId, int photoId, GetPetPhotoJpegOptions? options)
 PetApi::Future<ByteStream> getPetPhotoPng(int petId, int photoId, GetPetPhotoPngOptions? options)
+PetApi::Future<ByteStream> getPetSummaryWithStreamingResponse(int petId, DateTime asOf, GetPetSummaryOptions options)
+PetApi::Future<ByteStream> getPetTagWithStreamingResponse(int petId, String tagName, GetPetTagOptions? options)
+PetApi::Future<ByteStream> getStagingPetInfoWithStreamingResponse(int petId, GetStagingPetInfoServer? server, GetStagingPetInfoOptions? options)
+PetApi::Future<ByteStream> listPetArchiveWithStreamingResponse(ListPetArchiveOptions? options)
+PetApi::Future<ByteStream> listPetCatalogWithStreamingResponse(ListPetCatalogOptions? options)
+PetApi::Future<ByteStream> listPetEventsWithStreamingResponse(ListPetEventsOptions? options)
+PetApi::Future<ByteStream> listPetFeedWithStreamingResponse(ListPetFeedOptions? options)
+PetApi::Future<ByteStream> listPetMatchesWithStreamingResponse(ListPetMatchesOptions? options)
+PetApi::Future<ByteStream> listPetNextUrlWithStreamingResponse(ListPetNextUrlOptions? options)
+PetApi::Future<ByteStream> listPetNotesWithStreamingResponse(ListPetNotesOptions? options)
+PetApi::Future<ByteStream> listPetOffsetsWithStreamingResponse(ListPetOffsetsOptions? options)
+PetApi::Future<ByteStream> listPetPageNumbersWithStreamingResponse(ListPetPageNumbersOptions? options)
+PetApi::Future<ByteStream> listPetsAfterWithStreamingResponse(ListPetsAfterOptions? options)
+PetApi::Future<ByteStream> readPetAsMachineWithStreamingResponse(int petId, ReadPetAsMachineOptions? options)
+PetApi::Future<ByteStream> searchPetsByOwnerWithStreamingResponse(SearchPetsByOwnerOptions options)
+PetApi::Future<ByteStream> setPetPreferencesWithStreamingResponse(int petId, SetPetPreferencesOptions options)
+PetApi::Future<ByteStream> updatePetWithStreamingResponse(int petId, Pet pet, UpdatePetOptions? options)
+PetApi::Future<ByteStream> uploadPetCertificateWithStreamingResponse(int petId, UploadPetCertificateOptions options)
+PetApi::Future<ByteStream> uploadPetDocumentOctetWithStreamingResponse(int petId, BodySource body, UploadPetDocumentOctetOptions? options)
+PetApi::Future<ByteStream> uploadPetDocumentWithStreamingResponse(int petId, UploadPetDocumentOptions options)
 PetApi::Future<ByteStream> uploadPetScan(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType])
 PetApi::Future<List<Pet>> findPetsBornOn(DateTime bornOn, FindPetsBornOnOptions? options)
 PetApi::Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options)
@@ -2759,11 +3055,101 @@ PetApiInterface::Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(int petId, 
 PetApiInterface::Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
 PetApiInterface::Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options)
 PetApiInterface::Future<ApiResult<void>> updatePetProfileWithHttpInfo(int petId, PetProfileUpdate petProfileUpdate, UpdatePetProfileOptions? options)
+PetApiInterface::Future<BuiltRequest> addPetAsRequest(Pet pet, AddPetOptions? options)
+PetApiInterface::Future<BuiltRequest> addPetLabelAsRequest(int petId, PetLabel petLabel, AddPetLabelOptions? options)
+PetApiInterface::Future<BuiltRequest> addPetLabelFormAsRequest(int petId, AddPetLabelFormOptions options)
+PetApiInterface::Future<BuiltRequest> addPetPhotosAsRequest(int petId, AddPetPhotosOptions options)
+PetApiInterface::Future<BuiltRequest> addPetTreatmentAsRequest(int petId, PetTreatment petTreatment, AddPetTreatmentOptions? options)
+PetApiInterface::Future<BuiltRequest> appendPetNoteAsRequest(int petId, AppendPetNoteOptions? options)
+PetApiInterface::Future<BuiltRequest> attachPetFilesAsRequest(int petId, AttachPetFilesOptions options)
+PetApiInterface::Future<BuiltRequest> attachPetImageAsRequest(int petId, AttachPetImageOptions options)
+PetApiInterface::Future<BuiltRequest> createAdoptionAsRequest(Adoption adoption, CreateAdoptionOptions? options)
+PetApiInterface::Future<BuiltRequest> deletePetAsRequest(int petId, DeletePetOptions? options)
+PetApiInterface::Future<BuiltRequest> downloadPetDocumentAsRequest(int petId, int documentId, DownloadPetDocumentOptions? options)
+PetApiInterface::Future<BuiltRequest> findPetsBornOnAsRequest(DateTime bornOn, FindPetsBornOnOptions? options)
+PetApiInterface::Future<BuiltRequest> findPetsByStatusAsRequest(FindPetsByStatusOptions? options)
+PetApiInterface::Future<BuiltRequest> getExternalPetInfoAsRequest(int petId, GetExternalPetInfoServer? server, GetExternalPetInfoOptions? options)
+PetApiInterface::Future<BuiltRequest> getMultiServerPetInfoAsRequest(int petId, GetMultiServerPetInfoServer? server, GetMultiServerPetInfoOptions? options)
+PetApiInterface::Future<BuiltRequest> getPetAvatarAsRequest(int petId, GetPetAvatarOptions? options)
+PetApiInterface::Future<BuiltRequest> getPetAvatarThumbnailAsRequest(int petId, GetPetAvatarThumbnailOptions? options)
+PetApiInterface::Future<BuiltRequest> getPetByIdAsRequest(int petId, GetPetByIdServer? server, GetPetByIdOptions? options)
+PetApiInterface::Future<BuiltRequest> getPetByNameAsRequest(String name, GetPetByNameOptions options)
+PetApiInterface::Future<BuiltRequest> getPetByNoteAsRequest(GetPetByNoteOptions options)
+PetApiInterface::Future<BuiltRequest> getPetPassportAsRequest(int petId, GetPetPassportOptions? options)
+PetApiInterface::Future<BuiltRequest> getPetPhotoAsRequest(int petId, int photoId, GetPetPhotoOptions? options)
+PetApiInterface::Future<BuiltRequest> getPetPhotoJpegAsRequest(int petId, int photoId, GetPetPhotoJpegOptions? options)
+PetApiInterface::Future<BuiltRequest> getPetPhotoPngAsRequest(int petId, int photoId, GetPetPhotoPngOptions? options)
+PetApiInterface::Future<BuiltRequest> getPetSummaryAsRequest(int petId, DateTime asOf, GetPetSummaryOptions options)
+PetApiInterface::Future<BuiltRequest> getPetTagAsRequest(int petId, String tagName, GetPetTagOptions? options)
+PetApiInterface::Future<BuiltRequest> getStagingPetInfoAsRequest(int petId, GetStagingPetInfoServer? server, GetStagingPetInfoOptions? options)
+PetApiInterface::Future<BuiltRequest> listPetArchiveAsRequest(ListPetArchiveOptions? options)
+PetApiInterface::Future<BuiltRequest> listPetCatalogAsRequest(ListPetCatalogOptions? options)
+PetApiInterface::Future<BuiltRequest> listPetEventsAsRequest(ListPetEventsOptions? options)
+PetApiInterface::Future<BuiltRequest> listPetFeedAsRequest(ListPetFeedOptions? options)
+PetApiInterface::Future<BuiltRequest> listPetMatchesAsRequest(ListPetMatchesOptions? options)
+PetApiInterface::Future<BuiltRequest> listPetNextUrlAsRequest(ListPetNextUrlOptions? options)
+PetApiInterface::Future<BuiltRequest> listPetNotesAsRequest(ListPetNotesOptions? options)
+PetApiInterface::Future<BuiltRequest> listPetOffsetsAsRequest(ListPetOffsetsOptions? options)
+PetApiInterface::Future<BuiltRequest> listPetPageNumbersAsRequest(ListPetPageNumbersOptions? options)
+PetApiInterface::Future<BuiltRequest> listPetsAfterAsRequest(ListPetsAfterOptions? options)
+PetApiInterface::Future<BuiltRequest> postNoteAsRequest(PostNoteRequest postNoteRequest, PostNoteOptions? options)
+PetApiInterface::Future<BuiltRequest> postNoteXmlAsRequest(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options)
+PetApiInterface::Future<BuiltRequest> readPetAsMachineAsRequest(int petId, ReadPetAsMachineOptions? options)
+PetApiInterface::Future<BuiltRequest> recordPetCatalogEntryAsRequest(int petId, PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, RecordPetCatalogEntryOptions? options)
+PetApiInterface::Future<BuiltRequest> registerPetWebhookAsRequest(int petId, RegisterPetWebhookOptions options)
+PetApiInterface::Future<BuiltRequest> schedulePetReminderAsRequest(int petId, PetLabel? petLabel, SchedulePetReminderOptions options)
+PetApiInterface::Future<BuiltRequest> searchPetsByOwnerAsRequest(SearchPetsByOwnerOptions options)
+PetApiInterface::Future<BuiltRequest> setPetAvatarAsRequest(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options)
+PetApiInterface::Future<BuiltRequest> setPetAvatarJpegAsRequest(int petId, BodySource body, SetPetAvatarJpegOptions? options)
+PetApiInterface::Future<BuiltRequest> setPetAvatarPngAsRequest(int petId, BodySource body, SetPetAvatarPngOptions? options)
+PetApiInterface::Future<BuiltRequest> setPetAvatarThumbnailAsRequest(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
+PetApiInterface::Future<BuiltRequest> setPetPreferencesAsRequest(int petId, SetPetPreferencesOptions options)
+PetApiInterface::Future<BuiltRequest> updatePetAsRequest(int petId, Pet pet, UpdatePetOptions? options)
+PetApiInterface::Future<BuiltRequest> updatePetProfileAsRequest(int petId, PetProfileUpdate petProfileUpdate, UpdatePetProfileOptions? options)
+PetApiInterface::Future<BuiltRequest> uploadPetCertificateAsRequest(int petId, UploadPetCertificateOptions options)
+PetApiInterface::Future<BuiltRequest> uploadPetDocumentAsRequest(int petId, UploadPetDocumentOptions options)
+PetApiInterface::Future<BuiltRequest> uploadPetDocumentOctetAsRequest(int petId, BodySource body, UploadPetDocumentOctetOptions? options)
+PetApiInterface::Future<BuiltRequest> uploadPetScanAsRequest(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType])
+PetApiInterface::Future<ByteStream> addPetPhotosWithStreamingResponse(int petId, AddPetPhotosOptions options)
+PetApiInterface::Future<ByteStream> addPetTreatmentWithStreamingResponse(int petId, PetTreatment petTreatment, AddPetTreatmentOptions? options)
+PetApiInterface::Future<ByteStream> addPetWithStreamingResponse(Pet pet, AddPetOptions? options)
+PetApiInterface::Future<ByteStream> attachPetFilesWithStreamingResponse(int petId, AttachPetFilesOptions options)
+PetApiInterface::Future<ByteStream> attachPetImageWithStreamingResponse(int petId, AttachPetImageOptions options)
+PetApiInterface::Future<ByteStream> createAdoptionWithStreamingResponse(Adoption adoption, CreateAdoptionOptions? options)
 PetApiInterface::Future<ByteStream> downloadPetDocument(int petId, int documentId, DownloadPetDocumentOptions? options)
+PetApiInterface::Future<ByteStream> findPetsBornOnWithStreamingResponse(DateTime bornOn, FindPetsBornOnOptions? options)
+PetApiInterface::Future<ByteStream> findPetsByStatusWithStreamingResponse(FindPetsByStatusOptions? options)
+PetApiInterface::Future<ByteStream> getExternalPetInfoWithStreamingResponse(int petId, GetExternalPetInfoServer? server, GetExternalPetInfoOptions? options)
+PetApiInterface::Future<ByteStream> getMultiServerPetInfoWithStreamingResponse(int petId, GetMultiServerPetInfoServer? server, GetMultiServerPetInfoOptions? options)
 PetApiInterface::Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options)
+PetApiInterface::Future<ByteStream> getPetAvatarThumbnailWithStreamingResponse(int petId, GetPetAvatarThumbnailOptions? options)
+PetApiInterface::Future<ByteStream> getPetByIdWithStreamingResponse(int petId, GetPetByIdServer? server, GetPetByIdOptions? options)
+PetApiInterface::Future<ByteStream> getPetByNameWithStreamingResponse(String name, GetPetByNameOptions options)
+PetApiInterface::Future<ByteStream> getPetByNoteWithStreamingResponse(GetPetByNoteOptions options)
+PetApiInterface::Future<ByteStream> getPetPassportWithStreamingResponse(int petId, GetPetPassportOptions? options)
 PetApiInterface::Future<ByteStream> getPetPhoto(int petId, int photoId, GetPetPhotoOptions? options)
 PetApiInterface::Future<ByteStream> getPetPhotoJpeg(int petId, int photoId, GetPetPhotoJpegOptions? options)
 PetApiInterface::Future<ByteStream> getPetPhotoPng(int petId, int photoId, GetPetPhotoPngOptions? options)
+PetApiInterface::Future<ByteStream> getPetSummaryWithStreamingResponse(int petId, DateTime asOf, GetPetSummaryOptions options)
+PetApiInterface::Future<ByteStream> getPetTagWithStreamingResponse(int petId, String tagName, GetPetTagOptions? options)
+PetApiInterface::Future<ByteStream> getStagingPetInfoWithStreamingResponse(int petId, GetStagingPetInfoServer? server, GetStagingPetInfoOptions? options)
+PetApiInterface::Future<ByteStream> listPetArchiveWithStreamingResponse(ListPetArchiveOptions? options)
+PetApiInterface::Future<ByteStream> listPetCatalogWithStreamingResponse(ListPetCatalogOptions? options)
+PetApiInterface::Future<ByteStream> listPetEventsWithStreamingResponse(ListPetEventsOptions? options)
+PetApiInterface::Future<ByteStream> listPetFeedWithStreamingResponse(ListPetFeedOptions? options)
+PetApiInterface::Future<ByteStream> listPetMatchesWithStreamingResponse(ListPetMatchesOptions? options)
+PetApiInterface::Future<ByteStream> listPetNextUrlWithStreamingResponse(ListPetNextUrlOptions? options)
+PetApiInterface::Future<ByteStream> listPetNotesWithStreamingResponse(ListPetNotesOptions? options)
+PetApiInterface::Future<ByteStream> listPetOffsetsWithStreamingResponse(ListPetOffsetsOptions? options)
+PetApiInterface::Future<ByteStream> listPetPageNumbersWithStreamingResponse(ListPetPageNumbersOptions? options)
+PetApiInterface::Future<ByteStream> listPetsAfterWithStreamingResponse(ListPetsAfterOptions? options)
+PetApiInterface::Future<ByteStream> readPetAsMachineWithStreamingResponse(int petId, ReadPetAsMachineOptions? options)
+PetApiInterface::Future<ByteStream> searchPetsByOwnerWithStreamingResponse(SearchPetsByOwnerOptions options)
+PetApiInterface::Future<ByteStream> setPetPreferencesWithStreamingResponse(int petId, SetPetPreferencesOptions options)
+PetApiInterface::Future<ByteStream> updatePetWithStreamingResponse(int petId, Pet pet, UpdatePetOptions? options)
+PetApiInterface::Future<ByteStream> uploadPetCertificateWithStreamingResponse(int petId, UploadPetCertificateOptions options)
+PetApiInterface::Future<ByteStream> uploadPetDocumentOctetWithStreamingResponse(int petId, BodySource body, UploadPetDocumentOctetOptions? options)
+PetApiInterface::Future<ByteStream> uploadPetDocumentWithStreamingResponse(int petId, UploadPetDocumentOptions options)
 PetApiInterface::Future<ByteStream> uploadPetScan(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType])
 PetApiInterface::Future<List<Pet>> findPetsBornOn(DateTime bornOn, FindPetsBornOnOptions? options)
 PetApiInterface::Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options)
@@ -3125,29 +3511,35 @@ PhotoMetadataLocation::bool ==(Object other)
 PhotoMetadataLocation::final double? lat
 PhotoMetadataLocation::final double? lng
 PhotoMetadataLocation::int get hashCode
-PingHealthOptions::PingHealthOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+PingHealthOptions::PingHealthOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 PingHealthOptions::final CancellationToken? cancellationToken
+PingHealthOptions::final List<String>? omitHeaders
 PingHealthOptions::final Map<String, Object?>? rawBody
 PingHealthOptions::final Map<String, String>? headers
 PingHealthOptions::final String? rawQuery
+PingHealthOptions::final String? requestUrl
 PingHealthOptions::final int? maxRetries
 PingHealthOptions::final int? timeout
 PkceAuthAuthorizationCodeAuthenticator::PkceAuthAuthorizationCodeAuthenticator({required String host, String? clientId, String? clientSecret, String? redirectUri, Map<String, String>? environment})
 PkceAuthImplicitAuthenticator::PkceAuthImplicitAuthenticator({required String host, String? clientId, Map<String, String>? environment})
-PlaceOrderOptions::PlaceOrderOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+PlaceOrderOptions::PlaceOrderOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 PlaceOrderOptions::final CancellationToken? cancellationToken
+PlaceOrderOptions::final List<String>? omitHeaders
 PlaceOrderOptions::final Map<String, Object?>? rawBody
 PlaceOrderOptions::final Map<String, String>? headers
 PlaceOrderOptions::final String? rawQuery
+PlaceOrderOptions::final String? requestUrl
 PlaceOrderOptions::final int? maxRetries
 PlaceOrderOptions::final int? timeout
-PlanShelvesOptions::PlanShelvesOptions({required Map<String, ShelfSlot> slots, Map<String, List<ShelfLabel>>? labels, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+PlanShelvesOptions::PlanShelvesOptions({required Map<String, ShelfSlot> slots, Map<String, List<ShelfLabel>>? labels, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 PlanShelvesOptions::final CancellationToken? cancellationToken
+PlanShelvesOptions::final List<String>? omitHeaders
 PlanShelvesOptions::final Map<String, List<ShelfLabel>>? labels
 PlanShelvesOptions::final Map<String, Object?>? rawBody
 PlanShelvesOptions::final Map<String, ShelfSlot> slots
 PlanShelvesOptions::final Map<String, String>? headers
 PlanShelvesOptions::final String? rawQuery
+PlanShelvesOptions::final String? requestUrl
 PlanShelvesOptions::final int? maxRetries
 PlanShelvesOptions::final int? timeout
 PlanShelvesRequest::Map<String, dynamic> toJson()
@@ -3175,11 +3567,13 @@ PortExposure::bool ==(Object other)
 PortExposure::final Map<String, Map<String, Object>>? exposedPorts
 PortExposure::final Object? marker
 PortExposure::int get hashCode
-PostNoteOptions::PostNoteOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+PostNoteOptions::PostNoteOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 PostNoteOptions::final CancellationToken? cancellationToken
+PostNoteOptions::final List<String>? omitHeaders
 PostNoteOptions::final Map<String, Object?>? rawBody
 PostNoteOptions::final Map<String, String>? headers
 PostNoteOptions::final String? rawQuery
+PostNoteOptions::final String? requestUrl
 PostNoteOptions::final int? maxRetries
 PostNoteOptions::final int? timeout
 PostNoteRequest::Map<String, dynamic> toJson()
@@ -3190,11 +3584,13 @@ PostNoteRequest::String toString()
 PostNoteRequest::bool ==(Object other)
 PostNoteRequest::final String text
 PostNoteRequest::int get hashCode
-PostNoteXmlOptions::PostNoteXmlOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+PostNoteXmlOptions::PostNoteXmlOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 PostNoteXmlOptions::final CancellationToken? cancellationToken
+PostNoteXmlOptions::final List<String>? omitHeaders
 PostNoteXmlOptions::final Map<String, Object?>? rawBody
 PostNoteXmlOptions::final Map<String, String>? headers
 PostNoteXmlOptions::final String? rawQuery
+PostNoteXmlOptions::final String? requestUrl
 PostNoteXmlOptions::final int? maxRetries
 PostNoteXmlOptions::final int? timeout
 PriceBounds::Map<String, dynamic> toJson()
@@ -3213,11 +3609,13 @@ Priority::enum value number3
 Priority::final int value
 Priority::int toJson()
 Priority::static Priority fromJson(int value)
-ProbeHealthOptions::ProbeHealthOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ProbeHealthOptions::ProbeHealthOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ProbeHealthOptions::final CancellationToken? cancellationToken
+ProbeHealthOptions::final List<String>? omitHeaders
 ProbeHealthOptions::final Map<String, Object?>? rawBody
 ProbeHealthOptions::final Map<String, String>? headers
 ProbeHealthOptions::final String? rawQuery
+ProbeHealthOptions::final String? requestUrl
 ProbeHealthOptions::final int? maxRetries
 ProbeHealthOptions::final int? timeout
 ProbeHealthProbeParameter::Object? get actualInstance
@@ -3239,6 +3637,18 @@ ProblemsApi::Future<ApiResult<Result>> getProjectWithHttpInfo(String projectId, 
 ProblemsApi::Future<ApiResult<Result>> getRangeWithHttpInfo(String rangeId, GetRangeOptions? options)
 ProblemsApi::Future<ApiResult<Result>> getUpstreamWithHttpInfo(String upstreamId, GetUpstreamOptions? options)
 ProblemsApi::Future<ApiResult<Result>> takeLockWithHttpInfo(String lockId, TakeLockOptions? options)
+ProblemsApi::Future<BuiltRequest> getFallbackAsRequest(String fallbackId, GetFallbackOptions? options)
+ProblemsApi::Future<BuiltRequest> getMemberAsRequest(String memberId, GetMemberOptions? options)
+ProblemsApi::Future<BuiltRequest> getProjectAsRequest(String projectId, GetProjectOptions? options)
+ProblemsApi::Future<BuiltRequest> getRangeAsRequest(String rangeId, GetRangeOptions? options)
+ProblemsApi::Future<BuiltRequest> getUpstreamAsRequest(String upstreamId, GetUpstreamOptions? options)
+ProblemsApi::Future<BuiltRequest> takeLockAsRequest(String lockId, TakeLockOptions? options)
+ProblemsApi::Future<ByteStream> getFallbackWithStreamingResponse(String fallbackId, GetFallbackOptions? options)
+ProblemsApi::Future<ByteStream> getMemberWithStreamingResponse(String memberId, GetMemberOptions? options)
+ProblemsApi::Future<ByteStream> getProjectWithStreamingResponse(String projectId, GetProjectOptions? options)
+ProblemsApi::Future<ByteStream> getRangeWithStreamingResponse(String rangeId, GetRangeOptions? options)
+ProblemsApi::Future<ByteStream> getUpstreamWithStreamingResponse(String upstreamId, GetUpstreamOptions? options)
+ProblemsApi::Future<ByteStream> takeLockWithStreamingResponse(String lockId, TakeLockOptions? options)
 ProblemsApi::Future<Result> getFallback(String fallbackId, GetFallbackOptions? options)
 ProblemsApi::Future<Result> getMember(String memberId, GetMemberOptions? options)
 ProblemsApi::Future<Result> getProject(String projectId, GetProjectOptions? options)
@@ -3252,6 +3662,18 @@ ProblemsApiInterface::Future<ApiResult<Result>> getProjectWithHttpInfo(String pr
 ProblemsApiInterface::Future<ApiResult<Result>> getRangeWithHttpInfo(String rangeId, GetRangeOptions? options)
 ProblemsApiInterface::Future<ApiResult<Result>> getUpstreamWithHttpInfo(String upstreamId, GetUpstreamOptions? options)
 ProblemsApiInterface::Future<ApiResult<Result>> takeLockWithHttpInfo(String lockId, TakeLockOptions? options)
+ProblemsApiInterface::Future<BuiltRequest> getFallbackAsRequest(String fallbackId, GetFallbackOptions? options)
+ProblemsApiInterface::Future<BuiltRequest> getMemberAsRequest(String memberId, GetMemberOptions? options)
+ProblemsApiInterface::Future<BuiltRequest> getProjectAsRequest(String projectId, GetProjectOptions? options)
+ProblemsApiInterface::Future<BuiltRequest> getRangeAsRequest(String rangeId, GetRangeOptions? options)
+ProblemsApiInterface::Future<BuiltRequest> getUpstreamAsRequest(String upstreamId, GetUpstreamOptions? options)
+ProblemsApiInterface::Future<BuiltRequest> takeLockAsRequest(String lockId, TakeLockOptions? options)
+ProblemsApiInterface::Future<ByteStream> getFallbackWithStreamingResponse(String fallbackId, GetFallbackOptions? options)
+ProblemsApiInterface::Future<ByteStream> getMemberWithStreamingResponse(String memberId, GetMemberOptions? options)
+ProblemsApiInterface::Future<ByteStream> getProjectWithStreamingResponse(String projectId, GetProjectOptions? options)
+ProblemsApiInterface::Future<ByteStream> getRangeWithStreamingResponse(String rangeId, GetRangeOptions? options)
+ProblemsApiInterface::Future<ByteStream> getUpstreamWithStreamingResponse(String upstreamId, GetUpstreamOptions? options)
+ProblemsApiInterface::Future<ByteStream> takeLockWithStreamingResponse(String lockId, TakeLockOptions? options)
 ProblemsApiInterface::Future<Result> getFallback(String fallbackId, GetFallbackOptions? options)
 ProblemsApiInterface::Future<Result> getMember(String memberId, GetMemberOptions? options)
 ProblemsApiInterface::Future<Result> getProject(String projectId, GetProjectOptions? options)
@@ -3305,11 +3727,13 @@ Rank::enum value medium
 Rank::final int value
 Rank::int toJson()
 Rank::static Rank fromJson(int value)
-ReadPetAsMachineOptions::ReadPetAsMachineOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ReadPetAsMachineOptions::ReadPetAsMachineOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ReadPetAsMachineOptions::final CancellationToken? cancellationToken
+ReadPetAsMachineOptions::final List<String>? omitHeaders
 ReadPetAsMachineOptions::final Map<String, Object?>? rawBody
 ReadPetAsMachineOptions::final Map<String, String>? headers
 ReadPetAsMachineOptions::final String? rawQuery
+ReadPetAsMachineOptions::final String? requestUrl
 ReadPetAsMachineOptions::final int? maxRetries
 ReadPetAsMachineOptions::final int? timeout
 Reading::Map<String, dynamic> toJson()
@@ -3362,11 +3786,13 @@ ReadingShape::String toString()
 ReadingShape::T? valueOf<T>()
 ReadingShape::bool ==(Object other)
 ReadingShape::int get hashCode
-RecordPetCatalogEntryOptions::RecordPetCatalogEntryOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+RecordPetCatalogEntryOptions::RecordPetCatalogEntryOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 RecordPetCatalogEntryOptions::final CancellationToken? cancellationToken
+RecordPetCatalogEntryOptions::final List<String>? omitHeaders
 RecordPetCatalogEntryOptions::final Map<String, Object?>? rawBody
 RecordPetCatalogEntryOptions::final Map<String, String>? headers
 RecordPetCatalogEntryOptions::final String? rawQuery
+RecordPetCatalogEntryOptions::final String? requestUrl
 RecordPetCatalogEntryOptions::final int? maxRetries
 RecordPetCatalogEntryOptions::final int? timeout
 Reference::Object? get actualInstance
@@ -3382,14 +3808,16 @@ Reference::bool get isInt
 Reference::bool get isString
 Reference::int get hashCode
 Reference::int? get asInt
-RegisterPetWebhookOptions::RegisterPetWebhookOptions({required String callbackUri, required String url, Object? filter, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+RegisterPetWebhookOptions::RegisterPetWebhookOptions({required String callbackUri, required String url, Object? filter, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 RegisterPetWebhookOptions::final CancellationToken? cancellationToken
+RegisterPetWebhookOptions::final List<String>? omitHeaders
 RegisterPetWebhookOptions::final Map<String, Object?>? rawBody
 RegisterPetWebhookOptions::final Map<String, String>? headers
 RegisterPetWebhookOptions::final Object? filter
 RegisterPetWebhookOptions::final String callbackUri
 RegisterPetWebhookOptions::final String url
 RegisterPetWebhookOptions::final String? rawQuery
+RegisterPetWebhookOptions::final String? requestUrl
 RegisterPetWebhookOptions::final int? maxRetries
 RegisterPetWebhookOptions::final int? timeout
 RegisterPetWebhookRequest::Map<String, dynamic> toJson()
@@ -3422,8 +3850,9 @@ RejectedRequest::int get hashCode
 RejectedRequestException::RejectedRequest? get errorBody
 RejectedRequestException::RejectedRequestException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, RejectedRequest? errorBody, Object? cause, String? requestMethod, String? requestPath})
 RejectedRequestException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
-RequestOptions::RequestOptions({int? timeout, int? maxRetries, CancellationToken? cancellationToken})
+RequestOptions::RequestOptions({int? timeout, int? maxRetries, List<String>? omitHeaders, CancellationToken? cancellationToken})
 RequestOptions::final CancellationToken? cancellationToken
+RequestOptions::final List<String>? omitHeaders
 RequestOptions::final int? maxRetries
 RequestOptions::final int? timeout
 RequestTimeoutException::RequestTimeoutException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
@@ -3454,11 +3883,13 @@ ReservationReceipt::final DateTime expiresAt
 ReservationReceipt::final String receiptCode
 ReservationReceipt::final TreatmentChoice? treatment
 ReservationReceipt::int get hashCode
-ReserveStockOptions::ReserveStockOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ReserveStockOptions::ReserveStockOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 ReserveStockOptions::final CancellationToken? cancellationToken
+ReserveStockOptions::final List<String>? omitHeaders
 ReserveStockOptions::final Map<String, Object?>? rawBody
 ReserveStockOptions::final Map<String, String>? headers
 ReserveStockOptions::final String? rawQuery
+ReserveStockOptions::final String? requestUrl
 ReserveStockOptions::final int? maxRetries
 ReserveStockOptions::final int? timeout
 ReserveStockResponse::Object? get actualInstance
@@ -3561,28 +3992,33 @@ Runtime::String toString()
 Runtime::bool ==(Object other)
 Runtime::final String? path
 Runtime::int get hashCode
-SchedulePetReminderOptions::SchedulePetReminderOptions({required String channel, int? snoozeMinutes, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+SchedulePetReminderOptions::SchedulePetReminderOptions({required String channel, int? snoozeMinutes, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 SchedulePetReminderOptions::final CancellationToken? cancellationToken
+SchedulePetReminderOptions::final List<String>? omitHeaders
 SchedulePetReminderOptions::final Map<String, Object?>? rawBody
 SchedulePetReminderOptions::final Map<String, String>? headers
 SchedulePetReminderOptions::final String channel
 SchedulePetReminderOptions::final String? rawQuery
+SchedulePetReminderOptions::final String? requestUrl
 SchedulePetReminderOptions::final int? maxRetries
 SchedulePetReminderOptions::final int? snoozeMinutes
 SchedulePetReminderOptions::final int? timeout
 ScopedTokenRequesting::Authenticator withScopes(List<String> scopes)
 ScopedTokenRequesting::ScopedTokenRequesting()
-SearchDocumentsOptions::SearchDocumentsOptions({List<String>? contentTypes, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+SearchDocumentsOptions::SearchDocumentsOptions({List<String>? contentTypes, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 SearchDocumentsOptions::final CancellationToken? cancellationToken
 SearchDocumentsOptions::final List<String>? contentTypes
+SearchDocumentsOptions::final List<String>? omitHeaders
 SearchDocumentsOptions::final Map<String, Object?>? rawBody
 SearchDocumentsOptions::final Map<String, String>? headers
 SearchDocumentsOptions::final String? rawQuery
+SearchDocumentsOptions::final String? requestUrl
 SearchDocumentsOptions::final int? maxRetries
 SearchDocumentsOptions::final int? timeout
 SearchPetsByOwnerOptions::SearchPetsByOwnerOptions withCursor(String cursor)
-SearchPetsByOwnerOptions::SearchPetsByOwnerOptions({required String owner, List<String>? tags, List<int>? ids, List<Tag>? owners, String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+SearchPetsByOwnerOptions::SearchPetsByOwnerOptions({required String owner, List<String>? tags, List<int>? ids, List<Tag>? owners, String? cursor, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 SearchPetsByOwnerOptions::final CancellationToken? cancellationToken
+SearchPetsByOwnerOptions::final List<String>? omitHeaders
 SearchPetsByOwnerOptions::final List<String>? tags
 SearchPetsByOwnerOptions::final List<Tag>? owners
 SearchPetsByOwnerOptions::final List<int>? ids
@@ -3591,17 +4027,20 @@ SearchPetsByOwnerOptions::final Map<String, String>? headers
 SearchPetsByOwnerOptions::final String owner
 SearchPetsByOwnerOptions::final String? cursor
 SearchPetsByOwnerOptions::final String? rawQuery
+SearchPetsByOwnerOptions::final String? requestUrl
 SearchPetsByOwnerOptions::final int? maxRetries
 SearchPetsByOwnerOptions::final int? timeout
-SearchStoreOptions::SearchStoreOptions({PhotoMetadata? q, List<String>? labels, String? at, Map<String, String>? xFilter, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+SearchStoreOptions::SearchStoreOptions({PhotoMetadata? q, List<String>? labels, String? at, Map<String, String>? xFilter, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 SearchStoreOptions::final CancellationToken? cancellationToken
 SearchStoreOptions::final List<String>? labels
+SearchStoreOptions::final List<String>? omitHeaders
 SearchStoreOptions::final Map<String, Object?>? rawBody
 SearchStoreOptions::final Map<String, String>? headers
 SearchStoreOptions::final Map<String, String>? xFilter
 SearchStoreOptions::final PhotoMetadata? q
 SearchStoreOptions::final String? at
 SearchStoreOptions::final String? rawQuery
+SearchStoreOptions::final String? requestUrl
 SearchStoreOptions::final int? maxRetries
 SearchStoreOptions::final int? timeout
 SecretString::SecretString(String _value)
@@ -3662,25 +4101,31 @@ ServerVariable::int get hashCode
 ServiceTokenAuthenticator::ServiceTokenAuthenticator({required String host, String? token, FutureOr<String> Function()? tokenProvider, Map<String, String>? environment})
 ServiceUnavailableException::ServiceUnavailableException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 SessionCookieAuthenticator::SessionCookieAuthenticator({required String host, String? apiKey, String Function()? apiKeyProvider, Map<String, String>? environment})
-SetPetAvatarJpegOptions::SetPetAvatarJpegOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+SetPetAvatarJpegOptions::SetPetAvatarJpegOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 SetPetAvatarJpegOptions::final CancellationToken? cancellationToken
+SetPetAvatarJpegOptions::final List<String>? omitHeaders
 SetPetAvatarJpegOptions::final Map<String, Object?>? rawBody
 SetPetAvatarJpegOptions::final Map<String, String>? headers
 SetPetAvatarJpegOptions::final String? rawQuery
+SetPetAvatarJpegOptions::final String? requestUrl
 SetPetAvatarJpegOptions::final int? maxRetries
 SetPetAvatarJpegOptions::final int? timeout
-SetPetAvatarOptions::SetPetAvatarOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+SetPetAvatarOptions::SetPetAvatarOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 SetPetAvatarOptions::final CancellationToken? cancellationToken
+SetPetAvatarOptions::final List<String>? omitHeaders
 SetPetAvatarOptions::final Map<String, Object?>? rawBody
 SetPetAvatarOptions::final Map<String, String>? headers
 SetPetAvatarOptions::final String? rawQuery
+SetPetAvatarOptions::final String? requestUrl
 SetPetAvatarOptions::final int? maxRetries
 SetPetAvatarOptions::final int? timeout
-SetPetAvatarPngOptions::SetPetAvatarPngOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+SetPetAvatarPngOptions::SetPetAvatarPngOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 SetPetAvatarPngOptions::final CancellationToken? cancellationToken
+SetPetAvatarPngOptions::final List<String>? omitHeaders
 SetPetAvatarPngOptions::final Map<String, Object?>? rawBody
 SetPetAvatarPngOptions::final Map<String, String>? headers
 SetPetAvatarPngOptions::final String? rawQuery
+SetPetAvatarPngOptions::final String? requestUrl
 SetPetAvatarPngOptions::final int? maxRetries
 SetPetAvatarPngOptions::final int? timeout
 SetPetAvatarRequest::Map<String, dynamic> toJson()
@@ -3692,11 +4137,13 @@ SetPetAvatarRequest::bool ==(Object other)
 SetPetAvatarRequest::final String mimeType
 SetPetAvatarRequest::final Uint8List data
 SetPetAvatarRequest::int get hashCode
-SetPetAvatarThumbnailOptions::SetPetAvatarThumbnailOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+SetPetAvatarThumbnailOptions::SetPetAvatarThumbnailOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 SetPetAvatarThumbnailOptions::final CancellationToken? cancellationToken
+SetPetAvatarThumbnailOptions::final List<String>? omitHeaders
 SetPetAvatarThumbnailOptions::final Map<String, Object?>? rawBody
 SetPetAvatarThumbnailOptions::final Map<String, String>? headers
 SetPetAvatarThumbnailOptions::final String? rawQuery
+SetPetAvatarThumbnailOptions::final String? requestUrl
 SetPetAvatarThumbnailOptions::final int? maxRetries
 SetPetAvatarThumbnailOptions::final int? timeout
 SetPetAvatarThumbnailRequest::Object? get actualInstance
@@ -3706,13 +4153,14 @@ SetPetAvatarThumbnailRequest::SetPetAvatarThumbnailRequest.fromJson(Object? json
 SetPetAvatarThumbnailRequest::String toString()
 SetPetAvatarThumbnailRequest::bool ==(Object other)
 SetPetAvatarThumbnailRequest::int get hashCode
-SetPetPreferencesOptions::SetPetPreferencesOptions({required String nickname, List<String>? tags, String? note, DateTime? renewalDate, DateTime? reminder, int? intervalDays, double? ratio, bool? urgent, Duration? snooze, String? route, List<String>? aliases, Map<String, int>? limits, List<String>? labels, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+SetPetPreferencesOptions::SetPetPreferencesOptions({required String nickname, List<String>? tags, String? note, DateTime? renewalDate, DateTime? reminder, int? intervalDays, double? ratio, bool? urgent, Duration? snooze, String? route, List<String>? aliases, Map<String, int>? limits, List<String>? labels, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 SetPetPreferencesOptions::final CancellationToken? cancellationToken
 SetPetPreferencesOptions::final DateTime? reminder
 SetPetPreferencesOptions::final DateTime? renewalDate
 SetPetPreferencesOptions::final Duration? snooze
 SetPetPreferencesOptions::final List<String>? aliases
 SetPetPreferencesOptions::final List<String>? labels
+SetPetPreferencesOptions::final List<String>? omitHeaders
 SetPetPreferencesOptions::final List<String>? tags
 SetPetPreferencesOptions::final Map<String, Object?>? rawBody
 SetPetPreferencesOptions::final Map<String, String>? headers
@@ -3720,6 +4168,7 @@ SetPetPreferencesOptions::final Map<String, int>? limits
 SetPetPreferencesOptions::final String nickname
 SetPetPreferencesOptions::final String? note
 SetPetPreferencesOptions::final String? rawQuery
+SetPetPreferencesOptions::final String? requestUrl
 SetPetPreferencesOptions::final String? route
 SetPetPreferencesOptions::final bool? urgent
 SetPetPreferencesOptions::final double? ratio
@@ -3958,6 +4407,85 @@ StoreApi::Future<ApiResult<void>> submitAllowanceWithHttpInfo(Allowance allowanc
 StoreApi::Future<ApiResult<void>> submitTicket_0WithHttpInfo(SubmitTicket0Options? options)
 StoreApi::Future<ApiResult<void>> traceMemoWithHttpInfo(String memoId, TraceMemoOptions? options)
 StoreApi::Future<AuditShelvesResponse> auditShelves(AuditShelvesOptions? options)
+StoreApi::Future<BuiltRequest> auditShelvesAsRequest(AuditShelvesOptions? options)
+StoreApi::Future<BuiltRequest> auditr153AsRequest(AUDITR153Options? options)
+StoreApi::Future<BuiltRequest> countShelvesAsRequest(CountShelvesOptions? options)
+StoreApi::Future<BuiltRequest> createAccountAsRequest(Account account, CreateAccountOptions? options)
+StoreApi::Future<BuiltRequest> deleteOrderAsRequest(int orderId, DeleteOrderOptions? options)
+StoreApi::Future<BuiltRequest> exportOrderLinesStreamAsRequest(ExportOrderLinesOptions? options, [StreamOptions? streamOptions])
+StoreApi::Future<BuiltRequest> exportOrderPartsStreamAsRequest(ExportOrderPartsOptions? options, [StreamOptions? streamOptions])
+StoreApi::Future<BuiltRequest> exportOrdersSequenceStreamAsRequest(ExportOrdersSequenceOptions? options, [StreamOptions? streamOptions])
+StoreApi::Future<BuiltRequest> exportOrdersStreamAsRequest(ExportOrdersOptions? options, [StreamOptions? streamOptions])
+StoreApi::Future<BuiltRequest> followOrdersAsRequest(FollowOrdersOptions? options)
+StoreApi::Future<BuiltRequest> followOrdersStreamAsRequest(FollowOrdersOptions? options, [StreamOptions? streamOptions])
+StoreApi::Future<BuiltRequest> getAuditTrailAsRequest(GetAuditTrailOptions? options)
+StoreApi::Future<BuiltRequest> getBySwatchAsRequest(Swatch pathSwatch, GetBySwatchOptions? options)
+StoreApi::Future<BuiltRequest> getDefaultsAsRequest(GetDefaultsOptions? options)
+StoreApi::Future<BuiltRequest> getDepartmentAsRequest(GetDepartmentOptions? options)
+StoreApi::Future<BuiltRequest> getGroupedCategoriesAsRequest(GetGroupedCategoriesOptions? options)
+StoreApi::Future<BuiltRequest> getInventoryAsRequest(GetInventoryOptions? options)
+StoreApi::Future<BuiltRequest> getLedgerEntryAsRequest(String accountId, String pathParam, GetLedgerEntryOptions? options)
+StoreApi::Future<BuiltRequest> getMatrixAsRequest(GetMatrixOptions? options)
+StoreApi::Future<BuiltRequest> getMemoAsRequest(String memoId, GetMemoServer? server, GetMemoOptions? options)
+StoreApi::Future<BuiltRequest> getNativeAmountAsRequest(GetNativeAmountOptions? options)
+StoreApi::Future<BuiltRequest> getNativeValuesAsRequest(GetNativeValuesOptions? options)
+StoreApi::Future<BuiltRequest> getOrderByIdAsRequest(int orderId, GetOrderByIdOptions? options)
+StoreApi::Future<BuiltRequest> getOrderByTrackingIdAsRequest(UuidValue trackingId, GetOrderByTrackingIdOptions options)
+StoreApi::Future<BuiltRequest> getStockItemAsRequest(GetStockItemOptions? options)
+StoreApi::Future<BuiltRequest> getSwatchAsRequest(GetSwatchOptions? options)
+StoreApi::Future<BuiltRequest> getSwatchGroupsAsRequest(GetSwatchGroupsOptions? options)
+StoreApi::Future<BuiltRequest> getTimestampGroupsAsRequest(GetTimestampGroupsOptions? options)
+StoreApi::Future<BuiltRequest> getTreeAsRequest(GetTreeOptions? options)
+StoreApi::Future<BuiltRequest> getWorkspaceAsRequest(String quote, GetWorkspaceOptions options)
+StoreApi::Future<BuiltRequest> headMemoAsRequest(String memoId, HeadMemoOptions? options)
+StoreApi::Future<BuiltRequest> listNativeAmountsAsRequest(ListNativeAmountsOptions? options)
+StoreApi::Future<BuiltRequest> lookupAccountAsRequest(LookupAccountOptions options)
+StoreApi::Future<BuiltRequest> optionsMemoAsRequest(String memoId, OptionsMemoOptions? options)
+StoreApi::Future<BuiltRequest> patchMemoAsRequest(String memoId, Memo memo, PatchMemoOptions? options)
+StoreApi::Future<BuiltRequest> placeOrderAsRequest(Order? order, PlaceOrderOptions? options)
+StoreApi::Future<BuiltRequest> planShelvesAsRequest(PlanShelvesOptions options)
+StoreApi::Future<BuiltRequest> reserveStockAsRequest(ReserveStockOptions? options)
+StoreApi::Future<BuiltRequest> searchStoreAsRequest(SearchStoreOptions? options)
+StoreApi::Future<BuiltRequest> submitAllowanceAsRequest(Allowance allowance, SubmitAllowanceOptions? options)
+StoreApi::Future<BuiltRequest> submitTicketAsRequest(SubmitTicket submitTicket, SubmitTicketOptions? options)
+StoreApi::Future<BuiltRequest> submitTicket_0AsRequest(SubmitTicket0Options? options)
+StoreApi::Future<BuiltRequest> ticketsSettingsAsRequest(String ticketCode, TicketsSettingsOptions? options)
+StoreApi::Future<BuiltRequest> traceMemoAsRequest(String memoId, TraceMemoOptions? options)
+StoreApi::Future<BuiltRequest> watchNoticesStreamAsRequest(WatchNoticesOptions? options, [StreamOptions? streamOptions])
+StoreApi::Future<BuiltRequest> watchOrderEnvelopesStreamAsRequest(WatchOrderEnvelopesOptions? options, [StreamOptions? streamOptions])
+StoreApi::Future<BuiltRequest> watchOrdersStreamAsRequest(WatchOrdersOptions? options, [StreamOptions? streamOptions])
+StoreApi::Future<ByteStream> auditShelvesWithStreamingResponse(AuditShelvesOptions? options)
+StoreApi::Future<ByteStream> countShelvesWithStreamingResponse(CountShelvesOptions? options)
+StoreApi::Future<ByteStream> createAccountWithStreamingResponse(Account account, CreateAccountOptions? options)
+StoreApi::Future<ByteStream> followOrdersWithStreamingResponse(FollowOrdersOptions? options)
+StoreApi::Future<ByteStream> getAuditTrailWithStreamingResponse(GetAuditTrailOptions? options)
+StoreApi::Future<ByteStream> getBySwatchWithStreamingResponse(Swatch pathSwatch, GetBySwatchOptions? options)
+StoreApi::Future<ByteStream> getDefaultsWithStreamingResponse(GetDefaultsOptions? options)
+StoreApi::Future<ByteStream> getDepartmentWithStreamingResponse(GetDepartmentOptions? options)
+StoreApi::Future<ByteStream> getGroupedCategoriesWithStreamingResponse(GetGroupedCategoriesOptions? options)
+StoreApi::Future<ByteStream> getInventoryWithStreamingResponse(GetInventoryOptions? options)
+StoreApi::Future<ByteStream> getLedgerEntryWithStreamingResponse(String accountId, String pathParam, GetLedgerEntryOptions? options)
+StoreApi::Future<ByteStream> getMatrixWithStreamingResponse(GetMatrixOptions? options)
+StoreApi::Future<ByteStream> getMemoWithStreamingResponse(String memoId, GetMemoServer? server, GetMemoOptions? options)
+StoreApi::Future<ByteStream> getNativeAmountWithStreamingResponse(GetNativeAmountOptions? options)
+StoreApi::Future<ByteStream> getNativeValuesWithStreamingResponse(GetNativeValuesOptions? options)
+StoreApi::Future<ByteStream> getOrderByIdWithStreamingResponse(int orderId, GetOrderByIdOptions? options)
+StoreApi::Future<ByteStream> getOrderByTrackingIdWithStreamingResponse(UuidValue trackingId, GetOrderByTrackingIdOptions options)
+StoreApi::Future<ByteStream> getStockItemWithStreamingResponse(GetStockItemOptions? options)
+StoreApi::Future<ByteStream> getSwatchGroupsWithStreamingResponse(GetSwatchGroupsOptions? options)
+StoreApi::Future<ByteStream> getSwatchWithStreamingResponse(GetSwatchOptions? options)
+StoreApi::Future<ByteStream> getTimestampGroupsWithStreamingResponse(GetTimestampGroupsOptions? options)
+StoreApi::Future<ByteStream> getTreeWithStreamingResponse(GetTreeOptions? options)
+StoreApi::Future<ByteStream> getWorkspaceWithStreamingResponse(String quote, GetWorkspaceOptions options)
+StoreApi::Future<ByteStream> listNativeAmountsWithStreamingResponse(ListNativeAmountsOptions? options)
+StoreApi::Future<ByteStream> lookupAccountWithStreamingResponse(LookupAccountOptions options)
+StoreApi::Future<ByteStream> patchMemoWithStreamingResponse(String memoId, Memo memo, PatchMemoOptions? options)
+StoreApi::Future<ByteStream> placeOrderWithStreamingResponse(Order? order, PlaceOrderOptions? options)
+StoreApi::Future<ByteStream> planShelvesWithStreamingResponse(PlanShelvesOptions options)
+StoreApi::Future<ByteStream> reserveStockWithStreamingResponse(ReserveStockOptions? options)
+StoreApi::Future<ByteStream> searchStoreWithStreamingResponse(SearchStoreOptions? options)
+StoreApi::Future<ByteStream> submitTicketWithStreamingResponse(SubmitTicket submitTicket, SubmitTicketOptions? options)
+StoreApi::Future<ByteStream> ticketsSettingsWithStreamingResponse(String ticketCode, TicketsSettingsOptions? options)
 StoreApi::Future<Category> getBySwatch(Swatch pathSwatch, GetBySwatchOptions? options)
 StoreApi::Future<CountShelvesResponse> countShelves(CountShelvesOptions? options)
 StoreApi::Future<Decimal> getNativeAmount(GetNativeAmountOptions? options) [uses decimal:Decimal]
@@ -4045,6 +4573,85 @@ StoreApiInterface::Future<ApiResult<void>> submitAllowanceWithHttpInfo(Allowance
 StoreApiInterface::Future<ApiResult<void>> submitTicket_0WithHttpInfo(SubmitTicket0Options? options)
 StoreApiInterface::Future<ApiResult<void>> traceMemoWithHttpInfo(String memoId, TraceMemoOptions? options)
 StoreApiInterface::Future<AuditShelvesResponse> auditShelves(AuditShelvesOptions? options)
+StoreApiInterface::Future<BuiltRequest> auditShelvesAsRequest(AuditShelvesOptions? options)
+StoreApiInterface::Future<BuiltRequest> auditr153AsRequest(AUDITR153Options? options)
+StoreApiInterface::Future<BuiltRequest> countShelvesAsRequest(CountShelvesOptions? options)
+StoreApiInterface::Future<BuiltRequest> createAccountAsRequest(Account account, CreateAccountOptions? options)
+StoreApiInterface::Future<BuiltRequest> deleteOrderAsRequest(int orderId, DeleteOrderOptions? options)
+StoreApiInterface::Future<BuiltRequest> exportOrderLinesStreamAsRequest(ExportOrderLinesOptions? options, [StreamOptions? streamOptions])
+StoreApiInterface::Future<BuiltRequest> exportOrderPartsStreamAsRequest(ExportOrderPartsOptions? options, [StreamOptions? streamOptions])
+StoreApiInterface::Future<BuiltRequest> exportOrdersSequenceStreamAsRequest(ExportOrdersSequenceOptions? options, [StreamOptions? streamOptions])
+StoreApiInterface::Future<BuiltRequest> exportOrdersStreamAsRequest(ExportOrdersOptions? options, [StreamOptions? streamOptions])
+StoreApiInterface::Future<BuiltRequest> followOrdersAsRequest(FollowOrdersOptions? options)
+StoreApiInterface::Future<BuiltRequest> followOrdersStreamAsRequest(FollowOrdersOptions? options, [StreamOptions? streamOptions])
+StoreApiInterface::Future<BuiltRequest> getAuditTrailAsRequest(GetAuditTrailOptions? options)
+StoreApiInterface::Future<BuiltRequest> getBySwatchAsRequest(Swatch pathSwatch, GetBySwatchOptions? options)
+StoreApiInterface::Future<BuiltRequest> getDefaultsAsRequest(GetDefaultsOptions? options)
+StoreApiInterface::Future<BuiltRequest> getDepartmentAsRequest(GetDepartmentOptions? options)
+StoreApiInterface::Future<BuiltRequest> getGroupedCategoriesAsRequest(GetGroupedCategoriesOptions? options)
+StoreApiInterface::Future<BuiltRequest> getInventoryAsRequest(GetInventoryOptions? options)
+StoreApiInterface::Future<BuiltRequest> getLedgerEntryAsRequest(String accountId, String pathParam, GetLedgerEntryOptions? options)
+StoreApiInterface::Future<BuiltRequest> getMatrixAsRequest(GetMatrixOptions? options)
+StoreApiInterface::Future<BuiltRequest> getMemoAsRequest(String memoId, GetMemoServer? server, GetMemoOptions? options)
+StoreApiInterface::Future<BuiltRequest> getNativeAmountAsRequest(GetNativeAmountOptions? options)
+StoreApiInterface::Future<BuiltRequest> getNativeValuesAsRequest(GetNativeValuesOptions? options)
+StoreApiInterface::Future<BuiltRequest> getOrderByIdAsRequest(int orderId, GetOrderByIdOptions? options)
+StoreApiInterface::Future<BuiltRequest> getOrderByTrackingIdAsRequest(UuidValue trackingId, GetOrderByTrackingIdOptions options)
+StoreApiInterface::Future<BuiltRequest> getStockItemAsRequest(GetStockItemOptions? options)
+StoreApiInterface::Future<BuiltRequest> getSwatchAsRequest(GetSwatchOptions? options)
+StoreApiInterface::Future<BuiltRequest> getSwatchGroupsAsRequest(GetSwatchGroupsOptions? options)
+StoreApiInterface::Future<BuiltRequest> getTimestampGroupsAsRequest(GetTimestampGroupsOptions? options)
+StoreApiInterface::Future<BuiltRequest> getTreeAsRequest(GetTreeOptions? options)
+StoreApiInterface::Future<BuiltRequest> getWorkspaceAsRequest(String quote, GetWorkspaceOptions options)
+StoreApiInterface::Future<BuiltRequest> headMemoAsRequest(String memoId, HeadMemoOptions? options)
+StoreApiInterface::Future<BuiltRequest> listNativeAmountsAsRequest(ListNativeAmountsOptions? options)
+StoreApiInterface::Future<BuiltRequest> lookupAccountAsRequest(LookupAccountOptions options)
+StoreApiInterface::Future<BuiltRequest> optionsMemoAsRequest(String memoId, OptionsMemoOptions? options)
+StoreApiInterface::Future<BuiltRequest> patchMemoAsRequest(String memoId, Memo memo, PatchMemoOptions? options)
+StoreApiInterface::Future<BuiltRequest> placeOrderAsRequest(Order? order, PlaceOrderOptions? options)
+StoreApiInterface::Future<BuiltRequest> planShelvesAsRequest(PlanShelvesOptions options)
+StoreApiInterface::Future<BuiltRequest> reserveStockAsRequest(ReserveStockOptions? options)
+StoreApiInterface::Future<BuiltRequest> searchStoreAsRequest(SearchStoreOptions? options)
+StoreApiInterface::Future<BuiltRequest> submitAllowanceAsRequest(Allowance allowance, SubmitAllowanceOptions? options)
+StoreApiInterface::Future<BuiltRequest> submitTicketAsRequest(SubmitTicket submitTicket, SubmitTicketOptions? options)
+StoreApiInterface::Future<BuiltRequest> submitTicket_0AsRequest(SubmitTicket0Options? options)
+StoreApiInterface::Future<BuiltRequest> ticketsSettingsAsRequest(String ticketCode, TicketsSettingsOptions? options)
+StoreApiInterface::Future<BuiltRequest> traceMemoAsRequest(String memoId, TraceMemoOptions? options)
+StoreApiInterface::Future<BuiltRequest> watchNoticesStreamAsRequest(WatchNoticesOptions? options, [StreamOptions? streamOptions])
+StoreApiInterface::Future<BuiltRequest> watchOrderEnvelopesStreamAsRequest(WatchOrderEnvelopesOptions? options, [StreamOptions? streamOptions])
+StoreApiInterface::Future<BuiltRequest> watchOrdersStreamAsRequest(WatchOrdersOptions? options, [StreamOptions? streamOptions])
+StoreApiInterface::Future<ByteStream> auditShelvesWithStreamingResponse(AuditShelvesOptions? options)
+StoreApiInterface::Future<ByteStream> countShelvesWithStreamingResponse(CountShelvesOptions? options)
+StoreApiInterface::Future<ByteStream> createAccountWithStreamingResponse(Account account, CreateAccountOptions? options)
+StoreApiInterface::Future<ByteStream> followOrdersWithStreamingResponse(FollowOrdersOptions? options)
+StoreApiInterface::Future<ByteStream> getAuditTrailWithStreamingResponse(GetAuditTrailOptions? options)
+StoreApiInterface::Future<ByteStream> getBySwatchWithStreamingResponse(Swatch pathSwatch, GetBySwatchOptions? options)
+StoreApiInterface::Future<ByteStream> getDefaultsWithStreamingResponse(GetDefaultsOptions? options)
+StoreApiInterface::Future<ByteStream> getDepartmentWithStreamingResponse(GetDepartmentOptions? options)
+StoreApiInterface::Future<ByteStream> getGroupedCategoriesWithStreamingResponse(GetGroupedCategoriesOptions? options)
+StoreApiInterface::Future<ByteStream> getInventoryWithStreamingResponse(GetInventoryOptions? options)
+StoreApiInterface::Future<ByteStream> getLedgerEntryWithStreamingResponse(String accountId, String pathParam, GetLedgerEntryOptions? options)
+StoreApiInterface::Future<ByteStream> getMatrixWithStreamingResponse(GetMatrixOptions? options)
+StoreApiInterface::Future<ByteStream> getMemoWithStreamingResponse(String memoId, GetMemoServer? server, GetMemoOptions? options)
+StoreApiInterface::Future<ByteStream> getNativeAmountWithStreamingResponse(GetNativeAmountOptions? options)
+StoreApiInterface::Future<ByteStream> getNativeValuesWithStreamingResponse(GetNativeValuesOptions? options)
+StoreApiInterface::Future<ByteStream> getOrderByIdWithStreamingResponse(int orderId, GetOrderByIdOptions? options)
+StoreApiInterface::Future<ByteStream> getOrderByTrackingIdWithStreamingResponse(UuidValue trackingId, GetOrderByTrackingIdOptions options)
+StoreApiInterface::Future<ByteStream> getStockItemWithStreamingResponse(GetStockItemOptions? options)
+StoreApiInterface::Future<ByteStream> getSwatchGroupsWithStreamingResponse(GetSwatchGroupsOptions? options)
+StoreApiInterface::Future<ByteStream> getSwatchWithStreamingResponse(GetSwatchOptions? options)
+StoreApiInterface::Future<ByteStream> getTimestampGroupsWithStreamingResponse(GetTimestampGroupsOptions? options)
+StoreApiInterface::Future<ByteStream> getTreeWithStreamingResponse(GetTreeOptions? options)
+StoreApiInterface::Future<ByteStream> getWorkspaceWithStreamingResponse(String quote, GetWorkspaceOptions options)
+StoreApiInterface::Future<ByteStream> listNativeAmountsWithStreamingResponse(ListNativeAmountsOptions? options)
+StoreApiInterface::Future<ByteStream> lookupAccountWithStreamingResponse(LookupAccountOptions options)
+StoreApiInterface::Future<ByteStream> patchMemoWithStreamingResponse(String memoId, Memo memo, PatchMemoOptions? options)
+StoreApiInterface::Future<ByteStream> placeOrderWithStreamingResponse(Order? order, PlaceOrderOptions? options)
+StoreApiInterface::Future<ByteStream> planShelvesWithStreamingResponse(PlanShelvesOptions options)
+StoreApiInterface::Future<ByteStream> reserveStockWithStreamingResponse(ReserveStockOptions? options)
+StoreApiInterface::Future<ByteStream> searchStoreWithStreamingResponse(SearchStoreOptions? options)
+StoreApiInterface::Future<ByteStream> submitTicketWithStreamingResponse(SubmitTicket submitTicket, SubmitTicketOptions? options)
+StoreApiInterface::Future<ByteStream> ticketsSettingsWithStreamingResponse(String ticketCode, TicketsSettingsOptions? options)
 StoreApiInterface::Future<Category> getBySwatch(Swatch pathSwatch, GetBySwatchOptions? options)
 StoreApiInterface::Future<CountShelvesResponse> countShelves(CountShelvesOptions? options)
 StoreApiInterface::Future<Decimal> getNativeAmount(GetNativeAmountOptions? options) [uses decimal:Decimal]
@@ -4113,18 +4720,22 @@ String formatProtobufDuration(Duration duration)
 String mediaTypeForFilename(String filename)
 String rfc5987EncodeValue(String s)
 String validatePartialTime(String input)
-SubmitAllowanceOptions::SubmitAllowanceOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+SubmitAllowanceOptions::SubmitAllowanceOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 SubmitAllowanceOptions::final CancellationToken? cancellationToken
+SubmitAllowanceOptions::final List<String>? omitHeaders
 SubmitAllowanceOptions::final Map<String, Object?>? rawBody
 SubmitAllowanceOptions::final Map<String, String>? headers
 SubmitAllowanceOptions::final String? rawQuery
+SubmitAllowanceOptions::final String? requestUrl
 SubmitAllowanceOptions::final int? maxRetries
 SubmitAllowanceOptions::final int? timeout
-SubmitTicket0Options::SubmitTicket0Options({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+SubmitTicket0Options::SubmitTicket0Options({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 SubmitTicket0Options::final CancellationToken? cancellationToken
+SubmitTicket0Options::final List<String>? omitHeaders
 SubmitTicket0Options::final Map<String, Object?>? rawBody
 SubmitTicket0Options::final Map<String, String>? headers
 SubmitTicket0Options::final String? rawQuery
+SubmitTicket0Options::final String? requestUrl
 SubmitTicket0Options::final int? maxRetries
 SubmitTicket0Options::final int? timeout
 SubmitTicket::Map<String, dynamic> toJson()
@@ -4136,11 +4747,13 @@ SubmitTicket::bool ==(Object other)
 SubmitTicket::final List<SubmitTicketReplyChannelsEnum>? replyChannels
 SubmitTicket::final String subject
 SubmitTicket::int get hashCode
-SubmitTicketOptions::SubmitTicketOptions({String? xTicketChannel, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+SubmitTicketOptions::SubmitTicketOptions({String? xTicketChannel, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 SubmitTicketOptions::final CancellationToken? cancellationToken
+SubmitTicketOptions::final List<String>? omitHeaders
 SubmitTicketOptions::final Map<String, Object?>? rawBody
 SubmitTicketOptions::final Map<String, String>? headers
 SubmitTicketOptions::final String? rawQuery
+SubmitTicketOptions::final String? requestUrl
 SubmitTicketOptions::final String? xTicketChannel
 SubmitTicketOptions::final int? maxRetries
 SubmitTicketOptions::final int? timeout
@@ -4228,11 +4841,13 @@ TaggedModesEnum::enum value high
 TaggedModesEnum::enum value low
 TaggedModesEnum::final String value
 TaggedModesEnum::static TaggedModesEnum fromJson(String value)
-TakeLockOptions::TakeLockOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+TakeLockOptions::TakeLockOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 TakeLockOptions::final CancellationToken? cancellationToken
+TakeLockOptions::final List<String>? omitHeaders
 TakeLockOptions::final Map<String, Object?>? rawBody
 TakeLockOptions::final Map<String, String>? headers
 TakeLockOptions::final String? rawQuery
+TakeLockOptions::final String? requestUrl
 TakeLockOptions::final int? maxRetries
 TakeLockOptions::final int? timeout
 Tally::Medication? get asMedication
@@ -4254,9 +4869,13 @@ Task::bool ==(Object other)
 Task::final String? title
 Task::int get hashCode
 TasksApi::Future<ApiResult<Task>> getCurrentTaskWithHttpInfo(GetCurrentTaskOptions? options)
+TasksApi::Future<BuiltRequest> getCurrentTaskAsRequest(GetCurrentTaskOptions? options)
+TasksApi::Future<ByteStream> getCurrentTaskWithStreamingResponse(GetCurrentTaskOptions? options)
 TasksApi::Future<Task> getCurrentTask(GetCurrentTaskOptions? options)
 TasksApi::TasksApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
 TasksApiInterface::Future<ApiResult<Task>> getCurrentTaskWithHttpInfo(GetCurrentTaskOptions? options)
+TasksApiInterface::Future<BuiltRequest> getCurrentTaskAsRequest(GetCurrentTaskOptions? options)
+TasksApiInterface::Future<ByteStream> getCurrentTaskWithStreamingResponse(GetCurrentTaskOptions? options)
 TasksApiInterface::Future<Task> getCurrentTask(GetCurrentTaskOptions? options)
 TasksApiInterface::TasksApiInterface()
 TextChoice::Map<String, dynamic> toJson()
@@ -4350,11 +4969,13 @@ TicketTempo::enum value number2
 TicketTempo::final int value
 TicketTempo::int toJson()
 TicketTempo::static TicketTempo fromJson(int value)
-TicketsSettingsOptions::TicketsSettingsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+TicketsSettingsOptions::TicketsSettingsOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 TicketsSettingsOptions::final CancellationToken? cancellationToken
+TicketsSettingsOptions::final List<String>? omitHeaders
 TicketsSettingsOptions::final Map<String, Object?>? rawBody
 TicketsSettingsOptions::final Map<String, String>? headers
 TicketsSettingsOptions::final String? rawQuery
+TicketsSettingsOptions::final String? requestUrl
 TicketsSettingsOptions::final int? maxRetries
 TicketsSettingsOptions::final int? timeout
 Tier::String toJson()
@@ -4403,11 +5024,13 @@ TooManyRequestsException::TooManyRequestsException({String message = '', String?
 TraceContextUtil::TraceContextUtil()
 TraceContextUtil::static void Function(Map<String, String>)? propagator
 TraceContextUtil::static void injectTraceContext(Map<String, String> headers)
-TraceMemoOptions::TraceMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+TraceMemoOptions::TraceMemoOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 TraceMemoOptions::final CancellationToken? cancellationToken
+TraceMemoOptions::final List<String>? omitHeaders
 TraceMemoOptions::final Map<String, Object?>? rawBody
 TraceMemoOptions::final Map<String, String>? headers
 TraceMemoOptions::final String? rawQuery
+TraceMemoOptions::final String? requestUrl
 TraceMemoOptions::final int? maxRetries
 TraceMemoOptions::final int? timeout
 TracingConfiguration2::Map<String, dynamic> toJson()
@@ -4459,10 +5082,12 @@ TransportOptions::String toString()
 TransportOptions::final CancellationToken? cancellationToken
 TransportOptions::final Client? httpClient [uses http:Client]
 TransportOptions::final Map<String, List<int> Function(List<int>)> contentDecoders
+TransportOptions::final String? attemptHeader
 TransportOptions::final String? caCertPath
 TransportOptions::final String? idempotencyHeader
 TransportOptions::final String? userAgent
 TransportOptions::final Uri? proxy
+TransportOptions::final bool compressRequests
 TransportOptions::final bool followRedirects
 TransportOptions::final bool injectRequestId
 TransportOptions::final bool jitter
@@ -4474,8 +5099,10 @@ TransportOptions::final int? maxResponseBytes
 TransportOptions::final int? timeout
 TransportOptions::static TransportOptionsBuilder builder()
 TransportOptionsBuilder::TransportOptions build()
+TransportOptionsBuilder::TransportOptionsBuilder attemptHeader(String? val)
 TransportOptionsBuilder::TransportOptionsBuilder caCertPath(String? val)
 TransportOptionsBuilder::TransportOptionsBuilder cancellationToken(CancellationToken? val)
+TransportOptionsBuilder::TransportOptionsBuilder compressRequests(bool val)
 TransportOptionsBuilder::TransportOptionsBuilder contentDecoder(String encoding, List<int> Function(List<int>) decoder)
 TransportOptionsBuilder::TransportOptionsBuilder defaultHeader(String name, String value)
 TransportOptionsBuilder::TransportOptionsBuilder defaultHeaders(Map<String, String> headers)
@@ -4570,33 +5197,41 @@ UniqueRosters::final Set<CrewRoster>? rosters
 UniqueRosters::int get hashCode
 UnprocessableEntityException::UnprocessableEntityException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 UnsupportedMediaTypeException::UnsupportedMediaTypeException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
-UpdatePetOptions::UpdatePetOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+UpdatePetOptions::UpdatePetOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 UpdatePetOptions::final CancellationToken? cancellationToken
+UpdatePetOptions::final List<String>? omitHeaders
 UpdatePetOptions::final Map<String, Object?>? rawBody
 UpdatePetOptions::final Map<String, String>? headers
 UpdatePetOptions::final String? rawQuery
+UpdatePetOptions::final String? requestUrl
 UpdatePetOptions::final int? maxRetries
 UpdatePetOptions::final int? timeout
-UpdatePetProfileOptions::UpdatePetProfileOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+UpdatePetProfileOptions::UpdatePetProfileOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 UpdatePetProfileOptions::final CancellationToken? cancellationToken
+UpdatePetProfileOptions::final List<String>? omitHeaders
 UpdatePetProfileOptions::final Map<String, Object?>? rawBody
 UpdatePetProfileOptions::final Map<String, String>? headers
 UpdatePetProfileOptions::final String? rawQuery
+UpdatePetProfileOptions::final String? requestUrl
 UpdatePetProfileOptions::final int? maxRetries
 UpdatePetProfileOptions::final int? timeout
-UploadAdoptionContractOptions::UploadAdoptionContractOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+UploadAdoptionContractOptions::UploadAdoptionContractOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 UploadAdoptionContractOptions::final CancellationToken? cancellationToken
+UploadAdoptionContractOptions::final List<String>? omitHeaders
 UploadAdoptionContractOptions::final Map<String, Object?>? rawBody
 UploadAdoptionContractOptions::final Map<String, String>? headers
 UploadAdoptionContractOptions::final String? rawQuery
+UploadAdoptionContractOptions::final String? requestUrl
 UploadAdoptionContractOptions::final int? maxRetries
 UploadAdoptionContractOptions::final int? timeout
-UploadPetCertificateOptions::UploadPetCertificateOptions({required BodySource file, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+UploadPetCertificateOptions::UploadPetCertificateOptions({required BodySource file, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 UploadPetCertificateOptions::final BodySource file
 UploadPetCertificateOptions::final CancellationToken? cancellationToken
+UploadPetCertificateOptions::final List<String>? omitHeaders
 UploadPetCertificateOptions::final Map<String, Object?>? rawBody
 UploadPetCertificateOptions::final Map<String, String>? headers
 UploadPetCertificateOptions::final String? rawQuery
+UploadPetCertificateOptions::final String? requestUrl
 UploadPetCertificateOptions::final int? maxRetries
 UploadPetCertificateOptions::final int? timeout
 UploadPetCertificateRequest::Map<String, dynamic> toJson()
@@ -4607,22 +5242,26 @@ UploadPetCertificateRequest::UploadPetCertificateRequest.fromJson(Map<String, dy
 UploadPetCertificateRequest::bool ==(Object other)
 UploadPetCertificateRequest::final Uint8List file
 UploadPetCertificateRequest::int get hashCode
-UploadPetDocumentOctetOptions::UploadPetDocumentOctetOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+UploadPetDocumentOctetOptions::UploadPetDocumentOctetOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 UploadPetDocumentOctetOptions::final CancellationToken? cancellationToken
+UploadPetDocumentOctetOptions::final List<String>? omitHeaders
 UploadPetDocumentOctetOptions::final Map<String, Object?>? rawBody
 UploadPetDocumentOctetOptions::final Map<String, String>? headers
 UploadPetDocumentOctetOptions::final String? rawQuery
+UploadPetDocumentOctetOptions::final String? requestUrl
 UploadPetDocumentOctetOptions::final int? maxRetries
 UploadPetDocumentOctetOptions::final int? timeout
-UploadPetDocumentOptions::UploadPetDocumentOptions({required BodySource file, String? documentType, String? notes, bool? isPrimary, int? pageCount, DateTime? takenAt, Swatch? swatch, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+UploadPetDocumentOptions::UploadPetDocumentOptions({required BodySource file, String? documentType, String? notes, bool? isPrimary, int? pageCount, DateTime? takenAt, Swatch? swatch, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 UploadPetDocumentOptions::final BodySource file
 UploadPetDocumentOptions::final CancellationToken? cancellationToken
 UploadPetDocumentOptions::final DateTime? takenAt
+UploadPetDocumentOptions::final List<String>? omitHeaders
 UploadPetDocumentOptions::final Map<String, Object?>? rawBody
 UploadPetDocumentOptions::final Map<String, String>? headers
 UploadPetDocumentOptions::final String? documentType
 UploadPetDocumentOptions::final String? notes
 UploadPetDocumentOptions::final String? rawQuery
+UploadPetDocumentOptions::final String? requestUrl
 UploadPetDocumentOptions::final Swatch? swatch
 UploadPetDocumentOptions::final bool? isPrimary
 UploadPetDocumentOptions::final int? maxRetries
@@ -4650,11 +5289,13 @@ UploadPetDocumentRequestDocumentTypeEnum::enum value microchipRecord
 UploadPetDocumentRequestDocumentTypeEnum::enum value vaccinationRecord
 UploadPetDocumentRequestDocumentTypeEnum::final String value
 UploadPetDocumentRequestDocumentTypeEnum::static UploadPetDocumentRequestDocumentTypeEnum fromJson(String value)
-UploadPetScanOptions::UploadPetScanOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+UploadPetScanOptions::UploadPetScanOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 UploadPetScanOptions::final CancellationToken? cancellationToken
+UploadPetScanOptions::final List<String>? omitHeaders
 UploadPetScanOptions::final Map<String, Object?>? rawBody
 UploadPetScanOptions::final Map<String, String>? headers
 UploadPetScanOptions::final String? rawQuery
+UploadPetScanOptions::final String? requestUrl
 UploadPetScanOptions::final int? maxRetries
 UploadPetScanOptions::final int? timeout
 UpstreamFailure::Map<String, dynamic> toJson()
@@ -4699,25 +5340,31 @@ WarehouseStockEntryCafe::WarehouseStockEntryCafe.fromJson(Map<String, dynamic> j
 WarehouseStockEntryCafe::bool ==(Object other)
 WarehouseStockEntryCafe::final String? label
 WarehouseStockEntryCafe::int get hashCode
-WatchNoticesOptions::WatchNoticesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+WatchNoticesOptions::WatchNoticesOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 WatchNoticesOptions::final CancellationToken? cancellationToken
+WatchNoticesOptions::final List<String>? omitHeaders
 WatchNoticesOptions::final Map<String, Object?>? rawBody
 WatchNoticesOptions::final Map<String, String>? headers
 WatchNoticesOptions::final String? rawQuery
+WatchNoticesOptions::final String? requestUrl
 WatchNoticesOptions::final int? maxRetries
 WatchNoticesOptions::final int? timeout
-WatchOrderEnvelopesOptions::WatchOrderEnvelopesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+WatchOrderEnvelopesOptions::WatchOrderEnvelopesOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 WatchOrderEnvelopesOptions::final CancellationToken? cancellationToken
+WatchOrderEnvelopesOptions::final List<String>? omitHeaders
 WatchOrderEnvelopesOptions::final Map<String, Object?>? rawBody
 WatchOrderEnvelopesOptions::final Map<String, String>? headers
 WatchOrderEnvelopesOptions::final String? rawQuery
+WatchOrderEnvelopesOptions::final String? requestUrl
 WatchOrderEnvelopesOptions::final int? maxRetries
 WatchOrderEnvelopesOptions::final int? timeout
-WatchOrdersOptions::WatchOrdersOptions({String? status, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+WatchOrdersOptions::WatchOrdersOptions({String? status, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 WatchOrdersOptions::final CancellationToken? cancellationToken
+WatchOrdersOptions::final List<String>? omitHeaders
 WatchOrdersOptions::final Map<String, Object?>? rawBody
 WatchOrdersOptions::final Map<String, String>? headers
 WatchOrdersOptions::final String? rawQuery
+WatchOrdersOptions::final String? requestUrl
 WatchOrdersOptions::final String? status
 WatchOrdersOptions::final int? maxRetries
 WatchOrdersOptions::final int? timeout
@@ -4902,6 +5549,7 @@ class BinaryVault
 class Blobs
 class Boat extends Vessel
 class BrowserAuthImplicitAuthenticator extends OAuth2ImplicitAuthenticator
+class BuiltRequest
 class CallInfo
 class CallOutcome
 class Car extends Vehicle
@@ -5386,5 +6034,6 @@ typedef ContentDecoder = List<int> Function(List<int>)
 typedef ErrorFactory = ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode})
 typedef GeoPoint = (double, double, String)
 typedef LetterRoute = (String, int)
+void validateMultipartContentType(String contentType)
 void validateMultipartFieldName(String? name)
 void validateMultipartFilename(String? filename)

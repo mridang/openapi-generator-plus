@@ -31,11 +31,14 @@ final class RequestOptions
      * @param int|null               $maxRetries        the retries after a transient failure for this call; replaces
      *                                                  the transport retry count
      * @param CancellationToken|null $cancellationToken cancels this call; the transport's token cancels it too
+     * @param list<string>|null      $omitHeaders       the names, in any case, of the default headers that are left
+     *                                                  out of this call
      */
     public function __construct(
         public readonly ?int $timeout = null,
         public readonly ?int $maxRetries = null,
         public readonly ?CancellationToken $cancellationToken = null,
+        public readonly ?array $omitHeaders = null,
     ) {
         if ($timeout !== null && $timeout <= 0) {
             throw new \InvalidArgumentException(

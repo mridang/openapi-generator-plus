@@ -13,6 +13,8 @@ package com.example.petstore.api;
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiResult;
 import com.example.petstore.BodySource;
+import com.example.petstore.BuiltRequest;
+import com.example.petstore.ByteStream;
 import com.example.petstore.Configuration;
 import com.example.petstore.api.options.CreateAdoptionOptions;
 import com.example.petstore.api.options.FindPetsByStatusOptions;
@@ -147,6 +149,19 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   @Override
   public ApiResult<Adoption> createAdoptionWithHttpInfo(
       Adoption adoption, @Nullable CreateAdoptionOptions options) {
+    DescribedCall call = createAdoptionDescribed(adoption, options);
+    return invokeForResult(call, createAdoptionTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest createAdoptionAsRequest(
+      Adoption adoption, @Nullable CreateAdoptionOptions options) {
+    return buildRequest(createAdoptionDescribed(adoption, options), null);
+  }
+
+  /* Checks the arguments of createAdoption and describes its call, for every method that sends or builds it. */
+  private DescribedCall createAdoptionDescribed(
+      Adoption adoption, @Nullable CreateAdoptionOptions options) {
     if (adoption == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'adoption' when calling AdoptionsApi.createAdoption");
@@ -159,29 +174,38 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "createAdoption",
         "POST",
         path,
         queryParams,
         headerParams,
         adoption,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        createAdoptionTypeRef,
         resolveSchemeAuth(
             java.util.Map.of("adoptionAuth", java.util.List.of("adoptions:write")), "adoptionAuth"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "createAdoption",
         "/adoptions",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream createAdoptionWithStreamingResponse(
+      Adoption adoption, @Nullable CreateAdoptionOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(createAdoptionDescribed(adoption, options)).data());
   }
 
   /**
@@ -248,6 +272,18 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   @Override
   public ApiResult<List<Pet>> findPetsByStatusWithHttpInfo(
       @Nullable FindPetsByStatusOptions options) {
+    DescribedCall call = findPetsByStatusDescribed(options);
+    return invokeForResult(call, findPetsByStatusTypeRef, null);
+  }
+
+  @Deprecated
+  @Override
+  public BuiltRequest findPetsByStatusAsRequest(@Nullable FindPetsByStatusOptions options) {
+    return buildRequest(findPetsByStatusDescribed(options), null);
+  }
+
+  /* Checks the arguments of findPetsByStatus and describes its call, for every method that sends or builds it. */
+  private DescribedCall findPetsByStatusDescribed(@Nullable FindPetsByStatusOptions options) {
     String path = "/pet/findByStatus";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.status() != null) {
@@ -290,28 +326,38 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "findPetsByStatus",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        findPetsByStatusTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "findPetsByStatus",
         "/pet/findByStatus",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Deprecated
+  @Override
+  public ByteStream findPetsByStatusWithStreamingResponse(
+      @Nullable FindPetsByStatusOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(findPetsByStatusDescribed(options)).data());
   }
 
   /**
@@ -375,6 +421,18 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   @Override
   public ApiResult<AdoptionResult> getAdoptionWithHttpInfo(
       UUID adoptionId, @Nullable GetAdoptionOptions options) {
+    DescribedCall call = getAdoptionDescribed(adoptionId, options);
+    return invokeForResult(call, getAdoptionTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getAdoptionAsRequest(UUID adoptionId, @Nullable GetAdoptionOptions options) {
+    return buildRequest(getAdoptionDescribed(adoptionId, options), null);
+  }
+
+  /* Checks the arguments of getAdoption and describes its call, for every method that sends or builds it. */
+  private DescribedCall getAdoptionDescribed(
+      UUID adoptionId, @Nullable GetAdoptionOptions options) {
     if (adoptionId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'adoptionId' when calling AdoptionsApi.getAdoption");
@@ -409,30 +467,39 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getAdoption",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getAdoptionTypeRef,
         resolveSchemeAuth(
             java.util.Map.of("adoptionClientAuth", java.util.List.of("adoptions:read")),
             "adoptionClientAuth"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getAdoption",
         "/adoptions/{adoptionId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getAdoptionWithStreamingResponse(
+      UUID adoptionId, @Nullable GetAdoptionOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getAdoptionDescribed(adoptionId, options)).data());
   }
 
   /**
@@ -498,6 +565,19 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   @Override
   public ApiResult<Void> uploadAdoptionContractWithHttpInfo(
       UUID adoptionId, BodySource body, @Nullable UploadAdoptionContractOptions options) {
+    DescribedCall call = uploadAdoptionContractDescribed(adoptionId, body, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest uploadAdoptionContractAsRequest(
+      UUID adoptionId, BodySource body, @Nullable UploadAdoptionContractOptions options) {
+    return buildRequest(uploadAdoptionContractDescribed(adoptionId, body, options), null);
+  }
+
+  /* Checks the arguments of uploadAdoptionContract and describes its call, for every method that sends or builds it. */
+  private DescribedCall uploadAdoptionContractDescribed(
+      UUID adoptionId, BodySource body, @Nullable UploadAdoptionContractOptions options) {
     if (adoptionId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'adoptionId' when calling"
@@ -521,28 +601,30 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "uploadAdoptionContract",
         "PUT",
         path,
         queryParams,
         headerParams,
         body,
-        new String[] {},
+        List.of(),
         "application/octet-stream",
-        null,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "uploadAdoptionContract",
         "/adoptions/{adoptionId}/contract",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**

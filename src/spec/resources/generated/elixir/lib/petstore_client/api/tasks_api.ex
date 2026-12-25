@@ -11,8 +11,8 @@
 defmodule PetstoreClient.Api.TasksApiBehaviour do
   @moduledoc """
   The contract of `PetstoreClient.Api.TasksApi`: every operation of the Tasks API group
-  with its bang and `_with_http_info` forms, at the full arity (the lower arities come from the
-  default arguments of the real module). Depend on it instead of the module to substitute a
+  with its bang, `_with_http_info`, `_as_request` and `_with_streaming_response` forms, at the full
+  arity (the lower arities come from the default arguments of the real module). Depend on it instead of the module to substitute a
   hand-written fake module in your own tests.
   """
 
@@ -36,6 +36,34 @@ defmodule PetstoreClient.Api.TasksApiBehaviour do
               keyword()
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
+  @callback get_current_task_as_request(
+              PetstoreClient.Api.TasksApi.t(),
+              PetstoreClient.Api.Options.GetCurrentTaskOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
+
+  @callback get_current_task_as_request!(
+              PetstoreClient.Api.TasksApi.t(),
+              PetstoreClient.Api.Options.GetCurrentTaskOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.BuiltRequest.t()
+
+  @callback get_current_task_with_streaming_response(
+              PetstoreClient.Api.TasksApi.t(),
+              PetstoreClient.Api.Options.GetCurrentTaskOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+
+  @callback get_current_task_with_streaming_response!(
+              PetstoreClient.Api.TasksApi.t(),
+              PetstoreClient.Api.Options.GetCurrentTaskOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.ByteStream.t()
 end
 
 defmodule PetstoreClient.Api.TasksApi do
@@ -90,11 +118,11 @@ defmodule PetstoreClient.Api.TasksApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written) and `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:omit_headers` (names of default headers this call leaves out), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written), `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none) and `:request_url` (an absolute http or https URL that the server returned, called in place of the documented one). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -160,9 +188,14 @@ defmodule PetstoreClient.Api.TasksApi do
           {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
   @impl true
   def get_current_task_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    PetstoreClient.Api.BaseApi.invoke(api, get_current_task_call_params(api, options, opts))
+  end
+
+  # Checks the arguments of `get_current_task` and describes its call.
+  defp get_current_task_call_params(%__MODULE__{} = api, options, opts) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
-    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
+    # `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body`,
+    # `:request_url`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
@@ -170,14 +203,17 @@ defmodule PetstoreClient.Api.TasksApi do
       Keyword.validate!(opts, [
         :timeout,
         :headers,
+        :omit_headers,
         :max_retries,
         :raw_query,
         :raw_body,
+        :request_url,
         :cancellation_token
       ])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
-    # `max_retries`, `raw_query` and `raw_body`, overridden by the same keys of `opts`.
+    # `omit_headers`, `max_retries`, `raw_query`, `raw_body` and `request_url`,
+    # overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # Operation declared `security: []` — no auth applied even if the client
@@ -192,19 +228,83 @@ defmodule PetstoreClient.Api.TasksApi do
     header_params = %{}
     request_body = nil
 
-    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+    PetstoreClient.Api.BaseApi.at_request_url(api, %{
+      method: :GET,
+      path: path,
+      query_params: query_params,
+      header_params: header_params,
+      body: request_body,
+      accepts: ["application/json"],
+      content_type: "application/json",
+      return_type: "Task",
+      auth: auth,
+      call: Keyword.put(call, :operation, {"getCurrentTask", "/tasks/current"}),
+      errors: %{}
+    })
+  end
+
+  @doc """
+  Builds the request of `get_current_task` and returns it without sending it: the method, the URL,
+  the headers with the credential, and the body.
+
+  The arguments are those of the operation, and the call hook is not called.
+  """
+  @spec get_current_task_as_request(
+          t(),
+          PetstoreClient.Api.Options.GetCurrentTaskOptions.t() | nil,
+          keyword()
+        ) :: {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
+  @impl true
+  def get_current_task_as_request(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    PetstoreClient.Api.BaseApi.as_request(api, get_current_task_call_params(api, options, opts))
+  end
+
+  @doc """
+  Bang version of `get_current_task_as_request`. Raises on error.
+  """
+  @spec get_current_task_as_request!(
+          t(),
+          PetstoreClient.Api.Options.GetCurrentTaskOptions.t() | nil,
+          keyword()
+        ) :: PetstoreClient.BuiltRequest.t()
+  @impl true
+  def get_current_task_as_request!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case get_current_task_as_request(api, options, opts) do
+      {:ok, request} -> request
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Performs `get_current_task` and returns once the response headers arrive, with the body unread and
+  undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+  """
+  @spec get_current_task_with_streaming_response(
+          t(),
+          PetstoreClient.Api.Options.GetCurrentTaskOptions.t() | nil,
+          keyword()
+        ) :: {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+  @impl true
+  def get_current_task_with_streaming_response(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    PetstoreClient.Api.BaseApi.invoke_streaming(
       api,
-      :GET,
-      path,
-      query_params,
-      header_params,
-      request_body,
-      ["application/json"],
-      "application/json",
-      "Task",
-      auth,
-      Keyword.put(call, :operation, {"getCurrentTask", "/tasks/current"}),
-      %{}
+      get_current_task_call_params(api, options, opts)
     )
+  end
+
+  @doc """
+  Bang version of `get_current_task_with_streaming_response`. Raises on error.
+  """
+  @spec get_current_task_with_streaming_response!(
+          t(),
+          PetstoreClient.Api.Options.GetCurrentTaskOptions.t() | nil,
+          keyword()
+        ) :: PetstoreClient.ByteStream.t()
+  @impl true
+  def get_current_task_with_streaming_response!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case get_current_task_with_streaming_response(api, options, opts) do
+      {:ok, stream} -> stream
+      {:error, error} -> raise error
+    end
   end
 end

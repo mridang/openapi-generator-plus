@@ -11,6 +11,8 @@
 package com.example.petstore.api;
 
 import com.example.petstore.ApiResult;
+import com.example.petstore.BuiltRequest;
+import com.example.petstore.ByteStream;
 import com.example.petstore.api.options.PingHealthOptions;
 import com.example.petstore.api.options.ProbeHealthOptions;
 import com.example.petstore.errors.ApiException;
@@ -76,6 +78,55 @@ public interface HealthApiInterface {
   ApiResult<String> pingHealthWithHttpInfo(@Nullable PingHealthOptions options);
 
   /**
+   * Reports that the service is up, with a body that names no model
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest pingHealthAsRequest(@Nullable PingHealthOptions options);
+
+  /**
+   * Reports that the service is up, with a body that names no model
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest pingHealthAsRequest() {
+    return pingHealthAsRequest(null);
+  }
+
+  /**
+   * Reports that the service is up, with a body that names no model
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream pingHealthWithStreamingResponse(@Nullable PingHealthOptions options);
+
+  /**
+   * Reports that the service is up, with a body that names no model
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream pingHealthWithStreamingResponse() {
+    return pingHealthWithStreamingResponse(null);
+  }
+
+  /**
    * Probes one component, whose path parameter is an inline union with no schema name
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
@@ -129,4 +180,59 @@ public interface HealthApiInterface {
    */
   ApiResult<String> probeHealthWithHttpInfo(
       ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options);
+
+  /**
+   * Probes one component, whose path parameter is an inline union with no schema name
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param probe (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest probeHealthAsRequest(
+      ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options);
+
+  /**
+   * Probes one component, whose path parameter is an inline union with no schema name
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param probe (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest probeHealthAsRequest(ProbeHealthProbeParameter probe) {
+    return probeHealthAsRequest(probe, null);
+  }
+
+  /**
+   * Probes one component, whose path parameter is an inline union with no schema name
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param probe (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream probeHealthWithStreamingResponse(
+      ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options);
+
+  /**
+   * Probes one component, whose path parameter is an inline union with no schema name
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param probe (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream probeHealthWithStreamingResponse(ProbeHealthProbeParameter probe) {
+    return probeHealthWithStreamingResponse(probe, null);
+  }
 }

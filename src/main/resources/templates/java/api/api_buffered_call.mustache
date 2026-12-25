@@ -186,16 +186,6 @@
     @Override
     public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
 {{/vendorExtensions.javaOp.when.plainInfoMethod}}
-{{>api/operation_prelude}}
-{{#vendorExtensions.javaOp.when.urlPagedFlag}}
-        if (pageUrl != null) {
-            path = pageUrl;
-            queryParams.clear();
-{{#vendorExtensions.javaOp.rawQueryResetLines}}
-            {{{.}}}
-{{/vendorExtensions.javaOp.rawQueryResetLines}}
-        }
-{{/vendorExtensions.javaOp.when.urlPagedFlag}}
 {{#vendorExtensions.javaOp.when.callMultipleSuccesses}}
         /* More than one 2xx response is declared with its own schema, so the body is
          * decoded as the schema of the status that arrived and wrapped in the union. */
@@ -227,36 +217,16 @@
 {{/vendorExtensions.javaOp.successBranches}}
                 };
 {{/vendorExtensions.javaOp.when.callMultipleSuccesses}}
+        DescribedCall call = {{{vendorExtensions.javaOp.describedCall}}};
+{{#vendorExtensions.javaOp.rawQueryResetLines}}
+        {{{.}}}
+{{/vendorExtensions.javaOp.rawQueryResetLines}}
         return {{{vendorExtensions.javaOp.binaryInvokerName}}}(
-                "{{operationId}}",
-                "{{httpMethod}}",
-                path,
-                queryParams,
-                headerParams,
-                {{{vendorExtensions.javaOp.bodyArgument}}},
-                new String[] { {{#vendorExtensions.javaOp.responseTypes}}{{lead}}"{{{mediaType}}}"{{/vendorExtensions.javaOp.responseTypes}}},
-                {{{vendorExtensions.javaOp.contentTypeArgument}}},
-{{#vendorExtensions.javaOp.resultTypeLines}}
-                {{{.}}},
-{{/vendorExtensions.javaOp.resultTypeLines}}
-                {{{vendorExtensions.javaOp.authArgument}}},
-                {{{vendorExtensions.javaOp.timeoutArgument}}},
-                {{{vendorExtensions.javaOp.maxRetriesArgument}}},
-{{#vendorExtensions.javaOp.decoderLines}}
-                {{{.}}},
-{{/vendorExtensions.javaOp.decoderLines}}
-{{#vendorExtensions.javaOp.when.callTypedErrors}}
-                java.util.Map.ofEntries(
-{{#vendorExtensions.javaOp.errorFactories}}
-                        java.util.Map.entry("{{{status}}}", ({{{invokerPackage}}}.errors.ErrorFactory) {{{invokerPackage}}}.errors.{{{schemaClassName}}}::fromErrorResponse){{trail}}
-{{/vendorExtensions.javaOp.errorFactories}}
-                ),
-{{/vendorExtensions.javaOp.when.callTypedErrors}}
-{{#vendorExtensions.javaOp.untypedErrorLines}}
-                {{{.}}}
-{{/vendorExtensions.javaOp.untypedErrorLines}}
-                "{{{vendorExtensions.decided.opIdLiteral}}}",
-                "{{{vendorExtensions.decided.opUrlTemplate}}}",
-                {{{vendorExtensions.javaOp.rawQueryArgument}}},
-                {{{vendorExtensions.javaOp.rawBodyArgument}}});
+                call{{#vendorExtensions.javaOp.resultTypeLines}},
+                {{{.}}}{{/vendorExtensions.javaOp.resultTypeLines}}{{#vendorExtensions.javaOp.decoderLines}},
+                {{{.}}}{{/vendorExtensions.javaOp.decoderLines}});
     }
+{{>api/api_request}}
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/api_streaming_response}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}

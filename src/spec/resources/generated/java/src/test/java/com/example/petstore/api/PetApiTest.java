@@ -29,6 +29,7 @@ import com.example.petstore.api.options.AttachPetFilesOptions;
 import com.example.petstore.api.options.AttachPetImageOptions;
 import com.example.petstore.api.options.DeletePetOptions;
 import com.example.petstore.api.options.FindPetsByStatusOptions;
+import com.example.petstore.api.options.GetPetByIdOptions;
 import com.example.petstore.api.options.GetPetByNameOptions;
 import com.example.petstore.api.options.GetPetByNoteOptions;
 import com.example.petstore.api.options.GetPetTagOptions;
@@ -3259,5 +3260,497 @@ class PetApiTest {
                 .findFirst()
                 .orElse(""))
         .isEqualTo("2024-01-01");
+  }
+
+  /** One request a {@link PetRecorder} saw: the method and the target, the headers and the body. */
+  private record PetExchange(String line, Map<String, List<String>> headers, String body) {
+
+    /** The value of a header, or null when the request did not carry it. */
+    String header(String name) {
+      List<String> values = headers.get(name);
+      return values == null ? null : String.join(", ", values);
+    }
+  }
+
+  /**
+   * A server that answers every request with a pet, after the statuses it is given, and keeps the
+   * requests.
+   */
+  private static final class PetRecorder implements AutoCloseable {
+    final List<PetExchange> seen = new java.util.concurrent.CopyOnWriteArrayList<>();
+    final String url;
+    private final HttpServer server;
+
+    PetRecorder(int... statuses) throws Exception {
+      server =
+          HttpServer.create(new InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+      url = "http://127.0.0.1:" + server.getAddress().getPort();
+      server.createContext(
+          "/",
+          exchange -> {
+            int status = seen.size() < statuses.length ? statuses[seen.size()] : 200;
+            seen.add(
+                new PetExchange(
+                    exchange.getRequestMethod() + " " + exchange.getRequestURI(),
+                    exchange.getRequestHeaders(),
+                    new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)));
+            byte[] pet =
+                "{\"id\":7,\"name\":\"rex\",\"photoUrls\":[]}".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.getResponseHeaders().set("Retry-After-Ms", "0");
+            exchange.sendResponseHeaders(status, pet.length);
+            exchange.getResponseBody().write(pet);
+            exchange.close();
+          });
+      server.start();
+    }
+
+    /** The values of one header in every request that carried it. */
+    List<String> values(String name) {
+      return seen.stream()
+          .map(request -> request.header(name))
+          .filter(java.util.Objects::nonNull)
+          .toList();
+    }
+
+    @Override
+    public void close() {
+      server.stop(0);
+    }
+  }
+
+  /**
+   * A pet API with a bearer credential, a default header in the transport and the given ones in the
+   * configuration.
+   */
+  private static PetApi controlledApi(PetRecorder server, Map<String, String> defaults) {
+    return controlledApi(server, defaults, null);
+  }
+
+  private static PetApi controlledApi(
+      PetRecorder server, Map<String, String> defaults, com.example.petstore.CallHook hook) {
+    Configuration config =
+        Configuration.builder()
+            .baseUrl(server.url + "/v1")
+            .defaultHeaders(defaults)
+            .callHook(hook)
+            .build();
+    TransportOptions transport =
+        TransportOptions.builder().defaultHeaders(Map.of("X-Transport", "t")).build();
+    return new PetApi(
+        new DefaultApiClient(transport),
+        config,
+        null,
+        Map.of("petStoreBearer", new PetStoreBearerAuthenticator(server.url, "t0")));
+  }
+
+  private static String boundaryOf(PetExchange request) {
+    return request.header("Content-Type").split("boundary=", 2)[1];
+  }
+
+  private static Pet tom() {
+    return Pet.builder().name("tom").photoUrls(Set.of()).build();
+  }
+
+  @Test
+  @Tag("options960")
+  @DisplayName(
+      "A default header named in omitHeaders, in any case and from the configuration or the"
+          + " transport options, is left out of that call and all its retries, and the next call"
+          + " sends it again")
+  void defaultHeaderNamedInOmitHeadersIsLeftOutOfThatCallAndItsRetries() throws Exception {
+    try (PetRecorder server = new PetRecorder(503)) {
+      PetApi petApi = controlledApi(server, Map.of("X-Config", "c", "X-Kept", "k"));
+      petApi.getPetById(
+          7L, new GetPetByIdOptions().omitHeaders(List.of("x-CONFIG", "x-transport", "X-Unknown")));
+      assertThat(server.seen).hasSize(2);
+      assertThat(server.values("X-Config")).isEmpty();
+      assertThat(server.values("X-Transport")).isEmpty();
+      assertThat(server.values("X-Kept")).containsExactly("k", "k");
+
+      petApi.getPetById(7L);
+      assertThat(server.values("X-Config")).containsExactly("c");
+      assertThat(server.values("X-Transport")).containsExactly("t");
+    }
+  }
+
+  @Test
+  @Tag("options961")
+  @DisplayName(
+      "A header named in omitHeaders is still sent when the call sets it itself or when it is the"
+          + " credential of the client")
+  void omitHeadersKeepsAHeaderOfTheCallItselfAndTheCredential() throws Exception {
+    try (PetRecorder server = new PetRecorder()) {
+      PetApi petApi = controlledApi(server, Map.of("X-Config", "c", "Authorization", "default"));
+      petApi.getPetById(
+          7L,
+          new GetPetByIdOptions()
+              .headers(Map.of("X-Config", "mine"))
+              .omitHeaders(List.of("X-Config", "Authorization", "Accept", "User-Agent")));
+      PetExchange sent = server.seen.get(0);
+      assertThat(sent.header("X-Config")).isEqualTo("mine");
+      assertThat(sent.header("Authorization")).isEqualTo("Bearer t0");
+      assertThat(sent.header("Accept")).isNotEmpty();
+      assertThat(sent.header("User-Agent")).isNotEmpty();
+    }
+  }
+
+  @Test
+  @Tag("options962")
+  @DisplayName(
+      "A call with requestUrl is sent to that URL in place of the base URL, the path and the"
+          + " documented query, and returns the typed model of the operation")
+  void callWithARequestUrlIsSentThereAndReturnsTheTypedModel() throws Exception {
+    try (PetRecorder server = new PetRecorder()) {
+      PetApi petApi = controlledApi(server, Map.of());
+      Pet pet =
+          petApi.getPetById(
+              1L,
+              new GetPetByIdOptions()
+                  .requestUrl(server.url + "/saved/link?token=a%2Fb#part")
+                  .rawQuery("extra=1"));
+      assertThat(pet.name).isEqualTo("rex");
+      assertThat(server.seen.get(0).line()).isEqualTo("GET /saved/link?token=a%2Fb&extra=1");
+      assertThat(server.seen.get(0).header("Authorization")).isEqualTo("Bearer t0");
+
+      petApi.addPet(tom(), new AddPetOptions().requestUrl(server.url + "/saved"));
+      assertThat(server.seen.get(1).line()).isEqualTo("POST /saved");
+      assertThat(server.seen.get(1).body()).contains("\"name\":\"tom\"");
+    }
+  }
+
+  @Test
+  @Tag("options963")
+  @DisplayName(
+      "A call with requestUrl on another origin than the base URL goes out without the credential"
+          + " of the client, and so does one whose URL holds user information")
+  void callWithARequestUrlOnAnotherOriginGoesOutWithoutTheCredential() throws Exception {
+    try (PetRecorder home = new PetRecorder();
+        PetRecorder other = new PetRecorder()) {
+      PetApi petApi = controlledApi(home, Map.of());
+      petApi.getPetById(7L, new GetPetByIdOptions().requestUrl(other.url + "/pet/7"));
+      assertThat(other.seen).hasSize(1);
+      assertThat(other.values("Authorization")).isEmpty();
+
+      petApi.getPetById(
+          7L,
+          new GetPetByIdOptions()
+              .requestUrl(home.url.replace("http://", "http://user:pass@") + "/pet/7"));
+      assertThat(home.seen).hasSize(1);
+      assertThat(home.values("Authorization")).noneMatch(value -> value.startsWith("Bearer "));
+    }
+    List<String> origins = List.of("https://files.example.test");
+    assertThat(BaseApi.credentialAllowed("/pet/7", "https://api.example.test/v1", List.of()))
+        .isTrue();
+    assertThat(
+            BaseApi.credentialAllowed(
+                "HTTPS://API.example.test:443/x", "https://api.example.test/v1", List.of()))
+        .isTrue();
+    assertThat(
+            BaseApi.credentialAllowed(
+                "https://files.example.test/x", "https://api.example.test", origins))
+        .isTrue();
+    for (String foreign :
+        List.of(
+            "http://api.example.test/x",
+            "https://api.example.test:8443/x",
+            "https://files.example.test/x",
+            "https://user@api.example.test/x",
+            "https://other.test\\@api.example.test/x",
+            "https://api.example.test\\.other.test/x")) {
+      assertThat(BaseApi.credentialAllowed(foreign, "https://api.example.test", List.of()))
+          .as(foreign)
+          .isFalse();
+    }
+  }
+
+  @Test
+  @Tag("options964")
+  @DisplayName(
+      "A requestUrl that is not an absolute http or https URL is refused before any request with"
+          + " the canonical message")
+  void requestUrlThatIsNotAnAbsoluteHttpUrlIsRefusedBeforeAnyRequest() {
+    for (String text :
+        List.of("", "/pet/7", "pet/7", "ftp://example.test/a", "https://", "//example.test/a")) {
+      assertThatThrownBy(() -> new GetPetByIdOptions().requestUrl(text))
+          .isExactlyInstanceOf(IllegalArgumentException.class)
+          .hasMessage("requestUrl must be an absolute http or https URL");
+    }
+    assertThat(
+            new GetPetByIdOptions()
+                .requestUrl("https://example.test/a")
+                .requestUrl(null)
+                .requestUrl())
+        .isNull();
+  }
+
+  @Test
+  @Tag("operations960")
+  @DisplayName(
+      "A multipart file part is sent under the filename and the media type that its BodySource"
+          + " carries, a filename alone picks the media type of its extension, and a source with"
+          + " neither keeps the field name")
+  void filePartTakesItsFilenameAndMediaTypeFromItsBodySource() throws Exception {
+    BodySource source = BodySource.of("data".getBytes(StandardCharsets.UTF_8));
+    BodySource named = source.withFilename("invoice.pdf");
+    BodySource both = source.withFilename("scan.bin").withContentType("image/x-scan");
+    Map<BodySource, List<String>> expected = new java.util.LinkedHashMap<>();
+    expected.put(source, List.of("file", "application/octet-stream"));
+    expected.put(named, List.of("invoice.pdf", "application/pdf"));
+    expected.put(both, List.of("scan.bin", "image/x-scan"));
+    expected.put(source.withContentType("image/x-scan"), List.of("file", "image/x-scan"));
+    expected.put(
+        source.withFilename("").withContentType(""), List.of("file", "application/octet-stream"));
+    expected.put(
+        BodySource.once(new ByteArrayInputStream("data".getBytes(StandardCharsets.UTF_8)), 4)
+            .withFilename("invoice.pdf"),
+        List.of("invoice.pdf", "application/pdf"));
+    for (Map.Entry<BodySource, List<String>> part : expected.entrySet()) {
+      try (PetRecorder server = new PetRecorder()) {
+        controlledApi(server, Map.of())
+            .attachPetFiles(1L, new AttachPetFilesOptions(part.getKey()));
+        assertThat(server.seen.get(0).body())
+            .contains(
+                "; name=\"file\"; filename=\""
+                    + part.getValue().get(0)
+                    + "\"\r\nContent-Type: "
+                    + part.getValue().get(1)
+                    + "\r\n\r\ndata\r\n");
+      }
+    }
+    assertThat(source.filename()).isNull();
+    assertThat(source.contentType()).isNull();
+    assertThat(both.filename()).isEqualTo("scan.bin");
+    assertThat(both.contentType()).isEqualTo("image/x-scan");
+
+    /* A list part and an unnamed part of an ordered body take them too, and the source wins
+     * over the type that the specification declares. */
+    try (PetRecorder server = new PetRecorder();
+        DefaultApiClient client = new DefaultApiClient()) {
+      client.sendRequest(
+          "POST",
+          server.url,
+          Map.of("Content-Type", "multipart/form-data"),
+          Map.of(
+              "files", ValueSerializer.encodedPart(List.of(named, both), "text/plain", List.of())));
+      assertThat(server.seen.get(0).body())
+          .contains(
+              "filename=\"invoice.pdf\"\r\nContent-Type: text/plain\r\n",
+              "filename=\"scan.bin\"\r\nContent-Type: image/x-scan\r\n");
+      client.sendRequest(
+          "POST",
+          server.url,
+          Map.of("Content-Type", "multipart/mixed"),
+          ValueSerializer.orderedParts(List.of(named, both, source), List.of(), null));
+      assertThat(server.seen.get(1).body())
+          .contains(
+              "form-data; filename=\"invoice.pdf\"\r\nContent-Type: application/pdf\r\n",
+              "form-data; filename=\"scan.bin\"\r\nContent-Type: image/x-scan\r\n",
+              "form-data\r\nContent-Type: application/octet-stream\r\n");
+    }
+  }
+
+  @Test
+  @Tag("operations961")
+  @DisplayName(
+      "A filename or a media type of a BodySource that holds a CR, LF or NUL is refused before any"
+          + " request is sent")
+  void filenameOrAMediaTypeWithALineBreakOrNulIsRefusedBeforeAnyRequest() throws Exception {
+    BodySource source = BodySource.of("data".getBytes(StandardCharsets.UTF_8));
+    try (PetRecorder server = new PetRecorder()) {
+      PetApi petApi = controlledApi(server, Map.of());
+      for (String bad : List.of("a\rb", "a\nb", "a\0b")) {
+        for (BodySource file : List.of(source.withFilename(bad), source.withContentType(bad))) {
+          assertThatThrownBy(() -> petApi.attachPetFiles(1L, new AttachPetFilesOptions(file)))
+              .isExactlyInstanceOf(IllegalArgumentException.class)
+              .hasMessageContaining("must not contain CR, LF, or NUL characters");
+        }
+      }
+      assertThat(server.seen).isEmpty();
+    }
+  }
+
+  @Test
+  @Tag("operations962")
+  @DisplayName(
+      "The AsRequest method of an operation returns the method, the URL, the headers with the"
+          + " credential and the body of the call, sends no request and does not call the hook")
+  void theAsRequestMethodReturnsTheRequestOfTheCallAndSendsNothing() throws Exception {
+    try (PetRecorder server = new PetRecorder()) {
+      int[] started = new int[1];
+      PetApi petApi =
+          controlledApi(
+              server,
+              Map.of("X-Config", "c"),
+              (info, headers) -> {
+                started[0]++;
+                return null;
+              });
+      com.example.petstore.BuiltRequest built = petApi.addPetAsRequest(tom());
+      assertThat(server.seen).isEmpty();
+      assertThat(started[0]).isZero();
+      assertThat(built.method()).isEqualTo("POST");
+      assertThat(built.url()).isEqualTo(server.url + "/v1/pet");
+      assertThat(built.headers())
+          .containsEntry("Authorization", "Bearer t0")
+          .containsEntry("X-Config", "c");
+
+      /* The transport makes the same request of it as the operation does. */
+      try (DefaultApiClient client = new DefaultApiClient()) {
+        client.sendRequest(built.method(), built.url(), built.headers(), built.body());
+      }
+      petApi.addPet(tom());
+      assertThat(started[0]).isEqualTo(1);
+      PetExchange first = server.seen.get(0);
+      PetExchange second = server.seen.get(1);
+      assertThat(first.line()).isEqualTo(second.line());
+      assertThat(first.body()).isNotEmpty().isEqualTo(second.body());
+      assertThat(first.header("Content-Type")).isEqualTo(second.header("Content-Type"));
+
+      assertThat(petApi.getPetByIdAsRequest(7L).body()).isNull();
+      assertThatThrownBy(() -> petApi.getPetByIdAsRequest(null))
+          .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /* A multipart body is one finished source: the four values make the same bytes on the wire,
+     * under the boundary that the headers name, as often as every file part can be read. */
+    BodySource file =
+        BodySource.of("data".getBytes(StandardCharsets.UTF_8)).withFilename("invoice.pdf");
+    try (PetRecorder server = new PetRecorder();
+        DefaultApiClient client = new DefaultApiClient()) {
+      PetApi petApi = controlledApi(server, Map.of());
+      AttachPetFilesOptions form = new AttachPetFilesOptions(file).caption("hello");
+      com.example.petstore.BuiltRequest built = petApi.attachPetFilesAsRequest(1L, form);
+      assertThat(server.seen).isEmpty();
+      String contentType = built.headers().get("Content-Type");
+      assertThat(contentType).startsWith("multipart/mixed; boundary=");
+      BodySource body = (BodySource) built.body();
+      String encoded = new String(body.open().readAllBytes(), StandardCharsets.UTF_8);
+      assertThat(body.length()).hasValue(encoded.length());
+      assertThat(encoded)
+          .contains("filename=\"invoice.pdf\"\r\nContent-Type: application/pdf\r\n\r\ndata\r\n");
+
+      client.sendRequest(built.method(), built.url(), built.headers(), built.body());
+      petApi.attachPetFiles(1L, form);
+      PetExchange first = server.seen.get(0);
+      PetExchange second = server.seen.get(1);
+      assertThat(first.body()).isEqualTo(encoded);
+      assertThat(first.header("Content-Type")).isEqualTo(contentType);
+      assertThat(first.header("Content-Length")).isEqualTo(second.header("Content-Length"));
+      assertThat(second.body().replace(boundaryOf(second), boundaryOf(first))).isEqualTo(encoded);
+
+      com.example.petstore.BuiltRequest once =
+          petApi.attachPetFilesAsRequest(
+              1L,
+              new AttachPetFilesOptions(
+                  BodySource.once(new ByteArrayInputStream(new byte[] {'x'}))));
+      BodySource single = (BodySource) once.body();
+      assertThat(single.isReplayable()).isFalse();
+      client.sendRequest(once.method(), once.url(), once.headers(), once.body());
+      assertThat(server.seen.get(2).body()).contains("\r\n\r\nx\r\n").endsWith("--\r\n");
+      assertThatThrownBy(single::open).isInstanceOf(IllegalStateException.class);
+    }
+
+    /* The attempt number and the compression are in place, and so are the headers of an event stream. */
+    TransportOptions transport =
+        TransportOptions.builder().attemptHeader("X-Attempt-Number").compressRequests(true).build();
+    try (DefaultApiClient client = new DefaultApiClient(transport)) {
+      Configuration config = Configuration.builder().baseUrl("https://api.example.test").build();
+      com.example.petstore.BuiltRequest built = new PetApi(client, config).addPetAsRequest(tom());
+      assertThat(built.headers())
+          .containsEntry("X-Attempt-Number", "1")
+          .containsEntry("Content-Encoding", "gzip");
+      assertThat(
+              new java.util.zip.GZIPInputStream(new ByteArrayInputStream((byte[]) built.body()))
+                  .readAllBytes())
+          .asString(StandardCharsets.UTF_8)
+          .contains("\"name\":\"tom\"");
+
+      StoreApi store = new StoreApi(client, config);
+      assertThat(
+              store
+                  .watchNoticesStreamAsRequest(
+                      null, new com.example.petstore.StreamOptions().lastEventId("e7"))
+                  .headers())
+          .containsEntry("Accept", "text/event-stream")
+          .containsEntry("Cache-Control", "no-cache")
+          .containsEntry("Accept-Encoding", "identity")
+          .containsEntry("Last-Event-ID", "e7");
+      assertThat(store.watchNoticesStreamAsRequest(null).headers())
+          .containsEntry("Cache-Control", "no-cache")
+          .doesNotContainKey("Last-Event-ID");
+    }
+  }
+
+  @Test
+  @Tag("operations963")
+  @DisplayName(
+      "The printed form of a built request shows the method and the URL without its query, and"
+          + " never a header or the body")
+  void thePrintedFormOfABuiltRequestShowsNoQueryNoHeaderAndNoBody() throws Exception {
+    try (PetRecorder server = new PetRecorder()) {
+      com.example.petstore.BuiltRequest built =
+          controlledApi(server, Map.of())
+              .addPetAsRequest(tom(), new AddPetOptions().rawQuery("key=secret"));
+      assertThat(built.url()).endsWith("?key=secret");
+      assertThat(built.toString())
+          .isEqualTo("BuiltRequest{method=POST, url=" + server.url + "/v1/pet}");
+    }
+  }
+
+  @Test
+  @Tag("streaming960")
+  @DisplayName(
+      "The WithStreamingResponse method of a JSON operation returns when the headers arrive with"
+          + " the status, the headers and the unread body")
+  void theWithStreamingResponseMethodReturnsWhenTheHeadersArriveWithTheBodyUnread()
+      throws Exception {
+    java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+    HttpServer server =
+        HttpServer.create(new InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+    server.createContext(
+        "/",
+        exchange -> {
+          exchange.getResponseHeaders().set("Content-Type", "application/json");
+          exchange.getResponseHeaders().set("X-Rate", "9");
+          exchange.sendResponseHeaders(200, 0);
+          exchange.getResponseBody().write("{\"id\":7,".getBytes(StandardCharsets.UTF_8));
+          exchange.getResponseBody().flush();
+          try {
+            release.await();
+          } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+          }
+          exchange
+              .getResponseBody()
+              .write("\"name\":\"rex\",\"photoUrls\":[]}".getBytes(StandardCharsets.UTF_8));
+          exchange.close();
+        });
+    server.start();
+    try (ByteStream stream = petApiFor(server).getPetByIdWithStreamingResponse(7L)) {
+      /* The rest of the body is written only now, so the call did not wait for it. */
+      release.countDown();
+      assertThat(stream.getStatusCode()).isEqualTo(200);
+      assertThat(stream.getHeaders().firstValue("x-rate")).contains("9");
+      assertThat(new String(stream.readAllBytes(), StandardCharsets.UTF_8))
+          .isEqualTo("{\"id\":7,\"name\":\"rex\",\"photoUrls\":[]}");
+    } finally {
+      release.countDown();
+      server.stop(0);
+    }
+  }
+
+  @Test
+  @Tag("streaming961")
+  @DisplayName(
+      "The WithStreamingResponse method raises the typed error of a status outside 2xx, and no"
+          + " stream is returned")
+  void theWithStreamingResponseMethodRaisesTheTypedErrorOfAStatusOutside2xx() throws Exception {
+    try (PetRecorder server = new PetRecorder(404)) {
+      assertThatThrownBy(() -> controlledApi(server, Map.of()).getPetByIdWithStreamingResponse(7L))
+          .isInstanceOfSatisfying(
+              com.example.petstore.errors.NotFoundException.class,
+              failure -> assertThat(failure.getResponseBody()).contains("rex"));
+    }
   }
 }

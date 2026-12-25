@@ -12,6 +12,8 @@ package com.example.petstore.api;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiResult;
+import com.example.petstore.BuiltRequest;
+import com.example.petstore.ByteStream;
 import com.example.petstore.Configuration;
 import com.example.petstore.api.options.PingHealthOptions;
 import com.example.petstore.api.options.ProbeHealthOptions;
@@ -21,6 +23,7 @@ import com.example.petstore.models.ProbeHealthProbeParameter;
 import com.fasterxml.jackson.core.type.TypeReference;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
@@ -136,6 +139,17 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    */
   @Override
   public ApiResult<String> pingHealthWithHttpInfo(@Nullable PingHealthOptions options) {
+    DescribedCall call = pingHealthDescribed(options);
+    return invokeForResult(call, pingHealthTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest pingHealthAsRequest(@Nullable PingHealthOptions options) {
+    return buildRequest(pingHealthDescribed(options), null);
+  }
+
+  /* Checks the arguments of pingHealth and describes its call, for every method that sends or builds it. */
+  private DescribedCall pingHealthDescribed(@Nullable PingHealthOptions options) {
     String path = "/health/ping";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -144,28 +158,35 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "pingHealth",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"text/plain"},
+        List.of("text/plain"),
         "application/json",
-        pingHealthTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "pingHealth",
         "/health/ping",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream pingHealthWithStreamingResponse(@Nullable PingHealthOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(pingHealthDescribed(options)).data());
   }
 
   /**
@@ -228,6 +249,19 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
   @Override
   public ApiResult<String> probeHealthWithHttpInfo(
       ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options) {
+    DescribedCall call = probeHealthDescribed(probe, options);
+    return invokeForResult(call, probeHealthTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest probeHealthAsRequest(
+      ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options) {
+    return buildRequest(probeHealthDescribed(probe, options), null);
+  }
+
+  /* Checks the arguments of probeHealth and describes its call, for every method that sends or builds it. */
+  private DescribedCall probeHealthDescribed(
+      ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options) {
     if (probe == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'probe' when calling HealthApi.probeHealth");
@@ -246,28 +280,37 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "probeHealth",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"text/plain"},
+        List.of("text/plain"),
         "application/json",
-        probeHealthTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "probeHealth",
         "/health/probe/{probe}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream probeHealthWithStreamingResponse(
+      ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(probeHealthDescribed(probe, options)).data());
   }
 
   /**

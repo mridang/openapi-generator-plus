@@ -12,6 +12,8 @@ package com.example.petstore.api;
 
 import com.example.petstore.ApiResult;
 import com.example.petstore.BodySource;
+import com.example.petstore.BuiltRequest;
+import com.example.petstore.ByteStream;
 import com.example.petstore.api.options.CreateAdoptionOptions;
 import com.example.petstore.api.options.FindPetsByStatusOptions;
 import com.example.petstore.api.options.GetAdoptionOptions;
@@ -84,6 +86,60 @@ public interface AdoptionsApiInterface {
       Adoption adoption, @Nullable CreateAdoptionOptions options);
 
   /**
+   * Create an adoption request
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param adoption (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest createAdoptionAsRequest(Adoption adoption, @Nullable CreateAdoptionOptions options);
+
+  /**
+   * Create an adoption request
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param adoption (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest createAdoptionAsRequest(Adoption adoption) {
+    return createAdoptionAsRequest(adoption, null);
+  }
+
+  /**
+   * Create an adoption request
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param adoption (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream createAdoptionWithStreamingResponse(
+      Adoption adoption, @Nullable CreateAdoptionOptions options);
+
+  /**
+   * Create an adoption request
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param adoption (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream createAdoptionWithStreamingResponse(Adoption adoption) {
+    return createAdoptionWithStreamingResponse(adoption, null);
+  }
+
+  /**
    * Finds Pets by status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
@@ -142,6 +198,59 @@ public interface AdoptionsApiInterface {
   ApiResult<List<Pet>> findPetsByStatusWithHttpInfo(@Nullable FindPetsByStatusOptions options);
 
   /**
+   * Finds Pets by status
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  @Deprecated
+  BuiltRequest findPetsByStatusAsRequest(@Nullable FindPetsByStatusOptions options);
+
+  /**
+   * Finds Pets by status
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  @Deprecated
+  default BuiltRequest findPetsByStatusAsRequest() {
+    return findPetsByStatusAsRequest(null);
+  }
+
+  /**
+   * Finds Pets by status
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  @Deprecated
+  ByteStream findPetsByStatusWithStreamingResponse(@Nullable FindPetsByStatusOptions options);
+
+  /**
+   * Finds Pets by status
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  @Deprecated
+  default ByteStream findPetsByStatusWithStreamingResponse() {
+    return findPetsByStatusWithStreamingResponse(null);
+  }
+
+  /**
    * Fetch the decision on an adoption
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
@@ -196,6 +305,60 @@ public interface AdoptionsApiInterface {
    */
   ApiResult<AdoptionResult> getAdoptionWithHttpInfo(
       UUID adoptionId, @Nullable GetAdoptionOptions options);
+
+  /**
+   * Fetch the decision on an adoption
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param adoptionId (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getAdoptionAsRequest(UUID adoptionId, @Nullable GetAdoptionOptions options);
+
+  /**
+   * Fetch the decision on an adoption
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param adoptionId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getAdoptionAsRequest(UUID adoptionId) {
+    return getAdoptionAsRequest(adoptionId, null);
+  }
+
+  /**
+   * Fetch the decision on an adoption
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param adoptionId (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getAdoptionWithStreamingResponse(
+      UUID adoptionId, @Nullable GetAdoptionOptions options);
+
+  /**
+   * Fetch the decision on an adoption
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param adoptionId (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getAdoptionWithStreamingResponse(UUID adoptionId) {
+    return getAdoptionWithStreamingResponse(adoptionId, null);
+  }
 
   /**
    * Upload the signed adoption contract
@@ -254,4 +417,34 @@ public interface AdoptionsApiInterface {
    */
   ApiResult<Void> uploadAdoptionContractWithHttpInfo(
       UUID adoptionId, BodySource body, @Nullable UploadAdoptionContractOptions options);
+
+  /**
+   * Upload the signed adoption contract
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param adoptionId (required)
+   * @param body (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest uploadAdoptionContractAsRequest(
+      UUID adoptionId, BodySource body, @Nullable UploadAdoptionContractOptions options);
+
+  /**
+   * Upload the signed adoption contract
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param adoptionId (required)
+   * @param body (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest uploadAdoptionContractAsRequest(UUID adoptionId, BodySource body) {
+    return uploadAdoptionContractAsRequest(adoptionId, body, null);
+  }
 }

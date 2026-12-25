@@ -420,7 +420,7 @@ public sealed class Client : IClient
     /// Any JSON value, sent as JSON with <c>Content-Type: application/json</c> unless the headers
     /// name their own content type. A null body sends no body.
     /// </param>
-    /// <param name="options">The timeout and the retry count of this call, or null for the transport's.</param>
+    /// <param name="options">The timeout, the retry count and the omitted default headers of this call, or null for none.</param>
     /// <param name="cancellationToken">Token that cancels the request.</param>
     /// <returns>
     /// The status code, the headers, the raw body, and in <c>Data</c> the decoded JSON of the
@@ -524,21 +524,25 @@ public sealed class Client : IClient
                 }
             }
             Dictionary<string, string> headerParams = [];
-            ApiResult<object?> result = await InvokeApiForResultAsync<object?>(
-                    upper,
-                    path,
-                    queryParams,
-                    headerParams,
-                    body,
-                    JsonAccepts,
-                    "application/json",
+            ApiResult<object?> result = await InvokeForResultAsync<object?>(
+                    new ApiOperationCall
+                    {
+                        Method = upper,
+                        Path = path,
+                        QueryParams = queryParams,
+                        HeaderParams = headerParams,
+                        Body = body,
+                        Accepts = JsonAccepts,
+                        ContentType = "application/json",
+                        OperationName = "Client.request",
+                        OperationId = "request",
+                        UrlTemplate = path,
+                        Timeout = options?.Timeout,
+                        ExtraHeaders = headers,
+                        OmitHeaders = options?.OmitHeaders ?? [],
+                        MaxRetries = options?.MaxRetries,
+                    },
                     null,
-                    operationName: "Client.request",
-                    operationId: "request",
-                    urlTemplate: path,
-                    timeout: options?.Timeout,
-                    extraHeaders: headers,
-                    maxRetries: options?.MaxRetries,
                     cancellationToken: cancellationToken
                 )
                 .ConfigureAwait(false);

@@ -19,6 +19,8 @@ namespace PetstoreClient\Api;
 use PetstoreClient\ApiClient;
 use PetstoreClient\Errors\ApiException;
 use PetstoreClient\ApiResult;
+use PetstoreClient\BuiltRequest;
+use PetstoreClient\ByteStream;
 use PetstoreClient\Configuration;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\ValueSerializer;
@@ -79,6 +81,22 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      */
     public function getFallbackWithHttpInfo(string $fallbackId, ?GetFallbackOptions $options = null): ApiResult
     {
+        /** @var ApiResult<\PetstoreClient\Models\Result> $result */
+        $result = $this->invokeApiForResult(
+            ...self::invokeApiArguments($this->callOfGetFallback($fallbackId, $options)),
+            returnType: \PetstoreClient\Models\Result::class,
+        );
+        return $result;
+    }
+
+    /**
+     * Checks the arguments of getFallback and describes its call.
+     *
+     * @param GetFallbackOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return array<string, mixed>
+     */
+    private function callOfGetFallback(string $fallbackId, ?GetFallbackOptions $options = null): array
+    {
         if ($fallbackId === '') {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             throw new \InvalidArgumentException("Missing the required parameter 'fallbackId' when calling ProblemsApi.getFallback");
@@ -106,35 +124,71 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
         $headerParams = [];
         $requestBody = null;
 
-        /** @var ApiResult<\PetstoreClient\Models\Result> $result */
-        $result = $this->invokeApiForResult(
-            'GET',
-            $path,
-            $queryParams,
-            $headerParams,
-            $requestBody,
-            ['application/json'],
-            'application/json',
-            \PetstoreClient\Models\Result::class,
+        return [
+            'method' => 'GET',
+            'path' => $path,
+            'queryParams' => $queryParams,
+            'headerParams' => $headerParams,
+            'body' => $requestBody,
+            'accepts' => ['application/json'],
+            'contentType' => 'application/json',
             /* security:[] — explicitly unauthenticated; pass the NoAuth
              * sentinel so BaseApi suppresses the client credential instead
              * of falling back to it. */
-            NoAuth::instance(),
-            $allowReservedKeys,
-            timeout: $options?->timeout,
-            headers: $options?->headers,
-            maxRetries: $options?->maxRetries,
-            rawQuery: $options?->rawQuery,
-            extraBody: $options?->rawBody,
-            securityRequirements: [],
-            errorSchemas: [
+            'auth' => NoAuth::instance(),
+            'allowReservedKeys' => $allowReservedKeys,
+            'rawBody' => false,
+            'timeout' => $options?->timeout,
+            'headers' => $options?->headers,
+            'maxRetries' => $options?->maxRetries,
+            'rawQuery' => $options?->rawQuery,
+            'extraBody' => $options?->rawBody,
+            'securityRequirements' => [],
+            'errorSchemas' => [
+
                 'default' => \PetstoreClient\Errors\UnexpectedFailureException::fromErrorResponse(...),
             ],
-            operationId: 'getFallback',
-            urlTemplate: '/fallbacks/{fallbackId}',
-            cancellationToken: $options?->cancellationToken,
-        );
-        return $result;
+            'operationId' => 'getFallback',
+            'urlTemplate' => '/fallbacks/{fallbackId}',
+            'cancellationToken' => $options?->cancellationToken,
+            'omitHeaders' => $options->omitHeaders ?? [],
+            'requestUrl' => $options?->requestUrl,
+        ];
+    }
+
+    /**
+     * Builds the request of getFallback and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body. The arguments are those of the operation, and the
+     * call hook is not called.
+     *
+     * @param GetFallbackOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     */
+    public function getFallbackAsRequest(string $fallbackId, ?GetFallbackOptions $options = null): BuiltRequest
+    {
+        return $this->invokeApiForRequest($this->callOfGetFallback($fallbackId, $options));
+    }
+
+    /**
+     * Performs getFallback and returns once the response headers arrive, with the body unread and
+     * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     *
+     * @param GetFallbackOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\UnexpectedFailureException on HTTP default with a {@see \PetstoreClient\Models\UnexpectedFailure} body
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function getFallbackWithStreamingResponse(string $fallbackId, ?GetFallbackOptions $options = null): ByteStream
+    {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfGetFallback($fallbackId, $options)))->data;
+        assert($stream instanceof ByteStream);
+
+        return $stream;
     }
 
     /**
@@ -180,6 +234,22 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      */
     public function getMemberWithHttpInfo(string $memberId, ?GetMemberOptions $options = null): ApiResult
     {
+        /** @var ApiResult<\PetstoreClient\Models\Result> $result */
+        $result = $this->invokeApiForResult(
+            ...self::invokeApiArguments($this->callOfGetMember($memberId, $options)),
+            returnType: \PetstoreClient\Models\Result::class,
+        );
+        return $result;
+    }
+
+    /**
+     * Checks the arguments of getMember and describes its call.
+     *
+     * @param GetMemberOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return array<string, mixed>
+     */
+    private function callOfGetMember(string $memberId, ?GetMemberOptions $options = null): array
+    {
         if ($memberId === '') {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             throw new \InvalidArgumentException("Missing the required parameter 'memberId' when calling ProblemsApi.getMember");
@@ -207,35 +277,70 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
         $headerParams = [];
         $requestBody = null;
 
-        /** @var ApiResult<\PetstoreClient\Models\Result> $result */
-        $result = $this->invokeApiForResult(
-            'GET',
-            $path,
-            $queryParams,
-            $headerParams,
-            $requestBody,
-            ['application/json'],
-            'application/json',
-            \PetstoreClient\Models\Result::class,
+        return [
+            'method' => 'GET',
+            'path' => $path,
+            'queryParams' => $queryParams,
+            'headerParams' => $headerParams,
+            'body' => $requestBody,
+            'accepts' => ['application/json'],
+            'contentType' => 'application/json',
             /* security:[] — explicitly unauthenticated; pass the NoAuth
              * sentinel so BaseApi suppresses the client credential instead
              * of falling back to it. */
-            NoAuth::instance(),
-            $allowReservedKeys,
-            timeout: $options?->timeout,
-            headers: $options?->headers,
-            maxRetries: $options?->maxRetries,
-            rawQuery: $options?->rawQuery,
-            extraBody: $options?->rawBody,
-            securityRequirements: [],
-            errorSchemas: [
+            'auth' => NoAuth::instance(),
+            'allowReservedKeys' => $allowReservedKeys,
+            'rawBody' => false,
+            'timeout' => $options?->timeout,
+            'headers' => $options?->headers,
+            'maxRetries' => $options?->maxRetries,
+            'rawQuery' => $options?->rawQuery,
+            'extraBody' => $options?->rawBody,
+            'securityRequirements' => [],
+            'errorSchemas' => [
+
                 '404' => \PetstoreClient\Errors\MemberNotFoundException::fromErrorResponse(...),
             ],
-            operationId: 'getMember',
-            urlTemplate: '/members/{memberId}',
-            cancellationToken: $options?->cancellationToken,
-        );
-        return $result;
+            'operationId' => 'getMember',
+            'urlTemplate' => '/members/{memberId}',
+            'cancellationToken' => $options?->cancellationToken,
+            'omitHeaders' => $options->omitHeaders ?? [],
+            'requestUrl' => $options?->requestUrl,
+        ];
+    }
+
+    /**
+     * Builds the request of getMember and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body. The arguments are those of the operation, and the
+     * call hook is not called.
+     *
+     * @param GetMemberOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     */
+    public function getMemberAsRequest(string $memberId, ?GetMemberOptions $options = null): BuiltRequest
+    {
+        return $this->invokeApiForRequest($this->callOfGetMember($memberId, $options));
+    }
+
+    /**
+     * Performs getMember and returns once the response headers arrive, with the body unread and
+     * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     *
+     * @param GetMemberOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\MemberNotFoundException on HTTP 404 with a {@see \PetstoreClient\Models\MemberNotFound} body
+     */
+    public function getMemberWithStreamingResponse(string $memberId, ?GetMemberOptions $options = null): ByteStream
+    {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfGetMember($memberId, $options)))->data;
+        assert($stream instanceof ByteStream);
+
+        return $stream;
     }
 
     /**
@@ -281,6 +386,22 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      */
     public function getProjectWithHttpInfo(string $projectId, ?GetProjectOptions $options = null): ApiResult
     {
+        /** @var ApiResult<\PetstoreClient\Models\Result> $result */
+        $result = $this->invokeApiForResult(
+            ...self::invokeApiArguments($this->callOfGetProject($projectId, $options)),
+            returnType: \PetstoreClient\Models\Result::class,
+        );
+        return $result;
+    }
+
+    /**
+     * Checks the arguments of getProject and describes its call.
+     *
+     * @param GetProjectOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return array<string, mixed>
+     */
+    private function callOfGetProject(string $projectId, ?GetProjectOptions $options = null): array
+    {
         if ($projectId === '') {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             throw new \InvalidArgumentException("Missing the required parameter 'projectId' when calling ProblemsApi.getProject");
@@ -308,35 +429,70 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
         $headerParams = [];
         $requestBody = null;
 
-        /** @var ApiResult<\PetstoreClient\Models\Result> $result */
-        $result = $this->invokeApiForResult(
-            'GET',
-            $path,
-            $queryParams,
-            $headerParams,
-            $requestBody,
-            ['application/json'],
-            'application/json',
-            \PetstoreClient\Models\Result::class,
+        return [
+            'method' => 'GET',
+            'path' => $path,
+            'queryParams' => $queryParams,
+            'headerParams' => $headerParams,
+            'body' => $requestBody,
+            'accepts' => ['application/json'],
+            'contentType' => 'application/json',
             /* security:[] — explicitly unauthenticated; pass the NoAuth
              * sentinel so BaseApi suppresses the client credential instead
              * of falling back to it. */
-            NoAuth::instance(),
-            $allowReservedKeys,
-            timeout: $options?->timeout,
-            headers: $options?->headers,
-            maxRetries: $options?->maxRetries,
-            rawQuery: $options?->rawQuery,
-            extraBody: $options?->rawBody,
-            securityRequirements: [],
-            errorSchemas: [
+            'auth' => NoAuth::instance(),
+            'allowReservedKeys' => $allowReservedKeys,
+            'rawBody' => false,
+            'timeout' => $options?->timeout,
+            'headers' => $options?->headers,
+            'maxRetries' => $options?->maxRetries,
+            'rawQuery' => $options?->rawQuery,
+            'extraBody' => $options?->rawBody,
+            'securityRequirements' => [],
+            'errorSchemas' => [
+
                 '404' => \PetstoreClient\Errors\ProjectNotFoundException::fromErrorResponse(...),
             ],
-            operationId: 'getProject',
-            urlTemplate: '/projects/{projectId}',
-            cancellationToken: $options?->cancellationToken,
-        );
-        return $result;
+            'operationId' => 'getProject',
+            'urlTemplate' => '/projects/{projectId}',
+            'cancellationToken' => $options?->cancellationToken,
+            'omitHeaders' => $options->omitHeaders ?? [],
+            'requestUrl' => $options?->requestUrl,
+        ];
+    }
+
+    /**
+     * Builds the request of getProject and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body. The arguments are those of the operation, and the
+     * call hook is not called.
+     *
+     * @param GetProjectOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     */
+    public function getProjectAsRequest(string $projectId, ?GetProjectOptions $options = null): BuiltRequest
+    {
+        return $this->invokeApiForRequest($this->callOfGetProject($projectId, $options));
+    }
+
+    /**
+     * Performs getProject and returns once the response headers arrive, with the body unread and
+     * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     *
+     * @param GetProjectOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\ProjectNotFoundException on HTTP 404 with a {@see \PetstoreClient\Models\ProjectNotFound} body
+     */
+    public function getProjectWithStreamingResponse(string $projectId, ?GetProjectOptions $options = null): ByteStream
+    {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfGetProject($projectId, $options)))->data;
+        assert($stream instanceof ByteStream);
+
+        return $stream;
     }
 
     /**
@@ -382,6 +538,22 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      */
     public function getRangeWithHttpInfo(string $rangeId, ?GetRangeOptions $options = null): ApiResult
     {
+        /** @var ApiResult<\PetstoreClient\Models\Result> $result */
+        $result = $this->invokeApiForResult(
+            ...self::invokeApiArguments($this->callOfGetRange($rangeId, $options)),
+            returnType: \PetstoreClient\Models\Result::class,
+        );
+        return $result;
+    }
+
+    /**
+     * Checks the arguments of getRange and describes its call.
+     *
+     * @param GetRangeOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return array<string, mixed>
+     */
+    private function callOfGetRange(string $rangeId, ?GetRangeOptions $options = null): array
+    {
         if ($rangeId === '') {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             throw new \InvalidArgumentException("Missing the required parameter 'rangeId' when calling ProblemsApi.getRange");
@@ -409,35 +581,70 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
         $headerParams = [];
         $requestBody = null;
 
-        /** @var ApiResult<\PetstoreClient\Models\Result> $result */
-        $result = $this->invokeApiForResult(
-            'GET',
-            $path,
-            $queryParams,
-            $headerParams,
-            $requestBody,
-            ['application/json'],
-            'application/json',
-            \PetstoreClient\Models\Result::class,
+        return [
+            'method' => 'GET',
+            'path' => $path,
+            'queryParams' => $queryParams,
+            'headerParams' => $headerParams,
+            'body' => $requestBody,
+            'accepts' => ['application/json'],
+            'contentType' => 'application/json',
             /* security:[] — explicitly unauthenticated; pass the NoAuth
              * sentinel so BaseApi suppresses the client credential instead
              * of falling back to it. */
-            NoAuth::instance(),
-            $allowReservedKeys,
-            timeout: $options?->timeout,
-            headers: $options?->headers,
-            maxRetries: $options?->maxRetries,
-            rawQuery: $options?->rawQuery,
-            extraBody: $options?->rawBody,
-            securityRequirements: [],
-            errorSchemas: [
+            'auth' => NoAuth::instance(),
+            'allowReservedKeys' => $allowReservedKeys,
+            'rawBody' => false,
+            'timeout' => $options?->timeout,
+            'headers' => $options?->headers,
+            'maxRetries' => $options?->maxRetries,
+            'rawQuery' => $options?->rawQuery,
+            'extraBody' => $options?->rawBody,
+            'securityRequirements' => [],
+            'errorSchemas' => [
+
                 '4XX' => \PetstoreClient\Errors\RejectedRequestException::fromErrorResponse(...),
             ],
-            operationId: 'getRange',
-            urlTemplate: '/ranges/{rangeId}',
-            cancellationToken: $options?->cancellationToken,
-        );
-        return $result;
+            'operationId' => 'getRange',
+            'urlTemplate' => '/ranges/{rangeId}',
+            'cancellationToken' => $options?->cancellationToken,
+            'omitHeaders' => $options->omitHeaders ?? [],
+            'requestUrl' => $options?->requestUrl,
+        ];
+    }
+
+    /**
+     * Builds the request of getRange and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body. The arguments are those of the operation, and the
+     * call hook is not called.
+     *
+     * @param GetRangeOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     */
+    public function getRangeAsRequest(string $rangeId, ?GetRangeOptions $options = null): BuiltRequest
+    {
+        return $this->invokeApiForRequest($this->callOfGetRange($rangeId, $options));
+    }
+
+    /**
+     * Performs getRange and returns once the response headers arrive, with the body unread and
+     * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     *
+     * @param GetRangeOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\RejectedRequestException on HTTP 4XX with a {@see \PetstoreClient\Models\RejectedRequest} body
+     */
+    public function getRangeWithStreamingResponse(string $rangeId, ?GetRangeOptions $options = null): ByteStream
+    {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfGetRange($rangeId, $options)))->data;
+        assert($stream instanceof ByteStream);
+
+        return $stream;
     }
 
     /**
@@ -483,6 +690,22 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      */
     public function getUpstreamWithHttpInfo(string $upstreamId, ?GetUpstreamOptions $options = null): ApiResult
     {
+        /** @var ApiResult<\PetstoreClient\Models\Result> $result */
+        $result = $this->invokeApiForResult(
+            ...self::invokeApiArguments($this->callOfGetUpstream($upstreamId, $options)),
+            returnType: \PetstoreClient\Models\Result::class,
+        );
+        return $result;
+    }
+
+    /**
+     * Checks the arguments of getUpstream and describes its call.
+     *
+     * @param GetUpstreamOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return array<string, mixed>
+     */
+    private function callOfGetUpstream(string $upstreamId, ?GetUpstreamOptions $options = null): array
+    {
         if ($upstreamId === '') {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             throw new \InvalidArgumentException("Missing the required parameter 'upstreamId' when calling ProblemsApi.getUpstream");
@@ -510,35 +733,71 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
         $headerParams = [];
         $requestBody = null;
 
-        /** @var ApiResult<\PetstoreClient\Models\Result> $result */
-        $result = $this->invokeApiForResult(
-            'GET',
-            $path,
-            $queryParams,
-            $headerParams,
-            $requestBody,
-            ['application/json'],
-            'application/json',
-            \PetstoreClient\Models\Result::class,
+        return [
+            'method' => 'GET',
+            'path' => $path,
+            'queryParams' => $queryParams,
+            'headerParams' => $headerParams,
+            'body' => $requestBody,
+            'accepts' => ['application/json'],
+            'contentType' => 'application/json',
             /* security:[] — explicitly unauthenticated; pass the NoAuth
              * sentinel so BaseApi suppresses the client credential instead
              * of falling back to it. */
-            NoAuth::instance(),
-            $allowReservedKeys,
-            timeout: $options?->timeout,
-            headers: $options?->headers,
-            maxRetries: $options?->maxRetries,
-            rawQuery: $options?->rawQuery,
-            extraBody: $options?->rawBody,
-            securityRequirements: [],
-            errorSchemas: [
+            'auth' => NoAuth::instance(),
+            'allowReservedKeys' => $allowReservedKeys,
+            'rawBody' => false,
+            'timeout' => $options?->timeout,
+            'headers' => $options?->headers,
+            'maxRetries' => $options?->maxRetries,
+            'rawQuery' => $options?->rawQuery,
+            'extraBody' => $options?->rawBody,
+            'securityRequirements' => [],
+            'errorSchemas' => [
+
                 '5XX' => \PetstoreClient\Errors\UpstreamFailureException::fromErrorResponse(...),
             ],
-            operationId: 'getUpstream',
-            urlTemplate: '/upstreams/{upstreamId}',
-            cancellationToken: $options?->cancellationToken,
-        );
-        return $result;
+            'operationId' => 'getUpstream',
+            'urlTemplate' => '/upstreams/{upstreamId}',
+            'cancellationToken' => $options?->cancellationToken,
+            'omitHeaders' => $options->omitHeaders ?? [],
+            'requestUrl' => $options?->requestUrl,
+        ];
+    }
+
+    /**
+     * Builds the request of getUpstream and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body. The arguments are those of the operation, and the
+     * call hook is not called.
+     *
+     * @param GetUpstreamOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     */
+    public function getUpstreamAsRequest(string $upstreamId, ?GetUpstreamOptions $options = null): BuiltRequest
+    {
+        return $this->invokeApiForRequest($this->callOfGetUpstream($upstreamId, $options));
+    }
+
+    /**
+     * Performs getUpstream and returns once the response headers arrive, with the body unread and
+     * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     *
+     * @param GetUpstreamOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\UpstreamFailureException on HTTP 5XX with a {@see \PetstoreClient\Models\UpstreamFailure} body
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function getUpstreamWithStreamingResponse(string $upstreamId, ?GetUpstreamOptions $options = null): ByteStream
+    {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfGetUpstream($upstreamId, $options)))->data;
+        assert($stream instanceof ByteStream);
+
+        return $stream;
     }
 
     /**
@@ -588,6 +847,22 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      */
     public function takeLockWithHttpInfo(string $lockId, ?TakeLockOptions $options = null): ApiResult
     {
+        /** @var ApiResult<\PetstoreClient\Models\Result> $result */
+        $result = $this->invokeApiForResult(
+            ...self::invokeApiArguments($this->callOfTakeLock($lockId, $options)),
+            returnType: \PetstoreClient\Models\Result::class,
+        );
+        return $result;
+    }
+
+    /**
+     * Checks the arguments of takeLock and describes its call.
+     *
+     * @param TakeLockOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return array<string, mixed>
+     */
+    private function callOfTakeLock(string $lockId, ?TakeLockOptions $options = null): array
+    {
         if ($lockId === '') {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             throw new \InvalidArgumentException("Missing the required parameter 'lockId' when calling ProblemsApi.takeLock");
@@ -615,35 +890,72 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
         $headerParams = [];
         $requestBody = null;
 
-        /** @var ApiResult<\PetstoreClient\Models\Result> $result */
-        $result = $this->invokeApiForResult(
-            'PUT',
-            $path,
-            $queryParams,
-            $headerParams,
-            $requestBody,
-            ['application/json'],
-            'application/json',
-            \PetstoreClient\Models\Result::class,
+        return [
+            'method' => 'PUT',
+            'path' => $path,
+            'queryParams' => $queryParams,
+            'headerParams' => $headerParams,
+            'body' => $requestBody,
+            'accepts' => ['application/json'],
+            'contentType' => 'application/json',
             /* security:[] — explicitly unauthenticated; pass the NoAuth
              * sentinel so BaseApi suppresses the client credential instead
              * of falling back to it. */
-            NoAuth::instance(),
-            $allowReservedKeys,
-            timeout: $options?->timeout,
-            headers: $options?->headers,
-            maxRetries: $options?->maxRetries,
-            rawQuery: $options?->rawQuery,
-            extraBody: $options?->rawBody,
-            securityRequirements: [],
-            errorSchemas: [
+            'auth' => NoAuth::instance(),
+            'allowReservedKeys' => $allowReservedKeys,
+            'rawBody' => false,
+            'timeout' => $options?->timeout,
+            'headers' => $options?->headers,
+            'maxRetries' => $options?->maxRetries,
+            'rawQuery' => $options?->rawQuery,
+            'extraBody' => $options?->rawBody,
+            'securityRequirements' => [],
+            'errorSchemas' => [
+
                 '409' => \PetstoreClient\Errors\StateConflictException::fromErrorResponse(...),
                 '423' => \PetstoreClient\Errors\StateConflictException::fromErrorResponse(...),
             ],
-            operationId: 'takeLock',
-            urlTemplate: '/locks/{lockId}',
-            cancellationToken: $options?->cancellationToken,
-        );
-        return $result;
+            'operationId' => 'takeLock',
+            'urlTemplate' => '/locks/{lockId}',
+            'cancellationToken' => $options?->cancellationToken,
+            'omitHeaders' => $options->omitHeaders ?? [],
+            'requestUrl' => $options?->requestUrl,
+        ];
+    }
+
+    /**
+     * Builds the request of takeLock and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body. The arguments are those of the operation, and the
+     * call hook is not called.
+     *
+     * @param TakeLockOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     */
+    public function takeLockAsRequest(string $lockId, ?TakeLockOptions $options = null): BuiltRequest
+    {
+        return $this->invokeApiForRequest($this->callOfTakeLock($lockId, $options));
+    }
+
+    /**
+     * Performs takeLock and returns once the response headers arrive, with the body unread and
+     * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     *
+     * @param TakeLockOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\StateConflictException on HTTP 409 with a {@see \PetstoreClient\Models\StateConflict} body
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\StateConflictException on HTTP 423 with a {@see \PetstoreClient\Models\StateConflict} body
+     */
+    public function takeLockWithStreamingResponse(string $lockId, ?TakeLockOptions $options = null): ByteStream
+    {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfTakeLock($lockId, $options)))->data;
+        assert($stream instanceof ByteStream);
+
+        return $stream;
     }
 }

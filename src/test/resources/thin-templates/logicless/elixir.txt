@@ -29,6 +29,7 @@ template elixir/auth/scheme_authenticator.mustache
 template elixir/authenticator.mustache
 template elixir/base_api.mustache
 template elixir/body_source.mustache
+template elixir/built_request.mustache
 template elixir/byte_stream.mustache
 template elixir/call_hook.mustache
 template elixir/call_hook_recipe.mustache
@@ -323,7 +324,6 @@ loop vendorExtensions.ex.deprecatedAttributeLines
 loop vendorExtensions.ex.scopeSummaryLines
 loop vendorExtensions.ex.examplesSpacer
 loop vendorExtensions.ex.extensionsSpacer
-loop vendorExtensions.ex.streamOpenHeads
 loop vendorExtensions.ex.emptyRequestBodies
 loop vendorExtensions.ex.requiredFormFieldLines
 loop vendorExtensions.ex.optionalFormFieldLines
@@ -338,3 +338,9 @@ loop exAdditionalTypes
 loop exAdditionalEntries
 loop exSecretAliases
 loop elixirView.absentFieldClauses
+template elixir/api/api_request.mustache
+template elixir/api/api_streaming_response.mustache
+template elixir/api/api_callbacks_request.mustache
+template elixir/api/api_callbacks_streaming_response.mustache
+template elixir/test/fake_group_request.mustache
+template elixir/test/fake_group_streaming_response.mustache

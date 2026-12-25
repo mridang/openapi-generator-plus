@@ -496,6 +496,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             filePlan.add(
                 "api_stream_response.mustache", invokerFolder, "ApiStreamResponse.java");
             filePlan.add("body_source.mustache", invokerFolder, "BodySource.java");
+            filePlan.add("built_request.mustache", invokerFolder, "BuiltRequest.java");
             filePlan.add(
                     "cancellation_token.mustache", invokerFolder, "CancellationToken.java");
             filePlan.add("clock.mustache", invokerFolder, "Clock.java");

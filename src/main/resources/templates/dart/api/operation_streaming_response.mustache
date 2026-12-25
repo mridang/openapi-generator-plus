@@ -1,0 +1,12 @@
+
+  /// Performs [{{vendorExtensions.dartOp.methodName}}] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+{{>api/operation_doc_throws}}
+{{#vendorExtensions.dartOp.deprecationLines}}
+  {{{.}}}
+{{/vendorExtensions.dartOp.deprecationLines}}
+  @override
+  Future<ByteStream> {{vendorExtensions.op.streamingResponseName}}({{{vendorExtensions.dartOp.requestParameters}}}) async {
+    return invokeForStreamingResponse({{vendorExtensions.dartOp.callName}}({{#vendorExtensions.dartOp.leadingArgumentNames}}{{{.}}}, {{/vendorExtensions.dartOp.leadingArgumentNames}}));
+  }

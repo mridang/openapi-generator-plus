@@ -524,7 +524,6 @@ class _FixedReplyClient:
         no_redirect: bool = False,
         *,
         no_default_headers: bool = False,
-        omit_default_headers: Any = (),
     ) -> ApiHttpResponse:
         return ApiHttpResponse(
             status_code=200,

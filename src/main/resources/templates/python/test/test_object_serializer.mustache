@@ -426,7 +426,7 @@ class _FixedReplyClient:
         self._body = body
 
     def send_request(
-        self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()
+        self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False
     ) -> ApiHttpResponse:
         return ApiHttpResponse(status_code=200, body=self._body, headers=ResponseHeaders({'content-type': 'application/json'}))
 

@@ -67,6 +67,7 @@ export 'src/auth/oauth/adoption_client_auth_client_credentials_authenticator.dar
 export 'src/auth/oauth/sso_auth_authenticator.dart';
 export 'src/auth/oauth/partner_auth_client_credentials_authenticator.dart';
 export 'src/body_source.dart' hide multipartBody;
+export 'src/built_request.dart';
 export 'src/byte_stream.dart';
 export 'src/call_hook.dart';
 export 'src/call_info.dart';

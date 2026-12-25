@@ -30,6 +30,7 @@ import 'package:petstore_client/src/value_serializer.dart'
         EncodedPart,
         ExplodedObject,
         NestedEncoding,
+        OrderedParts,
         maybeAllowReserved;
 
 import 'testcontainers_helper.dart';
@@ -10515,6 +10516,467 @@ void main() {
       },
     );
   });
+
+  group('BaseApi request controls', () {
+    const name = 'X-Attempt-Number';
+    final servers = <HttpServer>[];
+    final clients = <DefaultApiClient>[];
+
+    tearDown(() async {
+      for (final client in clients) {
+        client.close();
+      }
+      clients.clear();
+      for (final server in servers) {
+        await server.close(force: true);
+      }
+      servers.clear();
+    });
+
+    /* A local server that answers with the replies in order and then with 200,
+     * and keeps every request as it arrived. */
+    Future<(String, List<_Received>)> serve(
+      List<(int, Map<String, String>)> replies,
+    ) async {
+      final seen = <_Received>[];
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      servers.add(server);
+      server.listen((request) async {
+        final headers = <String, String>{};
+        request.headers.forEach(
+          (key, values) => headers[key] = values.join(' + '),
+        );
+        final (status, answer) = seen.length < replies.length
+            ? replies[seen.length]
+            : (200, const <String, String>{});
+        final body = await request.fold<List<int>>(
+          <int>[],
+          (all, chunk) => all..addAll(chunk),
+        );
+        seen.add(_Received(headers, body));
+        request.response.statusCode = status;
+        request.response.headers.set('content-type', 'application/json');
+        answer.forEach(request.response.headers.set);
+        request.response.write('{}');
+        await request.response.close();
+      });
+      return ('http://127.0.0.1:${server.port}', seen);
+    }
+
+    /* Sends one call to such a server. */
+    Future<(List<_Received>, Object?)> exchange(
+      List<(int, Map<String, String>)> replies, {
+      String method = 'GET',
+      Object? body,
+      String contentType = 'application/json',
+      TransportOptionsBuilder? options,
+      Map<String, String> defaults = const {},
+      Map<String, String>? headers,
+      List<String>? omit,
+      int? maxRetries,
+      CallHook? hook,
+      Authenticator? auth,
+      bool stream = false,
+    }) async {
+      final (url, seen) = await serve(replies);
+      final client = DefaultApiClient(
+        transportOptions: (options ?? TransportOptionsBuilder()).build(),
+      );
+      clients.add(client);
+      final api = _HookedApi(
+        client,
+        hook,
+        authenticator: auth,
+        defaultHeaders: defaults,
+        baseUrl: url,
+      );
+      final call = OperationCall(
+        method: method,
+        path: '/items',
+        body: body,
+        contentType: contentType,
+        callHeaders: headers,
+        omitHeaders: omit,
+        maxRetries: maxRetries,
+      );
+      Object? failure;
+      try {
+        if (stream) {
+          await (await api.invokeForStreamingResponse(call)).close();
+        } else {
+          await api.invokeForResult<void>(call);
+        }
+      } catch (e) {
+        failure = e;
+      }
+      return (seen, failure);
+    }
+
+    const none = <String, String>{};
+    List<String?> values(List<_Received> seen, String header) => [
+      for (final request in seen) request.headers[header.toLowerCase()],
+    ];
+    TransportOptionsBuilder numbered() =>
+        TransportOptionsBuilder().attemptHeader(name);
+    TransportOptionsBuilder compressing() =>
+        TransportOptionsBuilder().compressRequests(true);
+
+    test(
+      'every send carries the number of its attempt which the retry notification reports',
+      tags: ['retries960'],
+      () async {
+        for (final stream in [false, true]) {
+          final hook = _RetryHook('attempts', []);
+          final (seen, failure) = await exchange(
+            [(503, none), (503, none)],
+            options: numbered(),
+            hook: hook,
+            stream: stream,
+          );
+          expect(failure, isNull);
+          expect(values(seen, name), equals(['1', '2', '3']));
+          expect([
+            for (final retry in hook.retries) retry.attempt,
+          ], equals([1, 2]));
+
+          /* The replay after a 401 starts at 1 again. */
+          final (replayed, _) = await exchange(
+            [(503, none), (401, none)],
+            options: numbered(),
+            auth: _RotatingAuth(),
+            stream: stream,
+          );
+          expect(values(replayed, name), equals(['1', '2', '1']));
+        }
+
+        /* The hook sees the number on the headers. */
+        final started = _RecordingHook();
+        await exchange([], options: numbered(), hook: started);
+        expect(started.seen.single[name], equals('1'));
+
+        /* A redirect hop to another origin carries the number too, whatever the header is named. */
+        final (elsewhere, moved) = await serve([]);
+        await exchange([
+          (503, none),
+          (302, {'location': '$elsewhere/moved'}),
+        ], options: TransportOptionsBuilder().attemptHeader('X-Attempt-Token'));
+        expect(values(moved, 'X-Attempt-Token'), equals(['2']));
+      },
+    );
+
+    test(
+      'no attempt number is sent by default and a header of the caller is kept',
+      tags: ['retries961'],
+      () async {
+        final (plain, _) = await exchange([(503, none)]);
+        expect(values(plain, name), equals([null, null]));
+
+        final mine = {name.toUpperCase(): 'mine'};
+        for (final (seen, _) in [
+          await exchange([
+            (503, none),
+          ], options: numbered().defaultHeaders(mine)),
+          await exchange([(503, none)], options: numbered(), defaults: mine),
+          await exchange([(503, none)], options: numbered(), headers: mine),
+          await exchange(
+            [(503, none)],
+            options: numbered(),
+            hook: _RecordingHook(edit: (headers) => headers[name] = 'mine'),
+          ),
+        ]) {
+          expect(values(seen, name), equals(['mine', 'mine']));
+        }
+
+        /* A default header that the call leaves out no longer holds the number back. */
+        final (omitted, _) = await exchange(
+          [],
+          options: numbered().defaultHeaders(mine),
+          omit: [name],
+        );
+        expect(values(omitted, name), equals(['1']));
+
+        /* A transport of the caller that knows none of the request controls still works with them. */
+        final own = _CapturingApiClient();
+        final result = await _HookedApi(own, null, defaultHeaders: mine)
+            .invokeForResult<void>(
+              OperationCall(
+                method: 'POST',
+                path: '/items',
+                body: {'a': 1},
+                contentType: 'application/json',
+                omitHeaders: [name],
+              ),
+            );
+        expect(result.statusCode, equals(200));
+        expect(own.capturedBody, equals('{"a":1}'));
+      },
+    );
+
+    test(
+      'a serialised body is sent gzipped only with the option and only when there is one',
+      tags: ['transport960'],
+      () async {
+        final body = {'note': 'gzip ' * 200};
+        final text = jsonEncode(body);
+        final (seen, failure) = await exchange(
+          [(503, none)],
+          method: 'PUT',
+          body: body,
+          options: compressing(),
+        );
+        expect(failure, isNull);
+        expect(values(seen, 'Content-Encoding'), equals(['gzip', 'gzip']));
+        expect(
+          values(seen, 'Content-Type'),
+          equals(['application/json', 'application/json']),
+        );
+        expect(utf8.decode(gzip.decode(seen.first.body)), equals(text));
+        expect(seen.last.body, equals(seen.first.body));
+        expect(
+          seen.first.headers['content-length'],
+          equals('${seen.first.body.length}'),
+        );
+        expect(seen.first.body.length, lessThan(text.length));
+
+        for (final (contentType, value, sent) in <(String, Object, String)>[
+          ('text/plain', 'h\u00e9llo', 'h\u00e9llo'),
+          (
+            'application/x-www-form-urlencoded',
+            <String, Object?>{'a': 'b c'},
+            'a=b+c',
+          ),
+        ]) {
+          final (written, _) = await exchange(
+            [],
+            method: 'POST',
+            body: value,
+            contentType: contentType,
+            options: compressing(),
+            stream: true,
+          );
+          expect(utf8.decode(gzip.decode(written.single.body)), equals(sent));
+        }
+
+        final (plain, _) = await exchange([], method: 'PUT', body: body);
+        expect(plain.single.text, equals(text));
+        final (empty, _) = await exchange(
+          [],
+          method: 'POST',
+          options: compressing(),
+        );
+        expect(
+          values([...plain, ...empty], 'Content-Encoding'),
+          equals([null, null]),
+        );
+
+        /* The body does not cross a 303, so its encoding does not either. */
+        final (redirected, _) = await exchange(
+          [
+            (303, {'location': '/other'}),
+          ],
+          method: 'POST',
+          body: body,
+          options: compressing(),
+        );
+        expect(values(redirected, 'Content-Encoding'), equals(['gzip', null]));
+
+        /* A request to an endpoint the document does not describe is a call like any other. */
+        final (url, undocumented) = await serve([]);
+        final client = DefaultApiClient(
+          transportOptions: compressing().build(),
+        );
+        clients.add(client);
+        await _HookedApi(
+          client,
+          null,
+          baseUrl: url,
+        ).invokeRequest(method: 'POST', path: '/x', body: body);
+        expect(
+          utf8.decode(gzip.decode(undocumented.single.body)),
+          equals(text),
+        );
+      },
+    );
+
+    test(
+      'a 415 on a compressed body is answered by one send of the plain body',
+      tags: ['transport961'],
+      () async {
+        for (final stream in [false, true]) {
+          Future<(List<_Received>, Object?)> post(
+            List<int> statuses, {
+            int maxRetries = 0,
+            CallHook? hook,
+          }) => exchange(
+            [for (final status in statuses) (status, none)],
+            method: 'POST',
+            body: {'name': 'rex'},
+            options: compressing().attemptHeader(name),
+            maxRetries: maxRetries,
+            auth: _RotatingAuth(),
+            hook: hook,
+            stream: stream,
+          );
+          final hook = _RetryHook('plain', []);
+          final (seen, failure) = await post([415], hook: hook);
+          expect(failure, isNull);
+          expect(values(seen, 'Content-Encoding'), equals(['gzip', null]));
+          expect(seen.last.text, equals('{"name":"rex"}'));
+          expect(values(seen, name), equals(['1', '1']));
+          expect(hook.retries, isEmpty);
+
+          final (refused, error) = await post([415, 415, 415]);
+          expect(error, isA<UnsupportedMediaTypeException>());
+          expect(refused, hasLength(2));
+
+          /* The rest of the call stays plain: its retries, and the replay after a 401. */
+          final (longer, last) = await post([
+            503,
+            415,
+            503,
+            401,
+            415,
+          ], maxRetries: 5);
+          expect(last, isA<UnsupportedMediaTypeException>());
+          expect(
+            values(longer, 'Content-Encoding'),
+            equals(['gzip', 'gzip', null, null, null]),
+          );
+          expect(values(longer, name), equals(['1', '2', '2', '3', '1']));
+        }
+      },
+    );
+
+    test(
+      'a streamed body and a call with its own content encoding are not compressed',
+      tags: ['transport962'],
+      () async {
+        final text = 'plain ' * 200;
+        final source = BodySource.of(utf8.encode(text));
+        final (raw, _) = await exchange(
+          [],
+          method: 'PUT',
+          body: source,
+          options: compressing(),
+        );
+        expect(values(raw, 'Content-Encoding'), equals([null]));
+        expect(raw.single.text, equals(text));
+
+        final (parts, _) = await exchange(
+          [],
+          method: 'POST',
+          body: <String, Object?>{'note': text, 'file': source},
+          contentType: 'multipart/form-data',
+          options: compressing(),
+        );
+        expect(values(parts, 'Content-Encoding'), equals([null]));
+        expect(parts.single.text.split(text), hasLength(3));
+
+        const mine = {'content-encoding': 'x-mine'};
+        for (final (seen, _) in [
+          await exchange(
+            [],
+            method: 'PUT',
+            body: {'name': 'rex'},
+            options: compressing().defaultHeaders(mine),
+          ),
+          await exchange(
+            [],
+            method: 'PUT',
+            body: {'name': 'rex'},
+            options: compressing(),
+            defaults: mine,
+          ),
+          await exchange(
+            [],
+            method: 'PUT',
+            body: {'name': 'rex'},
+            options: compressing(),
+            headers: mine,
+          ),
+        ]) {
+          expect(values(seen, 'Content-Encoding'), equals(['x-mine']));
+          expect(seen.single.text, equals('{"name":"rex"}'));
+        }
+      },
+    );
+
+    /* An unnamed part has no field name to fall back on, so it has a filename
+     * only when its source has one. */
+    test(
+      'an unnamed file part takes its filename and media type from its body source',
+      tags: ['operations960'],
+      () async {
+        final source = BodySource.of(utf8.encode('data'));
+        for (final (part, head) in [
+          (source, 'form-data\r\nContent-Type: application/octet-stream'),
+          (
+            source.withFilename('a.pdf'),
+            'form-data; filename="a.pdf"\r\nContent-Type: application/pdf',
+          ),
+          (
+            source.withFilename('a.pdf').withContentType('image/x-scan'),
+            'form-data; filename="a.pdf"\r\nContent-Type: image/x-scan',
+          ),
+          (
+            source.withContentType('image/x-scan'),
+            'form-data\r\nContent-Type: image/x-scan',
+          ),
+        ]) {
+          final (seen, failure) = await exchange(
+            [],
+            method: 'POST',
+            body: OrderedParts([part]),
+            contentType: 'multipart/mixed',
+          );
+          expect(failure, isNull);
+          expect(
+            seen.single.text,
+            contains('Content-Disposition: $head\r\n\r\ndata\r\n'),
+          );
+        }
+
+        /* A list of files carries them too, and an encoding that declares a media type gives way. */
+        final (listed, _) = await exchange(
+          [],
+          method: 'POST',
+          body: <String, Object?>{
+            'files': EncodedPart(
+              [
+                source.withFilename('a.pdf'),
+                source.withContentType('image/x-scan'),
+              ],
+              'image/png',
+              const {},
+            ),
+          },
+          contentType: 'multipart/form-data',
+        );
+        expect(
+          listed.single.text,
+          contains(
+            'name="files"; filename="a.pdf"\r\nContent-Type: image/png\r\n',
+          ),
+        );
+        expect(
+          listed.single.text,
+          contains(
+            'name="files"; filename="files"\r\nContent-Type: image/x-scan\r\n',
+          ),
+        );
+      },
+    );
+  });
+}
+
+/// One request a local server received, its body as it arrived.
+class _Received {
+  _Received(this.headers, this.body);
+
+  final Map<String, String> headers;
+  final List<int> body;
+
+  String get text => utf8.decode(body);
 }
 
 /// A [BaseApi] with a [CallHook] on its configuration that records the waits

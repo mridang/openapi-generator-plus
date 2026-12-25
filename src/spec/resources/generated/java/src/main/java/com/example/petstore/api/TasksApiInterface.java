@@ -11,6 +11,8 @@
 package com.example.petstore.api;
 
 import com.example.petstore.ApiResult;
+import com.example.petstore.BuiltRequest;
+import com.example.petstore.ByteStream;
 import com.example.petstore.api.options.GetCurrentTaskOptions;
 import com.example.petstore.errors.ApiException;
 import com.example.petstore.models.Task;
@@ -69,4 +71,53 @@ public interface TasksApiInterface {
    * @throws ApiException if fails to make API call
    */
   ApiResult<Task> getCurrentTaskWithHttpInfo(@Nullable GetCurrentTaskOptions options);
+
+  /**
+   * Calls getCurrentTask.
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getCurrentTaskAsRequest(@Nullable GetCurrentTaskOptions options);
+
+  /**
+   * Calls getCurrentTask.
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getCurrentTaskAsRequest() {
+    return getCurrentTaskAsRequest(null);
+  }
+
+  /**
+   * Calls getCurrentTask.
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getCurrentTaskWithStreamingResponse(@Nullable GetCurrentTaskOptions options);
+
+  /**
+   * Calls getCurrentTask.
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getCurrentTaskWithStreamingResponse() {
+    return getCurrentTaskWithStreamingResponse(null);
+  }
 }

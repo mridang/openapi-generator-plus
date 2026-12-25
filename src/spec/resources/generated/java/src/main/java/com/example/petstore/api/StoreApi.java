@@ -12,6 +12,8 @@ package com.example.petstore.api;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiResult;
+import com.example.petstore.BuiltRequest;
+import com.example.petstore.ByteStream;
 import com.example.petstore.Configuration;
 import com.example.petstore.JsonLinesStream;
 import com.example.petstore.SseStream;
@@ -331,17 +333,6 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<AuditShelvesResponse> auditShelvesWithHttpInfo(
       @Nullable AuditShelvesOptions options) {
-    String path = "/store/shelf-audit";
-    Map<String, Object> queryParams = new LinkedHashMap<>();
-    Map<String, String> headerParams = new HashMap<>();
-    Integer callTimeout = options != null ? options.timeout() : null;
-    Integer callMaxRetries = options != null ? options.maxRetries() : null;
-    Map<String, String> callHeaders = options != null ? options.headers() : null;
-    String callRawQuery = options != null ? options.rawQuery() : null;
-    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
-    if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
-    }
     /* More than one 2xx response is declared with its own schema, so the body is
      * decoded as the schema of the status that arrived and wrapped in the union. */
     java.util.function.BiFunction<Integer, String, AuditShelvesResponse> successDecoder =
@@ -357,25 +348,54 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
               new TypeReference<Map<String, Object>>() {}.getType(),
               AuditShelvesResponse::new);
         };
-    return invokeApiForResult(
+    DescribedCall call = auditShelvesDescribed(options);
+    return invokeForResult(call, auditShelvesTypeRef, successDecoder);
+  }
+
+  @Override
+  public BuiltRequest auditShelvesAsRequest(@Nullable AuditShelvesOptions options) {
+    return buildRequest(auditShelvesDescribed(options), null);
+  }
+
+  /* Checks the arguments of auditShelves and describes its call, for every method that sends or builds it. */
+  private DescribedCall auditShelvesDescribed(@Nullable AuditShelvesOptions options) {
+    String path = "/store/shelf-audit";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return new DescribedCall(
         "auditShelves",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        auditShelvesTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        successDecoder,
         null,
         "auditShelves",
         "/store/shelf-audit",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream auditShelvesWithStreamingResponse(@Nullable AuditShelvesOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(auditShelvesDescribed(options)).data());
   }
 
   /**
@@ -427,6 +447,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<Void> auditr153WithHttpInfo(@Nullable AUDITR153Options options) {
+    DescribedCall call = auditr153Described(options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest auditr153AsRequest(@Nullable AUDITR153Options options) {
+    return buildRequest(auditr153Described(options), null);
+  }
+
+  /* Checks the arguments of auditr153 and describes its call, for every method that sends or builds it. */
+  private DescribedCall auditr153Described(@Nullable AUDITR153Options options) {
     String path = "/store/tickets/audits";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -435,28 +466,30 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "auditr153",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "AUDIT_r153",
         "/store/tickets/audits",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -511,17 +544,6 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<CountShelvesResponse> countShelvesWithHttpInfo(
       @Nullable CountShelvesOptions options) {
-    String path = "/store/shelf-count";
-    Map<String, Object> queryParams = new LinkedHashMap<>();
-    Map<String, String> headerParams = new HashMap<>();
-    Integer callTimeout = options != null ? options.timeout() : null;
-    Integer callMaxRetries = options != null ? options.maxRetries() : null;
-    Map<String, String> callHeaders = options != null ? options.headers() : null;
-    String callRawQuery = options != null ? options.rawQuery() : null;
-    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
-    if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
-    }
     /* More than one 2xx response is declared with its own schema, so the body is
      * decoded as the schema of the status that arrived and wrapped in the union. */
     java.util.function.BiFunction<Integer, String, CountShelvesResponse> successDecoder =
@@ -537,25 +559,54 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
               new TypeReference<Map<String, ShelfSlot>>() {}.getType(),
               CountShelvesResponse::new);
         };
-    return invokeApiForResult(
+    DescribedCall call = countShelvesDescribed(options);
+    return invokeForResult(call, countShelvesTypeRef, successDecoder);
+  }
+
+  @Override
+  public BuiltRequest countShelvesAsRequest(@Nullable CountShelvesOptions options) {
+    return buildRequest(countShelvesDescribed(options), null);
+  }
+
+  /* Checks the arguments of countShelves and describes its call, for every method that sends or builds it. */
+  private DescribedCall countShelvesDescribed(@Nullable CountShelvesOptions options) {
+    String path = "/store/shelf-count";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return new DescribedCall(
         "countShelves",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        countShelvesTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        successDecoder,
         null,
         "countShelves",
         "/store/shelf-count",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream countShelvesWithStreamingResponse(@Nullable CountShelvesOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(countShelvesDescribed(options)).data());
   }
 
   /**
@@ -614,6 +665,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<Account> createAccountWithHttpInfo(
       Account account, @Nullable CreateAccountOptions options) {
+    DescribedCall call = createAccountDescribed(account, options);
+    return invokeForResult(call, createAccountTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest createAccountAsRequest(
+      Account account, @Nullable CreateAccountOptions options) {
+    return buildRequest(createAccountDescribed(account, options), null);
+  }
+
+  /* Checks the arguments of createAccount and describes its call, for every method that sends or builds it. */
+  private DescribedCall createAccountDescribed(
+      Account account, @Nullable CreateAccountOptions options) {
     if (account == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'account' when calling StoreApi.createAccount");
@@ -626,28 +690,37 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "createAccount",
         "POST",
         path,
         queryParams,
         headerParams,
         account,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        createAccountTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "createAccount",
         "/store/account",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream createAccountWithStreamingResponse(
+      Account account, @Nullable CreateAccountOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(createAccountDescribed(account, options)).data());
   }
 
   /**
@@ -712,6 +785,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<Void> deleteOrderWithHttpInfo(
       Long orderId, @Nullable DeleteOrderOptions options) {
+    DescribedCall call = deleteOrderDescribed(orderId, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest deleteOrderAsRequest(Long orderId, @Nullable DeleteOrderOptions options) {
+    return buildRequest(deleteOrderDescribed(orderId, options), null);
+  }
+
+  /* Checks the arguments of deleteOrder and describes its call, for every method that sends or builds it. */
+  private DescribedCall deleteOrderDescribed(Long orderId, @Nullable DeleteOrderOptions options) {
     if (orderId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'orderId' when calling StoreApi.deleteOrder");
@@ -730,28 +814,30 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "deleteOrder",
         "DELETE",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "deleteOrder",
         "/store/order/{orderId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -765,6 +851,18 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public JsonLinesStream<Order> exportOrderLinesStream(
       @Nullable ExportOrderLinesOptions options, @Nullable StreamOptions streamOptions) {
+    return invokeForJsonLines(
+        exportOrderLinesDescribed(options), exportOrderLinesItemType, streamOptions, false);
+  }
+
+  @Override
+  public BuiltRequest exportOrderLinesStreamAsRequest(
+      @Nullable ExportOrderLinesOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(exportOrderLinesDescribed(options), streamOptions);
+  }
+
+  /* Checks the arguments of exportOrderLines and describes its call, for every method that sends or builds it. */
+  private DescribedCall exportOrderLinesDescribed(@Nullable ExportOrderLinesOptions options) {
     String path = "/store/orders/lines";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -773,17 +871,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForJsonLines(
+    return new DescribedCall(
         "exportOrderLines",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/x-ndjson"},
+        List.of("application/x-ndjson"),
         "application/json",
         NO_AUTH,
         callTimeout,
@@ -793,9 +893,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "/store/orders/lines",
         callRawQuery,
         callRawBody,
-        exportOrderLinesItemType,
-        streamOptions,
-        false);
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -809,6 +908,18 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public JsonLinesStream<Order> exportOrderPartsStream(
       @Nullable ExportOrderPartsOptions options, @Nullable StreamOptions streamOptions) {
+    return invokeForJsonLines(
+        exportOrderPartsDescribed(options), exportOrderPartsItemType, streamOptions, false);
+  }
+
+  @Override
+  public BuiltRequest exportOrderPartsStreamAsRequest(
+      @Nullable ExportOrderPartsOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(exportOrderPartsDescribed(options), streamOptions);
+  }
+
+  /* Checks the arguments of exportOrderParts and describes its call, for every method that sends or builds it. */
+  private DescribedCall exportOrderPartsDescribed(@Nullable ExportOrderPartsOptions options) {
     String path = "/store/orders/parts";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -817,17 +928,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForJsonLines(
+    return new DescribedCall(
         "exportOrderParts",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"multipart/mixed"},
+        List.of("multipart/mixed"),
         "application/json",
         NO_AUTH,
         callTimeout,
@@ -837,9 +950,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "/store/orders/parts",
         callRawQuery,
         callRawBody,
-        exportOrderPartsItemType,
-        streamOptions,
-        false);
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -853,6 +965,18 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public JsonLinesStream<Order> exportOrdersStream(
       @Nullable ExportOrdersOptions options, @Nullable StreamOptions streamOptions) {
+    return invokeForJsonLines(
+        exportOrdersDescribed(options), exportOrdersItemType, streamOptions, false);
+  }
+
+  @Override
+  public BuiltRequest exportOrdersStreamAsRequest(
+      @Nullable ExportOrdersOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(exportOrdersDescribed(options), streamOptions);
+  }
+
+  /* Checks the arguments of exportOrders and describes its call, for every method that sends or builds it. */
+  private DescribedCall exportOrdersDescribed(@Nullable ExportOrdersOptions options) {
     String path = "/store/orders/export";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -861,17 +985,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForJsonLines(
+    return new DescribedCall(
         "exportOrders",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/x-ndjson"},
+        List.of("application/x-ndjson"),
         "application/json",
         NO_AUTH,
         callTimeout,
@@ -881,9 +1007,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "/store/orders/export",
         callRawQuery,
         callRawBody,
-        exportOrdersItemType,
-        streamOptions,
-        false);
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -897,6 +1022,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public JsonLinesStream<Order> exportOrdersSequenceStream(
       @Nullable ExportOrdersSequenceOptions options, @Nullable StreamOptions streamOptions) {
+    return invokeForJsonLines(
+        exportOrdersSequenceDescribed(options), exportOrdersSequenceItemType, streamOptions, true);
+  }
+
+  @Override
+  public BuiltRequest exportOrdersSequenceStreamAsRequest(
+      @Nullable ExportOrdersSequenceOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(exportOrdersSequenceDescribed(options), streamOptions);
+  }
+
+  /* Checks the arguments of exportOrdersSequence and describes its call, for every method that sends or builds it. */
+  private DescribedCall exportOrdersSequenceDescribed(
+      @Nullable ExportOrdersSequenceOptions options) {
     String path = "/store/orders/sequence";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -905,17 +1043,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForJsonLines(
+    return new DescribedCall(
         "exportOrdersSequence",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json-seq"},
+        List.of("application/json-seq"),
         "application/json",
         NO_AUTH,
         callTimeout,
@@ -925,9 +1065,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "/store/orders/sequence",
         callRawQuery,
         callRawBody,
-        exportOrdersSequenceItemType,
-        streamOptions,
-        true);
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -981,6 +1120,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<Order> followOrdersWithHttpInfo(@Nullable FollowOrdersOptions options) {
+    DescribedCall call = followOrdersDescribed(options);
+    return invokeForResult(call, followOrdersTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest followOrdersAsRequest(@Nullable FollowOrdersOptions options) {
+    return buildRequest(followOrdersDescribed(options), null);
+  }
+
+  /* Checks the arguments of followOrders and describes its call, for every method that sends or builds it. */
+  private DescribedCall followOrdersDescribed(@Nullable FollowOrdersOptions options) {
     String path = "/store/orders/feed";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -989,28 +1139,35 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "followOrders",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        followOrdersTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "followOrders",
         "/store/orders/feed",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream followOrdersWithStreamingResponse(@Nullable FollowOrdersOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(followOrdersDescribed(options)).data());
   }
 
   /**
@@ -1024,6 +1181,18 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public SseStream<Order> followOrdersStream(
       @Nullable FollowOrdersOptions options, @Nullable StreamOptions streamOptions) {
+    return invokeForSse(
+        followOrdersStreamDescribed(options), followOrdersItemType, null, streamOptions);
+  }
+
+  @Override
+  public BuiltRequest followOrdersStreamAsRequest(
+      @Nullable FollowOrdersOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(followOrdersStreamDescribed(options), streamOptions);
+  }
+
+  /* Checks the arguments of followOrders and describes its call, for every method that sends or builds it. */
+  private DescribedCall followOrdersStreamDescribed(@Nullable FollowOrdersOptions options) {
     String path = "/store/orders/feed";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -1032,17 +1201,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForSse(
+    return new DescribedCall(
         "followOrders",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"text/event-stream"},
+        List.of("text/event-stream"),
         "application/json",
         NO_AUTH,
         callTimeout,
@@ -1052,9 +1223,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "/store/orders/feed",
         callRawQuery,
         callRawBody,
-        followOrdersItemType,
-        null,
-        streamOptions);
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -1110,6 +1280,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<ApiResponse> getAuditTrailWithHttpInfo(@Nullable GetAuditTrailOptions options) {
+    DescribedCall call = getAuditTrailDescribed(options);
+    return invokeForResult(call, getAuditTrailTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getAuditTrailAsRequest(@Nullable GetAuditTrailOptions options) {
+    return buildRequest(getAuditTrailDescribed(options), null);
+  }
+
+  /* Checks the arguments of getAuditTrail and describes its call, for every method that sends or builds it. */
+  private DescribedCall getAuditTrailDescribed(@Nullable GetAuditTrailOptions options) {
     String path = "/store/audit";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -1118,28 +1299,36 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getAuditTrail",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getAuditTrailTypeRef,
         resolveRequirementAuth(new String[] {"petStoreBearer", "apiKeyHeader"}),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getAuditTrail",
         "/store/audit",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getAuditTrailWithStreamingResponse(@Nullable GetAuditTrailOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getAuditTrailDescribed(options)).data());
   }
 
   /**
@@ -1198,6 +1387,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<Category> getBySwatchWithHttpInfo(
       Swatch pathSwatch, @Nullable GetBySwatchOptions options) {
+    DescribedCall call = getBySwatchDescribed(pathSwatch, options);
+    return invokeForResult(call, getBySwatchTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getBySwatchAsRequest(
+      Swatch pathSwatch, @Nullable GetBySwatchOptions options) {
+    return buildRequest(getBySwatchDescribed(pathSwatch, options), null);
+  }
+
+  /* Checks the arguments of getBySwatch and describes its call, for every method that sends or builds it. */
+  private DescribedCall getBySwatchDescribed(
+      Swatch pathSwatch, @Nullable GetBySwatchOptions options) {
     if (pathSwatch == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'pathSwatch' when calling StoreApi.getBySwatch");
@@ -1237,28 +1439,37 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getBySwatch",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getBySwatchTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getBySwatch",
         "/store/by-swatch/{pathSwatch}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getBySwatchWithStreamingResponse(
+      Swatch pathSwatch, @Nullable GetBySwatchOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getBySwatchDescribed(pathSwatch, options)).data());
   }
 
   /**
@@ -1312,6 +1523,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<Defaults> getDefaultsWithHttpInfo(@Nullable GetDefaultsOptions options) {
+    DescribedCall call = getDefaultsDescribed(options);
+    return invokeForResult(call, getDefaultsTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getDefaultsAsRequest(@Nullable GetDefaultsOptions options) {
+    return buildRequest(getDefaultsDescribed(options), null);
+  }
+
+  /* Checks the arguments of getDefaults and describes its call, for every method that sends or builds it. */
+  private DescribedCall getDefaultsDescribed(@Nullable GetDefaultsOptions options) {
     String path = "/store/defaults";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -1320,28 +1542,35 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getDefaults",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getDefaultsTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getDefaults",
         "/store/defaults",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getDefaultsWithStreamingResponse(@Nullable GetDefaultsOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(getDefaultsDescribed(options)).data());
   }
 
   /**
@@ -1395,6 +1624,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<Department> getDepartmentWithHttpInfo(@Nullable GetDepartmentOptions options) {
+    DescribedCall call = getDepartmentDescribed(options);
+    return invokeForResult(call, getDepartmentTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getDepartmentAsRequest(@Nullable GetDepartmentOptions options) {
+    return buildRequest(getDepartmentDescribed(options), null);
+  }
+
+  /* Checks the arguments of getDepartment and describes its call, for every method that sends or builds it. */
+  private DescribedCall getDepartmentDescribed(@Nullable GetDepartmentOptions options) {
     String path = "/store/department";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -1403,28 +1643,36 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getDepartment",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getDepartmentTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getDepartment",
         "/store/department",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getDepartmentWithStreamingResponse(@Nullable GetDepartmentOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getDepartmentDescribed(options)).data());
   }
 
   /**
@@ -1480,6 +1728,18 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<List<Map<String, Category>>> getGroupedCategoriesWithHttpInfo(
       @Nullable GetGroupedCategoriesOptions options) {
+    DescribedCall call = getGroupedCategoriesDescribed(options);
+    return invokeForResult(call, getGroupedCategoriesTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getGroupedCategoriesAsRequest(@Nullable GetGroupedCategoriesOptions options) {
+    return buildRequest(getGroupedCategoriesDescribed(options), null);
+  }
+
+  /* Checks the arguments of getGroupedCategories and describes its call, for every method that sends or builds it. */
+  private DescribedCall getGroupedCategoriesDescribed(
+      @Nullable GetGroupedCategoriesOptions options) {
     String path = "/store/grouped-categories";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -1488,28 +1748,37 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getGroupedCategories",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getGroupedCategoriesTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getGroupedCategories",
         "/store/grouped-categories",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getGroupedCategoriesWithStreamingResponse(
+      @Nullable GetGroupedCategoriesOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getGroupedCategoriesDescribed(options)).data());
   }
 
   /**
@@ -1564,6 +1833,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<Map<String, Integer>> getInventoryWithHttpInfo(
       @Nullable GetInventoryOptions options) {
+    DescribedCall call = getInventoryDescribed(options);
+    return invokeForResult(call, getInventoryTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getInventoryAsRequest(@Nullable GetInventoryOptions options) {
+    return buildRequest(getInventoryDescribed(options), null);
+  }
+
+  /* Checks the arguments of getInventory and describes its call, for every method that sends or builds it. */
+  private DescribedCall getInventoryDescribed(@Nullable GetInventoryOptions options) {
     String path = "/store/inventory";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -1572,28 +1852,35 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getInventory",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getInventoryTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getInventory",
         "/store/inventory",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getInventoryWithStreamingResponse(@Nullable GetInventoryOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(getInventoryDescribed(options)).data());
   }
 
   /**
@@ -1659,6 +1946,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<ApiResponse> getLedgerEntryWithHttpInfo(
       String accountId, String pathParam, @Nullable GetLedgerEntryOptions options) {
+    DescribedCall call = getLedgerEntryDescribed(accountId, pathParam, options);
+    return invokeForResult(call, getLedgerEntryTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getLedgerEntryAsRequest(
+      String accountId, String pathParam, @Nullable GetLedgerEntryOptions options) {
+    return buildRequest(getLedgerEntryDescribed(accountId, pathParam, options), null);
+  }
+
+  /* Checks the arguments of getLedgerEntry and describes its call, for every method that sends or builds it. */
+  private DescribedCall getLedgerEntryDescribed(
+      String accountId, String pathParam, @Nullable GetLedgerEntryOptions options) {
     if (accountId == null || accountId.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'accountId' when calling StoreApi.getLedgerEntry");
@@ -1694,28 +1994,37 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getLedgerEntry",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getLedgerEntryTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getLedgerEntry",
         "/store/ledgers/{accountId}/{path}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getLedgerEntryWithStreamingResponse(
+      String accountId, String pathParam, @Nullable GetLedgerEntryOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getLedgerEntryDescribed(accountId, pathParam, options)).data());
   }
 
   /**
@@ -1769,6 +2078,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<List<List<Integer>>> getMatrixWithHttpInfo(@Nullable GetMatrixOptions options) {
+    DescribedCall call = getMatrixDescribed(options);
+    return invokeForResult(call, getMatrixTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getMatrixAsRequest(@Nullable GetMatrixOptions options) {
+    return buildRequest(getMatrixDescribed(options), null);
+  }
+
+  /* Checks the arguments of getMatrix and describes its call, for every method that sends or builds it. */
+  private DescribedCall getMatrixDescribed(@Nullable GetMatrixOptions options) {
     String path = "/store/matrix";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -1777,28 +2097,35 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getMatrix",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getMatrixTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getMatrix",
         "/store/matrix",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getMatrixWithStreamingResponse(@Nullable GetMatrixOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(getMatrixDescribed(options)).data());
   }
 
   /**
@@ -1914,6 +2241,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<Memo> getMemoWithHttpInfo(
       String memoId, @Nullable GetMemoServer server, @Nullable GetMemoOptions options) {
+    DescribedCall call = getMemoDescribed(memoId, server, options);
+    return invokeForResult(call, getMemoTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getMemoAsRequest(
+      String memoId, @Nullable GetMemoServer server, @Nullable GetMemoOptions options) {
+    return buildRequest(getMemoDescribed(memoId, server, options), null);
+  }
+
+  /* Checks the arguments of getMemo and describes its call, for every method that sends or builds it. */
+  private DescribedCall getMemoDescribed(
+      String memoId, @Nullable GetMemoServer server, @Nullable GetMemoOptions options) {
     if (memoId == null || memoId.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'memoId' when calling StoreApi.getMemo");
@@ -1938,28 +2278,37 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getMemo",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getMemoTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getMemo",
         "/store/memos/{memoId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getMemoWithStreamingResponse(
+      String memoId, @Nullable GetMemoServer server, @Nullable GetMemoOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getMemoDescribed(memoId, server, options)).data());
   }
 
   /**
@@ -2014,6 +2363,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<BigDecimal> getNativeAmountWithHttpInfo(
       @Nullable GetNativeAmountOptions options) {
+    DescribedCall call = getNativeAmountDescribed(options);
+    return invokeForResult(call, getNativeAmountTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getNativeAmountAsRequest(@Nullable GetNativeAmountOptions options) {
+    return buildRequest(getNativeAmountDescribed(options), null);
+  }
+
+  /* Checks the arguments of getNativeAmount and describes its call, for every method that sends or builds it. */
+  private DescribedCall getNativeAmountDescribed(@Nullable GetNativeAmountOptions options) {
     String path = "/store/native-values/amount";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -2022,28 +2382,36 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getNativeAmount",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getNativeAmountTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getNativeAmount",
         "/store/native-values/amount",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getNativeAmountWithStreamingResponse(@Nullable GetNativeAmountOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getNativeAmountDescribed(options)).data());
   }
 
   /**
@@ -2098,6 +2466,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<NativeValues> getNativeValuesWithHttpInfo(
       @Nullable GetNativeValuesOptions options) {
+    DescribedCall call = getNativeValuesDescribed(options);
+    return invokeForResult(call, getNativeValuesTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getNativeValuesAsRequest(@Nullable GetNativeValuesOptions options) {
+    return buildRequest(getNativeValuesDescribed(options), null);
+  }
+
+  /* Checks the arguments of getNativeValues and describes its call, for every method that sends or builds it. */
+  private DescribedCall getNativeValuesDescribed(@Nullable GetNativeValuesOptions options) {
     String path = "/store/native-values";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.address4() != null) {
@@ -2153,28 +2532,36 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getNativeValues",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getNativeValuesTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getNativeValues",
         "/store/native-values",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getNativeValuesWithStreamingResponse(@Nullable GetNativeValuesOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getNativeValuesDescribed(options)).data());
   }
 
   /**
@@ -2241,6 +2628,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<Order> getOrderByIdWithHttpInfo(
       Long orderId, @Nullable GetOrderByIdOptions options) {
+    DescribedCall call = getOrderByIdDescribed(orderId, options);
+    return invokeForResult(call, getOrderByIdTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getOrderByIdAsRequest(Long orderId, @Nullable GetOrderByIdOptions options) {
+    return buildRequest(getOrderByIdDescribed(orderId, options), null);
+  }
+
+  /* Checks the arguments of getOrderById and describes its call, for every method that sends or builds it. */
+  private DescribedCall getOrderByIdDescribed(Long orderId, @Nullable GetOrderByIdOptions options) {
     if (orderId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'orderId' when calling StoreApi.getOrderById");
@@ -2259,28 +2657,37 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getOrderById",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getOrderByIdTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getOrderById",
         "/store/order/{orderId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getOrderByIdWithStreamingResponse(
+      Long orderId, @Nullable GetOrderByIdOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getOrderByIdDescribed(orderId, options)).data());
   }
 
   /**
@@ -2307,6 +2714,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<Order> getOrderByTrackingIdWithHttpInfo(
+      UUID trackingId, GetOrderByTrackingIdOptions options) {
+    DescribedCall call = getOrderByTrackingIdDescribed(trackingId, options);
+    return invokeForResult(call, getOrderByTrackingIdTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getOrderByTrackingIdAsRequest(
+      UUID trackingId, GetOrderByTrackingIdOptions options) {
+    return buildRequest(getOrderByTrackingIdDescribed(trackingId, options), null);
+  }
+
+  /* Checks the arguments of getOrderByTrackingId and describes its call, for every method that sends or builds it. */
+  private DescribedCall getOrderByTrackingIdDescribed(
       UUID trackingId, GetOrderByTrackingIdOptions options) {
     if (trackingId == null) {
       throw new IllegalArgumentException(
@@ -2350,28 +2770,37 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getOrderByTrackingId",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getOrderByTrackingIdTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getOrderByTrackingId",
         "/store/order/by-tracking/{trackingId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getOrderByTrackingIdWithStreamingResponse(
+      UUID trackingId, GetOrderByTrackingIdOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getOrderByTrackingIdDescribed(trackingId, options)).data());
   }
 
   /**
@@ -2425,6 +2854,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<StockItem> getStockItemWithHttpInfo(@Nullable GetStockItemOptions options) {
+    DescribedCall call = getStockItemDescribed(options);
+    return invokeForResult(call, getStockItemTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getStockItemAsRequest(@Nullable GetStockItemOptions options) {
+    return buildRequest(getStockItemDescribed(options), null);
+  }
+
+  /* Checks the arguments of getStockItem and describes its call, for every method that sends or builds it. */
+  private DescribedCall getStockItemDescribed(@Nullable GetStockItemOptions options) {
     String path = "/store/stock-item";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.asOf() != null) {
@@ -2441,28 +2881,35 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getStockItem",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getStockItemTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getStockItem",
         "/store/stock-item",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getStockItemWithStreamingResponse(@Nullable GetStockItemOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(getStockItemDescribed(options)).data());
   }
 
   /**
@@ -2516,6 +2963,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<Swatch> getSwatchWithHttpInfo(@Nullable GetSwatchOptions options) {
+    DescribedCall call = getSwatchDescribed(options);
+    return invokeForResult(call, getSwatchTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getSwatchAsRequest(@Nullable GetSwatchOptions options) {
+    return buildRequest(getSwatchDescribed(options), null);
+  }
+
+  /* Checks the arguments of getSwatch and describes its call, for every method that sends or builds it. */
+  private DescribedCall getSwatchDescribed(@Nullable GetSwatchOptions options) {
     String path = "/store/swatch";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -2524,28 +2982,35 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getSwatch",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getSwatchTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getSwatch",
         "/store/swatch",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getSwatchWithStreamingResponse(@Nullable GetSwatchOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(getSwatchDescribed(options)).data());
   }
 
   /**
@@ -2600,6 +3065,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<List<Map<String, Swatch>>> getSwatchGroupsWithHttpInfo(
       @Nullable GetSwatchGroupsOptions options) {
+    DescribedCall call = getSwatchGroupsDescribed(options);
+    return invokeForResult(call, getSwatchGroupsTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getSwatchGroupsAsRequest(@Nullable GetSwatchGroupsOptions options) {
+    return buildRequest(getSwatchGroupsDescribed(options), null);
+  }
+
+  /* Checks the arguments of getSwatchGroups and describes its call, for every method that sends or builds it. */
+  private DescribedCall getSwatchGroupsDescribed(@Nullable GetSwatchGroupsOptions options) {
     String path = "/store/swatch-groups";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -2608,28 +3084,36 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getSwatchGroups",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getSwatchGroupsTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getSwatchGroups",
         "/store/swatch-groups",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getSwatchGroupsWithStreamingResponse(@Nullable GetSwatchGroupsOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getSwatchGroupsDescribed(options)).data());
   }
 
   /**
@@ -2685,6 +3169,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<List<Map<String, OffsetDateTime>>> getTimestampGroupsWithHttpInfo(
       @Nullable GetTimestampGroupsOptions options) {
+    DescribedCall call = getTimestampGroupsDescribed(options);
+    return invokeForResult(call, getTimestampGroupsTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getTimestampGroupsAsRequest(@Nullable GetTimestampGroupsOptions options) {
+    return buildRequest(getTimestampGroupsDescribed(options), null);
+  }
+
+  /* Checks the arguments of getTimestampGroups and describes its call, for every method that sends or builds it. */
+  private DescribedCall getTimestampGroupsDescribed(@Nullable GetTimestampGroupsOptions options) {
     String path = "/store/timestamp-groups";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -2693,28 +3188,37 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getTimestampGroups",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getTimestampGroupsTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getTimestampGroups",
         "/store/timestamp-groups",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getTimestampGroupsWithStreamingResponse(
+      @Nullable GetTimestampGroupsOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getTimestampGroupsDescribed(options)).data());
   }
 
   /**
@@ -2768,6 +3272,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<TreeNode> getTreeWithHttpInfo(@Nullable GetTreeOptions options) {
+    DescribedCall call = getTreeDescribed(options);
+    return invokeForResult(call, getTreeTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getTreeAsRequest(@Nullable GetTreeOptions options) {
+    return buildRequest(getTreeDescribed(options), null);
+  }
+
+  /* Checks the arguments of getTree and describes its call, for every method that sends or builds it. */
+  private DescribedCall getTreeDescribed(@Nullable GetTreeOptions options) {
     String path = "/store/tree";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -2776,28 +3291,35 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getTree",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getTreeTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getTree",
         "/store/tree",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getTreeWithStreamingResponse(@Nullable GetTreeOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(getTreeDescribed(options)).data());
   }
 
   /**
@@ -2827,6 +3349,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<Workspace> getWorkspaceWithHttpInfo(String quote, GetWorkspaceOptions options) {
+    DescribedCall call = getWorkspaceDescribed(quote, options);
+    return invokeForResult(call, getWorkspaceTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getWorkspaceAsRequest(String quote, GetWorkspaceOptions options) {
+    return buildRequest(getWorkspaceDescribed(quote, options), null);
+  }
+
+  /* Checks the arguments of getWorkspace and describes its call, for every method that sends or builds it. */
+  private DescribedCall getWorkspaceDescribed(String quote, GetWorkspaceOptions options) {
     if (quote == null || quote.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'quote' when calling StoreApi.getWorkspace");
@@ -2855,28 +3388,36 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getWorkspace",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getWorkspaceTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getWorkspace",
         "/store/workspaces/{quote}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getWorkspaceWithStreamingResponse(String quote, GetWorkspaceOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getWorkspaceDescribed(quote, options)).data());
   }
 
   /**
@@ -2938,6 +3479,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<Void> headMemoWithHttpInfo(String memoId, @Nullable HeadMemoOptions options) {
+    DescribedCall call = headMemoDescribed(memoId, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest headMemoAsRequest(String memoId, @Nullable HeadMemoOptions options) {
+    return buildRequest(headMemoDescribed(memoId, options), null);
+  }
+
+  /* Checks the arguments of headMemo and describes its call, for every method that sends or builds it. */
+  private DescribedCall headMemoDescribed(String memoId, @Nullable HeadMemoOptions options) {
     if (memoId == null || memoId.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'memoId' when calling StoreApi.headMemo");
@@ -2956,28 +3508,30 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "headMemo",
         "HEAD",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "headMemo",
         "/store/memos/{memoId}/revisions",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -3032,6 +3586,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<List<BigDecimal>> listNativeAmountsWithHttpInfo(
       @Nullable ListNativeAmountsOptions options) {
+    DescribedCall call = listNativeAmountsDescribed(options);
+    return invokeForResult(call, listNativeAmountsTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest listNativeAmountsAsRequest(@Nullable ListNativeAmountsOptions options) {
+    return buildRequest(listNativeAmountsDescribed(options), null);
+  }
+
+  /* Checks the arguments of listNativeAmounts and describes its call, for every method that sends or builds it. */
+  private DescribedCall listNativeAmountsDescribed(@Nullable ListNativeAmountsOptions options) {
     String path = "/store/native-values/amounts";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -3040,28 +3605,37 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "listNativeAmounts",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        listNativeAmountsTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "listNativeAmounts",
         "/store/native-values/amounts",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream listNativeAmountsWithStreamingResponse(
+      @Nullable ListNativeAmountsOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(listNativeAmountsDescribed(options)).data());
   }
 
   /**
@@ -3085,6 +3659,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<Account> lookupAccountWithHttpInfo(LookupAccountOptions options) {
+    DescribedCall call = lookupAccountDescribed(options);
+    return invokeForResult(call, lookupAccountTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest lookupAccountAsRequest(LookupAccountOptions options) {
+    return buildRequest(lookupAccountDescribed(options), null);
+  }
+
+  /* Checks the arguments of lookupAccount and describes its call, for every method that sends or builds it. */
+  private DescribedCall lookupAccountDescribed(LookupAccountOptions options) {
     if (java.util.Objects.isNull(options) || options.passphrase() == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'passphrase' when calling StoreApi.lookupAccount");
@@ -3118,28 +3703,36 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "lookupAccount",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        lookupAccountTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "lookupAccount",
         "/store/account/lookup",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream lookupAccountWithStreamingResponse(LookupAccountOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(lookupAccountDescribed(options)).data());
   }
 
   /**
@@ -3202,6 +3795,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<Void> optionsMemoWithHttpInfo(
       String memoId, @Nullable OptionsMemoOptions options) {
+    DescribedCall call = optionsMemoDescribed(memoId, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest optionsMemoAsRequest(String memoId, @Nullable OptionsMemoOptions options) {
+    return buildRequest(optionsMemoDescribed(memoId, options), null);
+  }
+
+  /* Checks the arguments of optionsMemo and describes its call, for every method that sends or builds it. */
+  private DescribedCall optionsMemoDescribed(String memoId, @Nullable OptionsMemoOptions options) {
     if (memoId == null || memoId.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'memoId' when calling StoreApi.optionsMemo");
@@ -3220,28 +3824,30 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "optionsMemo",
         "OPTIONS",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "optionsMemo",
         "/store/memos/{memoId}/revisions",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -3322,6 +3928,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<Memo> patchMemoWithHttpInfo(
       String memoId, Memo memo, @Nullable PatchMemoOptions options) {
+    DescribedCall call = patchMemoDescribed(memoId, memo, options);
+    return invokeForResult(call, patchMemoTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest patchMemoAsRequest(
+      String memoId, Memo memo, @Nullable PatchMemoOptions options) {
+    return buildRequest(patchMemoDescribed(memoId, memo, options), null);
+  }
+
+  /* Checks the arguments of patchMemo and describes its call, for every method that sends or builds it. */
+  private DescribedCall patchMemoDescribed(
+      String memoId, Memo memo, @Nullable PatchMemoOptions options) {
     if (memoId == null || memoId.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'memoId' when calling StoreApi.patchMemo");
@@ -3344,28 +3963,37 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "patchMemo",
         "PATCH",
         path,
         queryParams,
         headerParams,
         memo,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        patchMemoTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "patchMemo",
         "/store/memos/{memoId}/revisions",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream patchMemoWithStreamingResponse(
+      String memoId, Memo memo, @Nullable PatchMemoOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(patchMemoDescribed(memoId, memo, options)).data());
   }
 
   /**
@@ -3456,6 +4084,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<Order> placeOrderWithHttpInfo(
       @Nullable Order order, @Nullable PlaceOrderOptions options) {
+    DescribedCall call = placeOrderDescribed(order, options);
+    return invokeForResult(call, placeOrderTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest placeOrderAsRequest(
+      @Nullable Order order, @Nullable PlaceOrderOptions options) {
+    return buildRequest(placeOrderDescribed(order, options), null);
+  }
+
+  /* Checks the arguments of placeOrder and describes its call, for every method that sends or builds it. */
+  private DescribedCall placeOrderDescribed(
+      @Nullable Order order, @Nullable PlaceOrderOptions options) {
     String path = "/store/order";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -3464,28 +4105,37 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "placeOrder",
         "POST",
         path,
         queryParams,
         headerParams,
         order,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        placeOrderTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "placeOrder",
         "/store/order",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream placeOrderWithStreamingResponse(
+      @Nullable Order order, @Nullable PlaceOrderOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(placeOrderDescribed(order, options)).data());
   }
 
   /**
@@ -3509,6 +4159,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<File2> planShelvesWithHttpInfo(PlanShelvesOptions options) {
+    DescribedCall call = planShelvesDescribed(options);
+    return invokeForResult(call, planShelvesTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest planShelvesAsRequest(PlanShelvesOptions options) {
+    return buildRequest(planShelvesDescribed(options), null);
+  }
+
+  /* Checks the arguments of planShelves and describes its call, for every method that sends or builds it. */
+  private DescribedCall planShelvesDescribed(PlanShelvesOptions options) {
     if (java.util.Objects.isNull(options) || options.slots() == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'slots' when calling StoreApi.planShelves");
@@ -3527,28 +4188,35 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "planShelves",
         "POST",
         path,
         queryParams,
         headerParams,
         formBody,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/x-www-form-urlencoded",
-        planShelvesTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "planShelves",
         "/store/shelf-plan",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream planShelvesWithStreamingResponse(PlanShelvesOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(planShelvesDescribed(options)).data());
   }
 
   /**
@@ -3611,17 +4279,6 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<ReserveStockResponse> reserveStockWithHttpInfo(
       @Nullable ReserveStockOptions options) {
-    String path = "/store/reservation";
-    Map<String, Object> queryParams = new LinkedHashMap<>();
-    Map<String, String> headerParams = new HashMap<>();
-    Integer callTimeout = options != null ? options.timeout() : null;
-    Integer callMaxRetries = options != null ? options.maxRetries() : null;
-    Map<String, String> callHeaders = options != null ? options.headers() : null;
-    String callRawQuery = options != null ? options.rawQuery() : null;
-    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
-    if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
-    }
     /* More than one 2xx response is declared with its own schema, so the body is
      * decoded as the schema of the status that arrived and wrapped in the union. */
     java.util.function.BiFunction<Integer, String, ReserveStockResponse> successDecoder =
@@ -3637,25 +4294,54 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
               new TypeReference<com.example.petstore.models.ReservationReceipt>() {}.getType(),
               ReserveStockResponse::new);
         };
-    return invokeApiForResult(
+    DescribedCall call = reserveStockDescribed(options);
+    return invokeForResult(call, reserveStockTypeRef, successDecoder);
+  }
+
+  @Override
+  public BuiltRequest reserveStockAsRequest(@Nullable ReserveStockOptions options) {
+    return buildRequest(reserveStockDescribed(options), null);
+  }
+
+  /* Checks the arguments of reserveStock and describes its call, for every method that sends or builds it. */
+  private DescribedCall reserveStockDescribed(@Nullable ReserveStockOptions options) {
+    String path = "/store/reservation";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return new DescribedCall(
         "reserveStock",
         "POST",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        reserveStockTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        successDecoder,
         null,
         "reserveStock",
         "/store/reservation",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream reserveStockWithStreamingResponse(@Nullable ReserveStockOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(reserveStockDescribed(options)).data());
   }
 
   /**
@@ -3709,6 +4395,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<List<Order>> searchStoreWithHttpInfo(@Nullable SearchStoreOptions options) {
+    DescribedCall call = searchStoreDescribed(options);
+    return invokeForResult(call, searchStoreTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest searchStoreAsRequest(@Nullable SearchStoreOptions options) {
+    return buildRequest(searchStoreDescribed(options), null);
+  }
+
+  /* Checks the arguments of searchStore and describes its call, for every method that sends or builds it. */
+  private DescribedCall searchStoreDescribed(@Nullable SearchStoreOptions options) {
     String path = "/store/search";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.q() != null) {
@@ -3738,28 +4435,35 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "searchStore",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        searchStoreTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "searchStore",
         "/store/search",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream searchStoreWithStreamingResponse(@Nullable SearchStoreOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(searchStoreDescribed(options)).data());
   }
 
   /**
@@ -3816,6 +4520,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<Void> submitAllowanceWithHttpInfo(
       Allowance allowance, @Nullable SubmitAllowanceOptions options) {
+    DescribedCall call = submitAllowanceDescribed(allowance, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest submitAllowanceAsRequest(
+      Allowance allowance, @Nullable SubmitAllowanceOptions options) {
+    return buildRequest(submitAllowanceDescribed(allowance, options), null);
+  }
+
+  /* Checks the arguments of submitAllowance and describes its call, for every method that sends or builds it. */
+  private DescribedCall submitAllowanceDescribed(
+      Allowance allowance, @Nullable SubmitAllowanceOptions options) {
     if (allowance == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'allowance' when calling StoreApi.submitAllowance");
@@ -3828,28 +4545,30 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "submitAllowance",
         "POST",
         path,
         queryParams,
         headerParams,
         allowance,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "submitAllowance",
         "/store/allowance",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -3939,6 +4658,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<SubmitTicket> submitTicketWithHttpInfo(
       SubmitTicket submitTicket, @Nullable SubmitTicketOptions options) {
+    DescribedCall call = submitTicketDescribed(submitTicket, options);
+    return invokeForResult(call, submitTicketTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest submitTicketAsRequest(
+      SubmitTicket submitTicket, @Nullable SubmitTicketOptions options) {
+    return buildRequest(submitTicketDescribed(submitTicket, options), null);
+  }
+
+  /* Checks the arguments of submitTicket and describes its call, for every method that sends or builds it. */
+  private DescribedCall submitTicketDescribed(
+      SubmitTicket submitTicket, @Nullable SubmitTicketOptions options) {
     if (submitTicket == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'submitTicket' when calling StoreApi.submitTicket");
@@ -3964,23 +4696,23 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "submitTicket",
         "POST",
         path,
         queryParams,
         headerParams,
         submitTicket,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        submitTicketTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        null,
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "403",
@@ -3997,7 +4729,16 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "submitTicket",
         "/store/tickets",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream submitTicketWithStreamingResponse(
+      SubmitTicket submitTicket, @Nullable SubmitTicketOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(submitTicketDescribed(submitTicket, options)).data());
   }
 
   /**
@@ -4049,6 +4790,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<Void> submitTicket_0WithHttpInfo(@Nullable SubmitTicket0Options options) {
+    DescribedCall call = submitTicket_0Described(options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest submitTicket_0AsRequest(@Nullable SubmitTicket0Options options) {
+    return buildRequest(submitTicket_0Described(options), null);
+  }
+
+  /* Checks the arguments of submitTicket_0 and describes its call, for every method that sends or builds it. */
+  private DescribedCall submitTicket_0Described(@Nullable SubmitTicket0Options options) {
     String path = "/store/tickets/resubmissions";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -4057,28 +4809,30 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "submitTicket_0",
         "POST",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "SubmitTicket",
         "/store/tickets/resubmissions",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -4138,6 +4892,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<TicketSettings> ticketsSettingsWithHttpInfo(
       String ticketCode, @Nullable TicketsSettingsOptions options) {
+    DescribedCall call = ticketsSettingsDescribed(ticketCode, options);
+    return invokeForResult(call, ticketsSettingsTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest ticketsSettingsAsRequest(
+      String ticketCode, @Nullable TicketsSettingsOptions options) {
+    return buildRequest(ticketsSettingsDescribed(ticketCode, options), null);
+  }
+
+  /* Checks the arguments of ticketsSettings and describes its call, for every method that sends or builds it. */
+  private DescribedCall ticketsSettingsDescribed(
+      String ticketCode, @Nullable TicketsSettingsOptions options) {
     if (ticketCode == null || ticketCode.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'ticketCode' when calling StoreApi.ticketsSettings");
@@ -4156,28 +4923,37 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "ticketsSettings",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        ticketsSettingsTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "tickets/settings",
         "/store/tickets/settings/{ticketCode}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream ticketsSettingsWithStreamingResponse(
+      String ticketCode, @Nullable TicketsSettingsOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(ticketsSettingsDescribed(ticketCode, options)).data());
   }
 
   /**
@@ -4239,6 +5015,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<Void> traceMemoWithHttpInfo(String memoId, @Nullable TraceMemoOptions options) {
+    DescribedCall call = traceMemoDescribed(memoId, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest traceMemoAsRequest(String memoId, @Nullable TraceMemoOptions options) {
+    return buildRequest(traceMemoDescribed(memoId, options), null);
+  }
+
+  /* Checks the arguments of traceMemo and describes its call, for every method that sends or builds it. */
+  private DescribedCall traceMemoDescribed(String memoId, @Nullable TraceMemoOptions options) {
     if (memoId == null || memoId.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'memoId' when calling StoreApi.traceMemo");
@@ -4257,28 +5044,30 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "traceMemo",
         "TRACE",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "traceMemo",
         "/store/memos/{memoId}/revisions",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -4292,6 +5081,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public SseStream<String> watchNoticesStream(
       @Nullable WatchNoticesOptions options, @Nullable StreamOptions streamOptions) {
+    return invokeForSse(watchNoticesDescribed(options), null, null, streamOptions);
+  }
+
+  @Override
+  public BuiltRequest watchNoticesStreamAsRequest(
+      @Nullable WatchNoticesOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(watchNoticesDescribed(options), streamOptions);
+  }
+
+  /* Checks the arguments of watchNotices and describes its call, for every method that sends or builds it. */
+  private DescribedCall watchNoticesDescribed(@Nullable WatchNoticesOptions options) {
     String path = "/store/notices";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -4300,17 +5100,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForSse(
+    return new DescribedCall(
         "watchNotices",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"text/event-stream"},
+        List.of("text/event-stream"),
         "application/json",
         NO_AUTH,
         callTimeout,
@@ -4320,9 +5122,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "/store/notices",
         callRawQuery,
         callRawBody,
-        null,
-        null,
-        streamOptions);
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -4336,6 +5137,18 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public SseStream<Order> watchOrderEnvelopesStream(
       @Nullable WatchOrderEnvelopesOptions options, @Nullable StreamOptions streamOptions) {
+    return invokeForSse(
+        watchOrderEnvelopesDescribed(options), watchOrderEnvelopesItemType, null, streamOptions);
+  }
+
+  @Override
+  public BuiltRequest watchOrderEnvelopesStreamAsRequest(
+      @Nullable WatchOrderEnvelopesOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(watchOrderEnvelopesDescribed(options), streamOptions);
+  }
+
+  /* Checks the arguments of watchOrderEnvelopes and describes its call, for every method that sends or builds it. */
+  private DescribedCall watchOrderEnvelopesDescribed(@Nullable WatchOrderEnvelopesOptions options) {
     String path = "/store/orders/envelopes";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -4344,17 +5157,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForSse(
+    return new DescribedCall(
         "watchOrderEnvelopes",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"text/event-stream"},
+        List.of("text/event-stream"),
         "application/json",
         NO_AUTH,
         callTimeout,
@@ -4364,9 +5179,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "/store/orders/envelopes",
         callRawQuery,
         callRawBody,
-        watchOrderEnvelopesItemType,
-        null,
-        streamOptions);
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -4380,6 +5194,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public SseStream<Order> watchOrdersStream(
       @Nullable WatchOrdersOptions options, @Nullable StreamOptions streamOptions) {
+    return invokeForSse(watchOrdersDescribed(options), watchOrdersItemType, null, streamOptions);
+  }
+
+  @Override
+  public BuiltRequest watchOrdersStreamAsRequest(
+      @Nullable WatchOrdersOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(watchOrdersDescribed(options), streamOptions);
+  }
+
+  /* Checks the arguments of watchOrders and describes its call, for every method that sends or builds it. */
+  private DescribedCall watchOrdersDescribed(@Nullable WatchOrdersOptions options) {
     String path = "/store/orders/events";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.status() != null) {
@@ -4396,17 +5221,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForSse(
+    return new DescribedCall(
         "watchOrders",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"text/event-stream"},
+        List.of("text/event-stream"),
         "application/json",
         NO_AUTH,
         callTimeout,
@@ -4416,9 +5243,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "/store/orders/events",
         callRawQuery,
         callRawBody,
-        watchOrdersItemType,
-        null,
-        streamOptions);
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**

@@ -162,7 +162,7 @@ class _RecordingApiClient:
         self.body: Any = None
         self.reply = '{}'
 
-    def send_request(self, method: str, url: str, headers: Dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: Dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
         self.headers = headers
         self.body = body
         return ApiHttpResponse(status_code=200, body=self.reply, headers=ResponseHeaders({'content-type': 'application/json'}))
@@ -656,7 +656,7 @@ class _MethodRecordingApiClient:
         self.methods: list[str] = []
         self.urls: list[str] = []
 
-    def send_request(self, method: str, url: str, headers: Dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: Dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
         self.methods.append(method)
         self.urls.append(url)
         if method in ('GET', 'PATCH'):
