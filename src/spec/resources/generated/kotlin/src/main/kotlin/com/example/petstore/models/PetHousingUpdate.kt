@@ -78,7 +78,8 @@ sealed interface PetHousingUpdate {
                     )
             return when (discriminator) {
                 "kennel" ->
-                    jsonDecoder.json.decodeFromJsonElement(PetKennelUpdate.serializer(), obj)
+                    com.example.petstore.ObjectSerializer
+                        .decodeVariant(jsonDecoder, PetKennelUpdate.serializer(), obj)
                 else -> throw kotlinx.serialization.SerializationException(
                     "Unknown discriminator value '$discriminator' for PetHousingUpdate",
                 )

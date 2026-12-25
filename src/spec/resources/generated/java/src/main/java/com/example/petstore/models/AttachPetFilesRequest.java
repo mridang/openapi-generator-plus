@@ -89,6 +89,8 @@ public class AttachPetFilesRequest {
      * @return this builder
      */
     @JsonProperty("file")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder file(InputStream file) {
       this.file = file;
       return this;

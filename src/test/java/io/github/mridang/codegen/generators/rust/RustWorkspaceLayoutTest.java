@@ -95,6 +95,7 @@ class RustWorkspaceLayoutTest {
     assertThat(out.resolve("src/date_time.rs")).doesNotExist();
     assertThat(out.resolve("crates/core/src/date_time.rs")).exists();
     assertThat(out.resolve("crates/core/src/object_serializer.rs")).exists();
+    assertThat(out.resolve("crates/core/src/decode_path.rs")).exists();
     assertThat(out.resolve("crates/core/src/errors/api_exception.rs")).exists();
     assertThat(out.resolve("crates/core/src/errors/api_error_info.rs")).exists();
     assertThat(Files.readString(out.resolve("crates/core/src/object_serializer.rs"))).doesNotContain("pub(crate)");
@@ -106,7 +107,8 @@ class RustWorkspaceLayoutTest {
     assertThat(root).contains("[workspace]").contains("members = [\"crates/*\"]")
         .contains("[dependencies.split_sdk_core]").contains("[dependencies.split_sdk_models_1]");
     final String lib = Files.readString(out.resolve("src/lib.rs"));
-    assertThat(lib).contains("use split_sdk_core::date_time;").doesNotContain("mod date_time;");
+    assertThat(lib).contains("use split_sdk_core::date_time;").doesNotContain("mod date_time;")
+        .doesNotContain("decode_path;");
     assertThat(Files.readString(out.resolve("src/models/mod.rs")))
         .contains("pub use split_sdk_models_1::*;").contains("pub use split_sdk_core::base64_serde::*;");
     assertThat(Files.readString(out.resolve("src/errors/mod.rs")))

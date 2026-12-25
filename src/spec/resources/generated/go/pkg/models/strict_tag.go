@@ -89,12 +89,12 @@ func (o *StrictTag) UnmarshalJSON(data []byte) error {
 	}
 	var out StrictTag
 	if value, ok := members["id"]; ok {
-		if err := unmarshalValue(value, &out.Id); err != nil {
+		if err := decodeProperty(value, &out.Id, "id"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["name"]; ok {
-		if err := unmarshalValue(value, &out.Name); err != nil {
+		if err := decodeProperty(value, &out.Name, "name"); err != nil {
 			return err
 		}
 	}

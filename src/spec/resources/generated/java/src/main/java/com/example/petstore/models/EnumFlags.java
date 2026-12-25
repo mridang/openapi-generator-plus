@@ -197,6 +197,8 @@ public class EnumFlags {
      * @return this builder
      */
     @JsonProperty("flag")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder flag(FlagEnum flag) {
       this.flag = flag;
       return this;

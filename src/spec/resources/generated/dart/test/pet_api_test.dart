@@ -3851,7 +3851,10 @@ void main() {
           await api.findPetsByStatus(const FindPetsByStatusOptions());
 
           expect(seen[0].body, equals('{"a":1,"b":null}'));
-          expect(seen[0].header('content-type'), startsWith('application/json'));
+          expect(
+            seen[0].header('content-type'),
+            startsWith('application/json'),
+          );
           expect(seen[1].body, isEmpty);
           expect(seen[1].header('content-type'), isNull);
           expect(seen[2].body, isEmpty);

@@ -9,6 +9,7 @@
 
 import { Expose } from "class-transformer";
 import { URI } from "../brand.js";
+import { invalidField, missingField } from "../decode-path.js";
 
 export class RegisterPetWebhookRequest {
   /**
@@ -78,11 +79,14 @@ export class RegisterPetWebhookRequest {
   __validate(): void {
     {
       if (this.Url == null) {
-        throw new TypeError("Url is required");
+        throw missingField(this.Url, "Url", "Url is required");
       }
     }
     if (this.Url != null && typeof this.Url !== "string") {
-      throw new TypeError(`Url must be a string, got ${typeof this.Url}`);
+      throw invalidField(
+        ["Url"],
+        `Url must be a string, got ${typeof this.Url}`,
+      );
     }
     /* `format: uri` is an absolute RFC 3986 URI: a scheme, a colon, then no
      * whitespace or control characters. Any scheme is valid; a relative
@@ -94,7 +98,8 @@ export class RegisterPetWebhookRequest {
           (c) => c.charCodeAt(0) < 0x20 || c.charCodeAt(0) === 0x7f,
         ))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["Url"],
         `Url must be an absolute URI, got ${JSON.stringify(this.Url)}`,
       );
     }

@@ -72,7 +72,7 @@ func (o *DossierStepGate) UnmarshalJSON(data []byte) error {
 	}
 	var out DossierStepGate
 	if value, ok := members["condition"]; ok {
-		if err := unmarshalValue(value, &out.Condition); err != nil {
+		if err := decodeProperty(value, &out.Condition, "condition"); err != nil {
 			return err
 		}
 	}

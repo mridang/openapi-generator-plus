@@ -18,12 +18,11 @@ class ConflictErrorModel {
   /// Creates a [ConflictErrorModel] from a JSON map.
   factory ConflictErrorModel.fromJson(Map<String, dynamic> json) {
     try {
-      return ConflictErrorModel(reason: json['reason'] as String?);
-    } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for ConflictErrorModel: $e',
-        e,
+      return ConflictErrorModel(
+        reason: decodeAt('reason', () => json['reason'] as String?),
       );
+    } on TypeError catch (e) {
+      throw invalidValue('ConflictErrorModel', e);
     }
   }
 

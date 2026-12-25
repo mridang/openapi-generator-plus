@@ -222,22 +222,22 @@ func (o *TrackEntry) UnmarshalJSON(data []byte) error {
 	var out TrackEntry
 	if value, ok := members["legacyCode"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'legacyCode' must not be null in TrackEntry")
+			return atProperty(fmt.Errorf("required field 'legacyCode' must not be null in TrackEntry"), "legacyCode")
 		}
-		if err := unmarshalValue(value, &out.LegacyCode); err != nil {
+		if err := decodeProperty(value, &out.LegacyCode, "legacyCode"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["type"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'type' must not be null in TrackEntry")
+			return atProperty(fmt.Errorf("required field 'type' must not be null in TrackEntry"), "type")
 		}
-		if err := unmarshalValue(value, &out.Type); err != nil {
+		if err := decodeProperty(value, &out.Type, "type"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["medium"]; ok {
-		if err := unmarshalValue(value, &out.Medium); err != nil {
+		if err := decodeProperty(value, &out.Medium, "medium"); err != nil {
 			return err
 		}
 	}

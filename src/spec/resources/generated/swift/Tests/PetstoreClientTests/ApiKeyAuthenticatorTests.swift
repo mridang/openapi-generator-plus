@@ -67,11 +67,13 @@ import Testing
     #expect(await fromEnvironment.authHeaders() == ["X-API-Key": "env-key"])
     let explicit = try ApiKeyAuthenticator.fromEnvironment(
       host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: "explicit-key",
-      location: .header, environment: env)
+      location: .header,
+      environment: env)
     #expect(await explicit.authHeaders() == ["X-API-Key": "explicit-key"])
     #expect(
       throws: ConfigurationException.invalidArgument(
-        "Missing the credential 'apiKey': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY environment variable")
+        "Missing the credential 'apiKey': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY environment variable"
+      )
     ) {
       _ = try ApiKeyAuthenticator.fromEnvironment(
         host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: nil, location: .header,

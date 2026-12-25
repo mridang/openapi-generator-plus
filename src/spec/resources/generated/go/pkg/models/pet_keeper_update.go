@@ -72,7 +72,7 @@ func (o *PetKeeperUpdate) UnmarshalJSON(data []byte) error {
 	}
 	var out PetKeeperUpdate
 	if value, ok := members["phone"]; ok {
-		if err := unmarshalValue(value, &out.Phone); err != nil {
+		if err := decodeProperty(value, &out.Phone, "phone"); err != nil {
 			return err
 		}
 	}

@@ -121,14 +121,14 @@ func (o *Freeform) UnmarshalJSON(data []byte) error {
 	}
 	var out Freeform
 	if value, ok := members["label"]; ok {
-		if err := unmarshalValue(value, &out.Label); err != nil {
+		if err := decodeProperty(value, &out.Label, "label"); err != nil {
 			return err
 		}
 	}
 	for _, key := range undeclaredKeys(members, "label") {
 		value := members[key]
 		var extra any
-		if err := unmarshalValue(value, &extra); err != nil {
+		if err := decodeProperty(value, &extra, key); err != nil {
 			return err
 		}
 		if out.AdditionalProperties == nil {

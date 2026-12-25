@@ -84,7 +84,7 @@ data class Account(
         listOf(
             "id=" + renderForToString(id),
             "username=" + renderForToString(username),
-      "password=" + maskForToString(password),
+            "password=" + maskForToString(password),
         ).joinToString(", ", "Account(", ")")
 
     private fun renderForToString(value: Any?): String =
@@ -95,6 +95,6 @@ data class Account(
             else -> value.toString()
         }
 
-  /* A secret that is set prints as the mask and one that is not set prints as null. */
-  private fun maskForToString(value: Any?): String = if (value == null) "null" else "***"
+    // A secret that is set prints as the mask and one that is not set prints as null.
+    private fun maskForToString(value: Any?): String = if (value == null) "null" else "***"
 }

@@ -51,7 +51,7 @@ public abstract record PetHousingUpdate : global::System.Text.Json.Serialization
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "kennel" => global::PetstoreClient.ObjectSerializer.ReadJson<PetKennelUpdate>(
+                    "kennel" => global::PetstoreClient.DecodePath.Read<PetKennelUpdate>(
                         raw,
                         options
                     ),
@@ -129,7 +129,8 @@ public abstract record PetHousingUpdate : global::System.Text.Json.Serialization
     {
         if (_kind is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "kind",
                 "Required property 'kind' on PetHousingUpdate was null"
             );
         }

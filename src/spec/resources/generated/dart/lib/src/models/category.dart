@@ -45,15 +45,17 @@ class Category {
   factory Category.fromJson(Map<String, dynamic> json) {
     try {
       return Category(
-        id: readInt64OrNull(json['id']),
-        name: json['name'] as String?,
-        annotation: json['annotation'] as Object?,
+        id: decodeAt('id', () => readInt64OrNull(json['id'])),
+        name: decodeAt('name', () => json['name'] as String?),
+        annotation: decodeAt('annotation', () => json['annotation'] as Object?),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
-        type: json.containsKey('type') ? (json['type'] as String?) : 'standard',
+        type: json.containsKey('type')
+            ? decodeAt('type', () => json['type'] as String?)
+            : 'standard',
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Category: $e', e);
+      throw invalidValue('Category', e);
     }
   }
 

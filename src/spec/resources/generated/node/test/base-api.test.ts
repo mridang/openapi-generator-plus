@@ -60,13 +60,18 @@ import {
   NetworkTimeoutException,
   SerializationException,
 } from "../src/errors/index.js";
+import { chain } from "../src/call-hook.js";
 import type {
   CallHook,
   CallInfo,
   CallObserver,
   CallOutcome,
+  RetryInfo,
 } from "../src/call-hook.js";
-import { TransportOptions } from "../src/transport-options.js";
+import {
+  TransportOptions,
+  type TransportOptionsBuilder,
+} from "../src/transport-options.js";
 import { Temporal } from "temporal-polyfill";
 import { FakeClock } from "./fake-clock.js";
 
@@ -4656,6 +4661,290 @@ describe("BaseApi call hook", () => {
       ["getPetById", "/pet/{petId}", "https://api.example.com/pet/1"],
       ["getPetById", "/pet/{petId}", "https://api.example.com/pet/1"],
     ]);
+  });
+});
+
+describe("BaseApi idempotency key and retry notification", () => {
+  const key = "Idempotency-Key";
+
+  interface Seen {
+    url: string;
+    headers: Headers;
+  }
+
+  /* The default transport on a hand-moved clock, so a retry takes no real time. Its fetch plays the steps
+   * in order, the last one repeating, and records every request; an Error is a dropped connection. */
+  function playing(
+    steps: ReadonlyArray<Error | readonly [number, Record<string, string>?]>,
+    edit: (builder: TransportOptionsBuilder) => TransportOptionsBuilder = (
+      builder,
+    ) => builder,
+  ): { client: DefaultApiClient; clock: FakeClock; seen: Seen[] } {
+    const seen: Seen[] = [];
+    const stub = (async (
+      url: unknown,
+      init?: { headers?: Record<string, string> },
+    ) => {
+      seen.push({ url: String(url), headers: new Headers(init?.headers) });
+      const step = steps[Math.min(seen.length, steps.length) - 1]!;
+      if (step instanceof Error) {
+        throw step;
+      }
+      return new Response("{}", {
+        status: step[0],
+        headers: { "content-type": "application/json", ...step[1] },
+      });
+    }) as unknown as typeof fetch;
+    const clock = new FakeClock();
+    const options = edit(
+      TransportOptions.builder().fetch(stub).jitter(false).maxRetries(2),
+    ).build();
+    return { client: new DefaultApiClient(options, clock), clock, seen };
+  }
+
+  /* An authenticator that gives a new token each time it is asked and can drop one after a 401. */
+  function rotating(): Authenticator & { invalidateAccessToken: () => void } {
+    let issued = 0;
+    return {
+      getHost: () => "",
+      getAuthHeaders: () => ({ Authorization: `Bearer t${issued}` }),
+      getAuthHeadersAsync: () =>
+        Promise.resolve({ Authorization: `Bearer t${++issued}` }),
+      getQueryParams: () => ({}),
+      getCookieParams: () => ({}),
+      invalidateAccessToken: () => undefined,
+    };
+  }
+
+  function send(
+    client: ApiClient,
+    method: string,
+    settings: {
+      hook?: CallHook;
+      defaults?: Record<string, string>;
+      headers?: Record<string, string>;
+      auth?: Authenticator;
+    } = {},
+  ): Promise<ApiResult<unknown>> {
+    const config = new Configuration({
+      baseUrl: "https://api.example.com",
+      defaultHeaders: settings.defaults ?? {},
+      callHook: settings.hook,
+    });
+    return new TestableApi(client, config).callForResult(
+      method,
+      "/items/7",
+      {},
+      {},
+      method === "POST" ? { a: 1 } : null,
+      ["application/json"],
+      "application/json",
+      null,
+      settings.auth,
+      settings.headers === undefined
+        ? undefined
+        : { headers: settings.headers },
+    );
+  }
+
+  const keys = (seen: readonly Seen[]): Array<string | null> =>
+    seen.map((request) => request.headers.get(key));
+
+  // bhv: retries066
+  test("a call that is not safe to repeat gets one generated idempotency key that every retry repeats", async () => {
+    const moved = [
+      307,
+      { Location: "https://other.example.com/moved" },
+    ] as const;
+    /* A 503, the retry answered with 401, the replay redirected to another origin that answers 503, and
+     * the retry of the whole attempt redirected again. */
+    const { client, seen } = playing(
+      [[503], [401], moved, [503], moved, [200]],
+      (builder) => builder.idempotencyHeader(key),
+    );
+    const hooked: Array<string | undefined> = [];
+    const hook: CallHook = {
+      start: (_info, headers) => void hooked.push(headers[key]),
+    };
+
+    await send(client, "POST", { hook, auth: rotating() });
+
+    expect(seen.map((request) => new URL(request.url).host)).toEqual([
+      "api.example.com",
+      "api.example.com",
+      "api.example.com",
+      "other.example.com",
+      "api.example.com",
+      "other.example.com",
+    ]);
+    expect(seen[3]!.headers.has("Authorization")).toBe(false);
+    expect(hooked[0]).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
+    expect(keys(seen)).toEqual(Array(6).fill(hooked[0]));
+  });
+
+  // bhv: retries067
+  test("an idempotency key the caller sends is kept and repeated on every retry", async () => {
+    const mine = { [key.toLowerCase()]: "mine" };
+    const places: Array<[Parameters<typeof send>[2], Record<string, string>]> =
+      [
+        [{ headers: mine }, {}],
+        [{ defaults: mine }, {}],
+        [{}, mine],
+      ];
+    for (const [settings, transportDefaults] of places) {
+      const { client, seen } = playing([[503], [200]], (builder) =>
+        builder.idempotencyHeader(key).defaultHeaders(transportDefaults),
+      );
+
+      await send(client, "POST", settings);
+
+      expect(keys(seen)).toEqual(["mine", "mine"]);
+    }
+  });
+
+  // bhv: retries068
+  test("no key is added without the option or for a safe method and a second call gets a new key", async () => {
+    const plain = playing([[200]]);
+    await send(plain.client, "POST");
+    expect(keys(plain.seen)).toEqual([null]);
+
+    const { client, seen } = playing([[200]], (builder) =>
+      builder.idempotencyHeader(key),
+    );
+    for (const safe of ["GET", "HEAD", "OPTIONS", "TRACE"]) {
+      await send(client, safe);
+    }
+    expect(seen.length).toBeGreaterThan(0);
+    expect(new Set(keys(seen))).toEqual(new Set([null]));
+
+    seen.length = 0;
+    await send(client, "DELETE");
+    await send(client, "DELETE");
+    expect(seen).toHaveLength(2);
+    expect(seen[0]!.headers.get(key)).not.toBeNull();
+    expect(seen[1]!.headers.get(key)).not.toBeNull();
+    expect(seen[0]!.headers.get(key)).not.toBe(seen[1]!.headers.get(key));
+  });
+
+  /* A hook whose observer records the notifications in the order they come, with the clock at each retry. */
+  function recorder(name = "a", events: string[] = []) {
+    const retries: RetryInfo[] = [];
+    const times: number[] = [];
+    const hook: CallHook = {
+      start: (info) => ({
+        finish: () => void events.push(`finish ${name}`),
+        retry: (retry) => {
+          events.push(`retry ${name}`);
+          retries.push(retry);
+          times.push(info.clock.monotonic());
+        },
+      }),
+    };
+    return { hook, events, retries, times };
+  }
+
+  // bhv: hooks026
+  test("the observer is told of each retry before its wait and before the call finishes", async () => {
+    const { client, seen } = playing([
+      new TypeError("fetch failed"),
+      [503, { "Retry-After-Ms": "1250" }],
+      [200],
+    ]);
+    const { hook, events, retries, times } = recorder();
+
+    await send(client, "GET", { hook });
+
+    expect(seen).toHaveLength(3);
+    expect(events).toEqual(["retry a", "retry a", "finish a"]);
+    expect(
+      retries.map((retry) => [
+        retry.attempt,
+        retry.delay.total("milliseconds"),
+        retry.statusCode,
+      ]),
+    ).toEqual([
+      [1, 500, 0],
+      [2, 1250, 503],
+    ]);
+    expect(retries[0]!.error).toBeInstanceOf(NetworkException);
+    expect(retries[1]!.error).toBeNull();
+    /* Each notification comes before its own wait. */
+    expect(times).toEqual([0, 500]);
+  });
+
+  // bhv: hooks027
+  test("a call that is not retried a replay a redirect and a refused retry give no retry notification", async () => {
+    const { hook, retries, events } = recorder();
+
+    await send(playing([[200]]).client, "GET", { hook });
+    const replayed = playing([[401], [200]]);
+    await send(replayed.client, "GET", { hook, auth: rotating() });
+    expect(replayed.seen).toHaveLength(2);
+    const redirected = playing([[302, { Location: "/moved" }], [200]]);
+    await send(redirected.client, "GET", { hook });
+    expect(redirected.seen).toHaveLength(2);
+    const refused = playing(
+      [[503, { "Retry-After": "30" }], [200]],
+      (builder) => builder.timeout(20_000),
+    );
+    await expect(send(refused.client, "GET", { hook })).rejects.toBeInstanceOf(
+      ServerException,
+    );
+    expect(refused.seen).toHaveLength(1);
+    expect(events).toEqual(["finish a", "finish a", "finish a", "finish a"]);
+
+    /* The last attempt is not followed by a retry. */
+    const failing = playing([[503]], (builder) => builder.maxRetries(1));
+    await expect(send(failing.client, "GET", { hook })).rejects.toBeInstanceOf(
+      ServerException,
+    );
+    expect(failing.seen).toHaveLength(2);
+    expect(retries).toHaveLength(1);
+  });
+
+  // bhv: hooks028
+  test("an error thrown by the retry notification is swallowed and chain tells the observers in order", async () => {
+    const outcomes: number[] = [];
+    let thrown = 0;
+    const broken: CallHook = {
+      start: () => ({
+        finish: (outcome) => void outcomes.push(outcome.statusCode),
+        retry: () => {
+          thrown++;
+          throw new Error("observer broke");
+        },
+      }),
+    };
+    expect(
+      (await send(playing([[503], [200]]).client, "GET", { hook: broken }))
+        .statusCode,
+    ).toBe(200);
+    expect([thrown, outcomes]).toEqual([1, [200]]);
+
+    const events: string[] = [];
+    const first = recorder("a", events);
+    const last = recorder("b", events);
+    const onlyFinish: CallHook = {
+      start: () => ({ finish: () => void events.push("finish plain") }),
+    };
+    const { client, seen } = playing([[503], [200]]);
+
+    await send(client, "GET", {
+      hook: chain(first.hook, broken, onlyFinish, last.hook),
+    });
+
+    expect(seen).toHaveLength(2);
+    expect(events).toEqual([
+      "retry a",
+      "retry b",
+      "finish b",
+      "finish plain",
+      "finish a",
+    ]);
+    expect(first.retries).toHaveLength(1);
+    expect(last.retries[0]).toBe(first.retries[0]);
   });
 });
 

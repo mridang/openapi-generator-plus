@@ -9,6 +9,7 @@
 
 import { Vessel } from "./vessel.js";
 import { Expose, Transform } from "class-transformer";
+import { invalidField, missingField } from "../decode-path.js";
 import { decodeIntegerField } from "../object-serializer.js";
 
 export class Boat extends Vessel {
@@ -94,21 +95,28 @@ export class Boat extends Vessel {
     super.__validate();
     {
       if (this.registration == null) {
-        throw new TypeError("registration is required");
+        throw missingField(
+          this.registration,
+          "registration",
+          "registration is required",
+        );
       }
     }
     if (this.vesselType != null && typeof this.vesselType !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["vesselType"],
         `vesselType must be a string, got ${typeof this.vesselType}`,
       );
     }
     if (this.registration != null && typeof this.registration !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["registration"],
         `registration must be a string, got ${typeof this.registration}`,
       );
     }
     if (this.oarCount != null && typeof this.oarCount !== "number") {
-      throw new TypeError(
+      throw invalidField(
+        ["oarCount"],
         `oarCount must be a number, got ${typeof this.oarCount}`,
       );
     }
@@ -117,14 +125,18 @@ export class Boat extends Vessel {
       typeof this.oarCount === "number" &&
       !Number.isInteger(this.oarCount)
     ) {
-      throw new TypeError(`oarCount must be an integer, got ${this.oarCount}`);
+      throw invalidField(
+        ["oarCount"],
+        `oarCount must be an integer, got ${this.oarCount}`,
+      );
     }
     if (
       this.oarCount != null &&
       ((this.oarCount as number) < -2147483648 ||
         (this.oarCount as number) > 2147483647)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["oarCount"],
         `oarCount is outside the 32-bit integer range, got ${this.oarCount}`,
       );
     }

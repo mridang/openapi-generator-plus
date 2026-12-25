@@ -10,6 +10,7 @@
 import { Note } from "./note.js";
 import { Expose, Transform, Type } from "class-transformer";
 import { UUID } from "../brand.js";
+import { checkItems, invalidField, readField } from "../decode-path.js";
 import { reattachAdditionalProperties } from "../object-serializer.js";
 
 export class AliasContainers {
@@ -91,9 +92,11 @@ export class AliasContainers {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["wrappedNotes"],
+      readField(obj, "wrappedNotes", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["wrappedNotes"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -180,15 +183,100 @@ export class AliasContainers {
       !Array.isArray(this.ids) &&
       !((this.ids as unknown) instanceof Set)
     ) {
-      throw new TypeError(`ids must be an array, got ${typeof this.ids}`);
+      throw invalidField(
+        ["ids"],
+        `ids must be an array, got ${typeof this.ids}`,
+      );
     }
     if (
       this.uniqueIds != null &&
       !Array.isArray(this.uniqueIds) &&
       !((this.uniqueIds as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["uniqueIds"],
         `uniqueIds must be an array, got ${typeof this.uniqueIds}`,
+      );
+    }
+    if (
+      this.sessions != null &&
+      !Array.isArray(this.sessions) &&
+      !((this.sessions as unknown) instanceof Set)
+    ) {
+      throw invalidField(
+        ["sessions"],
+        `sessions must be an array, got ${typeof this.sessions}`,
+      );
+    }
+    if (
+      this.bags != null &&
+      !Array.isArray(this.bags) &&
+      !((this.bags as unknown) instanceof Set)
+    ) {
+      throw invalidField(
+        ["bags"],
+        `bags must be an array, got ${typeof this.bags}`,
+      );
+    }
+    if (
+      this.describedBags != null &&
+      !Array.isArray(this.describedBags) &&
+      !((this.describedBags as unknown) instanceof Set)
+    ) {
+      throw invalidField(
+        ["describedBags"],
+        `describedBags must be an array, got ${typeof this.describedBags}`,
+      );
+    }
+    if (
+      this.wrappedNotes != null &&
+      !Array.isArray(this.wrappedNotes) &&
+      !((this.wrappedNotes as unknown) instanceof Set)
+    ) {
+      throw invalidField(
+        ["wrappedNotes"],
+        `wrappedNotes must be an array, got ${typeof this.wrappedNotes}`,
+      );
+    }
+    if (
+      this.bagsOrNone != null &&
+      !Array.isArray(this.bagsOrNone) &&
+      !((this.bagsOrNone as unknown) instanceof Set)
+    ) {
+      throw invalidField(
+        ["bagsOrNone"],
+        `bagsOrNone must be an array, got ${typeof this.bagsOrNone}`,
+      );
+    }
+    if (this.ids != null) {
+      checkItems("ids", this.ids as Iterable<unknown>, (__e) => {
+        if (__e != null && typeof __e !== "string") {
+          throw new TypeError(
+            `ids elements must be strings, got ${typeof __e}`,
+          );
+        }
+      });
+    }
+    if (this.uniqueIds != null) {
+      checkItems("uniqueIds", this.uniqueIds as Iterable<unknown>, (__e) => {
+        if (__e != null && typeof __e !== "string") {
+          throw new TypeError(
+            `uniqueIds elements must be strings, got ${typeof __e}`,
+          );
+        }
+      });
+    }
+    if (this.wrappedNotes != null) {
+      checkItems(
+        "wrappedNotes",
+        this.wrappedNotes as Iterable<unknown>,
+        (__e) => {
+          if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
+            throw new TypeError(
+              `wrappedNotes elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
+            );
+          }
+        },
       );
     }
     /**
@@ -204,76 +292,6 @@ export class AliasContainers {
       Object.assign(this, {
         uniqueIds: new Set(this.uniqueIds as unknown as unknown[]),
       });
-    }
-    if (
-      this.sessions != null &&
-      !Array.isArray(this.sessions) &&
-      !((this.sessions as unknown) instanceof Set)
-    ) {
-      throw new TypeError(
-        `sessions must be an array, got ${typeof this.sessions}`,
-      );
-    }
-    if (
-      this.bags != null &&
-      !Array.isArray(this.bags) &&
-      !((this.bags as unknown) instanceof Set)
-    ) {
-      throw new TypeError(`bags must be an array, got ${typeof this.bags}`);
-    }
-    if (
-      this.describedBags != null &&
-      !Array.isArray(this.describedBags) &&
-      !((this.describedBags as unknown) instanceof Set)
-    ) {
-      throw new TypeError(
-        `describedBags must be an array, got ${typeof this.describedBags}`,
-      );
-    }
-    if (
-      this.wrappedNotes != null &&
-      !Array.isArray(this.wrappedNotes) &&
-      !((this.wrappedNotes as unknown) instanceof Set)
-    ) {
-      throw new TypeError(
-        `wrappedNotes must be an array, got ${typeof this.wrappedNotes}`,
-      );
-    }
-    if (
-      this.bagsOrNone != null &&
-      !Array.isArray(this.bagsOrNone) &&
-      !((this.bagsOrNone as unknown) instanceof Set)
-    ) {
-      throw new TypeError(
-        `bagsOrNone must be an array, got ${typeof this.bagsOrNone}`,
-      );
-    }
-    if (this.ids != null) {
-      for (const __e of this.ids as Iterable<unknown>) {
-        if (__e != null && typeof __e !== "string") {
-          throw new TypeError(
-            `ids elements must be strings, got ${typeof __e}`,
-          );
-        }
-      }
-    }
-    if (this.uniqueIds != null) {
-      for (const __e of this.uniqueIds as Iterable<unknown>) {
-        if (__e != null && typeof __e !== "string") {
-          throw new TypeError(
-            `uniqueIds elements must be strings, got ${typeof __e}`,
-          );
-        }
-      }
-    }
-    if (this.wrappedNotes != null) {
-      for (const __e of this.wrappedNotes as Iterable<unknown>) {
-        if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
-          throw new TypeError(
-            `wrappedNotes elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
-          );
-        }
-      }
     }
   }
 

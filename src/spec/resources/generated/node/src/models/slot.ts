@@ -9,6 +9,7 @@
 
 import { SlotChoice2 } from "./slot-choice2.js";
 import { Expose, Transform } from "class-transformer";
+import { readField } from "../decode-path.js";
 import { ObjectSerializer } from "../object-serializer.js";
 
 export class Slot {
@@ -60,7 +61,9 @@ export class Slot {
       const wire = (obj as Record<string, unknown>)["choice"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, SlotChoice2);
+        : readField(obj, "choice", () =>
+            ObjectSerializer.deserialize(wire, SlotChoice2),
+          );
     },
     { toClassOnly: true },
   )

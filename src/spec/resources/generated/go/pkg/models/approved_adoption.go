@@ -92,15 +92,15 @@ func (o *ApprovedAdoption) UnmarshalJSON(data []byte) error {
 	var out ApprovedAdoption
 	if value, ok := members["outcome"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'outcome' must not be null in ApprovedAdoption")
+			return atProperty(fmt.Errorf("required field 'outcome' must not be null in ApprovedAdoption"), "outcome")
 		}
-		if err := unmarshalValue(value, &out.Outcome); err != nil {
+		if err := decodeProperty(value, &out.Outcome, "outcome"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["adoptionId"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'adoptionId' must not be null in ApprovedAdoption")
+			return atProperty(fmt.Errorf("required field 'adoptionId' must not be null in ApprovedAdoption"), "adoptionId")
 		}
 		if err := decodeChecked(value, &out.AdoptionId, "adoptionId", checkUuid); err != nil {
 			return err
@@ -108,9 +108,9 @@ func (o *ApprovedAdoption) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["approvedAt"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'approvedAt' must not be null in ApprovedAdoption")
+			return atProperty(fmt.Errorf("required field 'approvedAt' must not be null in ApprovedAdoption"), "approvedAt")
 		}
-		if err := unmarshalValue(value, &out.ApprovedAt); err != nil {
+		if err := decodeProperty(value, &out.ApprovedAt, "approvedAt"); err != nil {
 			return err
 		}
 	}

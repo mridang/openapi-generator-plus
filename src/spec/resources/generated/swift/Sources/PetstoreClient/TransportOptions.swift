@@ -106,6 +106,16 @@ public final class TransportOptions: Sendable {
   /// injected if the caller has not already set one.
   public let injectRequestID: Bool
 
+  /// The name of the header that carries a generated idempotency key, or
+  /// `nil` (the default) when no key is added.
+  ///
+  /// When it is set, a call whose method is not GET, HEAD, OPTIONS or TRACE
+  /// and that carries no header of that name, whatever its case, is sent
+  /// with one random UUID (version 4). The key is made once per call, before
+  /// the call hook starts, and every retry, every redirect and the replay
+  /// after a 401 send the same value.
+  public let idempotencyHeader: String?
+
   /// A caller-supplied `URLSession` to send requests through, or `nil` to
   /// have the SDK build its own.
   ///
@@ -188,6 +198,7 @@ public final class TransportOptions: Sendable {
     userAgent: String?,
     defaultHeaders: [String: String],
     injectRequestID: Bool,
+    idempotencyHeader: String?,
     session: URLSession?,
     maxRetries: Int,
     idleTimeout: Int?,
@@ -206,6 +217,7 @@ public final class TransportOptions: Sendable {
     self.userAgent = userAgent
     self._defaultHeaders = defaultHeaders
     self.injectRequestID = injectRequestID
+    self.idempotencyHeader = idempotencyHeader
     self.session = session
     self.maxRetries = maxRetries
     self.idleTimeout = idleTimeout
@@ -238,6 +250,7 @@ public final class TransportOptions: Sendable {
 /// - `verifySsl`: `true`
 /// - `followRedirects`: `true`
 /// - `injectRequestID`: `false`
+/// - `idempotencyHeader`: `nil` (no key is added)
 /// - `timeout`: `60000` (60 seconds)
 /// - `maxRetries`: `2`
 /// - `idleTimeout`: `60000` (60 seconds)
@@ -256,6 +269,7 @@ public final class TransportOptionsBuilder {
   private var userAgent: String? = "PetstoreClient/2.4.1 (swift)"
   private var defaultHeaders: [String: String] = [:]
   private var injectRequestID: Bool = false
+  private var idempotencyHeader: String? = nil
   private var session: URLSession? = nil
   private var maxRetries: Int = 2
   private var idleTimeout: Int? = 60000
@@ -342,6 +356,17 @@ public final class TransportOptionsBuilder {
   @discardableResult
   public func injectRequestID(_ val: Bool) -> TransportOptionsBuilder {
     self.injectRequestID = val
+    return self
+  }
+
+  /// Name the header that carries a generated idempotency key, such as
+  /// `Idempotency-Key`, or `nil` for no key.
+  ///
+  /// See ``TransportOptions/idempotencyHeader`` for which calls get a key.
+  /// ``build()`` refuses a name that is not a valid header name.
+  @discardableResult
+  public func idempotencyHeader(_ val: String?) -> TransportOptionsBuilder {
+    self.idempotencyHeader = val
     return self
   }
 
@@ -446,6 +471,8 @@ public final class TransportOptionsBuilder {
   ///   `maxResponseBytes` is zero or negative,
   ///   ``ConfigurationException/invalidContentDecoderName(_:)`` if a content
   ///   decoder name is not an HTTP token or is `identity`,
+  ///   ``ConfigurationException/invalidIdempotencyHeader(_:)`` if
+  ///   `idempotencyHeader` is not a valid header name,
   ///   ``ConfigurationException/invalidArgument(_:)`` if `maxRetries`
   ///   is negative, and
   ///   ``ConfigurationException/invalidArgument(_:)`` if a supplied session is
@@ -462,6 +489,9 @@ public final class TransportOptionsBuilder {
     for (name, _) in contentDecoders
     where name.isEmpty || !name.allSatisfy(tchar.contains) || name.lowercased() == "identity" {
       throw ConfigurationException.invalidContentDecoderName(name)
+    }
+    if let name = idempotencyHeader, name.isEmpty || !name.allSatisfy(tchar.contains) {
+      throw ConfigurationException.invalidIdempotencyHeader(name)
     }
     if maxRetries < 0 {
       throw ConfigurationException.invalidMaxRetries(maxRetries)
@@ -517,6 +547,7 @@ public final class TransportOptionsBuilder {
       userAgent: userAgent,
       defaultHeaders: defaultHeaders,
       injectRequestID: injectRequestID,
+      idempotencyHeader: idempotencyHeader,
       session: session,
       maxRetries: maxRetries,
       idleTimeout: idleTimeout == 0 ? nil : idleTimeout,
@@ -547,7 +578,7 @@ extension TransportOptions: CustomStringConvertible, CustomDebugStringConvertibl
     }
     let headers = ApiException.compactJson(ApiException.maskingSecrets(defaultHeaders))
     return
-      "TransportOptions(proxy: \(shownProxy), defaultHeaders: \(headers), maxRetries: \(maxRetries), idleTimeout: \(idleTimeout.map(String.init) ?? "nil"), maxResponseBytes: \(maxResponseBytes.map(String.init) ?? "nil"), contentDecoders: \(contentDecoderNames))"
+      "TransportOptions(proxy: \(shownProxy), defaultHeaders: \(headers), idempotencyHeader: \(idempotencyHeader ?? "nil"), maxRetries: \(maxRetries), idleTimeout: \(idleTimeout.map(String.init) ?? "nil"), maxResponseBytes: \(maxResponseBytes.map(String.init) ?? "nil"), contentDecoders: \(contentDecoderNames))"
   }
 
   /// The same text as ``description``, so `String(reflecting:)` never shows a secret either.

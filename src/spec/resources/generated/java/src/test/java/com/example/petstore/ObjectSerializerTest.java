@@ -1013,6 +1013,100 @@ class ObjectSerializerTest {
           body);
     }
 
+    private void assertDecodeError(String json, java.lang.reflect.Type type, String suffix) {
+      SerializationException ex =
+          assertThrowsExactly(
+              SerializationException.class, () -> serializer.deserialize(json, type), json);
+      com.fasterxml.jackson.core.JsonProcessingException cause =
+          assertInstanceOf(com.fasterxml.jackson.core.JsonProcessingException.class, ex.getCause());
+      assertEquals(
+          "Failed to deserialize JSON: " + cause.getOriginalMessage() + suffix,
+          ex.getMessage(),
+          json);
+    }
+
+    @Test
+    @Tag("errors206")
+    @DisplayName("a decode failure inside a nested property names the path of the property")
+    void decodeFailureInsideANestedPropertyNamesThePathOfTheProperty() {
+      String pet = "{\"name\":\"x\",\"photoUrls\":[]}";
+      java.lang.reflect.Type page = com.example.petstore.models.PetCatalogPage.class;
+      assertDecodeError(
+          "{\"items\":[" + pet + "," + pet + ",{\"name\":5,\"photoUrls\":[]}]}",
+          page,
+          " (at items[2].name)");
+      assertDecodeError(
+          "[{\"id\":1},{\"id\":\"x\"}]",
+          new com.fasterxml.jackson.core.type.TypeReference<
+              List<com.example.petstore.models.Tag>>() {}.getType(),
+          " (at [1].id)");
+      assertDecodeError(
+          "{\"name\":\"x\",\"photoUrls\":[5]}",
+          com.example.petstore.models.Pet.class,
+          " (at photoUrls[0])");
+      assertDecodeError(
+          "{\"keeper\":{\"phone\":5}}",
+          com.example.petstore.models.PetProfileUpdate.class,
+          " (at keeper.phone)");
+      assertDecodeError(
+          "{\"checkedAt\":\"tomorrow\"}",
+          com.example.petstore.models.PetProfileUpdate.class,
+          " (at checkedAt)");
+      // The failures the SDK raises itself: an unknown enum value, a number out of range, a
+      // malformed duration, a missing required property, a null element and a tuple element.
+      assertDecodeError(
+          "{\"items\":[{\"name\":\"x\",\"photoUrls\":[],\"status\":\"nope\"}]}",
+          page,
+          " (at items[0].status)");
+      assertDecodeError(
+          "{\"quantity\":3000000000}", com.example.petstore.models.Order.class, " (at quantity)");
+      assertDecodeError(
+          "{\"wait\":\"soon\"}", com.example.petstore.models.NativeValues.class, " (at wait)");
+      assertDecodeError("{\"items\":[{\"photoUrls\":[]}]}", page, " (at items[0])");
+      // A null for a required property is found at the property, a missing one at its model.
+      assertDecodeError(
+          "{\"items\":[{\"name\":null,\"photoUrls\":[]}]}", page, " (at items[0].name)");
+      assertDecodeError("{\"items\":[" + pet + ",null]}", page, " (at items[1])");
+      assertDecodeError(
+          "{\"name\":\"x\",\"photoUrls\":[],\"location\":[1.5,\"y\",\"z\"]}",
+          com.example.petstore.models.Pet.class,
+          " (at location[1])");
+    }
+
+    @Test
+    @Tag("errors207")
+    @DisplayName("a key outside the plain characters is a quoted key in the path of a decode error")
+    void keyOutsideThePlainCharactersIsAQuotedKeyInThePathOfADecodeError() {
+      java.lang.reflect.Type holder = com.example.petstore.models.NestedMapHolder.class;
+      assertDecodeError(
+          "{\"scopes\":{\"a.b\":{\"x\":{\"id\":\"no\"}}}}", holder, " (at scopes[\"a.b\"].x.id)");
+      assertDecodeError(
+          "{\"scopes\":{\"pet-name_1\":{\"q\\\"\\\\\":{\"id\":\"no\"}}}}",
+          holder,
+          " (at scopes.pet-name_1[\"q\\\"\\\\\"].id)");
+      // A key made of digits is a name, not the index of a list.
+      assertDecodeError(
+          "{\"scopes\":{\"0\":{\"7\":{\"id\":\"no\"}}}}", holder, " (at scopes.0.7.id)");
+      assertDecodeError("{\"scopes\":{\"\":{\"x\":null}}}", holder, " (at scopes[\"\"].x)");
+    }
+
+    @Test
+    @Tag("errors208")
+    @DisplayName("a decode failure of the whole body carries no path")
+    void decodeFailureOfTheWholeBodyCarriesNoPath() {
+      assertDecodeError("[1,2]", com.example.petstore.models.Category.class, "");
+      assertDecodeError(
+          "[[1,2]]",
+          new com.fasterxml.jackson.core.type.TypeReference<
+              List<com.example.petstore.models.Category>>() {}.getType(),
+          " (at [0])");
+      assertDecodeError("{\"photoUrls\":[]}", com.example.petstore.models.Pet.class, "");
+      assertDecodeError("not json at all", com.example.petstore.models.Category.class, "");
+      // Text that is not JSON fails as a whole, wherever in it the parser stopped.
+      assertDecodeError(
+          "{\"items\":[{\"name\":", com.example.petstore.models.PetCatalogPage.class, "");
+    }
+
     private void assertNullElementCause(SerializationException ex) {
       com.fasterxml.jackson.databind.exc.MismatchedInputException cause =
           assertInstanceOf(

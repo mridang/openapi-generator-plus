@@ -400,102 +400,102 @@ func (o *EdgeCases) UnmarshalJSON(data []byte) error {
 	}
 	var out EdgeCases
 	if value, ok := members["freeFormAny"]; ok {
-		if err := unmarshalValue(value, &out.FreeFormAny); err != nil {
+		if err := decodeProperty(value, &out.FreeFormAny, "freeFormAny"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["favoriteColor"]; ok {
-		if err := unmarshalValue(value, &out.FavoriteColor); err != nil {
+		if err := decodeProperty(value, &out.FavoriteColor, "favoriteColor"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["permissionsNote"]; ok {
-		if err := unmarshalValue(value, &out.PermissionsNote); err != nil {
+		if err := decodeProperty(value, &out.PermissionsNote, "permissionsNote"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["and"]; ok {
-		if err := unmarshalValue(value, &out.And); err != nil {
+		if err := decodeProperty(value, &out.And, "and"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["or"]; ok {
-		if err := unmarshalValue(value, &out.Or); err != nil {
+		if err := decodeProperty(value, &out.Or, "or"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["not"]; ok {
-		if err := unmarshalValue(value, &out.Not); err != nil {
+		if err := decodeProperty(value, &out.Not, "not"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["class"]; ok {
-		if err := unmarshalValue(value, &out.Class); err != nil {
+		if err := decodeProperty(value, &out.Class, "class"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["return"]; ok {
-		if err := unmarshalValue(value, &out.Return); err != nil {
+		if err := decodeProperty(value, &out.Return, "return"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["retryAfter"]; ok {
-		if err := unmarshalValue(value, &out.RetryAfter); err != nil {
+		if err := decodeProperty(value, &out.RetryAfter, "retryAfter"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["expiresAt"]; ok {
-		if err := unmarshalValue(value, &out.ExpiresAt); err != nil {
+		if err := decodeProperty(value, &out.ExpiresAt, "expiresAt"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["2fa"]; ok {
-		if err := unmarshalValue(value, &out.N2fa); err != nil {
+		if err := decodeProperty(value, &out.N2fa, "2fa"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["separator"]; ok {
-		if err := unmarshalValue(value, &out.Separator); err != nil {
+		if err := decodeProperty(value, &out.Separator, "separator"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["null"]; ok {
-		if err := unmarshalValue(value, &out.Null); err != nil {
+		if err := decodeProperty(value, &out.Null, "null"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["true"]; ok {
-		if err := unmarshalValue(value, &out.True); err != nil {
+		if err := decodeProperty(value, &out.True, "true"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["false"]; ok {
-		if err := unmarshalValue(value, &out.False); err != nil {
+		if err := decodeProperty(value, &out.False, "false"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["lastError"]; ok {
-		if err := unmarshalValue(value, &out.LastError); err != nil {
+		if err := decodeProperty(value, &out.LastError, "lastError"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["outcome"]; ok {
-		if err := unmarshalValue(value, &out.Outcome); err != nil {
+		if err := decodeProperty(value, &out.Outcome, "outcome"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["cutoff"]; ok {
-		if err := unmarshalValue(value, &out.Cutoff); err != nil {
+		if err := decodeProperty(value, &out.Cutoff, "cutoff"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["phase"]; ok {
-		if err := unmarshalValue(value, &out.Phase); err != nil {
+		if err := decodeProperty(value, &out.Phase, "phase"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["slug"]; ok {
-		if err := unmarshalValue(value, &out.Slug); err != nil {
+		if err := decodeProperty(value, &out.Slug, "slug"); err != nil {
 			return err
 		}
 	}

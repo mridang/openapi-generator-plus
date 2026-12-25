@@ -48,6 +48,22 @@ internal sealed class ChainedCallHook(IReadOnlyList<ICallHook> hooks) : ICallHoo
 
     private sealed class ChainedObserver(List<ICallObserver> observers) : ICallObserver
     {
+        public void Retry(RetryInfo info)
+        {
+            foreach (ICallObserver observer in observers)
+            {
+                try
+                {
+                    observer.Retry(info);
+                }
+                catch (Exception ex)
+                    when (ex is not OutOfMemoryException and not StackOverflowException)
+                {
+                    /* One observer failing never stops the others from being told. */
+                }
+            }
+        }
+
         public void Finish(CallOutcome outcome)
         {
             FinishAll(observers, outcome);

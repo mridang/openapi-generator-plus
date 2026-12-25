@@ -27,19 +27,20 @@ class Department {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['name'] == null) {
-      throw SerializationException(
-        "Missing required field 'name' for Department",
-      );
+      throw missingField(json, 'name', 'Department');
     }
     try {
       return Department(
-        name: json['name'] as String,
-        lead: json['lead'] != null
-            ? Employee.fromJson(json['lead'] as Map<String, dynamic>)
-            : null,
+        name: decodeAt('name', () => json['name'] as String),
+        lead: decodeAt(
+          'lead',
+          () => json['lead'] != null
+              ? Employee.fromJson(json['lead'] as Map<String, dynamic>)
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Department: $e', e);
+      throw invalidValue('Department', e);
     }
   }
 

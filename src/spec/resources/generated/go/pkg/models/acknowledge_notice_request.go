@@ -72,7 +72,7 @@ func (o *AcknowledgeNoticeRequest) UnmarshalJSON(data []byte) error {
 	}
 	var out AcknowledgeNoticeRequest
 	if value, ok := members["reference"]; ok {
-		if err := unmarshalValue(value, &out.Reference); err != nil {
+		if err := decodeProperty(value, &out.Reference, "reference"); err != nil {
 			return err
 		}
 	}

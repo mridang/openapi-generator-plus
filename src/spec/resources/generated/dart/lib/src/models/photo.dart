@@ -25,13 +25,13 @@ class Photo {
   factory Photo.fromJson(Map<String, dynamic> json) {
     try {
       return Photo(
-        id: readInt64OrNull(json['id']),
-        caption: json['caption'] as String?,
-        isPrimary: json['isPrimary'] as bool?,
-        url: json['url'] as String?,
+        id: decodeAt('id', () => readInt64OrNull(json['id'])),
+        caption: decodeAt('caption', () => json['caption'] as String?),
+        isPrimary: decodeAt('isPrimary', () => json['isPrimary'] as bool?),
+        url: decodeAt('url', () => json['url'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Photo: $e', e);
+      throw invalidValue('Photo', e);
     }
   }
 

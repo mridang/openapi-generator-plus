@@ -137,9 +137,8 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
     self.nickname = container.contains(.nickname) ? .of(nicknameHeld) : .absent
     let weightHeld = try container.decodeIfPresent(Double.self, forKey: .weight)
     self.weight = container.contains(.weight) ? .of(weightHeld) : .absent
-    let birthdayHeld = try container.decodeIfPresent(String.self, forKey: .birthday).map {
-      try ObjectSerializer.decodeDate($0)
-    }
+    let birthdayHeld = try container.decodeIfPresent(
+      String.self, forKey: .birthday, through: ObjectSerializer.decodeDate)
     self.birthday = container.contains(.birthday) ? .of(birthdayHeld) : .absent
     let checkedAtHeld = try container.decodeIfPresent(Date.self, forKey: .checkedAt)
     self.checkedAt = container.contains(.checkedAt) ? .of(checkedAtHeld) : .absent
@@ -152,13 +151,11 @@ public struct PetProfileUpdate: Codable, Sendable, Equatable, Hashable {
     self.accessCode = container.contains(.accessCode) ? .of(accessCodeHeld) : .absent
     let trackerIdHeld = try container.decodeIfPresent(UUID.self, forKey: .trackerId)
     self.trackerId = container.contains(.trackerId) ? .of(trackerIdHeld) : .absent
-    let insuredForHeld = try container.decodeIfPresent(String.self, forKey: .insuredFor).map {
-      try ObjectSerializer.decodeDecimalString($0)
-    }
+    let insuredForHeld = try container.decodeIfPresent(
+      String.self, forKey: .insuredFor, through: ObjectSerializer.decodeDecimalString)
     self.insuredFor = container.contains(.insuredFor) ? .of(insuredForHeld) : .absent
-    let walkTimeHeld = try container.decodeIfPresent(String.self, forKey: .walkTime).map {
-      try ObjectSerializer.decodeDuration($0)
-    }
+    let walkTimeHeld = try container.decodeIfPresent(
+      String.self, forKey: .walkTime, through: ObjectSerializer.decodeDuration)
     self.walkTime = container.contains(.walkTime) ? .of(walkTimeHeld) : .absent
     let pawPrintHeld = try container.decodeIfPresent(Data.self, forKey: .pawPrint)
     self.pawPrint = container.contains(.pawPrint) ? .of(pawPrintHeld) : .absent

@@ -49,6 +49,9 @@ module Petstore::Client
   # 2. Caller-provided headers (from BaseApi -- includes config defaults, auth, operation headers)
   # 3. {TransportOptions#user_agent} -- injected if not already set
   # 4. {TransportOptions#inject_request_id} -- injected if not already set
+  #
+  # The idempotency key ({TransportOptions#idempotency_header}) belongs to the call
+  # and not to an attempt, so BaseApi adds it once to the caller-provided headers.
   class DefaultApiClient < ApiClient
     # Bucket 3.1: extra header names stripped on cross-origin redirects in
     # addition to the static +{Authorization, Cookie, Proxy-Authorization}+
@@ -66,6 +69,10 @@ module Petstore::Client
     # Methods RFC 9110 defines as idempotent, plus QUERY: only these are sent
     # again after a connection failed before any response.
     IDEMPOTENT_METHODS = %w[GET HEAD OPTIONS TRACE PUT DELETE QUERY].freeze
+
+    # The upper-case methods that never get an idempotency key, because they are
+    # safe to repeat.
+    SAFE_METHODS = %w[GET HEAD OPTIONS TRACE].freeze
 
     # The wait before the first retry, in seconds; it doubles up to the cap.
     RETRY_BASE_DELAY_S = 0.5
@@ -154,7 +161,7 @@ module Petstore::Client
       'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
     }.freeze
 
-    private_constant :RETRYABLE_STATUS_CODES, :RETRY_BASE_DELAY_S, :RETRY_MAX_DELAY_S, :RETRY_JITTER, :RETRY_AFTER_CAP_S,
+    private_constant :RETRYABLE_STATUS_CODES, :SAFE_METHODS, :RETRY_BASE_DELAY_S, :RETRY_MAX_DELAY_S, :RETRY_JITTER, :RETRY_AFTER_CAP_S,
                      :STREAM_ENCODINGS, :STREAM_READ_TIMEOUT_S, :DECODE_INPUT_SLICE, :FILE_MEDIA_TYPES
 
     # What a streamed call needs beyond a buffered one: the longest silence in
@@ -251,6 +258,20 @@ module Petstore::Client
       @transport_options.jitter
     end
 
+    # The name of the header a new call has to carry a generated idempotency key
+    # in: +nil+ when the options name none, the method is safe to repeat or a
+    # transport default header has that name.
+    #
+    # @api private
+    # @param method [Symbol, String] the HTTP method in any case
+    # @return [String, nil]
+    def idempotency_header_for(method)
+      name = @transport_options.idempotency_header
+      return nil if name.nil? || SAFE_METHODS.include?(method.to_s.upcase)
+
+      header?(@transport_options.default_headers, name) ? nil : name
+    end
+
     # Create a client with default transport settings.
     #
     # Equivalent to +DefaultApiClient.new(TransportOptions.builder.build)+.
@@ -308,16 +329,18 @@ module Petstore::Client
     #   credentials meant for the API (F860).
     # @param cancellation_token [CancellationToken, nil] cancels this call alone, in
     #   addition to the transport's own token
+    # @param on_retry [Proc, nil] called with a {RetryInfo} before the wait of
+    #   each retry; an error it raises is swallowed
     # @return [ApiHttpResponse] the HTTP response
     def send_request(method, url, headers, body, no_redirect: false, retry_headers: nil, no_default_headers: false,
-                     timeout: nil, max_retries: nil, cancellation_token: nil)
+                     timeout: nil, max_retries: nil, cancellation_token: nil, on_retry: nil)
       validate_header_values!(headers)
       validate_header_values!(@transport_options.default_headers) unless no_default_headers
       enter_request
       begin
         with_client_cancellation(cancellation_token) do
           perform_request(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout,
-                          max_retries)
+                          max_retries, guarded_notice(on_retry, cancellation_token))
         end
       ensure
         leave_request
@@ -348,10 +371,12 @@ module Petstore::Client
     # @param max_retries [Integer, nil] the retry count of this call alone
     # @param idle_timeout [Numeric, nil] the longest silence in the body in
     #   milliseconds, 0 to disable it, or nil for the transport's setting
+    # @param on_retry [Proc, nil] called with a {RetryInfo} before the wait of
+    #   each retry; an error it raises is swallowed
     # @return [ApiStreamResponse] the status, the response headers and the open body
     # @raise [Errors::NetworkException] if the request fails before the headers
     def send_streaming(method, url, headers, body, no_redirect: false, retry_headers: nil, no_default_headers: false,
-                       timeout: nil, max_retries: nil, idle_timeout: nil)
+                       timeout: nil, max_retries: nil, idle_timeout: nil, on_retry: nil)
       validate_header_values!(headers)
       validate_header_values!(@transport_options.default_headers) unless no_default_headers
       idle_ms = idle_timeout.nil? ? @transport_options.idle_timeout : TransportOptions.validate_idle_timeout!(idle_timeout)
@@ -360,7 +385,7 @@ module Petstore::Client
       begin
         response = with_client_cancellation do
           perform_stream(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout,
-                         max_retries, idle_ms)
+                         max_retries, idle_ms, guarded_notice(on_retry))
         end
         handed_over = true
         # The body is part of the call: the client-level token stays bound to it
@@ -517,7 +542,8 @@ module Petstore::Client
 
     # The body of {#send_request}: one call, every redirect hop and retry
     # included, while the request is counted as in flight.
-    def perform_request(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout, max_retries)
+    def perform_request(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout, max_retries,
+                        on_retry = nil)
       # The timeout is one budget for the whole call: every redirect hop and
       # every retry is sent with what is left of it, measured on the monotonic
       # clock.
@@ -529,7 +555,7 @@ module Petstore::Client
 
       Thread.current[HeadSignal::RAW_HEAD_KEY] = nil
       response = transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers,
-                                       timeout_ms, max_retries || @transport_options.max_retries)
+                                       timeout_ms, max_retries || @transport_options.max_retries, nil, on_retry)
       raw_head = Thread.current[HeadSignal::RAW_HEAD_KEY]
       Thread.current[HeadSignal::RAW_HEAD_KEY] = nil
       raw_lines = raw_head && raw_head[0] == response.status.to_i ? raw_head[1] : nil
@@ -583,13 +609,13 @@ module Petstore::Client
     # The body of {#send_streaming}: the header phase of a call, then the open
     # stream.
     def perform_stream(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout, max_retries,
-                       idle_ms)
+                       idle_ms, on_retry = nil)
       timeout_ms = timeout == false ? nil : (timeout || @transport_options.timeout)
       seconds = timeout_ms ? timeout_ms.to_f / 1000.0 : nil
       deadline = seconds ? (@clock.monotonic + seconds.to_f).to_f : nil
 
       hop = transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers,
-                                  timeout_ms, max_retries || @transport_options.max_retries, StreamSpec.new(idle_ms))
+                                  timeout_ms, max_retries || @transport_options.max_retries, StreamSpec.new(idle_ms), on_retry)
       open_stream(hop)
     end
 
@@ -813,12 +839,15 @@ module Petstore::Client
               # header would otherwise be silently replayed to an
               # attacker-controlled host on a malicious 302.
               # A default header or an authenticator's header is removed by the
-              # same rule: the redaction list (key, token, secret).
+              # same rule: the redaction list (key, token, secret). The
+              # idempotency key belongs to the call and follows it, so the
+              # words of its name do not make it a credential.
+              idempotency_header = @transport_options.idempotency_header.to_s.downcase
               redirect_headers.delete_if do |k, _v|
                 lower = k.to_s.downcase
                 %w[authorization cookie proxy-authenticate proxy-authorization set-cookie www-authenticate].include?(lower) ||
                   EXTRA_SENSITIVE_HEADER_NAMES.include?(lower) ||
-                  TransportOptions.sensitive_header?(lower)
+                  (lower != idempotency_header && TransportOptions.sensitive_header?(lower))
               end
             end
             if next_body.nil?
@@ -854,9 +883,10 @@ module Petstore::Client
 
     # Send the request, and send it again after a failure that is worth
     # another try, as far as +max_retries+, the body and the deadline allow.
-    # The last failure is what the caller gets.
+    # The last failure is what the caller gets. +on_retry+ is told of each retry
+    # before its wait.
     def transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers, timeout_ms, call_max_retries,
-                              stream = nil)
+                              stream = nil, on_retry = nil)
       max_retries = replayable_body?(body) ? call_max_retries : 0
       attempt = 0
       current_headers = headers
@@ -886,8 +916,36 @@ module Petstore::Client
           current_headers = renewed
         end
         abort_hop(response)
+        notify_retry(on_retry, attempt + 1, delay, response, failure) if on_retry
         pause(delay)
         attempt += 1
+      end
+    end
+
+    # Tells +on_retry+ that attempt number +attempt+ failed and that the next one
+    # is sent after +delay+ seconds.
+    def notify_retry(on_retry, attempt, delay, response, failure)
+      on_retry.call(
+        RetryInfo.new(
+          attempt: attempt, delay: ISO8601::Duration.new(format('PT%.9fS', delay)),
+          status_code: response ? response.status.to_i : 0, error: failure
+        )
+      )
+    end
+
+    # +on_retry+ with every error it raises swallowed, so the call goes on. The
+    # cancellation of a token reaches this thread as an error too, so the tokens
+    # are checked afterwards: a cancelled call never starts the wait.
+    def guarded_notice(on_retry, call_token = nil)
+      return nil if on_retry.nil?
+
+      lambda do |info|
+        begin
+          on_retry.call(info)
+        rescue StandardError
+          nil
+        end
+        raise Errors::CancelledException if [@transport_options.cancellation_token, call_token].any? { |token| token&.cancelled? }
       end
     end
 

@@ -13,6 +13,7 @@ import { TicketMood } from "./ticket-mood.js";
 import { TicketProof } from "./ticket-proof.js";
 import { TicketSettingsPace } from "./ticket-settings-pace.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { invalidField, readField } from "../decode-path.js";
 import {
   ObjectSerializer,
   reattachAdditionalProperties,
@@ -70,9 +71,11 @@ export class TicketSettings {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["options"],
+      readField(obj, "options", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["options"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -83,9 +86,11 @@ export class TicketSettings {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["server"],
+      readField(obj, "server", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["server"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -98,10 +103,12 @@ export class TicketSettings {
       const wire = (obj as Record<string, unknown>)["pace"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserializeUnionField(obj, "pace", [
-            "TicketMood",
-            "TicketTempo",
-          ]);
+        : readField(obj, "pace", () =>
+            ObjectSerializer.deserializeUnionField(obj, "pace", [
+              "TicketMood",
+              "TicketTempo",
+            ]),
+          );
     },
     { toClassOnly: true },
   )
@@ -114,7 +121,9 @@ export class TicketSettings {
       const wire = (obj as Record<string, unknown>)["proof"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, TicketProof);
+        : readField(obj, "proof", () =>
+            ObjectSerializer.deserialize(wire, TicketProof),
+          );
     },
     { toClassOnly: true },
   )
@@ -149,7 +158,8 @@ export class TicketSettings {
       this.options != null &&
       (typeof this.options !== "object" || Array.isArray(this.options))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["options"],
         `options must be an object, got ${Array.isArray(this.options) ? "array" : typeof this.options}`,
       );
     }
@@ -157,7 +167,8 @@ export class TicketSettings {
       this.server != null &&
       (typeof this.server !== "object" || Array.isArray(this.server))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["server"],
         `server must be an object, got ${Array.isArray(this.server) ? "array" : typeof this.server}`,
       );
     }

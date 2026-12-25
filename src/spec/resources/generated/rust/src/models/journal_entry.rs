@@ -77,10 +77,10 @@ impl<'de> serde::Deserialize<'de> for JournalEntry {
          * serde_json::Value, so a decimal inside it keeps every digit. */
         let text = crate::object_serializer::json_text(deserializer)?;
         let mut composite = JournalEntry::default();
-        if let Ok(variant) = crate::object_serializer::from_json_text::<TextEntry>(&text) {
+        if let Some(variant) = crate::object_serializer::matching_json_text::<TextEntry>(&text) {
             composite.text_entry = Some(variant);
         }
-        if let Ok(variant) = crate::object_serializer::from_json_text::<LinesEntry>(&text) {
+        if let Some(variant) = crate::object_serializer::matching_json_text::<LinesEntry>(&text) {
             composite.lines_entry = Some(variant);
         }
         if !composite.matches_any() {

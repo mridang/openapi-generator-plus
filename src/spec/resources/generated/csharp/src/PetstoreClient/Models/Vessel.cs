@@ -51,8 +51,8 @@ public abstract record Vessel : global::System.Text.Json.Serialization.IJsonOnDe
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "boat" => global::PetstoreClient.ObjectSerializer.ReadJson<Boat>(raw, options),
-                    "ship" => global::PetstoreClient.ObjectSerializer.ReadJson<Ship>(raw, options),
+                    "boat" => global::PetstoreClient.DecodePath.Read<Boat>(raw, options),
+                    "ship" => global::PetstoreClient.DecodePath.Read<Ship>(raw, options),
                     _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown discriminator value '{discValue}' for Vessel"
                     ),
@@ -126,7 +126,8 @@ public abstract record Vessel : global::System.Text.Json.Serialization.IJsonOnDe
     {
         if (_registration is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "registration",
                 "Required property 'registration' on Vessel was null"
             );
         }

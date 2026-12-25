@@ -24,6 +24,7 @@ import com.example.petstore.Configuration;
 import com.example.petstore.DefaultApiClient;
 import com.example.petstore.JsonLinesStream;
 import com.example.petstore.ObjectSerializer;
+import com.example.petstore.RetryInfo;
 import com.example.petstore.SseStream;
 import com.example.petstore.StreamOptions;
 import com.example.petstore.TraceContextUtil;
@@ -993,6 +994,14 @@ public abstract class BaseApi {
       }
     }
     TraceContextUtil.injectTraceContext(headers);
+    /* D450: one key for the whole call, made before the hook starts so the hook can see and
+     * replace it. The one header map is shared by every send, so each repeats the key. */
+    final String idempotencyHeader = apiClient.idempotencyHeader();
+    if (idempotencyHeader != null
+        && !isSafeMethod(method)
+        && headerNamed(headers, idempotencyHeader) == null) {
+      headers.put(idempotencyHeader, java.util.UUID.randomUUID().toString());
+    }
 
     CallObserver observer = null;
     /* D232: the duration starts once the hook's start has returned, so the time the hook
@@ -1037,8 +1046,10 @@ public abstract class BaseApi {
           idleTimeoutMillis,
           successDecoder,
           errorSchemas,
-          rawBody);
+          rawBody,
+          null);
     }
+    final CallObserver observing = observer;
     final ApiResult<T> result;
     try {
       result =
@@ -1059,7 +1070,8 @@ public abstract class BaseApi {
               idleTimeoutMillis,
               successDecoder,
               errorSchemas,
-              rawBody);
+              rawBody,
+              retry -> retryQuietly(observing, retry));
     } catch (RuntimeException | Error failure) {
       finishQuietly(
           observer,
@@ -1138,6 +1150,26 @@ public abstract class BaseApi {
     }
   }
 
+  /** Tell an observer of a retry; an error it throws never stops the retry (D451). */
+  private static void retryQuietly(CallObserver observer, RetryInfo retry) {
+    try {
+      observer.retry(retry);
+    } catch (RuntimeException ignored) {
+      /* an observer must never change what the caller gets */
+    }
+  }
+
+  /** Whether a method is safe to repeat, so that its call gets no generated idempotency key. */
+  private static boolean isSafeMethod(String method) {
+    return switch (method.toUpperCase(java.util.Locale.ROOT)) {
+      case "GET" -> true;
+      case "HEAD" -> true;
+      case "OPTIONS" -> true;
+      case "TRACE" -> true;
+      default -> false;
+    };
+  }
+
   /** The URL without its query string and fragment. */
   private static String stripQueryAndFragment(String url) {
     int end = url.length();
@@ -1202,7 +1234,8 @@ public abstract class BaseApi {
       @Nullable Integer idleTimeoutMillis,
       @Nullable BiFunction<Integer, String, T> successDecoder,
       @Nullable Map<String, ErrorFactory> errorSchemas,
-      @Nullable Map<String, Object> rawFields) {
+      @Nullable Map<String, Object> rawFields,
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
     Object requestBody = null;
     final Map<String, Object> extraFields =
         rawFields != null && !rawFields.isEmpty() ? rawFields : null;
@@ -1313,7 +1346,8 @@ public abstract class BaseApi {
           timeoutMillis,
           maxRetries,
           idleTimeoutMillis,
-          errorSchemas);
+          errorSchemas,
+          retryListener);
     }
 
     ApiHttpResponse response =
@@ -1326,7 +1360,8 @@ public abstract class BaseApi {
             sentAuthHeaders,
             headerParams,
             timeoutMillis,
-            maxRetries);
+            maxRetries,
+            retryListener);
 
     if (response.statusCode() < 200 || response.statusCode() >= 300) {
       throw ApiException.fromResponse(
@@ -1459,7 +1494,8 @@ public abstract class BaseApi {
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis,
-      @Nullable Map<String, ErrorFactory> errorSchemas) {
+      @Nullable Map<String, ErrorFactory> errorSchemas,
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
     ApiStreamResponse response =
         sendStreamReplayingOnUnauthorized(
             method,
@@ -1471,7 +1507,8 @@ public abstract class BaseApi {
             headerParams,
             timeoutMillis,
             maxRetries,
-            idleTimeoutMillis);
+            idleTimeoutMillis,
+            retryListener);
     if (response.statusCode() < 200 || response.statusCode() >= 300) {
       ApiHttpResponse failed = response.readBounded(STREAM_ERROR_BODY_LIMIT);
       throw ApiException.fromResponse(
@@ -1497,7 +1534,8 @@ public abstract class BaseApi {
       @Nullable Map<String, String> headerParams,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
-      @Nullable Integer idleTimeoutMillis) {
+      @Nullable Integer idleTimeoutMillis,
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
     ApiStreamResponse response =
         apiClient.sendStreaming(
             method,
@@ -1507,7 +1545,8 @@ public abstract class BaseApi {
             timeoutMillis,
             maxRetries,
             idleTimeoutMillis,
-            retryAuth(auth, sentAuthHeaders, headers, headerParams));
+            retryAuth(auth, sentAuthHeaders, headers, headerParams),
+            retryListener);
     if (response.statusCode() == 401 && auth instanceof ChallengeAuthenticator challenged) {
       String answer = answerChallenge(challenged, response.headers(), method, url, requestBody);
       if (answer == null) {
@@ -1524,7 +1563,8 @@ public abstract class BaseApi {
           timeoutMillis,
           maxRetries,
           idleTimeoutMillis,
-          retryAuth(auth, sentAuthHeaders, headers, headerParams));
+          retryAuth(auth, sentAuthHeaders, headers, headerParams),
+          retryListener);
     }
     if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
       return response;
@@ -1556,7 +1596,8 @@ public abstract class BaseApi {
         timeoutMillis,
         maxRetries,
         idleTimeoutMillis,
-        retryAuth(auth, fresh, headers, headerParams));
+        retryAuth(auth, fresh, headers, headerParams),
+        retryListener);
   }
 
   /**
@@ -1672,7 +1713,8 @@ public abstract class BaseApi {
       Map<String, String> sentAuthHeaders,
       @Nullable Map<String, String> headerParams,
       @Nullable Integer timeoutMillis,
-      @Nullable Integer maxRetries) {
+      @Nullable Integer maxRetries,
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
     ApiHttpResponse response =
         send(
             method,
@@ -1681,7 +1723,8 @@ public abstract class BaseApi {
             requestBody,
             timeoutMillis,
             maxRetries,
-            retryAuth(auth, sentAuthHeaders, headers, headerParams));
+            retryAuth(auth, sentAuthHeaders, headers, headerParams),
+            retryListener);
     if (response.statusCode() == 401 && auth instanceof ChallengeAuthenticator challenged) {
       String answer = answerChallenge(challenged, response.headers(), method, url, requestBody);
       if (answer == null) {
@@ -1696,7 +1739,8 @@ public abstract class BaseApi {
           requestBody,
           timeoutMillis,
           maxRetries,
-          retryAuth(auth, sentAuthHeaders, headers, headerParams));
+          retryAuth(auth, sentAuthHeaders, headers, headerParams),
+          retryListener);
     }
     if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
       return response;
@@ -1726,7 +1770,8 @@ public abstract class BaseApi {
         requestBody,
         timeoutMillis,
         maxRetries,
-        retryAuth(auth, fresh, headers, headerParams));
+        retryAuth(auth, fresh, headers, headerParams),
+        retryListener);
   }
 
   /**
@@ -1839,7 +1884,19 @@ public abstract class BaseApi {
       @Nullable Object requestBody,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
-      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders) {
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
+    if (retryListener != null) {
+      return apiClient.sendRequest(
+          method,
+          url,
+          headers,
+          requestBody,
+          timeoutMillis,
+          maxRetries,
+          retryHeaders,
+          retryListener);
+    }
     if (timeoutMillis == null && maxRetries == null && retryHeaders == null) {
       return apiClient.sendRequest(method, url, headers, requestBody);
     }

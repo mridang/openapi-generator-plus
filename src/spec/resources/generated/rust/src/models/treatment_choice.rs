@@ -27,10 +27,10 @@ impl<'de> serde::Deserialize<'de> for TreatmentChoice {
     {
         use serde::de::Error as _;
         let text = crate::object_serializer::json_text(deserializer)?;
-        if let Ok(value) = crate::object_serializer::from_json_text::<Medication>(&text) {
+        if let Some(value) = crate::object_serializer::matching_json_text::<Medication>(&text) {
             return Ok(TreatmentChoice::Medication(value));
         }
-        if let Ok(value) = crate::object_serializer::from_json_text::<Surgery>(&text) {
+        if let Some(value) = crate::object_serializer::matching_json_text::<Surgery>(&text) {
             return Ok(TreatmentChoice::Surgery(value));
         }
         Err(D::Error::custom(

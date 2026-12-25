@@ -18,9 +18,11 @@ class NumberChoice {
   /// Creates a [NumberChoice] from a JSON map.
   factory NumberChoice.fromJson(Map<String, dynamic> json) {
     try {
-      return NumberChoice(number: readInt64OrNull(json['number']));
+      return NumberChoice(
+        number: decodeAt('number', () => readInt64OrNull(json['number'])),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for NumberChoice: $e', e);
+      throw invalidValue('NumberChoice', e);
     }
   }
 

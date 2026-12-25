@@ -92,15 +92,15 @@ func (o *RejectedAdoption) UnmarshalJSON(data []byte) error {
 	var out RejectedAdoption
 	if value, ok := members["outcome"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'outcome' must not be null in RejectedAdoption")
+			return atProperty(fmt.Errorf("required field 'outcome' must not be null in RejectedAdoption"), "outcome")
 		}
-		if err := unmarshalValue(value, &out.Outcome); err != nil {
+		if err := decodeProperty(value, &out.Outcome, "outcome"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["adoptionId"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'adoptionId' must not be null in RejectedAdoption")
+			return atProperty(fmt.Errorf("required field 'adoptionId' must not be null in RejectedAdoption"), "adoptionId")
 		}
 		if err := decodeChecked(value, &out.AdoptionId, "adoptionId", checkUuid); err != nil {
 			return err
@@ -108,9 +108,9 @@ func (o *RejectedAdoption) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["reason"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'reason' must not be null in RejectedAdoption")
+			return atProperty(fmt.Errorf("required field 'reason' must not be null in RejectedAdoption"), "reason")
 		}
-		if err := unmarshalValue(value, &out.Reason); err != nil {
+		if err := decodeProperty(value, &out.Reason, "reason"); err != nil {
 			return err
 		}
 	}

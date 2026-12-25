@@ -267,9 +267,11 @@ end
 
 # A call hook that records what it is told, for the tests of the hook. It runs
 # +edit+ with the headers when it starts and writes to +log+, when given, the
-# order in which it started and finished.
+# order in which it started, was told of a retry and finished. Its observer
+# raises +fail_on_retry+, when set, from the retry notification.
 class RecordingCallHook
-  attr_reader :infos, :seen_headers, :outcomes
+  attr_reader :infos, :seen_headers, :outcomes, :retries
+  attr_accessor :fail_on_retry
 
   def initialize(name = nil, log = nil, &edit)
     @name = name
@@ -278,6 +280,7 @@ class RecordingCallHook
     @infos = [] # : Array[untyped]
     @seen_headers = [] # : Array[Hash[String, String]]
     @outcomes = [] # : Array[untyped]
+    @retries = [] # : Array[untyped]
   end
 
   def start(info, headers)
@@ -286,6 +289,12 @@ class RecordingCallHook
     @log&.push("start #{@name}")
     @edit&.call(headers)
     RecordingCallObserver.new(self)
+  end
+
+  def retried(info)
+    @retries << info
+    @log&.push("retry #{@name}")
+    raise fail_on_retry if fail_on_retry
   end
 
   def finished(outcome)
@@ -298,6 +307,10 @@ end
 class RecordingCallObserver
   def initialize(hook)
     @hook = hook
+  end
+
+  def retry(info)
+    @hook.retried(info)
   end
 
   def finish(outcome)

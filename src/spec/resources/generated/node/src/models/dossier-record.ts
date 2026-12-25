@@ -11,6 +11,12 @@ import { DossierStep } from "./dossier-step.js";
 import { Expose, Transform, Type } from "class-transformer";
 import { Decimal } from "../brand.js";
 import {
+  checkItems,
+  invalidField,
+  missingField,
+  readField,
+} from "../decode-path.js";
+import {
   decodePlainNumber,
   reattachAdditionalProperties,
 } from "../object-serializer.js";
@@ -92,9 +98,11 @@ export class DossierRecord {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["steps"],
+      readField(obj, "steps", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["steps"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -135,18 +143,22 @@ export class DossierRecord {
   __validate(): void {
     {
       if (this.window == null) {
-        throw new TypeError("window is required");
+        throw missingField(this.window, "window", "window is required");
       }
     }
     /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
      * decoded into a decimal.js Decimal from the number's exact text. */
     if (this.value != null && !Decimal.isDecimal(this.value)) {
-      throw new TypeError(`value must be a Decimal, got ${typeof this.value}`);
+      throw invalidField(
+        ["value"],
+        `value must be a Decimal, got ${typeof this.value}`,
+      );
     }
     /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
      * decoded into a decimal.js Decimal from the number's exact text. */
     if (this.window != null && !Decimal.isDecimal(this.window)) {
-      throw new TypeError(
+      throw invalidField(
+        ["window"],
         `window must be a Decimal, got ${typeof this.window}`,
       );
     }
@@ -155,16 +167,19 @@ export class DossierRecord {
       !Array.isArray(this.steps) &&
       !((this.steps as unknown) instanceof Set)
     ) {
-      throw new TypeError(`steps must be an array, got ${typeof this.steps}`);
+      throw invalidField(
+        ["steps"],
+        `steps must be an array, got ${typeof this.steps}`,
+      );
     }
     if (this.steps != null) {
-      for (const __e of this.steps as Iterable<unknown>) {
+      checkItems("steps", this.steps as Iterable<unknown>, (__e) => {
         if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
           throw new TypeError(
             `steps elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
           );
         }
-      }
+      });
     }
   }
 

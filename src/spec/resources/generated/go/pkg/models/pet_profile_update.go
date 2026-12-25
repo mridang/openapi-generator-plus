@@ -374,37 +374,37 @@ func (o *PetProfileUpdate) UnmarshalJSON(data []byte) error {
 	}
 	var out PetProfileUpdate
 	if value, ok := members["nickname"]; ok {
-		if err := unmarshalValue(value, &out.Nickname); err != nil {
+		if err := decodeProperty(value, &out.Nickname, "nickname"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["weight"]; ok {
-		if err := unmarshalValue(value, &out.Weight); err != nil {
+		if err := decodeProperty(value, &out.Weight, "weight"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["birthday"]; ok {
-		if err := unmarshalValue(value, &out.Birthday); err != nil {
+		if err := decodeProperty(value, &out.Birthday, "birthday"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["checkedAt"]; ok {
-		if err := unmarshalValue(value, &out.CheckedAt); err != nil {
+		if err := decodeProperty(value, &out.CheckedAt, "checkedAt"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["temperament"]; ok {
-		if err := unmarshalValue(value, &out.Temperament); err != nil {
+		if err := decodeProperty(value, &out.Temperament, "temperament"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["aliases"]; ok {
-		if err := unmarshalValue(value, &out.Aliases); err != nil {
+		if err := decodeProperty(value, &out.Aliases, "aliases"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["accessCode"]; ok {
-		if err := unmarshalValue(value, &out.AccessCode); err != nil {
+		if err := decodeProperty(value, &out.AccessCode, "accessCode"); err != nil {
 			return err
 		}
 	}
@@ -419,7 +419,7 @@ func (o *PetProfileUpdate) UnmarshalJSON(data []byte) error {
 		}
 	}
 	if value, ok := members["walkTime"]; ok {
-		if err := unmarshalValue(value, &out.WalkTime); err != nil {
+		if err := decodeProperty(value, &out.WalkTime, "walkTime"); err != nil {
 			return err
 		}
 	}
@@ -429,32 +429,32 @@ func (o *PetProfileUpdate) UnmarshalJSON(data []byte) error {
 		}
 	}
 	if value, ok := members["motto"]; ok {
-		if err := unmarshalValue(value, &out.Motto); err != nil {
+		if err := decodeProperty(value, &out.Motto, "motto"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["keeper"]; ok {
-		if err := unmarshalValue(value, &out.Keeper); err != nil {
+		if err := decodeProperty(value, &out.Keeper, "keeper"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["listed"]; ok {
-		if err := unmarshalValue(value, &out.Listed); err != nil {
+		if err := decodeProperty(value, &out.Listed, "listed"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["treat"]; ok {
-		if err := unmarshalValue(value, &out.Treat); err != nil {
+		if err := decodeProperty(value, &out.Treat, "treat"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["notes"]; ok {
-		if err := unmarshalValue(value, &out.Notes); err != nil {
+		if err := decodeProperty(value, &out.Notes, "notes"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["kennel"]; ok {
-		if err := unmarshalValue(value, &out.Kennel); err != nil {
+		if err := decodeProperty(value, &out.Kennel, "kennel"); err != nil {
 			return err
 		}
 	}

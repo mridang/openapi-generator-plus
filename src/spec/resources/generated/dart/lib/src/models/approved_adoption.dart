@@ -38,9 +38,7 @@ class ApprovedAdoption {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['outcome'] == null) {
-      throw SerializationException(
-        "Missing required field 'outcome' for ApprovedAdoption",
-      );
+      throw missingField(json, 'outcome', 'ApprovedAdoption');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -48,9 +46,7 @@ class ApprovedAdoption {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['adoptionId'] == null) {
-      throw SerializationException(
-        "Missing required field 'adoptionId' for ApprovedAdoption",
-      );
+      throw missingField(json, 'adoptionId', 'ApprovedAdoption');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -58,18 +54,22 @@ class ApprovedAdoption {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['approvedAt'] == null) {
-      throw SerializationException(
-        "Missing required field 'approvedAt' for ApprovedAdoption",
-      );
+      throw missingField(json, 'approvedAt', 'ApprovedAdoption');
     }
     try {
       return ApprovedAdoption(
-        outcome: json['outcome'] as String,
-        adoptionId: UuidValue.fromString(json['adoptionId'] as String),
-        approvedAt: parseDateTime(json['approvedAt'] as String),
+        outcome: decodeAt('outcome', () => json['outcome'] as String),
+        adoptionId: decodeAt(
+          'adoptionId',
+          () => UuidValue.fromString(json['adoptionId'] as String),
+        ),
+        approvedAt: decodeAt(
+          'approvedAt',
+          () => parseDateTime(json['approvedAt'] as String),
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for ApprovedAdoption: $e', e);
+      throw invalidValue('ApprovedAdoption', e);
     }
   }
 

@@ -1786,7 +1786,7 @@ describe {{moduleName}}::ObjectSerializer do
       err = assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.deserialize('{"trackingId":"not-a-uuid"}', '{{moduleName}}::Models::Order')
       end
-      _(err.message).must_equal('Invalid UUID for format: uuid: "not-a-uuid"')
+      _(err.message).must_equal('Invalid UUID for format: uuid: "not-a-uuid"{{{decodePath.open}}}trackingId{{{decodePath.close}}}')
     end
 
     # bhv: serializationobject048
@@ -1794,7 +1794,7 @@ describe {{moduleName}}::ObjectSerializer do
       err = assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.deserialize('{"trackingId":"not-a-uuid"}', '{{moduleName}}::Models::Order')
       end
-      _(err.message).must_equal('Invalid UUID for format: uuid: "not-a-uuid"')
+      _(err.message).must_equal('Invalid UUID for format: uuid: "not-a-uuid"{{{decodePath.open}}}trackingId{{{decodePath.close}}}')
     end
   end
 
@@ -2799,6 +2799,108 @@ describe {{moduleName}}::ObjectSerializer do
       _(err.cause).must_be_kind_of(JSON::ParserError)
     end
 
+    # The text of the error +json+ fails to decode with as +type+.
+    def decode_failure_text(json, type)
+      assert_raises({{moduleName}}::Errors::SerializationException) do
+        {{moduleName}}::ObjectSerializer.deserialize(json, type)
+      end.message
+    end
+
+    # The error a call raises when +json+ is its response body.
+    def response_failure(json, type)
+      transport = Class.new do
+        define_method(:send_request) do |*_args, **_kwargs|
+          {{moduleName}}::ApiHttpResponse.new(status_code: 200, body: json, headers: { 'content-type' => 'application/json' })
+        end
+      end.new
+      config = {{moduleName}}::Configuration.builder.base_url('http://localhost').build
+      assert_raises({{moduleName}}::Errors::SerializationException) do
+        {{moduleName}}::Api::BaseApi.new(transport, config)
+                              .send(:invoke_api, :get, '/items', {}, {}, nil, ['application/json'], nil, type)
+      end
+    end
+
+    # bhv: errors206
+    it 'a decode failure inside a nested value ends with the path of that value' do
+      [
+        ['a property', '{"id":"x"}', 'Category', 'id'],
+        ['a property of a nested model', '{"name":"a","photoUrls":[],"category":{"id":"x"}}', 'Pet', 'category.id'],
+        ['a property of a nested model that holds three states', '{"keeper":{"phone":5}}', 'PetProfileUpdate', 'keeper.phone'],
+        ['a bad date-time that holds three states', '{"checkedAt":"tomorrow"}', 'PetProfileUpdate', 'checkedAt'],
+        ['a nested model twice down', '{"value":"a","child":{"value":"b","child":{"value":3}}}', 'TreeNode', 'child.child.value'],
+        ['a list of models', '[{"id":1},{"id":"x"}]', 'Array<Tag>', '[1].id'],
+        ['a list property', '{"name":"a","photoUrls":[],"tags":[{},{},{"id":"x"}]}', 'Pet', 'tags[2].id'],
+        ['a set property', '{"name":"a","photoUrls":["a",1]}', 'Pet', 'photoUrls[1]'],
+        ['a list of lists', '{"priority":3,"matrix":[[1],[2,3,1.5]]}', 'StockItem', 'matrix[1][2]'],
+        ['a map of models', '{"a":{"id":1},"b":{"id":"x"}}', 'Hash<String, Tag>', 'b.id'],
+        ['a map of maps', '{"scopes":{"one":{"two":{"id":"x"}}}}', 'NestedMapHolder', 'scopes.one.two.id'],
+        ['an unknown enum value', '{"name":"a","photoUrls":[],"status":"gone"}', 'Pet', 'status'],
+        ['an unknown enum value in a list', '[{"name":"a","photoUrls":[],"status":"gone"}]', 'Array<Pet>', '[0].status'],
+        ['a null in a list of models', '[{},null]', 'Array<Tag>', '[1]'],
+        ['a null for a required property', '[{"name":null,"photoUrls":[]}]', 'Array<Pet>', '[0].name'],
+        ['a null for a required property with a wire name', '{"name":"a","photoUrls":null}', 'Pet', 'photoUrls'],
+        ['a missing property is reported at its model', '[{"name":"a","photoUrls":[]},{"photoUrls":[]}]', 'Array<Pet>', '[1]'],
+        ['a missing discriminator is reported at its model', '[{"size":1}]', 'Array<PetFood>', '[0]'],
+        ['inside a discriminated variant', '[{"kind":"letter","route":["depot","x"]}]', 'Array<Parcel>', '[0].route[1]'],
+        ['a union that matches no variant', '{"readings":[1,true]}', 'Defaults', 'readings[1]'],
+        ['an int32 out of range', '[{"quantity":2147483648}]', 'Array<Order>', '[0].quantity'],
+        ['an int32 out of range in a map', '{"limits":{"a":1,"b":2147483648}}', 'Defaults', 'limits.b'],
+        ['a bad uuid', '{"trackingId":"x"}', 'Order', 'trackingId'],
+        ['a bad date-time', '{"shipDate":"tomorrow"}', 'Order', 'shipDate'],
+        ['a bad date', '{"since":"2024-02-31"}', 'NativeValues', 'since'],
+        ['a bad date in a list', '{"dates":["2024-01-01","2024-02-31"]}', 'Defaults', 'dates[1]'],
+        ['bad base64 in a list', '{"scans":["AA==","A"]}', 'PetPassport', 'scans[1]'],
+        ['bad base64 in a map', '{"labels":{"a":"AA==","b":"A"}}', 'BinaryVault', 'labels.b'],
+        ['a tuple element', '{"name":"x","photoUrls":[],"location":[1.5,"a","x"]}', 'Pet', 'location[1]'],
+        ['an additional property', '{"a":1,"b":"x"}', 'Counters', 'b'],
+        ['a null additional property', '{"a":1,"b":null}', 'Counters', 'b'],
+        ['a value that is not an absolute URI', '{"items":[{"name":"a","photoUrls":[],"homepageUrl":"/x"}]}', 'PetOffsetPage',
+         'items[0].homepageUrl']
+      ].each_case do |name, json, type, path|
+        text = decode_failure_text(json, type)
+        _(text).must_be :end_with?, "{{{decodePath.open}}}#{path}{{{decodePath.close}}}", name
+        _(text.scan('{{{decodePath.open}}}').length).must_equal 1, name
+
+        # The same body as the response of a call fails with the same text.
+        err = response_failure(json, type)
+        _(err.message).must_equal text, name
+        _(err.status_code).must_equal 200, name
+      end
+    end
+
+    # bhv: errors207
+    it 'a name outside letters digits underscore and hyphen is a quoted key in the path' do
+      [
+        ['{"a.b":{"id":"x"}}', 'Hash<String, Tag>', '["a.b"].id'],
+        ['{"scopes":{"a.b":{"c d":{"id":"x"}}}}', 'NestedMapHolder', 'scopes["a.b"]["c d"].id'],
+        ['{"q\\"\\\\":{"id":"x"}}', 'Hash<String, Tag>', '["q\\"\\\\"].id'],
+        ['{"":{"id":"x"}}', 'Hash<String, Tag>', '[""].id'],
+        ['{"é":{"id":"x"}}', 'Hash<String, Tag>', '["é"].id'],
+        ['{"a\\nb":{"id":"x"}}', 'Hash<String, Tag>', "[\"a\nb\"].id"],
+        ['{"scopes":{"0":{"7":{"id":"x"}}}}', 'NestedMapHolder', 'scopes.0.7.id'],
+        ['{"pet-name_1":{"id":"x"}}', 'Hash<String, Tag>', 'pet-name_1.id']
+      ].each_case do |json, type, path|
+        _(decode_failure_text(json, type)).must_be :end_with?, "{{{decodePath.open}}}#{path}{{{decodePath.close}}}"
+      end
+    end
+
+    # bhv: errors208
+    it 'a decode failure of the whole body carries no path and keeps its text' do
+      tag = "Expected a JSON object for #{ {{moduleName}}::Models::Tag }, got Integer: 5"
+      pet = {{moduleName}}::Models::Pet
+      {
+        ['[1]', 'Integer'] => 'Failed to deserialize JSON: Expected Integer, got Array: [1]',
+        %w[5 Tag] => tag,
+        ['{"photoUrls":[]}', 'Pet'] => "Failed to deserialize JSON: [#{pet}.new] :name is missing in Hash input"
+      }.each_case do |(json, type), text|
+        _(decode_failure_text(json, type)).must_equal text
+      end
+      _(decode_failure_text('[1, 2', 'Tag')).wont_include '{{{decodePath.open}}}'
+
+      # The text of a failure is the same once its body is an element, with the path after it.
+      _(decode_failure_text('[5]', 'Array<Tag>')).must_equal "#{tag}{{{decodePath.open}}}[0]{{{decodePath.close}}}"
+    end
+
     # bhv: serialization130
     it 'a failed serialize reports its detail under the canonical serialize message prefix' do
       err = assert_raises({{moduleName}}::Errors::SerializationException) do
@@ -2816,7 +2918,7 @@ describe {{moduleName}}::ObjectSerializer do
       err = assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.deserialize('{"quantity":1.5}', '{{moduleName}}::Models::Order')
       end
-      _(err.message).must_equal('Failed to deserialize JSON: Expected Integer, got Float: 1.5')
+      _(err.message).must_equal('Failed to deserialize JSON: Expected Integer, got Float: 1.5{{{decodePath.open}}}quantity{{{decodePath.close}}}')
     end
 
     # bhv: misc116
@@ -2840,7 +2942,7 @@ describe {{moduleName}}::ObjectSerializer do
       err = assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.deserialize('{"id":"7"}', '{{moduleName}}::Models::Order')
       end
-      _(err.message).must_equal('Failed to deserialize JSON: Expected Integer, got String: "7"')
+      _(err.message).must_equal('Failed to deserialize JSON: Expected Integer, got String: "7"{{{decodePath.open}}}id{{{decodePath.close}}}')
     end
 
     # bhv: serializationobject191

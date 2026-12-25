@@ -106,109 +106,154 @@ class PetProfileUpdate {
     try {
       return PetProfileUpdate(
         nickname: json.containsKey('nickname')
-            ? PatchValue.ofNullable(json['nickname'] as String?)
+            ? PatchValue.ofNullable(
+                decodeAt('nickname', () => json['nickname'] as String?),
+              )
             : const PatchValue.absent(),
         weight: json.containsKey('weight')
-            ? PatchValue.ofNullable(readDoubleOrNull(json['weight']))
+            ? PatchValue.ofNullable(
+                decodeAt('weight', () => readDoubleOrNull(json['weight'])),
+              )
             : const PatchValue.absent(),
         birthday: json.containsKey('birthday')
             ? PatchValue.ofNullable(
-                json['birthday'] != null
-                    ? parseDate(json['birthday'] as String)
-                    : null,
+                decodeAt(
+                  'birthday',
+                  () => json['birthday'] != null
+                      ? parseDate(json['birthday'] as String)
+                      : null,
+                ),
               )
             : const PatchValue.absent(),
         checkedAt: json.containsKey('checkedAt')
             ? PatchValue.ofNullable(
-                json['checkedAt'] != null
-                    ? parseDateTime(json['checkedAt'] as String)
-                    : null,
+                decodeAt(
+                  'checkedAt',
+                  () => json['checkedAt'] != null
+                      ? parseDateTime(json['checkedAt'] as String)
+                      : null,
+                ),
               )
             : const PatchValue.absent(),
         temperament: json.containsKey('temperament')
             ? PatchValue.ofNullable(
-                json['temperament'] != null
-                    ? PetProfileUpdateTemperamentEnum.fromJson(
-                        json['temperament'] as String,
-                      )
-                    : null,
+                decodeAt(
+                  'temperament',
+                  () => json['temperament'] != null
+                      ? PetProfileUpdateTemperamentEnum.fromJson(
+                          json['temperament'] as String,
+                        )
+                      : null,
+                ),
               )
             : const PatchValue.absent(),
         aliases: json.containsKey('aliases')
             ? PatchValue.ofNullable(
-                json['aliases'] != null
-                    ? deserializeArray(
-                        json['aliases'] as List,
-                        (Object? e) => e as String,
-                      )
-                    : null,
+                decodeAt(
+                  'aliases',
+                  () => json['aliases'] != null
+                      ? deserializeArray(
+                          json['aliases'] as List,
+                          (Object? e) => e as String,
+                        )
+                      : null,
+                ),
               )
             : const PatchValue.absent(),
         accessCode: json.containsKey('accessCode')
             ? PatchValue.ofNullable(
-                json['accessCode'] != null
-                    ? SecretString(json['accessCode'] as String)
-                    : null,
+                decodeAt(
+                  'accessCode',
+                  () => json['accessCode'] != null
+                      ? SecretString(json['accessCode'] as String)
+                      : null,
+                ),
               )
             : const PatchValue.absent(),
         trackerId: json.containsKey('trackerId')
             ? PatchValue.ofNullable(
-                json['trackerId'] != null
-                    ? UuidValue.fromString(json['trackerId'] as String)
-                    : null,
+                decodeAt(
+                  'trackerId',
+                  () => json['trackerId'] != null
+                      ? UuidValue.fromString(json['trackerId'] as String)
+                      : null,
+                ),
               )
             : const PatchValue.absent(),
         insuredFor: json.containsKey('insuredFor')
             ? PatchValue.ofNullable(
-                parseDecimalStringOrNull(json['insuredFor']),
+                decodeAt(
+                  'insuredFor',
+                  () => parseDecimalStringOrNull(json['insuredFor']),
+                ),
               )
             : const PatchValue.absent(),
         walkTime: json.containsKey('walkTime')
             ? PatchValue.ofNullable(
-                json['walkTime'] != null
-                    ? parseProtobufDuration(json['walkTime'] as String)
-                    : null,
+                decodeAt(
+                  'walkTime',
+                  () => json['walkTime'] != null
+                      ? parseProtobufDuration(json['walkTime'] as String)
+                      : null,
+                ),
               )
             : const PatchValue.absent(),
         pawPrint: json.containsKey('pawPrint')
             ? PatchValue.ofNullable(
-                json['pawPrint'] != null
-                    ? decodeBase64(json['pawPrint'] as String)
-                    : null,
+                decodeAt(
+                  'pawPrint',
+                  () => json['pawPrint'] != null
+                      ? decodeBase64(json['pawPrint'] as String)
+                      : null,
+                ),
               )
             : const PatchValue.absent(),
         motto: json.containsKey('motto')
-            ? PatchValue.ofNullable(json['motto'] as String?)
+            ? PatchValue.ofNullable(
+                decodeAt('motto', () => json['motto'] as String?),
+              )
             : const PatchValue.absent(),
         keeper: json.containsKey('keeper')
             ? PatchValue.ofNullable(
-                json['keeper'] != null
-                    ? PetKeeperUpdate.fromJson(
-                        json['keeper'] as Map<String, dynamic>,
-                      )
-                    : null,
+                decodeAt(
+                  'keeper',
+                  () => json['keeper'] != null
+                      ? PetKeeperUpdate.fromJson(
+                          json['keeper'] as Map<String, dynamic>,
+                        )
+                      : null,
+                ),
               )
             : const PatchValue.absent(),
-        listed: json['listed'] as bool?,
+        listed: decodeAt('listed', () => json['listed'] as bool?),
         treat: json.containsKey('treat')
             ? PatchValue.ofNullable(
-                json['treat'] != null
-                    ? PetTreatUpdate.fromJson(json['treat'])
-                    : null,
+                decodeAt(
+                  'treat',
+                  () => json['treat'] != null
+                      ? PetTreatUpdate.fromJson(json['treat'])
+                      : null,
+                ),
               )
             : const PatchValue.absent(),
         notes: json.containsKey('notes')
             ? PatchValue.ofNullable(
-                (json['notes'] as Map<String, dynamic>?)
-                    ?.cast<String, Object>(),
+                decodeAt(
+                  'notes',
+                  () => (json['notes'] as Map<String, dynamic>?)
+                      ?.cast<String, Object>(),
+                ),
               )
             : const PatchValue.absent(),
-        kennel: json['kennel'] != null
-            ? PetKennelUpdate.fromJson(json['kennel'] as Map<String, dynamic>)
-            : null,
+        kennel: decodeAt(
+          'kennel',
+          () => json['kennel'] != null
+              ? PetKennelUpdate.fromJson(json['kennel'] as Map<String, dynamic>)
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for PetProfileUpdate: $e', e);
+      throw invalidValue('PetProfileUpdate', e);
     }
   }
 

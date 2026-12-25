@@ -15,7 +15,7 @@ import type {
 import type { ApiResult } from "../api-result.js";
 import type { ResponseHeaders } from "../response-headers.js";
 import type { Authenticator } from "../auth/authenticator.js";
-import type { CallHook, CallObserver } from "../call-hook.js";
+import type { CallHook, CallObserver, RetryInfo } from "../call-hook.js";
 import { isNoAuth } from "../auth/authenticator.js";
 import { isHttpAwareAuthenticator } from "../auth/http-aware-authenticator.js";
 import { isChallengeAuthenticator } from "../auth/digest-authenticator.js";
@@ -817,6 +817,18 @@ export abstract class BaseApi {
         },
       );
     }
+    /* The idempotency key belongs to the call: it is made once, so the hook sees it and every
+     * retry, redirect and replay sends the same value (D450). A key of the caller is kept. */
+    if (this.apiClient instanceof AbstractApiClient) {
+      const present = new Set(
+        Object.keys(headers).map((name) => name.toLowerCase()),
+      );
+      for (const [name, key] of Object.entries(
+        this.apiClient.idempotencyHeaders(method),
+      )) {
+        if (!present.has(name.toLowerCase())) headers[name] = key;
+      }
+    }
     injectTraceContext(headers);
 
     const callHook = this.config.callHook;
@@ -860,6 +872,12 @@ export abstract class BaseApi {
         ...(callMaxRetries !== undefined ? { maxRetries: callMaxRetries } : {}),
         ...(callIdleTimeout !== undefined
           ? { idleTimeout: callIdleTimeout }
+          : {}),
+        ...(observer?.retry
+          ? {
+              onRetry: (info: RetryInfo): void =>
+                BaseApi.notifyRetry(observer, info),
+            }
           : {}),
         ...(effectiveAuth
           ? {
@@ -1382,6 +1400,21 @@ export abstract class BaseApi {
     return Temporal.Duration.from({
       nanoseconds: Math.round((clock.monotonic() - start) * 1_000_000),
     });
+  }
+
+  /**
+   * Tell the observer of a retry, before its wait. An error the observer throws
+   * is swallowed: it never stops the retry.
+   *
+   * @param observer the observer the hook returned
+   * @param info the attempt that failed and the wait that follows
+   */
+  private static notifyRetry(observer: CallObserver, info: RetryInfo): void {
+    try {
+      observer.retry?.(info);
+    } catch {
+      /* A failing observer never changes the outcome of the call. */
+    }
   }
 
   /**

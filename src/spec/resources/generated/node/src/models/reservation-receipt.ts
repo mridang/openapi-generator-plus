@@ -9,6 +9,7 @@
 
 import { TreatmentChoice } from "./treatment-choice.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { invalidField, missingField, readField } from "../decode-path.js";
 import { ObjectSerializer, isDateTime } from "../object-serializer.js";
 
 export class ReservationReceipt {
@@ -89,7 +90,9 @@ export class ReservationReceipt {
       const wire = (obj as Record<string, unknown>)["treatment"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, TreatmentChoice);
+        : readField(obj, "treatment", () =>
+            ObjectSerializer.deserialize(wire, TreatmentChoice),
+          );
     },
     { toClassOnly: true },
   )
@@ -119,14 +122,23 @@ export class ReservationReceipt {
   __validate(): void {
     {
       if (this.receiptCode == null) {
-        throw new TypeError("receiptCode is required");
+        throw missingField(
+          this.receiptCode,
+          "receiptCode",
+          "receiptCode is required",
+        );
       }
       if (this.expiresAt == null) {
-        throw new TypeError("expiresAt is required");
+        throw missingField(
+          this.expiresAt,
+          "expiresAt",
+          "expiresAt is required",
+        );
       }
     }
     if (this.receiptCode != null && typeof this.receiptCode !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["receiptCode"],
         `receiptCode must be a string, got ${typeof this.receiptCode}`,
       );
     }
@@ -137,7 +149,8 @@ export class ReservationReceipt {
       (!(this.expiresAt instanceof Date) ||
         Number.isNaN(this.expiresAt.getTime()))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["expiresAt"],
         `expiresAt must be a valid Date, got ${String(this.expiresAt)}`,
       );
     }

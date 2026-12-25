@@ -89,6 +89,8 @@ public class AttachPetImageRequest {
      * @return this builder
      */
     @JsonProperty("image")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder image(InputStream image) {
       this.image = image;
       return this;

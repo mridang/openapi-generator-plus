@@ -130,7 +130,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         let text = crate::object_serializer::json_text(deserializer)?;
         let mut composite = {{classname}}::default();
 {{#variants}}
-        if let Ok(variant) = crate::object_serializer::from_json_text::<{{{typeText}}}>(&text) {
+        if let Some(variant) = crate::object_serializer::matching_json_text::<{{{typeText}}}>(&text) {
             composite.{{snakeName}} = Some(variant);
         }
 {{/variants}}

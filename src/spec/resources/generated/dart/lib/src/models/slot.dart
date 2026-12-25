@@ -21,12 +21,15 @@ class Slot {
   factory Slot.fromJson(Map<String, dynamic> json) {
     try {
       return Slot(
-        choice: json['choice'] != null
-            ? SlotChoice2.fromJson(json['choice'])
-            : null,
+        choice: decodeAt(
+          'choice',
+          () => json['choice'] != null
+              ? SlotChoice2.fromJson(json['choice'])
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Slot: $e', e);
+      throw invalidValue('Slot', e);
     }
   }
 

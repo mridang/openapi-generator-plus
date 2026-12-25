@@ -36,9 +36,7 @@ class Car extends Vehicle {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['vehicleType'] == null) {
-      throw SerializationException(
-        "Missing required field 'vehicleType' for Car",
-      );
+      throw missingField(json, 'vehicleType', 'Car');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -46,7 +44,7 @@ class Car extends Vehicle {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['plate'] == null) {
-      throw SerializationException("Missing required field 'plate' for Car");
+      throw missingField(json, 'plate', 'Car');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -54,18 +52,19 @@ class Car extends Vehicle {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['doorCount'] == null) {
-      throw SerializationException(
-        "Missing required field 'doorCount' for Car",
-      );
+      throw missingField(json, 'doorCount', 'Car');
     }
     try {
       return Car(
-        vehicleType: json['vehicleType'] as String,
-        plate: json['plate'] as String,
-        doorCount: readInt32(json['doorCount']),
+        vehicleType: decodeAt(
+          'vehicleType',
+          () => json['vehicleType'] as String,
+        ),
+        plate: decodeAt('plate', () => json['plate'] as String),
+        doorCount: decodeAt('doorCount', () => readInt32(json['doorCount'])),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Car: $e', e);
+      throw invalidValue('Car', e);
     }
   }
 

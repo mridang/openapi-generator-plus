@@ -87,14 +87,14 @@ func (o *AttachPetImageRequest) UnmarshalJSON(data []byte) error {
 	var out AttachPetImageRequest
 	if value, ok := members["image"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'image' must not be null in AttachPetImageRequest")
+			return atProperty(fmt.Errorf("required field 'image' must not be null in AttachPetImageRequest"), "image")
 		}
-		if err := unmarshalValue(value, &out.Image); err != nil {
+		if err := decodeProperty(value, &out.Image, "image"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["note"]; ok {
-		if err := unmarshalValue(value, &out.Note); err != nil {
+		if err := decodeProperty(value, &out.Note, "note"); err != nil {
 			return err
 		}
 	}

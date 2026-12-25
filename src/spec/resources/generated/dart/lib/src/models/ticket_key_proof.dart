@@ -32,9 +32,7 @@ class TicketKeyProof {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['method'] == null) {
-      throw SerializationException(
-        "Missing required field 'method' for TicketKeyProof",
-      );
+      throw missingField(json, 'method', 'TicketKeyProof');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -42,17 +40,15 @@ class TicketKeyProof {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['signature'] == null) {
-      throw SerializationException(
-        "Missing required field 'signature' for TicketKeyProof",
-      );
+      throw missingField(json, 'signature', 'TicketKeyProof');
     }
     try {
       return TicketKeyProof(
-        method: json['method'] as String,
-        signature: json['signature'] as String,
+        method: decodeAt('method', () => json['method'] as String),
+        signature: decodeAt('signature', () => json['signature'] as String),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for TicketKeyProof: $e', e);
+      throw invalidValue('TicketKeyProof', e);
     }
   }
 

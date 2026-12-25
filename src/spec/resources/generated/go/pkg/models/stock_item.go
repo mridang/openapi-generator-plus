@@ -107,19 +107,19 @@ func (o *StockItem) UnmarshalJSON(data []byte) error {
 	var out StockItem
 	if value, ok := members["priority"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'priority' must not be null in StockItem")
+			return atProperty(fmt.Errorf("required field 'priority' must not be null in StockItem"), "priority")
 		}
-		if err := unmarshalValue(value, &out.Priority); err != nil {
+		if err := decodeProperty(value, &out.Priority, "priority"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["availability"]; ok {
-		if err := unmarshalValue(value, &out.Availability); err != nil {
+		if err := decodeProperty(value, &out.Availability, "availability"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["matrix"]; ok {
-		if err := unmarshalValue(value, &out.Matrix); err != nil {
+		if err := decodeProperty(value, &out.Matrix, "matrix"); err != nil {
 			return err
 		}
 	}

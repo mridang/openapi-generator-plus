@@ -52,14 +52,25 @@ public record LetterRoute(String item0, Integer item1) {
             p, LetterRoute.class, "LetterRoute must be a JSON array of 2 elements");
       }
       return new LetterRoute(
-          ctxt.readTreeAsValue(
-              node.get(0),
-              ctxt.getTypeFactory()
-                  .constructType(new com.fasterxml.jackson.core.type.TypeReference<String>() {})),
-          ctxt.readTreeAsValue(
-              node.get(1),
-              ctxt.getTypeFactory()
-                  .constructType(new com.fasterxml.jackson.core.type.TypeReference<Integer>() {})));
+          LetterRoute.<String>readElement(
+              ctxt, node, 0, new com.fasterxml.jackson.core.type.TypeReference<String>() {}),
+          LetterRoute.<Integer>readElement(
+              ctxt, node, 1, new com.fasterxml.jackson.core.type.TypeReference<Integer>() {}));
+    }
+  }
+
+  /** Decodes one element; a failure names its index in the path of the error. */
+  private static <E> E readElement(
+      com.fasterxml.jackson.databind.DeserializationContext ctxt,
+      com.fasterxml.jackson.databind.JsonNode node,
+      int index,
+      com.fasterxml.jackson.core.type.TypeReference<E> type)
+      throws java.io.IOException {
+    try {
+      return ctxt.readTreeAsValue(node.get(index), ctxt.getTypeFactory().constructType(type));
+    } catch (java.io.IOException | RuntimeException failure) {
+      throw com.fasterxml.jackson.databind.JsonMappingException.wrapWithPath(
+          failure, LetterRoute.class, index);
     }
   }
 }

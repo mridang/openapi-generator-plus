@@ -34,6 +34,15 @@ final class NoAuth: Authenticator, @unchecked Sendable {
   func cookieParams() -> [String: String] { return [:] }
 }
 
+/// The methods that are safe to repeat, so a call with one of them never gets a
+/// generated idempotency key.
+private let safeMethods: Set<String> = [
+  "GET",
+  "HEAD",
+  "OPTIONS",
+  "TRACE",
+]
+
 /// Base class for all API classes. Provides the `invokeAPI` method that
 /// handles URL construction, header selection, body serialization, request
 /// dispatch, and response deserialization.
@@ -229,6 +238,13 @@ public class BaseApi: @unchecked Sendable {
       started = clock.uptime()
     }
 
+    /// What the transport calls before the wait of each retry, or nil when
+    /// nothing observes the call. An error of the observer is swallowed.
+    var onRetry: (@Sendable (RetryInfo) -> Void)? {
+      guard let observer = observer else { return nil }
+      return { try? observer.retry($0) }
+    }
+
     /// Runs `body` and tells the observer how it ended: `describe` gives the
     /// status and the headers of a result, and an error thrown by `body` is
     /// reported and rethrown as it is.
@@ -290,13 +306,13 @@ public class BaseApi: @unchecked Sendable {
   private func send(
     method: String, url: String, headers: [String: String], body: Any?,
     refresh: (@Sendable () async throws -> [String: String])?,
-    timeout: Int? = nil, maxRetries: Int? = nil
+    timeout: Int? = nil, maxRetries: Int? = nil, onRetry: (@Sendable (RetryInfo) -> Void)? = nil
   ) async throws -> ApiHttpResponse {
     do {
       if let client = apiClient as? DefaultApiClient {
-        return try await client.sendRequest(
+        return try await client.sendObserved(
           method: method, url: url, headers: headers, body: body, noRedirect: false,
-          refreshHeaders: refresh, timeout: timeout, maxRetries: maxRetries)
+          refreshHeaders: refresh, timeout: timeout, maxRetries: maxRetries, onRetry: onRetry)
       }
       return try await apiClient.sendRequest(method: method, url: url, headers: headers, body: body)
     } catch let error as ApiException {
@@ -466,7 +482,8 @@ public class BaseApi: @unchecked Sendable {
       return try mergeRawFields(into: Data("{}".utf8), extra)
     }
     let media = contentType.lowercased()
-    let notJson = rawBody || body is BodySource || media.hasPrefix("multipart/")
+    let notJson =
+      rawBody || body is BodySource || media.hasPrefix("multipart/")
       || media.hasPrefix("image/") || media == "application/octet-stream"
       || media == "text/plain" || media == "application/x-www-form-urlencoded"
     guard !notJson, let data = try serializeBody(body, contentType: contentType) else {
@@ -555,7 +572,8 @@ public class BaseApi: @unchecked Sendable {
      * while waiting is replaced. */
     var response = try await send(
       method: params.method, url: requestURL, headers: headers, body: serializedBody,
-      refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries)
+      refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries,
+      onRetry: run.onRetry)
 
     /* A 401 with a challenge the challenge authenticator (HTTP Digest)
      * accepts is answered: the request is replayed once with the answer. */
@@ -566,7 +584,8 @@ public class BaseApi: @unchecked Sendable {
       headers = Self.mergeHeaders(headers, overriding: ["Authorization": answer])
       response = try await send(
         method: params.method, url: requestURL, headers: headers, body: serializedBody,
-        refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries)
+        refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries,
+        onRetry: run.onRetry)
     }
 
     /* A revoked or rotated token keeps failing while it is cached. On a 401
@@ -585,7 +604,8 @@ public class BaseApi: @unchecked Sendable {
         headers = Self.mergeHeaders(headers, overriding: fresh)
         response = try await send(
           method: params.method, url: requestURL, headers: headers, body: serializedBody,
-          refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries)
+          refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries,
+          onRetry: run.onRetry)
       }
     }
 
@@ -784,7 +804,7 @@ public class BaseApi: @unchecked Sendable {
     /* Build query string */
     let queryString = Self.buildQueryString(queryParams)
     if !queryString.isEmpty {
-            requestURL = requestURL + (requestURL.contains("?") ? "&" : "?") + queryString
+      requestURL = requestURL + (requestURL.contains("?") ? "&" : "?") + queryString
     }
     /* The per-call raw query goes after everything the SDK encoded, as written. */
     requestURL = Self.appendRawQuery(requestURL, params.rawQuery)
@@ -840,6 +860,7 @@ public class BaseApi: @unchecked Sendable {
 
     /* Inject trace context */
     TraceContextUtil.injectTraceContext(headers: &headers)
+    addIdempotencyKey(method: params.method, to: &headers)
     try run.begin(params: params, target: requestURL, headers: &headers)
 
     /* Serialize body -- multipart/form-data is handled separately so that
@@ -903,6 +924,17 @@ public class BaseApi: @unchecked Sendable {
       sentHeaders: sentHeaders)
   }
 
+  /// Gives the call its one idempotency key (D450) when the transport names a
+  /// header for it, the method is not a safe one and no header of that name is
+  /// there. The key goes into the headers every send of the call starts from,
+  /// so each retry, redirect and replay after a 401 repeats it.
+  private func addIdempotencyKey(method: String, to headers: inout [String: String]) {
+    guard let name = apiClient.idempotencyHeader, !safeMethods.contains(method.uppercased()),
+      !headers.keys.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame })
+    else { return }
+    headers[name] = UUID().uuidString.lowercased()
+  }
+
   /// The most of an error body a stream call reads before it raises the error.
   private static let streamErrorBodyLimit = 64 * 1024
 
@@ -930,7 +962,8 @@ public class BaseApi: @unchecked Sendable {
       timeout: params.timeout, maxRetries: params.maxRetries, rawQuery: params.rawQuery)
     let call = try await prepareCall(params, run: run)
     var headers = call.headers
-    var response = try await sendStream(call, headers: headers, params: params)
+    var response = try await sendStream(
+      call, headers: headers, params: params, onRetry: run.onRetry)
 
     /* The Digest answer of a buffered call: the refused response is closed
      * unread and the request is sent once more with the answer. */
@@ -940,7 +973,7 @@ public class BaseApi: @unchecked Sendable {
     {
       response.close()
       headers = Self.mergeHeaders(headers, overriding: ["Authorization": answer])
-      response = try await sendStream(call, headers: headers, params: params)
+      response = try await sendStream(call, headers: headers, params: params, onRetry: run.onRetry)
     }
 
     /* The 401 replay of a buffered call: the refused response is closed
@@ -953,7 +986,8 @@ public class BaseApi: @unchecked Sendable {
       if call.isReplayable, let fresh = try await Self.renewedHeaders(invalidating) {
         response.close()
         headers = Self.mergeHeaders(headers, overriding: fresh)
-        response = try await sendStream(call, headers: headers, params: params)
+        response = try await sendStream(
+          call, headers: headers, params: params, onRetry: run.onRetry)
       }
     }
 
@@ -977,7 +1011,8 @@ public class BaseApi: @unchecked Sendable {
   /// transport (which retries and re-applies the authentication headers) or
   /// through the one the caller supplied, which sees exactly one call.
   private func sendStream(
-    _ call: PreparedCall, headers: [String: String], params: InvokeAPIParams
+    _ call: PreparedCall, headers: [String: String], params: InvokeAPIParams,
+    onRetry: (@Sendable (RetryInfo) -> Void)?
   ) async throws -> ApiStreamResponse {
     do {
       if let client = apiClient as? DefaultApiClient {
@@ -985,7 +1020,7 @@ public class BaseApi: @unchecked Sendable {
           method: call.method, url: call.url, headers: headers, body: call.body,
           timeout: params.timeout, maxRetries: params.maxRetries,
           idleTimeout: params.idleTimeout, refreshHeaders: call.refresh,
-          acceptCompression: params.acceptCompression)
+          acceptCompression: params.acceptCompression, onRetry: onRetry)
       }
       return try await apiClient.sendStreaming(
         method: call.method, url: call.url, headers: headers, body: call.body,
@@ -1410,7 +1445,8 @@ public class BaseApi: @unchecked Sendable {
             guard let wrapped = mirror.children.first?.value else { return true }
             return isFormScalar(wrapped)
           }
-                    return value is String || isMultipartPrimitive(value) || value is Data || value is Decimal || value is ExactDecimal
+          return value is String || isMultipartPrimitive(value) || value is Data || value is Decimal
+            || value is ExactDecimal
         }
         /* A field whose Encoding Object sets `allowReserved: true` arrives
          * wrapped; its values keep the RFC 3986 reserved characters literal
@@ -1678,7 +1714,7 @@ public class BaseApi: @unchecked Sendable {
     declared: String, headers: [(name: String, value: String)], value: Any,
     nested: ValueSerializer.NestedEncoding
   ) throws {
-        let inner = UUID().uuidString.lowercased()
+    let inner = UUID().uuidString.lowercased()
     var lines = "\r\nContent-Type: \(declared); boundary=\(inner)"
     for header in headers {
       lines += "\r\n\(header.name): \(header.value)"
@@ -1733,8 +1769,8 @@ public class BaseApi: @unchecked Sendable {
         }
       }
     }
-        /* The closing delimiter of the inner body, then the line break that ends the part. */
-        body.append(Data("--\(inner)--\r\n\r\n".utf8))
+    /* The closing delimiter of the inner body, then the line break that ends the part. */
+    body.append(Data("--\(inner)--\r\n\r\n".utf8))
   }
 
   /// Whether a non-string multipart value is a primitive that is written as
@@ -1951,12 +1987,6 @@ struct OrderedParams<Value>: ExpressibleByDictionaryLiteral, Sequence {
     set {
       if let value = newValue {
         if storage[key] == nil {
-
-  /// The cookie names of the parts in the order of the security requirement,
-  /// which a dictionary does not keep.
-  func cookieOrder() -> [String] {
-    return parts.flatMap { $0.cookieParams().keys.sorted() }
-  }
           orderedKeys.append(key)
         }
         storage[key] = value
@@ -2023,6 +2053,12 @@ class AllOfAuthenticator: Authenticator, @unchecked Sendable {
       merged.merge(part.cookieParams()) { _, new in new }
     }
     return merged
+  }
+
+  /// The cookie names of the parts in the order of the security requirement,
+  /// which a dictionary does not keep.
+  func cookieOrder() -> [String] {
+    return parts.flatMap { $0.cookieParams().keys.sorted() }
   }
 }
 

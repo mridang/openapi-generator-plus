@@ -33,8 +33,8 @@ import Foundation
 ///
 /// Applies transport-level settings from ``TransportOptions``: TLS verification,
 /// custom CA certificates, proxy routing, timeouts, redirect handling,
-/// `User-Agent` injection, `X-Request-ID` injection, and transport-level
-/// default headers.
+/// `User-Agent` injection, `X-Request-ID` injection, the name of the
+/// idempotency header, and transport-level default headers.
 ///
 /// Header merge order (lowest to highest priority):
 ///  1. TransportOptions.defaultHeaders -- transport-level defaults
@@ -52,6 +52,17 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   /// The jitter setting of ``TransportOptions/jitter``.
   public var jitter: Bool {
     transportOptions.jitter
+  }
+
+  /// The name of ``TransportOptions/idempotencyHeader``, or `nil` when a default header of that
+  /// name is the key of every call.
+  public var idempotencyHeader: String? {
+    guard let name = transportOptions.idempotencyHeader,
+      !transportOptions.defaultHeaders.keys.contains(where: {
+        $0.caseInsensitiveCompare(name) == .orderedSame
+      })
+    else { return nil }
+    return name
   }
   private let session: URLSession
   private let sessionDelegate: SessionDelegate?
@@ -125,7 +136,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         caCertPath: nil,
         followRedirects: true,
         maxRedirects: nil,
-        proxyCredential: nil
+        proxyCredential: nil,
+        idempotencyHeader: opts.idempotencyHeader
       )
       self.ownsSession = false
       return
@@ -342,11 +354,25 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     refreshHeaders: (@Sendable () async throws -> [String: String])?,
     timeout: Int? = nil, maxRetries callRetries: Int? = nil, sendDefaultHeaders: Bool = true
   ) async throws -> ApiHttpResponse {
+    return try await sendObserved(
+      method: method, url: url, headers: headers, body: body, noRedirect: noRedirect,
+      refreshHeaders: refreshHeaders, timeout: timeout, maxRetries: callRetries,
+      sendDefaultHeaders: sendDefaultHeaders, onRetry: nil)
+  }
+
+  /// As ``sendRequest(method:url:headers:body:noRedirect:refreshHeaders:timeout:maxRetries:sendDefaultHeaders:)``,
+  /// and calls `onRetry` before the wait of each retry.
+  func sendObserved(
+    method: String, url: String, headers: [String: String], body: Any?, noRedirect: Bool,
+    refreshHeaders: (@Sendable () async throws -> [String: String])?,
+    timeout: Int?, maxRetries callRetries: Int?, sendDefaultHeaders: Bool = true,
+    onRetry: (@Sendable (RetryInfo) -> Void)?
+  ) async throws -> ApiHttpResponse {
     return try await cancellable {
       try await self.sendCancellable(
         method: method, url: url, headers: headers, body: body, noRedirect: noRedirect,
         refreshHeaders: refreshHeaders, timeout: timeout, maxRetries: callRetries,
-        sendDefaultHeaders: sendDefaultHeaders)
+        sendDefaultHeaders: sendDefaultHeaders, onRetry: onRetry)
     }
   }
 
@@ -355,7 +381,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   private func sendCancellable(
     method: String, url: String, headers: [String: String], body: Any?, noRedirect: Bool,
     refreshHeaders: (@Sendable () async throws -> [String: String])?,
-    timeout: Int?, maxRetries callRetries: Int?, sendDefaultHeaders: Bool
+    timeout: Int?, maxRetries callRetries: Int?, sendDefaultHeaders: Bool,
+    onRetry: (@Sendable (RetryInfo) -> Void)?
   ) async throws -> ApiHttpResponse {
     /* A line break in a header value would start a header line of its own. */
     try DefaultApiClient.refuseControlCharacters(in: headers)
@@ -382,7 +409,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       callTimeout ?? transportOptions.timeout.map { TimeInterval($0) / 1000.0 }
     return try await withRetries(
       method: method, headers: headers, maxRetries: maxRetries, total: total,
-      refreshHeaders: refreshHeaders,
+      refreshHeaders: refreshHeaders, onRetry: onRetry,
       statusCode: { $0.statusCode }, header: { $0.headers.value(forName: $1) },
       discard: { _ in },
       send: { current, remaining in
@@ -442,18 +469,19 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   /// As ``sendStreaming(method:url:headers:body:timeout:maxRetries:idleTimeout:refreshHeaders:)``,
   /// and with `acceptCompression` true leaves `Accept-Encoding` to URLSession
   /// (unless the caller set one), so a compressed body is decoded as it
-  /// arrives; the JSON Lines calls use it.
+  /// arrives; the JSON Lines calls use it. `onRetry` is called before the wait
+  /// of each retry.
   func openStreaming(
     method: String, url: String, headers: [String: String], body: Any?,
     timeout: Int?, maxRetries callRetries: Int?, idleTimeout: Int?,
     refreshHeaders: (@Sendable () async throws -> [String: String])?,
-    acceptCompression: Bool
+    acceptCompression: Bool, onRetry: (@Sendable (RetryInfo) -> Void)? = nil
   ) async throws -> ApiStreamResponse {
     return try await cancellable {
       try await self.openCancellable(
         method: method, url: url, headers: headers, body: body, timeout: timeout,
         maxRetries: callRetries, idleTimeout: idleTimeout, refreshHeaders: refreshHeaders,
-        acceptCompression: acceptCompression)
+        acceptCompression: acceptCompression, onRetry: onRetry)
     }
   }
 
@@ -463,7 +491,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     method: String, url: String, headers: [String: String], body: Any?,
     timeout: Int?, maxRetries callRetries: Int?, idleTimeout: Int?,
     refreshHeaders: (@Sendable () async throws -> [String: String])?,
-    acceptCompression: Bool
+    acceptCompression: Bool, onRetry: (@Sendable (RetryInfo) -> Void)?
   ) async throws -> ApiStreamResponse {
     /* A line break in a header value would start a header line of its own. */
     try DefaultApiClient.refuseControlCharacters(in: headers)
@@ -489,7 +517,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       callTimeout ?? transportOptions.timeout.map { TimeInterval($0) / 1000.0 }
     return try await withRetries(
       method: method, headers: headers, maxRetries: maxRetries, total: total,
-      refreshHeaders: refreshHeaders,
+      refreshHeaders: refreshHeaders, onRetry: onRetry,
       statusCode: { $0.statusCode }, header: { $0.headers.value(forName: $1) },
       discard: { $0.close() },
       send: { current, remaining in
@@ -540,7 +568,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         caCertPath: transportOptions.caCertPath,
         followRedirects: transportOptions.followRedirects,
         maxRedirects: transportOptions.maxRedirects,
-        proxyCredential: proxyCredential
+        proxyCredential: proxyCredential,
+        idempotencyHeader: transportOptions.idempotencyHeader
       )
       transfer = StreamTransfer(policy: policy, idleTimeout: idle, clock: clock)
       let created = URLSession(configuration: configuration, delegate: transfer, delegateQueue: nil)
@@ -551,7 +580,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       policy =
         sessionDelegate
         ?? SessionDelegate(
-          verifySsl: true, caCertPath: nil, followRedirects: true, maxRedirects: nil)
+          verifySsl: true, caCertPath: nil, followRedirects: true, maxRedirects: nil,
+          idempotencyHeader: transportOptions.idempotencyHeader)
       transfer = StreamTransfer(policy: policy, idleTimeout: idle, clock: clock)
       streamSession = session
     }
@@ -667,6 +697,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   /// the retries are spent or the wait no longer fits.
   ///
   /// - Parameters:
+  ///   - onRetry: Told of each retry once it is decided, before its wait.
   ///   - statusCode: The status of a response, to tell a retryable one.
   ///   - header: The value of a response header by name, if any.
   ///   - discard: Releases a response that is retried instead of returned.
@@ -674,6 +705,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   private func withRetries<R>(
     method: String, headers: [String: String], maxRetries: Int, total: TimeInterval?,
     refreshHeaders: (@Sendable () async throws -> [String: String])?,
+    onRetry: (@Sendable (RetryInfo) -> Void)?,
     statusCode: (R) -> Int, header: (R, String) -> String?, discard: (R) -> Void,
     send: ([String: String], TimeInterval?) async throws -> R
   ) async throws -> R {
@@ -711,6 +743,10 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         throw failure ?? CancellationError()
       }
       if let response = response { discard(response) }
+      onRetry?(
+        RetryInfo(
+          attempt: attempt + 1, delay: .seconds(delay),
+          statusCode: response.map(statusCode) ?? 0, error: failure))
       try await clock.sleep(for: .seconds(delay))
       attempt += 1
       if let refresh = refreshHeaders {
@@ -1018,7 +1054,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
           caCertPath: transportOptions.caCertPath,
           followRedirects: noRedirect ? false : transportOptions.followRedirects,
           maxRedirects: noRedirect ? 0 : transportOptions.maxRedirects,
-          proxyCredential: proxyCredential
+          proxyCredential: proxyCredential,
+          idempotencyHeader: transportOptions.idempotencyHeader
         )
         let delegateOfCall: URLSessionDelegate
         if let limit = responseLimit {
@@ -1988,7 +2025,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         caCertPath: opts.caCertPath,
         followRedirects: opts.followRedirects,
         maxRedirects: opts.maxRedirects,
-        proxyCredential: buildProxyCredential(opts.proxy)
+        proxyCredential: buildProxyCredential(opts.proxy),
+        idempotencyHeader: opts.idempotencyHeader
       )
       return (URLSession(configuration: config, delegate: delegate, delegateQueue: nil), delegate)
     }
@@ -2123,6 +2161,8 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
    * authentication challenge (never written into a request, so it never
    * reaches an origin, redirect hops included). */
   private let proxyCredential: URLCredential?
+  /* The name of the idempotency header, which a redirect to another origin keeps. */
+  private let idempotencyHeader: String?
   /* Redirect counting and the redirect-refusal error are scoped PER
      URLSessionTask, not per delegate instance. One ``SessionDelegate`` backs
      a single ``URLSession`` that is shared across every request a client
@@ -2160,13 +2200,14 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
 
   init(
     verifySsl: Bool, caCertPath: String?, followRedirects: Bool, maxRedirects: Int?,
-    proxyCredential: URLCredential? = nil
+    proxyCredential: URLCredential? = nil, idempotencyHeader: String? = nil
   ) {
     self.verifySsl = verifySsl
     self.caCertPath = caCertPath
     self.followRedirects = followRedirects
     self.maxRedirects = maxRedirects
     self.proxyCredential = proxyCredential
+    self.idempotencyHeader = idempotencyHeader
     super.init()
   }
 
@@ -2351,7 +2392,7 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
       !DefaultApiClient.sameOrigin(originalURL, nextURL)
     {
       let sensitiveNames = (redirectRequest.allHTTPHeaderFields ?? [:]).keys.filter {
-        DefaultApiClient.isSensitiveRedirectHeader($0)
+        DefaultApiClient.isSensitiveRedirectHeader($0, idempotencyHeader: idempotencyHeader)
       }
       for name in sensitiveNames {
         redirectRequest.setValue(nil, forHTTPHeaderField: name)
@@ -2559,11 +2600,16 @@ extension DefaultApiClient {
   /// ``sensitiveRedirectHeaders``, or any header whose name contains `key`,
   /// `token` or `secret` (the rule the string forms of `Configuration` and
   /// `TransportOptions` use to redact a credential). A default header or a
-  /// custom authenticator's header is covered without being listed.
-  static func isSensitiveRedirectHeader(_ name: String) -> Bool {
+  /// custom authenticator's header is covered without being listed. The
+  /// idempotency key belongs to the call and is no credential, so the header
+  /// named for it is exempt from the rule on words (D450), never from the list.
+  static func isSensitiveRedirectHeader(_ name: String, idempotencyHeader: String? = nil) -> Bool {
     let lower = name.lowercased()
     if sensitiveRedirectHeaders.contains(where: { $0.lowercased() == lower }) {
       return true
+    }
+    if lower == idempotencyHeader?.lowercased() {
+      return false
     }
     return lower.contains("key") || lower.contains("secret") || lower.contains("token")
   }

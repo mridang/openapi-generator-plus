@@ -9,6 +9,7 @@
 
 import { DossierSeconds } from "./dossier-seconds.js";
 import { Expose, Transform } from "class-transformer";
+import { checkItems, invalidField, readField } from "../decode-path.js";
 import { ObjectSerializer } from "../object-serializer.js";
 
 export class DossierLifetime {
@@ -63,7 +64,9 @@ export class DossierLifetime {
       const wire = (obj as Record<string, unknown>)["seconds"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, DossierSeconds);
+        : readField(obj, "seconds", () =>
+            ObjectSerializer.deserialize(wire, DossierSeconds),
+          );
     },
     { toClassOnly: true },
   )
@@ -112,13 +115,14 @@ export class DossierLifetime {
       !Array.isArray(this.channels) &&
       !((this.channels as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["channels"],
         `channels must be an array, got ${typeof this.channels}`,
       );
     }
     if (this.channels != null) {
       const channelsValues = Object.values(DossierLifetimeChannelsEnum);
-      for (const __v of this.channels as Iterable<unknown>) {
+      checkItems("channels", this.channels as Iterable<unknown>, (__v) => {
         if (
           __v != null &&
           !(channelsValues as readonly unknown[]).includes(__v)
@@ -127,7 +131,7 @@ export class DossierLifetime {
             `Unexpected value '${String(__v)}' for enum DossierLifetimeChannelsEnum`,
           );
         }
-      }
+      });
     }
   }
 

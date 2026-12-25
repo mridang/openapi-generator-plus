@@ -61,37 +61,40 @@ public struct ConstUnion: Codable, @unchecked Sendable {
     let data = try container.decode(AnyCodable.self)
 
     struct DiscriminatorHelper: Decodable {
-            let value: String?
+      let value: String?
 
       enum CodingKeys: String, CodingKey {
         case value = "object"
       }
     }
     let rawData = try ObjectSerializer.encodeToData(data)
-    let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
+    let disc = try ObjectSerializer.decodeDiscriminator(
+      rawData, as: DiscriminatorHelper.self, at: decoder.codingPath)
 
-        if disc.value == nil {
-            throw DecodingError.dataCorrupted(
-                DecodingError.Context(
-                    codingPath: decoder.codingPath,
-                    debugDescription: "Missing discriminator property 'object' in ConstUnion"
-                )
-            )
-        }
-        switch disc.value ?? "" {
+    if disc.value == nil {
+      throw DecodingError.dataCorrupted(
+        DecodingError.Context(
+          codingPath: decoder.codingPath,
+          debugDescription: "Missing discriminator property 'object' in ConstUnion"
+        )
+      )
+    }
+    switch disc.value ?? "" {
     case "other_item":
-      let v = try ObjectSerializer.decodeFromData(rawData, as: ConstChildB.self)
+      let v = try ObjectSerializer.decodeVariant(
+        rawData, as: ConstChildB.self, at: decoder.codingPath)
       self._value = v
       return
     case "thread_item":
-      let v = try ObjectSerializer.decodeFromData(rawData, as: ConstChildA.self)
+      let v = try ObjectSerializer.decodeVariant(
+        rawData, as: ConstChildA.self, at: decoder.codingPath)
       self._value = v
       return
     default:
       throw DecodingError.dataCorrupted(
         DecodingError.Context(
           codingPath: decoder.codingPath,
-                    debugDescription: "Unknown discriminator value '\(disc.value ?? "")' for ConstUnion"
+          debugDescription: "Unknown discriminator value '\(disc.value ?? "")' for ConstUnion"
         )
       )
     }

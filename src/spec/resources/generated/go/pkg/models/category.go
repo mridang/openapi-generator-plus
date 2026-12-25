@@ -125,22 +125,22 @@ func (o *Category) UnmarshalJSON(data []byte) error {
 	}
 	var out Category
 	if value, ok := members["id"]; ok {
-		if err := unmarshalValue(value, &out.Id); err != nil {
+		if err := decodeProperty(value, &out.Id, "id"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["name"]; ok {
-		if err := unmarshalValue(value, &out.Name); err != nil {
+		if err := decodeProperty(value, &out.Name, "name"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["annotation"]; ok {
-		if err := unmarshalValue(value, &out.Annotation); err != nil {
+		if err := decodeProperty(value, &out.Annotation, "annotation"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["type"]; ok {
-		if err := unmarshalValue(value, &out.Type); err != nil {
+		if err := decodeProperty(value, &out.Type, "type"); err != nil {
 			return err
 		}
 	}

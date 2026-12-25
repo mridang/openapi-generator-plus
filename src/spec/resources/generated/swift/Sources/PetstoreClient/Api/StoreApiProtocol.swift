@@ -64,9 +64,8 @@ public protocol StoreApiProtocol: Sendable {
   func getInventoryWithHTTPInfo(options: GetInventoryOptions?) async throws -> ApiResult<
     [String: Int]
   >
-  func getLedgerEntry(
-    accountId: String, pathParam: String, options: GetLedgerEntryOptions?
-  ) async throws -> ApiResponse
+  func getLedgerEntry(accountId: String, pathParam: String, options: GetLedgerEntryOptions?)
+    async throws -> ApiResponse
   func getLedgerEntryWithHTTPInfo(
     accountId: String, pathParam: String, options: GetLedgerEntryOptions?
   ) async throws -> ApiResult<ApiResponse>

@@ -86,14 +86,14 @@ func (o *Ledger) UnmarshalJSON(data []byte) error {
 	var out Ledger
 	if value, ok := members["entryId"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'entryId' must not be null in Ledger")
+			return atProperty(fmt.Errorf("required field 'entryId' must not be null in Ledger"), "entryId")
 		}
-		if err := unmarshalValue(value, &out.EntryId); err != nil {
+		if err := decodeProperty(value, &out.EntryId, "entryId"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["entryIds"]; ok {
-		if err := unmarshalValue(value, &out.EntryIds); err != nil {
+		if err := decodeProperty(value, &out.EntryIds, "entryIds"); err != nil {
 			return err
 		}
 	}

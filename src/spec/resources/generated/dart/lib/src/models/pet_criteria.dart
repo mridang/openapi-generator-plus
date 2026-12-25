@@ -21,11 +21,11 @@ class PetCriteria {
   factory PetCriteria.fromJson(Map<String, dynamic> json) {
     try {
       return PetCriteria(
-        breed: json['breed'] as String?,
-        minAge: readInt32OrNull(json['min_age']),
+        breed: decodeAt('breed', () => json['breed'] as String?),
+        minAge: decodeAt('min_age', () => readInt32OrNull(json['min_age'])),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for PetCriteria: $e', e);
+      throw invalidValue('PetCriteria', e);
     }
   }
 

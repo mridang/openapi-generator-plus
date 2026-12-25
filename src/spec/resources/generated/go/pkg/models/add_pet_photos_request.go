@@ -82,17 +82,17 @@ func (o *AddPetPhotosRequest) UnmarshalJSON(data []byte) error {
 	var out AddPetPhotosRequest
 	if value, ok := members["files"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'files' must not be null in AddPetPhotosRequest")
+			return atProperty(fmt.Errorf("required field 'files' must not be null in AddPetPhotosRequest"), "files")
 		}
-		if err := unmarshalValue(value, &out.Files); err != nil {
+		if err := decodeProperty(value, &out.Files, "files"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["metadata"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'metadata' must not be null in AddPetPhotosRequest")
+			return atProperty(fmt.Errorf("required field 'metadata' must not be null in AddPetPhotosRequest"), "metadata")
 		}
-		if err := unmarshalValue(value, &out.Metadata); err != nil {
+		if err := decodeProperty(value, &out.Metadata, "metadata"); err != nil {
 			return err
 		}
 	}

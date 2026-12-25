@@ -153,6 +153,8 @@ public class SubmitTicket {
      * @return this builder
      */
     @JsonProperty("subject")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder subject(String subject) {
       this.subject = subject;
       return this;

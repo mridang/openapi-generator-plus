@@ -95,22 +95,22 @@ func (o *Truck) UnmarshalJSON(data []byte) error {
 	var out Truck
 	if value, ok := members["vehicleType"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'vehicleType' must not be null in Truck")
+			return atProperty(fmt.Errorf("required field 'vehicleType' must not be null in Truck"), "vehicleType")
 		}
-		if err := unmarshalValue(value, &out.VehicleType); err != nil {
+		if err := decodeProperty(value, &out.VehicleType, "vehicleType"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["plate"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'plate' must not be null in Truck")
+			return atProperty(fmt.Errorf("required field 'plate' must not be null in Truck"), "plate")
 		}
-		if err := unmarshalValue(value, &out.Plate); err != nil {
+		if err := decodeProperty(value, &out.Plate, "plate"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["payloadKg"]; ok {
-		if err := unmarshalValue(value, &out.PayloadKg); err != nil {
+		if err := decodeProperty(value, &out.PayloadKg, "payloadKg"); err != nil {
 			return err
 		}
 	}

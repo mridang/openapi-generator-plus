@@ -23,6 +23,11 @@ public protocol ApiClient: Sendable {
   /// ``TransportOptions/jitter``; a client that does not say gets `true`.
   var jitter: Bool { get }
 
+  /// The name of the header a generated idempotency key is sent in, or `nil` when no key is added.
+  /// ``DefaultApiClient`` returns ``TransportOptions/idempotencyHeader``, unless its default headers
+  /// already carry a header of that name; a client that does not say gets `nil`.
+  var idempotencyHeader: String? { get }
+
   /// Send an HTTP request and return the response.
   ///
   /// - Parameters:
@@ -133,5 +138,10 @@ extension ApiClient {
   /// Jitter on, unless the client says otherwise.
   public var jitter: Bool {
     true
+  }
+
+  /// No idempotency key, unless the client says otherwise.
+  public var idempotencyHeader: String? {
+    nil
   }
 }

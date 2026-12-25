@@ -59,7 +59,8 @@ public record LabelMatch : global::System.Text.Json.Serialization.IJsonOnDeseria
     {
         if (_label is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "label",
                 "Required property 'label' on LabelMatch was null"
             );
         }

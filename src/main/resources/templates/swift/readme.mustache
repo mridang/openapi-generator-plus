@@ -98,6 +98,10 @@ are never retried, and a request that timed out is not retried.
 
 `TransportOptionsBuilder.clock(_:)` injects the clock the SDK reads time from and waits on: a value conforming to `SDKClock` (by default `.system`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptionsBuilder.jitter(_:)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
+### Idempotency key
+
+Name an idempotency header in the transport options and the SDK adds one generated key to every call whose method is not {{{idempotency.safeMethodsText}}}. The key is made once per call and every retry sends the same value. A key you send yourself, in the default or the per-call headers, is kept and repeated the same way. The option is `TransportOptionsBuilder().idempotencyHeader("{{{idempotency.exampleHeader}}}")`, and it is off by default.
+
 ### Expired tokens
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
@@ -327,6 +331,10 @@ func tracedClient() throws -> {{clientClassName}} {
 }
 ```
 
+#### Retry notifications
+
+The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications. In Swift it is the method `retry(_:)` of `CallObserver`, which does nothing unless you implement it; its argument is a `RetryInfo` with `attempt`, `delay` (a `Duration`), `statusCode` and `error`.
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
@@ -418,6 +426,8 @@ An `ApiException` and every subclass carry `requestMethod` and `requestPath` (th
 path without its query string) next to `statusCode` and `responseBody`, and the
 error description shows them on a `Request:` line, such as `Request: GET /items/7`, and the message stays `API returned status code 404`. The query
 string is left out so a key or token sent in it never reaches a log.
+
+When a body fails to decode inside a nested value, the error text ends with the path of the property, such as `items[2].price`.
 
 ### Operations with several success responses
 

@@ -184,6 +184,24 @@ function validateContentDecoderName(encoding: string): string {
 }
 
 /**
+ * Reject an idempotency header name that is not an HTTP token.
+ *
+ * @param idempotencyHeader the header name, or null for none
+ * @throws TypeError if the value is not null and not a valid header name
+ */
+function assertValidIdempotencyHeader(idempotencyHeader: string | null): void {
+  if (
+    idempotencyHeader !== null &&
+    (typeof idempotencyHeader !== "string" ||
+      !/^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$/.test(idempotencyHeader))
+  ) {
+    throw new TypeError(
+      `Invalid idempotencyHeader: must be a valid HTTP header name (got '${String(idempotencyHeader)}')`,
+    );
+  }
+}
+
+/**
  * Reject a redirect limit that is not a non-negative integer.
  *
  * @param maxRedirects redirect hop limit
@@ -355,6 +373,18 @@ export class TransportOptions {
   public readonly injectRequestId: boolean;
 
   /**
+   * The name of the header that carries the idempotency key, or `null` (the
+   * default) for none.
+   *
+   * When it is set, a call whose method is not GET, HEAD, OPTIONS or TRACE and
+   * that carries no header of that name gets one generated key, a random UUID.
+   * The key is made once per call, before the call hook starts, and every
+   * retry, redirect and replay after a 401 sends the same value. A key in the
+   * default or the per-call headers is kept.
+   */
+  public readonly idempotencyHeader: string | null;
+
+  /**
    * Caller-supplied `fetch` implementation, or `null` for the SDK's own.
    *
    * Every SDK default (timeout, user agent, redirect
@@ -388,7 +418,7 @@ export class TransportOptions {
    *
    * @param options every transport setting
    * @throws TypeError if the proxy URL cannot be parsed or is not an http(s) URL with a host,
-   *   or if the timeout or a limit is out of range
+   *   if the timeout or a limit is out of range, or if the idempotency header is not a valid header name
    */
   constructor(options: {
     verifySsl: boolean;
@@ -405,6 +435,7 @@ export class TransportOptions {
     userAgent: string | null;
     defaultHeaders: Record<string, string>;
     injectRequestId: boolean;
+    idempotencyHeader?: string | null;
     fetch?: typeof fetch | null;
     fetchOptions?: Record<string, unknown> | null;
     cancellationToken?: AbortSignal | null;
@@ -424,6 +455,7 @@ export class TransportOptions {
     if (options.maxRedirects != null)
       assertValidMaxRedirects(options.maxRedirects);
     assertValidMaxResponseBytes(options.maxResponseBytes ?? null);
+    assertValidIdempotencyHeader(options.idempotencyHeader ?? null);
     const contentDecoders = new Map<string, ContentDecoder>();
     for (const [encoding, decoder] of options.contentDecoders ??
       new Map<string, ContentDecoder>()) {
@@ -445,6 +477,7 @@ export class TransportOptions {
     this.userAgent = options.userAgent;
     this.defaultHeaders = Object.freeze({ ...options.defaultHeaders });
     this.injectRequestId = options.injectRequestId;
+    this.idempotencyHeader = options.idempotencyHeader ?? null;
     this.fetch = options.fetch ?? null;
     this.fetchOptions =
       options.fetchOptions == null
@@ -483,6 +516,7 @@ export class TransportOptions {
       userAgent: this.userAgent,
       defaultHeaders: redactHeaders(this.defaultHeaders),
       injectRequestId: this.injectRequestId,
+      idempotencyHeader: this.idempotencyHeader,
       fetch: this.fetch != null,
       fetchOptions:
         this.fetchOptions == null ? null : Object.keys(this.fetchOptions),
@@ -510,6 +544,7 @@ export class TransportOptions {
  * - `followRedirects` -- `true`
  * - `maxRetries` -- `2` (`0` disables retries)
  * - `injectRequestId` -- `false`
+ * - `idempotencyHeader` -- `null` (no idempotency key)
  * - `timeout` -- `60000` (60 seconds)
  * - `idleTimeout` -- `60000` (60 seconds; `0` or `null` disables it)
  * - `maxResponseBytes` -- `null` (no limit)
@@ -533,6 +568,7 @@ export class TransportOptionsBuilder {
   private _userAgent: string | null = "petstore-client/" + VERSION + " (node)";
   private _defaultHeaders: Record<string, string> = {};
   private _injectRequestId: boolean = false;
+  private _idempotencyHeader: string | null = null;
   private _fetch: typeof fetch | null = null;
   private _fetchOptions: Record<string, unknown> | null = null;
   private _cancellationToken: AbortSignal | null = null;
@@ -722,6 +758,22 @@ export class TransportOptionsBuilder {
   }
 
   /**
+   * Name the header that carries a generated idempotency key on every call
+   * whose method is not GET, HEAD, OPTIONS or TRACE. The key is made once per
+   * call and every retry sends the same value; a header of that name you send
+   * yourself is kept.
+   *
+   * @param idempotencyHeader the header name (e.g. "Idempotency-Key"), or null for none (the default)
+   * @returns this builder
+   * @throws TypeError if the name is not a valid HTTP header name
+   */
+  idempotencyHeader(idempotencyHeader: string | null): this {
+    assertValidIdempotencyHeader(idempotencyHeader);
+    this._idempotencyHeader = idempotencyHeader;
+    return this;
+  }
+
+  /**
    * Use a caller-supplied `fetch` implementation instead of the global one.
    *
    * The SDK still applies its timeout, user agent, redirect policy and header
@@ -786,6 +838,7 @@ export class TransportOptionsBuilder {
       userAgent: this._userAgent,
       defaultHeaders: { ...this._defaultHeaders },
       injectRequestId: this._injectRequestId,
+      idempotencyHeader: this._idempotencyHeader,
       fetch: this._fetch,
       fetchOptions:
         this._fetchOptions == null ? null : { ...this._fetchOptions },

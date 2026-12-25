@@ -108,7 +108,7 @@ export class ServerConfiguration {
       const supplied = overrides[varName];
       if (supplied === null && variable.enumValues.length > 0) {
         throw new TypeError(
-          `Invalid null value for server variable '${varName}'. Allowed values: [${variable.enumValues.join(', ')}]`
+          `Invalid null value for server variable '${varName}'. Allowed values: [${variable.enumValues.join(", ")}]`,
         );
       }
       const value = supplied ?? variable.defaultValue;

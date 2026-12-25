@@ -64,7 +64,7 @@ A variant never extends an `anyOf` wrapper (`inclusiveUnionsStandAlone`, as in j
 Tests: `GenerateCSharpClientTest.anyOfUnionIsARecordSoItsVariantsCanInheritIt`, `GenerateCSharpClientTest.anyOfUnionPrintsTheValuesItHoldsAsItsStringForm`, `ComposedSchemaTest` (`AnyOfWrappersHaveValueEqualityAndAMatchingHash`).
 
 ### Native AOT (D470, D471, D472)
-Rule: no code outside a `ReflectionEnabled` guard calls a `JsonSerializer` overload that takes `JsonSerializerOptions`, `Activator.CreateInstance` or `MakeGenericType`. A converter reads and writes through `ObjectSerializer.ReadJson`, `WriteJson` and `ToJson`, which take the metadata of the options. A new printed type that can reach the serializer is added to `CSharpJsonTypes`, and a new generic converter is registered per type from its rows, never by a factory alone.
+Rule: no code outside a `ReflectionEnabled` guard calls a `JsonSerializer` overload that takes `JsonSerializerOptions`, `Activator.CreateInstance` or `MakeGenericType`. A converter reads a nested value through `DecodePath.Read`, which calls `ObjectSerializer.ReadJson` and keeps the path of a failure (D452), and writes through `WriteJson` and `ToJson`; all of them take the metadata of the options. A new printed type that can reach the serializer is added to `CSharpJsonTypes`, and a new generic converter is registered per type from its rows, never by a factory alone.
 Why: those calls are IL2026 and IL3050, which `IsAotCompatible` turns into build errors. A converter that lacks an override the library falls back from, such as `WriteAsPropertyName`, builds and passes on the JIT and fails only in a published application.
 Where: `object_serializer.mustache`, `model_json_context.mustache`, `model_shapes.mustache`, `patch_value.mustache`, `CSharpJsonTypes`, `CSharpJsonShape`.
 Test: `CSharpTrimmedSpec`, `CSharpJsonTypesTest`, `CSharpJsonShapeTest`, `ObjectSerializerTest.mustache` (`serializationobject852` to `serializationobject854`).
@@ -143,6 +143,21 @@ Rule: one optional `ICallHook` on `Configuration` runs once per operation call (
 Why: one hook for editing, observing and tracing in all twelve; the `ActivitySource` and `Meter` types are in the base class library, so the adapter ships in the core assembly with no package. The adapter restores `Activity.Current` after starting its span and writes `traceparent` itself; it accepts an `IMeterFactory`, which is the only provider concept .NET has.
 Where: `call_hook`, `call_observer`, `call_info`, `call_outcome`, `chained_call_hook`, `open_telemetry_call_hook`, `base_api`, `configuration`, `client`, `api/api.mustache`.
 Test: `BaseApiTest.mustache` (`BhvHooks001` to `BhvHooks019`, `BhvHooks021`), `CallHookTest.mustache` (`BhvHooks020`), `ClientTest.mustache` (`BhvHooks010`), `OpenTelemetryCallHookTest.mustache` (`BhvTelemetry001` to `BhvTelemetry014`).
+
+### Idempotency key (D450)
+Rule: `TransportOptionsBuilder.IdempotencyHeader(string?)` names the header; an invalid name is an `ArgumentException` from the setter. `BaseApi.InvokeCallAsync` makes the key once, before the hook starts, and `BuildHeadersAsync` puts the same value on every rebuild (retries and the 401 replay) unless a header of that name is there. The transport's own default headers are not visible to `BaseApi`, so the interface property `IApiClient.IdempotencyHeader` (default `null`) returns the name only when a key is wanted: `DefaultApiClient` returns `null` when its default headers carry the header. A cross-origin redirect drops every header whose name says key, token or secret; the idempotency header is the exception (`IsIdempotencyHeader`), because D450 repeats the key on every hop. A name of the fixed credential set is still dropped.
+Where: `transport_options`, `api_client`, `default_api_client`, `base_api`.
+Test: `BaseApiTest.mustache` (retries066 to retries068), `TransportOptionsTest.mustache` (retries069).
+
+### Retry notification (D451)
+Rule: `ICallObserver.Retry(RetryInfo)` is a default interface method that does nothing, so an observer written before it compiles. `RetryInfo` is a record of `Attempt`, `Delay` (`TimeSpan`), `StatusCode` and `Error`. The retry loop is in the transport, so `IApiClient` has one more overload of `SendRequestAsync` and of `SendStreamingAsync` with `Action<RetryInfo>? onRetry`, whose defaults delegate to the overloads without it; a transport written before them works and reports nothing. `BaseApi.NotifyRetry` swallows what the observer throws. The attempt number counts the sends of one transport call, so it starts at 1 again after the 401 replay.
+Where: `retry_info`, `call_observer`, `chained_call_hook`, `api_client`, `default_api_client`, `base_api`.
+Test: `BaseApiTest.mustache` (hooks026 to hooks028).
+
+### Path in a decode error (D452)
+Rule: the text of the `SerializationException` ends with the path in the shared grammar. `DecodePath` (in `object_serializer.mustache`) reads `JsonException.Path` and follows it through the body, because System.Text.Json writes names without escaping. The library records the path only from the innermost `Deserialize` call, so a converter that decodes with a call of its own must use `DecodePath.Read` or `DecodePath.Below`, and a check on a named property raises `DecodePath.Refuse`; a bare `JsonSerializer.Deserialize` in a converter loses the outer path. The text of the decoder is kept, so a native ` Path: $.x` stays in front of ours. A body that is not JSON, a wrong whole body and a wrong top-level discriminator have no path; a missing required property and a missing or unknown discriminator name the object that lacks it, not a property.
+Where: `object_serializer`, `decode_guard`, `nested_enums`, `models/model`, `models/model_exclusive_union`, `allof_base_converter`.
+Test: `ObjectSerializerTest.mustache` (errors206 to errors208).
 
 ### Test runner and caches (S13, 2026-11-16)
 Rule: spec parallelism is 3 (`junit-platform.properties`); the NuGet cache lives at `/root/.cache/csharp/nuget` (`NUGET_PACKAGES`); do not touch `.github` workflows from this repository.

@@ -9,6 +9,7 @@
 
 import { Vehicle } from "./vehicle.js";
 import { Expose, Transform } from "class-transformer";
+import { invalidField, missingField } from "../decode-path.js";
 import { decodeIntegerField } from "../object-serializer.js";
 
 export class Truck extends Vehicle {
@@ -94,19 +95,24 @@ export class Truck extends Vehicle {
     super.__validate();
     {
       if (this.plate == null) {
-        throw new TypeError("plate is required");
+        throw missingField(this.plate, "plate", "plate is required");
       }
     }
     if (this.vehicleType != null && typeof this.vehicleType !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["vehicleType"],
         `vehicleType must be a string, got ${typeof this.vehicleType}`,
       );
     }
     if (this.plate != null && typeof this.plate !== "string") {
-      throw new TypeError(`plate must be a string, got ${typeof this.plate}`);
+      throw invalidField(
+        ["plate"],
+        `plate must be a string, got ${typeof this.plate}`,
+      );
     }
     if (this.payloadKg != null && typeof this.payloadKg !== "number") {
-      throw new TypeError(
+      throw invalidField(
+        ["payloadKg"],
         `payloadKg must be a number, got ${typeof this.payloadKg}`,
       );
     }
@@ -115,7 +121,8 @@ export class Truck extends Vehicle {
       typeof this.payloadKg === "number" &&
       !Number.isInteger(this.payloadKg)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["payloadKg"],
         `payloadKg must be an integer, got ${this.payloadKg}`,
       );
     }
@@ -124,7 +131,8 @@ export class Truck extends Vehicle {
       ((this.payloadKg as number) < -2147483648 ||
         (this.payloadKg as number) > 2147483647)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["payloadKg"],
         `payloadKg is outside the 32-bit integer range, got ${this.payloadKg}`,
       );
     }

@@ -18,9 +18,9 @@ class DossierTag {
   /// Creates a [DossierTag] from a JSON map.
   factory DossierTag.fromJson(Map<String, dynamic> json) {
     try {
-      return DossierTag(text: json['text'] as String?);
+      return DossierTag(text: decodeAt('text', () => json['text'] as String?));
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for DossierTag: $e', e);
+      throw invalidValue('DossierTag', e);
     }
   }
 

@@ -123,6 +123,8 @@ public class Account {
      * @return this builder
      */
     @JsonProperty("username")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder username(String username) {
       this.username = username;
       return this;

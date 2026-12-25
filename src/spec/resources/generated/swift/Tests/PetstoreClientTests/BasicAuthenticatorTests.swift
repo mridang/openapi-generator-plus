@@ -35,7 +35,10 @@ import Testing
     "basic credentials come from the arguments else the environment and one found in neither names the variable"
   )
   func testBasicCredentialsComeFromTheArgumentsElseTheEnvironment() async throws {
-    let env = ["SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME": "alice", "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD": "s3cret"]
+    let env = [
+      "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME": "alice",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD": "s3cret",
+    ]
     let fromEnvironment = try BasicAuthenticator.fromEnvironment(
       host: "https://api.example.com", username: nil, password: nil, environment: env)
     #expect(await fromEnvironment.authHeaders() == ["Authorization": "Basic YWxpY2U6czNjcmV0"])
@@ -44,7 +47,8 @@ import Testing
     #expect(await mixed.authHeaders() == ["Authorization": "Basic Ym9iOnMzY3JldA=="])
     #expect(
       throws: ConfigurationException.invalidArgument(
-        "Missing the credential 'password': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD environment variable")
+        "Missing the credential 'password': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD environment variable"
+      )
     ) {
       _ = try BasicAuthenticator.fromEnvironment(
         host: "https://api.example.com", username: "alice", password: nil,

@@ -34,7 +34,14 @@ module Petstore::Client
   # raised by +finish+ is swallowed, so the call still returns its result or
   # its own error. A hook never changes the result or the error of the call.
   #
-  # +start+ and +finish+ run inline on the calling thread: they must not block.
+  # An observer can also respond to +retry(info)+. It is called with a {RetryInfo}
+  # once for each retry of the call, before the wait starts, and not for the last
+  # attempt, a retry the time budget refuses, the replay after a 401 or a
+  # redirect. An error it raises is swallowed. An observer without it is told
+  # nothing of a retry.
+  #
+  # +start+, +retry+ and +finish+ run inline on the calling thread: they must not
+  # block.
   #
   # @example A hook that adds a header and times the call
   #   class TimingObserver
@@ -57,6 +64,15 @@ module Petstore::Client
     class ChainObserver
       def initialize(observers)
         @observers = observers
+      end
+
+      def retry(info)
+        # The observers are kept in the order they finish, the reverse of the hooks.
+        @observers.reverse_each do |each|
+          each.retry(info) if each.respond_to?(:retry)
+        rescue StandardError
+          nil
+        end
       end
 
       def finish(outcome)
@@ -94,7 +110,8 @@ module Petstore::Client
     private_constant :ChainObserver, :Chain
 
     # A hook that starts +hooks+ in the order given and finishes their
-    # observers in the reverse order. A hook that returns +nil+ from +start+
+    # observers in the reverse order. A retry is told to the observers that take
+    # it in the order of the hooks. A hook that returns +nil+ from +start+
     # is skipped when finishing; an error raised by the +finish+ of one
     # observer is swallowed and the others still finish.
     #

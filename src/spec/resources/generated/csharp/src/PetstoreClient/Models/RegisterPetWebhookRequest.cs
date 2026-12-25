@@ -59,7 +59,8 @@ public record RegisterPetWebhookRequest : global::System.Text.Json.Serialization
     {
         if (_url is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "Url",
                 "Required property 'Url' on RegisterPetWebhookRequest was null"
             );
         }

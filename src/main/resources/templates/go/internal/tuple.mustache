@@ -12,6 +12,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
+
+	"{{packageName}}/pkg/internal/decodepath"
 )
 
 // Tuple2 is a JSON array of exactly 2 elements, held in fields V0 to V1.
@@ -318,9 +320,12 @@ func arrayElements(data []byte, want int) ([]json.RawMessage, error) {
 // element type can hold nil, because the other SDKs refuse a null element of a non-nullable type.
 func decodeElement[T any](raw json.RawMessage, target *T, index int) error {
 	if bytes.Equal(bytes.TrimSpace(raw), []byte("null")) && !nilable[T]() {
-		return fmt.Errorf("tuple element %d is null, and its type is not nullable", index)
+		return decodepath.AtIndex(fmt.Errorf("tuple element %d is null, and its type is not nullable", index), index)
 	}
-	return json.Unmarshal(raw, target)
+	if err := decodepath.Decode(raw, target); err != nil {
+		return decodepath.AtIndex(err, index)
+	}
+	return nil
 }
 
 // nilable reports whether the type T can hold nil.

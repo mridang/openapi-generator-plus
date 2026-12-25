@@ -232,17 +232,17 @@ func (o *Order) UnmarshalJSON(data []byte) error {
 	}
 	var out Order
 	if value, ok := members["id"]; ok {
-		if err := unmarshalValue(value, &out.Id); err != nil {
+		if err := decodeProperty(value, &out.Id, "id"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["petId"]; ok {
-		if err := unmarshalValue(value, &out.PetId); err != nil {
+		if err := decodeProperty(value, &out.PetId, "petId"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["quantity"]; ok {
-		if err := unmarshalValue(value, &out.Quantity); err != nil {
+		if err := decodeProperty(value, &out.Quantity, "quantity"); err != nil {
 			return err
 		}
 	}
@@ -252,17 +252,17 @@ func (o *Order) UnmarshalJSON(data []byte) error {
 		}
 	}
 	if value, ok := members["shipDate"]; ok {
-		if err := unmarshalValue(value, &out.ShipDate); err != nil {
+		if err := decodeProperty(value, &out.ShipDate, "shipDate"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["status"]; ok {
-		if err := unmarshalValue(value, &out.Status); err != nil {
+		if err := decodeProperty(value, &out.Status, "status"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["complete"]; ok {
-		if err := unmarshalValue(value, &out.Complete); err != nil {
+		if err := decodeProperty(value, &out.Complete, "complete"); err != nil {
 			return err
 		}
 	}

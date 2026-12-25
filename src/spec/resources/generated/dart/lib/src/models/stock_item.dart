@@ -37,29 +37,37 @@ class StockItem {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['priority'] == null) {
-      throw SerializationException(
-        "Missing required field 'priority' for StockItem",
-      );
+      throw missingField(json, 'priority', 'StockItem');
     }
     try {
       return StockItem(
-        priority: Priority.fromJson(json['priority'] as int),
+        priority: decodeAt(
+          'priority',
+          () => Priority.fromJson(json['priority'] as int),
+        ),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         availability: json.containsKey('availability')
-            ? (json['availability'] != null
-                  ? Availability.fromJson(json['availability'] as String)
-                  : null)
-            : Availability.onHold,
-        matrix: json['matrix'] != null
-            ? deserializeArray(
-                json['matrix'] as List,
-                (Object? e) => deserializeArray(e, (Object? e) => readInt32(e)),
+            ? decodeAt(
+                'availability',
+                () => json['availability'] != null
+                    ? Availability.fromJson(json['availability'] as String)
+                    : null,
               )
-            : null,
+            : Availability.onHold,
+        matrix: decodeAt(
+          'matrix',
+          () => json['matrix'] != null
+              ? deserializeArray(
+                  json['matrix'] as List,
+                  (Object? e) =>
+                      deserializeArray(e, (Object? e) => readInt32(e)),
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for StockItem: $e', e);
+      throw invalidValue('StockItem', e);
     }
   }
 

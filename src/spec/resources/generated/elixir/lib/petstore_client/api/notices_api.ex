@@ -190,6 +190,7 @@ defmodule PetstoreClient.Api.NoticesApi do
   @impl true
   def acknowledge_notice_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
@@ -305,6 +306,7 @@ defmodule PetstoreClient.Api.NoticesApi do
   @impl true
   def attach_notice_image_with_http_info(%__MODULE__{} = api, body, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the

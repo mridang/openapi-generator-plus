@@ -39,11 +39,11 @@ class Freeform {
     final additionalProperties = additionalPropertyEntries;
     try {
       return Freeform(
-        label: json['label'] as String?,
+        label: decodeAt('label', () => json['label'] as String?),
         additionalProperties: additionalProperties,
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Freeform: $e', e);
+      throw invalidValue('Freeform', e);
     }
   }
 

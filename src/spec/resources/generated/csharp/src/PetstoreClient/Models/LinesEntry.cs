@@ -59,10 +59,7 @@ public record LinesEntry : global::System.Text.Json.Serialization.IJsonOnDeseria
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
-                ref reader,
-                options
-            );
+            string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "entry" => TypeEnum.Entry,
@@ -115,7 +112,8 @@ public record LinesEntry : global::System.Text.Json.Serialization.IJsonOnDeseria
     {
         if (_lines is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "lines",
                 "Required property 'lines' on LinesEntry was null"
             );
         }

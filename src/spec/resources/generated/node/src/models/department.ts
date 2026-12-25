@@ -9,6 +9,7 @@
 
 import { Employee } from "./employee.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { invalidField, missingField, readField } from "../decode-path.js";
 import { reattachAdditionalProperties } from "../object-serializer.js";
 
 export class Department {
@@ -63,9 +64,11 @@ export class Department {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["lead"],
+      readField(obj, "lead", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["lead"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -95,17 +98,21 @@ export class Department {
   __validate(): void {
     {
       if (this.name == null) {
-        throw new TypeError("name is required");
+        throw missingField(this.name, "name", "name is required");
       }
     }
     if (this.name != null && typeof this.name !== "string") {
-      throw new TypeError(`name must be a string, got ${typeof this.name}`);
+      throw invalidField(
+        ["name"],
+        `name must be a string, got ${typeof this.name}`,
+      );
     }
     if (
       this.lead != null &&
       (typeof this.lead !== "object" || Array.isArray(this.lead))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["lead"],
         `lead must be an object, got ${Array.isArray(this.lead) ? "array" : typeof this.lead}`,
       );
     }

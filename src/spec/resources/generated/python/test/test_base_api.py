@@ -15,6 +15,7 @@ import datetime
 import socket
 import threading
 import time
+import uuid
 from dataclasses import dataclass, field
 from decimal import Decimal
 from email.utils import formatdate
@@ -23,6 +24,7 @@ from typing import Any, Callable, Dict, Iterator, Optional, Union, cast
 from urllib.parse import parse_qsl, urlsplit
 
 from urllib3._collections import HTTPHeaderDict
+from urllib3.exceptions import ProtocolError
 
 from petstore_client.api.base_api import BaseApi, NO_AUTH, _NoAuth
 from petstore_client.api.pet_api import PetApi
@@ -46,7 +48,13 @@ from petstore_client.models.allowance_tier import AllowanceTier
 from petstore_client.models.pet import Pet
 from petstore_client.models.pet_catalog_page import PetCatalogPage
 from petstore_client.page import Page
-from petstore_client.call_hook import CallInfo, CallObserver, CallOutcome
+from petstore_client.call_hook import (
+    CallInfo,
+    CallObserver,
+    CallOutcome,
+    RetryInfo,
+    chain,
+)
 from petstore_client.configuration import Configuration
 from petstore_client.default_api_client import DefaultApiClient
 from petstore_client.transport_options import TransportOptions
@@ -5701,6 +5709,9 @@ class _RecordingHook:
         edit: Optional[Callable[[dict[str, str]], None]] = None,
         fail_start: Optional[Exception] = None,
         fail_finish: Optional[Exception] = None,
+        fail_retry: Optional[Exception] = None,
+        name: str = "hook",
+        log: Optional[list[str]] = None,
     ) -> None:
         self.infos: list[CallInfo] = []
         self.seen: list[dict[str, str]] = []
@@ -5708,17 +5719,29 @@ class _RecordingHook:
         self._edit = edit
         self._fail_start = fail_start
         self._fail_finish = fail_finish
+        self._fail_retry = fail_retry
+        self._name = name
+        self._log = log if log is not None else []
+        self.retries: list[RetryInfo] = []
 
     def start(self, info: CallInfo, headers: dict[str, str]) -> Optional[CallObserver]:
         if self._fail_start is not None:
             raise self._fail_start
+        self._log.append(f"start {self._name}")
         self.infos.append(info)
         self.seen.append(dict(headers))
         if self._edit is not None:
             self._edit(headers)
         return self
 
+    def retry(self, info: RetryInfo) -> None:
+        self._log.append(f"retry {self._name}")
+        self.retries.append(info)
+        if self._fail_retry is not None:
+            raise self._fail_retry
+
     def finish(self, outcome: CallOutcome) -> None:
+        self._log.append(f"finish {self._name}")
         self.outcomes.append(outcome)
         if self._fail_finish is not None:
             raise self._fail_finish
@@ -6141,6 +6164,338 @@ class TestCallHook:
 
         assert hook.infos[0].url == server.url + "/x"
         assert "secret" not in hook.infos[0].url
+
+
+class TestRetryNotification:
+    @pytest.mark.bhv("hooks026")
+    async def test_the_observer_is_told_of_each_retry_before_its_wait_with_the_attempt_the_wait_the_status_and_the_error(
+        self, fake_clock: Any
+    ) -> None:
+        log: list[str] = []
+        waits: list[float] = []
+
+        class _LoggingClock:
+            """The fake clock, with each wait written to the log."""
+
+            now = fake_clock.now
+            monotonic = fake_clock.monotonic
+            sleep = fake_clock.sleep
+
+            async def asleep(self, seconds: float) -> None:
+                log.append("wait")
+                waits.append(seconds)
+                await fake_clock.asleep(seconds)
+
+        pool = _ScriptedPool(
+            _FakeResponse(503, {"retry-after-ms": "250"}),
+            ProtocolError("connection reset"),
+            _FakeResponse(200, {"content-type": "application/json"}, b"{}"),
+        )
+        hook = _RecordingHook(log=log)
+        options = TransportOptions.builder().jitter(False).build()
+        api = _hook_stub(
+            DefaultApiClient(options, pool_manager=pool, clock=_LoggingClock()), hook
+        )
+
+        await _hooked_get(api)
+
+        assert log == [
+            "start hook",
+            "retry hook",
+            "wait",
+            "retry hook",
+            "wait",
+            "finish hook",
+        ]
+        first, second = hook.retries
+        assert first == RetryInfo(
+            attempt=1,
+            delay=datetime.timedelta(milliseconds=250),
+            status_code=503,
+            error=None,
+        )
+        assert (second.attempt, second.delay, second.status_code) == (
+            2,
+            datetime.timedelta(seconds=1),
+            0,
+        )
+        assert isinstance(second.error, NetworkException)
+        assert waits == [0.25, 1.0]
+
+        streamed = _RecordingHook()
+        opened = _ScriptedStreamingClient("application/octet-stream", b"abc", 503, 200)
+        result = await _StreamApi(
+            api_client=opened,
+            config=Configuration(base_url="http://localhost", call_hook=streamed),
+        ).stream(
+            "GET",
+            "/items/blob",
+            request_options=FindPetsByStatusOptions(status="available", max_retries=1),
+        )
+        assert result.data is not None
+        result.data.close()
+        assert [(info.attempt, info.status_code) for info in streamed.retries] == [
+            (1, 503)
+        ]
+
+    @pytest.mark.bhv("hooks027")
+    async def test_a_call_that_is_not_retried_a_redirect_a_401_replay_and_a_retry_the_budget_refuses_give_no_notification(
+        self, scripted: Any
+    ) -> None:
+        calls: list[tuple[str, list[Any], dict[str, Any], int]] = [
+            ("success", [_OK], {}, 1),
+            ("not retryable", [(404, {}, "{}")], {}, 1),
+            ("redirect", [(302, {"Location": "/elsewhere"}, ""), _OK], {}, 2),
+            ("replay after a 401", [(401, {}, "{}"), _OK], {}, 2),
+            (
+                "refused by the budget",
+                [(503, {"Retry-After": "30"}, "{}"), _OK],
+                {"timeout": 5000},
+                1,
+            ),
+        ]
+        for name, script, options, sends in calls:
+            log: list[str] = []
+            hook = _RecordingHook(log=log)
+            server = scripted(*script)
+            try:
+                await _hooked_get(
+                    _hook_api(server, hook, **options), OAuthStubAuthenticator()
+                )
+            except ApiException:
+                pass
+            assert len(server.requests) == sends, name
+            assert hook.retries == [], name
+            assert log == ["start hook", "finish hook"], name
+
+        last = _RecordingHook()
+        failing = scripted((503, _SOON, "{}"))
+        with pytest.raises(ServiceUnavailableException):
+            await _hooked_get(_hook_api(failing, last))
+        assert len(failing.requests) == 3
+        assert [info.attempt for info in last.retries] == [1, 2]
+
+        # The replay after a 401 is a send of its own, so its attempts count from 1 again.
+        replayed = _RecordingHook()
+        server = scripted((503, _SOON, "{}"), (401, {}, "{}"), (503, _SOON, "{}"), _OK)
+        await _hooked_get(_hook_api(server, replayed), OAuthStubAuthenticator())
+        assert [info.attempt for info in replayed.retries] == [1, 1]
+
+    @pytest.mark.bhv("hooks028")
+    async def test_an_error_raised_by_the_retry_notification_is_swallowed_and_a_chain_tells_its_observers_in_the_order_of_the_hooks(
+        self, scripted: Any
+    ) -> None:
+        broken = RuntimeError("observer broke")
+        single = _RecordingHook(fail_retry=broken)
+        server = scripted((503, _SOON, "{}"), (503, _SOON, "{}"), _OK)
+
+        result = await _hooked_get(_hook_api(server, single))
+
+        assert result.status_code == 200
+        assert len(server.requests) == 3
+        assert len(single.retries) == 2
+        assert single.outcomes[0].error is None
+
+        log: list[str] = []
+
+        class _FinishOnly:
+            """An observer that takes no retry notification keeps working and is passed over."""
+
+            def start(
+                self, info: CallInfo, headers: dict[str, str]
+            ) -> Optional[CallObserver]:
+                return self
+
+            def finish(self, outcome: CallOutcome) -> None:
+                log.append("finish plain")
+
+        first = _RecordingHook(name="a", log=log, fail_retry=broken)
+        last = _RecordingHook(name="z", log=log)
+        await _hooked_get(
+            _hook_api(
+                scripted((503, _SOON, "{}"), _OK), chain(first, _FinishOnly(), last)
+            )
+        )
+
+        assert log == [
+            "start a",
+            "start z",
+            "retry a",
+            "retry z",
+            "finish z",
+            "finish plain",
+            "finish a",
+        ]
+        assert last.retries[0] is first.retries[0]
+
+        log.clear()
+        alone = await _hooked_get(
+            _hook_api(scripted((503, _SOON, "{}"), _OK), _FinishOnly())
+        )
+        assert alone.status_code == 200
+        assert log == ["finish plain"]
+
+
+def _keyed_client(pool: Any, builder: Any = None) -> DefaultApiClient:
+    """A client over ``pool`` that names the idempotency header and never really waits long."""
+    options = (
+        (builder or TransportOptions.builder())
+        .idempotency_header("Idempotency-Key")
+        .build()
+    )
+    return DefaultApiClient(options, pool_manager=pool)
+
+
+def _busy() -> "_FakeResponse":
+    return _FakeResponse(503, {"retry-after-ms": "0"})
+
+
+def _done() -> "_FakeResponse":
+    return _FakeResponse(200, {"content-type": "application/json"}, b"{}")
+
+
+async def _send_keyed(
+    api: StubApi,
+    method: str = "POST",
+    auth: Any = None,
+    headers: Optional[dict[str, str]] = None,
+) -> None:
+    await api.call_result(
+        method,
+        "/things",
+        {},
+        {},
+        None,
+        ["application/json"],
+        "application/json",
+        None,
+        auth,
+        request_options=FindPetsByStatusOptions(status="available", headers=headers),
+    )
+
+
+def _sent_keys(pool: "_ScriptedPool") -> list[Optional[str]]:
+    return [_header_of(headers, "Idempotency-Key") for headers in pool.seen_headers]
+
+
+class TestIdempotencyKey:
+    @pytest.mark.bhv("retries066")
+    async def test_a_call_gets_one_generated_idempotency_key_and_every_retry_redirect_and_401_replay_sends_it_again(
+        self,
+    ) -> None:
+        elsewhere = _FakeResponse(307, {"location": "https://other.example/things"})
+        sequences: list[tuple[str, list[_FakeResponse], Any]] = [
+            ("retries", [_busy(), _busy(), _done()], None),
+            ("redirect to another origin", [elsewhere, _done()], None),
+            (
+                "replay after a 401",
+                [_FakeResponse(401, {}), _done()],
+                OAuthStubAuthenticator(),
+            ),
+        ]
+        for name, replies, auth in sequences:
+            pool = _ScriptedPool(*replies)
+            hook = _RecordingHook()
+            builder = TransportOptions.builder().inject_request_id(True)
+
+            await _send_keyed(_hook_stub(_keyed_client(pool, builder), hook), auth=auth)
+
+            keys = _sent_keys(pool)
+            assert len(keys) == len(replies), name
+            assert len(set(keys)) == 1, name
+            key = keys[0] or ""
+            assert uuid.UUID(key).version == 4 and str(uuid.UUID(key)) == key, name
+            assert hook.seen[0]["Idempotency-Key"] == key, name
+            if name == "retries":
+                assert (
+                    len(
+                        {
+                            _header_of(headers, "X-Request-ID")
+                            for headers in pool.seen_headers
+                        }
+                    )
+                    == 3
+                )
+
+        # The hook may replace the key, and its own value is then the one repeated.
+        replacing = _RecordingHook(
+            edit=lambda headers: headers.update({"Idempotency-Key": "from-hook"})
+        )
+        pool = _ScriptedPool(_busy(), _done())
+        await _send_keyed(_hook_stub(_keyed_client(pool), replacing))
+        assert _sent_keys(pool) == ["from-hook", "from-hook"]
+
+        # A credential header stays a credential when it is named as the idempotency header.
+        named = TransportOptions.builder().idempotency_header("Authorization").build()
+        pool = _ScriptedPool(elsewhere, _done())
+        await _send_keyed(_hook_stub(DefaultApiClient(named, pool_manager=pool), None))
+        assert [
+            _header_of(headers, "Authorization") is None
+            for headers in pool.seen_headers
+        ] == [False, True]
+
+    @pytest.mark.bhv("retries067")
+    async def test_an_idempotency_key_of_the_caller_is_kept_in_any_case_of_its_name_and_repeated_on_every_retry(
+        self,
+    ) -> None:
+        name = "Idempotency-Key".upper()
+        mine = {name: "mine"}
+        sources: list[
+            tuple[str, dict[str, str], dict[str, str], dict[str, str], dict[str, str]]
+        ] = [
+            ("transport default", mine, {}, {}, {}),
+            ("configuration default", {}, mine, {}, {}),
+            ("per call", {}, {}, mine, {}),
+            ("pool manager default", {}, {}, {}, mine),
+        ]
+        for source, transport, config, call, owned in sources:
+            pool = _ScriptedPool(_busy(), _busy(), _done())
+            pool.headers = HTTPHeaderDict(owned)
+            hook = _RecordingHook()
+            api = StubApi(
+                api_client=_keyed_client(
+                    pool, TransportOptions.builder().default_headers(transport)
+                ),
+                config=Configuration(
+                    base_url="https://example.test",
+                    default_headers=config,
+                    call_hook=hook,
+                ),
+            )
+
+            await _send_keyed(api, headers=call)
+
+            assert _sent_keys(pool) == ["mine", "mine", "mine"], source
+            for headers in pool.seen_headers:
+                assert [key.lower() for key in headers].count(name.lower()) == 1, source
+            assert "Idempotency-Key" not in hook.seen[0], source
+
+    @pytest.mark.bhv("retries068")
+    async def test_no_idempotency_key_is_added_without_the_option_or_to_a_safe_method_and_each_call_gets_a_new_one(
+        self,
+    ) -> None:
+        async def keys_of(method: str, named: bool = True) -> list[Optional[str]]:
+            pool = _ScriptedPool(_done(), _done())
+            client = (
+                _keyed_client(pool) if named else DefaultApiClient(pool_manager=pool)
+            )
+            api = _hook_stub(client, None)
+            await _send_keyed(api, method)
+            await _send_keyed(api, method)
+            return _sent_keys(pool)
+
+        assert await keys_of("POST", named=False) == [None, None]
+        for safe in (
+            "GET",
+            "HEAD",
+            "OPTIONS",
+            "TRACE",
+        ):
+            assert await keys_of(safe) == [None, None], safe
+        for method in ("POST", "PUT", "PATCH", "DELETE"):
+            keys = await keys_of(method)
+            assert None not in keys, method
+            assert len(set(keys)) == 2, method
 
 
 class _FakeResponse:

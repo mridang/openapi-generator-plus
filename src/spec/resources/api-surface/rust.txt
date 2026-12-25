@@ -1,6 +1,7 @@
 #[non_exhaustive] enum petstore::errors::Error
 #[non_exhaustive] struct petstore::CallInfo
 #[non_exhaustive] struct petstore::CallOutcome<'a>
+#[non_exhaustive] struct petstore::RetryInfo<'a>
 async fn petstore::ApiStreamResponse::read_bounded(self, usize) -> petstore::ApiHttpResponse
 async fn petstore::BodySource::open(&self) -> Result<(petstore::body_source::BodyChunks, Option<u64>)>
 async fn petstore::ByteStream::read_all(&mut self) -> Result<Vec<u8>, Box<dyn Error + Send + Sync>>
@@ -372,6 +373,10 @@ field petstore::Client::tasks: petstore::api::TasksApi
 field petstore::RequestOptions::cancellation_token: Option<tokio_util::CancellationToken>
 field petstore::RequestOptions::max_retries: Option<u32>
 field petstore::RequestOptions::timeout: Option<Duration>
+field petstore::RetryInfo::attempt: u32
+field petstore::RetryInfo::delay: chrono::TimeDelta
+field petstore::RetryInfo::error: Option<&'a dyn Error + 'static>
+field petstore::RetryInfo::status_code: u16
 field petstore::ServerSentEvent::data: T
 field petstore::ServerSentEvent::event: String
 field petstore::ServerSentEvent::id: Option<String>
@@ -1629,6 +1634,7 @@ field petstore::models::WrapperInner::extra: Option<String>
 field petstore::models::WrapperInner::modes: Option<Vec<petstore::models::WrapperInnerModesEnum>>
 fn petstore::ApiClient::clock(&self) -> Arc<dyn petstore::Clock> (provided)
 fn petstore::ApiClient::close(&self) (provided)
+fn petstore::ApiClient::idempotency_header(&self) -> Option<String> (provided)
 fn petstore::ApiClient::is_closed(&self) -> bool (provided)
 fn petstore::ApiClient::jitter(&self) -> bool (provided)
 fn petstore::ApiClient::max_retries(&self) -> u32 (provided)
@@ -1678,6 +1684,7 @@ fn petstore::ByteStream::new(u16, petstore::ResponseHeaders, petstore::BodyStrea
 fn petstore::ByteStream::status_code(&self) -> u16
 fn petstore::CallHook::start(&self, &petstore::CallInfo, &mut HashMap<String, String>) -> Option<Box<dyn petstore::CallObserver>>
 fn petstore::CallObserver::finish(self: Box<Self>, &petstore::CallOutcome<'_>)
+fn petstore::CallObserver::retry(&mut self, &petstore::RetryInfo<'_>) (provided)
 fn petstore::Client::close(&self)
 fn petstore::Client::is_closed(&self) -> bool
 fn petstore::Client::new(Box<dyn petstore::Authenticator>, Option<petstore::TransportOptions>) -> Self
@@ -1809,6 +1816,7 @@ fn petstore::TransportOptions::clock(&self) -> Arc<dyn petstore::Clock>
 fn petstore::TransportOptions::content_decoders(&self) -> &[(String, petstore::ContentDecoder)]
 fn petstore::TransportOptions::default_headers(&self) -> HashMap<String, String>
 fn petstore::TransportOptions::follow_redirects(&self) -> bool
+fn petstore::TransportOptions::idempotency_header(&self) -> Option<&str>
 fn petstore::TransportOptions::idle_timeout(&self) -> Option<i64>
 fn petstore::TransportOptions::inject_request_id(&self) -> bool
 fn petstore::TransportOptions::jitter(&self) -> bool
@@ -1828,6 +1836,7 @@ fn petstore::TransportOptionsBuilder::content_decoder<F>(self, &str, F) -> Self 
 fn petstore::TransportOptionsBuilder::default_header(self, &str, &str) -> Self
 fn petstore::TransportOptionsBuilder::default_headers(self, HashMap<String, String>) -> Self
 fn petstore::TransportOptionsBuilder::follow_redirects(self, bool) -> Self
+fn petstore::TransportOptionsBuilder::idempotency_header(self, &str) -> Self
 fn petstore::TransportOptionsBuilder::idle_timeout(self, Option<i64>) -> Self
 fn petstore::TransportOptionsBuilder::inject_request_id(self, bool) -> Self
 fn petstore::TransportOptionsBuilder::jitter(self, bool) -> Self
@@ -6996,9 +7005,13 @@ impl serde::Serialize for petstore::models::Wrapper
 impl serde::Serialize for petstore::models::WrapperInner
 impl serde::Serialize for petstore::models::WrapperInnerModesEnum
 impl<'a> Clone for petstore::CallOutcome<'a>
+impl<'a> Clone for petstore::RetryInfo<'a>
 impl<'a> Copy for petstore::CallOutcome<'a>
+impl<'a> Copy for petstore::RetryInfo<'a>
 impl<'a> Debug for petstore::CallOutcome<'a>
+impl<'a> Debug for petstore::RetryInfo<'a>
 impl<'a> TrivialClone for petstore::CallOutcome<'a>
+impl<'a> TrivialClone for petstore::RetryInfo<'a>
 impl<'de> serde::Deserialize<'de> for petstore::JsonValue
 impl<'de> serde::Deserialize<'de> for petstore::SecretString
 impl<'de> serde::Deserialize<'de> for petstore::date_time::DateTime
@@ -7945,6 +7958,7 @@ variant petstore::errors::ApiErrorKind::UnsupportedMediaType(petstore::errors::A
 variant petstore::errors::ConfigurationException::InvalidArgument(String)
 variant petstore::errors::ConfigurationException::InvalidCaCertificate(String)
 variant petstore::errors::ConfigurationException::InvalidContentDecoderName(String)
+variant petstore::errors::ConfigurationException::InvalidIdempotencyHeader(String)
 variant petstore::errors::ConfigurationException::InvalidIdleTimeout(i64)
 variant petstore::errors::ConfigurationException::InvalidMaxResponseBytes(u64)
 variant petstore::errors::ConfigurationException::InvalidProxy(String)

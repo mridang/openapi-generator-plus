@@ -139,8 +139,8 @@ class OpenTelemetryCallHookTest {
   @Test
   @Tag("telemetry002")
   @DisplayName(
-      "a 2xx response sets the method, URL template, server address and status code and leaves the"
-          + " span status unset")
+      "a 2xx response sets the method, URL template, server address and status code on the span and"
+          + " leaves the span status unset")
   void a2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeSpanUnset() {
     run(
         OpenTelemetryCallHook.create(otel),

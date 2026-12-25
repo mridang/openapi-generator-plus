@@ -24,12 +24,12 @@ pub(crate) mod event_stream;
 /* The carriers of a JSON Lines response and of a server-sent events response. */
 pub mod json_lines_stream;
 /* The lazy items and pages of a paged list, and the parser of the Link header it follows. */
-pub mod api_http_response;
-pub mod api_result;
-pub mod api_stream_response;
 pub(crate) mod link_header;
 pub mod paginator;
 /* The settings of one `request` call on the client. */
+pub mod api_http_response;
+pub mod api_result;
+pub mod api_stream_response;
 pub mod request_options;
 pub mod server_sent_event;
 pub mod sse_stream;
@@ -80,6 +80,8 @@ pub mod open_telemetry_call_hook;
 /* Serde helper that (de)serialises `format: duration` fields as protobuf-JSON
  * `google.protobuf.Duration` strings ("<seconds>s", e.g. "3600s"). */
 pub mod proto_duration;
+/* Internal: finds the path of the property that failed to decode (D452). */
+pub(crate) mod decode_path;
 /* Internal (de)serialization helpers used by the generated API modules. These
  * traffic in `serde_json` types and must not appear in the public API. */
 pub(crate) mod object_serializer;
@@ -100,7 +102,7 @@ pub use api_stream_response::{ApiStreamResponse, BodyStream};
 pub use auth::Authenticator;
 pub use body_source::BodySource;
 pub use byte_stream::ByteStream;
-pub use call_hook::{CallCancelled, CallHook, CallInfo, CallObserver, CallOutcome};
+pub use call_hook::{CallCancelled, CallHook, CallInfo, CallObserver, CallOutcome, RetryInfo};
 pub use client::Client;
 pub use client::ClientTrait;
 pub use clock::{Clock, SystemClock};

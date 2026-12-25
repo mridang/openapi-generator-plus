@@ -23,6 +23,9 @@ defmodule PetstoreClient.DefaultApiClient do
     2. Caller-provided headers (from `BaseApi` - includes config defaults, auth, operation headers)
     3. `TransportOptions.user_agent` - injected if not already set
     4. `TransportOptions.inject_request_id` - injected if not already set
+
+  The idempotency key (`TransportOptions.idempotency_header`) belongs to the call
+  and not to an attempt, so `BaseApi` adds it once to the caller-provided headers.
   """
 
   import Bitwise
@@ -1649,7 +1652,7 @@ defmodule PetstoreClient.DefaultApiClient do
 
               stripped_headers =
                 if cross_origin do
-                  strip_sensitive_headers(headers)
+                  strip_sensitive_headers(headers, client.transport_options.idempotency_header)
                 else
                   headers
                 end
@@ -1828,13 +1831,16 @@ defmodule PetstoreClient.DefaultApiClient do
   # The static list plus the redaction rule (S15): a header whose name contains
   # key, token or secret carries a credential, wherever it came from (a
   # default header, a custom authenticator), so it does not follow a
-  # cross-origin hop either.
-  defp strip_sensitive_headers(headers) when is_map(headers) do
+  # cross-origin hop either. The idempotency key belongs to the call and follows
+  # it, so the words of its name do not make it a credential.
+  defp strip_sensitive_headers(headers, idempotency_header) when is_map(headers) do
+    kept = String.downcase(idempotency_header || "")
+
     Enum.reject(headers, fn {k, _v} ->
       lowered = String.downcase(to_string(k))
 
       lowered in @sensitive_redirect_headers or
-        String.contains?(lowered, ["key", "secret", "token"])
+        (lowered != kept and String.contains?(lowered, ["key", "secret", "token"]))
     end)
     |> Map.new()
   end
@@ -2310,7 +2316,10 @@ defmodule PetstoreClient.DefaultApiClient do
     end)
   end
 
-  defp generate_uuid do
+  @doc false
+  # A random UUID version 4 in lower-case hyphenated form.
+  @spec generate_uuid() :: String.t()
+  def generate_uuid do
     <<a::32, b::16, _::4, c::12, _::2, d::62>> = :crypto.strong_rand_bytes(16)
 
     :io_lib.format(

@@ -16,6 +16,9 @@ use std::fmt;
 #[derive(Debug)]
 pub struct SerializationException {
     message: String,
+    /// How many bytes at the end of the message are the path of the property that
+    /// failed to decode; zero when the message names none.
+    path_len: usize,
     cause: Option<Box<dyn std::error::Error + Send + Sync>>,
     /// The response and request a decoding failure belongs to, boxed so the
     /// error stays small in every `Result` that carries it.
@@ -37,9 +40,18 @@ impl SerializationException {
     pub fn new(message: String, cause: Option<Box<dyn std::error::Error + Send + Sync>>) -> Self {
         Self {
             message,
+            path_len: 0,
             cause,
             context: None,
         }
+    }
+
+    /// Ends the message with `path`, the written path of the property that failed
+    /// to decode (D452). An empty path changes nothing.
+    pub(crate) fn at(mut self, path: &str) -> Self {
+        self.message.push_str(path);
+        self.path_len = path.len();
+        self
     }
 
     /// Records the response whose body could not be decoded: its status, its
@@ -109,8 +121,10 @@ impl SerializationException {
 
 impl fmt::Display for SerializationException {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        /* The path ends the whole text, after the cause, as it ends the message. */
+        let (text, path) = self.message.split_at(self.message.len() - self.path_len);
         match &self.cause {
-            Some(cause) => write!(f, "{}: {}", self.message, cause),
+            Some(cause) => write!(f, "{}: {}{}", text, cause, path),
             None => write!(f, "{}", self.message),
         }
     }

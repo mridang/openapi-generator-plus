@@ -31,9 +31,7 @@ class AddPetPhotosRequest {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['files'] == null) {
-      throw SerializationException(
-        "Missing required field 'files' for AddPetPhotosRequest",
-      );
+      throw missingField(json, 'files', 'AddPetPhotosRequest');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -41,25 +39,25 @@ class AddPetPhotosRequest {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['metadata'] == null) {
-      throw SerializationException(
-        "Missing required field 'metadata' for AddPetPhotosRequest",
-      );
+      throw missingField(json, 'metadata', 'AddPetPhotosRequest');
     }
     try {
       return AddPetPhotosRequest(
-        files: deserializeArray(
-          json['files'] as List,
-          (Object? e) => e as Uint8List,
+        files: decodeAt(
+          'files',
+          () => deserializeArray(
+            json['files'] as List,
+            (Object? e) => e as Uint8List,
+          ),
         ),
-        metadata: PhotoMetadata.fromJson(
-          json['metadata'] as Map<String, dynamic>,
+        metadata: decodeAt(
+          'metadata',
+          () =>
+              PhotoMetadata.fromJson(json['metadata'] as Map<String, dynamic>),
         ),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for AddPetPhotosRequest: $e',
-        e,
-      );
+      throw invalidValue('AddPetPhotosRequest', e);
     }
   }
 

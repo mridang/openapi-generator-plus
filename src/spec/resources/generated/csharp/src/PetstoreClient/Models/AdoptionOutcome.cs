@@ -59,7 +59,8 @@ public record AdoptionOutcome : global::System.Text.Json.Serialization.IJsonOnDe
     {
         if (_result is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "result",
                 "Required property 'result' on AdoptionOutcome was null"
             );
         }

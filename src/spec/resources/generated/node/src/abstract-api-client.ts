@@ -21,6 +21,7 @@ import { ResponseTooLargeException } from "./errors/response-too-large-exception
 import { StreamException } from "./errors/stream-exception.js";
 import type { ApiHttpResponse } from "./api-http-response.js";
 import { ApiStreamResponse } from "./api-stream-response.js";
+import { Temporal } from "temporal-polyfill";
 import { ResponseHeaders, readRetryAfter } from "./response-headers.js";
 import { BodySource } from "./body-source.js";
 import type { OpenedBody } from "./body-source.js";
@@ -57,6 +58,14 @@ export const SENSITIVE_HEADER_NAMES: ReadonlySet<string> = new Set<string>([
   "x-api-key",
   "x-internal-key",
   "x-legacy'n&key",
+]);
+
+/** The upper-case methods that never get an idempotency key, because they are safe to repeat. */
+const SAFE_METHODS: ReadonlySet<string> = new Set<string>([
+  "GET",
+  "HEAD",
+  "OPTIONS",
+  "TRACE",
 ]);
 
 /** What one read of a response body settles with: a chunk, or the end of the body. */
@@ -146,6 +155,9 @@ class Deadline {
  * 2. Caller-provided headers (from BaseApi -- includes config defaults, auth, operation headers)
  * 3. {@link TransportOptions.userAgent} -- injected if not already set
  * 4. {@link TransportOptions.injectRequestId} -- injected if not already set
+ *
+ * The idempotency key ({@link TransportOptions.idempotencyHeader}) belongs to the call and not to
+ * an attempt, so `BaseApi` adds it once (`idempotencyHeaders`).
  */
 export abstract class AbstractApiClient implements ApiClient {
   protected readonly transportOptions: TransportOptions;
@@ -460,6 +472,30 @@ export abstract class AbstractApiClient implements ApiClient {
   }
 
   /**
+   * The generated idempotency key of one new call, as a header map: empty when no
+   * idempotency header is named in the options, the method is safe to repeat or a
+   * default header has that name. The API objects call it once per call and send
+   * the same map on every attempt.
+   *
+   * @internal
+   * @param method the HTTP method of the call
+   * @returns the header that carries the key, or no header
+   */
+  idempotencyHeaders(method: string): Record<string, string> {
+    const name = this.transportOptions.idempotencyHeader;
+    if (
+      name === null ||
+      SAFE_METHODS.has(method.toUpperCase()) ||
+      Object.keys(this.transportOptions.defaultHeaders).some(
+        (key) => key.toLowerCase() === name.toLowerCase(),
+      )
+    ) {
+      return {};
+    }
+    return { [name]: globalThis.crypto.randomUUID() };
+  }
+
+  /**
    * The per-call options with the client-level cancellation token merged into
    * their `signal`, so either one cancels the call, the body of a stream
    * included for as long as it is open.
@@ -661,6 +697,14 @@ export abstract class AbstractApiClient implements ApiClient {
       ) {
         return finish();
       }
+      options?.onRetry?.({
+        attempt: attemptNumber + 1,
+        delay: Temporal.Duration.from({
+          nanoseconds: Math.round(delay * 1_000_000),
+        }),
+        statusCode: response?.statusCode ?? 0,
+        error: response == null ? failure : null,
+      });
       if (response != null && discard != null) {
         await discard(response);
         /* The released response can no longer be returned: if the budget ends
@@ -1736,7 +1780,7 @@ export abstract class AbstractApiClient implements ApiClient {
 
           const redirectHeaders: Record<string, string> = {};
           for (const [k, v] of Object.entries(currentHeaders)) {
-            if (crossOrigin && AbstractApiClient.isCredentialHeader(k)) {
+            if (crossOrigin && this.isCredentialHeader(k)) {
               continue;
             }
             if (
@@ -2815,11 +2859,19 @@ export abstract class AbstractApiClient implements ApiClient {
   /**
    * Whether a header must not follow a redirect to another origin: a name in
    * SENSITIVE_HEADER_NAMES, or one that contains key, token or secret
-   * (D288), whether the call, a default or an authenticator set it.
+   * (D288), whether the call, a default or an authenticator set it. The named
+   * idempotency header is told by the first rule only: the key belongs to the
+   * call and follows it (D450).
    */
-  private static isCredentialHeader(name: string): boolean {
+  private isCredentialHeader(name: string): boolean {
     const lower = name.toLowerCase();
-    return SENSITIVE_HEADER_NAMES.has(lower) || /key|secret|token/.test(lower);
+    if (SENSITIVE_HEADER_NAMES.has(lower)) {
+      return true;
+    }
+    return (
+      lower !== this.transportOptions.idempotencyHeader?.toLowerCase() &&
+      /key|secret|token/.test(lower)
+    );
   }
 
   /**

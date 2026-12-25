@@ -47,7 +47,8 @@ public struct PetHousingUpdate: Codable, @unchecked Sendable {
       }
     }
     let rawData = try ObjectSerializer.encodeToData(data)
-    let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
+    let disc = try ObjectSerializer.decodeDiscriminator(
+      rawData, as: DiscriminatorHelper.self, at: decoder.codingPath)
 
     if disc.value == nil {
       throw DecodingError.dataCorrupted(
@@ -59,7 +60,8 @@ public struct PetHousingUpdate: Codable, @unchecked Sendable {
     }
     switch disc.value ?? "" {
     case "kennel":
-      let v = try ObjectSerializer.decodeFromData(rawData, as: PetKennelUpdate.self)
+      let v = try ObjectSerializer.decodeVariant(
+        rawData, as: PetKennelUpdate.self, at: decoder.codingPath)
       self._value = v
       return
     default:

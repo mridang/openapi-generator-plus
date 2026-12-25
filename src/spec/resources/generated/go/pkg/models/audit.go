@@ -99,17 +99,17 @@ func (o *Audit) UnmarshalJSON(data []byte) error {
 	}
 	var out Audit
 	if value, ok := members["tags"]; ok {
-		if err := unmarshalValue(value, &out.Tags); err != nil {
+		if err := decodeProperty(value, &out.Tags, "tags"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["score"]; ok {
-		if err := unmarshalValue(value, &out.Score); err != nil {
+		if err := decodeProperty(value, &out.Score, "score"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["payload"]; ok {
-		if err := unmarshalValue(value, &out.Payload); err != nil {
+		if err := decodeProperty(value, &out.Payload, "payload"); err != nil {
 			return err
 		}
 	}

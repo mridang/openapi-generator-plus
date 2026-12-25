@@ -23,18 +23,21 @@ class NestedMapHolder {
   factory NestedMapHolder.fromJson(Map<String, dynamic> json) {
     try {
       return NestedMapHolder(
-        scopes: json['scopes'] != null
-            ? deserializeMap(
-                json['scopes'] as Map<String, dynamic>,
-                (Object? e) => deserializeMap(
-                  e,
-                  (Object? e) => Tag.fromJson(e as Map<String, dynamic>),
-                ),
-              )
-            : null,
+        scopes: decodeAt(
+          'scopes',
+          () => json['scopes'] != null
+              ? deserializeMap(
+                  json['scopes'] as Map<String, dynamic>,
+                  (Object? e) => deserializeMap(
+                    e,
+                    (Object? e) => Tag.fromJson(e as Map<String, dynamic>),
+                  ),
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for NestedMapHolder: $e', e);
+      throw invalidValue('NestedMapHolder', e);
     }
   }
 

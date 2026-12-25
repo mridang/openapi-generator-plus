@@ -48,11 +48,11 @@ class Blobs {
     );
     try {
       return Blobs(
-        label: json['label'] as String?,
+        label: decodeAt('label', () => json['label'] as String?),
         additionalProperties: additionalProperties,
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Blobs: $e', e);
+      throw invalidValue('Blobs', e);
     }
   }
 

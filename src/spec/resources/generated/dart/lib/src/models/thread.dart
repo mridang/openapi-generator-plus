@@ -18,9 +18,9 @@ class Thread {
   /// Creates a [Thread] from a JSON map.
   factory Thread.fromJson(Map<String, dynamic> json) {
     try {
-      return Thread(topic: json['topic'] as String?);
+      return Thread(topic: decodeAt('topic', () => json['topic'] as String?));
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Thread: $e', e);
+      throw invalidValue('Thread', e);
     }
   }
 

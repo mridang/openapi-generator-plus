@@ -40,23 +40,27 @@ class Reading {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['level'] == null) {
-      throw SerializationException(
-        "Missing required field 'level' for Reading",
-      );
+      throw missingField(json, 'level', 'Reading');
     }
     try {
       return Reading(
-        level: ReadingLevel.fromJson(json['level']),
-        shape: json['shape'] != null
-            ? ReadingShape.fromJson(json['shape'])
-            : null,
-        inlineLevel: json['inlineLevel'] != null
-            ? ReadingInlineLevel.fromJson(json['inlineLevel'])
-            : null,
-        nothing: json['nothing'] as Object?,
+        level: decodeAt('level', () => ReadingLevel.fromJson(json['level'])),
+        shape: decodeAt(
+          'shape',
+          () => json['shape'] != null
+              ? ReadingShape.fromJson(json['shape'])
+              : null,
+        ),
+        inlineLevel: decodeAt(
+          'inlineLevel',
+          () => json['inlineLevel'] != null
+              ? ReadingInlineLevel.fromJson(json['inlineLevel'])
+              : null,
+        ),
+        nothing: decodeAt('nothing', () => json['nothing'] as Object?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Reading: $e', e);
+      throw invalidValue('Reading', e);
     }
   }
 

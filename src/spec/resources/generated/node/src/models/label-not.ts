@@ -9,6 +9,7 @@
 
 import { LabelFilter } from "./label-filter.js";
 import { Expose, Transform } from "class-transformer";
+import { missingField, readField } from "../decode-path.js";
 import { ObjectSerializer } from "../object-serializer.js";
 
 export class LabelNot {
@@ -60,7 +61,9 @@ export class LabelNot {
       const wire = (obj as Record<string, unknown>)["not"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, LabelFilter);
+        : readField(obj, "not", () =>
+            ObjectSerializer.deserialize(wire, LabelFilter),
+          );
     },
     { toClassOnly: true },
   )
@@ -90,7 +93,7 @@ export class LabelNot {
   __validate(): void {
     {
       if (this.not == null) {
-        throw new TypeError("not is required");
+        throw missingField(this.not, "not", "not is required");
       }
     }
   }

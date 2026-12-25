@@ -21,11 +21,13 @@ class PetKeeperUpdate {
     try {
       return PetKeeperUpdate(
         phone: json.containsKey('phone')
-            ? PatchValue.ofNullable(json['phone'] as String?)
+            ? PatchValue.ofNullable(
+                decodeAt('phone', () => json['phone'] as String?),
+              )
             : const PatchValue.absent(),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for PetKeeperUpdate: $e', e);
+      throw invalidValue('PetKeeperUpdate', e);
     }
   }
 

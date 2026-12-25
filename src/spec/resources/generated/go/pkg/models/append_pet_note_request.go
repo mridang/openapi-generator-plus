@@ -85,12 +85,12 @@ func (o *AppendPetNoteRequest) UnmarshalJSON(data []byte) error {
 	}
 	var out AppendPetNoteRequest
 	if value, ok := members["note"]; ok {
-		if err := unmarshalValue(value, &out.Note); err != nil {
+		if err := decodeProperty(value, &out.Note, "note"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["pinned"]; ok {
-		if err := unmarshalValue(value, &out.Pinned); err != nil {
+		if err := decodeProperty(value, &out.Pinned, "pinned"); err != nil {
 			return err
 		}
 	}

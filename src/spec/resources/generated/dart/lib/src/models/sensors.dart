@@ -42,11 +42,11 @@ class Sensors {
     );
     try {
       return Sensors(
-        site: json['site'] as String?,
+        site: decodeAt('site', () => json['site'] as String?),
         additionalProperties: additionalProperties,
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Sensors: $e', e);
+      throw invalidValue('Sensors', e);
     }
   }
 

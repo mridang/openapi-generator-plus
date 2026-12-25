@@ -85,12 +85,12 @@ func (o *PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescript
 	}
 	var out PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 	if value, ok := members["label"]; ok {
-		if err := unmarshalValue(value, &out.Label); err != nil {
+		if err := decodeProperty(value, &out.Label, "label"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["note"]; ok {
-		if err := unmarshalValue(value, &out.Note); err != nil {
+		if err := decodeProperty(value, &out.Note, "note"); err != nil {
 			return err
 		}
 	}

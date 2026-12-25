@@ -263,11 +263,13 @@ public class BaseApiTest
             string contentType = "application/json",
             IAuthenticator? auth = null,
             Dictionary<string, string>? headerParams = null,
+            string method = "get",
+            Dictionary<string, string>? extraHeaders = null,
             CancellationToken cancellationToken = default
         )
         {
             return InvokeApiForResultAsync<T>(
-                "get",
+                method,
                 path,
                 queryParams ?? [],
                 headerParams ?? [],
@@ -278,6 +280,7 @@ public class BaseApiTest
                 auth,
                 operationId: "spec_Operation-id",
                 urlTemplate: "/items/{id}",
+                extraHeaders: extraHeaders,
                 cancellationToken: cancellationToken
             );
         }
@@ -399,6 +402,286 @@ public class BaseApiTest
                 .ConfigureAwait(false);
             return new HttpResponseMessage(System.Net.HttpStatusCode.OK);
         }
+    }
+
+    /* Answers each request with the next step of a script, the last one again and again: a
+       status, or an exception to throw. A 307 goes to another origin. Every answer asks for a
+       wait of RetryAfterMs. */
+    private sealed class StepHandler(params object[] script) : HttpMessageHandler
+    {
+        public int RetryAfterMs { get; init; } = 1;
+
+        public List<string?> Keys { get; } = [];
+
+        public string KeyHeader { get; init; } = "Idempotency-Key";
+
+        protected override global::System.Threading.Tasks.Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            object step = script[Math.Min(Keys.Count, script.Length - 1)];
+            Keys.Add(
+                request.Headers.TryGetValues(KeyHeader, out var values)
+                    ? string.Join(",", values)
+                    : null
+            );
+            if (step is Exception failure)
+            {
+                throw failure;
+            }
+            var response = new HttpResponseMessage((System.Net.HttpStatusCode)step)
+            {
+                Content = new StringContent("{}", Encoding.UTF8, "application/json"),
+            };
+            response.Headers.Add(
+                "Retry-After-Ms",
+                RetryAfterMs.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            );
+            if ((int)step == 307)
+            {
+                response.Headers.Location = new Uri("http://other.example.com/moved");
+            }
+            return global::System.Threading.Tasks.Task.FromResult(response);
+        }
+    }
+
+    private static DefaultApiClient Keyed(
+        HttpMessageHandler handler,
+        string? name = "Idempotency-Key"
+    ) =>
+        new(TransportOptions.Builder().HttpMessageHandler(handler).IdempotencyHeader(name).Build());
+
+    private static bool IsVersion4(string? key) =>
+        Guid.TryParseExact(key, "D", out Guid parsed)
+        && parsed.Version == 4
+        && key == parsed.ToString();
+
+    [Fact(
+        DisplayName = "a generated idempotency key is sent once per call and repeated on every retry"
+    )]
+    [Trait("bhv", "retries066")]
+    public async global::System.Threading.Tasks.Task AGeneratedIdempotencyKeyIsSentOncePerCallAndRepeatedOnEveryRetry()
+    {
+        var retried = new StepHandler(503, 503, 200);
+        var moved = new StepHandler(503, 307, 200);
+        var replayed = new StepHandler(401, 503, 200);
+        var hook = new RecordingHook();
+
+        _ = await Hooked(Keyed(retried), hook).CallAsync<object>("/items/7", method: "post");
+        _ = await Hooked(Keyed(moved), null).CallAsync<object>("/items/7", method: "DELETE");
+        _ = await Hooked(Keyed(replayed), null)
+            .CallAsync<object>("/items/7", method: "PUT", auth: new RefreshableAuthenticator());
+
+        foreach (StepHandler handler in new[] { retried, moved, replayed })
+        {
+            Assert.Equal(3, handler.Keys.Count);
+            Assert.True(IsVersion4(handler.Keys[0]), handler.Keys[0]);
+            Assert.Single(handler.Keys.Distinct());
+        }
+        /* The key is made before the hook starts, so the hook sees it. */
+        Assert.Equal(retried.Keys[0], Assert.Single(hook.SeenHeaders)["Idempotency-Key"]);
+
+        var replaced = new StepHandler(503, 200);
+        var replacing = new RecordingHook
+        {
+            Edit = headers => headers["Idempotency-Key"] = "from-hook",
+        };
+        _ = await Hooked(Keyed(replaced), replacing).CallAsync<object>("/items/7", method: "POST");
+        Assert.Equal(["from-hook", "from-hook"], replaced.Keys);
+    }
+
+    [Theory(
+        DisplayName = "an idempotency key the caller sends is kept whatever its case and repeated on every retry"
+    )]
+    [Trait("bhv", "retries067")]
+    [InlineData("transport")]
+    [InlineData("configuration")]
+    [InlineData("call")]
+    public async global::System.Threading.Tasks.Task AnIdempotencyKeyTheCallerSendsIsKeptWhateverItsCaseAndRepeatedOnEveryRetry(
+        string place
+    )
+    {
+        var handler = new StepHandler(503, 503, 200);
+        var mine = new Dictionary<string, string> { ["IDEMPOTENCY-key"] = "mine" };
+        TransportOptionsBuilder transport = TransportOptions
+            .Builder()
+            .HttpMessageHandler(handler)
+            .IdempotencyHeader("Idempotency-Key");
+        if (place == "transport")
+        {
+            transport.DefaultHeaders(mine);
+        }
+        var api = new HookedApi(
+            new DefaultApiClient(transport.Build()),
+            new Configuration("http://localhost", place == "configuration" ? mine : null)
+        );
+
+        _ = await api.CallAsync<object>(
+            "/items/7",
+            method: "POST",
+            extraHeaders: place == "call" ? mine : null
+        );
+
+        Assert.Equal(["mine", "mine", "mine"], handler.Keys);
+    }
+
+    [Fact(
+        DisplayName = "no idempotency key is added without the option or to a safe method and each call gets its own"
+    )]
+    [Trait("bhv", "retries068")]
+    public async global::System.Threading.Tasks.Task NoIdempotencyKeyIsAddedWithoutTheOptionOrToASafeMethodAndEachCallGetsItsOwn()
+    {
+        var unset = new StepHandler(503, 200);
+        var safe = new StepHandler(200);
+        var twice = new StepHandler(200);
+
+        _ = await Hooked(Keyed(unset, null), null).CallAsync<object>("/items/7", method: "POST");
+        foreach (string method in new[] { "GET", "HEAD", "OPTIONS", "TRACE", "get" })
+        {
+            _ = await Hooked(Keyed(safe), null).CallAsync<object>("/items/7", method: method);
+        }
+        HookedApi api = Hooked(Keyed(twice), null);
+        _ = await api.CallAsync<object>("/items/7", method: "POST");
+        _ = await api.CallAsync<object>("/items/7", method: "POST");
+
+        Assert.Equal([null, null], unset.Keys);
+        Assert.Equal(5, safe.Keys.Count);
+        Assert.All(safe.Keys, Assert.Null);
+        Assert.All(twice.Keys, key => Assert.True(IsVersion4(key), key));
+        Assert.Equal(2, twice.Keys.Distinct().Count());
+    }
+
+    /* Records what the observer is told, in order. */
+    private sealed class RetryProbe(string name, List<string> log) : ICallHook, ICallObserver
+    {
+        public List<RetryInfo> Retries { get; } = [];
+
+        public Action<RetryInfo>? OnRetry { get; init; }
+
+        public ICallObserver? Start(CallInfo info, IDictionary<string, string> headers) => this;
+
+        public void Retry(RetryInfo info)
+        {
+            Retries.Add(info);
+            log.Add("retry " + name);
+            OnRetry?.Invoke(info);
+        }
+
+        public void Finish(CallOutcome outcome) =>
+            log.Add("finish " + name + " " + outcome.StatusCode);
+    }
+
+    [Fact(
+        DisplayName = "the observer is told of each retry before its wait with the attempt the wait the status and the error"
+    )]
+    [Trait("bhv", "hooks026")]
+    public async global::System.Threading.Tasks.Task TheObserverIsToldOfEachRetryBeforeItsWaitWithTheAttemptTheWaitTheStatusAndTheError()
+    {
+        var clock = new FakeTimeProvider();
+        var handler = new StepHandler(503, new HttpRequestException("reset"), 200)
+        {
+            RetryAfterMs = 1250,
+        };
+        var log = new List<string>();
+        var atNotification = new List<(int Sent, bool Waited)>();
+        var probe = new RetryProbe("a", log)
+        {
+            OnRetry = info =>
+                atNotification.Add((handler.Keys.Count, clock.Sleeps.Contains(info.Delay))),
+        };
+        var transport = new DefaultApiClient(
+            TransportOptions
+                .Builder()
+                .HttpMessageHandler(handler)
+                .TimeProvider(clock)
+                .Jitter(false)
+                .Build()
+        );
+
+        await clock.DriveAsync(Hooked(transport, probe).CallAsync<object>("/items/7"));
+
+        Assert.Equal(2, probe.Retries.Count);
+        Assert.Equal(
+            new RetryInfo(1, TimeSpan.FromMilliseconds(1250), 503, null),
+            probe.Retries[0]
+        );
+        Assert.Equal(2, probe.Retries[1].Attempt);
+        Assert.Equal(TimeSpan.FromSeconds(1), probe.Retries[1].Delay);
+        Assert.Equal(0, probe.Retries[1].StatusCode);
+        Assert.IsType<NetworkException>(probe.Retries[1].Error);
+        Assert.Equal([(1, false), (2, false)], atNotification);
+        Assert.Equal(["retry a", "retry a", "finish a 200"], log);
+
+        /* A streamed call reports its retries the same way. */
+        var streaming = new RetryProbe("b", []);
+        var api = new TestableApi(
+            Keyed(new StepHandler(503, 200)),
+            new Configuration("http://localhost", null, streaming)
+        );
+        await using ByteStream streamed = (await api.StreamAsync("GET", "/items/blob")).Data!;
+        Assert.Equal(
+            new RetryInfo(1, TimeSpan.FromMilliseconds(1), 503, null),
+            Assert.Single(streaming.Retries)
+        );
+    }
+
+    [Fact(
+        DisplayName = "a call that is not retried a replay a redirect and a refused retry give no retry notification"
+    )]
+    [Trait("bhv", "hooks027")]
+    public async global::System.Threading.Tasks.Task ACallThatIsNotRetriedAReplayARedirectAndARefusedRetryGiveNoRetryNotification()
+    {
+        /* The wait a 429 asks for is longer than the whole timeout, so the time budget refuses it. */
+        foreach (object[] script in new object[][] { [200], [404], [401, 200], [307, 200], [429] })
+        {
+            var handler = new StepHandler(script) { RetryAfterMs = 50_000 };
+            var probe = new RetryProbe("a", []);
+            var transport = new DefaultApiClient(
+                TransportOptions.Builder().HttpMessageHandler(handler).Timeout(20_000).Build()
+            );
+
+            _ = await Record.ExceptionAsync(() =>
+                Hooked(transport, probe)
+                    .CallAsync<object>("/items/7", auth: new RefreshableAuthenticator())
+            );
+
+            Assert.Equal(script.Length, handler.Keys.Count);
+            Assert.Empty(probe.Retries);
+        }
+
+        /* The last attempt is not followed by a wait, so it is not told either. */
+        var failing = new StepHandler(503);
+        var last = new RetryProbe("a", []);
+        _ = await Assert.ThrowsAnyAsync<ApiException>(() =>
+            Hooked(Keyed(failing), last).CallAsync<object>("/items/7")
+        );
+        Assert.Equal(3, failing.Keys.Count);
+        Assert.Equal([1, 2], last.Retries.Select(info => info.Attempt));
+    }
+
+    [Fact(
+        DisplayName = "an error from a retry notification is swallowed and a chain tells its observers in hook order"
+    )]
+    [Trait("bhv", "hooks028")]
+    public async global::System.Threading.Tasks.Task AnErrorFromARetryNotificationIsSwallowedAndAChainTellsItsObserversInHookOrder()
+    {
+        var log = new List<string>();
+        var failing = new RetryProbe("a", log)
+        {
+            OnRetry = _ => throw new InvalidOperationException("observer"),
+        };
+        ICallHook chain = ICallHook.Chain(failing, new RecordingHook(), new RetryProbe("b", log));
+
+        ApiResult<object> alone = await Hooked(Keyed(new StepHandler(503, 200)), failing)
+            .CallAsync<object>("/items/7");
+        log.Clear();
+        ApiResult<object> chained = await Hooked(Keyed(new StepHandler(503, 200)), chain)
+            .CallAsync<object>("/items/7");
+
+        Assert.Equal(200, alone.StatusCode);
+        Assert.Equal(200, chained.StatusCode);
+        Assert.Equal(["retry a", "retry b", "finish b 200", "finish a 200"], log);
     }
 
     private TestableApi Api() =>

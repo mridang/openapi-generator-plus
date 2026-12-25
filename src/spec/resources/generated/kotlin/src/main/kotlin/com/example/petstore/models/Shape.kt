@@ -82,9 +82,11 @@ sealed interface Shape {
                     )
             return when (discriminator) {
                 "Circle" ->
-                    jsonDecoder.json.decodeFromJsonElement(Circle.serializer(), obj)
+                    com.example.petstore.ObjectSerializer
+                        .decodeVariant(jsonDecoder, Circle.serializer(), obj)
                 "Square" ->
-                    jsonDecoder.json.decodeFromJsonElement(Square.serializer(), obj)
+                    com.example.petstore.ObjectSerializer
+                        .decodeVariant(jsonDecoder, Square.serializer(), obj)
                 else -> throw kotlinx.serialization.SerializationException(
                     "Unknown discriminator value '$discriminator' for Shape",
                 )

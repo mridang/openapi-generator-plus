@@ -145,15 +145,15 @@ func (o *StampedRecord) UnmarshalJSON(data []byte) error {
 	}
 	var out StampedRecord
 	if value, ok := members["id"]; ok {
-		if err := unmarshalValue(value, &out.Id); err != nil {
+		if err := decodeProperty(value, &out.Id, "id"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["object"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'object' must not be null in StampedRecord")
+			return atProperty(fmt.Errorf("required field 'object' must not be null in StampedRecord"), "object")
 		}
-		if err := unmarshalValue(value, &out.Object); err != nil {
+		if err := decodeProperty(value, &out.Object, "object"); err != nil {
 			return err
 		}
 	}

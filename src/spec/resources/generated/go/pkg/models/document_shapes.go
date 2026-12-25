@@ -303,22 +303,22 @@ func (o *DocumentShapes) UnmarshalJSON(data []byte) error {
 	}
 	var out DocumentShapes
 	if value, ok := members["signers"]; ok {
-		if err := unmarshalValue(value, &out.Signers); err != nil {
+		if err := decodeProperty(value, &out.Signers, "signers"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["mode"]; ok {
-		if err := unmarshalValue(value, &out.Mode); err != nil {
+		if err := decodeProperty(value, &out.Mode, "mode"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["validation"]; ok {
-		if err := unmarshalValue(value, &out.Validation); err != nil {
+		if err := decodeProperty(value, &out.Validation, "validation"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["direction"]; ok {
-		if err := unmarshalValue(value, &out.Direction); err != nil {
+		if err := decodeProperty(value, &out.Direction, "direction"); err != nil {
 			return err
 		}
 	}

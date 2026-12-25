@@ -60,10 +60,7 @@ public record EpisodeEntry
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
-                ref reader,
-                options
-            );
+            string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "episode" => TypeEnum.Episode,
@@ -118,7 +115,8 @@ public record EpisodeEntry
     {
         if (_legacyCode is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "legacyCode",
                 "Required property 'legacyCode' on EpisodeEntry was null"
             );
         }

@@ -1109,8 +1109,13 @@ class BaseApi
          * so nothing is renewed and nothing is sent again. */
         $renewableAuth = isset(array_change_key_case($callHeaders ?? [])['authorization']) ? null : $effectiveAuth;
         $noBody = $body === null && !$hasExtraBody;
-        $headersForAttempt = function () use ($buildHeaders, $noBody): array {
-            $built = $buildHeaders();
+        /* The idempotency key is made once per call, before the call hook starts, and goes under the
+         * headers of every attempt: a header of its name in any of them wins. */
+        $idempotencyHeaders = $this->apiClient instanceof AbstractApiClient
+            ? $this->apiClient->idempotencyHeaders($method)
+            : [];
+        $headersForAttempt = function () use ($buildHeaders, $noBody, $idempotencyHeaders): array {
+            $built = $this->mergeHeaders($idempotencyHeaders, $buildHeaders());
             if ($noBody) {
                 /* No body means no entity: never announce a Content-Type for it. */
                 foreach (array_keys($built) as $name) {
@@ -1186,7 +1191,8 @@ class BaseApi
                     $credential,
                     $statusCode,
                     $responseHeaders,
-                    $idleTimeoutMs
+                    $idleTimeoutMs,
+                    $observer
                 );
             } else {
                 /* A transport that derives from AbstractApiClient also retries a
@@ -1199,7 +1205,8 @@ class BaseApi
                         $headersForAttempt,
                         $serializedBody,
                         $timeout,
-                        $maxRetries
+                        $maxRetries,
+                        $observer
                     )
                     : $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
                 $statusCode = $response->statusCode;
@@ -1232,7 +1239,8 @@ class BaseApi
                                 $replayHeaders,
                                 $serializedBody,
                                 $timeout,
-                                $maxRetries
+                                $maxRetries,
+                                $observer
                             )
                             : $this->apiClient->sendRequest($method, $url, $replayHeaders(), $serializedBody);
                         $statusCode = $response->statusCode;
@@ -1255,7 +1263,8 @@ class BaseApi
                             $headersForAttempt,
                             $serializedBody,
                             $timeout,
-                            $maxRetries
+                            $maxRetries,
+                            $observer
                         )
                         : $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
                     $statusCode = $response->statusCode;
@@ -1329,6 +1338,7 @@ class BaseApi
         int &$statusCode,
         ?ResponseHeaders &$responseHeaders,
         ?int $idleTimeoutMs = null,
+        ?CallObserver $observer = null,
     ): ApiResult {
         $stream = $this->callStreaming(
             $method,
@@ -1337,7 +1347,8 @@ class BaseApi
             $serializedBody,
             $timeout,
             $maxRetries,
-            $idleTimeoutMs
+            $idleTimeoutMs,
+            $observer
         );
         $statusCode = $stream->statusCode;
         $responseHeaders = $stream->headers;
@@ -1365,7 +1376,8 @@ class BaseApi
                     $serializedBody,
                     $timeout,
                     $maxRetries,
-                    $idleTimeoutMs
+                    $idleTimeoutMs,
+                    $observer
                 );
                 $statusCode = $stream->statusCode;
                 $responseHeaders = $stream->headers;
@@ -1386,7 +1398,8 @@ class BaseApi
                 $serializedBody,
                 $timeout,
                 $maxRetries,
-                $idleTimeoutMs
+                $idleTimeoutMs,
+                $observer
             );
             $statusCode = $stream->statusCode;
             $responseHeaders = $stream->headers;
@@ -1426,6 +1439,7 @@ class BaseApi
         ?int $timeout,
         ?int $maxRetries,
         ?int $idleTimeoutMs = null,
+        ?CallObserver $observer = null,
     ): ByteStream {
         if ($this->apiClient instanceof AbstractApiClient) {
             return $this->apiClient->sendStreamingWithRetries(
@@ -1435,7 +1449,8 @@ class BaseApi
                 $body,
                 $timeout,
                 $maxRetries,
-                $idleTimeoutMs
+                $idleTimeoutMs,
+                $observer
             );
         }
         if ($this->apiClient instanceof StreamingApiClient) {
@@ -1508,7 +1523,7 @@ class BaseApi
                     $statusCode,
                     $headers,
                     $error,
-                    $this->durationOf($this->microseconds($clock) - $startedAt)
+                    PreciseDuration::ofMicroseconds($this->microseconds($clock) - $startedAt)
                 )
             );
         } catch (\Throwable) {
@@ -1519,16 +1534,6 @@ class BaseApi
     private function microseconds(ClockInterface $clock): int
     {
         return (int) $clock->now()->format('Uu');
-    }
-
-    /** A duration of whole microseconds, as the seconds and the fraction of a {@see PreciseDuration}. */
-    private function durationOf(int $microseconds): PreciseDuration
-    {
-        $duration = new PreciseDuration();
-        $duration->s = intdiv($microseconds, 1000000);
-        $duration->f = ($microseconds % 1000000) / 1000000.0;
-
-        return $duration;
     }
 
     /**

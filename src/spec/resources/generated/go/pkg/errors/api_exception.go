@@ -18,6 +18,8 @@ import (
 	"sort"
 	"strings"
 	"unicode/utf8"
+
+	"petstore/pkg/internal/decodepath"
 )
 
 // errorBodyMaxJSONDepth caps how deeply an error-response JSON body may nest.
@@ -39,7 +41,7 @@ func unmarshalErrorBody(data []byte, target any) error {
 			nil,
 		)
 	}
-	if err := json.Unmarshal(data, target); err != nil {
+	if err := decodepath.Decode(data, target); err != nil {
 		return NewSerializationException(fmt.Sprintf("failed to deserialize JSON: %v", err), err)
 	}
 	return nil

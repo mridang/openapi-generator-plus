@@ -22,6 +22,7 @@ import (
 	"os"
 	"petstore/pkg/auth"
 	"petstore/pkg/models"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -830,5 +831,447 @@ func TestBaseApi_AFieldOfAnExplodedObjectAndAParameterOfItsNameAreBothSentInDecl
 	}
 	if got := buildQueryStringOrdered(values, []string{"limit", "criteria"}); got != "limit=10&limit=5" {
 		t.Errorf("expected both pairs in declaration order, got %q", got)
+	}
+}
+
+// attemptReply is one answer of an attemptServer; drop closes the connection
+// without one.
+type attemptReply struct {
+	status  int
+	headers map[string]string
+	drop    bool
+}
+
+// attemptServer answers its requests with its replies in turn, then with 200, and
+// records the headers of each request. No connection is used twice, so net/http
+// never repeats a request on its own.
+type attemptServer struct {
+	*httptest.Server
+	mu     sync.Mutex
+	sent   []http.Header
+	onSend func()
+}
+
+func serveAttempts(t *testing.T, replies ...attemptReply) *attemptServer {
+	t.Helper()
+	server := &attemptServer{}
+	server.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		server.mu.Lock()
+		reply := attemptReply{status: http.StatusOK}
+		if len(server.sent) < len(replies) {
+			reply = replies[len(server.sent)]
+		}
+		server.sent = append(server.sent, r.Header.Clone())
+		server.mu.Unlock()
+		if server.onSend != nil {
+			server.onSend()
+		}
+		if reply.drop {
+			if conn, _, err := w.(http.Hijacker).Hijack(); err == nil {
+				_ = conn.Close()
+			}
+			return
+		}
+		w.Header().Set("Connection", "close")
+		w.Header().Set("Content-Type", "application/json")
+		for name, value := range reply.headers {
+			w.Header().Set(name, value)
+		}
+		w.WriteHeader(reply.status)
+		_, _ = w.Write([]byte(`{}`))
+	}))
+	t.Cleanup(server.Close)
+	return server
+}
+
+// values returns the value of one header in every request that carried it.
+func (s *attemptServer) values(name string) []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var values []string
+	for _, headers := range s.sent {
+		values = append(values, headers.Values(name)...)
+	}
+	return values
+}
+
+func (s *attemptServer) count() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return len(s.sent)
+}
+
+// attemptLog keeps the events of a call in order.
+type attemptLog struct {
+	mu     sync.Mutex
+	events []string
+}
+
+func (l *attemptLog) add(event string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.events = append(l.events, event)
+}
+
+func (l *attemptLog) text() string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return strings.Join(l.events, ",")
+}
+
+// attemptClock never waits: a sleep is logged and moves the time on.
+type attemptClock struct {
+	mu   sync.Mutex
+	now  time.Time
+	log  *attemptLog
+	wait []time.Duration
+}
+
+func (c *attemptClock) Now() time.Time {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.now
+}
+
+func (c *attemptClock) Since(t time.Time) time.Duration { return c.Now().Sub(t) }
+
+func (c *attemptClock) Sleep(_ context.Context, d time.Duration) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.now = c.now.Add(d)
+	c.wait = append(c.wait, d)
+	c.log.add("wait")
+	return nil
+}
+
+// attemptHook is a hook, and its own observer, that takes the retry notification.
+type attemptHook struct {
+	name     string
+	log      *attemptLog
+	headers  map[string]string
+	edit     func(headers map[string]string)
+	retries  []RetryInfo
+	outcomes []CallOutcome
+	broken   bool
+}
+
+func (h *attemptHook) Start(_ context.Context, _ CallInfo, headers map[string]string) (CallObserver, error) {
+	h.headers = map[string]string{}
+	mergeHeaders(h.headers, headers)
+	if h.edit != nil {
+		h.edit(headers)
+	}
+	return h, nil
+}
+
+func (h *attemptHook) Retry(info RetryInfo) {
+	h.retries = append(h.retries, info)
+	h.log.add("retry:" + h.name)
+	if h.broken {
+		panic("retry failed")
+	}
+}
+
+func (h *attemptHook) Finish(outcome CallOutcome) {
+	h.outcomes = append(h.outcomes, outcome)
+	h.log.add("finish:" + h.name)
+}
+
+// attemptCall is one call through a default client that waits on an attemptClock.
+type attemptCall struct {
+	method        string
+	configure     func(*TransportOptionsBuilder)
+	defaults      map[string]string
+	callHeaders   map[string]string
+	authenticator Authenticator
+	hook          CallHook
+	log           *attemptLog
+	stream        bool
+}
+
+func (c attemptCall) send(t *testing.T, server *attemptServer) (*attemptClock, error) {
+	t.Helper()
+	builder := NewTransportOptionsBuilder().Jitter(false)
+	if c.configure != nil {
+		c.configure(builder)
+	}
+	transport, err := builder.Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	log := c.log
+	if log == nil {
+		log = &attemptLog{}
+	}
+	clk := &attemptClock{now: time.Unix(1_700_000_000, 0), log: log}
+	client := newDefaultApiClient(transport, clk)
+	t.Cleanup(func() { _ = client.Close() })
+	config := NewConfigurationBuilder().BaseURL(server.URL).DefaultHeaders(c.defaults).CallHook(c.hook).Build()
+	call := &callState{}
+	params := invokeApiParams{
+		method:      c.method,
+		path:        "/things",
+		accepts:     []string{"application/json"},
+		contentType: "application/json",
+		settings:    &callSettings{headers: c.callHeaders},
+		call:        call,
+	}
+	base := newBaseApi(client, config, c.authenticator)
+	if c.stream {
+		var streamed *ApiStreamResponse
+		if streamed, err = base.invokeApiForStream(params); err == nil {
+			_ = streamed.Body.Close()
+		}
+	} else {
+		_, err = base.invokeApiForResult(params)
+	}
+	call.end(&err)
+	return clk, err
+}
+
+// attemptTokens is an authenticator whose token is renewed when it is refused.
+type attemptTokens struct{ renewed atomic.Int32 }
+
+func (a *attemptTokens) Host() string                    { return "" }
+func (a *attemptTokens) QueryParams() map[string]string  { return nil }
+func (a *attemptTokens) CookieParams() map[string]string { return nil }
+func (a *attemptTokens) AuthHeaders() map[string]string {
+	return map[string]string{"Authorization": "Bearer t" + strconv.Itoa(int(a.renewed.Load()))}
+}
+func (a *attemptTokens) InvalidateAccessToken()        { a.renewed.Add(1) }
+func (a *attemptTokens) InvalidateRefusedToken(string) { a.renewed.Add(1) }
+
+func namedIdempotencyHeader(b *TransportOptionsBuilder) {
+	b.IdempotencyHeader("Idempotency-Key")
+}
+
+// bhv: retries066
+func TestBaseApiUnit_ACallGetsOneGeneratedIdempotencyKeyAndEveryRetryRedirectAnd401ReplaySendsItAgain(t *testing.T) {
+	t.Parallel()
+	const name = "Idempotency-Key"
+	uuidV4 := regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
+	other := serveAttempts(t)
+	for _, test := range []struct {
+		name    string
+		replies []attemptReply
+		auth    Authenticator
+		sends   int
+	}{
+		{"retries", []attemptReply{{status: 503}, {status: 503}}, nil, 3},
+		{"replay after a 401", []attemptReply{{status: 401}}, &attemptTokens{}, 2},
+		{"redirect to another origin", []attemptReply{{status: 307, headers: map[string]string{"Location": other.URL + "/things"}}}, nil, 1},
+	} {
+		server := serveAttempts(t, test.replies...)
+		hook := &attemptHook{log: &attemptLog{}}
+		call := attemptCall{method: "POST", configure: namedIdempotencyHeader, authenticator: test.auth, hook: hook}
+		if _, err := call.send(t, server); err != nil {
+			t.Fatalf("%s: unexpected error: %v", test.name, err)
+		}
+		keys := server.values(name)
+		if test.name == "redirect to another origin" {
+			keys = append(keys, other.values(name)...)
+			test.sends++
+		}
+		if len(keys) != test.sends || len(slices.Compact(slices.Clone(keys))) != 1 {
+			t.Fatalf("%s: expected the same key on %d requests, got %q", test.name, test.sends, keys)
+		}
+		if !uuidV4.MatchString(keys[0]) {
+			t.Errorf("%s: expected a random UUID, got %q", test.name, keys[0])
+		}
+		if hook.headers[name] != keys[0] {
+			t.Errorf("%s: expected the hook to see the key %q, got %q", test.name, keys[0], hook.headers[name])
+		}
+	}
+
+	/* The request id is new for each attempt, the key is not. */
+	server := serveAttempts(t, attemptReply{status: 503})
+	call := attemptCall{method: "DELETE", configure: func(b *TransportOptionsBuilder) {
+		namedIdempotencyHeader(b)
+		b.InjectRequestID(true)
+	}}
+	if _, err := call.send(t, server); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if keys, ids := server.values(name), server.values("X-Request-ID"); len(keys) != 2 || keys[0] != keys[1] || len(ids) != 2 || ids[0] == ids[1] {
+		t.Errorf("expected one key and two request ids, got %q and %q", keys, ids)
+	}
+
+	/* The hook may replace the key, and its own value is then the one repeated. */
+	server = serveAttempts(t, attemptReply{status: 503})
+	replacing := &attemptHook{log: &attemptLog{}, edit: func(headers map[string]string) { headers[name] = "from-hook" }}
+	if _, err := (attemptCall{method: "POST", configure: namedIdempotencyHeader, hook: replacing}).send(t, server); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if keys := server.values(name); !slices.Equal(keys, []string{"from-hook", "from-hook"}) {
+		t.Errorf("expected the key of the hook on both requests, got %q", keys)
+	}
+}
+
+// bhv: retries067
+func TestBaseApiUnit_AnIdempotencyKeyOfTheCallerIsKeptInAnyCaseOfItsNameAndRepeatedOnEveryRetry(t *testing.T) {
+	t.Parallel()
+	const name = "Idempotency-Key"
+	mine := map[string]string{strings.ToUpper(name): "mine"}
+	for source, call := range map[string]attemptCall{
+		"transport default": {configure: func(b *TransportOptionsBuilder) {
+			namedIdempotencyHeader(b)
+			b.DefaultHeaders(mine)
+		}},
+		"configuration default": {configure: namedIdempotencyHeader, defaults: mine},
+		"per call":              {configure: namedIdempotencyHeader, callHeaders: mine},
+	} {
+		server := serveAttempts(t, attemptReply{status: 503}, attemptReply{status: 503})
+		hook := &attemptHook{log: &attemptLog{}}
+		call.method, call.hook = "POST", hook
+		if _, err := call.send(t, server); err != nil {
+			t.Fatalf("%s: unexpected error: %v", source, err)
+		}
+		if keys := server.values(name); !slices.Equal(keys, []string{"mine", "mine", "mine"}) {
+			t.Errorf("%s: expected the caller's key on every request, got %q", source, keys)
+		}
+		if key, ok := hook.headers[name]; ok {
+			t.Errorf("%s: expected no generated key, got %q", source, key)
+		}
+	}
+}
+
+// bhv: retries068
+func TestBaseApiUnit_NoIdempotencyKeyIsAddedWithoutTheOptionOrToASafeMethodAndEachCallGetsANewOne(t *testing.T) {
+	t.Parallel()
+	keysOf := func(method string, configure func(*TransportOptionsBuilder)) []string {
+		server := serveAttempts(t)
+		for range 2 {
+			if _, err := (attemptCall{method: method, configure: configure}).send(t, server); err != nil {
+				t.Fatalf("%s: unexpected error: %v", method, err)
+			}
+		}
+		if server.count() != 2 {
+			t.Fatalf("%s: expected two requests, got %d", method, server.count())
+		}
+		return server.values("Idempotency-Key")
+	}
+	if keys := keysOf("POST", nil); len(keys) != 0 {
+		t.Errorf("expected no key without the option, got %q", keys)
+	}
+	for _, method := range []string{"GET", "HEAD", "OPTIONS", "TRACE"} {
+		if keys := keysOf(method, namedIdempotencyHeader); len(keys) != 0 {
+			t.Errorf("%s: expected no key on a safe method, got %q", method, keys)
+		}
+	}
+	for _, method := range []string{"POST", "PUT", "PATCH", "DELETE"} {
+		if keys := keysOf(method, namedIdempotencyHeader); len(keys) != 2 || keys[0] == keys[1] {
+			t.Errorf("%s: expected a new key for each call, got %q", method, keys)
+		}
+	}
+}
+
+// bhv: hooks026
+func TestBaseApiUnit_TheObserverIsToldOfEachRetryBeforeItsWaitWithTheAttemptTheWaitTheStatusAndTheError(t *testing.T) {
+	t.Parallel()
+	for _, stream := range []bool{false, true} {
+		log := &attemptLog{}
+		hook := &attemptHook{name: "hook", log: log}
+		server := serveAttempts(t, attemptReply{status: 503, headers: map[string]string{"Retry-After-Ms": "250"}}, attemptReply{drop: true})
+		server.onSend = func() { log.add("send") }
+
+		clk, err := attemptCall{method: "GET", hook: hook, log: log, stream: stream}.send(t, server)
+
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got, want := log.text(), "send,retry:hook,wait,send,retry:hook,wait,send,finish:hook"; got != want {
+			t.Fatalf("expected %q, got %q", want, got)
+		}
+		first, second := hook.retries[0], hook.retries[1]
+		if want := (RetryInfo{Attempt: 1, Delay: 250 * time.Millisecond, StatusCode: 503}); first != want {
+			t.Errorf("expected %+v, got %+v", want, first)
+		}
+		var network *pkgerrors.NetworkException
+		if second.Attempt != 2 || second.Delay != time.Second || second.StatusCode != 0 || !errors.As(second.Error, &network) {
+			t.Errorf("expected attempt 2, a wait of 1s, status 0 and a network error, got %+v", second)
+		}
+		if waits := []time.Duration{first.Delay, second.Delay}; !slices.Equal(waits, clk.wait) {
+			t.Errorf("expected the waits %v, got %v", waits, clk.wait)
+		}
+	}
+}
+
+// bhv: hooks027
+func TestBaseApiUnit_ACallThatIsNotRetriedARedirectA401ReplayAndARetryTheBudgetRefusesGiveNoNotification(t *testing.T) {
+	t.Parallel()
+	for name, test := range map[string]struct {
+		replies []attemptReply
+		call    attemptCall
+		sends   int
+	}{
+		"success":            {nil, attemptCall{}, 1},
+		"not retryable":      {[]attemptReply{{status: 404}}, attemptCall{}, 1},
+		"redirect":           {[]attemptReply{{status: 302, headers: map[string]string{"Location": "/elsewhere"}}}, attemptCall{}, 2},
+		"replay after a 401": {[]attemptReply{{status: 401}}, attemptCall{authenticator: &attemptTokens{}}, 2},
+		"refused by the budget": {[]attemptReply{{status: 503}}, attemptCall{configure: func(b *TransportOptionsBuilder) {
+			timeout := 400
+			b.Timeout(&timeout)
+		}}, 1},
+	} {
+		hook := &attemptHook{name: "hook", log: &attemptLog{}}
+		server := serveAttempts(t, test.replies...)
+		test.call.method, test.call.hook = "GET", hook
+		_, _ = test.call.send(t, server)
+		if server.count() != test.sends {
+			t.Errorf("%s: expected %d requests, got %d", name, test.sends, server.count())
+		}
+		if len(hook.retries) != 0 || len(hook.outcomes) != 1 {
+			t.Errorf("%s: expected no retry and one end, got %+v and %+v", name, hook.retries, hook.outcomes)
+		}
+	}
+
+	/* The last attempt gives none, and the attempts count from 1 again after a 401. */
+	failing := attemptReply{status: 503}
+	for name, test := range map[string]struct {
+		replies  []attemptReply
+		auth     Authenticator
+		attempts []int
+	}{
+		"last attempt": {[]attemptReply{failing, failing, failing}, nil, []int{1, 2}},
+		"after a 401":  {[]attemptReply{failing, {status: 401}, failing}, &attemptTokens{}, []int{1, 1}},
+	} {
+		hook := &attemptHook{name: "hook", log: &attemptLog{}}
+		_, _ = attemptCall{method: "GET", hook: hook, authenticator: test.auth}.send(t, serveAttempts(t, test.replies...))
+		var attempts []int
+		for _, retry := range hook.retries {
+			attempts = append(attempts, retry.Attempt)
+		}
+		if !slices.Equal(attempts, test.attempts) {
+			t.Errorf("%s: expected the attempts %v, got %v", name, test.attempts, attempts)
+		}
+	}
+}
+
+// bhv: hooks028
+func TestBaseApiUnit_APanicInTheRetryNotificationIsSwallowedAndAChainTellsItsObserversInTheOrderOfTheHooks(t *testing.T) {
+	t.Parallel()
+	single := &attemptHook{name: "hook", log: &attemptLog{}, broken: true}
+	server := serveAttempts(t, attemptReply{status: 503}, attemptReply{status: 503})
+	if _, err := (attemptCall{method: "GET", hook: single}).send(t, server); err != nil {
+		t.Fatalf("expected the call to succeed, got %v", err)
+	}
+	if server.count() != 3 || len(single.retries) != 2 || single.outcomes[0].Error != nil {
+		t.Errorf("expected two retries and a success, got %d requests, %+v, %+v", server.count(), single.retries, single.outcomes)
+	}
+
+	log := &attemptLog{}
+	first := &attemptHook{name: "a", log: log, broken: true}
+	last := &attemptHook{name: "z", log: log}
+	/* An observer without a Retry method keeps working and is passed over. */
+	var plain []string
+	chain := ChainCallHooks(first, &orderHook{name: "plain", log: &plain, observe: true}, last)
+	if _, err := (attemptCall{method: "GET", hook: chain}).send(t, serveAttempts(t, attemptReply{status: 503})); err != nil {
+		t.Fatalf("expected the call to succeed, got %v", err)
+	}
+	if got, want := log.text(), "retry:a,retry:z,finish:z,finish:a"; got != want {
+		t.Errorf("expected %q, got %q", want, got)
+	}
+	if !slices.Equal(plain, []string{"start plain", "finish plain"}) || len(last.retries) != 1 || last.retries[0] != first.retries[0] {
+		t.Errorf("expected every observer to be told the same, got %v, %+v and %+v", plain, first.retries, last.retries)
 	}
 }

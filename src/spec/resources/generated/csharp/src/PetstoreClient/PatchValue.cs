@@ -86,7 +86,7 @@ internal sealed class PatchValueConverter<T> : JsonConverter<PatchValue<T>>
         ref Utf8JsonReader reader,
         global::System.Type typeToConvert,
         JsonSerializerOptions options
-    ) => new(ObjectSerializer.ReadJson<T>(ref reader, options));
+    ) => new(DecodePath.Read<T>(ref reader, options));
 
     public override void Write(
         Utf8JsonWriter writer,
@@ -110,7 +110,7 @@ internal sealed class PatchValueConverter<T, THeld> : JsonConverter<PatchValue<T
         ref Utf8JsonReader reader,
         global::System.Type typeToConvert,
         JsonSerializerOptions options
-    ) => new(ObjectSerializer.ReadJson<T>(ref reader, Options(options)));
+    ) => new(DecodePath.Read<T>(ref reader, Options(options)));
 
     public override void Write(
         Utf8JsonWriter writer,

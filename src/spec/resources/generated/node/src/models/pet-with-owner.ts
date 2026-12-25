@@ -13,6 +13,13 @@ import { Tag } from "./tag.js";
 import { Expose, Transform, Type } from "class-transformer";
 import { Decimal, Email, URI } from "../brand.js";
 import {
+  checkItems,
+  invalidField,
+  missingField,
+  readAt,
+  readField,
+} from "../decode-path.js";
+import {
   checkTuple,
   decodeInt64Field,
   decodePlainNumber,
@@ -106,9 +113,11 @@ export class PetWithOwner {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["category"],
+      readField(obj, "category", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["category"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -121,9 +130,11 @@ export class PetWithOwner {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["tags"],
+      readField(obj, "tags", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["tags"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -208,13 +219,21 @@ export class PetWithOwner {
   __validate(): void {
     {
       if (this.name == null) {
-        throw new TypeError("name is required");
+        throw missingField(this.name, "name", "name is required");
       }
       if (this.photoUrls == null) {
-        throw new TypeError("photoUrls is required");
+        throw missingField(
+          this.photoUrls,
+          "photoUrls",
+          "photoUrls is required",
+        );
       }
       if (this.ownerName == null) {
-        throw new TypeError("ownerName is required");
+        throw missingField(
+          this.ownerName,
+          "ownerName",
+          "ownerName is required",
+        );
       }
     }
     if (
@@ -222,28 +241,30 @@ export class PetWithOwner {
       typeof this.id !== "bigint" &&
       typeof this.id !== "number"
     ) {
-      throw new TypeError(`id must be a number, got ${typeof this.id}`);
+      throw invalidField(["id"], `id must be a number, got ${typeof this.id}`);
     }
     if (this.id != null && typeof this.id === "number") {
-      throw new TypeError(`id must be an integer, got ${this.id}`);
+      throw invalidField(["id"], `id must be an integer, got ${this.id}`);
     }
     if (
       typeof this.id === "bigint" &&
       (this.id < -(2n ** 63n) || this.id > 2n ** 63n - 1n)
     ) {
-      throw new TypeError(`id is outside the 64-bit integer range`);
+      throw invalidField(["id"], `id is outside the 64-bit integer range`);
     }
     if (
       this.microchipId != null &&
       typeof this.microchipId !== "bigint" &&
       typeof this.microchipId !== "number"
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["microchipId"],
         `microchipId must be a number, got ${typeof this.microchipId}`,
       );
     }
     if (this.microchipId != null && typeof this.microchipId === "number") {
-      throw new TypeError(
+      throw invalidField(
+        ["microchipId"],
         `microchipId must be an integer, got ${this.microchipId}`,
       );
     }
@@ -251,16 +272,23 @@ export class PetWithOwner {
       typeof this.microchipId === "bigint" &&
       (this.microchipId < -(2n ** 63n) || this.microchipId > 2n ** 63n - 1n)
     ) {
-      throw new TypeError(`microchipId is outside the 64-bit integer range`);
+      throw invalidField(
+        ["microchipId"],
+        `microchipId is outside the 64-bit integer range`,
+      );
     }
     if (this.name != null && typeof this.name !== "string") {
-      throw new TypeError(`name must be a string, got ${typeof this.name}`);
+      throw invalidField(
+        ["name"],
+        `name must be a string, got ${typeof this.name}`,
+      );
     }
     if (
       this.category != null &&
       (typeof this.category !== "object" || Array.isArray(this.category))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["category"],
         `category must be an object, got ${Array.isArray(this.category) ? "array" : typeof this.category}`,
       );
     }
@@ -269,9 +297,111 @@ export class PetWithOwner {
       !Array.isArray(this.photoUrls) &&
       !((this.photoUrls as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["photoUrls"],
         `photoUrls must be an array, got ${typeof this.photoUrls}`,
       );
+    }
+    if (
+      this.tags != null &&
+      !Array.isArray(this.tags) &&
+      !((this.tags as unknown) instanceof Set)
+    ) {
+      throw invalidField(
+        ["tags"],
+        `tags must be an array, got ${typeof this.tags}`,
+      );
+    }
+    if (this.homepageUrl != null && typeof this.homepageUrl !== "string") {
+      throw invalidField(
+        ["homepageUrl"],
+        `homepageUrl must be a string, got ${typeof this.homepageUrl}`,
+      );
+    }
+    /* `format: uri` is an absolute RFC 3986 URI: a scheme, a colon, then no
+     * whitespace or control characters. Any scheme is valid; a relative
+     * reference or free text is not. The text is kept exactly as given. */
+    if (
+      this.homepageUrl != null &&
+      (!/^[A-Za-z][A-Za-z0-9+.-]*:\S*$/.test(this.homepageUrl) ||
+        [...this.homepageUrl].some(
+          (c) => c.charCodeAt(0) < 0x20 || c.charCodeAt(0) === 0x7f,
+        ))
+    ) {
+      throw invalidField(
+        ["homepageUrl"],
+        `homepageUrl must be an absolute URI, got ${JSON.stringify(this.homepageUrl)}`,
+      );
+    }
+    if (this.thumbnailRef != null && typeof this.thumbnailRef !== "string") {
+      throw invalidField(
+        ["thumbnailRef"],
+        `thumbnailRef must be a string, got ${typeof this.thumbnailRef}`,
+      );
+    }
+    if (this.linkTemplate != null && typeof this.linkTemplate !== "string") {
+      throw invalidField(
+        ["linkTemplate"],
+        `linkTemplate must be a string, got ${typeof this.linkTemplate}`,
+      );
+    }
+    if (this.ownerEmail != null && typeof this.ownerEmail !== "string") {
+      throw invalidField(
+        ["ownerEmail"],
+        `ownerEmail must be a string, got ${typeof this.ownerEmail}`,
+      );
+    }
+    /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
+     * decoded into a decimal.js Decimal from the number's exact text. */
+    if (this.weightKg != null && !Decimal.isDecimal(this.weightKg)) {
+      throw invalidField(
+        ["weightKg"],
+        `weightKg must be a Decimal, got ${typeof this.weightKg}`,
+      );
+    }
+    if (this.nickname != null && typeof this.nickname !== "string") {
+      throw invalidField(
+        ["nickname"],
+        `nickname must be a string, got ${typeof this.nickname}`,
+      );
+    }
+    if (this.ownerName != null && typeof this.ownerName !== "string") {
+      throw invalidField(
+        ["ownerName"],
+        `ownerName must be a string, got ${typeof this.ownerName}`,
+      );
+    }
+    if (this.photoUrls != null) {
+      checkItems("photoUrls", this.photoUrls as Iterable<unknown>, (__e) => {
+        if (__e != null && typeof __e !== "string") {
+          throw new TypeError(
+            `photoUrls elements must be strings, got ${typeof __e}`,
+          );
+        }
+      });
+    }
+    if (this.tags != null) {
+      checkItems("tags", this.tags as Iterable<unknown>, (__e) => {
+        if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
+          throw new TypeError(
+            `tags elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
+          );
+        }
+      });
+    }
+    if (this.location != null) {
+      readAt(["location"], () =>
+        checkTuple(this.location, GeoPoint, "location"),
+      );
+    }
+    if (this.status != null) {
+      const statusValues = Object.values(PetWithOwnerStatusEnum);
+      if (!(statusValues as readonly unknown[]).includes(this.status)) {
+        throw invalidField(
+          ["status"],
+          `Unexpected value '${String(this.status)}' for enum PetWithOwnerStatusEnum`,
+        );
+      }
     }
     /**
      * uniqueItems: the declared field type is Set<T>, but deserialization
@@ -286,93 +416,6 @@ export class PetWithOwner {
       Object.assign(this, {
         photoUrls: new Set(this.photoUrls as unknown as unknown[]),
       });
-    }
-    if (
-      this.tags != null &&
-      !Array.isArray(this.tags) &&
-      !((this.tags as unknown) instanceof Set)
-    ) {
-      throw new TypeError(`tags must be an array, got ${typeof this.tags}`);
-    }
-    if (this.homepageUrl != null && typeof this.homepageUrl !== "string") {
-      throw new TypeError(
-        `homepageUrl must be a string, got ${typeof this.homepageUrl}`,
-      );
-    }
-    /* `format: uri` is an absolute RFC 3986 URI: a scheme, a colon, then no
-     * whitespace or control characters. Any scheme is valid; a relative
-     * reference or free text is not. The text is kept exactly as given. */
-    if (
-      this.homepageUrl != null &&
-      (!/^[A-Za-z][A-Za-z0-9+.-]*:\S*$/.test(this.homepageUrl) ||
-        [...this.homepageUrl].some(
-          (c) => c.charCodeAt(0) < 0x20 || c.charCodeAt(0) === 0x7f,
-        ))
-    ) {
-      throw new TypeError(
-        `homepageUrl must be an absolute URI, got ${JSON.stringify(this.homepageUrl)}`,
-      );
-    }
-    if (this.thumbnailRef != null && typeof this.thumbnailRef !== "string") {
-      throw new TypeError(
-        `thumbnailRef must be a string, got ${typeof this.thumbnailRef}`,
-      );
-    }
-    if (this.linkTemplate != null && typeof this.linkTemplate !== "string") {
-      throw new TypeError(
-        `linkTemplate must be a string, got ${typeof this.linkTemplate}`,
-      );
-    }
-    if (this.ownerEmail != null && typeof this.ownerEmail !== "string") {
-      throw new TypeError(
-        `ownerEmail must be a string, got ${typeof this.ownerEmail}`,
-      );
-    }
-    /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
-     * decoded into a decimal.js Decimal from the number's exact text. */
-    if (this.weightKg != null && !Decimal.isDecimal(this.weightKg)) {
-      throw new TypeError(
-        `weightKg must be a Decimal, got ${typeof this.weightKg}`,
-      );
-    }
-    if (this.nickname != null && typeof this.nickname !== "string") {
-      throw new TypeError(
-        `nickname must be a string, got ${typeof this.nickname}`,
-      );
-    }
-    if (this.ownerName != null && typeof this.ownerName !== "string") {
-      throw new TypeError(
-        `ownerName must be a string, got ${typeof this.ownerName}`,
-      );
-    }
-    if (this.photoUrls != null) {
-      for (const __e of this.photoUrls as Iterable<unknown>) {
-        if (__e != null && typeof __e !== "string") {
-          throw new TypeError(
-            `photoUrls elements must be strings, got ${typeof __e}`,
-          );
-        }
-      }
-    }
-    if (this.tags != null) {
-      for (const __e of this.tags as Iterable<unknown>) {
-        if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
-          throw new TypeError(
-            `tags elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
-          );
-        }
-      }
-    }
-    if (this.location != null) {
-      checkTuple(this.location, GeoPoint, "location");
-    }
-    if (this.status != null) {
-      const statusValues = Object.values(PetWithOwnerStatusEnum);
-      if (!(statusValues as readonly unknown[]).includes(this.status)) {
-        throw new TypeError(
-          `Unexpected value '${String(this.status)}' for enum PetWithOwnerStatusEnum`,
-        );
-      }
     }
   }
 

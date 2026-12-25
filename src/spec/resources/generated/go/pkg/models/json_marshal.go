@@ -22,6 +22,7 @@ import (
 
 	"github.com/shopspring/decimal"
 
+	"petstore/pkg/internal/decodepath"
 	"petstore/pkg/internal/exactdecimal"
 	"petstore/pkg/internal/protoduration"
 	"petstore/pkg/secret"
@@ -419,7 +420,8 @@ func holdsDuration(t reflect.Type) bool {
 
 // unmarshalValue decodes data into target with encoding/json. A model, a set
 // and a union decode themselves through their UnmarshalJSON; a time.Duration,
-// alone or in a list or map, is read from its protobuf-JSON string ("3600s").
+// alone or in a list or map, is read from its protobuf-JSON string ("3600s"). A
+// failure inside a list or a map names the element (D452).
 func unmarshalValue(data []byte, target any) error {
 	if holdsDuration(reflect.TypeOf(target)) {
 		rewritten, err := protoduration.DecodeJSON(data)
@@ -428,16 +430,39 @@ func unmarshalValue(data []byte, target any) error {
 		}
 		data = rewritten
 	}
-	return json.Unmarshal(data, target)
+	return decodepath.Decode(data, target)
+}
+
+// atProperty adds the wire name of the property that failed to the path of err.
+func atProperty(err error, key string) error {
+	return decodepath.AtName(err, key)
+}
+
+// decodeProperty decodes the JSON text of a property into out; a failure names
+// the property.
+func decodeProperty(value json.RawMessage, out any, key string) error {
+	if err := unmarshalValue(value, out); err != nil {
+		return atProperty(err, key)
+	}
+	return nil
+}
+
+// decodeElement decodes element index of a tuple into out; a failure names the
+// element.
+func decodeElement(value json.RawMessage, out any, index int) error {
+	if err := unmarshalValue(value, out); err != nil {
+		return decodepath.AtIndex(err, index)
+	}
+	return nil
 }
 
 // decodeChecked hands the JSON text of a property to check under the
 // property's wire name and then decodes it into out.
 func decodeChecked(value json.RawMessage, out any, key string, check func(key string, value []byte) error) error {
 	if err := check(key, value); err != nil {
-		return err
+		return atProperty(err, key)
 	}
-	return unmarshalValue(value, out)
+	return decodeProperty(value, out, key)
 }
 
 // readDiscriminator returns the string under the discriminator key name of
@@ -496,15 +521,15 @@ func checkBase64Value(key string, value any) error {
 			return fmt.Errorf("field %q is not valid base64 (RFC 4648 standard alphabet with padding)", key)
 		}
 	case []any:
-		for _, item := range v {
+		for i, item := range v {
 			if err := checkBase64Value(key, item); err != nil {
-				return err
+				return decodepath.AtIndex(err, i)
 			}
 		}
 	case map[string]any:
-		for _, item := range v {
-			if err := checkBase64Value(key, item); err != nil {
-				return err
+		for _, name := range decodepath.SortedNames(v) {
+			if err := checkBase64Value(key, v[name]); err != nil {
+				return decodepath.AtName(err, name)
 			}
 		}
 	}

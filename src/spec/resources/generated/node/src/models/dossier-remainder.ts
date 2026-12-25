@@ -9,6 +9,7 @@
 
 import { DossierFormType } from "./dossier-form-type.js";
 import { Expose, Transform } from "class-transformer";
+import { invalidField, readAt, readField } from "../decode-path.js";
 import { decodeBase64, encodeBase64 } from "../object-serializer.js";
 
 export class DossierRemainder {
@@ -63,7 +64,10 @@ export class DossierRemainder {
   @Expose({ name: "seal" })
   /** 2.1 — `format: byte` round-trips Uint8Array <-> base64 string at the serde boundary. */
   @Transform(
-    ({ value }) => (typeof value === "string" ? decodeBase64(value) : value),
+    ({ value, obj }) =>
+      typeof value === "string"
+        ? readField(obj, "seal", () => decodeBase64(value))
+        : value,
     { toClassOnly: true },
   )
   @Transform(
@@ -95,7 +99,10 @@ export class DossierRemainder {
    */
   __validate(): void {
     if (this.other != null && typeof this.other !== "string") {
-      throw new TypeError(`other must be a string, got ${typeof this.other}`);
+      throw invalidField(
+        ["other"],
+        `other must be a string, got ${typeof this.other}`,
+      );
     }
     /**
      * 2.1 — format: byte. The wire form is base64; the model field is a
@@ -104,17 +111,21 @@ export class DossierRemainder {
      */
     if (this.seal != null && typeof this.seal === "string") {
       Object.assign(this, {
-        seal: decodeBase64(this.seal as unknown as string),
+        seal: readAt(["seal"], () =>
+          decodeBase64(this.seal as unknown as string),
+        ),
       });
     } else if (this.seal != null && !(this.seal instanceof Uint8Array)) {
-      throw new TypeError(
+      throw invalidField(
+        ["seal"],
         `seal must be a Uint8Array or base64 string, got ${typeof this.seal}`,
       );
     }
     if (this.form != null) {
       const formValues = Object.values(DossierFormType);
       if (!(formValues as readonly unknown[]).includes(this.form)) {
-        throw new TypeError(
+        throw invalidField(
+          ["form"],
           `Unexpected value '${String(this.form)}' for enum DossierFormType`,
         );
       }

@@ -79,6 +79,8 @@ public class AdoptionOutcome {
      * @return this builder
      */
     @JsonProperty("result")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder result(AdoptionResult result) {
       this.result = result;
       return this;

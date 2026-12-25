@@ -73,9 +73,9 @@ func (o *DossierStanding) UnmarshalJSON(data []byte) error {
 	var out DossierStanding
 	if value, ok := members["credit"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'credit' must not be null in DossierStanding")
+			return atProperty(fmt.Errorf("required field 'credit' must not be null in DossierStanding"), "credit")
 		}
-		if err := unmarshalValue(value, &out.Credit); err != nil {
+		if err := decodeProperty(value, &out.Credit, "credit"); err != nil {
 			return err
 		}
 	}

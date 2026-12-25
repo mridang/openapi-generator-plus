@@ -72,7 +72,7 @@ func (o *NumberChoice) UnmarshalJSON(data []byte) error {
 	}
 	var out NumberChoice
 	if value, ok := members["number"]; ok {
-		if err := unmarshalValue(value, &out.Number); err != nil {
+		if err := decodeProperty(value, &out.Number, "number"); err != nil {
 			return err
 		}
 	}

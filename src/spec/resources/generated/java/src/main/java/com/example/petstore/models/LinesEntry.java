@@ -143,6 +143,8 @@ public class LinesEntry {
      * @return this builder
      */
     @JsonProperty("type")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder type(TypeEnum type) {
       this.type = type;
       return this;
@@ -155,6 +157,8 @@ public class LinesEntry {
      * @return this builder
      */
     @JsonProperty("lines")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder lines(List<String> lines) {
       this.lines =
           lines == null

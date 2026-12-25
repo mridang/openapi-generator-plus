@@ -96,6 +96,7 @@ template elixir/patch_value.mustache
 template elixir/readme.mustache
 template elixir/request_options.mustache
 template elixir/response_headers.mustache
+template elixir/retry_info.mustache
 template elixir/server_configuration.mustache
 template elixir/server_sent_event.mustache
 template elixir/servers.mustache
@@ -278,6 +279,7 @@ loop vendorExtensions.ex.singleFileParameters
 loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
+loop idempotency.safeMethods
 template elixir/secret_string.mustache
 template elixir/test/secret_string_test.mustache
 template elixir/api/api_op_stream_only.mustache

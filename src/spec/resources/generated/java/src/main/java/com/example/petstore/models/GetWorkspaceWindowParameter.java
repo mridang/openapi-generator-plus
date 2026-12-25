@@ -80,6 +80,8 @@ public class GetWorkspaceWindowParameter {
      * @return this builder
      */
     @JsonProperty("from")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder from(String from) {
       this.from = from;
       return this;

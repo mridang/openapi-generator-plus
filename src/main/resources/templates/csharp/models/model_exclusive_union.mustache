@@ -41,7 +41,7 @@ public abstract record {{classname}}
             };
             if (!listed)
             {
-                return global::{{packageName}}.ObjectSerializer.ReadJson<{{vendorExtensions.discriminatorDefault}}>(raw, options);
+                return global::{{packageName}}.DecodePath.Read<{{vendorExtensions.discriminatorDefault}}>(raw, options);
             }
             {{/vendorExtensions.cs.discriminatorDefaults}}
             if (doc.RootElement.TryGetProperty("{{{vendorExtensions.decided.discriminatorLiteral}}}", out JsonElement disc))
@@ -60,7 +60,7 @@ public abstract record {{classname}}
                 return discValue switch
                 {
                     {{#vendorExtensions.cs.derivedVariants}}
-                    "{{{discriminatorValueLiteral}}}" => global::{{packageName}}.ObjectSerializer.ReadJson<{{{typeText}}}>(raw, options),
+                    "{{{discriminatorValueLiteral}}}" => global::{{packageName}}.DecodePath.Read<{{{typeText}}}>(raw, options),
                     {{/vendorExtensions.cs.derivedVariants}}
                     _ => throw new JsonException(
                         $"Unknown discriminator value '{discValue}' for {{classname}}")
@@ -146,10 +146,10 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
             object? variant = found switch
             {
                 {{#entries}}
-                "{{value}}" => global::{{packageName}}.ObjectSerializer.ReadJson<{{{variantType}}}>(raw, options),
+                "{{value}}" => global::{{packageName}}.DecodePath.Read<{{{variantType}}}>(raw, options),
                 {{/entries}}
                 {{#fallbackTypes}}
-                _ => global::{{packageName}}.ObjectSerializer.ReadJson<{{{.}}}>(raw, options),
+                _ => global::{{packageName}}.DecodePath.Read<{{{.}}}>(raw, options),
                 {{/fallbackTypes}}
                 {{#refusals}}
                 null => throw new JsonException("Missing discriminator property '{{property}}'"),

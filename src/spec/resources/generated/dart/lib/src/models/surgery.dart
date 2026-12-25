@@ -31,18 +31,22 @@ class Surgery {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['procedureName'] == null) {
-      throw SerializationException(
-        "Missing required field 'procedureName' for Surgery",
-      );
+      throw missingField(json, 'procedureName', 'Surgery');
     }
     try {
       return Surgery(
-        procedureName: json['procedureName'] as String,
-        durationMinutes: readInt32OrNull(json['durationMinutes']),
-        notes: json['notes'] as String?,
+        procedureName: decodeAt(
+          'procedureName',
+          () => json['procedureName'] as String,
+        ),
+        durationMinutes: decodeAt(
+          'durationMinutes',
+          () => readInt32OrNull(json['durationMinutes']),
+        ),
+        notes: decodeAt('notes', () => json['notes'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Surgery: $e', e);
+      throw invalidValue('Surgery', e);
     }
   }
 

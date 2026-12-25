@@ -105,7 +105,7 @@ import Testing
   /* An operation with a streaming media type gets a stream method, and an SSE or JSON Lines only operation gets no buffered method. */
   // bhv: streaming028
   @Test(
-    "a streaming media type gets a stream method and AJSON lines only operation gets no buffered one"
+    "a streaming media type gets a stream method and a JSON Lines only operation gets no buffered one"
   )
   func testAStreamingMediaTypeGetsAStreamMethodAndAJSONLinesOnlyOperationGetsNoBufferedOne() throws
   {
@@ -420,12 +420,12 @@ import Testing
     } catch let error as SerializationException {
       #expect(error.message == "Response header 'X-Revision' is not a valid integer: 'seven'")
     }
-        do {
-            _ = try GetMemoResponseHeaders.from(["x-revision": "3000000000"])
-            Issue.record("Expected a SerializationException")
-        } catch let error as SerializationException {
-            #expect(error.message == "Response header 'X-Revision' is not a valid integer: '3000000000'")
-        }
+    do {
+      _ = try GetMemoResponseHeaders.from(["x-revision": "3000000000"])
+      Issue.record("Expected a SerializationException")
+    } catch let error as SerializationException {
+      #expect(error.message == "Response header 'X-Revision' is not a valid integer: '3000000000'")
+    }
   }
 
   /* A date-time response header is read into Date, the SDK's date-time type. */
@@ -452,7 +452,9 @@ import Testing
 
   /* A 404 response that declares headers reads each one into its own typed headers type, leaving an absent one nil. */
   // bhv: headers802
-  @Test("a header declared on a 404 response is read in its declared type whatever the case of its name, and an absent one stays empty")
+  @Test(
+    "a header declared on a 404 response is read in its declared type whatever the case of its name, and an absent one stays empty"
+  )
   func testA404ResponseHeaderIsReadIntoThe404HeadersTypeLeavingAbsentOnesEmpty() throws {
     let headers = try GetMemo404ResponseHeaders.from(["x-request-id": "r1", "RETRY-AFTER": "7"])
 
@@ -466,7 +468,9 @@ import Testing
 
   /* A 5XX response that declares headers reads each one into its own typed headers type, leaving an absent one nil. */
   // bhv: headers803
-  @Test("a header declared on a 5XX response is read in its declared type, and an absent one stays empty")
+  @Test(
+    "a header declared on a 5XX response is read in its declared type, and an absent one stays empty"
+  )
   func testA5XXResponseHeaderIsReadIntoTheServerHeadersTypeLeavingAbsentOnesEmpty() throws {
     let headers = try GetMemoServerResponseHeaders.from(["x-trace-id": "t1"])
 

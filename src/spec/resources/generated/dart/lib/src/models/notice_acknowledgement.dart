@@ -26,20 +26,15 @@ class NoticeAcknowledgement {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['ok'] == null) {
-      throw SerializationException(
-        "Missing required field 'ok' for NoticeAcknowledgement",
-      );
+      throw missingField(json, 'ok', 'NoticeAcknowledgement');
     }
     try {
       return NoticeAcknowledgement(
-        ok: json['ok'] as bool,
-        hosts: json['hosts'] as String?,
+        ok: decodeAt('ok', () => json['ok'] as bool),
+        hosts: decodeAt('hosts', () => json['hosts'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for NoticeAcknowledgement: $e',
-        e,
-      );
+      throw invalidValue('NoticeAcknowledgement', e);
     }
   }
 

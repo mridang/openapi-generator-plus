@@ -160,7 +160,8 @@ class ParcelSeal(
                     "bare" ->
                         jsonDecoder.json.decodeFromJsonElement(jsonDecoder.json.serializersModule.getContextual(Any::class)!!, obj)
                     "keyed" ->
-                        jsonDecoder.json.decodeFromJsonElement(ParcelSealKeyed.serializer(), obj)
+                        com.example.petstore.ObjectSerializer
+                            .decodeVariant(jsonDecoder, ParcelSealKeyed.serializer(), obj)
                     else -> throw kotlinx.serialization.SerializationException(
                         "Unknown discriminator value '$discriminator' for ParcelSeal",
                     )

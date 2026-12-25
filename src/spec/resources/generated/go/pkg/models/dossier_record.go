@@ -113,25 +113,25 @@ func (o *DossierRecord) UnmarshalJSON(data []byte) error {
 	}
 	var out DossierRecord
 	if value, ok := members["value"]; ok {
-		if err := unmarshalValue(value, &out.Value); err != nil {
+		if err := decodeProperty(value, &out.Value, "value"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["window"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'window' must not be null in DossierRecord")
+			return atProperty(fmt.Errorf("required field 'window' must not be null in DossierRecord"), "window")
 		}
-		if err := unmarshalValue(value, &out.Window); err != nil {
+		if err := decodeProperty(value, &out.Window, "window"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["annotations"]; ok {
-		if err := unmarshalValue(value, &out.Annotations); err != nil {
+		if err := decodeProperty(value, &out.Annotations, "annotations"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["steps"]; ok {
-		if err := unmarshalValue(value, &out.Steps); err != nil {
+		if err := decodeProperty(value, &out.Steps, "steps"); err != nil {
 			return err
 		}
 	}

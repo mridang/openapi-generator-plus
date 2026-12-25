@@ -10,6 +10,7 @@
 import { Label } from "./label.js";
 import { Measurement } from "./measurement.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { checkItems, invalidField, readField } from "../decode-path.js";
 import { reattachAdditionalProperties } from "../object-serializer.js";
 
 export class UniqueRanking {
@@ -62,9 +63,11 @@ export class UniqueRanking {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["measurements"],
+      readField(obj, "measurements", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["measurements"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -75,9 +78,11 @@ export class UniqueRanking {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["labels"],
+      readField(obj, "labels", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["labels"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -118,9 +123,42 @@ export class UniqueRanking {
       !Array.isArray(this.measurements) &&
       !((this.measurements as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["measurements"],
         `measurements must be an array, got ${typeof this.measurements}`,
       );
+    }
+    if (
+      this.labels != null &&
+      !Array.isArray(this.labels) &&
+      !((this.labels as unknown) instanceof Set)
+    ) {
+      throw invalidField(
+        ["labels"],
+        `labels must be an array, got ${typeof this.labels}`,
+      );
+    }
+    if (this.measurements != null) {
+      checkItems(
+        "measurements",
+        this.measurements as Iterable<unknown>,
+        (__e) => {
+          if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
+            throw new TypeError(
+              `measurements elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
+            );
+          }
+        },
+      );
+    }
+    if (this.labels != null) {
+      checkItems("labels", this.labels as Iterable<unknown>, (__e) => {
+        if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
+          throw new TypeError(
+            `labels elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
+          );
+        }
+      });
     }
     /**
      * uniqueItems: the declared field type is Set<T>, but deserialization
@@ -136,13 +174,6 @@ export class UniqueRanking {
         measurements: new Set(this.measurements as unknown as unknown[]),
       });
     }
-    if (
-      this.labels != null &&
-      !Array.isArray(this.labels) &&
-      !((this.labels as unknown) instanceof Set)
-    ) {
-      throw new TypeError(`labels must be an array, got ${typeof this.labels}`);
-    }
     /**
      * uniqueItems: the declared field type is Set<T>, but deserialization
      * (plainToInstance) and hand-construction both deliver a plain Array —
@@ -156,24 +187,6 @@ export class UniqueRanking {
       Object.assign(this, {
         labels: new Set(this.labels as unknown as unknown[]),
       });
-    }
-    if (this.measurements != null) {
-      for (const __e of this.measurements as Iterable<unknown>) {
-        if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
-          throw new TypeError(
-            `measurements elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
-          );
-        }
-      }
-    }
-    if (this.labels != null) {
-      for (const __e of this.labels as Iterable<unknown>) {
-        if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
-          throw new TypeError(
-            `labels elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
-          );
-        }
-      }
     }
   }
 

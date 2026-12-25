@@ -61,37 +61,40 @@ public struct AdoptionResult: Codable, @unchecked Sendable {
     let data = try container.decode(AnyCodable.self)
 
     struct DiscriminatorHelper: Decodable {
-            let value: String?
+      let value: String?
 
       enum CodingKeys: String, CodingKey {
         case value = "outcome"
       }
     }
     let rawData = try ObjectSerializer.encodeToData(data)
-    let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
+    let disc = try ObjectSerializer.decodeDiscriminator(
+      rawData, as: DiscriminatorHelper.self, at: decoder.codingPath)
 
-        if disc.value == nil {
-            throw DecodingError.dataCorrupted(
-                DecodingError.Context(
-                    codingPath: decoder.codingPath,
-                    debugDescription: "Missing discriminator property 'outcome' in AdoptionResult"
-                )
-            )
-        }
-        switch disc.value ?? "" {
+    if disc.value == nil {
+      throw DecodingError.dataCorrupted(
+        DecodingError.Context(
+          codingPath: decoder.codingPath,
+          debugDescription: "Missing discriminator property 'outcome' in AdoptionResult"
+        )
+      )
+    }
+    switch disc.value ?? "" {
     case "approved":
-      let v = try ObjectSerializer.decodeFromData(rawData, as: ApprovedAdoption.self)
+      let v = try ObjectSerializer.decodeVariant(
+        rawData, as: ApprovedAdoption.self, at: decoder.codingPath)
       self._value = v
       return
     case "rejected":
-      let v = try ObjectSerializer.decodeFromData(rawData, as: RejectedAdoption.self)
+      let v = try ObjectSerializer.decodeVariant(
+        rawData, as: RejectedAdoption.self, at: decoder.codingPath)
       self._value = v
       return
     default:
       throw DecodingError.dataCorrupted(
         DecodingError.Context(
           codingPath: decoder.codingPath,
-                    debugDescription: "Unknown discriminator value '\(disc.value ?? "")' for AdoptionResult"
+          debugDescription: "Unknown discriminator value '\(disc.value ?? "")' for AdoptionResult"
         )
       )
     }

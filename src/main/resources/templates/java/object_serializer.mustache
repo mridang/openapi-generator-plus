@@ -18,6 +18,7 @@ import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.MapperFeature;
@@ -235,8 +236,51 @@ public final class ObjectSerializer {
                 throw new SerializationException(
                         "JSON nesting depth " + depth.group(1) + " exceeds limit " + MAX_JSON_DEPTH, e);
             }
-            throw new SerializationException("Failed to deserialize JSON: " + e.getOriginalMessage(), e);
+            throw new SerializationException(
+                    "Failed to deserialize JSON: " + e.getOriginalMessage() + decodePathOf(e), e);
         }
+    }
+
+    /** The names written without quotes in the path of a decode error (D452). */
+    private static final java.util.regex.Pattern PLAIN_PATH_NAME =
+            java.util.regex.Pattern.compile("[{{{decodePath.plainNameClass}}}]+");
+
+    /**
+     * The path of the value that failed to decode, written for the end of an error text, such as
+     * {@code {{{decodePath.open}}}items[2].price{{{decodePath.close}}}}. It is empty when the whole body failed, and for text that is not
+     * JSON at all, because no value of the body was read then.
+     */
+    private static String decodePathOf(JsonProcessingException failure) {
+        if (!(failure instanceof JsonMappingException mapping) || isMalformedJson(failure)) {
+            return "";
+        }
+        StringBuilder path = new StringBuilder();
+        for (JsonMappingException.Reference step : mapping.getPath()) {
+            String name = step.getFieldName();
+            if (name == null) {
+                if (step.getIndex() >= 0) {
+                    path.append('[').append(step.getIndex()).append(']');
+                }
+            } else if (PLAIN_PATH_NAME.matcher(name).matches()) {
+                path.append(path.isEmpty() ? "" : "{{{decodePath.separator}}}").append(name);
+            } else {
+                path.append("[\"")
+                        .append(name.replace("\\", "\\\\").replace("\"", "\\\""))
+                        .append("\"]");
+            }
+        }
+        return path.isEmpty() ? "" : "{{{decodePath.open}}}" + path + "{{{decodePath.close}}}";
+    }
+
+    /** Whether the parser refused the text itself, which a model being read wraps with its path. */
+    private static boolean isMalformedJson(Throwable failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof com.fasterxml.jackson.core.JsonParseException
+                    || cause instanceof com.fasterxml.jackson.core.exc.StreamConstraintsException) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -1112,16 +1156,34 @@ public final class ObjectSerializer {
         public Object deserialize(JsonParser parser, DeserializationContext context)
                 throws IOException {
             Object value = _delegatee.deserialize(parser, context);
-            Iterable<?> elements = value instanceof java.util.Map<?, ?> map
-                    ? map.values()
-                    : (Iterable<?>) value;
-            for (Object element : elements) {
-                if (element == null) {
-                    return context.reportInputMismatch(this,
-                            "Null element in an array or map of models; the items schema is not nullable");
+            if (value instanceof java.util.Map<?, ?> map) {
+                for (Map.Entry<?, ?> entry : map.entrySet()) {
+                    if (entry.getValue() == null) {
+                        throw JsonMappingException.wrapWithPath(
+                                nullElement(context), value, String.valueOf(entry.getKey()));
+                    }
                 }
+                return value;
+            }
+            int index = 0;
+            for (Object element : (Iterable<?>) value) {
+                if (element == null) {
+                    JsonMappingException failure = nullElement(context);
+                    /* A set drops repeated elements, so a position in it is not one of the array. */
+                    throw value instanceof List<?>
+                            ? JsonMappingException.wrapWithPath(failure, value, index)
+                            : failure;
+                }
+                index++;
             }
             return value;
+        }
+
+        private JsonMappingException nullElement(DeserializationContext context) {
+            return com.fasterxml.jackson.databind.exc.MismatchedInputException.from(
+                    context.getParser(),
+                    handledType(),
+                    "Null element in an array or map of models; the items schema is not nullable");
         }
     }
 

@@ -9,6 +9,7 @@
 
 import { ParcelListParcelsItem } from "./parcel-list-parcels-item.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { checkItems, invalidField, readField } from "../decode-path.js";
 import {
   decodeIntegerField,
   reattachAdditionalProperties,
@@ -70,9 +71,11 @@ export class ParcelList {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["parcels"],
+      readField(obj, "parcels", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["parcels"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -104,7 +107,8 @@ export class ParcelList {
    */
   __validate(): void {
     if (this.page_size != null && typeof this.page_size !== "number") {
-      throw new TypeError(
+      throw invalidField(
+        ["page_size"],
         `page_size must be a number, got ${typeof this.page_size}`,
       );
     }
@@ -113,7 +117,8 @@ export class ParcelList {
       typeof this.page_size === "number" &&
       !Number.isInteger(this.page_size)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["page_size"],
         `page_size must be an integer, got ${this.page_size}`,
       );
     }
@@ -122,18 +127,19 @@ export class ParcelList {
       !Array.isArray(this.parcels) &&
       !((this.parcels as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["parcels"],
         `parcels must be an array, got ${typeof this.parcels}`,
       );
     }
     if (this.parcels != null) {
-      for (const __e of this.parcels as Iterable<unknown>) {
+      checkItems("parcels", this.parcels as Iterable<unknown>, (__e) => {
         if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
           throw new TypeError(
             `parcels elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
           );
         }
-      }
+      });
     }
   }
 

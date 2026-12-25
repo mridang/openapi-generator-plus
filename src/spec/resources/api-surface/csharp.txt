@@ -1404,9 +1404,9 @@ PetstoreClient.Auth.ApiKeyAuthenticator: public .ctor(string host, string keyPar
 PetstoreClient.Auth.ApiKeyAuthenticator: public .ctor(string host, string keyParamName, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<string>> keyProvider, PetstoreClient.Auth.ApiKeyLocation location)
 PetstoreClient.Auth.ApiKeyAuthenticator: public .ctor(string host, string keyParamName, string apiKey, PetstoreClient.Auth.ApiKeyLocation location)
 PetstoreClient.Auth.ApiKeyAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetAuthHeaders()
-PetstoreClient.Auth.ApiKeyAuthenticator: public override System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>> GetAuthHeadersAsync(System.Threading.CancellationToken cancellationToken)
 PetstoreClient.Auth.ApiKeyAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetCookieParams()
 PetstoreClient.Auth.ApiKeyAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetQueryParams()
+PetstoreClient.Auth.ApiKeyAuthenticator: public override System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>> GetAuthHeadersAsync(System.Threading.CancellationToken cancellationToken)
 PetstoreClient.Auth.ApiKeyAuthenticator: public override string GetHost()
 PetstoreClient.Auth.ApiKeyAuthenticator: public override string ToString()
 PetstoreClient.Auth.ApiKeyHeaderAuthenticator: public .ctor(string host, string? apiKey = null)
@@ -1642,9 +1642,11 @@ PetstoreClient.DefaultApiClient: public .ctor(PetstoreClient.TransportOptions tr
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body)
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect)
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, System.Threading.CancellationToken cancellationToken)
+PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Action<PetstoreClient.RetryInfo>? onRetry, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Threading.CancellationToken cancellationToken)
-PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, bool noDefaultHeaders, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Threading.CancellationToken cancellationToken)
+PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, bool noDefaultHeaders, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Threading.CancellationToken cancellationToken)
+PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiStreamResponse> SendStreamingAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, int? idleTimeout, System.Action<PetstoreClient.RetryInfo>? onRetry, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiStreamResponse> SendStreamingAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, int? idleTimeout, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.DefaultApiClient: public System.TimeProvider TimeProvider { get; }
 PetstoreClient.DefaultApiClient: public bool Jitter { get; }
@@ -1653,6 +1655,7 @@ PetstoreClient.DefaultApiClient: public static string BuildFilenameDirective(str
 PetstoreClient.DefaultApiClient: public static string Rfc5987EncodeValue(string s)
 PetstoreClient.DefaultApiClient: public static void ValidateMultipartFieldName(string? name)
 PetstoreClient.DefaultApiClient: public static void ValidateMultipartFilename(string? filename)
+PetstoreClient.DefaultApiClient: public string? IdempotencyHeader { get; }
 PetstoreClient.DefaultApiClient: public string? ProxyAuthorizationHeader { get; }
 PetstoreClient.DefaultApiClient: public void Dispose()
 PetstoreClient.Errors.AccessRefusalException: public .ctor()
@@ -1858,18 +1861,22 @@ PetstoreClient.Errors.UpstreamFailureException: public virtual PetstoreClient.Mo
 PetstoreClient.IApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body)
 PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect)
 PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, System.Threading.CancellationToken cancellationToken)
+PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Action<PetstoreClient.RetryInfo>? onRetry, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Threading.CancellationToken cancellationToken)
-PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, bool noDefaultHeaders, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Threading.CancellationToken cancellationToken)
+PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, bool noDefaultHeaders, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Threading.CancellationToken cancellationToken)
+PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiStreamResponse> SendStreamingAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, int? idleTimeout, System.Action<PetstoreClient.RetryInfo>? onRetry, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiStreamResponse> SendStreamingAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, int? idleTimeout, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.IApiClient: public default System.TimeProvider TimeProvider { get; }
 PetstoreClient.IApiClient: public default bool Jitter { get; }
+PetstoreClient.IApiClient: public default string? IdempotencyHeader { get; }
 PetstoreClient.IApiResult: public PetstoreClient.ResponseHeaders Headers { get; }
 PetstoreClient.IApiResult: public int StatusCode { get; }
 PetstoreClient.IApiResult: public object? Data { get; }
 PetstoreClient.IApiResult: public string RawBody { get; }
 PetstoreClient.ICallHook: public PetstoreClient.ICallObserver? Start(PetstoreClient.CallInfo info, System.Collections.Generic.IDictionary<string, string> headers)
 PetstoreClient.ICallHook: public static PetstoreClient.ICallHook Chain(params PetstoreClient.ICallHook[] hooks)
+PetstoreClient.ICallObserver: public default void Retry(PetstoreClient.RetryInfo info)
 PetstoreClient.ICallObserver: public void Finish(PetstoreClient.CallOutcome outcome)
 PetstoreClient.IClient: public PetstoreClient.Api.IAdoptionsApi Adoptions { get; }
 PetstoreClient.IClient: public PetstoreClient.Api.IDocumentsApi Documents { get; }
@@ -5084,6 +5091,18 @@ PetstoreClient.ResponseHeaders: public static PetstoreClient.ResponseHeaders Emp
 PetstoreClient.ResponseHeaders: public static PetstoreClient.ResponseHeaders From(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string, System.Collections.Generic.IEnumerable<string>>> headers)
 PetstoreClient.ResponseHeaders: public static PetstoreClient.ResponseHeaders From(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string, string>> headers)
 PetstoreClient.ResponseHeaders: public string? FirstValue(string name)
+PetstoreClient.RetryInfo: public .ctor(int Attempt, System.TimeSpan Delay, int StatusCode, System.Exception? Error)
+PetstoreClient.RetryInfo: public System.Exception? Error { get; init; }
+PetstoreClient.RetryInfo: public System.TimeSpan Delay { get; init; }
+PetstoreClient.RetryInfo: public bool Equals(PetstoreClient.RetryInfo? other)
+PetstoreClient.RetryInfo: public int Attempt { get; init; }
+PetstoreClient.RetryInfo: public int StatusCode { get; init; }
+PetstoreClient.RetryInfo: public override bool Equals(object? obj)
+PetstoreClient.RetryInfo: public override int GetHashCode()
+PetstoreClient.RetryInfo: public override string ToString()
+PetstoreClient.RetryInfo: public static bool op_Equality(PetstoreClient.RetryInfo? left, PetstoreClient.RetryInfo? right)
+PetstoreClient.RetryInfo: public static bool op_Inequality(PetstoreClient.RetryInfo? left, PetstoreClient.RetryInfo? right)
+PetstoreClient.RetryInfo: public void Deconstruct(out int Attempt, out System.TimeSpan Delay, out int StatusCode, out System.Exception Error)
 PetstoreClient.SecretString: public .ctor(string value)
 PetstoreClient.SecretString: public override bool Equals(object? obj)
 PetstoreClient.SecretString: public override int GetHashCode()
@@ -5133,8 +5152,8 @@ PetstoreClient.SseStream<T>: public PetstoreClient.ResponseHeaders Headers { get
 PetstoreClient.SseStream<T>: public System.Collections.Generic.IAsyncEnumerator<PetstoreClient.ServerSentEvent<T?>> GetAsyncEnumerator(System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.SseStream<T>: public System.Threading.Tasks.ValueTask DisposeAsync()
 PetstoreClient.SseStream<T>: public int StatusCode { get; }
-PetstoreClient.SseStream<T>: public string LastEventId { get; }
 PetstoreClient.SseStream<T>: public override string ToString()
+PetstoreClient.SseStream<T>: public string LastEventId { get; }
 PetstoreClient.SseStream<T>: public void Dispose()
 PetstoreClient.StreamOptions: public .ctor()
 PetstoreClient.StreamOptions: public int? IdleTimeout { get; init; }
@@ -5162,6 +5181,7 @@ PetstoreClient.TransportOptions: public long? MaxResponseBytes { get; }
 PetstoreClient.TransportOptions: public override string ToString()
 PetstoreClient.TransportOptions: public static PetstoreClient.TransportOptionsBuilder Builder()
 PetstoreClient.TransportOptions: public string? CaCertPath { get; }
+PetstoreClient.TransportOptions: public string? IdempotencyHeader { get; }
 PetstoreClient.TransportOptions: public string? Proxy { get; }
 PetstoreClient.TransportOptions: public string? UserAgent { get; }
 PetstoreClient.TransportOptionsBuilder: public .ctor()
@@ -5174,6 +5194,7 @@ PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBu
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder FollowRedirects(bool followRedirects)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder HttpClient(System.Net.Http.HttpClient? httpClient)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder HttpMessageHandler(System.Net.Http.HttpMessageHandler? httpMessageHandler)
+PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder IdempotencyHeader(string? idempotencyHeader)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder IdleTimeout(int? idleTimeout)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder InjectRequestId(bool injectRequestId)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder Jitter(bool jitter)
@@ -5734,6 +5755,7 @@ public sealed class PetstoreClient.TransportOptionsBuilder
 public sealed record PetstoreClient.Auth.OAuth.DeviceAuthorization : System.IEquatable<PetstoreClient.Auth.OAuth.DeviceAuthorization>
 public sealed record PetstoreClient.CallInfo : System.IEquatable<PetstoreClient.CallInfo>
 public sealed record PetstoreClient.CallOutcome : System.IEquatable<PetstoreClient.CallOutcome>
+public sealed record PetstoreClient.RetryInfo : System.IEquatable<PetstoreClient.RetryInfo>
 public sealed record PetstoreClient.ServerSentEvent<T> : System.IEquatable<PetstoreClient.ServerSentEvent<T>>
 public sealed record PetstoreClient.ServerVariable : System.IEquatable<PetstoreClient.ServerVariable>
 public static class PetstoreClient.Servers

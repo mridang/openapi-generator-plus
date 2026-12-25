@@ -23,14 +23,14 @@ class PriceBounds {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['amount'] == null) {
-      throw SerializationException(
-        "Missing required field 'amount' for PriceBounds",
-      );
+      throw missingField(json, 'amount', 'PriceBounds');
     }
     try {
-      return PriceBounds(amount: readDecimal(json, 'amount'));
+      return PriceBounds(
+        amount: decodeAt('amount', () => readDecimal(json, 'amount')),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for PriceBounds: $e', e);
+      throw invalidValue('PriceBounds', e);
     }
   }
 

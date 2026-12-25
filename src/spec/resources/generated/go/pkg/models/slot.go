@@ -72,7 +72,7 @@ func (o *Slot) UnmarshalJSON(data []byte) error {
 	}
 	var out Slot
 	if value, ok := members["choice"]; ok {
-		if err := unmarshalValue(value, &out.Choice); err != nil {
+		if err := decodeProperty(value, &out.Choice, "choice"); err != nil {
 			return err
 		}
 	}

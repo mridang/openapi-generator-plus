@@ -10,6 +10,7 @@
 import { Expose, Transform } from "class-transformer";
 import { Temporal } from "temporal-polyfill";
 import { Decimal, Email, URI } from "../brand.js";
+import { checkItems, invalidField, readAt, readField } from "../decode-path.js";
 import {
   decodePlainNumber,
   decodePlainNumberArray,
@@ -119,8 +120,10 @@ export class NativeValues {
    * ("3600s"), not ISO-8601 ("PT1H") — protobuf-JSON APIs reject the ISO form.
    */
   @Transform(
-    ({ value }) =>
-      typeof value === "string" ? durationFromProtoJson(value) : value,
+    ({ value, obj }) =>
+      typeof value === "string"
+        ? readField(obj, "wait", () => durationFromProtoJson(value))
+        : value,
     { toClassOnly: true },
   )
   @Transform(
@@ -172,24 +175,28 @@ export class NativeValues {
    */
   __validate(): void {
     if (this.address4 != null && typeof this.address4 !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["address4"],
         `address4 must be a string, got ${typeof this.address4}`,
       );
     }
     /* `format: ipv4` stays the text as given, read strictly. */
     if (this.address4 != null && !isIpv4Address(this.address4)) {
-      throw new TypeError(
+      throw invalidField(
+        ["address4"],
         `address4 must be an IPv4 address, got ${JSON.stringify(this.address4)}`,
       );
     }
     if (this.address6 != null && typeof this.address6 !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["address6"],
         `address6 must be a string, got ${typeof this.address6}`,
       );
     }
     /* `format: ipv6` stays the text as given, read strictly. */
     if (this.address6 != null && !isIpv6Address(this.address6)) {
-      throw new TypeError(
+      throw invalidField(
+        ["address6"],
         `address6 must be an IPv6 address, got ${JSON.stringify(this.address6)}`,
       );
     }
@@ -198,23 +205,24 @@ export class NativeValues {
       !Array.isArray(this.addresses) &&
       !((this.addresses as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["addresses"],
         `addresses must be an array, got ${typeof this.addresses}`,
       );
     }
     /* Each `format: ipv6` element stays the text as given, read strictly. */
-    if (
-      this.addresses != null &&
-      [...this.addresses].some(
-        (item) => typeof item !== "string" || !isIpv6Address(item),
-      )
-    ) {
-      throw new TypeError(
-        `addresses must hold IPv6 addresses, got ${JSON.stringify([...this.addresses])}`,
-      );
+    if (this.addresses != null) {
+      checkItems("addresses", this.addresses, (item) => {
+        if (typeof item !== "string" || !isIpv6Address(item)) {
+          throw new TypeError(
+            `addresses must hold IPv6 addresses, got ${JSON.stringify([...this.addresses!])}`,
+          );
+        }
+      });
     }
     if (this.homepage != null && typeof this.homepage !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["homepage"],
         `homepage must be a string, got ${typeof this.homepage}`,
       );
     }
@@ -228,14 +236,16 @@ export class NativeValues {
           (c) => c.charCodeAt(0) < 0x20 || c.charCodeAt(0) === 0x7f,
         ))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["homepage"],
         `homepage must be an absolute URI, got ${JSON.stringify(this.homepage)}`,
       );
     }
     /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
      * decoded into a decimal.js Decimal from the number's exact text. */
     if (this.amount != null && !Decimal.isDecimal(this.amount)) {
-      throw new TypeError(
+      throw invalidField(
+        ["amount"],
         `amount must be a Decimal, got ${typeof this.amount}`,
       );
     }
@@ -244,13 +254,15 @@ export class NativeValues {
       !Array.isArray(this.amounts) &&
       !((this.amounts as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["amounts"],
         `amounts must be an array, got ${typeof this.amounts}`,
       );
     }
     /* A `type: string` decimal is decoded into a decimal.js Decimal. */
     if (this.ledger != null && !Decimal.isDecimal(this.ledger)) {
-      throw new TypeError(
+      throw invalidField(
+        ["ledger"],
         `ledger must be a Decimal, got ${typeof this.ledger}`,
       );
     }
@@ -263,26 +275,35 @@ export class NativeValues {
     if (this.wait != null) {
       if (typeof this.wait === "string") {
         Object.assign(this, {
-          wait: durationFromProtoJson(this.wait as unknown as string),
+          wait: readAt(["wait"], () =>
+            durationFromProtoJson(this.wait as unknown as string),
+          ),
         });
       } else if (!isTemporalValue(this.wait, "Duration")) {
-        throw new TypeError(
+        throw invalidField(
+          ["wait"],
           `wait must be a Temporal.Duration or protobuf-JSON duration string, got ${typeof this.wait}`,
         );
       }
     }
     if (this.host != null && typeof this.host !== "string") {
-      throw new TypeError(`host must be a string, got ${typeof this.host}`);
+      throw invalidField(
+        ["host"],
+        `host must be a string, got ${typeof this.host}`,
+      );
     }
     if (this.contact != null && typeof this.contact !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["contact"],
         `contact must be a string, got ${typeof this.contact}`,
       );
     }
     /* `format: date` is a plain YYYY-MM-DD string, kept exactly as it came: it
      * must be a real calendar day. A Date is accepted and read as its UTC date. */
     if (this.since != null) {
-      Object.assign(this, { since: plainDate(this.since, "since") });
+      Object.assign(this, {
+        since: readAt(["since"], () => plainDate(this.since, "since")),
+      });
     }
   }
 

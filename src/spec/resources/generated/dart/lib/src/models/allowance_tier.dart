@@ -41,19 +41,35 @@ class AllowanceTier {
   factory AllowanceTier.fromJson(Map<String, dynamic> json) {
     try {
       return AllowanceTier(
-        level: readInt32OrNull(json['level']),
-        name: json['name'] as String?,
-        meta: (json['meta'] as Map<String, dynamic>?)?.cast<String, Object>(),
-        serial: readInt64OrNull(json['serial']),
-        note: json['note'] as String?,
-        tags: json['tags'] != null
-            ? deserializeArray(json['tags'] as List, (Object? e) => e as String)
-            : null,
-        extras: (json['extras'] as Map<String, dynamic>?)
-            ?.cast<String, String>(),
+        level: decodeAt('level', () => readInt32OrNull(json['level'])),
+        name: decodeAt('name', () => json['name'] as String?),
+        meta: decodeAt(
+          'meta',
+          () => (json['meta'] as Map<String, dynamic>?)?.cast<String, Object>(),
+        ),
+        serial: decodeAt('serial', () => readInt64OrNull(json['serial'])),
+        note: decodeAt('note', () => json['note'] as String?),
+        tags: decodeAt(
+          'tags',
+          () => json['tags'] != null
+              ? deserializeArray(
+                  json['tags'] as List,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
+        extras: decodeAt(
+          'extras',
+          () => json['extras'] != null
+              ? deserializeMap(
+                  json['extras'] as Map<String, dynamic>,
+                  (Object? e) => e as String,
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for AllowanceTier: $e', e);
+      throw invalidValue('AllowanceTier', e);
     }
   }
 

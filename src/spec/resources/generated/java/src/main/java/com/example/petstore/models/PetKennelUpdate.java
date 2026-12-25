@@ -100,6 +100,8 @@ public class PetKennelUpdate extends PetHousingUpdate {
      * @return this builder
      */
     @JsonProperty("kind")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder kind(String kind) {
       this.kind = kind;
       return this;

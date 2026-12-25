@@ -3,7 +3,7 @@
 {{/readLines}}
 {{#defaultedDecimalReads}}
         {{{target}}} = container.contains(.{{name}})
-            ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDecimalString($0) }
+            ? try container.decodeIfPresent(String.self, forKey: .{{name}}, through: ObjectSerializer.decodeDecimalString)
             : {{{defaultText}}}
 {{/defaultedDecimalReads}}
 {{#opt.defaultedCheckedReads}}
@@ -22,7 +22,7 @@
 {{#defaultedTemporalReads}}
         /* The default is already a value of the property's type; only a present value is decoded. */
         {{{target}}} = container.contains(.{{name}})
-            ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{{coded.codec}}}($0) }
+            ? try container.decodeIfPresent(String.self, forKey: .{{name}}, through: ObjectSerializer.decode{{{coded.codec}}})
             : {{{defaultText}}}
 {{/defaultedTemporalReads}}
 {{#requiredDefaultedReads}}

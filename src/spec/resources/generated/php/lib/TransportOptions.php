@@ -105,6 +105,13 @@ final class TransportOptions
      *                                               call sent through this transport, together with the
      *                                               token a call is given in its options. Not part of the
      *                                               printable form
+     * @param string|null           $idempotencyHeader The name of the header that carries one generated
+     *                                               key (a UUID version 4) on every call whose method is
+     *                                               not GET, HEAD, OPTIONS or TRACE, such as
+     *                                               `Idempotency-Key`. The key is made once per call
+     *                                               and every retry sends the same value; a header of that
+     *                                               name you send yourself is kept. `null` (the default)
+     *                                               adds none
      */
     public function __construct(
         public readonly bool $verifySsl = true,
@@ -124,6 +131,7 @@ final class TransportOptions
         public readonly ?ClockInterface $clock = null,
         public readonly ?Sleeper $sleeper = null,
         public readonly bool $jitter = true,
+        public readonly ?string $idempotencyHeader = null,
     ) {
         self::assertValidProxy($proxy);
         if ($timeout !== null && $timeout <= 0) {
@@ -149,6 +157,11 @@ final class TransportOptions
         if ($idleTimeout !== null && $idleTimeout < 0) {
             throw new \InvalidArgumentException(
                 "Invalid idleTimeout: must be a non-negative number of milliseconds (got $idleTimeout)"
+            );
+        }
+        if ($idempotencyHeader !== null && preg_match('/^[!#$%&\'*+\-.^_`|~0-9A-Za-z]+$/D', $idempotencyHeader) !== 1) {
+            throw new \InvalidArgumentException(
+                "Invalid idempotencyHeader: must be a valid HTTP header name (got '$idempotencyHeader')"
             );
         }
         $this->idleTimeout = $idleTimeout === 0 ? null : $idleTimeout;
@@ -262,6 +275,7 @@ final class TransportOptions
             'maxRedirects' => $this->maxRedirects,
             'userAgent' => $this->userAgent,
             'injectRequestId' => $this->injectRequestId,
+            'idempotencyHeader' => $this->idempotencyHeader,
             'maxRetries' => $this->maxRetries,
             'jitter' => $this->jitter,
             'idleTimeout' => $this->idleTimeout,

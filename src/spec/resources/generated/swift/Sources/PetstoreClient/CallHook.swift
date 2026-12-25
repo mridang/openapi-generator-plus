@@ -12,13 +12,28 @@ import Foundation
 /// Watches one call from its start to its end.
 ///
 /// Returned by ``CallHook/start(info:headers:)``; ``finish(_:)`` is called
-/// exactly once when the call has ended, however it ended.
+/// exactly once when the call has ended, however it ended, and ``retry(_:)``
+/// once for each retry on the way.
 public protocol CallObserver: Sendable {
   /// Called once when the call has ended, with its `outcome`.
   ///
   /// An error thrown here is swallowed: the call still returns its result or
   /// its own error.
   func finish(_ outcome: CallOutcome) throws
+
+  /// Called once per retry, before its wait starts, with the attempt that failed.
+  ///
+  /// Implementing it is optional: the default does nothing. It is not called
+  /// for the last attempt, for a retry the timeout refuses, for the replay
+  /// after a 401 or for a redirect, so the number of attempts of a call is one
+  /// more than the number of notifications. An error thrown here is swallowed
+  /// and the call goes on.
+  func retry(_ info: RetryInfo) throws
+}
+
+extension CallObserver {
+  /// Does nothing: an observer that does not care about retries needs no code.
+  public func retry(_ info: RetryInfo) throws {}
 }
 
 /// One small hook around every call of the SDK.
@@ -46,15 +61,15 @@ public protocol CallHook: Sendable {
 /// Combines hooks.
 public enum CallHooks {
   /// Returns a hook that starts `hooks` in the order given and finishes their
-  /// observers in the reverse order. A hook that returns no observer is
-  /// skipped.
+  /// observers in the reverse order. The observers are told of a retry in the
+  /// order given. A hook that returns no observer is skipped.
   public static func chain(_ hooks: [any CallHook]) -> any CallHook {
     return ChainedCallHook(hooks: hooks)
   }
 
   /// Returns a hook that starts `hooks` in the order given and finishes their
-  /// observers in the reverse order. A hook that returns no observer is
-  /// skipped.
+  /// observers in the reverse order. The observers are told of a retry in the
+  /// order given. A hook that returns no observer is skipped.
   public static func chain(_ hooks: any CallHook...) -> any CallHook {
     return ChainedCallHook(hooks: hooks)
   }
@@ -86,7 +101,14 @@ private struct ChainedCallHook: CallHook {
 }
 
 private struct ChainedCallObserver: CallObserver {
+  /* The observers in the order they are finished, the reverse of the order of the hooks. */
   let observers: [any CallObserver]
+
+  func retry(_ info: RetryInfo) throws {
+    for observer in observers.reversed() {
+      try? observer.retry(info)
+    }
+  }
 
   func finish(_ outcome: CallOutcome) throws {
     var failure: (any Error)?

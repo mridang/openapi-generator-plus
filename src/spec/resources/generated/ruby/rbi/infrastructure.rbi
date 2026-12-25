@@ -114,10 +114,37 @@ module Petstore::Client
     def self.new(status_code:, headers:, error:, duration:); end
   end
 
+  class RetryInfo < Data
+    sig { returns(Integer) }
+    attr_reader :attempt
+
+    sig { returns(ISO8601::Duration) }
+    attr_reader :delay
+
+    sig { returns(Integer) }
+    attr_reader :status_code
+
+    sig { returns(T.nilable(Exception)) }
+    attr_reader :error
+
+    sig do
+      params(
+        attempt: Integer,
+        delay: ISO8601::Duration,
+        status_code: Integer,
+        error: T.nilable(Exception)
+      ).returns(RetryInfo)
+    end
+    def self.new(attempt:, delay:, status_code:, error:); end
+  end
+
   module CallHook
     class ChainObserver
       sig { params(arg0: T::Array[T.untyped]).void }
       def initialize(arg0); end
+
+      sig { params(arg0: RetryInfo).void }
+      def retry(arg0); end
 
       sig { params(arg0: CallOutcome).void }
       def finish(arg0); end
@@ -224,6 +251,9 @@ module Petstore::Client
     sig { returns(T::Boolean) }
     attr_reader :inject_request_id
 
+    sig { returns(T.nilable(String)) }
+    attr_reader :idempotency_header
+
     sig { returns(Integer) }
     attr_reader :max_retries
 
@@ -262,10 +292,11 @@ module Petstore::Client
         idle_timeout: T.nilable(T.any(Integer, Float)),
         max_response_bytes: T.nilable(Integer),
         content_decoders: T::Hash[String, T.untyped],
-        cancellation_token: T.nilable(CancellationToken)
+        cancellation_token: T.nilable(CancellationToken),
+        idempotency_header: T.nilable(String)
       ).void
     end
-    def initialize(verify_ssl:, ca_cert_path:, proxy:, timeout:, follow_redirects:, max_redirects:, user_agent:, default_headers:, inject_request_id:, max_retries: T.unsafe(nil), jitter: T.unsafe(nil), connection: T.unsafe(nil), idle_timeout: T.unsafe(nil), max_response_bytes: T.unsafe(nil), content_decoders: T.unsafe(nil), cancellation_token: T.unsafe(nil)); end
+    def initialize(verify_ssl:, ca_cert_path:, proxy:, timeout:, follow_redirects:, max_redirects:, user_agent:, default_headers:, inject_request_id:, max_retries: T.unsafe(nil), jitter: T.unsafe(nil), connection: T.unsafe(nil), idle_timeout: T.unsafe(nil), max_response_bytes: T.unsafe(nil), content_decoders: T.unsafe(nil), cancellation_token: T.unsafe(nil), idempotency_header: T.unsafe(nil)); end
 
     sig { returns(TransportOptions::Builder) }
     def self.builder; end
@@ -293,6 +324,9 @@ module Petstore::Client
 
     sig { params(arg0: String).returns(String) }
     def self.validate_content_decoder_name!(arg0); end
+
+    sig { params(arg0: T.untyped).returns(T.nilable(String)) }
+    def self.validate_idempotency_header!(arg0); end
 
     sig { params(arg0: T::Hash[String, T.untyped]).returns(T::Hash[String, T.untyped]) }
     def self.validate_content_decoders!(arg0); end
@@ -348,6 +382,9 @@ module Petstore::Client
 
       sig { params(arg0: T::Boolean).returns(Builder) }
       def inject_request_id(arg0); end
+
+      sig { params(arg0: T.nilable(String)).returns(Builder) }
+      def idempotency_header(arg0); end
 
       sig { params(arg0: Integer).returns(Builder) }
       def max_retries(arg0); end
@@ -1763,6 +1800,7 @@ module Petstore::Client
   class DefaultApiClient < ApiClient
     EXTRA_SENSITIVE_HEADER_NAMES = T.let(T.unsafe(nil), T::Array[String])
     IDEMPOTENT_METHODS = T.let(T.unsafe(nil), T::Array[String])
+    SAFE_METHODS = T.let(T.unsafe(nil), T::Array[String])
     FILE_MEDIA_TYPES = T.let(T.unsafe(nil), T::Hash[String, String])
     STANDARD_METHODS = T.let(T.unsafe(nil), T::Array[Symbol])
     RETRYABLE_STATUS_CODES = T.let(T.unsafe(nil), T::Array[Integer])
@@ -1824,6 +1862,9 @@ module Petstore::Client
     sig { returns(T::Boolean) }
     def jitter; end
 
+    sig { params(arg0: T.any(Symbol, String)).returns(T.nilable(String)) }
+    def idempotency_header_for(arg0); end
+
     sig { params(arg0: T.nilable(TransportOptions), clock: T.untyped).void }
     def initialize(arg0 = T.unsafe(nil), clock: T.unsafe(nil)); end
 
@@ -1838,10 +1879,11 @@ module Petstore::Client
         no_default_headers: T::Boolean,
         timeout: T.nilable(T.any(Numeric, FalseClass)),
         max_retries: T.nilable(Integer),
-        cancellation_token: T.nilable(CancellationToken)
+        cancellation_token: T.nilable(CancellationToken),
+        on_retry: T.nilable(T.proc.params(arg0: RetryInfo).returns(T.untyped))
       ).returns(ApiHttpResponse)
     end
-    def send_request(arg0, arg1, arg2, arg3, no_redirect: T.unsafe(nil), retry_headers: T.unsafe(nil), no_default_headers: T.unsafe(nil), timeout: T.unsafe(nil), max_retries: T.unsafe(nil), cancellation_token: T.unsafe(nil)); end
+    def send_request(arg0, arg1, arg2, arg3, no_redirect: T.unsafe(nil), retry_headers: T.unsafe(nil), no_default_headers: T.unsafe(nil), timeout: T.unsafe(nil), max_retries: T.unsafe(nil), cancellation_token: T.unsafe(nil), on_retry: T.unsafe(nil)); end
 
     sig do
       params(
@@ -1854,10 +1896,11 @@ module Petstore::Client
         no_default_headers: T::Boolean,
         timeout: T.nilable(T.any(Numeric, FalseClass)),
         max_retries: T.nilable(Integer),
-        idle_timeout: T.nilable(T.any(Integer, Float))
+        idle_timeout: T.nilable(T.any(Integer, Float)),
+        on_retry: T.nilable(T.proc.params(arg0: RetryInfo).returns(T.untyped))
       ).returns(ApiStreamResponse)
     end
-    def send_streaming(arg0, arg1, arg2, arg3, no_redirect: T.unsafe(nil), retry_headers: T.unsafe(nil), no_default_headers: T.unsafe(nil), timeout: T.unsafe(nil), max_retries: T.unsafe(nil), idle_timeout: T.unsafe(nil)); end
+    def send_streaming(arg0, arg1, arg2, arg3, no_redirect: T.unsafe(nil), retry_headers: T.unsafe(nil), no_default_headers: T.unsafe(nil), timeout: T.unsafe(nil), max_retries: T.unsafe(nil), idle_timeout: T.unsafe(nil), on_retry: T.unsafe(nil)); end
 
     sig do
       type_parameters(:T).params(
@@ -2083,6 +2126,7 @@ module Petstore::Client
     RFC3339_DATETIME_REGEX = T.let(T.unsafe(nil), Regexp)
     FULL_DATE_REGEX = T.let(T.unsafe(nil), Regexp)
     PARTIAL_TIME_REGEX = T.let(T.unsafe(nil), Regexp)
+    PLAIN_PATH_NAME = T.let(T.unsafe(nil), Regexp)
     MAX_JSON_DEPTH = T.let(T.unsafe(nil), Integer)
     EXACT_NUMBER_TOKEN = T.let(T.unsafe(nil), String)
     EXACT_NUMBER_PREFIX = T.let(T.unsafe(nil), String)

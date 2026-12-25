@@ -12,6 +12,7 @@ import { Rank } from "./rank.js";
 import { Stage } from "./stage.js";
 import { Tier } from "./tier.js";
 import { Expose } from "class-transformer";
+import { invalidField, missingField } from "../decode-path.js";
 
 export class Subscription {
   /**
@@ -98,13 +99,14 @@ export class Subscription {
   __validate(): void {
     {
       if (this.rank == null) {
-        throw new TypeError("rank is required");
+        throw missingField(this.rank, "rank", "rank is required");
       }
     }
     if (this.tier != null) {
       const tierValues = Object.values(Tier);
       if (!(tierValues as readonly unknown[]).includes(this.tier)) {
-        throw new TypeError(
+        throw invalidField(
+          ["tier"],
           `Unexpected value '${String(this.tier)}' for enum Tier`,
         );
       }
@@ -112,7 +114,8 @@ export class Subscription {
     if (this.rank != null) {
       const rankValues = Object.values(Rank);
       if (!(rankValues as readonly unknown[]).includes(this.rank)) {
-        throw new TypeError(
+        throw invalidField(
+          ["rank"],
           `Unexpected value '${String(this.rank)}' for enum Rank`,
         );
       }
@@ -120,7 +123,8 @@ export class Subscription {
     if (this.stage != null) {
       const stageValues = Object.values(Stage);
       if (!(stageValues as readonly unknown[]).includes(this.stage)) {
-        throw new TypeError(
+        throw invalidField(
+          ["stage"],
           `Unexpected value '${String(this.stage)}' for enum Stage`,
         );
       }
@@ -128,7 +132,8 @@ export class Subscription {
     if (this.bucket != null) {
       const bucketValues = Object.values(Bucket);
       if (!(bucketValues as readonly unknown[]).includes(this.bucket)) {
-        throw new TypeError(
+        throw invalidField(
+          ["bucket"],
           `Unexpected value '${String(this.bucket)}' for enum Bucket`,
         );
       }
@@ -136,7 +141,8 @@ export class Subscription {
     if (this.interval != null) {
       const intervalValues = Object.values(SubscriptionIntervalEnum);
       if (!(intervalValues as readonly unknown[]).includes(this.interval)) {
-        throw new TypeError(
+        throw invalidField(
+          ["interval"],
           `Unexpected value '${String(this.interval)}' for enum SubscriptionIntervalEnum`,
         );
       }

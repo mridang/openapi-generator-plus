@@ -386,6 +386,8 @@ fn new_transport() -> Result<TransportOptions, ConfigurationException> {
 }
 ```
 
+`TransportOptions::builder().idempotency_header("{{{idempotency.exampleHeader}}}")` (off by default) adds one generated key to every call whose method is not {{{idempotency.safeMethodsText}}}; every retry of the call sends the same value, and a key you send yourself is kept.
+
 `TransportOptions::builder().clock(Arc::new(clock))` injects the clock the SDK reads time from and waits on: an `Arc<dyn Clock>` (by default `SystemClock`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions::builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 ### Streaming
@@ -624,7 +626,7 @@ A compressed response is decoded for you, and [README.md](README.md) lists the e
 
 ### Hooks and telemetry
 
-One optional hook runs around every call: `client.with_call_hook(Arc::new(hook))` (or `Configuration::builder().call_hook(hook)`). `CallHook::start(info, headers)` runs once per call after the headers are final and may edit them; it returns a `CallObserver` (or `None`) whose `finish(outcome)` runs exactly once with the status (`0` when no response arrived), the lower-cased headers (`None` when none arrived), the error and the `duration`, the time on the client's clock from right after `start` returns to the moment the outcome is known, before `finish` runs. `info` carries `clock`, the clock the client was built with. A panic in `start` reaches the caller; a panic in `finish` is swallowed. `call_hook::chain(vec![a, b])` starts in order and finishes in reverse. `OpenTelemetryCallHook::new()` (feature `opentelemetry`) records one span, `http.client.request.count` and `http.client.request.duration` per call.
+One optional hook runs around every call: `client.with_call_hook(Arc::new(hook))` (or `Configuration::builder().call_hook(hook)`). `CallHook::start(info, headers)` runs once per call after the headers are final and may edit them; it returns a `CallObserver` (or `None`) whose `finish(outcome)` runs exactly once with the status (`0` when no response arrived), the lower-cased headers (`None` when none arrived), the error and the `duration`, the time on the client's clock from right after `start` returns to the moment the outcome is known, before `finish` runs. `info` carries `clock`, the clock the client was built with. A panic in `start` reaches the caller; a panic in `finish` is swallowed. An observer that writes `retry(info)` is told of each retry before its wait with a `RetryInfo` (`attempt`, `delay`, `status_code`, `error`). `call_hook::chain(vec![a, b])` starts in order and finishes in reverse. `OpenTelemetryCallHook::new()` (feature `opentelemetry`) records one span, `http.client.request.count` and `http.client.request.duration` per call.
 
 ## API Methods
 

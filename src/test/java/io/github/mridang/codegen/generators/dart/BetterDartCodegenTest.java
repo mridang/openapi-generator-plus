@@ -599,7 +599,7 @@ class BetterDartCodegenTest {
     final String api = Files.readString(out.resolve("lib/src/api/default_api.dart"));
     assertThat(api)
         .contains("Flag.fromJson(deserializeRaw(body) as bool)")
-        .contains("pairFromJson(deserializeRaw(body))")
+        .contains("decodeBody(body, pairFromJson)")
         .contains("enumWithHttpInfo(");
     assertThat(Files.readString(out.resolve("lib/src/models/holder.dart")))
         .contains("import 'gap_widget2.dart';");
@@ -1198,7 +1198,7 @@ class BetterDartCodegenTest {
         }))
         .startsWith("deserializeArrayFromJson(body, (Object? e) => deserializeMap(e, ");
     assertThat(returnDecoderOf(op -> op.isMap = true))
-        .isEqualTo("(deserializeRaw(body) as Map<dynamic, dynamic>).cast<String, T>()");
+        .isEqualTo("deserializeMapFromJson(body, (Object? e) => T.fromJson(e as Map<String, dynamic>)) as R");
     assertThat(returnDecoderOf(op -> {
           op.isMap = true;
           op.returnProperty.items.isArray = true;

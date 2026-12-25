@@ -51,11 +51,8 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "car" => global::PetstoreClient.ObjectSerializer.ReadJson<Car>(raw, options),
-                    "truck" => global::PetstoreClient.ObjectSerializer.ReadJson<Truck>(
-                        raw,
-                        options
-                    ),
+                    "car" => global::PetstoreClient.DecodePath.Read<Car>(raw, options),
+                    "truck" => global::PetstoreClient.DecodePath.Read<Truck>(raw, options),
                     _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown discriminator value '{discValue}' for Vehicle"
                     ),
@@ -137,13 +134,15 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
     {
         if (_vehicleType is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "vehicleType",
                 "Required property 'vehicleType' on Vehicle was null"
             );
         }
         if (_plate is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "plate",
                 "Required property 'plate' on Vehicle was null"
             );
         }

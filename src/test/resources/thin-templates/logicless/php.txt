@@ -149,6 +149,8 @@ template php/rector.mustache
 template php/request_api.mustache
 template php/request_options.mustache
 template php/response_headers.mustache
+template php/retry_info.mustache
+template php/retry_observer.mustache
 template php/root_exception.mustache
 template php/serializer/decimal_normalizer.mustache
 template php/serializer/ds_aware_object_normalizer.mustache
@@ -223,6 +225,7 @@ template php/transport_options_builder.mustache
 template php/usage_statements.mustache
 template php/value_serializer.mustache
 template php/wire_format.mustache
+loop idempotency.safeMethods
 loop secretImports
 loop accessors
 loop additionalTypes

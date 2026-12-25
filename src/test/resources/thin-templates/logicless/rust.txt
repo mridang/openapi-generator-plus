@@ -43,6 +43,7 @@ template rust/configuration.mustache
 template rust/constraint_validator.mustache
 template rust/credentials.mustache
 template rust/date_time.mustache
+template rust/decode_path.mustache
 template rust/default_api_client.mustache
 template rust/deny_toml.mustache
 template rust/dev_dependencies.mustache
@@ -152,6 +153,7 @@ template rust/usage_statements.mustache
 template rust/utils/form_url_encode.mustache
 template rust/utils/mod.mustache
 template rust/value_serializer.mustache
+loop idempotency.safeMethods
 loop bytesList
 loop bytesScalar
 loop checks

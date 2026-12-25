@@ -28,8 +28,8 @@ public interface CallHook {
     CallObserver start(CallInfo info, Map<String, String> headers);
 
     /**
-     * Combine hooks into one. The hooks start in the order given and their observers finish in
-     * the reverse order. A hook that returns {@code null} is skipped.
+     * Combine hooks into one. The hooks start in the order given, their observers are told of a
+     * retry in the same order and finish in the reverse order. A hook that returns {@code null} is skipped.
      *
      * @param hooks the hooks to combine
      * @return a hook that runs all of them
@@ -55,17 +55,34 @@ public interface CallHook {
             if (started.isEmpty()) {
                 return null;
             }
-            return outcome -> finishAll(started, outcome);
+            return new CallObserver() {
+                @Override
+                public void finish(CallOutcome outcome) {
+                    finishAll(started, outcome);
+                }
+
+                @Override
+                public void retry(RetryInfo retry) {
+                    tellAll(started, observer -> observer.retry(retry));
+                }
+            };
         };
     }
 
     /** Finish the observers in reverse order; one that throws never stops the others. */
     private static void finishAll(java.util.List<CallObserver> observers, CallOutcome outcome) {
-        for (int i = observers.size() - 1; i >= 0; i--) {
+        tellAll(observers.reversed(), observer -> observer.finish(outcome));
+    }
+
+    /** Notify the observers in order; an error one of them throws is swallowed, as for a single hook. */
+    private static void tellAll(
+            java.util.List<CallObserver> observers,
+            java.util.function.Consumer<CallObserver> notification) {
+        for (CallObserver observer : observers) {
             try {
-                observers.get(i).finish(outcome);
+                notification.accept(observer);
             } catch (RuntimeException ignored) {
-                /* an error thrown by finish is swallowed, as it is for a single hook */
+                /* one observer that throws never stops the others */
             }
         }
     }

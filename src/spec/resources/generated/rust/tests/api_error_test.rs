@@ -271,7 +271,8 @@ fn the_error_text_cuts_a_long_response_body_at_1_kib_and_counts_the_bytes_left_o
 /// OAuth error code was parsed, the code alone, or the code with its description.
 #[test]
 /* bhv: errors046 */
-fn an_oauth2_server_exception_message_takes_one_of_three_forms_by_which_fields_the_response_carries() {
+fn an_oauth2_server_exception_message_takes_one_of_three_forms_by_which_fields_the_response_carries(
+) {
     let raw = OAuth2ServerException::new(503, None, None, None, "upstream down".to_string());
     assert_eq!(
         "Token request failed with status 503: upstream down",
@@ -1231,9 +1232,7 @@ fn from_response_records_the_request_method_and_path_without_the_query_string() 
         );
         let text = err.to_string();
         assert!(
-            text.starts_with(&format!(
-                "API returned status code {status}\nHTTP status code: {status}\nRequest: GET /items/7"
-            )),
+            text.starts_with(&format!("API returned status code {status}\nHTTP status code: {status}\nRequest: GET /items/7")),
             "status {status}: {text}"
         );
         assert!(

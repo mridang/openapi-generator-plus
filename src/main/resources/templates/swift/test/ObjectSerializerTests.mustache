@@ -1977,13 +1977,117 @@ import Testing
         #expect(error?.errorDescription?.count ?? 0 > "Failed to serialize object to JSON: ".count)
     }
 
+    /// The error of a body that fails to decode as `type`.
+    private func decodeFailure<T: Decodable>(_ body: String, as type: T.Type) throws -> SerializationException {
+        return try #require(
+            #expect(throws: SerializationException.self, "\(body)") {
+                _ = try ObjectSerializer.deserialize(body, as: type)
+            })
+    }
+
+    /// Both texts of the error name `path` once, at their end.
+    private func expectPath<T: Decodable>(_ path: String, _ body: String, as type: T.Type) throws {
+        let error = try decodeFailure(body, as: type)
+        let suffix = "{{{decodePath.open}}}\(path){{{decodePath.close}}}"
+        for text in [error.message, error.errorDescription ?? ""] {
+            #expect(text.hasPrefix("Failed to deserialize JSON"), "\(text)")
+            #expect(text.hasSuffix(suffix), "expected \(path) in: \(text)")
+            #expect(text.components(separatedBy: "{{{decodePath.open}}}").count == 2, "\(text)")
+        }
+    }
+
+    // bhv: errors206
+    @Test("a body that fails to decode inside a nested property names the path of that property")
+    func testABodyThatFailsToDecodeInsideANestedPropertyNamesThePathOfThatProperty() throws {
+        let pet = "\"name\":\"x\",\"photoUrls\":[]"
+        /* A property of the body, of a nested object, of a list item and of a map value. */
+        try expectPath("status", "{\(pet),\"status\":\"banana\"}", as: Pet.self)
+        try expectPath("category.name", "{\(pet),\"category\":{\"id\":1,\"name\":[]}}", as: Pet.self)
+        try expectPath("tags[1].id", "{\(pet),\"tags\":[{\"id\":1},{\"id\":\"7\"}]}", as: Pet.self)
+        try expectPath("keeper.phone", "{\"keeper\":{\"phone\":5}}", as: PetProfileUpdate.self)
+        try expectPath("checkedAt", "{\"checkedAt\":\"tomorrow\"}", as: PetProfileUpdate.self)
+        try expectPath(
+            "slots.A-1.aisle", "{\"slots\":{\"B_2\":{},\"A-1\":{\"aisle\":{}}}}", as: PlanShelvesRequest.self)
+        try expectPath(
+            "items[2].weightKg", "{\"items\":[{\(pet)},{\(pet)},{\(pet),\"weightKg\":\"1\"}]}", as: PetOffsetPage.self)
+        /* A list and a map as the body. */
+        try expectPath("[0].id", "[{\"id\":\"7\"}]", as: [Category].self)
+        try expectPath("a.id", "{\"a\":{\"id\":true}}", as: [String: Category].self)
+        /* An unknown enum value, and a number Foundation refuses without saying where it is. */
+        try expectPath(
+            "history[0].roles.x", "{\"history\":[{\"roles\":{\"x\":\"root\"}}]}", as: Quota.self)
+        try expectPath("priority", "{\"priority\":99}", as: StockItem.self)
+        try expectPath("matrix[1][0]", "{\"priority\":1,\"matrix\":[[1],[1.5]]}", as: StockItem.self)
+        try expectPath("matrix[1][0]", "{\"priority\":1,\"matrix\":[[1],[2.0]]}", as: StockItem.self)
+        try expectPath("[0].id", "[{\"id\":9223372036854775808}]", as: [Category].self)
+        try expectPath("[1].cats", "[{\"dogs\":1},{\"cats\":99999999999}]", as: [Counters].self)
+        /* The text of a value the SDK converts or checks itself. */
+        try expectPath("[1].homepageUrl", "[{\(pet)},{\(pet),\"homepageUrl\":\"nope\"}]", as: [Pet].self)
+        try expectPath("[0].shipDate", "[{\"shipDate\":\"soon\"}]", as: [Order].self)
+        try expectPath("dates[1]", "{\"dates\":[\"2024-01-31\",\"2024-02-31\"]}", as: Defaults.self)
+        try expectPath("[0].total", "[{\"total\":\"many\"}]", as: [FormatDefaults].self)
+        try expectPath("interval", "{\"interval\":\"1 day\"}", as: FormatDefaults.self)
+        try expectPath("addresses[1]", "{\"addresses\":[\"::1\",\"1.2.3.4\"]}", as: NativeValues.self)
+        /* A missing or unknown discriminator is a failure of the union, and a variant names its own property. */
+        try expectPath("[1]", "[{\"foodType\":\"dry\",\"weightKg\":1},{}]", as: [PetFood].self)
+        try expectPath("[0]", "[{\"foodType\":\"fish\"}]", as: [PetFood].self)
+        try expectPath("[0]", "[{\"foodType\":7}]", as: [PetFood].self)
+        try expectPath("[0].volumeMl", "[{\"foodType\":\"wet\",\"volumeMl\":1.5}]", as: [PetFood].self)
+        try expectPath("[0].weightKg", "[{\"foodType\":\"dry\",\"weightKg\":[]}]", as: [PetFood].self)
+        /* A missing property is a failure of the object it is missing from, an explicit null one of the
+           property, and a property a strict model does not know one of the model. */
+        try expectPath("items[0]", "{\"items\":[{\"name\":\"x\"}]}", as: PetOffsetPage.self)
+        try expectPath("items[0].name", "{\"items\":[{\"name\":null,\"photoUrls\":[]}]}", as: PetOffsetPage.self)
+        try expectPath("[0]", "[{\"unexpected\":1}]", as: [StrictTag].self)
+        /* A union that no variant matches is named itself, and a tuple names the item by its index. */
+        try expectPath("[0]", "[{}]", as: [IdOrCode].self)
+        try expectPath("location[1]", "{\(pet),\"location\":[1.5,\"x\",\"a\"]}", as: Pet.self)
+        /* A typed additional property, also in a model below a list. */
+        try expectPath("cats", "{\"cats\":\"3\"}", as: Counters.self)
+        try expectPath("[0].lead.id", "[{\"lead\":{\"id\":\"3\"}}]", as: [Roster].self)
+        /* The cause stays the error of the decoder. */
+        #expect(try decodeFailure("{\(pet),\"status\":\"banana\"}", as: Pet.self).cause is DecodingError)
+    }
+
+    // bhv: errors207
+    @Test("a name outside letters digits underscore and hyphen is a quoted key in the path of a decode error")
+    func testANameOutsideLettersDigitsUnderscoreAndHyphenIsAQuotedKeyInThePathOfADecodeError() throws {
+        let bad = "{\"aisle\":[]}"
+        let slots = PlanShelvesRequest.self
+        try expectPath("slots[\"a.b\"].aisle", "{\"slots\":{\"a.b\":\(bad)}}", as: slots)
+        try expectPath("slots[\"\"].aisle", "{\"slots\":{\"\":\(bad)}}", as: slots)
+        try expectPath("slots[\"\u{E9} 1\"].aisle", "{\"slots\":{\"\u{E9} 1\":\(bad)}}", as: slots)
+        try expectPath(#"slots["q\"\\"].aisle"#, #"{"slots":{"q\"\\":{"aisle":[]}}}"#, as: slots)
+        try expectPath("[\"a b\"].id", "{\"a b\":{\"id\":true}}", as: [String: Category].self)
+        try expectPath("[\"a/b\"]", "{\"a/b\":\"3\"}", as: Counters.self)
+        /* A map key of digits is a name and not an index. */
+        try expectPath("7.id", "{\"7\":{\"id\":true}}", as: [String: Category].self)
+        try expectPath("0", "{\"0\":1.5}", as: Counters.self)
+    }
+
+    // bhv: errors208
+    @Test("a decode failure of the whole body carries no path and keeps its text")
+    func testADecodeFailureOfTheWholeBodyCarriesNoPathAndKeepsItsText() throws {
+        /* The last four are not JSON, wherever the decoder stopped reading them. */
+        for body in [
+            "[]", "42", "\"x\"", "{\"id\":1}", "{", "nope", "{\"name\":nope}", "{\"name\":1,\"id\":01}",
+        ] {
+            let error = try decodeFailure(body, as: Pet.self)
+            let cause = try #require(error.cause)
+            #expect(error.message == "Failed to deserialize JSON", "\(body)")
+            #expect(error.errorDescription == "Failed to deserialize JSON: \(cause.localizedDescription)", "\(body)")
+        }
+        #expect(try decodeFailure("{\"foodType\":\"fish\"}", as: PetFood.self).message == "Failed to deserialize JSON")
+        #expect(try decodeFailure("1.5", as: Int.self).message == "Failed to deserialize JSON")
+    }
+
     // bhv: serializationobject004
     @Test("a deserialize failure carries the canonical message with the parser detail")
     func testADeserializeFailureCarriesTheCanonicalMessageWithTheParserDetail() {
         let error = #expect(throws: SerializationException.self) {
             _ = try ObjectSerializer.deserialize("{\"a\":\"x\"}", as: [String: Int].self)
         }
-        #expect(error?.message == "Failed to deserialize JSON")
+        #expect(error?.message == "Failed to deserialize JSON{{{decodePath.open}}}a{{{decodePath.close}}}")
         #expect(error?.errorDescription?.hasPrefix("Failed to deserialize JSON: ") == true)
         #expect(error?.errorDescription?.count ?? 0 > "Failed to deserialize JSON: ".count)
     }
@@ -1998,7 +2102,7 @@ import Testing
         let error = #expect(throws: SerializationException.self) {
             _ = try ObjectSerializer.deserialize("{\"quantity\":\(literal)}", as: Order.self)
         }
-        #expect(error?.message == "Failed to deserialize JSON: a number with a fraction or an exponent cannot be decoded into an integer field")
+        #expect(error?.message == "Failed to deserialize JSON: a number with a fraction or an exponent cannot be decoded into an integer field{{{decodePath.open}}}quantity{{{decodePath.close}}}")
         #expect(error?.cause is DecodingError)
         #expect(throws: SerializationException.self) {
             _ = try ObjectSerializer.deserialize("{\"entryId\":\(literal)}", as: Ledger.self)
@@ -2053,7 +2157,7 @@ import Testing
         let error = #expect(throws: SerializationException.self) {
             _ = try ObjectSerializer.deserialize("{\"id\":1.9}", as: Order.self)
         }
-        #expect(error?.message == "Failed to deserialize JSON")
+        #expect(error?.message == "Failed to deserialize JSON{{{decodePath.open}}}id{{{decodePath.close}}}")
     }
 
     // bhv: serialization033

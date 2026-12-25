@@ -69,6 +69,16 @@ A request is retried after a network error that happened before a response arriv
 
 The `clock` argument of the client's constructor injects the clock the SDK reads time from and waits on: an object with `now()`, `monotonic()`, `sleep(seconds)` and `asleep(seconds)` (by default `SystemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder().jitter(False)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
+### Idempotency key
+
+Name an idempotency header in the transport options and the SDK adds one generated key to every call whose method is not GET, HEAD, OPTIONS or TRACE. The key is made once per call and every retry sends the same value. A key you send yourself, in the default or the per-call headers, is kept and repeated the same way.
+
+```python statements
+from petstore_client import TransportOptions
+
+transport = TransportOptions.builder().idempotency_header("Idempotency-Key").build()
+```
+
 ### Expired tokens
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
@@ -261,6 +271,26 @@ client = Client.with_token("https://api.example.com", "your-token", call_hook=Op
 ```
 
 The span is named with the operation id, has kind client and carries `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure: the status code for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). The counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`, the outcome's `duration`) carry the same attributes; the histogram's own count equals the request count. The instrumentation scope is the published package name and the SDK version. The hook writes `traceparent` itself, so it names the client span as its parent. No attribute carries a query string, a header value or a credential.
+
+#### Retry notifications
+
+The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications.
+
+```python file
+from petstore_client import CallInfo, CallOutcome, RetryInfo, RetryObserver
+
+class RetryLoggingHook:
+    def start(self, info: CallInfo, headers: dict[str, str]) -> RetryObserver:
+        class Observer:
+            def retry(self, info: RetryInfo) -> None:
+                seconds = info.delay.total_seconds()
+                print(f"attempt {info.attempt} failed with {info.status_code}, next in {seconds:.1f} s")
+
+            def finish(self, outcome: CallOutcome) -> None:
+                pass
+
+        return Observer()
+```
 
 ### Operations and OAuth scopes
 
@@ -466,6 +496,8 @@ A cookie parameter is sent exactly as you give it when every character is a lega
 ### Errors
 
 An API error (`ApiException` and every subclass) carries `status_code`, `response_headers`, `response_body`, `error_body`, and the request it answers: `request_method` and `request_path` (the path without its query string). `str(error)` shows them on a `Request: METHOD /path` line right after the `HTTP status code` line.
+
+When a body fails to decode inside a nested value, the error text ends with the path of the property, such as `items[2].price`.
 
 ### Operations with several success responses
 

@@ -96,6 +96,8 @@ public class Reservation {
      * @return this builder
      */
     @JsonProperty("reservationId")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder reservationId(Long reservationId) {
       this.reservationId = reservationId;
       return this;
@@ -108,6 +110,8 @@ public class Reservation {
      * @return this builder
      */
     @JsonProperty("quantity")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder quantity(Integer quantity) {
       this.quantity = quantity;
       return this;

@@ -155,14 +155,14 @@ func (o *SubmitTicket) UnmarshalJSON(data []byte) error {
 	var out SubmitTicket
 	if value, ok := members["subject"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'subject' must not be null in SubmitTicket")
+			return atProperty(fmt.Errorf("required field 'subject' must not be null in SubmitTicket"), "subject")
 		}
-		if err := unmarshalValue(value, &out.Subject); err != nil {
+		if err := decodeProperty(value, &out.Subject, "subject"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["reply_channels"]; ok {
-		if err := unmarshalValue(value, &out.ReplyChannels); err != nil {
+		if err := decodeProperty(value, &out.ReplyChannels, "reply_channels"); err != nil {
 			return err
 		}
 	}

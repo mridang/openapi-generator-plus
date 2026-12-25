@@ -201,6 +201,47 @@ public interface IApiClient : IDisposable
         );
 
     /// <summary>
+    /// Send an HTTP request like the nine-argument overload, and report each retry to
+    /// <paramref name="onRetry"/> before its wait. The default implementation retries
+    /// nothing itself, so it delegates to the nine-argument overload and reports nothing;
+    /// a transport that owns the retry loop should implement this method.
+    /// </summary>
+    /// <param name="method">HTTP method</param>
+    /// <param name="url">Fully qualified URL</param>
+    /// <param name="headers">HTTP headers</param>
+    /// <param name="body">Request body (may be null)</param>
+    /// <param name="noRedirect">When <c>true</c>, do not follow 3xx responses.</param>
+    /// <param name="refreshHeaders">Rebuilds the request headers for a retry, or null to reuse them.</param>
+    /// <param name="timeout">End-to-end timeout in milliseconds for this call, or null for the transport's.</param>
+    /// <param name="maxRetries">Maximum number of retries for this call, or null for the transport's.</param>
+    /// <param name="onRetry">Told of each retry before its wait, or null. It must not throw.</param>
+    /// <param name="cancellationToken">Token that cancels the request.</param>
+    /// <returns>ApiHttpResponse containing status code, body, and headers</returns>
+    global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
+        string method,
+        Uri url,
+        Dictionary<string, string> headers,
+        object? body,
+        bool noRedirect,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
+        int? timeout,
+        int? maxRetries,
+        Action<RetryInfo>? onRetry,
+        CancellationToken cancellationToken
+    ) =>
+        SendRequestAsync(
+            method,
+            url,
+            headers,
+            body,
+            noRedirect,
+            refreshHeaders,
+            timeout,
+            maxRetries,
+            cancellationToken
+        );
+
+    /// <summary>
     /// Send an HTTP request and return as soon as the response headers are
     /// accepted, with the body not read yet.
     ///
@@ -249,6 +290,55 @@ public interface IApiClient : IDisposable
             )
         );
     }
+
+    /// <summary>
+    /// Send a streaming request like the nine-argument overload, and report each retry to
+    /// <paramref name="onRetry"/> before its wait. The default implementation delegates to
+    /// the nine-argument overload and reports nothing.
+    /// </summary>
+    /// <param name="method">HTTP method</param>
+    /// <param name="url">Fully qualified URL</param>
+    /// <param name="headers">HTTP headers</param>
+    /// <param name="body">Request body (may be null)</param>
+    /// <param name="refreshHeaders">Rebuilds the request headers for a retry, or null to reuse them.</param>
+    /// <param name="timeout">Timeout in milliseconds up to the response headers, or null for the transport's.</param>
+    /// <param name="maxRetries">Maximum number of retries for this call, or null for the transport's.</param>
+    /// <param name="idleTimeout">The longest silence in the body in milliseconds, 0 to disable it, or null for the transport's.</param>
+    /// <param name="onRetry">Told of each retry before its wait, or null. It must not throw.</param>
+    /// <param name="cancellationToken">Token that cancels the request and the open body.</param>
+    /// <returns>The status, the lower-cased headers and the open body.</returns>
+    /// <exception cref="NotSupportedException">This transport cannot stream.</exception>
+    global::System.Threading.Tasks.Task<ApiStreamResponse> SendStreamingAsync(
+        string method,
+        Uri url,
+        Dictionary<string, string> headers,
+        object? body,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
+        int? timeout,
+        int? maxRetries,
+        int? idleTimeout,
+        Action<RetryInfo>? onRetry,
+        CancellationToken cancellationToken
+    ) =>
+        SendStreamingAsync(
+            method,
+            url,
+            headers,
+            body,
+            refreshHeaders,
+            timeout,
+            maxRetries,
+            idleTimeout,
+            cancellationToken
+        );
+
+    /// <summary>
+    /// The header an operation call puts its generated idempotency key in, or <c>null</c> for no
+    /// key. The default is <c>null</c>; <see cref="DefaultApiClient"/> returns
+    /// <see cref="TransportOptions.IdempotencyHeader"/>, and <c>null</c> when its own default
+    /// headers already carry that header, because a key the caller sends is kept.
+    /// </summary>
+    string? IdempotencyHeader => null;
 
     /// <summary>
     /// The clock this transport reads time from: token and discovery expiry, HTTP dates, call

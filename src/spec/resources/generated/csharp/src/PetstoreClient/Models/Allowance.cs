@@ -159,10 +159,7 @@ public record Allowance
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            double? value = global::PetstoreClient.ObjectSerializer.ReadJson<double>(
-                ref reader,
-                options
-            );
+            double? value = global::PetstoreClient.DecodePath.Read<double>(ref reader, options);
             return value switch
             {
                 0.5 => WeightEnum.Number0Dot5,
@@ -215,10 +212,7 @@ public record Allowance
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            bool? value = global::PetstoreClient.ObjectSerializer.ReadJson<bool>(
-                ref reader,
-                options
-            );
+            bool? value = global::PetstoreClient.DecodePath.Read<bool>(ref reader, options);
             return value switch
             {
                 true => ConfirmedEnum.True,

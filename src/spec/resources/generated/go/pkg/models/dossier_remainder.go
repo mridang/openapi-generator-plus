@@ -98,12 +98,12 @@ func (o *DossierRemainder) UnmarshalJSON(data []byte) error {
 	}
 	var out DossierRemainder
 	if value, ok := members["other"]; ok {
-		if err := unmarshalValue(value, &out.Other); err != nil {
+		if err := decodeProperty(value, &out.Other, "other"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["form"]; ok {
-		if err := unmarshalValue(value, &out.Form); err != nil {
+		if err := decodeProperty(value, &out.Form, "form"); err != nil {
 			return err
 		}
 	}

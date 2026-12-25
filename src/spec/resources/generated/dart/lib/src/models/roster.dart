@@ -47,11 +47,11 @@ class Roster {
     );
     try {
       return Roster(
-        label: json['label'] as String?,
+        label: decodeAt('label', () => json['label'] as String?),
         additionalProperties: additionalProperties,
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Roster: $e', e);
+      throw invalidValue('Roster', e);
     }
   }
 

@@ -95,22 +95,22 @@ func (o *Circle) UnmarshalJSON(data []byte) error {
 	var out Circle
 	if value, ok := members["shapeType"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'shapeType' must not be null in Circle")
+			return atProperty(fmt.Errorf("required field 'shapeType' must not be null in Circle"), "shapeType")
 		}
-		if err := unmarshalValue(value, &out.ShapeType); err != nil {
+		if err := decodeProperty(value, &out.ShapeType, "shapeType"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["label"]; ok {
-		if err := unmarshalValue(value, &out.Label); err != nil {
+		if err := decodeProperty(value, &out.Label, "label"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["radius"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'radius' must not be null in Circle")
+			return atProperty(fmt.Errorf("required field 'radius' must not be null in Circle"), "radius")
 		}
-		if err := unmarshalValue(value, &out.Radius); err != nil {
+		if err := decodeProperty(value, &out.Radius, "radius"); err != nil {
 			return err
 		}
 	}

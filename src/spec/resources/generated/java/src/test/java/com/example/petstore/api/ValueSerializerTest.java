@@ -887,8 +887,8 @@ class ValueSerializerTest {
       // Space is illegal in a URL and must still be percent-encoded even
       // when reserved characters are preserved.
       assertEquals("a%20b:c", ValueSerializer.encodeQueryAllowingReserved("a b:c"));
-            // A percent sign is encoded like any character, so an existing triplet is not kept.
-            assertEquals("a%252Fb", ValueSerializer.encodeQueryAllowingReserved("a%2Fb"));
+      // A percent sign is encoded like any character, so an existing triplet is not kept.
+      assertEquals("a%252Fb", ValueSerializer.encodeQueryAllowingReserved("a%2Fb"));
     }
 
     @Test
@@ -1465,7 +1465,7 @@ class ValueSerializerTest {
   @Test
   @Tag("serialization110")
   @DisplayName(
-      "an absent or nil value is sent as null in the query and as an empty value elsewhere")
+      "an absent or null value is sent as null in the query and as an empty value elsewhere")
   void anAbsentOrNilValueIsSentAsNullInTheQueryAndAsAnEmptyValueElsewhere() {
     assertEquals("", ValueSerializer.serialize(null, "path", "string", null));
     assertNull(ValueSerializer.serialize(null, "query", "string", null));

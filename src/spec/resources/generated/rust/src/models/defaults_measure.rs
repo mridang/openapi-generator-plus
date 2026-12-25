@@ -74,10 +74,10 @@ impl<'de> serde::Deserialize<'de> for DefaultsMeasure {
          * serde_json::Value, so a decimal inside it keeps every digit. */
         let text = crate::object_serializer::json_text(deserializer)?;
         let mut composite = DefaultsMeasure::default();
-        if let Ok(variant) = crate::object_serializer::from_json_text::<String>(&text) {
+        if let Some(variant) = crate::object_serializer::matching_json_text::<String>(&text) {
             composite.string = Some(variant);
         }
-        if let Ok(variant) = crate::object_serializer::from_json_text::<i64>(&text) {
+        if let Some(variant) = crate::object_serializer::matching_json_text::<i64>(&text) {
             composite.i64 = Some(variant);
         }
         if !composite.matches_any() {

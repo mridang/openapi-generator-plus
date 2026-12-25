@@ -194,8 +194,7 @@
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['{{{wireLiteral}}}'] == null) {
-      throw SerializationException(
-          "Missing required field '{{{wireLiteral}}}' for {{classname}}");
+      throw missingField(json, '{{{wireLiteral}}}', '{{classname}}');
     }
 {{/valueChecks}}
 {{/modelFields}}
@@ -203,20 +202,20 @@
     return {{classname}}(
 {{#modelFields}}
 {{#requiredReads}}
-      {{name}}: {{{coded.read}}},
+      {{name}}: decodeAt('{{{wireLiteral}}}', () => {{{coded.read}}}),
 {{/requiredReads}}
 {{#defaultedReads}}
       /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
-      {{name}}: json.containsKey('{{{wireLiteral}}}') ? ({{{coded.readOptional}}}) : {{{.}}},
+      {{name}}: json.containsKey('{{{wireLiteral}}}') ? decodeAt('{{{wireLiteral}}}', () => {{{coded.readOptional}}}) : {{{.}}},
 {{/defaultedReads}}
 {{#threeStateReads}}
       {{name}}: json.containsKey('{{{wireLiteral}}}')
-          ? {{threeStateType}}.ofNullable({{{coded.readOptional}}})
+          ? {{threeStateType}}.ofNullable(decodeAt('{{{wireLiteral}}}', () => {{{coded.readOptional}}}))
           : const {{threeStateType}}.absent(),
 {{/threeStateReads}}
 {{#optionalReads}}
-      {{name}}: {{{coded.readOptional}}},
+      {{name}}: decodeAt('{{{wireLiteral}}}', () => {{{coded.readOptional}}}),
 {{/optionalReads}}
 {{/modelFields}}
 {{#extras}}
@@ -224,7 +223,7 @@
 {{/extras}}
     );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for {{classname}}: $e', e);
+      throw invalidValue('{{classname}}', e);
     }
   }
 {{/decoders}}

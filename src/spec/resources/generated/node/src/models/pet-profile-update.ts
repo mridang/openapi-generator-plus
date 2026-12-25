@@ -13,6 +13,7 @@ import { PetTreatUpdate } from "./pet-treat-update.js";
 import { Expose, Transform, Type } from "class-transformer";
 import { Temporal } from "temporal-polyfill";
 import { Decimal, UUID } from "../brand.js";
+import { checkItems, invalidField, readAt, readField } from "../decode-path.js";
 import {
   ObjectSerializer,
   decodeBase64,
@@ -164,8 +165,10 @@ export class PetProfileUpdate {
    * ("3600s"), not ISO-8601 ("PT1H") — protobuf-JSON APIs reject the ISO form.
    */
   @Transform(
-    ({ value }) =>
-      typeof value === "string" ? durationFromProtoJson(value) : value,
+    ({ value, obj }) =>
+      typeof value === "string"
+        ? readField(obj, "walkTime", () => durationFromProtoJson(value))
+        : value,
     { toClassOnly: true },
   )
   @Transform(
@@ -179,7 +182,10 @@ export class PetProfileUpdate {
   @Expose({ name: "pawPrint" })
   /** 2.1 — `format: byte` round-trips Uint8Array <-> base64 string at the serde boundary. */
   @Transform(
-    ({ value }) => (typeof value === "string" ? decodeBase64(value) : value),
+    ({ value, obj }) =>
+      typeof value === "string"
+        ? readField(obj, "pawPrint", () => decodeBase64(value))
+        : value,
     { toClassOnly: true },
   )
   @Transform(
@@ -195,9 +201,11 @@ export class PetProfileUpdate {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["keeper"],
+      readField(obj, "keeper", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["keeper"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -212,10 +220,12 @@ export class PetProfileUpdate {
       const wire = (obj as Record<string, unknown>)["treat"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserializeUnionField(obj, "treat", [
-            "string",
-            "bigint",
-          ]);
+        : readField(obj, "treat", () =>
+            ObjectSerializer.deserializeUnionField(obj, "treat", [
+              "string",
+              "bigint",
+            ]),
+          );
     },
     { toClassOnly: true },
   )
@@ -228,9 +238,11 @@ export class PetProfileUpdate {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["kennel"],
+      readField(obj, "kennel", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["kennel"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -265,23 +277,31 @@ export class PetProfileUpdate {
    */
   __validate(): void {
     if (this.nickname != null && typeof this.nickname !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["nickname"],
         `nickname must be a string, got ${typeof this.nickname}`,
       );
     }
     if (this.weight != null && typeof this.weight !== "number") {
-      throw new TypeError(`weight must be a number, got ${typeof this.weight}`);
+      throw invalidField(
+        ["weight"],
+        `weight must be a number, got ${typeof this.weight}`,
+      );
     }
     /* A JSON number too large for a double (1e400) decodes to Infinity. */
     if (this.weight != null && !Number.isFinite(this.weight)) {
-      throw new TypeError(`weight must be a finite number, got ${this.weight}`);
+      throw invalidField(
+        ["weight"],
+        `weight must be a finite number, got ${this.weight}`,
+      );
     }
     if (
       this.aliases != null &&
       !Array.isArray(this.aliases) &&
       !((this.aliases as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["aliases"],
         `aliases must be an array, got ${typeof this.aliases}`,
       );
     }
@@ -293,7 +313,8 @@ export class PetProfileUpdate {
       this.accessCode != null &&
       !(this.accessCode instanceof SecretString)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["accessCode"],
         `accessCode must be a string, got ${typeof this.accessCode}`,
       );
     }
@@ -304,7 +325,8 @@ export class PetProfileUpdate {
      */
     if (this.trackerId != null) {
       if (typeof this.trackerId !== "string") {
-        throw new TypeError(
+        throw invalidField(
+          ["trackerId"],
           `trackerId must be a UUID string, got ${typeof this.trackerId}`,
         );
       }
@@ -313,7 +335,8 @@ export class PetProfileUpdate {
           this.trackerId as unknown as string,
         )
       ) {
-        throw new TypeError(
+        throw invalidField(
+          ["trackerId"],
           `trackerId is not a canonical UUID: ${JSON.stringify(this.trackerId)}`,
         );
       }
@@ -324,7 +347,8 @@ export class PetProfileUpdate {
     }
     /* A `type: string` decimal is decoded into a decimal.js Decimal. */
     if (this.insuredFor != null && !Decimal.isDecimal(this.insuredFor)) {
-      throw new TypeError(
+      throw invalidField(
+        ["insuredFor"],
         `insuredFor must be a Decimal, got ${typeof this.insuredFor}`,
       );
     }
@@ -337,10 +361,13 @@ export class PetProfileUpdate {
     if (this.walkTime != null) {
       if (typeof this.walkTime === "string") {
         Object.assign(this, {
-          walkTime: durationFromProtoJson(this.walkTime as unknown as string),
+          walkTime: readAt(["walkTime"], () =>
+            durationFromProtoJson(this.walkTime as unknown as string),
+          ),
         });
       } else if (!isTemporalValue(this.walkTime, "Duration")) {
-        throw new TypeError(
+        throw invalidField(
+          ["walkTime"],
           `walkTime must be a Temporal.Duration or protobuf-JSON duration string, got ${typeof this.walkTime}`,
         );
       }
@@ -352,29 +379,37 @@ export class PetProfileUpdate {
      */
     if (this.pawPrint != null && typeof this.pawPrint === "string") {
       Object.assign(this, {
-        pawPrint: decodeBase64(this.pawPrint as unknown as string),
+        pawPrint: readAt(["pawPrint"], () =>
+          decodeBase64(this.pawPrint as unknown as string),
+        ),
       });
     } else if (
       this.pawPrint != null &&
       !(this.pawPrint instanceof Uint8Array)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["pawPrint"],
         `pawPrint must be a Uint8Array or base64 string, got ${typeof this.pawPrint}`,
       );
     }
     if (this.motto != null && typeof this.motto !== "string") {
-      throw new TypeError(`motto must be a string, got ${typeof this.motto}`);
+      throw invalidField(
+        ["motto"],
+        `motto must be a string, got ${typeof this.motto}`,
+      );
     }
     if (
       this.keeper != null &&
       (typeof this.keeper !== "object" || Array.isArray(this.keeper))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["keeper"],
         `keeper must be an object, got ${Array.isArray(this.keeper) ? "array" : typeof this.keeper}`,
       );
     }
     if (this.listed != null && typeof this.listed !== "boolean") {
-      throw new TypeError(
+      throw invalidField(
+        ["listed"],
         `listed must be a boolean, got ${typeof this.listed}`,
       );
     }
@@ -382,14 +417,19 @@ export class PetProfileUpdate {
       this.kennel != null &&
       (typeof this.kennel !== "object" || Array.isArray(this.kennel))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["kennel"],
         `kennel must be an object, got ${Array.isArray(this.kennel) ? "array" : typeof this.kennel}`,
       );
     }
     /* `format: date` is a plain YYYY-MM-DD string, kept exactly as it came: it
      * must be a real calendar day. A Date is accepted and read as its UTC date. */
     if (this.birthday != null) {
-      Object.assign(this, { birthday: plainDate(this.birthday, "birthday") });
+      Object.assign(this, {
+        birthday: readAt(["birthday"], () =>
+          plainDate(this.birthday, "birthday"),
+        ),
+      });
     }
     /* `format: date-time`: an unparseable wire value becomes an Invalid Date
      * rather than an error, so reject it here. */
@@ -398,25 +438,27 @@ export class PetProfileUpdate {
       (!(this.checkedAt instanceof Date) ||
         Number.isNaN(this.checkedAt.getTime()))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["checkedAt"],
         `checkedAt must be a valid Date, got ${String(this.checkedAt)}`,
       );
     }
     if (this.aliases != null) {
-      for (const __e of this.aliases as Iterable<unknown>) {
+      checkItems("aliases", this.aliases as Iterable<unknown>, (__e) => {
         if (__e != null && typeof __e !== "string") {
           throw new TypeError(
             `aliases elements must be strings, got ${typeof __e}`,
           );
         }
-      }
+      });
     }
     if (this.temperament != null) {
       const temperamentValues = Object.values(PetProfileUpdateTemperamentEnum);
       if (
         !(temperamentValues as readonly unknown[]).includes(this.temperament)
       ) {
-        throw new TypeError(
+        throw invalidField(
+          ["temperament"],
           `Unexpected value '${String(this.temperament)}' for enum PetProfileUpdateTemperamentEnum`,
         );
       }

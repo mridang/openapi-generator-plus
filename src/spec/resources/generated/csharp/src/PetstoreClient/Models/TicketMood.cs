@@ -36,10 +36,7 @@ internal sealed class TicketMoodConverter : JsonConverter<TicketMood>
         JsonSerializerOptions options
     )
     {
-        string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
-            ref reader,
-            options
-        );
+        string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
         {
             "calm" => TicketMood.Calm,

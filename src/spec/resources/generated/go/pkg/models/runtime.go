@@ -72,7 +72,7 @@ func (o *Runtime) UnmarshalJSON(data []byte) error {
 	}
 	var out Runtime
 	if value, ok := members["path"]; ok {
-		if err := unmarshalValue(value, &out.Path); err != nil {
+		if err := decodeProperty(value, &out.Path, "path"); err != nil {
 			return err
 		}
 	}

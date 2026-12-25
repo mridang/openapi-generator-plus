@@ -32,9 +32,7 @@ class SetPetAvatarRequest {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['data'] == null) {
-      throw SerializationException(
-        "Missing required field 'data' for SetPetAvatarRequest",
-      );
+      throw missingField(json, 'data', 'SetPetAvatarRequest');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -42,20 +40,15 @@ class SetPetAvatarRequest {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['mimeType'] == null) {
-      throw SerializationException(
-        "Missing required field 'mimeType' for SetPetAvatarRequest",
-      );
+      throw missingField(json, 'mimeType', 'SetPetAvatarRequest');
     }
     try {
       return SetPetAvatarRequest(
-        data: decodeBase64(json['data'] as String),
-        mimeType: json['mimeType'] as String,
+        data: decodeAt('data', () => decodeBase64(json['data'] as String)),
+        mimeType: decodeAt('mimeType', () => json['mimeType'] as String),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for SetPetAvatarRequest: $e',
-        e,
-      );
+      throw invalidValue('SetPetAvatarRequest', e);
     }
   }
 

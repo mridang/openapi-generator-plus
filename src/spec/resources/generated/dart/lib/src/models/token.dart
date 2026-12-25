@@ -18,9 +18,9 @@ class Token {
   /// Creates a [Token] from a JSON map.
   factory Token.fromJson(Map<String, dynamic> json) {
     try {
-      return Token(token: json['token'] as String?);
+      return Token(token: decodeAt('token', () => json['token'] as String?));
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Token: $e', e);
+      throw invalidValue('Token', e);
     }
   }
 

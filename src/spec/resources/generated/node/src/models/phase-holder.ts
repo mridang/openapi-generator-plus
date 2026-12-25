@@ -9,6 +9,7 @@
 
 import { Phase2 } from "./phase2.js";
 import { Expose } from "class-transformer";
+import { invalidField } from "../decode-path.js";
 
 export class PhaseHolder {
   /**
@@ -79,7 +80,8 @@ export class PhaseHolder {
     if (this.phase != null) {
       const phaseValues = Object.values(Phase2);
       if (!(phaseValues as readonly unknown[]).includes(this.phase)) {
-        throw new TypeError(
+        throw invalidField(
+          ["phase"],
           `Unexpected value '${String(this.phase)}' for enum Phase2`,
         );
       }

@@ -23,7 +23,7 @@
             };
             if (!listed)
             {
-                return global::{{packageName}}.ObjectSerializer.ReadJson<{{vendorExtensions.discriminatorDefault}}>(raw, options);
+                return global::{{packageName}}.DecodePath.Read<{{vendorExtensions.discriminatorDefault}}>(raw, options);
             }
             {{/vendorExtensions.cs.discriminatorDefaults}}
             if (doc.RootElement.TryGetProperty("{{{vendorExtensions.decided.discriminatorLiteral}}}", out global::System.Text.Json.JsonElement disc)
@@ -38,7 +38,7 @@
                 return discValue switch
                 {
                         {{#vendorExtensions.decided.variants}}
-                    "{{{discriminatorValueLiteral}}}" => global::{{packageName}}.ObjectSerializer.ReadJson<{{{typeText}}}>(raw, options),
+                    "{{{discriminatorValueLiteral}}}" => global::{{packageName}}.DecodePath.Read<{{{typeText}}}>(raw, options),
                     {{/vendorExtensions.decided.variants}}
                         _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown discriminator value '{discValue}' for {{classname}}")

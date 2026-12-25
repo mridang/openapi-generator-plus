@@ -60,10 +60,7 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
-                ref reader,
-                options
-            );
+            string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "text" => ReplyChannelsEnum.Text,
@@ -120,7 +117,8 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
     {
         if (_subject is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "subject",
                 "Required property 'subject' on SubmitTicket was null"
             );
         }

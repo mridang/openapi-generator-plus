@@ -54,9 +54,7 @@ class EpisodeEntry {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['legacyCode'] == null) {
-      throw SerializationException(
-        "Missing required field 'legacyCode' for EpisodeEntry",
-      );
+      throw missingField(json, 'legacyCode', 'EpisodeEntry');
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -64,17 +62,18 @@ class EpisodeEntry {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['type'] == null) {
-      throw SerializationException(
-        "Missing required field 'type' for EpisodeEntry",
-      );
+      throw missingField(json, 'type', 'EpisodeEntry');
     }
     try {
       return EpisodeEntry(
-        legacyCode: json['legacyCode'] as String,
-        type: EpisodeEntryTypeEnum.fromJson(json['type'] as String),
+        legacyCode: decodeAt('legacyCode', () => json['legacyCode'] as String),
+        type: decodeAt(
+          'type',
+          () => EpisodeEntryTypeEnum.fromJson(json['type'] as String),
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for EpisodeEntry: $e', e);
+      throw invalidValue('EpisodeEntry', e);
     }
   }
 

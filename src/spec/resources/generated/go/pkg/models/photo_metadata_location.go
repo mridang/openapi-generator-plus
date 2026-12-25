@@ -85,12 +85,12 @@ func (o *PhotoMetadataLocation) UnmarshalJSON(data []byte) error {
 	}
 	var out PhotoMetadataLocation
 	if value, ok := members["lat"]; ok {
-		if err := unmarshalValue(value, &out.Lat); err != nil {
+		if err := decodeProperty(value, &out.Lat, "lat"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["lng"]; ok {
-		if err := unmarshalValue(value, &out.Lng); err != nil {
+		if err := decodeProperty(value, &out.Lng, "lng"); err != nil {
 			return err
 		}
 	}

@@ -656,16 +656,15 @@ public class BaseApiTest {
 
     @Test
     @Tag("authintegration001")
-    @DisplayName("a renewal that fails after a 401 leaves the 401 as it is")
-    void renewalThatFailsAfterA401LeavesThe401AsItIs() {
+    @DisplayName("a failed re authentication leaves the 401 as it is")
+    void failedReAuthenticationLeavesThe401AsItIs() {
       var client = new ScriptedApiClient(401, 200);
       var auth =
           new RotatingTokenAuthenticator(true) {
             @Override
             public Map<String, String> getAuthHeaders() {
               if (invalidations > 0) {
-                throw new com.example.petstore.errors.OAuth2TokenException(
-                    "re-authentication failed");
+                throw new com.example.petstore.errors.OAuth2TokenException("renewal failed");
               }
               return super.getAuthHeaders();
             }
@@ -784,7 +783,9 @@ public class BaseApiTest {
 
     @Test
     @Tag("authdigest703")
-    @DisplayName("a later request answers the remembered challenge up front with the nonce count incremented")
+    @DisplayName(
+        "a later request answers the remembered challenge up front with the nonce count"
+            + " incremented")
     void laterRequestAnswersTheRememberedChallengeUpFrontWithTheNonceCountIncremented()
         throws ApiException {
       var client = new DigestChallengeApiClient(401, 200, 200);
@@ -1761,8 +1762,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("operations503")
-    @DisplayName(
-        "the plain method sends every declared success media type in Accept in declaration order")
+    @DisplayName("a call without a per call Accept sends every declared media type in order")
     void thePlainMethodSendsEveryDeclaredSuccessMediaTypeInAcceptInDeclarationOrder() {
       var client = new CapturingApiClient();
       try (var photo = apiOver(client).getPetPhoto(1L, 1L)) {
@@ -1815,7 +1815,8 @@ public class BaseApiTest {
 
     @Test
     @Tag("options056")
-    @DisplayName("a per call timeout of zero or less or a negative retry count is refused before sending")
+    @DisplayName(
+        "a per call timeout of zero or less or a negative retry count is refused before sending")
     void perCallTimeoutOfZeroOrLessOrANegativeRetryCountIsRefusedBeforeSending() {
       assertThrows(IllegalArgumentException.class, () -> new FindPetsByStatusOptions().timeout(0));
       assertThrows(
@@ -3167,7 +3168,8 @@ public class BaseApiTest {
 
     @Test
     @Tag("serialization128")
-    @DisplayName("a response declared as bytes or string is returned unchanged whatever its content type")
+    @DisplayName(
+        "a response declared as bytes or string is returned unchanged whatever its content type")
     void responseDeclaredAsBytesIsReturnedUnchanged() throws ApiException {
       var client =
           new CapturingApiClient() {
@@ -4037,7 +4039,7 @@ public class BaseApiTest {
     @Test
     @Tag("streaming008")
     @DisplayName(
-        "a non-2xx status raises the typed error with the error body and returns no stream")
+        "a non 2xx streaming call raises the typed error with the status and body never a stream")
     void non2xxStreamingCallRaisesTheTypedErrorWithTheStatusAndBodyNeverAStream() {
       var client =
           new ScriptedStreamingClient(
@@ -4121,7 +4123,8 @@ public class BaseApiTest {
     @Test
     @Tag("streaming018")
     @DisplayName(
-        "a 401 on a stream call refreshes the token and replays once before the stream is returned")
+        "a 401 on a streaming call refreshes the OAuth2 token and replays once before the stream"
+            + " returns")
     void a401OnAStreamingCallRefreshesTheOAuth2TokenAndReplaysOnceBeforeTheStreamReturns()
         throws Exception {
       var client =
@@ -4150,8 +4153,8 @@ public class BaseApiTest {
     @Test
     @Tag("streaming030")
     @DisplayName(
-        "a transport that cannot stream fails a stream call naming itself, and buffered calls keep"
-            + " working")
+        "a transport without a streaming method fails a stream call as unsupported buffered calls"
+            + " work")
     void transportWithoutAStreamingMethodFailsAStreamCallAsUnsupportedBufferedCallsWork()
         throws Exception {
       var transport = new BufferedOnlyClient();
@@ -4229,8 +4232,8 @@ public class BaseApiTest {
     @Test
     @Tag("streaming028")
     @DisplayName(
-        "an operation with a streaming media type gets a stream method, and an SSE or JSON Lines"
-            + " only operation gets no buffered method")
+        "a streaming media type gets a stream method and a JSON Lines only operation gets no"
+            + " buffered one")
     void streamingMediaTypeGetsAStreamMethodAndAJSONLinesOnlyOperationGetsNoBufferedOne() {
       java.util.Set<String> names = new java.util.TreeSet<>();
       for (java.lang.reflect.Method method : StoreApi.class.getDeclaredMethods()) {
@@ -4260,8 +4263,7 @@ public class BaseApiTest {
     @Test
     @Tag("sse006")
     @DisplayName(
-        "an SSE request sends Accept text/event-stream, Cache-Control no-cache and identity"
-            + " encoding unless the caller set them")
+        "an SSE request sends the event stream Accept header no cache and identity encoding")
     void anSSERequestSendsTheEventStreamAcceptHeaderNoCacheAndIdentityEncoding() {
       var client = new EventStreamClient("data: a\n\n", "");
       drain(new TestableApi(client, "http://localhost").events(new HashMap<>(), null));
@@ -4424,6 +4426,57 @@ public class BaseApiTest {
 
   private static final Map<String, String> JSON = Map.of("content-type", "application/json");
 
+  /**
+   * A loopback server that answers each request with the next scripted status and records the
+   * headers it got. The status 0 closes the connection without an answer.
+   */
+  static final class ScriptedServer implements AutoCloseable {
+    final List<com.sun.net.httpserver.Headers> requests =
+        new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final com.sun.net.httpserver.HttpServer server;
+    private final String url;
+
+    ScriptedServer(Map<String, String> answerHeaders, int... statuses) throws java.io.IOException {
+      server =
+          com.sun.net.httpserver.HttpServer.create(
+              new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+      url = "http://127.0.0.1:" + server.getAddress().getPort();
+      server.createContext(
+          "/",
+          exchange -> {
+            exchange.getRequestBody().readAllBytes();
+            requests.add(exchange.getRequestHeaders());
+            int status = statuses[Math.min(requests.size(), statuses.length) - 1];
+            if (status != 0) {
+              exchange.getResponseHeaders().add("Content-Type", "application/json");
+              if (status != 200) {
+                answerHeaders.forEach(exchange.getResponseHeaders()::add);
+              }
+              exchange.sendResponseHeaders(status, -1);
+            }
+            exchange.close();
+          });
+      server.start();
+    }
+
+    /** Every value of a header over all the requests, in the order they arrived. */
+    List<String> received(String name) {
+      return requests.stream()
+          .flatMap(headers -> headers.getOrDefault(name, List.of()).stream())
+          .toList();
+    }
+
+    @Override
+    public void close() {
+      server.stop(0);
+    }
+  }
+
+  /** A transport that waits on a hand-written clock, so a retry takes no real time. */
+  private static TransportOptions.Builder instantRetries() {
+    return TransportOptions.builder().clock(new ManualClock()).jitter(false).maxRetries(2);
+  }
+
   private static com.example.petstore.ApiResult<JsonNode> hookedCall(
       ApiClient client, RecordingHook hook) {
     return hookedCall(client, hook, "http://localhost", "/items/7", new HashMap<>());
@@ -4433,6 +4486,157 @@ public class BaseApiTest {
       ApiClient client, CallHook hook, String baseUrl, String path, Map<String, Object> query) {
     Configuration config = new Configuration(baseUrl, Map.of(), hook);
     return new TestableApi(client, config).hooked("GET", path, "/items/{id}", query, null, null);
+  }
+
+  @Nested
+  @DisplayName("idempotency key")
+  class IdempotencyKeys {
+
+    private static final String KEY = "Idempotency-Key";
+
+    private static void post(
+        TransportOptions options,
+        String baseUrl,
+        Map<String, String> defaults,
+        Map<String, String> perCall) {
+      new TestableApi(new DefaultApiClient(options), new Configuration(baseUrl, defaults))
+          .callForResult(
+              "POST",
+              "/items",
+              new HashMap<>(),
+              new HashMap<>(perCall),
+              Map.of("a", 1),
+              new String[] {"application/json"},
+              "application/json",
+              JSON_NODE_TYPE,
+              null);
+    }
+
+    @Test
+    @Tag("retries066")
+    @DisplayName(
+        "a call that is not safe to repeat gets one generated idempotency key that every retry"
+            + " repeats")
+    void callThatIsNotSafeToRepeatGetsOneGeneratedIdempotencyKeyThatEveryRetryRepeats()
+        throws Exception {
+      try (var target = new ScriptedServer(Map.of(), 503, 200);
+          var server =
+              new ScriptedServer(Map.of("Location", target.url + "/moved"), 503, 401, 307)) {
+        var hook = new RecordingHook();
+        new TestableApi(
+                new DefaultApiClient(instantRetries().idempotencyHeader(KEY).build()),
+                new Configuration(server.url, Map.of(), hook))
+            .hooked(
+                "POST",
+                "/items/7",
+                "/items/{id}",
+                new HashMap<>(),
+                Map.of("a", 1),
+                new RotatingTokenAuthenticator(true));
+
+        /* A 503, the retry answered with 401, the replay redirected to another origin that
+         * answers 503, and the retry of the whole attempt redirected again. */
+        assertEquals(4, server.requests.size());
+        assertEquals(2, target.requests.size());
+        List<String> keys = new java.util.ArrayList<>(server.received(KEY));
+        keys.addAll(target.received(KEY));
+        assertEquals(6, keys.size());
+        assertEquals(1, java.util.Set.copyOf(keys).size(), keys.toString());
+        assertTrue(
+            keys.get(0)
+                .matches("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"),
+            keys.get(0));
+        assertEquals(keys.get(0), hook.seen.get(0).get(KEY), "the hook sees the key");
+      }
+      /* A request to an undocumented endpoint goes through the same pipeline. */
+      List<RetryInfo> retries = new java.util.ArrayList<>();
+      try (var server = new ScriptedServer(Map.of(), 503, 200);
+          var client =
+              Client.builder(server.url)
+                  .transportOptions(instantRetries().idempotencyHeader(KEY).build())
+                  .callHook(retryRecorder(retries))
+                  .build()) {
+        client.request("post", "/undocumented", null, null, Map.of("a", 1), null);
+        assertEquals(2, server.received(KEY).size());
+        assertEquals(1, java.util.Set.copyOf(server.received(KEY)).size());
+        assertEquals(
+            List.of(new RetryInfo(1, java.time.Duration.ofMillis(500), 503, null)), retries);
+      }
+    }
+
+    @Test
+    @Tag("retries067")
+    @DisplayName("an idempotency key the caller sends is kept and repeated on every retry")
+    void anIdempotencyKeyTheCallerSendsIsKeptAndRepeatedOnEveryRetry() throws Exception {
+      Map<String, String> mine = Map.of(KEY.toLowerCase(java.util.Locale.ROOT), "mine");
+      try (var server = new ScriptedServer(Map.of(), 503, 200, 503, 200, 503, 200)) {
+        post(instantRetries().idempotencyHeader(KEY).build(), server.url, Map.of(), mine);
+        assertEquals(List.of("mine", "mine"), server.received(KEY));
+
+        post(instantRetries().idempotencyHeader(KEY).build(), server.url, mine, Map.of());
+        assertEquals(List.of("mine", "mine", "mine", "mine"), server.received(KEY));
+
+        post(
+            instantRetries().idempotencyHeader(KEY).defaultHeaders(mine).build(),
+            server.url,
+            Map.of(),
+            Map.of());
+        assertEquals(java.util.Collections.nCopies(6, "mine"), server.received(KEY));
+        assertEquals(6, server.requests.size());
+      }
+    }
+
+    @Test
+    @Tag("retries068")
+    @DisplayName(
+        "no key is added without the option or for a safe method and a second call gets a new key")
+    void noKeyIsAddedWithoutTheOptionOrForASafeMethodAndASecondCallGetsANewKey() throws Exception {
+      try (var server = new ScriptedServer(Map.of(), 200)) {
+        post(instantRetries().build(), server.url, Map.of(), Map.of());
+        var api =
+            new TestableApi(
+                new DefaultApiClient(instantRetries().idempotencyHeader(KEY).build()), server.url);
+        int safe = 0;
+        api.hooked("GET", "/items/7", "/items/{id}", new HashMap<>(), null, null);
+        safe++;
+        api.hooked("HEAD", "/items/7", "/items/{id}", new HashMap<>(), null, null);
+        safe++;
+        api.hooked("OPTIONS", "/items/7", "/items/{id}", new HashMap<>(), null, null);
+        safe++;
+        api.hooked("TRACE", "/items/7", "/items/{id}", new HashMap<>(), null, null);
+        safe++;
+        assertEquals(1 + safe, server.requests.size());
+        assertEquals(List.of(), server.received(KEY));
+
+        api.hooked("DELETE", "/items/7", "/items/{id}", new HashMap<>(), null, null);
+        api.hooked("DELETE", "/items/7", "/items/{id}", new HashMap<>(), null, null);
+        assertEquals(2, server.received(KEY).size());
+        assertEquals(2, java.util.Set.copyOf(server.received(KEY)).size());
+      }
+    }
+  }
+
+  /** Records the notifications of a call in the order they came, with the clock at each retry. */
+  private static CallHook retryRecorder(
+      String name, List<String> events, List<RetryInfo> retries, List<java.time.Instant> times) {
+    return (info, headers) ->
+        new CallObserver() {
+          @Override
+          public void finish(CallOutcome outcome) {
+            events.add("finish " + name);
+          }
+
+          @Override
+          public void retry(RetryInfo retry) {
+            events.add("retry " + name);
+            retries.add(retry);
+            times.add(info.clock().instant());
+          }
+        };
+  }
+
+  private static CallHook retryRecorder(List<RetryInfo> retries) {
+    return retryRecorder("", new java.util.ArrayList<>(), retries, new java.util.ArrayList<>());
   }
 
   @Nested
@@ -4491,7 +4695,8 @@ public class BaseApiTest {
     @Test
     @Tag("hooks003")
     @DisplayName(
-        "server Address is the host without port and without the brackets of an IPv6 literal")
+        "the server address is the host without the port and without the brackets of an IPv6"
+            + " literal")
     void serverAddressIsTheHostWithoutPortAndWithoutTheBracketsOfAnIPv6Literal() {
       var hook = new RecordingHook();
       hookedCall(new CapturingApiClient(), hook, "http://[::1]:8080", "/items/7", new HashMap<>());
@@ -4687,7 +4892,8 @@ public class BaseApiTest {
 
     @Test
     @Tag("hooks013")
-    @DisplayName("the finish hook gets status 0, no headers and the network error when no response arrived")
+    @DisplayName(
+        "the finish hook gets status 0, no headers and the network error when no response arrived")
     void finishGetsStatus0NullHeadersAndTheNetworkErrorWhenNoResponseArrived() {
       var hook = new RecordingHook();
       var failure =
@@ -4725,7 +4931,9 @@ public class BaseApiTest {
 
     @Test
     @Tag("hooks015")
-    @DisplayName("the finish hook gets the cancellation and the call raises it again, never as the timeout error")
+    @DisplayName(
+        "the finish hook gets the cancellation and the call raises it again, never as the timeout"
+            + " error")
     void finishGetsTheCancellationAndTheCallRethrowsItNeverAsTheTimeoutError() {
       var hook = new RecordingHook();
       var failure = new java.util.concurrent.CancellationException("interrupted");
@@ -4841,6 +5049,149 @@ public class BaseApiTest {
 
       assertEquals("http://localhost/items/7", hook.infos.get(0).url());
       assertEquals("http://localhost/items/7", hook.infos.get(1).url());
+    }
+
+    @Test
+    @Tag("hooks026")
+    @DisplayName("the observer is told of each retry before its wait and before the call finishes")
+    void theObserverIsToldOfEachRetryBeforeItsWaitAndBeforeTheCallFinishes() throws Exception {
+      try (var server = new ScriptedServer(Map.of("Retry-After-Ms", "1250"), 0, 0, 503, 200)) {
+        List<String> events = new java.util.ArrayList<>();
+        List<RetryInfo> retries = new java.util.ArrayList<>();
+        List<java.time.Instant> times = new java.util.ArrayList<>();
+        hookedCall(
+            new DefaultApiClient(instantRetries().build()),
+            retryRecorder("a", events, retries, times),
+            server.url,
+            "/items/7",
+            new HashMap<>());
+
+        /* A dropped connection is replaced once within its attempt, so attempt 1 is two requests. */
+        assertEquals(4, server.requests.size());
+        assertEquals(List.of("retry a", "retry a", "finish a"), events);
+        RetryInfo dropped = retries.get(0);
+        assertEquals(1, dropped.attempt());
+        assertEquals(java.time.Duration.ofMillis(500), dropped.delay());
+        assertEquals(0, dropped.statusCode());
+        assertInstanceOf(com.example.petstore.errors.NetworkException.class, dropped.error());
+        assertEquals(
+            new RetryInfo(2, java.time.Duration.ofMillis(1250), 503, null), retries.get(1));
+        assertEquals(
+            List.of(java.time.Instant.EPOCH, java.time.Instant.EPOCH.plusMillis(500)),
+            times,
+            "each notification comes before its own wait");
+      }
+    }
+
+    @Test
+    @Tag("hooks027")
+    @DisplayName(
+        "a call that is not retried a replay a redirect and a refused retry give no retry"
+            + " notification")
+    void callThatIsNotRetriedAReplayARedirectAndARefusedRetryGiveNoRetryNotification()
+        throws Exception {
+      List<RetryInfo> retries = new java.util.ArrayList<>();
+      CallHook hook = retryRecorder(retries);
+      try (var server = new ScriptedServer(Map.of(), 200)) {
+        hookedCall(
+            new DefaultApiClient(instantRetries().build()),
+            hook,
+            server.url,
+            "/items/7",
+            new HashMap<>());
+        assertEquals(List.of(), retries);
+      }
+      try (var server = new ScriptedServer(Map.of(), 401, 200)) {
+        new TestableApi(
+                new DefaultApiClient(instantRetries().build()),
+                new Configuration(server.url, Map.of(), hook))
+            .hooked(
+                "GET",
+                "/items/7",
+                "/items/{id}",
+                new HashMap<>(),
+                null,
+                new RotatingTokenAuthenticator(true));
+        assertEquals(2, server.requests.size());
+        assertEquals(List.of(), retries);
+      }
+      try (var server = new ScriptedServer(Map.of("Location", "/moved"), 302, 200)) {
+        hookedCall(
+            new DefaultApiClient(instantRetries().build()),
+            hook,
+            server.url,
+            "/items/7",
+            new HashMap<>());
+        assertEquals(2, server.requests.size());
+        assertEquals(List.of(), retries);
+      }
+      try (var server = new ScriptedServer(Map.of("Retry-After", "30"), 503, 200)) {
+        var transport = new DefaultApiClient(instantRetries().timeout(20_000).build());
+        assertThrows(
+            ServerException.class,
+            () -> hookedCall(transport, hook, server.url, "/items/7", new HashMap<>()));
+        assertEquals(1, server.requests.size());
+        assertEquals(List.of(), retries);
+      }
+      try (var server = new ScriptedServer(Map.of(), 503)) {
+        var transport = new DefaultApiClient(instantRetries().maxRetries(1).build());
+        assertThrows(
+            ServerException.class,
+            () -> hookedCall(transport, hook, server.url, "/items/7", new HashMap<>()));
+        assertEquals(2, server.requests.size());
+        assertEquals(1, retries.size(), "the last attempt is not followed by a retry");
+      }
+    }
+
+    @Test
+    @Tag("hooks028")
+    @DisplayName(
+        "an error thrown by the retry notification is swallowed and chain tells the observers in"
+            + " order")
+    void anErrorThrownByTheRetryNotificationIsSwallowedAndChainTellsTheObserversInOrder()
+        throws Exception {
+      CallHook broken =
+          (info, headers) ->
+              new CallObserver() {
+                @Override
+                public void finish(CallOutcome outcome) {
+                  assertEquals(200, outcome.statusCode());
+                }
+
+                @Override
+                public void retry(RetryInfo retry) {
+                  throw new IllegalStateException("observer broke");
+                }
+              };
+      try (var server = new ScriptedServer(Map.of(), 503, 200, 503, 200)) {
+        var alone =
+            hookedCall(
+                new DefaultApiClient(instantRetries().build()),
+                broken,
+                server.url,
+                "/items/7",
+                new HashMap<>());
+        assertEquals(200, alone.statusCode());
+
+        List<String> events = new java.util.ArrayList<>();
+        List<RetryInfo> retries = new java.util.ArrayList<>();
+        List<java.time.Instant> times = new java.util.ArrayList<>();
+        CallHook onlyFinish = (info, headers) -> outcome -> events.add("finish plain");
+        hookedCall(
+            new DefaultApiClient(instantRetries().build()),
+            CallHook.chain(
+                retryRecorder("a", events, retries, times),
+                broken,
+                onlyFinish,
+                retryRecorder("b", events, retries, times)),
+            server.url,
+            "/items/7",
+            new HashMap<>());
+
+        assertEquals(4, server.requests.size());
+        assertEquals(List.of("retry a", "retry b", "finish b", "finish plain", "finish a"), events);
+        assertSame(retries.get(0), retries.get(1));
+      }
     }
   }
 
@@ -5774,8 +6125,8 @@ public class BaseApiTest {
     @Test
     @Tag("pagination002")
     @DisplayName(
-        "a token-cursor operation yields every item of every page in order and sends the next"
-            + " page's cursor")
+        "a token cursor operation yields every item of every page in order sending each next"
+            + " cursor")
     void tokenCursorOperationYieldsEveryItemOfEveryPageInOrderSendingEachNextCursor() {
       try (PagedServer server = catalogServer(3, 2)) {
         assertEquals(
@@ -5849,7 +6200,8 @@ public class BaseApiTest {
     @Test
     @Tag("pagination009")
     @DisplayName(
-        "an empty page with a next cursor continues and an absent, null or empty cursor ends")
+        "an empty page with a next cursor continues and an absent null or empty cursor ends"
+            + " iteration")
     void anEmptyPageWithANextCursorContinuesAndAnAbsentNullOrEmptyCursorEndsIteration() {
       for (String end : List.of("", ",\"next_cursor\":null", ",\"next_cursor\":\"\"")) {
         try (PagedServer server =
@@ -5868,8 +6220,7 @@ public class BaseApiTest {
     @Test
     @Tag("pagination010")
     @DisplayName(
-        "pages yields one page per response with its items, status, headers, decoded body and next"
-            + " cursor")
+        "pages yield one page per response with its items status headers body and next cursor")
     void pagesYieldOnePagePerResponseWithItsItemsStatusHeadersBodyAndNextCursor() {
       try (PagedServer server =
           new PagedServer(
@@ -5975,8 +6326,7 @@ public class BaseApiTest {
     @Test
     @Tag("pagination014")
     @DisplayName(
-        "a cursor equal to the one just sent, or an offset that did not advance, raises a"
-            + " PaginationError instead of looping")
+        "a repeated cursor or an offset that does not advance raises a pagination error not a loop")
     void repeatedCursorOrAnOffsetThatDoesNotAdvanceRaisesAPaginationErrorNotALoop() {
       try (PagedServer server =
           new PagedServer(
@@ -5998,7 +6348,7 @@ public class BaseApiTest {
     @Test
     @Tag("pagination015")
     @DisplayName(
-        "an error on a later page is raised after the earlier pages' items were delivered and ends"
+        "an error on a later page is raised after the earlier items are delivered and ends"
             + " iteration")
     void anErrorOnALaterPageIsRaisedAfterTheEarlierItemsAreDeliveredAndEndsIteration() {
       try (PagedServer server =
@@ -6088,9 +6438,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("pagination019")
-    @DisplayName(
-        "cancelling mid-iteration aborts the in-flight page request and is not reported as a"
-            + " timeout")
+    @DisplayName("cancelling mid iteration aborts the in flight page request and is not a timeout")
     void cancellingMidIterationAbortsTheInFlightPageRequestAndIsNotATimeout() throws Exception {
       try (PagedServer server =
           new PagedServer(
@@ -6148,7 +6496,8 @@ public class BaseApiTest {
 
     @Test
     @Tag("pagination021")
-    @DisplayName("a page that does not decode fails with a serialization error after the earlier items")
+    @DisplayName(
+        "a page that does not decode fails with a serialization error after the earlier items")
     void pageThatDoesNotDecodeFailsWithASerializationErrorAfterTheEarlierItems() {
       try (PagedServer server =
           new PagedServer(
@@ -6253,9 +6602,7 @@ public class BaseApiTest {
 
     @Test
     @Tag("pagination025")
-    @DisplayName(
-        "a paged method has the same parameters in the same order as the base method and the base"
-            + " method is unchanged")
+    @DisplayName("a paged method has the same parameters in the same order as the base method")
     void pagedMethodHasTheSameParametersInTheSameOrderAsTheBaseMethod() {
       for (java.lang.reflect.Method pages : PetApi.class.getMethods()) {
         if (!pages.getName().endsWith("Pages")) {
@@ -6281,8 +6628,7 @@ public class BaseApiTest {
     @Test
     @Tag("pagination026")
     @DisplayName(
-        "the generator option overrides inference and can switch an operation or the whole feature"
-            + " off")
+        "the generator option overrides inference and can switch an operation or the feature off")
     void theGeneratorOptionOverridesInferenceAndCanSwitchAnOperationOrTheFeatureOff() {
       java.util.Set<String> names = new java.util.TreeSet<>();
       for (java.lang.reflect.Method method : PetApi.class.getMethods()) {
@@ -6317,8 +6663,7 @@ public class BaseApiTest {
     @Test
     @Tag("pagination028")
     @DisplayName(
-        "the cursor for the next page is taken from the accepted response, never from a retried"
-            + " attempt")
+        "the next pages cursor comes from the accepted response never from a retried attempt")
     void theNextPagesCursorComesFromTheAcceptedResponseNeverFromARetriedAttempt() {
       try (PagedServer server =
           new PagedServer(
@@ -6354,7 +6699,7 @@ public class BaseApiTest {
     @Test
     @Tag("pagination031")
     @DisplayName(
-        "the repeated-cursor failure is a PaginationError and is not a network error or an API"
+        "a repeated cursor failure is a pagination error and is not a network error or an API"
             + " error")
     void repeatedCursorFailureIsAPaginationErrorAndIsNotANetworkErrorOrAnAPIError() {
       assertEquals(

@@ -81,17 +81,17 @@ func (o *ReservedWordRequired) UnmarshalJSON(data []byte) error {
 	var out ReservedWordRequired
 	if value, ok := members["type"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'type' must not be null in ReservedWordRequired")
+			return atProperty(fmt.Errorf("required field 'type' must not be null in ReservedWordRequired"), "type")
 		}
-		if err := unmarshalValue(value, &out.Type); err != nil {
+		if err := decodeProperty(value, &out.Type, "type"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["event"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'event' must not be null in ReservedWordRequired")
+			return atProperty(fmt.Errorf("required field 'event' must not be null in ReservedWordRequired"), "event")
 		}
-		if err := unmarshalValue(value, &out.Event); err != nil {
+		if err := decodeProperty(value, &out.Event, "event"); err != nil {
 			return err
 		}
 	}

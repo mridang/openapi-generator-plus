@@ -112,6 +112,7 @@ template dart/pubspec.mustache
 template dart/readme.mustache
 template dart/request_options.mustache
 template dart/retry_after.mustache
+template dart/retry_info.mustache
 template dart/server_configuration.mustache
 template dart/server_sent_event.mustache
 template dart/servers.mustache
@@ -433,6 +434,7 @@ loop writeOnlyNotes
 loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
+loop idempotency.safeMethods
 template dart/secret_string.mustache
 template dart/test/secret_string_test.mustache
 template dart/api/api_buffered_call.mustache

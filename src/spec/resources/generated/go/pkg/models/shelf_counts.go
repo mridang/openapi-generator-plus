@@ -85,12 +85,12 @@ func (o *ShelfCounts) UnmarshalJSON(data []byte) error {
 	}
 	var out ShelfCounts
 	if value, ok := members["counts"]; ok {
-		if err := unmarshalValue(value, &out.Counts); err != nil {
+		if err := decodeProperty(value, &out.Counts, "counts"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["byBin"]; ok {
-		if err := unmarshalValue(value, &out.ByBin); err != nil {
+		if err := decodeProperty(value, &out.ByBin, "byBin"); err != nil {
 			return err
 		}
 	}

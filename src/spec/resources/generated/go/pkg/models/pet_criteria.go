@@ -85,12 +85,12 @@ func (o *PetCriteria) UnmarshalJSON(data []byte) error {
 	}
 	var out PetCriteria
 	if value, ok := members["breed"]; ok {
-		if err := unmarshalValue(value, &out.Breed); err != nil {
+		if err := decodeProperty(value, &out.Breed, "breed"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["min_age"]; ok {
-		if err := unmarshalValue(value, &out.MinAge); err != nil {
+		if err := decodeProperty(value, &out.MinAge, "min_age"); err != nil {
 			return err
 		}
 	}

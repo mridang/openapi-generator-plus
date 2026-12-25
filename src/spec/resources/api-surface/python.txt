@@ -153,6 +153,7 @@ class petstore_client.body_source.BodySource
 class petstore_client.byte_stream.ByteStream
 class petstore_client.call_hook.CallInfo
 class petstore_client.call_hook.CallOutcome
+class petstore_client.call_hook.RetryInfo
 class petstore_client.client.Client
 class petstore_client.configuration.Configuration
 class petstore_client.errors.ApiException(petstore_client.errors.OpenAPIException)
@@ -682,6 +683,8 @@ export petstore_client.ResponseTooLarge = petstore_client.models.response_too_la
 export petstore_client.ResponseTooLargeException = petstore_client.errors.response_too_large_exception.ResponseTooLargeException
 export petstore_client.Result = petstore_client.models.result.Result
 export petstore_client.RetentionLength = petstore_client.models.retention_length.RetentionLength
+export petstore_client.RetryInfo = petstore_client.call_hook.RetryInfo
+export petstore_client.RetryObserver = petstore_client.call_hook.RetryObserver
 export petstore_client.Roster = petstore_client.models.roster.Roster
 export petstore_client.Runtime = petstore_client.models.runtime.Runtime
 export petstore_client.Sensors = petstore_client.models.sensors.Sensors
@@ -3218,8 +3221,8 @@ petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientC
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.invalidate_refused_token(self, refused_token: str) -> None
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.scopes: collections.abc.Sequence[str]
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.set_api_client(self, api_client: petstore_client.api_client.ApiClient) -> None
-petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.with_scopes(self, scopes: collections.abc.Sequence[str]) -> petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.token_url: str
+petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.with_scopes(self, scopes: collections.abc.Sequence[str]) -> petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator
 petstore_client.auth.oauth.oauth2_device_authorization_authenticator.DeviceAuthorization.__delattr__(self, name)
 petstore_client.auth.oauth.oauth2_device_authorization_authenticator.DeviceAuthorization.__eq__(self, other)
 petstore_client.auth.oauth.oauth2_device_authorization_authenticator.DeviceAuthorization.__init__(self, device_code: str, user_code: str, verification_uri: str, verification_uri_complete: str | None, expires_in: int, interval: int) -> None
@@ -3264,9 +3267,9 @@ petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthentic
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.refresh_url: str | None
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.scopes: collections.abc.Sequence[str]
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.set_api_client(self, api_client: petstore_client.api_client.ApiClient) -> None
-petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.with_scopes(self, scopes: collections.abc.Sequence[str]) -> petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.token_url: str
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.username: str
+petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.with_scopes(self, scopes: collections.abc.Sequence[str]) -> petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.__init__(self) -> None
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.exchange(self, token_url: str, params: dict[str, str], extra_headers: dict[str, str] | None = None, id_token_check: Callable[[str | None], None] | None = None) -> str
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.for_scopes(self, scopes: collections.abc.Iterable[str]) -> petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager
@@ -3332,6 +3335,16 @@ petstore_client.call_hook.CallOutcome.duration: datetime.timedelta
 petstore_client.call_hook.CallOutcome.error: BaseException | None
 petstore_client.call_hook.CallOutcome.headers: petstore_client.api_http_response.ResponseHeaders | None
 petstore_client.call_hook.CallOutcome.status_code: int
+petstore_client.call_hook.RetryInfo.__delattr__(self, name)
+petstore_client.call_hook.RetryInfo.__eq__(self, other)
+petstore_client.call_hook.RetryInfo.__init__(self, attempt: int, delay: datetime.timedelta, status_code: int, error: BaseException | None) -> None
+petstore_client.call_hook.RetryInfo.__repr__(self)
+petstore_client.call_hook.RetryInfo.__setattr__(self, name, value)
+petstore_client.call_hook.RetryInfo.attempt: int
+petstore_client.call_hook.RetryInfo.delay: datetime.timedelta
+petstore_client.call_hook.RetryInfo.error: BaseException | None
+petstore_client.call_hook.RetryInfo.status_code: int
+petstore_client.call_hook.RetryObserver.retry(self, info: petstore_client.call_hook.RetryInfo) -> None
 petstore_client.client.Client.__enter__(self) -> petstore_client.client.Client
 petstore_client.client.Client.__exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None
 petstore_client.client.Client.__init__(self, authenticator: petstore_client.auth.authenticator.Authenticator | None = None, transport_options: petstore_client.transport_options.TransportOptions | None = None, pool_manager: Any | None = None, call_hook: petstore_client.call_hook.CallHook | None = None, clock: petstore_client.clock.Clock | None = None, *, pet_store_basic: petstore_client.auth.authenticator.Authenticator | None = None, admin_basic: petstore_client.auth.authenticator.Authenticator | None = None, archive_digest: petstore_client.auth.authenticator.Authenticator | None = None, pet_store_bearer: petstore_client.auth.authenticator.Authenticator | None = None, service_token: petstore_client.auth.authenticator.Authenticator | None = None, api_key_header: petstore_client.auth.authenticator.Authenticator | None = None, internal_api_key: petstore_client.auth.authenticator.Authenticator | None = None, api_key_query: petstore_client.auth.authenticator.Authenticator | None = None, session_cookie: petstore_client.auth.authenticator.Authenticator | None = None, api_key: petstore_client.auth.authenticator.Authenticator | None = None, machine_auth: petstore_client.auth.authenticator.Authenticator | None = None, legacy_auth: petstore_client.auth.authenticator.Authenticator | None = None, user_auth: petstore_client.auth.authenticator.Authenticator | None = None, browser_auth: petstore_client.auth.authenticator.Authenticator | None = None, device_auth: petstore_client.auth.authenticator.Authenticator | None = None, adoption_auth: petstore_client.auth.authenticator.Authenticator | None = None, pkce_auth: petstore_client.auth.authenticator.Authenticator | None = None, adoption_client_auth: petstore_client.auth.authenticator.Authenticator | None = None, sso_auth: petstore_client.auth.authenticator.Authenticator | None = None, partner_auth: petstore_client.auth.authenticator.Authenticator | None = None) -> None
@@ -5139,9 +5152,9 @@ petstore_client.sse_stream.SseStream.property status_code: int
 petstore_client.stream_options.StreamOptions.__delattr__(self, name)
 petstore_client.stream_options.StreamOptions.__eq__(self, other)
 petstore_client.stream_options.StreamOptions.__init__(self, idle_timeout: int | None = None, max_reconnects: int | None = None, reconnect_delay: int | None = None, last_event_id: str | None = None, max_event_bytes: int | None = None) -> None
+petstore_client.stream_options.StreamOptions.__post_init__(self) -> None
 petstore_client.stream_options.StreamOptions.__repr__(self)
 petstore_client.stream_options.StreamOptions.__setattr__(self, name, value)
-petstore_client.stream_options.StreamOptions.__post_init__(self) -> None
 petstore_client.stream_options.StreamOptions.idle_timeout: int | None
 petstore_client.stream_options.StreamOptions.last_event_id: str | None
 petstore_client.stream_options.StreamOptions.max_event_bytes: int | None
@@ -5149,7 +5162,7 @@ petstore_client.stream_options.StreamOptions.max_reconnects: int | None
 petstore_client.stream_options.StreamOptions.reconnect_delay: int | None
 petstore_client.transport_options.TransportOptions.__delattr__(self, name)
 petstore_client.transport_options.TransportOptions.__eq__(self, other)
-petstore_client.transport_options.TransportOptions.__init__(self, verify_ssl: bool = True, ca_cert_path: str | None = None, proxy: str | None = None, timeout: int | None = 60000, follow_redirects: bool = True, max_redirects: int | None = None, user_agent: str | None = 'petstore-client/2.4.1 (python)', default_headers: collections.abc.Mapping[str, str] = <factory>, inject_request_id: bool = False, max_retries: int = 2, jitter: bool = True, idle_timeout: int | None = 60000, max_response_bytes: int | None = None, content_decoders: collections.abc.Mapping[str, Callable[[bytes], bytes]] = <factory>, cancellation_token: petstore_client.cancellation_token.CancellationToken | None = None) -> None
+petstore_client.transport_options.TransportOptions.__init__(self, verify_ssl: bool = True, ca_cert_path: str | None = None, proxy: str | None = None, timeout: int | None = 60000, follow_redirects: bool = True, max_redirects: int | None = None, user_agent: str | None = 'petstore-client/2.4.1 (python)', default_headers: collections.abc.Mapping[str, str] = <factory>, inject_request_id: bool = False, max_retries: int = 2, jitter: bool = True, idle_timeout: int | None = 60000, max_response_bytes: int | None = None, content_decoders: collections.abc.Mapping[str, Callable[[bytes], bytes]] = <factory>, cancellation_token: petstore_client.cancellation_token.CancellationToken | None = None, idempotency_header: str | None = None) -> None
 petstore_client.transport_options.TransportOptions.__post_init__(self) -> None
 petstore_client.transport_options.TransportOptions.__repr__(self) -> str
 petstore_client.transport_options.TransportOptions.__setattr__(self, name, value)
@@ -5159,6 +5172,7 @@ petstore_client.transport_options.TransportOptions.classmethod builder(cls) -> p
 petstore_client.transport_options.TransportOptions.content_decoders: collections.abc.Mapping[str, Callable[[bytes], bytes]]
 petstore_client.transport_options.TransportOptions.default_headers: collections.abc.Mapping[str, str]
 petstore_client.transport_options.TransportOptions.follow_redirects: bool
+petstore_client.transport_options.TransportOptions.idempotency_header: str | None
 petstore_client.transport_options.TransportOptions.idle_timeout: int | None
 petstore_client.transport_options.TransportOptions.inject_request_id: bool
 petstore_client.transport_options.TransportOptions.jitter: bool
@@ -5180,4 +5194,5 @@ protocol petstore_client.api.tasks_api.TasksApiProtocol(typing.Protocol)
 protocol petstore_client.api_client.ApiClient(typing.Protocol)
 protocol petstore_client.call_hook.CallHook(typing.Protocol)
 protocol petstore_client.call_hook.CallObserver(typing.Protocol)
+protocol petstore_client.call_hook.RetryObserver(petstore_client.call_hook.CallObserver, typing.Protocol)
 protocol petstore_client.client.ClientProtocol(typing.Protocol)

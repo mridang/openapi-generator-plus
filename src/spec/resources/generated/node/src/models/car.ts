@@ -9,6 +9,7 @@
 
 import { Vehicle } from "./vehicle.js";
 import { Expose, Transform } from "class-transformer";
+import { invalidField, missingField } from "../decode-path.js";
 import { decodeIntegerField } from "../object-serializer.js";
 
 export class Car extends Vehicle {
@@ -94,22 +95,31 @@ export class Car extends Vehicle {
     super.__validate();
     {
       if (this.plate == null) {
-        throw new TypeError("plate is required");
+        throw missingField(this.plate, "plate", "plate is required");
       }
       if (this.doorCount == null) {
-        throw new TypeError("doorCount is required");
+        throw missingField(
+          this.doorCount,
+          "doorCount",
+          "doorCount is required",
+        );
       }
     }
     if (this.vehicleType != null && typeof this.vehicleType !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["vehicleType"],
         `vehicleType must be a string, got ${typeof this.vehicleType}`,
       );
     }
     if (this.plate != null && typeof this.plate !== "string") {
-      throw new TypeError(`plate must be a string, got ${typeof this.plate}`);
+      throw invalidField(
+        ["plate"],
+        `plate must be a string, got ${typeof this.plate}`,
+      );
     }
     if (this.doorCount != null && typeof this.doorCount !== "number") {
-      throw new TypeError(
+      throw invalidField(
+        ["doorCount"],
         `doorCount must be a number, got ${typeof this.doorCount}`,
       );
     }
@@ -118,7 +128,8 @@ export class Car extends Vehicle {
       typeof this.doorCount === "number" &&
       !Number.isInteger(this.doorCount)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["doorCount"],
         `doorCount must be an integer, got ${this.doorCount}`,
       );
     }
@@ -127,7 +138,8 @@ export class Car extends Vehicle {
       ((this.doorCount as number) < -2147483648 ||
         (this.doorCount as number) > 2147483647)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["doorCount"],
         `doorCount is outside the 32-bit integer range, got ${this.doorCount}`,
       );
     }

@@ -262,6 +262,8 @@ public class Adoption {
      * @return this builder
      */
     @JsonProperty("id")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder id(UUID id) {
       this.id = id;
       return this;
@@ -274,6 +276,8 @@ public class Adoption {
      * @return this builder
      */
     @JsonProperty("petId")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder petId(Long petId) {
       this.petId = petId;
       return this;
@@ -286,6 +290,8 @@ public class Adoption {
      * @return this builder
      */
     @JsonProperty("adoptedAt")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder adoptedAt(OffsetDateTime adoptedAt) {
       this.adoptedAt = adoptedAt;
       return this;
@@ -298,6 +304,8 @@ public class Adoption {
      * @return this builder
      */
     @JsonProperty("homeVisit")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder homeVisit(Boolean homeVisit) {
       this.homeVisit = homeVisit;
       return this;
@@ -310,6 +318,8 @@ public class Adoption {
      * @return this builder
      */
     @JsonProperty("status")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder status(StatusEnum status) {
       this.status = status;
       return this;

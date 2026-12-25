@@ -85,6 +85,8 @@ public class PlanShelvesRequest {
      * @return this builder
      */
     @JsonProperty("slots")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder slots(Map<String, ShelfSlot> slots) {
       this.slots =
           slots == null

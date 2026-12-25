@@ -25,16 +25,22 @@ class PetArchivePage {
   factory PetArchivePage.fromJson(Map<String, dynamic> json) {
     try {
       return PetArchivePage(
-        items: json['items'] != null
-            ? deserializeArray(
-                json['items'] as List,
-                (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
-              )
-            : null,
-        nextCursor: json['next_cursor'] as String?,
+        items: decodeAt(
+          'items',
+          () => json['items'] != null
+              ? deserializeArray(
+                  json['items'] as List,
+                  (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
+                )
+              : null,
+        ),
+        nextCursor: decodeAt(
+          'next_cursor',
+          () => json['next_cursor'] as String?,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for PetArchivePage: $e', e);
+      throw invalidValue('PetArchivePage', e);
     }
   }
 

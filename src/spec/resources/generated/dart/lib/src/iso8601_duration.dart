@@ -44,7 +44,7 @@ final RegExp _protobufDurationPattern = RegExp(r'^(-)?(\d+)(?:\.(\d{1,9}))?s$');
 /// malformed input and for a magnitude beyond +-315576000000 seconds.
 Duration parseProtobufDuration(String input) {
   if (input.isEmpty) {
-    throw const SerializationException('empty duration string');
+    throw SerializationException('empty duration string');
   }
   final match = _protobufDurationPattern.firstMatch(input);
   if (match == null) {

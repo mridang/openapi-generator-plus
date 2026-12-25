@@ -100,19 +100,19 @@ func (o *PetKennelUpdate) UnmarshalJSON(data []byte) error {
 	var out PetKennelUpdate
 	if value, ok := members["kind"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'kind' must not be null in PetKennelUpdate")
+			return atProperty(fmt.Errorf("required field 'kind' must not be null in PetKennelUpdate"), "kind")
 		}
-		if err := unmarshalValue(value, &out.Kind); err != nil {
+		if err := decodeProperty(value, &out.Kind, "kind"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["address"]; ok {
-		if err := unmarshalValue(value, &out.Address); err != nil {
+		if err := decodeProperty(value, &out.Address, "address"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["doors"]; ok {
-		if err := unmarshalValue(value, &out.Doors); err != nil {
+		if err := decodeProperty(value, &out.Doors, "doors"); err != nil {
 			return err
 		}
 	}

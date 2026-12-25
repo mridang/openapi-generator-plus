@@ -4,6 +4,7 @@ Petstore::Client::Models::EdgeCases#attribute cutoff?: Tod::TimeOfDay | format: 
 Petstore::Client::Models::EdgeCases#attribute retry_after?: ISO8601::Duration | format: duration maps to the iso8601 gem's Duration; Ruby has no duration type
 Petstore::Client::Models::NativeValues#attribute wait?: ISO8601::Duration | format: duration maps to the iso8601 gem's Duration; Ruby has no duration type
 Petstore::Client::Models::PetProfileUpdate#attribute walk_time?: ISO8601::Duration | format: duration maps to the iso8601 gem's Duration; Ruby has no duration type
+Petstore::Client::RetryInfo#delay() [doc return: ISO8601::Duration] | format: duration maps to the iso8601 gem's Duration; the retry notification reports the wait in the type of the call outcome's duration
 Petstore::Client::TransportOptions#connection() [doc return: Faraday::Connection, nil] | the caller may supply its own Faraday connection as the transport
 Petstore::Client::TransportOptions::Builder#connection(val) [doc param val: Faraday::Connection, nil; return: self] | the caller may supply its own Faraday connection as the transport
 Petstore::Client::Types::Builder = Dry::Types::Module Petstore::Client::Types::Builder | the Types module the models declare their attributes with is the dry-types builder, assigned to a constant so the models can include it

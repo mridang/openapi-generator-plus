@@ -305,14 +305,34 @@ class NodeModelDescriptorTest {
 
     @Test
     void everyFieldIsExposed() {
-        assertEquals(List.of("Expose"), usesOf(Map.of("Pet", ModelFixtures.object(Map.of("name", ModelFixtures.string(null)))), "Pet"));
+        assertEquals(List.of("Expose", "invalidField"), usesOf(Map.of("Pet", ModelFixtures.object(Map.of("name", ModelFixtures.string(null)))), "Pet"));
     }
 
     @Test
     void aDateTimeFieldNeedsTheTypeAndTransformDecorators() {
         List<String> uses = usesOf(Map.of("Pet",
                 ModelFixtures.object(Map.of("born", ModelFixtures.string("date-time")))), "Pet");
-        assertEquals(List.of("Expose", "Type Transform isDateTime"), uses);
+        assertEquals(List.of("Expose", "Type Transform isDateTime", "invalidField"), uses);
+    }
+
+    @Test
+    void aFieldNeedsTheHelpersThatPutItsPathInAnError() {
+        Schema<?> pet = ModelFixtures.object(Map.of("wait", ModelFixtures.string("duration")));
+        assertTrue(usesOf(Map.of("Pet", pet), "Pet").containsAll(List.of("readField", "readAt", "invalidField")));
+        Schema<?> names = ModelFixtures.object(Map.of("names", array(ModelFixtures.string(null))));
+        assertTrue(usesOf(Map.of("Pet", names), "Pet").containsAll(List.of("checkItems", "invalidField")));
+    }
+
+    @Test
+    void aMapOfModelsAtAnyDepthNeedsTheSerializerThatDecodesItsValues() {
+        Schema<?> tag = ModelFixtures.object(Map.of("name", ModelFixtures.string(null)));
+        Schema<?> ref = new Schema<>().$ref("#/components/schemas/Tag");
+        for (Schema<?> schema : List.<Schema<?>>of(map(ref), map(map(ref)), map(array(ref)), array(map(ref)))) {
+            assertTrue(usesOf(Map.of("Tag", tag, "Stats", ModelFixtures.object(Map.of("tags", schema))), "Stats")
+                    .contains("Transform decodeWithSource ObjectSerializer"), schema.toString());
+        }
+        assertFalse(usesOf(Map.of("Tag", tag, "Stats", ModelFixtures.object(Map.of("tags", array(ref)))), "Stats")
+                .contains("Transform decodeWithSource ObjectSerializer"));
     }
 
     @Test

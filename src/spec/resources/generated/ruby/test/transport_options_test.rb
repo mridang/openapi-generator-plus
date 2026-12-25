@@ -683,6 +683,27 @@ describe Petstore::Client::TransportOptions, 'builder entry point and printable 
     end
   end
 
+  # bhv: retries069
+  it 'an idempotency header is off by default and a name that is not a valid header name is refused' do
+    _(Petstore::Client::TransportOptions.builder.build.idempotency_header).must_be_nil
+    opts = Petstore::Client::TransportOptions.builder.idempotency_header('Idempotency-Key').build
+    _(opts.idempotency_header).must_equal 'Idempotency-Key'
+    _(opts.inspect).must_include 'idempotency_header="Idempotency-Key"'
+
+    ['', 'Idempotency Key', 'Key:', "Key\r\nX-Evil", "Key\n", 'Clé'].each do |name|
+      message = "Invalid idempotencyHeader: must be a valid HTTP header name (got '#{name}')"
+      err = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.idempotency_header(name) }
+      _(err.message).must_equal message
+      err = assert_raises(ArgumentError) do
+        Petstore::Client::TransportOptions.new(
+          verify_ssl: true, ca_cert_path: nil, proxy: nil, timeout: nil, follow_redirects: true,
+          max_redirects: nil, user_agent: nil, default_headers: {}, inject_request_id: false, idempotency_header: name
+        )
+      end
+      _(err.message).must_equal message
+    end
+  end
+
   # bhv: misc134
   it 'a zero timeout is refused when the configuration is built with an argument error' do
     _(proc {

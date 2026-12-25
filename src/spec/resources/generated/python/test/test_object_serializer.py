@@ -8,6 +8,9 @@ from decimal import Decimal
 import pytest
 from faker import Faker
 from pydantic import ValidationError
+from petstore_client.api.base_api import BaseApi
+from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
+from petstore_client.configuration import Configuration
 from petstore_client.secret_string import SecretString
 from petstore_client.errors import OpenAPIException
 from petstore_client.errors import SerializationException
@@ -497,6 +500,375 @@ class TestDeserializationErrorWrapping:
         assert letter.route[0] == "depot"
         assert letter.route[1] == 3
         assert '"route":["depot",3]' in serializer.serialize(letter)
+
+
+def _decode_failure(payload: str, type_name: str) -> str:
+    """The text of the error a JSON body fails to decode with."""
+    with pytest.raises(SerializationException) as failure:
+        ObjectSerializer().deserialize(payload, type_name)
+    return str(failure.value)
+
+
+class _FixedReplyClient:
+    """A transport that answers every call with one JSON body."""
+
+    def __init__(self, body: str) -> None:
+        self._body = body
+
+    def send_request(
+        self,
+        method: str,
+        url: str,
+        headers: dict[str, str],
+        body: Any = None,
+        no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
+    ) -> ApiHttpResponse:
+        return ApiHttpResponse(
+            status_code=200,
+            body=self._body,
+            headers=ResponseHeaders({"content-type": "application/json"}),
+        )
+
+
+class TestDecodeFailurePath:
+    @pytest.mark.parametrize(
+        ("payload", "type_name", "path"),
+        [
+            pytest.param('{"id":"x"}', "Category", "id", id="a property"),
+            pytest.param(
+                '{"name":"a","photoUrls":[],"category":{"id":"x"}}',
+                "Pet",
+                "category.id",
+                id="a property of a nested model",
+            ),
+            pytest.param(
+                '{"keeper":{"phone":5}}',
+                "PetProfileUpdate",
+                "keeper.phone",
+                id="a property of a nested model that holds three states",
+            ),
+            pytest.param(
+                '{"checkedAt":"tomorrow"}',
+                "PetProfileUpdate",
+                "checkedAt",
+                id="a bad date-time that holds three states",
+            ),
+            pytest.param(
+                '{"value":"a","child":{"value":"b","child":{"value":3}}}',
+                "TreeNode",
+                "child.child.value",
+                id="a nested model twice down",
+            ),
+            pytest.param(
+                '[{"id":1},{"id":"x"}]', "List[Tag]", "[1].id", id="a list of models"
+            ),
+            pytest.param(
+                '{"name":"a","photoUrls":[],"tags":[{},{},{"id":"x"}]}',
+                "Pet",
+                "tags[2].id",
+                id="a list property",
+            ),
+            pytest.param(
+                '{"priority":3,"matrix":[[1],[2,3,1.5]]}',
+                "StockItem",
+                "matrix[1][2]",
+                id="a list of lists",
+            ),
+            pytest.param(
+                '[[{}],[{},{"id":"x"}]]',
+                "List[List[Tag]]",
+                "[1][1].id",
+                id="a list of lists of models",
+            ),
+            pytest.param(
+                '{"a":{"id":1},"b":{"id":"x"}}',
+                "Dict[str, Tag]",
+                "b.id",
+                id="a map of models",
+            ),
+            pytest.param(
+                '{"a":[{"id":"x"}]}',
+                "Dict[str, List[Tag]]",
+                "a[0].id",
+                id="a map of lists of models",
+            ),
+            pytest.param(
+                '{"scopes":{"one":{"two":{"id":"x"}}}}',
+                "NestedMapHolder",
+                "scopes.one.two.id",
+                id="a map of maps",
+            ),
+            pytest.param(
+                '{"name":"a","photoUrls":[],"status":"gone"}',
+                "Pet",
+                "status",
+                id="an unknown enum value",
+            ),
+            pytest.param(
+                '[{"name":"a","photoUrls":[],"status":"gone"}]',
+                "List[Pet]",
+                "[0].status",
+                id="an unknown enum value in a list",
+            ),
+            pytest.param(
+                "[{},null]", "List[Tag]", "[1]", id="a null in a list of models"
+            ),
+            pytest.param(
+                "[[1],[2,null]]",
+                "List[List[Int32]]",
+                "[1][1]",
+                id="a null in a list of lists",
+            ),
+            pytest.param(
+                '[{"name":null,"photoUrls":[]}]',
+                "List[Pet]",
+                "[0].name",
+                id="a null for a required property",
+            ),
+            pytest.param(
+                '[{"name":"a","photoUrls":[]},{"photoUrls":[]}]',
+                "List[Pet]",
+                "[1]",
+                id="a missing property is reported at its model",
+            ),
+            pytest.param(
+                '[{"size":1}]',
+                "List[PetFood]",
+                "[0]",
+                id="a missing discriminator is reported at its model",
+            ),
+            pytest.param(
+                '[{"foodType":{"a":1}}]',
+                "List[PetFood]",
+                "[0]",
+                id="a discriminator that is not a string is reported at its model",
+            ),
+            pytest.param(
+                '[{"kind":"letter","route":["depot","x"]}]',
+                "List[Parcel]",
+                "[0].route[1]",
+                id="inside a discriminated variant",
+            ),
+            pytest.param(
+                '{"kind":"letter","route":["depot","x"]}',
+                "Parcel",
+                "route[1]",
+                id="inside the variant the body itself is",
+            ),
+            pytest.param(
+                '{"readings":[1,true]}',
+                "Defaults",
+                "readings[1]",
+                id="a union that matches no variant",
+            ),
+            pytest.param(
+                '[{"quantity":2147483648}]',
+                "List[Order]",
+                "[0].quantity",
+                id="an int32 out of range",
+            ),
+            pytest.param('{"trackingId":"x"}', "Order", "trackingId", id="a bad uuid"),
+            pytest.param(
+                '{"shipDate":"tomorrow"}', "Order", "shipDate", id="a bad date-time"
+            ),
+            pytest.param(
+                '["2024-01-01T00:00:00Z","tomorrow"]',
+                "List[datetime]",
+                "[1]",
+                id="a bad date-time in a list",
+            ),
+            pytest.param(
+                '{"wait":5}',
+                "NativeValues",
+                "wait",
+                id="a number where a duration is expected",
+            ),
+            pytest.param(
+                '{"since":"2024-02-31"}', "NativeValues", "since", id="a bad date"
+            ),
+            pytest.param(
+                '{"dates":["2024-01-01","2024-02-31"]}',
+                "Defaults",
+                "dates[1]",
+                id="a bad date in a list",
+            ),
+            pytest.param(
+                '{"scans":["AA==","A"]}',
+                "PetPassport",
+                "scans[1]",
+                id="bad base64 in a list",
+            ),
+            pytest.param(
+                '{"name":"x","photoUrls":[],"location":[1.5,"a","x"]}',
+                "Pet",
+                "location[1]",
+                id="a tuple element",
+            ),
+            pytest.param(
+                '{"name":"x","photoUrls":[],"location":[1.5,2.5]}',
+                "Pet",
+                "location",
+                id="a tuple that is too short",
+            ),
+            pytest.param(
+                '{"a":1,"b":"x"}', "Counters", "b", id="an additional property"
+            ),
+            pytest.param(
+                '{"a":1,"additional_properties":"x"}',
+                "Counters",
+                "additional_properties",
+                id="an additional property named like the attribute",
+            ),
+            pytest.param(
+                '{"items":[{"name":"a","photoUrls":[],"homepageUrl":"/x"}]}',
+                "PetOffsetPage",
+                "items[0].homepageUrl",
+                id="a value that is not an absolute URI",
+            ),
+        ],
+    )
+    @pytest.mark.bhv("errors206")
+    async def test_a_decode_failure_inside_a_nested_value_ends_with_the_path_of_that_value(
+        self, payload: str, type_name: str, path: str
+    ) -> None:
+        text = _decode_failure(payload, type_name)
+
+        assert text.endswith(f" (at {path})"), text
+        assert text.count(" (at ") == 1
+        if path.endswith("status"):
+            assert text.endswith(
+                f'("gone" is not a value of enum PetStatusEnum) (at {path})'
+            )
+
+        # The same body as the response of a call fails with the same text.
+        api = BaseApi(
+            api_client=_FixedReplyClient(payload),
+            config=Configuration(base_url="http://localhost"),
+        )
+        with pytest.raises(SerializationException) as failure:
+            await api._invoke_api(
+                "GET",
+                "/items",
+                {},
+                {},
+                None,
+                ["application/json"],
+                "application/json",
+                type_name,
+            )
+        assert str(failure.value) == text
+        assert failure.value.status_code == 200
+        assert failure.value.cause is not None
+
+    @pytest.mark.parametrize(
+        ("payload", "type_name", "path"),
+        [
+            pytest.param(
+                '{"a.b":{"id":"x"}}', "Dict[str, Tag]", '["a.b"].id', id="a dot"
+            ),
+            pytest.param(
+                '{"scopes":{"a.b":{"c d":{"id":"x"}}}}',
+                "NestedMapHolder",
+                'scopes["a.b"]["c d"].id',
+                id="a dot in an inner map",
+            ),
+            pytest.param(
+                r'{"q\"\\":{"id":"x"}}',
+                "Dict[str, Tag]",
+                r'["q\"\\"].id',
+                id="a quote and a backslash",
+            ),
+            pytest.param(
+                '{"":{"id":"x"}}', "Dict[str, Tag]", '[""].id', id="an empty key"
+            ),
+            pytest.param(
+                '{"é":{"id":"x"}}',
+                "Dict[str, Tag]",
+                '["é"].id',
+                id="a letter outside ASCII",
+            ),
+            pytest.param(
+                '{"a\\n":{"id":"x"}}',
+                "Dict[str, Tag]",
+                '["a\n"].id',
+                id="a line feed at the end",
+            ),
+            pytest.param(
+                '{"scopes":{"0":{"7":{"id":"x"}}}}',
+                "NestedMapHolder",
+                "scopes.0.7.id",
+                id="a key of digits is a name and not an index",
+            ),
+            pytest.param(
+                '{"pet-name_1":{"id":"x"}}',
+                "Dict[str, Tag]",
+                "pet-name_1.id",
+                id="plain characters",
+            ),
+        ],
+    )
+    @pytest.mark.bhv("errors207")
+    def test_a_name_outside_letters_digits_underscore_and_hyphen_is_a_quoted_key_in_the_path(
+        self, payload: str, type_name: str, path: str
+    ) -> None:
+        text = _decode_failure(payload, type_name)
+        assert text.endswith(f" (at {path})"), text
+
+    @pytest.mark.parametrize(
+        ("payload", "type_name", "end"),
+        [
+            pytest.param(
+                "5",
+                "Tag",
+                "https://errors.pydantic.dev/",
+                id="a scalar where a model is expected",
+            ),
+            pytest.param(
+                "{}",
+                "List[Tag]",
+                "https://errors.pydantic.dev/",
+                id="an object where a list is expected",
+            ),
+            pytest.param(
+                "[1]",
+                "uuid.UUID",
+                "[1] is not a UUID",
+                id="a list where a uuid is expected",
+            ),
+            pytest.param(
+                "[1, 2",
+                "Tag",
+                "Expecting ',' delimiter: line 1 column 6 (char 5)",
+                id="text that is not JSON",
+            ),
+            pytest.param(
+                '{"photoUrls":[]}',
+                "Pet",
+                "Field required",
+                id="a missing property of the body itself",
+            ),
+            pytest.param(
+                '{"size":1}',
+                "PetFood",
+                "Missing discriminator property 'foodType' in PetFood",
+                id="a missing discriminator of the body itself",
+            ),
+        ],
+    )
+    @pytest.mark.bhv("errors208")
+    def test_a_decode_failure_of_the_whole_body_carries_no_path_and_keeps_its_text(
+        self, payload: str, type_name: str, end: str
+    ) -> None:
+        with pytest.raises(SerializationException) as failure:
+            ObjectSerializer().deserialize(payload, type_name)
+        text = str(failure.value)
+
+        assert end in text
+        assert " (at " not in text
+        if type_name != "Tag" or payload != "[1, 2":
+            assert text == f"Failed to deserialize JSON: {failure.value.cause}"
 
 
 class TestStrictFloatAcceptsIntegralWireValue:

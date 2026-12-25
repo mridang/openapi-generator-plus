@@ -154,103 +154,124 @@ class Defaults {
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         retries: json.containsKey('retries')
-            ? (readInt32OrNull(json['retries']))
+            ? decodeAt('retries', () => readInt32OrNull(json['retries']))
             : 3,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         mode: json.containsKey('mode')
-            ? (json['mode'] != null
-                  ? DefaultsModeEnum.fromJson(json['mode'] as String)
-                  : null)
+            ? decodeAt(
+                'mode',
+                () => json['mode'] != null
+                    ? DefaultsModeEnum.fromJson(json['mode'] as String)
+                    : null,
+              )
             : DefaultsModeEnum.medium,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         label: json.containsKey('label')
-            ? (json['label'] as String?)
+            ? decodeAt('label', () => json['label'] as String?)
             : 'untitled',
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         greeting: json.containsKey('greeting')
-            ? (json['greeting'] as String?)
+            ? decodeAt('greeting', () => json['greeting'] as String?)
             : 'it\'s "quoted" \\ back\tslash\nnext \$USD #{x} a*/b',
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         swatch: json.containsKey('swatch')
-            ? (json['swatch'] != null
-                  ? Swatch.fromJson(json['swatch'] as String)
-                  : null)
+            ? decodeAt(
+                'swatch',
+                () => json['swatch'] != null
+                    ? Swatch.fromJson(json['swatch'] as String)
+                    : null,
+              )
             : Swatch.green,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         ratio: json.containsKey('ratio')
-            ? (readDoubleOrNull(json['ratio']))
+            ? decodeAt('ratio', () => readDoubleOrNull(json['ratio']))
             : 1.5,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         scale: json.containsKey('scale')
-            ? (readDoubleOrNull(json['scale']))
+            ? decodeAt('scale', () => readDoubleOrNull(json['scale']))
             : 0.25,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         weight: json.containsKey('weight')
-            ? (readDoubleOrNull(json['weight']))
+            ? decodeAt('weight', () => readDoubleOrNull(json['weight']))
             : 2,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         ceiling: json.containsKey('ceiling')
-            ? (readInt64OrNull(json['ceiling']))
+            ? decodeAt('ceiling', () => readInt64OrNull(json['ceiling']))
             : 9000000000,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         enabled: json.containsKey('enabled')
-            ? (json['enabled'] as bool?)
+            ? decodeAt('enabled', () => json['enabled'] as bool?)
             : true,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         tags: json.containsKey('tags')
-            ? (json['tags'] != null
-                  ? deserializeArray(
-                      json['tags'] as List,
-                      (Object? e) => e as String,
-                    )
-                  : null)
+            ? decodeAt(
+                'tags',
+                () => json['tags'] != null
+                    ? deserializeArray(
+                        json['tags'] as List,
+                        (Object? e) => e as String,
+                      )
+                    : null,
+              )
             : const <String>['alpha', 'beta'],
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         limits: json.containsKey('limits')
-            ? (json['limits'] != null
-                  ? deserializeMap(
-                      json['limits'] as Map<String, dynamic>,
-                      (Object? e) => readInt32(e),
-                    )
-                  : null)
+            ? decodeAt(
+                'limits',
+                () => json['limits'] != null
+                    ? deserializeMap(
+                        json['limits'] as Map<String, dynamic>,
+                        (Object? e) => readInt32(e),
+                      )
+                    : null,
+              )
             : const <String, int>{'low': 1, 'high': 9},
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         since: json.containsKey('since')
-            ? (json['since'] != null
-                  ? parseDate(json['since'] as String)
-                  : null)
+            ? decodeAt(
+                'since',
+                () => json['since'] != null
+                    ? parseDate(json['since'] as String)
+                    : null,
+              )
             : DateTime.parse('2024-01-02'),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         swatches: json.containsKey('swatches')
-            ? (json['swatches'] != null
-                  ? deserializeArray(
-                      json['swatches'] as List,
-                      (Object? e) => Swatch.fromJson(e as String),
-                    )
-                  : null)
+            ? decodeAt(
+                'swatches',
+                () => json['swatches'] != null
+                    ? deserializeArray(
+                        json['swatches'] as List,
+                        (Object? e) => Swatch.fromJson(e as String),
+                      )
+                    : null,
+              )
             : const <Swatch>[Swatch.red, Swatch.blue],
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         dates: json.containsKey('dates')
-            ? (json['dates'] != null
-                  ? deserializeArray(
-                      json['dates'] as List,
-                      (Object? e) => parseDate(e as String),
-                    )
-                  : null)
+            ? decodeAt(
+                'dates',
+                () => json['dates'] != null
+                    ? deserializeArray(
+                        json['dates'] as List,
+                        (Object? e) => parseDate(e as String),
+                      )
+                    : null,
+              )
             : <DateTime>[
                 DateTime.parse('2024-01-02'),
                 DateTime.parse('2024-03-04'),
@@ -258,33 +279,42 @@ class Defaults {
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         stamps: json.containsKey('stamps')
-            ? (json['stamps'] != null
-                  ? deserializeArray(
-                      json['stamps'] as List,
-                      (Object? e) => parseDateTime(e as String),
-                    )
-                  : null)
+            ? decodeAt(
+                'stamps',
+                () => json['stamps'] != null
+                    ? deserializeArray(
+                        json['stamps'] as List,
+                        (Object? e) => parseDateTime(e as String),
+                      )
+                    : null,
+              )
             : <DateTime>[DateTime.parse('2024-01-02T03:04:05Z')],
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         categories: json.containsKey('categories')
-            ? (json['categories'] != null
-                  ? deserializeArray(
-                      json['categories'] as List,
-                      (Object? e) =>
-                          Category.fromJson(e as Map<String, dynamic>),
-                    )
-                  : null)
+            ? decodeAt(
+                'categories',
+                () => json['categories'] != null
+                    ? deserializeArray(
+                        json['categories'] as List,
+                        (Object? e) =>
+                            Category.fromJson(e as Map<String, dynamic>),
+                      )
+                    : null,
+              )
             : const <Category>[Category(id: 1, name: 'first')],
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         modes: json.containsKey('modes')
-            ? (json['modes'] != null
-                  ? deserializeArray(
-                      json['modes'] as List,
-                      (Object? e) => DefaultsModesEnum.fromJson(e as String),
-                    )
-                  : null)
+            ? decodeAt(
+                'modes',
+                () => json['modes'] != null
+                    ? deserializeArray(
+                        json['modes'] as List,
+                        (Object? e) => DefaultsModesEnum.fromJson(e as String),
+                      )
+                    : null,
+              )
             : const <DefaultsModesEnum>[
                 DefaultsModesEnum.low,
                 DefaultsModesEnum.high,
@@ -292,33 +322,42 @@ class Defaults {
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         amounts: json.containsKey('amounts')
-            ? (json['amounts'] != null
-                  ? deserializeArray(
-                      json['amounts'] as List,
-                      (Object? e) => readDecimalValue(e),
-                    )
-                  : null)
+            ? decodeAt(
+                'amounts',
+                () => json['amounts'] != null
+                    ? deserializeArray(
+                        json['amounts'] as List,
+                        (Object? e) => readDecimalValue(e),
+                      )
+                    : null,
+              )
             : <Decimal>[Decimal.parse('1.5'), Decimal.parse('2.25')],
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         measure: json.containsKey('measure')
-            ? (json['measure'] != null
-                  ? DefaultsMeasure.fromJson(json['measure'])
-                  : null)
+            ? decodeAt(
+                'measure',
+                () => json['measure'] != null
+                    ? DefaultsMeasure.fromJson(json['measure'])
+                    : null,
+              )
             : const DefaultsMeasure.int(7),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         readings: json.containsKey('readings')
-            ? (json['readings'] != null
-                  ? deserializeArray(
-                      json['readings'] as List,
-                      (Object? e) => ReadingLevel.fromJson(e),
-                    )
-                  : null)
+            ? decodeAt(
+                'readings',
+                () => json['readings'] != null
+                    ? deserializeArray(
+                        json['readings'] as List,
+                        (Object? e) => ReadingLevel.fromJson(e),
+                      )
+                    : null,
+              )
             : const <ReadingLevel>[ReadingLevel.string('high')],
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Defaults: $e', e);
+      throw invalidValue('Defaults', e);
     }
   }
 

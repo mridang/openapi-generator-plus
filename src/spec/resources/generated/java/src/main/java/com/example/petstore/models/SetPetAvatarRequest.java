@@ -92,6 +92,8 @@ public class SetPetAvatarRequest {
      * @return this builder
      */
     @JsonProperty("data")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder data(byte[] data) {
       this.data = data == null ? null : data.clone();
       return this;
@@ -104,6 +106,8 @@ public class SetPetAvatarRequest {
      * @return this builder
      */
     @JsonProperty("mimeType")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder mimeType(String mimeType) {
       this.mimeType = mimeType;
       return this;

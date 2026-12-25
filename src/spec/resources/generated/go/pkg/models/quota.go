@@ -106,17 +106,17 @@ func (o *Quota) UnmarshalJSON(data []byte) error {
 	}
 	var out Quota
 	if value, ok := members["rate"]; ok {
-		if err := unmarshalValue(value, &out.Rate); err != nil {
+		if err := decodeProperty(value, &out.Rate, "rate"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["history"]; ok {
-		if err := unmarshalValue(value, &out.History); err != nil {
+		if err := decodeProperty(value, &out.History, "history"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["roles"]; ok {
-		if err := unmarshalValue(value, &out.Roles); err != nil {
+		if err := decodeProperty(value, &out.Roles, "roles"); err != nil {
 			return err
 		}
 	}

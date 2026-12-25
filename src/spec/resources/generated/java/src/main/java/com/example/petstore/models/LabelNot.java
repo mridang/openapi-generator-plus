@@ -79,6 +79,8 @@ public class LabelNot {
      * @return this builder
      */
     @JsonProperty("not")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder not(LabelFilter not) {
       this.not = not;
       return this;

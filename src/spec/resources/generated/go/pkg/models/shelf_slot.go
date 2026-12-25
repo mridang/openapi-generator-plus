@@ -72,7 +72,7 @@ func (o *ShelfSlot) UnmarshalJSON(data []byte) error {
 	}
 	var out ShelfSlot
 	if value, ok := members["aisle"]; ok {
-		if err := unmarshalValue(value, &out.Aisle); err != nil {
+		if err := decodeProperty(value, &out.Aisle, "aisle"); err != nil {
 			return err
 		}
 	}

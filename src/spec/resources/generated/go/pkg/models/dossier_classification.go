@@ -137,7 +137,7 @@ func (o *DossierClassification) UnmarshalJSON(data []byte) error {
 	}
 	var out DossierClassification
 	if value, ok := members["$template"]; ok {
-		if err := unmarshalValue(value, &out.Template); err != nil {
+		if err := decodeProperty(value, &out.Template, "$template"); err != nil {
 			return err
 		}
 	}

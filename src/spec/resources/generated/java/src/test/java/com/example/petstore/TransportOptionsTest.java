@@ -163,7 +163,7 @@ class TransportOptionsTest {
   @Test
   @Tag("options061")
   @DisplayName(
-      "a user agent set on transport options is kept as given and none sends no User Agent header")
+      "a user agent set on transport options is kept as given and none sends no User-Agent header")
   void userAgentSetOnTransportOptionsIsKeptAsGivenAndNoneSendsNoUserAgentHeader() {
     assertEquals(
         "custom-agent/1.0",
@@ -912,5 +912,27 @@ class TransportOptionsTest {
     assertEquals(
         "Invalid maxResponseBytes: must be a positive number of bytes (got -1)",
         negative.getMessage());
+  }
+
+  @Test
+  @Tag("retries069")
+  @DisplayName("an idempotency header name that is not a valid header name is refused")
+  void anIdempotencyHeaderNameThatIsNotAValidHeaderNameIsRefused() {
+    assertNull(TransportOptions.builder().build().getIdempotencyHeader());
+    assertNull(TransportOptions.builder().idempotencyHeader(null).build().getIdempotencyHeader());
+    TransportOptions named =
+        TransportOptions.builder().idempotencyHeader("Idempotency-Key").build();
+    assertEquals("Idempotency-Key", named.getIdempotencyHeader());
+    assertTrue(named.toString().contains("idempotencyHeader=Idempotency-Key"), named.toString());
+    for (String invalid :
+        java.util.List.of("", "Idempotency Key", "Key:", "Key\r\nX-Other", "Schlüssel")) {
+      IllegalArgumentException refused =
+          assertThrowsExactly(
+              IllegalArgumentException.class,
+              () -> TransportOptions.builder().idempotencyHeader(invalid));
+      assertEquals(
+          "Invalid idempotencyHeader: must be a valid HTTP header name (got '" + invalid + "')",
+          refused.getMessage());
+    }
   }
 }

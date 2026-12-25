@@ -73,7 +73,7 @@ func (o *StampBase) UnmarshalJSON(data []byte) error {
 	}
 	var out StampBase
 	if value, ok := members["id"]; ok {
-		if err := unmarshalValue(value, &out.Id); err != nil {
+		if err := decodeProperty(value, &out.Id, "id"); err != nil {
 			return err
 		}
 	}

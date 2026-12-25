@@ -337,6 +337,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add("call_observer.mustache", invokerFolder, "ICallObserver.cs");
             filePlan.add("call_info.mustache", invokerFolder, "CallInfo.cs");
             filePlan.add("call_outcome.mustache", invokerFolder, "CallOutcome.cs");
+            filePlan.add("retry_info.mustache", invokerFolder, "RetryInfo.cs");
             filePlan.add("chained_call_hook.mustache", invokerFolder, "ChainedCallHook.cs");
             filePlan.add(
                 "open_telemetry_call_hook.mustache", invokerFolder, "OpenTelemetryCallHook.cs");

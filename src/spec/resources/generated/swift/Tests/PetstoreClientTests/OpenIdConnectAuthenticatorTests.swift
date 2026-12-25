@@ -927,7 +927,8 @@ import Testing
 
   /* A body that does not parse and a JSON value that is not an object each have one text, with no parser detail. */
   // bhv: langswift104
-  @Test("a discovery body that does not parse and one that is not an object each have one fixed text")
+  @Test(
+    "a discovery body that does not parse and one that is not an object each have one fixed text")
   func testADiscoveryBodyThatDoesNotParseAndOneThatIsNotAnObjectEachHaveOneFixedText() async throws
   {
     let cases = [

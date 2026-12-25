@@ -102,21 +102,18 @@ public struct NativeValues: Codable, Sendable, Equatable, Hashable {
     /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
     self.amount = try container.decodeDecimalNumberIfPresent(forKey: .amount)
     self.amounts = try container.decodeIfPresent([ExactDecimal].self, forKey: .amounts)
-    self.ledger = try container.decodeIfPresent(String.self, forKey: .ledger).map {
-      try ObjectSerializer.decodeDecimalString($0)
-    }
-    self.wait = try container.decodeIfPresent(String.self, forKey: .wait).map {
-      try ObjectSerializer.decodeDuration($0)
-    }
-    self.since = try container.decodeIfPresent(String.self, forKey: .since).map {
-      try ObjectSerializer.decodeDate($0)
-    }
+    self.ledger = try container.decodeIfPresent(
+      String.self, forKey: .ledger, through: ObjectSerializer.decodeDecimalString)
+    self.wait = try container.decodeIfPresent(
+      String.self, forKey: .wait, through: ObjectSerializer.decodeDuration)
+    self.since = try container.decodeIfPresent(
+      String.self, forKey: .since, through: ObjectSerializer.decodeDate)
     self.host = try container.decodeIfPresent(String.self, forKey: .host)
     self.contact = try container.decodeIfPresent(String.self, forKey: .contact)
-    try ObjectSerializer.requireIpAddress(self.address4, format: "ipv4", property: "address4")
-    try ObjectSerializer.requireIpAddress(self.address6, format: "ipv6", property: "address6")
-    try ObjectSerializer.requireIpAddress(self.addresses, format: "ipv6", property: "addresses")
-    try ObjectSerializer.requireAbsoluteUri(self.homepage, property: "homepage")
+    try container.requireIpAddress(self.address4, format: "ipv4", forKey: .address4)
+    try container.requireIpAddress(self.address6, format: "ipv6", forKey: .address6)
+    try container.requireIpAddress(self.addresses, format: "ipv6", forKey: .addresses)
+    try container.requireAbsoluteUri(self.homepage, forKey: .homepage)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.

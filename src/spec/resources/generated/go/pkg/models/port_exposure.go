@@ -85,12 +85,12 @@ func (o *PortExposure) UnmarshalJSON(data []byte) error {
 	}
 	var out PortExposure
 	if value, ok := members["exposedPorts"]; ok {
-		if err := unmarshalValue(value, &out.ExposedPorts); err != nil {
+		if err := decodeProperty(value, &out.ExposedPorts, "exposedPorts"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["marker"]; ok {
-		if err := unmarshalValue(value, &out.Marker); err != nil {
+		if err := decodeProperty(value, &out.Marker, "marker"); err != nil {
 			return err
 		}
 	}

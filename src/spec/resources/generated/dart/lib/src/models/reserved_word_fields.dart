@@ -23,17 +23,14 @@ class ReservedWordFields {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['default'] == null) {
-      throw SerializationException(
-        "Missing required field 'default' for ReservedWordFields",
-      );
+      throw missingField(json, 'default', 'ReservedWordFields');
     }
     try {
-      return ReservedWordFields(default_: json['default'] as String);
-    } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for ReservedWordFields: $e',
-        e,
+      return ReservedWordFields(
+        default_: decodeAt('default', () => json['default'] as String),
       );
+    } on TypeError catch (e) {
+      throw invalidValue('ReservedWordFields', e);
     }
   }
 

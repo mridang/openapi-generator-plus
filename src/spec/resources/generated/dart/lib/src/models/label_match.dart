@@ -23,14 +23,14 @@ class LabelMatch {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['label'] == null) {
-      throw SerializationException(
-        "Missing required field 'label' for LabelMatch",
-      );
+      throw missingField(json, 'label', 'LabelMatch');
     }
     try {
-      return LabelMatch(label: json['label'] as String);
+      return LabelMatch(
+        label: decodeAt('label', () => json['label'] as String),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for LabelMatch: $e', e);
+      throw invalidValue('LabelMatch', e);
     }
   }
 

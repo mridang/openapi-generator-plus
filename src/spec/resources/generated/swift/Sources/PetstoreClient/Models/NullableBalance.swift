@@ -41,9 +41,8 @@ public struct NullableBalance: Codable, Sendable, Equatable, Hashable {
   /// "discard extras on deserialise" expectation.
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
-    self.balance = try container.decode(String?.self, forKey: .balance).map {
-      try ObjectSerializer.decodeDecimalString($0)
-    }
+    self.balance = try container.decode(
+      String?.self, forKey: .balance, through: { try $0.map(ObjectSerializer.decodeDecimalString) })
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.

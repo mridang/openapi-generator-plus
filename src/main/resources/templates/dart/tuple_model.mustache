@@ -24,7 +24,7 @@ typedef {{classname}} = ({{#tupleFields}}{{{typeText}}}{{separator}}{{/tupleFiel
   final items = readTupleItems(json, {{arity}}, '{{classname}}');
   return (
 {{#codedFields}}
-    ({{{shapeCoded.decode}}})(items[{{index}}]),
+    decodeAt({{index}}, () => ({{{shapeCoded.decode}}})(items[{{index}}])),
 {{/codedFields}}
   );
 }

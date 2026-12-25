@@ -64,6 +64,10 @@ Every operation has a `<operation>_with_http_info` variant returning an `ApiResu
 
 The `clock:` keyword of the client's `new` injects the clock the SDK reads time from and waits on: an object that responds to `now`, `monotonic` and `sleep(seconds)` (by default `SystemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder.jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
+### Idempotency key
+
+Name an idempotency header in the transport options and the SDK adds one generated key to every call whose method is not {{{idempotency.safeMethodsText}}}. The key is made once per call and every retry sends the same value. A key you send yourself, in the default or the per-call headers, is kept and repeated the same way. The option is `TransportOptions.builder.idempotency_header('{{{idempotency.exampleHeader}}}')`, and it is off by default.
+
 ### Expired tokens
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
@@ -257,6 +261,10 @@ client = {{moduleName}}::{{clientClassName}}.with_token('https://api.example.com
 client = {{moduleName}}::{{clientClassName}}.with_token('https://api.example.com', 'token', call_hook: TelemetryCallHook.new)
 ```
 
+#### Retry notifications
+
+The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications. In Ruby it is the method `retry(info)` of the observer, which is called only when the observer responds to it; `info` is a `RetryInfo` with `attempt`, `delay`, `status_code` and `error`.
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
@@ -314,6 +322,8 @@ A cookie parameter is sent exactly as you give it when every character is a lega
 An `ApiException` (and every subclass, `NetworkException` included) carries `status_code`, `response_headers`, `response_body`, `error_body`, `request_method` and `request_path`, the path of the request without its query string. The message names them as `Request: GET /items/1` after the status code line.
 
 An operation that declares an error response with a schema raises a class of its own for it: one error class per distinct schema, named after the schema with an `Error` suffix, subclassing the class of the status it is declared under (`4XX` gives `ClientException`, `5XX` gives `ServerException`, `default` gives `ApiException`). Its `error_body` is the decoded schema object, and the same status can be a different class in two operations. A body that does not match the schema never hides the real error: the status error is raised with the raw body and the decoding failure as its `cause`. `retryable?` is true for the statuses the client itself retries and `request_id` is the `x-request-id` response header. A response body that cannot be decoded raises a `SerializationException` carrying `status_code`, `response_headers`, `response_body`, `request_method` and `request_path`.
+
+When a body fails to decode inside a nested value, the error text ends with the path of the property, such as `items[2].price`.
 
 **Discriminator no-match raises.** A `oneOf` payload whose discriminator value is missing, or whose
 value is not listed in the schema's `discriminator.mapping`, raises

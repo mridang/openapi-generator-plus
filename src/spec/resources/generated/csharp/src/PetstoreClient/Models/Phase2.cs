@@ -36,10 +36,7 @@ internal sealed class Phase2Converter : JsonConverter<Phase2>
         JsonSerializerOptions options
     )
     {
-        string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
-            ref reader,
-            options
-        );
+        string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
         {
             "warmup" => Phase2.Warmup,

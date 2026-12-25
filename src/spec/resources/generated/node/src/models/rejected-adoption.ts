@@ -9,6 +9,7 @@
 
 import { Expose } from "class-transformer";
 import { UUID } from "../brand.js";
+import { invalidField, missingField } from "../decode-path.js";
 
 export class RejectedAdoption {
   /**
@@ -89,14 +90,19 @@ export class RejectedAdoption {
   __validate(): void {
     {
       if (this.adoptionId == null) {
-        throw new TypeError("adoptionId is required");
+        throw missingField(
+          this.adoptionId,
+          "adoptionId",
+          "adoptionId is required",
+        );
       }
       if (this.reason == null) {
-        throw new TypeError("reason is required");
+        throw missingField(this.reason, "reason", "reason is required");
       }
     }
     if (this.outcome != null && typeof this.outcome !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["outcome"],
         `outcome must be a string, got ${typeof this.outcome}`,
       );
     }
@@ -107,7 +113,8 @@ export class RejectedAdoption {
      */
     if (this.adoptionId != null) {
       if (typeof this.adoptionId !== "string") {
-        throw new TypeError(
+        throw invalidField(
+          ["adoptionId"],
           `adoptionId must be a UUID string, got ${typeof this.adoptionId}`,
         );
       }
@@ -116,7 +123,8 @@ export class RejectedAdoption {
           this.adoptionId as unknown as string,
         )
       ) {
-        throw new TypeError(
+        throw invalidField(
+          ["adoptionId"],
           `adoptionId is not a canonical UUID: ${JSON.stringify(this.adoptionId)}`,
         );
       }
@@ -126,7 +134,10 @@ export class RejectedAdoption {
       });
     }
     if (this.reason != null && typeof this.reason !== "string") {
-      throw new TypeError(`reason must be a string, got ${typeof this.reason}`);
+      throw invalidField(
+        ["reason"],
+        `reason must be a string, got ${typeof this.reason}`,
+      );
     }
   }
 

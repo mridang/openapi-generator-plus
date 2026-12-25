@@ -125,7 +125,7 @@ func (o *Metadata) UnmarshalJSON(data []byte) error {
 	}
 	var out Metadata
 	if value, ok := members["createdAt"]; ok {
-		if err := unmarshalValue(value, &out.CreatedAt); err != nil {
+		if err := decodeProperty(value, &out.CreatedAt, "createdAt"); err != nil {
 			return err
 		}
 	}
@@ -134,10 +134,10 @@ func (o *Metadata) UnmarshalJSON(data []byte) error {
 		/* A typed extra decodes like an element of a map of the same type:
 		 * a null is rejected unless the value schema is nullable. */
 		if isJSONNull(value) {
-			return fmt.Errorf("additional property '%s' must not be null in Metadata", key)
+			return atProperty(fmt.Errorf("additional property '%s' must not be null in Metadata", key), key)
 		}
 		var extra string
-		if err := unmarshalValue(value, &extra); err != nil {
+		if err := decodeProperty(value, &extra, key); err != nil {
 			return err
 		}
 		if out.AdditionalProperties == nil {

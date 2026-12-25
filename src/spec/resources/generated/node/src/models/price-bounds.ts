@@ -9,6 +9,7 @@
 
 import { Expose, Transform } from "class-transformer";
 import { Decimal } from "../brand.js";
+import { invalidField, missingField } from "../decode-path.js";
 import { decodePlainNumber } from "../object-serializer.js";
 
 export class PriceBounds {
@@ -85,13 +86,14 @@ export class PriceBounds {
   __validate(): void {
     {
       if (this.amount == null) {
-        throw new TypeError("amount is required");
+        throw missingField(this.amount, "amount", "amount is required");
       }
     }
     /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
      * decoded into a decimal.js Decimal from the number's exact text. */
     if (this.amount != null && !Decimal.isDecimal(this.amount)) {
-      throw new TypeError(
+      throw invalidField(
+        ["amount"],
         `amount must be a Decimal, got ${typeof this.amount}`,
       );
     }

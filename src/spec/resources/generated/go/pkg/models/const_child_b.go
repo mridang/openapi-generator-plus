@@ -133,9 +133,9 @@ func (o *ConstChildB) UnmarshalJSON(data []byte) error {
 	var out ConstChildB
 	if value, ok := members["object"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'object' must not be null in ConstChildB")
+			return atProperty(fmt.Errorf("required field 'object' must not be null in ConstChildB"), "object")
 		}
-		if err := unmarshalValue(value, &out.Object); err != nil {
+		if err := decodeProperty(value, &out.Object, "object"); err != nil {
 			return err
 		}
 	}

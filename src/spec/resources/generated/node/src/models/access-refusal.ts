@@ -9,6 +9,7 @@
 
 import { AccessRefusalError } from "./access-refusal-error.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { invalidField, missingField, readField } from "../decode-path.js";
 import { reattachAdditionalProperties } from "../object-serializer.js";
 
 export class AccessRefusal {
@@ -58,9 +59,11 @@ export class AccessRefusal {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["error"],
+      readField(obj, "error", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["error"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -90,14 +93,15 @@ export class AccessRefusal {
   __validate(): void {
     {
       if (this.error == null) {
-        throw new TypeError("error is required");
+        throw missingField(this.error, "error", "error is required");
       }
     }
     if (
       this.error != null &&
       (typeof this.error !== "object" || Array.isArray(this.error))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["error"],
         `error must be an object, got ${Array.isArray(this.error) ? "array" : typeof this.error}`,
       );
     }

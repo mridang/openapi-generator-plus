@@ -544,6 +544,14 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	/* The credential of the last attempt, as the authenticator produced it: a hook may
 	 * replace a header, which says nothing about the token a 401 refused. */
 	var sentAuth map[string]string
+	/* The idempotency key belongs to the call, so it is made here, once, and every
+	 * attempt sends the same one. */
+	idempotencyHeader, idempotencyKey := "", ""
+	if provider, ok := b.apiClient.(idempotencyProvider); ok {
+		if idempotencyHeader = provider.idempotencyHeaderFor(params.method); idempotencyHeader != "" {
+			idempotencyKey = uuid.New().String()
+		}
+	}
 	buildAttempt := func() (string, map[string]string, error) {
 		freshAuth := map[string]struct{}{}
 		attemptURL := requestURL
@@ -685,6 +693,11 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		/* Per-call headers replace a header of the same name from any layer. */
 		mergeHeaders(headers, callHeaders)
 
+		/* The generated key, unless the caller sent one in any layer. */
+		if idempotencyHeader != "" && !hasHeader(headers, idempotencyHeader) {
+			headers[idempotencyHeader] = idempotencyKey
+		}
+
 		/* The cookies of the credentials join whatever Cookie header is there, the
 		 * per-call one included, and come last (D404). */
 		if credentialCookies != "" {
@@ -809,6 +822,14 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	canReplay = canReplay && !streamBody && !ownAuthorization
 	replayed := false
 	retries := 0
+	/* The number of the attempt under way, for the retry notification. It starts
+	 * again at 1 in the replay after a 401. */
+	attempt := 1
+	notifyRetry := func(delay time.Duration, status int, failure error) {
+		if params.call != nil {
+			params.call.retry(RetryInfo{Attempt: attempt, Delay: delay, StatusCode: status, Error: failure})
+		}
+	}
 	var lastFailure error
 	for {
 		attemptURL, headers, buildErr := buildAttempt()
@@ -861,12 +882,13 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		if err != nil {
 			attachRequestContext(err, params.method, requestPath)
 			if !streamBody && retries < maxRetries && isIdempotentMethod(params.method) && isRetryableTransportError(err) {
-				proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, ResponseHeaders{})
+				proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, ResponseHeaders{}, func(delay time.Duration) { notifyRetry(delay, 0, err) })
 				if cancelErr != nil {
 					return nil, nil, cancelErr
 				}
 				if proceed {
 					retries++
+					attempt++
 					lastFailure = err
 					continue
 				}
@@ -890,6 +912,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 				// A server may send one line per scheme, so every line is read, joined as one value.
 				if challenge := strings.Join(response.Headers.Values("WWW-Authenticate"), ", "); challenge != "" && challenger.AcceptChallenge(challenge) {
 					replayed = true
+					attempt = 1
 					lastFailure = failure
 					continue
 				}
@@ -898,16 +921,18 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		if response.StatusCode == http.StatusUnauthorized && canReplay && !replayed {
 			dropRefusedToken(invalidator, sentAuth)
 			replayed = true
+			attempt = 1
 			lastFailure = failure
 			continue
 		}
 		if !streamBody && retries < maxRetries && shouldRetry(response.StatusCode, response.Headers) {
-			proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, response.Headers)
+			proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, response.Headers, func(delay time.Duration) { notifyRetry(delay, response.StatusCode, nil) })
 			if cancelErr != nil {
 				return nil, nil, cancelErr
 			}
 			if proceed {
 				retries++
+				attempt++
 				lastFailure = failure
 				continue
 			}
@@ -936,6 +961,13 @@ const (
 // its transport belongs to the caller.
 type retryPolicyProvider interface {
 	retryPolicy() (maxRetries int, timeout time.Duration)
+}
+
+// idempotencyProvider is implemented by a client that names an idempotency
+// header: DefaultApiClient. A custom ApiClient does not implement it, so its
+// calls get no generated key.
+type idempotencyProvider interface {
+	idempotencyHeaderFor(method string) string
 }
 
 // requestTargetOf returns the path and query of a request URL, the request
@@ -1121,11 +1153,15 @@ func retryDelay(retries int, headers ResponseHeaders, now time.Time, jitter bool
 // waitBeforeRetry sleeps the retry delay. It reports false, without waiting,
 // when the delay would outlast the budget (budgetDeadline, read from the clock;
 // zero for none), which ends the retries, and returns a cancellation error when
-// the caller cancels the context while it waits.
-func waitBeforeRetry(ctx context.Context, clk clock.Clock, budgetDeadline time.Time, jitter bool, retries int, headers ResponseHeaders) (bool, error) {
+// the caller cancels the context while it waits. notify, unless it is nil, is
+// told the delay right before the wait starts.
+func waitBeforeRetry(ctx context.Context, clk clock.Clock, budgetDeadline time.Time, jitter bool, retries int, headers ResponseHeaders, notify func(delay time.Duration)) (bool, error) {
 	delay := retryDelay(retries, headers, clk.Now(), jitter)
 	if !budgetDeadline.IsZero() && budgetDeadline.Sub(clk.Now()) <= delay {
 		return false, nil
+	}
+	if notify != nil {
+		notify(delay)
 	}
 	if err := clk.Sleep(ctx, delay); err != nil {
 		if errors.Is(err, context.DeadlineExceeded) {

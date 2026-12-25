@@ -77,7 +77,7 @@ internal sealed class {{threeStateType}}Converter<T> : JsonConverter<{{threeStat
         ref Utf8JsonReader reader,
         global::System.Type typeToConvert,
         JsonSerializerOptions options
-    ) => new(ObjectSerializer.ReadJson<T>(ref reader, options));
+    ) => new(DecodePath.Read<T>(ref reader, options));
 
     public override void Write(Utf8JsonWriter writer, {{threeStateType}}<T> value, JsonSerializerOptions options) =>
         ObjectSerializer.WriteJson(writer, value.Value, options);
@@ -98,7 +98,7 @@ internal sealed class {{threeStateType}}Converter<T, THeld> : JsonConverter<{{th
         ref Utf8JsonReader reader,
         global::System.Type typeToConvert,
         JsonSerializerOptions options
-    ) => new(ObjectSerializer.ReadJson<T>(ref reader, Options(options)));
+    ) => new(DecodePath.Read<T>(ref reader, Options(options)));
 
     public override void Write(Utf8JsonWriter writer, {{threeStateType}}<T> value, JsonSerializerOptions options) =>
         ObjectSerializer.WriteJson(writer, value.Value, Options(options));

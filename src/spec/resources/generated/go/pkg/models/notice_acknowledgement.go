@@ -87,14 +87,14 @@ func (o *NoticeAcknowledgement) UnmarshalJSON(data []byte) error {
 	var out NoticeAcknowledgement
 	if value, ok := members["ok"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'ok' must not be null in NoticeAcknowledgement")
+			return atProperty(fmt.Errorf("required field 'ok' must not be null in NoticeAcknowledgement"), "ok")
 		}
-		if err := unmarshalValue(value, &out.Ok); err != nil {
+		if err := decodeProperty(value, &out.Ok, "ok"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["hosts"]; ok {
-		if err := unmarshalValue(value, &out.Hosts); err != nil {
+		if err := decodeProperty(value, &out.Hosts, "hosts"); err != nil {
 			return err
 		}
 	}

@@ -542,6 +542,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 filePlan.add(
                         "models/json_marshal.mustache", "pkg/models", "json_marshal.go");
                 filePlan.add(
+                        "internal/decodepath.mustache",
+                        "pkg/internal/decodepath",
+                        "decodepath.go");
+                filePlan.add(
                         "internal/protoduration.mustache",
                         "pkg/internal/protoduration",
                         "protoduration.go");

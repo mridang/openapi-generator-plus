@@ -31,11 +31,11 @@ class StrictTag {
     }
     try {
       return StrictTag(
-        id: readInt64OrNull(json['id']),
-        name: json['name'] as String?,
+        id: decodeAt('id', () => readInt64OrNull(json['id'])),
+        name: decodeAt('name', () => json['name'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for StrictTag: $e', e);
+      throw invalidValue('StrictTag', e);
     }
   }
 

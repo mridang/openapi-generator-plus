@@ -43,14 +43,8 @@ public abstract record CatalogEntry
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "track" => global::PetstoreClient.ObjectSerializer.ReadJson<TrackEntry>(
-                        raw,
-                        options
-                    ),
-                    "episode" => global::PetstoreClient.ObjectSerializer.ReadJson<EpisodeEntry>(
-                        raw,
-                        options
-                    ),
+                    "track" => global::PetstoreClient.DecodePath.Read<TrackEntry>(raw, options),
+                    "episode" => global::PetstoreClient.DecodePath.Read<EpisodeEntry>(raw, options),
                     _ => throw new JsonException(
                         $"Unknown discriminator value '{discValue}' for CatalogEntry"
                     ),

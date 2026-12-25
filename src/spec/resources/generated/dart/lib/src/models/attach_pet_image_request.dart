@@ -29,20 +29,15 @@ class AttachPetImageRequest {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['image'] == null) {
-      throw SerializationException(
-        "Missing required field 'image' for AttachPetImageRequest",
-      );
+      throw missingField(json, 'image', 'AttachPetImageRequest');
     }
     try {
       return AttachPetImageRequest(
-        image: json['image'] as Uint8List,
-        note: json['note'] as String?,
+        image: decodeAt('image', () => json['image'] as Uint8List),
+        note: decodeAt('note', () => json['note'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for AttachPetImageRequest: $e',
-        e,
-      );
+      throw invalidValue('AttachPetImageRequest', e);
     }
   }
 

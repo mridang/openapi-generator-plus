@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.Schema;
 import java.io.IOException;
 import java.lang.reflect.Method;
@@ -63,15 +64,23 @@ class SwiftFieldViewTest {
     @Test
     void aFormattedTextIsCheckedByItsFormat() {
         assertEquals(
-                List.of("try ObjectSerializer.requireAbsoluteUri(self.link, property: \"link\")"),
+                List.of("try container.requireAbsoluteUri(self.link, forKey: .link)"),
                 fieldOf(string("uri")).formatCheckLines());
         assertEquals(
-                List.of("try ObjectSerializer.requireIpAddress(self.link, format: \"ipv4\", property: \"link\")"),
+                List.of("try container.requireIpAddress(self.link, format: \"ipv4\", forKey: .link)"),
                 fieldOf(string("ipv4")).formatCheckLines());
         assertEquals(
-                List.of("try ObjectSerializer.requireIpAddress(self.link, format: \"ipv6\", property: \"link\")"),
+                List.of("try container.requireIpAddress(self.link, format: \"ipv6\", forKey: .link)"),
                 fieldOf(string("ipv6")).formatCheckLines());
         assertEquals(List.of(), fieldOf(string("password")).formatCheckLines());
+    }
+
+    @Test
+    void aListOfDatesIsReadThroughAHelperThatNamesTheFailingItem() {
+        assertEquals(
+                List.of("self.link = try container.decode([String].self, forKey: .link, through: {"
+                        + " try ObjectSerializer.each($0) { try ObjectSerializer.decodeDate($0) } })"),
+                fieldOf(new ArraySchema().items(string("date"))).requiredContainerReadLines());
     }
 
     private static SwiftFieldView fieldOf(final Schema<?> schema) {
@@ -113,11 +122,11 @@ class SwiftFieldViewTest {
     @Test
     void aTemporalPropertyIsReadAndWrittenThroughItsCodec() {
         assertEquals(
-                List.of("self.link = try ObjectSerializer.decodeDate(try container.decode(String.self, forKey: .link))"),
+                List.of("self.link = try container.decode(String.self, forKey: .link, through: ObjectSerializer.decodeDate)"),
                 view(string("date"), true).readLines());
         assertEquals(
-                List.of("self.link = try container.decodeIfPresent(String.self, forKey: .link)"
-                        + ".map { try ObjectSerializer.decodeDate($0) }"),
+                List.of("self.link = try container.decodeIfPresent("
+                        + "String.self, forKey: .link, through: ObjectSerializer.decodeDate)"),
                 view(string("date"), false).readLines());
         assertEquals(List.of("try container.encode(try ObjectSerializer.encodeDate(self.link), forKey: .link)"),
                 view(string("date"), true).writeLines());
@@ -132,16 +141,16 @@ class SwiftFieldViewTest {
     @Test
     void aDecimalPropertyIsReadAndWrittenAsText() {
         assertEquals(
-                List.of("self.link = try ObjectSerializer.decodeDecimalString("
-                        + "try container.decode(String.self, forKey: .link))"),
+                List.of("self.link = try container.decode("
+                        + "String.self, forKey: .link, through: ObjectSerializer.decodeDecimalString)"),
                 view(string("decimal"), true).readLines());
         assertEquals(
-                List.of("self.link = try container.decode(String?.self, forKey: .link)"
-                        + ".map { try ObjectSerializer.decodeDecimalString($0) }"),
+                List.of("self.link = try container.decode(String?.self, forKey: .link,"
+                        + " through: { try $0.map(ObjectSerializer.decodeDecimalString) })"),
                 view(nullable(string("decimal")), true).readLines());
         assertEquals(
-                List.of("self.link = try container.decodeIfPresent(String.self, forKey: .link)"
-                        + ".map { try ObjectSerializer.decodeDecimalString($0) }"),
+                List.of("self.link = try container.decodeIfPresent("
+                        + "String.self, forKey: .link, through: ObjectSerializer.decodeDecimalString)"),
                 view(string("decimal"), false).readLines());
         assertEquals(List.of("try container.encode(self.link.description, forKey: .link)"),
                 view(string("decimal"), true).writeLines());

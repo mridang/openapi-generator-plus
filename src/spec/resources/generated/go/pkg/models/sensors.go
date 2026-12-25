@@ -125,7 +125,7 @@ func (o *Sensors) UnmarshalJSON(data []byte) error {
 	}
 	var out Sensors
 	if value, ok := members["site"]; ok {
-		if err := unmarshalValue(value, &out.Site); err != nil {
+		if err := decodeProperty(value, &out.Site, "site"); err != nil {
 			return err
 		}
 	}
@@ -134,10 +134,10 @@ func (o *Sensors) UnmarshalJSON(data []byte) error {
 		/* A typed extra decodes like an element of a map of the same type:
 		 * a null is rejected unless the value schema is nullable. */
 		if isJSONNull(value) {
-			return fmt.Errorf("additional property '%s' must not be null in Sensors", key)
+			return atProperty(fmt.Errorf("additional property '%s' must not be null in Sensors", key), key)
 		}
 		var extra int32
-		if err := unmarshalValue(value, &extra); err != nil {
+		if err := decodeProperty(value, &extra, key); err != nil {
 			return err
 		}
 		if out.AdditionalProperties == nil {

@@ -105,6 +105,21 @@ describe('TransportOptions', () => {
     expect(opts.injectRequestId).toBe(false);
   });
 
+  // bhv: retries069
+  test('an idempotency header name that is not a valid header name is refused', () => {
+    expect(TransportOptions.builder().build().idempotencyHeader).toBeNull();
+    expect(TransportOptions.builder().idempotencyHeader(null).build().idempotencyHeader).toBeNull();
+    expect(new TransportOptions(directOptions).idempotencyHeader).toBeNull();
+    const named = TransportOptions.builder().idempotencyHeader('{{{idempotency.exampleHeader}}}').build();
+    expect(named.idempotencyHeader).toBe('{{{idempotency.exampleHeader}}}');
+    expect(String(named)).toContain('"idempotencyHeader":"{{{idempotency.exampleHeader}}}"');
+    for (const invalid of ['', 'Idempotency Key', 'Key:', 'Key\r\nX-Other', 'Schl\u00fcssel']) {
+      const refusal = new TypeError(`Invalid idempotencyHeader: must be a valid HTTP header name (got '${invalid}')`);
+      expect(() => TransportOptions.builder().idempotencyHeader(invalid)).toThrow(refusal);
+      expect(() => new TransportOptions({ ...directOptions, idempotencyHeader: invalid })).toThrow(refusal);
+    }
+  });
+
   // bhv: config010
   test('builder sets all fields', () => {
     const opts = TransportOptions.builder()

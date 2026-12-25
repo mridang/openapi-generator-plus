@@ -9,6 +9,7 @@
 
 import { Expose, Transform } from "class-transformer";
 import { Decimal } from "../brand.js";
+import { invalidField } from "../decode-path.js";
 import { decodePlainNumberArray } from "../object-serializer.js";
 
 export class DecimalContainers {
@@ -113,7 +114,8 @@ export class DecimalContainers {
       !Array.isArray(this.amounts) &&
       !((this.amounts as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["amounts"],
         `amounts must be an array, got ${typeof this.amounts}`,
       );
     }
@@ -122,7 +124,8 @@ export class DecimalContainers {
       !Array.isArray(this.uniqueAmounts) &&
       !((this.uniqueAmounts as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["uniqueAmounts"],
         `uniqueAmounts must be an array, got ${typeof this.uniqueAmounts}`,
       );
     }

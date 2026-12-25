@@ -44,27 +44,42 @@ class PetPassport {
   factory PetPassport.fromJson(Map<String, dynamic> json) {
     try {
       return PetPassport(
-        pet: json['pet'] != null
-            ? Pet.fromJson(json['pet'] as Map<String, dynamic>)
-            : null,
-        thumbnail: json['thumbnail'] != null
-            ? decodeBase64(json['thumbnail'] as String)
-            : null,
-        scans: json['scans'] != null
-            ? deserializeArray(
-                json['scans'] as List,
-                (Object? e) => decodeBase64(e as String),
-              )
-            : null,
-        issuedAt: json['issuedAt'] != null
-            ? parseDateTime(json['issuedAt'] as String)
-            : null,
-        biometricChip: json['biometricChip'] != null
-            ? decodeBase64(json['biometricChip'] as String)
-            : null,
+        pet: decodeAt(
+          'pet',
+          () => json['pet'] != null
+              ? Pet.fromJson(json['pet'] as Map<String, dynamic>)
+              : null,
+        ),
+        thumbnail: decodeAt(
+          'thumbnail',
+          () => json['thumbnail'] != null
+              ? decodeBase64(json['thumbnail'] as String)
+              : null,
+        ),
+        scans: decodeAt(
+          'scans',
+          () => json['scans'] != null
+              ? deserializeArray(
+                  json['scans'] as List,
+                  (Object? e) => decodeBase64(e as String),
+                )
+              : null,
+        ),
+        issuedAt: decodeAt(
+          'issuedAt',
+          () => json['issuedAt'] != null
+              ? parseDateTime(json['issuedAt'] as String)
+              : null,
+        ),
+        biometricChip: decodeAt(
+          'biometricChip',
+          () => json['biometricChip'] != null
+              ? decodeBase64(json['biometricChip'] as String)
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for PetPassport: $e', e);
+      throw invalidValue('PetPassport', e);
     }
   }
 

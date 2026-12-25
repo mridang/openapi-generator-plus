@@ -974,6 +974,13 @@ public abstract class BaseApi
         /* The headers of the last attempt: a retry of the transport builds them
            again, so it may carry a newer token than the first one. */
         Dictionary<string, string> sentHeaders = [];
+        /* D450: one key for the whole call, so every rebuild of the headers carries the same one. */
+        string? idempotencyHeader = TakesIdempotencyKey(method)
+            ? ApiClient.IdempotencyHeader
+            : null;
+        string idempotencyKey = idempotencyHeader is null
+            ? string.Empty
+            : Guid.NewGuid().ToString();
         async global::System.Threading.Tasks.Task<Dictionary<string, string>> BuildHeadersAsync(
             bool freshAuthWins
         )
@@ -1071,6 +1078,14 @@ public abstract class BaseApi
                 }
             }
 
+            if (
+                idempotencyHeader is not null
+                && !built.Keys.Contains(idempotencyHeader, StringComparer.OrdinalIgnoreCase)
+            )
+            {
+                built[idempotencyHeader] = idempotencyKey;
+            }
+
             if (body == null)
             {
                 _ = built.Remove("Content-Type");
@@ -1122,6 +1137,7 @@ public abstract class BaseApi
             callDurationStart = ApiClient.TimeProvider.GetTimestamp();
             hookDelta = DiffHeaders(before, headers);
         }
+        Action<RetryInfo>? onRetry = observer is null ? null : info => NotifyRetry(observer, info);
         int callStatus = 0;
         ResponseHeaders? callHeaders = null;
         Exception? callError = null;
@@ -1315,6 +1331,7 @@ public abstract class BaseApi
                         timeout,
                         maxRetries,
                         idleTimeout,
+                        onRetry,
                         cancellationToken
                     )
                     .ConfigureAwait(false);
@@ -1335,6 +1352,7 @@ public abstract class BaseApi
                         () => BuildHeadersAsync(false),
                         timeout,
                         maxRetries,
+                        onRetry,
                         cancellationToken
                     )
                     .ConfigureAwait(false);
@@ -1398,6 +1416,7 @@ public abstract class BaseApi
                                 timeout,
                                 maxRetries,
                                 idleTimeout,
+                                onRetry,
                                 cancellationToken
                             )
                             .ConfigureAwait(false);
@@ -1418,6 +1437,7 @@ public abstract class BaseApi
                                 () => BuildHeadersAsync(false),
                                 timeout,
                                 maxRetries,
+                                onRetry,
                                 cancellationToken
                             )
                             .ConfigureAwait(false);
@@ -1621,6 +1641,35 @@ public abstract class BaseApi
     }
 
     /// <summary>
+    /// Tells a call observer of one retry. An error the observer throws is swallowed, so
+    /// the call goes on.
+    /// </summary>
+    private static void NotifyRetry(ICallObserver observer, RetryInfo info)
+    {
+        try
+        {
+            observer.Retry(info);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
+        {
+            /* An observer must never change the course of the call. */
+        }
+    }
+
+    /// <summary>Whether a call with this method may carry a generated idempotency key: every method but the safe ones.</summary>
+    private static bool TakesIdempotencyKey(string method)
+    {
+        return method.ToUpperInvariant() switch
+        {
+            "GET" => false,
+            "HEAD" => false,
+            "OPTIONS" => false,
+            "TRACE" => false,
+            _ => true,
+        };
+    }
+
+    /// <summary>
     /// The host of a request URL: lower-case, without port and without the
     /// brackets of an IPv6 literal.
     /// </summary>
@@ -1718,6 +1767,7 @@ public abstract class BaseApi
         Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>> refreshHeaders,
         int? timeout,
         int? maxRetries,
+        Action<RetryInfo>? onRetry,
         CancellationToken cancellationToken
     )
     {
@@ -1733,6 +1783,7 @@ public abstract class BaseApi
                     refreshHeaders,
                     timeout,
                     maxRetries,
+                    onRetry,
                     cancellationToken
                 )
                 .ConfigureAwait(false);
@@ -1759,6 +1810,7 @@ public abstract class BaseApi
         int? timeout,
         int? maxRetries,
         int? idleTimeout,
+        Action<RetryInfo>? onRetry,
         CancellationToken cancellationToken
     )
     {
@@ -1774,6 +1826,7 @@ public abstract class BaseApi
                     timeout,
                     maxRetries,
                     idleTimeout,
+                    onRetry,
                     cancellationToken
                 )
                 .ConfigureAwait(false);

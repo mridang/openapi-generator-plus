@@ -1,6 +1,6 @@
 {{#vendorExtensions.cs.when.decodeGuards}}
         if (_{{{vendorExtensions.cs.camelName}}} is null)
         {
-            throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{{vendorExtensions.cs.className}}} was null");
+            throw global::{{packageName}}.DecodePath.Refuse("{{{vendorExtensions.wireLiteral}}}", "Required property '{{{vendorExtensions.wireLiteral}}}' on {{{vendorExtensions.cs.className}}} was null");
         }
 {{/vendorExtensions.cs.when.decodeGuards}}

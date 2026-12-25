@@ -2601,9 +2601,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       :ok = PetstoreClient.CancellationToken.cancel(token)
 
       assert_raise PetstoreClient.Errors.CancelledException, fn ->
-        OAuth2DeviceAuthorizationAuthenticator.poll_for_token(
-          auth,
-          device_authorization(),
+        OAuth2DeviceAuthorizationAuthenticator.poll_for_token(auth, device_authorization(),
           cancellation_token: token
         )
       end

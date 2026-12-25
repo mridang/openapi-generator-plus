@@ -102,6 +102,15 @@ public sealed class TransportOptions
     public bool InjectRequestId { get; }
 
     /// <summary>
+    /// The name of the header that carries one generated idempotency key per call, or
+    /// <c>null</c> (the default) for no key. A call whose method is not
+    /// GET, HEAD, OPTIONS or TRACE and that carries no header of this name in the
+    /// default or the per-call headers is sent with a new random UUID, and every retry,
+    /// redirect and replay of the call sends the same value.
+    /// </summary>
+    public string? IdempotencyHeader { get; }
+
+    /// <summary>
     /// Client-level cancellation token. Cancelling it aborts every in-flight
     /// request of the client; it is linked with the per-call token of each
     /// operation, so either one cancels the request. Cancellation surfaces as
@@ -200,6 +209,7 @@ public sealed class TransportOptions
         string? userAgent,
         Dictionary<string, string> defaultHeaders,
         bool injectRequestId,
+        string? idempotencyHeader,
         HttpClient? httpClient,
         HttpMessageHandler? httpMessageHandler,
         int maxRetries,
@@ -240,6 +250,7 @@ public sealed class TransportOptions
             new Dictionary<string, string>(defaultHeaders)
         );
         InjectRequestId = injectRequestId;
+        IdempotencyHeader = idempotencyHeader;
     }
 
     /// <summary>
@@ -257,7 +268,7 @@ public sealed class TransportOptions
     /// </summary>
     public override string ToString()
     {
-        return $"{GetType().Name}(VerifySsl={VerifySsl}, Proxy={RedactProxy(Proxy)}, DefaultHeaders={RedactHeaders(DefaultHeaders)}, MaxRetries={MaxRetries}, IdleTimeout={IdleTimeout}, MaxResponseBytes={MaxResponseBytes}, ContentDecoders=[{string.Join(", ", ContentDecoders.Keys)}])";
+        return $"{GetType().Name}(VerifySsl={VerifySsl}, Proxy={RedactProxy(Proxy)}, DefaultHeaders={RedactHeaders(DefaultHeaders)}, MaxRetries={MaxRetries}, IdempotencyHeader={IdempotencyHeader}, IdleTimeout={IdleTimeout}, MaxResponseBytes={MaxResponseBytes}, ContentDecoders=[{string.Join(", ", ContentDecoders.Keys)}])";
     }
 
     /// <summary>
@@ -314,6 +325,7 @@ public sealed class TransportOptions
 ///   <item><description><c>VerifySsl</c> -- <c>true</c></description></item>
 ///   <item><description><c>FollowRedirects</c> -- <c>true</c></description></item>
 ///   <item><description><c>InjectRequestId</c> -- <c>false</c></description></item>
+///   <item><description><c>IdempotencyHeader</c> -- <c>null</c> (no key)</description></item>
 ///   <item><description><c>MaxRetries</c> -- <c>2</c></description></item>
 ///   <item><description><c>Timeout</c> -- <c>60000</c> (60 seconds)</description></item>
 ///   <item><description><c>IdleTimeout</c> -- <c>60000</c> (60 seconds)</description></item>
@@ -334,6 +346,7 @@ public sealed class TransportOptionsBuilder
     private string? _userAgent = "PetstoreClient/2.4.1 (csharp)";
     private readonly Dictionary<string, string> _defaultHeaders = [];
     private bool _injectRequestId;
+    private string? _idempotencyHeader;
     private int _maxRetries = 2;
     private int? _idleTimeout = 60000;
     private long? _maxResponseBytes;
@@ -476,6 +489,26 @@ public sealed class TransportOptionsBuilder
         return this;
     }
 
+    /// <summary>
+    /// Set the header that carries one generated idempotency key per call. See
+    /// <see cref="TransportOptions.IdempotencyHeader"/> for which calls get one.
+    /// </summary>
+    /// <param name="idempotencyHeader">The header name, such as <c>Idempotency-Key</c>, or <c>null</c> for no key (the default).</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentException">When <paramref name="idempotencyHeader"/> is not a valid header name.</exception>
+    public TransportOptionsBuilder IdempotencyHeader(string? idempotencyHeader)
+    {
+        if (idempotencyHeader is not null && !IsHttpToken(idempotencyHeader))
+        {
+            throw new ArgumentException(
+                $"Invalid idempotencyHeader: must be a valid HTTP header name (got '{idempotencyHeader}')",
+                nameof(idempotencyHeader)
+            );
+        }
+        _idempotencyHeader = idempotencyHeader;
+        return this;
+    }
+
     /// <summary>Set the maximum number of automatic retries.</summary>
     /// <param name="maxRetries">Retries after the first attempt; <c>0</c> disables retrying (default <c>2</c>).</param>
     /// <returns>This builder.</returns>
@@ -539,18 +572,10 @@ public sealed class TransportOptionsBuilder
     internal static string ValidateContentDecoderName(string encoding)
     {
         ArgumentNullException.ThrowIfNull(encoding);
-        bool token = encoding.Length > 0;
-        foreach (char c in encoding)
-        {
-            if (
-                !char.IsAsciiLetterOrDigit(c)
-                && !"!#$%&'*+-.^_`|~".Contains(c, StringComparison.Ordinal)
-            )
-            {
-                token = false;
-            }
-        }
-        if (!token || encoding.Equals("identity", StringComparison.OrdinalIgnoreCase))
+        if (
+            !IsHttpToken(encoding)
+            || encoding.Equals("identity", StringComparison.OrdinalIgnoreCase)
+        )
         {
             throw new ArgumentException(
                 $"Invalid content decoder name: must be an HTTP token other than identity (got '{encoding}')",
@@ -558,6 +583,16 @@ public sealed class TransportOptionsBuilder
             );
         }
         return DefaultApiClient.AsciiLower(encoding);
+    }
+
+    /// <summary>Whether a text is an HTTP token (RFC 9110 section 5.6.2), the grammar of a header name.</summary>
+    private static bool IsHttpToken(string text)
+    {
+        return text.Length > 0
+            && text.All(c =>
+                char.IsAsciiLetterOrDigit(c)
+                || "!#$%&'*+-.^_`|~".Contains(c, StringComparison.Ordinal)
+            );
     }
 
     /// <summary>
@@ -707,6 +742,7 @@ public sealed class TransportOptionsBuilder
             userAgent: _userAgent,
             defaultHeaders: new Dictionary<string, string>(_defaultHeaders),
             injectRequestId: _injectRequestId,
+            idempotencyHeader: _idempotencyHeader,
             httpClient: _httpClient,
             httpMessageHandler: _httpMessageHandler,
             maxRetries: _maxRetries,

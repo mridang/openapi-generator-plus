@@ -140,6 +140,8 @@ import io.github.mridang.codegen.generators.files.DecidedViews;
 import io.github.mridang.codegen.generators.files.BlankLines;
 import io.github.mridang.codegen.generators.files.PendingFiles;
 import io.github.mridang.codegen.generators.files.SharedData;
+import io.github.mridang.codegen.generators.files.DecodePathSyntax;
+import io.github.mridang.codegen.generators.files.IdempotencyRules;
 import io.github.mridang.codegen.generators.files.TransportDefaults;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
@@ -908,6 +910,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         additionalProperties.put("generateUnitTests", generateUnitTests);
         additionalProperties.put(TransportDefaults.KEY, new TransportDefaults());
+        additionalProperties.put(IdempotencyRules.KEY, new IdempotencyRules());
+        additionalProperties.put(DecodePathSyntax.KEY, new DecodePathSyntax());
         additionalProperties.put("hasUnitTests", emitUnitTests());
         additionalProperties.put("emitUnitTests", emitUnitTests());
         additionalProperties.put("hasOpenTelemetryAdapter", hasOpenTelemetryAdapter());

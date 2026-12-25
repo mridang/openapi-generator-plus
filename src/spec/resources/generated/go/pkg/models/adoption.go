@@ -302,7 +302,7 @@ func (o *Adoption) UnmarshalJSON(data []byte) error {
 	var out Adoption
 	if value, ok := members["id"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'id' must not be null in Adoption")
+			return atProperty(fmt.Errorf("required field 'id' must not be null in Adoption"), "id")
 		}
 		if err := decodeChecked(value, &out.Id, "id", checkUuid); err != nil {
 			return err
@@ -310,58 +310,58 @@ func (o *Adoption) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["petId"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'petId' must not be null in Adoption")
+			return atProperty(fmt.Errorf("required field 'petId' must not be null in Adoption"), "petId")
 		}
-		if err := unmarshalValue(value, &out.PetId); err != nil {
+		if err := decodeProperty(value, &out.PetId, "petId"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["adoptedAt"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'adoptedAt' must not be null in Adoption")
+			return atProperty(fmt.Errorf("required field 'adoptedAt' must not be null in Adoption"), "adoptedAt")
 		}
-		if err := unmarshalValue(value, &out.AdoptedAt); err != nil {
+		if err := decodeProperty(value, &out.AdoptedAt, "adoptedAt"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["homeVisit"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'homeVisit' must not be null in Adoption")
+			return atProperty(fmt.Errorf("required field 'homeVisit' must not be null in Adoption"), "homeVisit")
 		}
-		if err := unmarshalValue(value, &out.HomeVisit); err != nil {
+		if err := decodeProperty(value, &out.HomeVisit, "homeVisit"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["status"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'status' must not be null in Adoption")
+			return atProperty(fmt.Errorf("required field 'status' must not be null in Adoption"), "status")
 		}
-		if err := unmarshalValue(value, &out.Status); err != nil {
+		if err := decodeProperty(value, &out.Status, "status"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["feeUsd"]; ok {
-		if err := unmarshalValue(value, &out.FeeUsd); err != nil {
+		if err := decodeProperty(value, &out.FeeUsd, "feeUsd"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["coverage"]; ok {
-		if err := unmarshalValue(value, &out.Coverage); err != nil {
+		if err := decodeProperty(value, &out.Coverage, "coverage"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["object"]; ok {
-		if err := unmarshalValue(value, &out.Object); err != nil {
+		if err := decodeProperty(value, &out.Object, "object"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["type"]; ok {
-		if err := unmarshalValue(value, &out.Type); err != nil {
+		if err := decodeProperty(value, &out.Type, "type"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["class"]; ok {
-		if err := unmarshalValue(value, &out.Class); err != nil {
+		if err := decodeProperty(value, &out.Class, "class"); err != nil {
 			return err
 		}
 	}

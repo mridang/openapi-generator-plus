@@ -23,15 +23,18 @@ class UniqueRosters {
   factory UniqueRosters.fromJson(Map<String, dynamic> json) {
     try {
       return UniqueRosters(
-        rosters: json['rosters'] != null
-            ? deserializeArray(
-                json['rosters'] as List,
-                (Object? e) => CrewRoster.fromJson(e as Map<String, dynamic>),
-              ).toSet()
-            : null,
+        rosters: decodeAt(
+          'rosters',
+          () => json['rosters'] != null
+              ? deserializeArray(
+                  json['rosters'] as List,
+                  (Object? e) => CrewRoster.fromJson(e as Map<String, dynamic>),
+                ).toSet()
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for UniqueRosters: $e', e);
+      throw invalidValue('UniqueRosters', e);
     }
   }
 

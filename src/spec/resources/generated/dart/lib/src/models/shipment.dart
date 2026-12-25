@@ -27,18 +27,19 @@ class Shipment {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['kind'] == null) {
-      throw SerializationException(
-        "Missing required field 'kind' for Shipment",
-      );
+      throw missingField(json, 'kind', 'Shipment');
     }
     try {
       return Shipment(
-        kind: json['kind'] as String,
-        customsCode: json['customsCode'] as String?,
-        postcode: json['postcode'] as String?,
+        kind: decodeAt('kind', () => json['kind'] as String),
+        customsCode: decodeAt(
+          'customsCode',
+          () => json['customsCode'] as String?,
+        ),
+        postcode: decodeAt('postcode', () => json['postcode'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Shipment: $e', e);
+      throw invalidValue('Shipment', e);
     }
   }
 

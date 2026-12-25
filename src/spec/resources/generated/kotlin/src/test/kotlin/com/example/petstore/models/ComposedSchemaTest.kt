@@ -71,9 +71,10 @@ class ComposedSchemaTest {
         fun testUnknownDiscriminator() {
             val jsonString = """{"foodType":"raw","calories":300}"""
 
-            val ex = assertThrows(Exception::class.java) {
-                json.decodeFromString<PetFood>(jsonString)
-            }
+            val ex =
+                assertThrows(Exception::class.java) {
+                    json.decodeFromString<PetFood>(jsonString)
+                }
             assertEquals("Unknown discriminator value 'raw' for PetFood", ex.message)
         }
 
@@ -83,9 +84,10 @@ class ComposedSchemaTest {
         fun testMissingDiscriminator() {
             val jsonString = """{"weightKg":2.5}"""
 
-            val ex = assertThrows(Exception::class.java) {
-                json.decodeFromString<PetFood>(jsonString)
-            }
+            val ex =
+                assertThrows(Exception::class.java) {
+                    json.decodeFromString<PetFood>(jsonString)
+                }
             assertEquals("Missing discriminator property 'foodType' in PetFood", ex.message)
         }
 
@@ -719,9 +721,10 @@ class ComposedSchemaTest {
         fun testMissingDiscriminatorFails() {
             val serializer = com.example.petstore.ObjectSerializer()
 
-            val ex = assertThrowsExactly(com.example.petstore.errors.SerializationException::class.java) {
-                serializer.deserialize<Vehicle>("""{"plate":"AB-12"}""")
-            }
+            val ex =
+                assertThrowsExactly(com.example.petstore.errors.SerializationException::class.java) {
+                    serializer.deserialize<Vehicle>("""{"plate":"AB-12"}""")
+                }
 
             val root = generateSequence<Throwable>(ex) { it.cause }.last()
             assertEquals("Missing discriminator property 'vehicleType' in Vehicle", root.message)

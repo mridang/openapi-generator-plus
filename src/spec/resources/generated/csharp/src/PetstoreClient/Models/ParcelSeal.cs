@@ -108,13 +108,11 @@ public class ParcelSeal(object value) : IEquatable<ParcelSeal>, global::Petstore
                     : null;
             object? variant = found switch
             {
-                "bare" => global::PetstoreClient.ObjectSerializer.ReadJson<
-                    Dictionary<string, object>
-                >(raw, options),
-                "keyed" => global::PetstoreClient.ObjectSerializer.ReadJson<ParcelSealKeyed>(
+                "bare" => global::PetstoreClient.DecodePath.Read<Dictionary<string, object>>(
                     raw,
                     options
                 ),
+                "keyed" => global::PetstoreClient.DecodePath.Read<ParcelSealKeyed>(raw, options),
                 null => throw new JsonException("Missing discriminator property 'kind'"),
                 _ => throw new JsonException(
                     $"Unknown discriminator value for ParcelSeal: '{found}'"

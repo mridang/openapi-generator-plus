@@ -20,9 +20,12 @@ class Range {
   /// Creates a [Range] from a JSON map.
   factory Range.fromJson(Map<String, dynamic> json) {
     try {
-      return Range(min: json['min'] as String?, max: json['max'] as String?);
+      return Range(
+        min: decodeAt('min', () => json['min'] as String?),
+        max: decodeAt('max', () => json['max'] as String?),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Range: $e', e);
+      throw invalidValue('Range', e);
     }
   }
 

@@ -32,15 +32,18 @@ class Packet {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['kind'] == null) {
-      throw SerializationException("Missing required field 'kind' for Packet");
+      throw missingField(json, 'kind', 'Packet');
     }
     try {
       return Packet(
-        kind: json['kind'] as String,
-        weightKg: readDoubleOrNull(json['weightKg']),
+        kind: decodeAt('kind', () => json['kind'] as String),
+        weightKg: decodeAt(
+          'weightKg',
+          () => readDoubleOrNull(json['weightKg']),
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Packet: $e', e);
+      throw invalidValue('Packet', e);
     }
   }
 

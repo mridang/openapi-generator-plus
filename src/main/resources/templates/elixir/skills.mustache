@@ -580,6 +580,8 @@ end
 
 Every operation has a `..._with_http_info` variant that returns an `ApiResult` with the status code, the headers, the raw body and the decoded data; it is the way to read a response header. `timeout` on the transport options is one end-to-end budget in milliseconds for the whole call (default 60000), and a call that exceeds it fails with `NetworkTimeoutException`. `TransportOptions.new(inject_request_id: true)` adds a unique `X-Request-ID` header to every request unless you set your own.
 
+`TransportOptions.new(idempotency_header: "{{{idempotency.exampleHeader}}}")` (off by default) adds one generated key to every call whose method is not {{{idempotency.safeMethodsText}}}; every retry of the call sends the same value, and a key you send yourself is kept.
+
 ### Cookie parameters
 
 A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ArgumentError` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
@@ -596,7 +598,7 @@ A compressed response is decoded for you, and [README.md](README.md) lists the e
 
 Every operation calls one small, optional hook around the call. The hook can edit the request headers before the request is sent and observe the status or the error afterwards, and without a hook set the call does nothing extra.
 
-A hook is a module that implements the `{{moduleName}}.CallHook` behaviour, or `{module, opts}`. `start(info, headers)` returns the headers to send and a state, or `nil`. `info` is a `CallInfo` (`operation_id`, `method`, `url_template`, `url`, `server_address`, `clock`), `headers` is the final request header map and `outcome` is a `CallOutcome` (`status_code`, `headers`, `error`, `duration`). `start` runs once per call, `finish(state, outcome)` exactly once on every way the call can end, an error raised by `start` reaches the caller and an error raised by `finish` is swallowed. `CallHook.chain([first, second])` runs several hooks in order.
+A hook is a module that implements the `{{moduleName}}.CallHook` behaviour, or `{module, opts}`. `start(info, headers)` returns the headers to send and a state, or `nil`. `info` is a `CallInfo` (`operation_id`, `method`, `url_template`, `url`, `server_address`, `clock`), `headers` is the final request header map and `outcome` is a `CallOutcome` (`status_code`, `headers`, `error`, `duration`). `start` runs once per call, `finish(state, outcome)` exactly once on every way the call can end, an error raised by `start` reaches the caller and an error raised by `finish` is swallowed. A hook that defines the optional `retry(state, info)` is told of each retry before its wait with a `RetryInfo` (`attempt`, `delay`, `status_code`, `error`). `CallHook.chain([first, second])` runs several hooks in order.
 
 ```elixir file
 defmodule TenantHook do

@@ -80,6 +80,18 @@ multipart body with a single-use file part, is never retried.
 
 `TransportOptionsBuilder.TimeProvider(timeProvider)` injects the clock the SDK reads time from and waits on: a `System.TimeProvider` (by default `TimeProvider.System`) that supplies the time for token expiry, `Retry-After` dates, call deadlines and the call duration a hook reads, and the waits for retries. A test passes a time provider whose clock and timers it controls. `TransportOptionsBuilder.Jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
+### Idempotency key
+
+Name an idempotency header in the transport options and the SDK adds one generated key to every call whose method is not GET, HEAD, OPTIONS or TRACE. The key is made once per call and every retry sends the same value. A key you send yourself, in the default or the per-call headers, is kept and repeated the same way.
+
+```csharp statements
+using PetstoreClient;
+
+TransportOptions transport = TransportOptions.Builder()
+    .IdempotencyHeader("Idempotency-Key")
+    .Build();
+```
+
 ### Expired tokens
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
@@ -349,6 +361,35 @@ using var client = Client.WithToken(
 
 The span is named with the operation id, has kind client and carries `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure: the status code for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). The counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`) carry the same attributes; the histogram's own count equals the request count, and the histogram records the outcome's `Duration` in seconds. The instrumentation scope is the published package name and the SDK version. The hook writes `traceparent` itself, so it names the client span as its parent. No attribute carries a query string, a header value or a credential.
 
+#### Retry notifications
+
+The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications.
+
+```csharp file
+using PetstoreClient;
+
+public static class RetryExample
+{
+    public static Client Create() =>
+        Client.WithToken("https://api.example.com", "your-token", callHook: new RetryLogHook());
+}
+
+internal sealed class RetryLogger(CallInfo info) : ICallObserver
+{
+    public void Retry(RetryInfo retry) =>
+        Console.WriteLine(
+            $"{info.OperationId} attempt {retry.Attempt} got {retry.StatusCode}, next in {retry.Delay.TotalMilliseconds} ms");
+
+    public void Finish(CallOutcome outcome) =>
+        Console.WriteLine($"{info.OperationId} {outcome.StatusCode}");
+}
+
+internal sealed class RetryLogHook : ICallHook
+{
+    public ICallObserver? Start(CallInfo info, IDictionary<string, string> headers) => new RetryLogger(info);
+}
+```
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
@@ -551,6 +592,8 @@ without its query string) next to `StatusCode` and `ResponseBody`. The message i
 `API returned status code 404`, and the text of `ToString()` names the request on its own
 `Request: GET /items/7` line, right after the `HTTP status code` line. The query string is
 left out so a key or token sent in it never reaches a log.
+
+When a body fails to decode inside a nested value, the error text ends with the path of the property, such as `items[2].price`.
 
 ### Operations with several success responses
 

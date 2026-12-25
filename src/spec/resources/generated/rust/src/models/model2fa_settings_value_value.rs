@@ -77,10 +77,10 @@ impl<'de> serde::Deserialize<'de> for Model2faSettingsValueValue {
          * serde_json::Value, so a decimal inside it keeps every digit. */
         let text = crate::object_serializer::json_text(deserializer)?;
         let mut composite = Model2faSettingsValueValue::default();
-        if let Ok(variant) = crate::object_serializer::from_json_text::<Note>(&text) {
+        if let Some(variant) = crate::object_serializer::matching_json_text::<Note>(&text) {
             composite.note = Some(variant);
         }
-        if let Ok(variant) = crate::object_serializer::from_json_text::<Tagged>(&text) {
+        if let Some(variant) = crate::object_serializer::matching_json_text::<Tagged>(&text) {
             composite.tagged = Some(variant);
         }
         if !composite.matches_any() {

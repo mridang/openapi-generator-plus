@@ -12,6 +12,7 @@ import { AllowanceTier } from "./allowance-tier.js";
 import { Reference } from "./reference.js";
 import { Expose, Transform, Type } from "class-transformer";
 import { Decimal } from "../brand.js";
+import { checkItems, invalidField, readAt, readField } from "../decode-path.js";
 import {
   ObjectSerializer,
   decodeIntegerField,
@@ -126,7 +127,8 @@ export class Allowance {
   /** @minItems 1 */
   /** @maxItems 2 */
   @Expose({ name: "limits" })
-  /* An array, set or map of integers: each element is read from its exact digits. */
+  /* A container of integers, or one with a map of models, is decoded by the serializer: each
+   * integer is read from its exact digits, and each model is built from its own entry. */
   @Transform(
     ({ obj }) =>
       decodeWithSource(obj, "limits", (x: unknown) =>
@@ -143,9 +145,11 @@ export class Allowance {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["tier"],
+      readField(obj, "tier", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["tier"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -156,9 +160,11 @@ export class Allowance {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["parts"],
+      readField(obj, "parts", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["parts"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -169,14 +175,27 @@ export class Allowance {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["rows"],
+      readField(obj, "rows", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["rows"],
+        ),
       ),
     { toClassOnly: true },
   )
   readonly rows?: Array<Array<AllowanceTier>>;
   @Expose({ name: "byGroup" })
+  /* A container of integers, or one with a map of models, is decoded by the serializer: each
+   * integer is read from its exact digits, and each model is built from its own entry. */
+  @Transform(
+    ({ obj }) =>
+      decodeWithSource(obj, "byGroup", (x: unknown) =>
+        ObjectSerializer.deserializeMap(x, (x: unknown) =>
+          ObjectSerializer.deserializeArray(x, AllowanceTier),
+        ),
+      ),
+    { toClassOnly: true },
+  )
   readonly byGroup?: { [key: string]: Array<AllowanceTier> };
   @Expose({ name: "reference" })
   /* A oneOf or anyOf value may be a scalar or an array, so it is decoded through
@@ -186,10 +205,12 @@ export class Allowance {
       const wire = (obj as Record<string, unknown>)["reference"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserializeUnionField(obj, "reference", [
-            "bigint",
-            "string",
-          ]);
+        : readField(obj, "reference", () =>
+            ObjectSerializer.deserializeUnionField(obj, "reference", [
+              "bigint",
+              "string",
+            ]),
+          );
     },
     { toClassOnly: true },
   )
@@ -202,9 +223,11 @@ export class Allowance {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["badges"],
+      readField(obj, "badges", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["badges"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -265,70 +288,97 @@ export class Allowance {
    */
   __validate(): void {
     if (this.label != null && typeof this.label !== "string") {
-      throw new TypeError(`label must be a string, got ${typeof this.label}`);
+      throw invalidField(
+        ["label"],
+        `label must be a string, got ${typeof this.label}`,
+      );
     }
     if (this.count != null && typeof this.count !== "number") {
-      throw new TypeError(`count must be a number, got ${typeof this.count}`);
+      throw invalidField(
+        ["count"],
+        `count must be a number, got ${typeof this.count}`,
+      );
     }
     if (
       this.count != null &&
       typeof this.count === "number" &&
       !Number.isInteger(this.count)
     ) {
-      throw new TypeError(`count must be an integer, got ${this.count}`);
+      throw invalidField(
+        ["count"],
+        `count must be an integer, got ${this.count}`,
+      );
     }
     if (
       this.count != null &&
       ((this.count as number) < -2147483648 ||
         (this.count as number) > 2147483647)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["count"],
         `count is outside the 32-bit integer range, got ${this.count}`,
       );
     }
     if (this.ratio != null && typeof this.ratio !== "number") {
-      throw new TypeError(`ratio must be a number, got ${typeof this.ratio}`);
+      throw invalidField(
+        ["ratio"],
+        `ratio must be a number, got ${typeof this.ratio}`,
+      );
     }
     /* A JSON number too large for a double (1e400) decodes to Infinity. */
     if (this.ratio != null && !Number.isFinite(this.ratio)) {
-      throw new TypeError(`ratio must be a finite number, got ${this.ratio}`);
+      throw invalidField(
+        ["ratio"],
+        `ratio must be a finite number, got ${this.ratio}`,
+      );
     }
     if (this.step != null && typeof this.step !== "number") {
-      throw new TypeError(`step must be a number, got ${typeof this.step}`);
+      throw invalidField(
+        ["step"],
+        `step must be a number, got ${typeof this.step}`,
+      );
     }
     if (
       this.step != null &&
       typeof this.step === "number" &&
       !Number.isInteger(this.step)
     ) {
-      throw new TypeError(`step must be an integer, got ${this.step}`);
+      throw invalidField(["step"], `step must be an integer, got ${this.step}`);
     }
     if (
       this.step != null &&
       ((this.step as number) < -2147483648 ||
         (this.step as number) > 2147483647)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["step"],
         `step is outside the 32-bit integer range, got ${this.step}`,
       );
     }
     /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
      * decoded into a decimal.js Decimal from the number's exact text. */
     if (this.fee != null && !Decimal.isDecimal(this.fee)) {
-      throw new TypeError(`fee must be a Decimal, got ${typeof this.fee}`);
+      throw invalidField(
+        ["fee"],
+        `fee must be a Decimal, got ${typeof this.fee}`,
+      );
     }
     if (
       this.codes != null &&
       !Array.isArray(this.codes) &&
       !((this.codes as unknown) instanceof Set)
     ) {
-      throw new TypeError(`codes must be an array, got ${typeof this.codes}`);
+      throw invalidField(
+        ["codes"],
+        `codes must be an array, got ${typeof this.codes}`,
+      );
     }
     if (
       this.tier != null &&
       (typeof this.tier !== "object" || Array.isArray(this.tier))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["tier"],
         `tier must be an object, got ${Array.isArray(this.tier) ? "array" : typeof this.tier}`,
       );
     }
@@ -337,14 +387,20 @@ export class Allowance {
       !Array.isArray(this.parts) &&
       !((this.parts as unknown) instanceof Set)
     ) {
-      throw new TypeError(`parts must be an array, got ${typeof this.parts}`);
+      throw invalidField(
+        ["parts"],
+        `parts must be an array, got ${typeof this.parts}`,
+      );
     }
     if (
       this.rows != null &&
       !Array.isArray(this.rows) &&
       !((this.rows as unknown) instanceof Set)
     ) {
-      throw new TypeError(`rows must be an array, got ${typeof this.rows}`);
+      throw invalidField(
+        ["rows"],
+        `rows must be an array, got ${typeof this.rows}`,
+      );
     }
     /**
      * 4.6 — Map-of-Model deep deserialise. When a field is typed
@@ -369,11 +425,15 @@ export class Allowance {
         const __v = __raw_referencesByName[__k];
         /* A union value is a scalar, an array or an object, so it goes through the union decoder. */
         if (__v != null) {
-          __out_referencesByName[__k] = ObjectSerializer.deserializeUnionField(
-            __raw_referencesByName,
-            __k,
-            ["bigint", "string"],
-          ) as Reference;
+          __out_referencesByName[__k] = readAt(
+            ["referencesByName", __k],
+            () =>
+              ObjectSerializer.deserializeUnionField(
+                __raw_referencesByName,
+                __k,
+                ["bigint", "string"],
+              ) as Reference,
+          );
         }
       }
       Object.assign(this, { referencesByName: __out_referencesByName });
@@ -383,7 +443,73 @@ export class Allowance {
       !Array.isArray(this.badges) &&
       !((this.badges as unknown) instanceof Set)
     ) {
-      throw new TypeError(`badges must be an array, got ${typeof this.badges}`);
+      throw invalidField(
+        ["badges"],
+        `badges must be an array, got ${typeof this.badges}`,
+      );
+    }
+    if (this.codes != null) {
+      checkItems("codes", this.codes as Iterable<unknown>, (__e) => {
+        if (__e != null && typeof __e !== "string") {
+          throw new TypeError(
+            `codes elements must be strings, got ${typeof __e}`,
+          );
+        }
+      });
+    }
+    if (this.parts != null) {
+      checkItems("parts", this.parts as Iterable<unknown>, (__e) => {
+        if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
+          throw new TypeError(
+            `parts elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
+          );
+        }
+      });
+    }
+    if (this.badges != null) {
+      checkItems("badges", this.badges as Iterable<unknown>, (__e) => {
+        if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
+          throw new TypeError(
+            `badges elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
+          );
+        }
+      });
+    }
+    if (this.grade != null) {
+      const gradeValues = Object.values(AllowanceGradeEnum);
+      if (!(gradeValues as readonly unknown[]).includes(this.grade)) {
+        throw invalidField(
+          ["grade"],
+          `Unexpected value '${String(this.grade)}' for enum AllowanceGradeEnum`,
+        );
+      }
+    }
+    if (this.offset != null) {
+      const offsetValues = Object.values(AllowanceOffsetEnum);
+      if (!(offsetValues as readonly unknown[]).includes(this.offset)) {
+        throw invalidField(
+          ["offset"],
+          `Unexpected value '${String(this.offset)}' for enum AllowanceOffsetEnum`,
+        );
+      }
+    }
+    if (this.weight != null) {
+      const weightValues = Object.values(AllowanceWeightEnum);
+      if (!(weightValues as readonly unknown[]).includes(this.weight)) {
+        throw invalidField(
+          ["weight"],
+          `Unexpected value '${String(this.weight)}' for enum AllowanceWeightEnum`,
+        );
+      }
+    }
+    if (this.confirmed != null) {
+      const confirmedValues = Object.values(AllowanceConfirmedEnum);
+      if (!(confirmedValues as readonly unknown[]).includes(this.confirmed)) {
+        throw invalidField(
+          ["confirmed"],
+          `Unexpected value '${String(this.confirmed)}' for enum AllowanceConfirmedEnum`,
+        );
+      }
     }
     /**
      * uniqueItems: the declared field type is Set<T>, but deserialization
@@ -398,65 +524,6 @@ export class Allowance {
       Object.assign(this, {
         badges: new Set(this.badges as unknown as unknown[]),
       });
-    }
-    if (this.codes != null) {
-      for (const __e of this.codes as Iterable<unknown>) {
-        if (__e != null && typeof __e !== "string") {
-          throw new TypeError(
-            `codes elements must be strings, got ${typeof __e}`,
-          );
-        }
-      }
-    }
-    if (this.parts != null) {
-      for (const __e of this.parts as Iterable<unknown>) {
-        if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
-          throw new TypeError(
-            `parts elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
-          );
-        }
-      }
-    }
-    if (this.badges != null) {
-      for (const __e of this.badges as Iterable<unknown>) {
-        if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
-          throw new TypeError(
-            `badges elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
-          );
-        }
-      }
-    }
-    if (this.grade != null) {
-      const gradeValues = Object.values(AllowanceGradeEnum);
-      if (!(gradeValues as readonly unknown[]).includes(this.grade)) {
-        throw new TypeError(
-          `Unexpected value '${String(this.grade)}' for enum AllowanceGradeEnum`,
-        );
-      }
-    }
-    if (this.offset != null) {
-      const offsetValues = Object.values(AllowanceOffsetEnum);
-      if (!(offsetValues as readonly unknown[]).includes(this.offset)) {
-        throw new TypeError(
-          `Unexpected value '${String(this.offset)}' for enum AllowanceOffsetEnum`,
-        );
-      }
-    }
-    if (this.weight != null) {
-      const weightValues = Object.values(AllowanceWeightEnum);
-      if (!(weightValues as readonly unknown[]).includes(this.weight)) {
-        throw new TypeError(
-          `Unexpected value '${String(this.weight)}' for enum AllowanceWeightEnum`,
-        );
-      }
-    }
-    if (this.confirmed != null) {
-      const confirmedValues = Object.values(AllowanceConfirmedEnum);
-      if (!(confirmedValues as readonly unknown[]).includes(this.confirmed)) {
-        throw new TypeError(
-          `Unexpected value '${String(this.confirmed)}' for enum AllowanceConfirmedEnum`,
-        );
-      }
     }
   }
 

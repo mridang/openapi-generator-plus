@@ -58,10 +58,7 @@ public record TrackEntry : CatalogEntry, global::System.Text.Json.Serialization.
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
-                ref reader,
-                options
-            );
+            string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "track" => TypeEnum.Track,
@@ -110,10 +107,7 @@ public record TrackEntry : CatalogEntry, global::System.Text.Json.Serialization.
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
-                ref reader,
-                options
-            );
+            string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "audio" => MediumEnum.Audio,
@@ -171,7 +165,8 @@ public record TrackEntry : CatalogEntry, global::System.Text.Json.Serialization.
     {
         if (_legacyCode is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "legacyCode",
                 "Required property 'legacyCode' on TrackEntry was null"
             );
         }

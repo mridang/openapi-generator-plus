@@ -73,9 +73,9 @@ func (o *GetWorkspaceWindowParameter) UnmarshalJSON(data []byte) error {
 	var out GetWorkspaceWindowParameter
 	if value, ok := members["from"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'from' must not be null in GetWorkspaceWindowParameter")
+			return atProperty(fmt.Errorf("required field 'from' must not be null in GetWorkspaceWindowParameter"), "from")
 		}
-		if err := unmarshalValue(value, &out.From); err != nil {
+		if err := decodeProperty(value, &out.From, "from"); err != nil {
 			return err
 		}
 	}

@@ -61,37 +61,38 @@ public struct PetFood: Codable, @unchecked Sendable {
     let data = try container.decode(AnyCodable.self)
 
     struct DiscriminatorHelper: Decodable {
-            let value: String?
+      let value: String?
 
       enum CodingKeys: String, CodingKey {
         case value = "foodType"
       }
     }
     let rawData = try ObjectSerializer.encodeToData(data)
-    let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
+    let disc = try ObjectSerializer.decodeDiscriminator(
+      rawData, as: DiscriminatorHelper.self, at: decoder.codingPath)
 
-        if disc.value == nil {
-            throw DecodingError.dataCorrupted(
-                DecodingError.Context(
-                    codingPath: decoder.codingPath,
-                    debugDescription: "Missing discriminator property 'foodType' in PetFood"
-                )
-            )
-        }
-        switch disc.value ?? "" {
+    if disc.value == nil {
+      throw DecodingError.dataCorrupted(
+        DecodingError.Context(
+          codingPath: decoder.codingPath,
+          debugDescription: "Missing discriminator property 'foodType' in PetFood"
+        )
+      )
+    }
+    switch disc.value ?? "" {
     case "dry":
-      let v = try ObjectSerializer.decodeFromData(rawData, as: DryFood.self)
+      let v = try ObjectSerializer.decodeVariant(rawData, as: DryFood.self, at: decoder.codingPath)
       self._value = v
       return
     case "wet":
-      let v = try ObjectSerializer.decodeFromData(rawData, as: WetFood.self)
+      let v = try ObjectSerializer.decodeVariant(rawData, as: WetFood.self, at: decoder.codingPath)
       self._value = v
       return
     default:
       throw DecodingError.dataCorrupted(
         DecodingError.Context(
           codingPath: decoder.codingPath,
-                    debugDescription: "Unknown discriminator value '\(disc.value ?? "")' for PetFood"
+          debugDescription: "Unknown discriminator value '\(disc.value ?? "")' for PetFood"
         )
       )
     }

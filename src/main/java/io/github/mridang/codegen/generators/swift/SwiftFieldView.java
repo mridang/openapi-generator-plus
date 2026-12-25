@@ -15,8 +15,6 @@ import java.util.function.Predicate;
  */
 public final class SwiftFieldView {
 
-    private static final String DECIMAL_MAP = ".map { try ObjectSerializer.decodeDecimalString($0) }";
-
     private final DecidedModel.Field field;
     private final int index;
     private final boolean last;
@@ -273,11 +271,12 @@ public final class SwiftFieldView {
     /** The statement that reads the property, none for one whose read takes its default or has forms of its own. */
     public List<String> readLines() {
         final String key = "forKey: ." + name() + ")";
+        final String through = "forKey: ." + name() + ", through: ";
         final String value = switch (decoder()) {
             case TUPLE -> "try ObjectSerializer.decodeTuple" + form("tupleSuffix") + field.tupleArity() + "(container, " + key;
-            case DECIMAL -> decimalRead(key);
+            case DECIMAL -> decimalRead(through);
             case CHECKED, TEMPORAL_CONTAINER -> null;
-            case TEMPORAL -> temporalRead(key);
+            case TEMPORAL -> temporalRead(through);
             case PLAIN -> defaulted() ? null : required()
                     ? "try container.decode(" + typeText() + ".self, " + key
                     : "try container.decodeIfPresent(" + valueTypeText() + ".self, " + key;
@@ -286,24 +285,23 @@ public final class SwiftFieldView {
     }
 
     @javax.annotation.Nullable
-    private String decimalRead(String key) {
+    private String decimalRead(String through) {
         if (!required()) {
             return defaulted() ? null
-                    : "try container.decodeIfPresent(String.self, " + key + DECIMAL_MAP;
+                    : "try container.decodeIfPresent(String.self, " + through + "ObjectSerializer.decodeDecimalString)";
         }
         return nullable()
-                ? "try container.decode(String?.self, " + key + DECIMAL_MAP
-                : "try ObjectSerializer.decodeDecimalString(try container.decode(String.self, " + key + ")";
+                ? "try container.decode(String?.self, " + through + "{ try $0.map(ObjectSerializer.decodeDecimalString) })"
+                : "try container.decode(String.self, " + through + "ObjectSerializer.decodeDecimalString)";
     }
 
     @javax.annotation.Nullable
-    private String temporalRead(String key) {
+    private String temporalRead(String through) {
         if (required()) {
             return form("decodeOpen") + coded("codec") + form("decodeClose");
         }
         return defaulted() ? null
-                : "try container.decodeIfPresent(String.self, " + key + ".map { try ObjectSerializer.decode"
-                        + coded("codec") + "($0) }";
+                : "try container.decodeIfPresent(String.self, " + through + "ObjectSerializer.decode" + coded("codec") + ")";
     }
 
     /** The statements that add the property to a hasher: a tuple is not Hashable, so its elements are added. */
@@ -328,7 +326,7 @@ public final class SwiftFieldView {
     public List<String> optionalContainerReadLines() {
         return !required() && !defaulted()
                 ? List.of(target() + " = try container.decodeIfPresent(" + coded("textWire")
-                        + ".self, forKey: ." + name() + ").map { " + coded("textDecode") + " }")
+                        + ".self, forKey: ." + name() + ", through: { " + coded("textDecode") + " })")
                 : List.of();
     }
 
@@ -336,7 +334,7 @@ public final class SwiftFieldView {
     public List<String> nullableContainerReadLines() {
         return required() && nullable()
                 ? List.of("self." + name() + " = try container.decode(" + coded("textWire") + "?.self, forKey: ."
-                        + name() + ").map { " + coded("textDecode") + " }")
+                        + name() + ", through: { try $0.map { " + coded("textDecode") + " } })")
                 : List.of();
     }
 
@@ -344,7 +342,7 @@ public final class SwiftFieldView {
     public List<String> requiredContainerReadLines() {
         return required() && !nullable()
                 ? List.of("self." + name() + " = try container.decode(" + coded("textWire") + ".self, forKey: ."
-                        + name() + ")." + coded("mapper") + " { " + coded("itemDecode") + " }")
+                        + name() + ", through: { " + coded("textDecode") + " })")
                 : List.of();
     }
 
@@ -376,7 +374,7 @@ public final class SwiftFieldView {
     public List<String> formatCheckLines() {
         final List<String> lines = new java.util.ArrayList<>();
         if (shape(Shape::uri)) {
-            lines.add("try ObjectSerializer.requireAbsoluteUri(self." + access() + ", property: \"" + wireLiteral() + "\")");
+            lines.add("try container.requireAbsoluteUri(self." + access() + ", forKey: ." + name() + ")");
         }
         if (shape(Shape::ipv4)) {
             lines.add(ipCheck("ipv4"));
@@ -394,8 +392,8 @@ public final class SwiftFieldView {
     }
 
     private String ipCheck(String format) {
-        return "try ObjectSerializer.requireIpAddress(self." + access() + ", format: \"" + format + "\", property: \""
-                + wireLiteral() + "\")";
+        return "try container.requireIpAddress(self." + access() + ", format: \"" + format + "\", forKey: ." + name()
+                + ")";
     }
 
     /** How an optional property is written: with its null, or left out when it is nil. */

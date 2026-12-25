@@ -18,9 +18,9 @@ class IPAM {
   /// Creates a [IPAM] from a JSON map.
   factory IPAM.fromJson(Map<String, dynamic> json) {
     try {
-      return IPAM(driver: json['driver'] as String?);
+      return IPAM(driver: decodeAt('driver', () => json['driver'] as String?));
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for IPAM: $e', e);
+      throw invalidValue('IPAM', e);
     }
   }
 

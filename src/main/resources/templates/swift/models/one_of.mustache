@@ -44,7 +44,7 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
             }
         }
         let rawData = try ObjectSerializer.encodeToData(data)
-        let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
+        let disc = try ObjectSerializer.decodeDiscriminator(rawData, as: DiscriminatorHelper.self, at: decoder.codingPath)
 
 {{#undefaulted}}
         if disc.value == nil {
@@ -59,14 +59,14 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
         switch disc.value ?? "" {
 {{#discriminatorMapping}}
         case "{{{valueLiteral}}}":
-            let v = try ObjectSerializer.decodeFromData(rawData, as: {{{typeName}}}.self)
+            let v = try ObjectSerializer.decodeVariant(rawData, as: {{{typeName}}}.self, at: decoder.codingPath)
             self._value = v
             return
 {{/discriminatorMapping}}
         default:
 {{#defaults}}
             /* defaultMapping (D187): a missing or unlisted value is the default variant. */
-            self._value = try ObjectSerializer.decodeFromData(rawData, as: {{.}}.self)
+            self._value = try ObjectSerializer.decodeVariant(rawData, as: {{.}}.self, at: decoder.codingPath)
 {{/defaults}}
 {{#undefaulted}}
             throw DecodingError.dataCorrupted(

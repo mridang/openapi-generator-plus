@@ -15,8 +15,8 @@ import kotlin.time.TimeMark
  *
  * The hook runs inline on the coroutine that makes the call, so it must not block. An error
  * thrown by [start] reaches the caller unchanged, nothing is sent and [CallObserver.finish] is
- * not called. An error thrown by [CallObserver.finish] is swallowed. A hook never changes the
- * result or the error of a call.
+ * not called. An error thrown by [CallObserver.finish] or [CallObserver.retry] is swallowed. A
+ * hook never changes the result or the error of a call.
  */
 fun interface CallHook {
     /**
@@ -31,7 +31,8 @@ fun interface CallHook {
     companion object {
         /**
          * A hook that starts [hooks] in the order given and finishes their observers in the
-         * reverse order. A hook that returns no observer is skipped.
+         * reverse order. The observers are told of a retry in the order given. A hook that
+         * returns no observer is skipped.
          *
          * @param hooks the hooks to run
          * @return the combined hook
@@ -40,7 +41,7 @@ fun interface CallHook {
     }
 }
 
-/** Told how a call ended; created by [CallHook.start]. */
+/** Told how a call ended, and of each retry on the way; created by [CallHook.start]. */
 fun interface CallObserver {
     /**
      * Called exactly once for every call whose [CallHook.start] returned this observer.
@@ -48,6 +49,19 @@ fun interface CallObserver {
      * @param outcome how the call ended
      */
     fun finish(outcome: CallOutcome)
+
+    /**
+     * Called before the wait of each retry, once per retry. Does nothing unless overridden.
+     *
+     * It is not called for the last attempt, for a retry the time budget refuses, for the replay
+     * after a `401` or for a redirect, so the number of attempts of a call is one more than the
+     * number of notifications.
+     *
+     * @param info the attempt that failed and the wait that follows it
+     */
+    fun retry(info: RetryInfo) {
+        // An observer that does not care about retries needs no code.
+    }
 }
 
 /**
@@ -88,6 +102,21 @@ data class CallOutcome(
     val duration: java.time.Duration,
 )
 
+/**
+ * One retry of a call, told to [CallObserver.retry] before the wait starts.
+ *
+ * @property attempt the number of the attempt that failed, 1 for the first send
+ * @property delay the wait before the next attempt
+ * @property statusCode the HTTP status code of the attempt that failed, or 0 when no response arrived
+ * @property error the error that caused the retry, or `null` when a status caused it
+ */
+data class RetryInfo(
+    val attempt: Int,
+    val delay: java.time.Duration,
+    val statusCode: Int,
+    val error: Throwable?,
+)
+
 private class ChainedCallHook(private val hooks: List<CallHook>) : CallHook {
     override fun start(info: CallInfo, headers: MutableMap<String, String>): CallObserver? {
         val observers = ArrayList<CallObserver>(hooks.size)
@@ -108,7 +137,11 @@ private class ChainedCallHook(private val hooks: List<CallHook>) : CallHook {
         if (observers.isEmpty()) {
             return null
         }
-        return CallObserver { outcome -> finishAll(observers, outcome) }
+        return object : CallObserver {
+            override fun finish(outcome: CallOutcome) = finishAll(observers, outcome)
+
+            override fun retry(info: RetryInfo) = observers.forEach { tellRetry(it, info) }
+        }
     }
 
     private fun finishAll(observers: List<CallObserver>, outcome: CallOutcome) {
@@ -119,6 +152,15 @@ private class ChainedCallHook(private val hooks: List<CallHook>) : CallHook {
                 // A failing observer never stops the others from finishing.
             }
         }
+    }
+}
+
+/** Tells [observer] of a retry; an error it throws never stops the call or the other observers. */
+private fun tellRetry(observer: CallObserver, info: RetryInfo) {
+    try {
+        observer.retry(info)
+    } catch (_: Exception) {
+        // The call goes on, as it does when finish throws.
     }
 }
 
@@ -139,6 +181,10 @@ internal class CallTracker(private val hook: CallHook?, private val clock: Clock
         observer = active.start(info(), headers)
         startedAt = clock.markNow()
     }
+
+    /** What the transport calls before the wait of each retry, or null when nothing observes the call. */
+    internal val retryListener: ((RetryInfo) -> Unit)?
+        get() = observer?.let { active -> { info -> tellRetry(active, info) } }
 
     /** Finishes with the response that arrived and no error. */
     fun finishOk(statusCode: Int, headers: ResponseHeaders) {

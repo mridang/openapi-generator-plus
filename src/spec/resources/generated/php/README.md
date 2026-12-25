@@ -69,6 +69,16 @@ A request is retried after a network error that happened before a response arriv
 
 `TransportOptions::builder()->clock($clock)` injects the clock the SDK reads time from: a PSR-20 `ClockInterface` (by default `null`, which uses `SystemClock`) that supplies the time for token expiry, `Retry-After` dates and call deadlines. A test passes a clock whose time it controls. `TransportOptions::builder()->jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
+### Idempotency key
+
+Name an idempotency header in the transport options and the SDK adds one generated key to every call whose method is not GET, HEAD, OPTIONS or TRACE. The key is made once per call and every retry sends the same value. A key you send yourself, in the default or the per-call headers, is kept and repeated the same way.
+
+```php statements
+use PetstoreClient\TransportOptions;
+
+$transport = TransportOptions::builder()->idempotencyHeader('Idempotency-Key')->build();
+```
+
 ### Expired tokens
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
@@ -371,6 +381,36 @@ $client = Client::withToken('https://api.example.com', 'your-token', callHook: O
 
 The span is named with the operation id, has kind client and carries `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure: the status code for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). The counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`) carry the same attributes; the histogram's own count equals the request count. The instrumentation scope is the published package name and the SDK version. The hook writes `traceparent` itself, so it names the client span as its parent. No attribute carries a query string, a header value or a credential.
 
+#### Retry notifications
+
+The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications.
+
+```php file
+use PetstoreClient\CallHook;
+use PetstoreClient\CallInfo;
+use PetstoreClient\CallOutcome;
+use PetstoreClient\RetryInfo;
+use PetstoreClient\RetryObserver;
+
+final class RetryLoggingHook implements CallHook
+{
+    public function start(CallInfo $info, array &$headers): RetryObserver
+    {
+        return new class () implements RetryObserver {
+            public function retry(RetryInfo $info): void
+            {
+                $seconds = $info->delay->s + $info->delay->f;
+                printf("attempt %d failed with %d, next in %.1f s\n", $info->attempt, $info->statusCode, $seconds);
+            }
+
+            public function finish(CallOutcome $outcome): void
+            {
+            }
+        };
+    }
+}
+```
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
@@ -559,6 +599,8 @@ A cookie parameter is sent exactly as you give it when every character is a lega
 ### Errors
 
 An `ApiException` and each of its subclasses carries the request that failed: `getRequestMethod()` and `getRequestPath()` (the path without its query string, so a secret in a query parameter never reaches a log). The string form prints them as `Request: GET /items/7` after the status code.
+
+When a body fails to decode inside a nested value, the error text ends with the path of the property, such as `items[2].price`.
 
 ### Operations with several success responses
 

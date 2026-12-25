@@ -21,6 +21,9 @@ use PetstoreClient\Errors\NetworkTimeoutException;
 use PetstoreClient\Errors\SerializationException;
 use PetstoreClient\CallHook;
 use PetstoreClient\CallHookChain;
+use PetstoreClient\CallInfo;
+use PetstoreClient\CallObserver;
+use PetstoreClient\CallOutcome;
 use PetstoreClient\SystemClock;
 use PetstoreClient\OpenTelemetryCallHook;
 use PetstoreClient\Errors\ClientException;
@@ -90,6 +93,7 @@ test('a typed operation call fails when the server answers with a client error s
         ->toThrow(NotFoundException::class);
 })->group('misc025');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a response status raises the exception class declared for that status', function (int $status, string $expectedClass): void {
     try {
         makeBaseApiTestableApi()->call(
@@ -1263,8 +1267,8 @@ test('skips deserialization for non json content type', function (): void {
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a text plain body for a model return is rejected naming the content type', function (string $returnType, string $contentType): void {
-    $client = new class($contentType) implements ApiClient {
-        public function __construct(private readonly string $contentType)
+    $client = new readonly class ($contentType) implements ApiClient {
+        public function __construct(private string $contentType)
         {
         }
 
@@ -1553,6 +1557,7 @@ test('a multipart part whose encoding declares a content type sends it after its
     expect(substr_count($sent, 'text/markdown'))->toBe(1);
 })->group('serializationwire503');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a multipart part whose encoding lists several content types is sent with the one the caller picks', function (): void {
     $sent = '';
     $mock = new MockHttpClient(
@@ -1655,7 +1660,6 @@ test('a chosen content type outside the declared list is refused and nothing is 
     expect($sent)->toBe('');
 })->group('serializationwire506');
 
-/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a supplied part header with no fixed value is sent on its part after the fixed headers', function (): void {
     $sent = '';
     $mock = new MockHttpClient(
@@ -2767,18 +2771,23 @@ function hookedPetApi(ScriptedApiClient $client, ?CallHook $hook, ?Authenticator
 }
 
 /**
- * A transport that answers each request with the next status of $statuses (200 once they are
- * used up) and records the headers of every request, by lower-cased name.
+ * A transport that answers each request with the next entry of $answers (200 once they are
+ * used up): a status, a status with its response headers, or a failure to throw. It records the
+ * headers of every request, by lower-cased name.
  *
- * @param list<int> $statuses
+ * @param list<int|array{int, array<string, string>}|\Throwable> $answers
  * @param \ArrayObject<int, array<string, string>> $seen
  */
-/* phpcs:ignore Generic.Files.LineLength.TooLong */
-function hookedTransportApi(array $statuses, \ArrayObject $seen, Configuration $config, ?Authenticator $auth = null): TestableApi
-{
+function hookedTransportApi(
+    array $answers,
+    \ArrayObject $seen,
+    Configuration $config,
+    ?Authenticator $auth = null,
+    ?TransportOptions $options = null
+): TestableApi {
     $mock = new \Symfony\Component\HttpClient\MockHttpClient(
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        function (string $method, string $url, array $options) use ($statuses, $seen): \Symfony\Component\HttpClient\Response\MockResponse {
+        function (string $method, string $url, array $options) use ($answers, $seen): \Symfony\Component\HttpClient\Response\MockResponse {
             $headers = [];
             /** @var array<int, string> $lines */
             $lines = $options['headers'] ?? [];
@@ -2791,15 +2800,20 @@ function hookedTransportApi(array $statuses, \ArrayObject $seen, Configuration $
             }
             $index = count($seen);
             $seen[] = $headers;
+            $answer = $answers[$index] ?? 200;
+            if ($answer instanceof \Throwable) {
+                throw $answer;
+            }
+            [$status, $extra] = is_int($answer) ? [$answer, []] : $answer;
 
             return new \Symfony\Component\HttpClient\Response\MockResponse(
                 '{"ok":true}',
-                ['http_code' => $statuses[$index] ?? 200, 'response_headers' => ['Content-Type' => 'application/json']]
+                ['http_code' => $status, 'response_headers' => ['Content-Type' => 'application/json'] + $extra]
             );
         }
     );
 
-    return new TestableApi(new StubbedDefaultApiClient($mock), $config, $auth);
+    return new TestableApi(new StubbedDefaultApiClient($mock, $options), $config, $auth);
 }
 
 test('without a hook set a call sends the same headers and returns the same result as before', function (): void {
@@ -3125,6 +3139,272 @@ test('an error thrown by finish is swallowed and the caller still gets its own r
     expect(count($hook->outcomes))->toBe(3);
 })->group('hooks019');
 
+/** A duration in seconds. */
+function baseApiSeconds(\DateInterval $duration): float
+{
+    return $duration->s + $duration->f;
+}
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('the observer is told of each retry before its wait with the attempt the wait the status and the error', function (): void {
+    /** @var \ArrayObject<int, string> $log */
+    $log = new \ArrayObject();
+    $hook = new RecordingCallHook(log: $log);
+    /** @var \ArrayObject<int, array<string, string>> $seen */
+    $seen = new \ArrayObject();
+    $dropped = new \Symfony\Component\HttpClient\Exception\TransportException('connection reset');
+    $mock = new MockHttpClient(function () use ($dropped, $log): MockResponse {
+        $log->append('send');
+        $sends = count(array_keys($log->getArrayCopy(), 'send', true));
+        if ($sends === 2) {
+            throw $dropped;
+        }
+
+        return new MockResponse('{"ok":true}', [
+            'http_code' => $sends === 1 ? 503 : 200,
+            'response_headers' => ['Content-Type' => 'application/json', 'Retry-After-Ms' => '250'],
+        ]);
+    });
+    $client = new StubbedDefaultApiClient($mock);
+    $client->onPause = static function () use ($log): void {
+        $log->append('wait');
+    };
+    $api = new TestableApi($client, new Configuration('http://localhost', [], $hook));
+
+    $api->callOperation('listThings', '/things', 'GET', '/things');
+
+    expect($log->getArrayCopy())->toBe(
+        ['start:hook', 'send', 'retry:hook', 'wait', 'send', 'retry:hook', 'wait', 'send', 'finish:hook']
+    );
+    [$first, $second] = $hook->retries;
+    expect($first->attempt)->toBe(1);
+    expect(baseApiSeconds($first->delay))->toBe(0.25);
+    expect($first->statusCode)->toBe(503);
+    expect($first->error)->toBeNull();
+    expect($second->attempt)->toBe(2);
+    expect(baseApiSeconds($second->delay))->toBe(1.0);
+    expect($second->statusCode)->toBe(0);
+    expect($second->error)->toBeInstanceOf(NetworkException::class);
+    expect($client->pauses)->toBe([0.25, 1.0]);
+
+    $streamHook = new RecordingCallHook();
+    /** @var list<int> $statuses */
+    $statuses = [503, 200];
+    $mock = new MockHttpClient(function () use (&$statuses): MockResponse {
+        return new MockResponse('bytes', ['http_code' => array_shift($statuses) ?? 200]);
+    });
+    $api = new TestableApi(new StubbedDefaultApiClient($mock), new Configuration('http://localhost', [], $streamHook));
+    $stream = $api->stream('GET', '/download')->data;
+    \assert($stream instanceof ByteStream);
+    $stream->close();
+    expect($streamHook->retries)->toHaveCount(1);
+    expect($streamHook->retries[0]->statusCode)->toBe(503);
+})->group('hooks026');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a call that is not retried a redirect a 401 replay and a retry the budget refuses give no notification', function (): void {
+    $calls = [
+        'success' => [[200], null, null, 1],
+        'not retryable' => [[404], null, null, 1],
+        'redirect' => [[[302, ['Location' => '/elsewhere']], 200], null, null, 2],
+        'replay after a 401' => [[401, 200], renewedElsewhereAuthenticator(new \ArrayObject()), null, 2],
+        'refused by the budget' => [[503, 200], null, TransportOptions::builder()->timeout(400)->build(), 1],
+    ];
+    foreach ($calls as $name => [$answers, $auth, $options, $sends]) {
+        $hook = new RecordingCallHook();
+        /** @var \ArrayObject<int, array<string, string>> $seen */
+        $seen = new \ArrayObject();
+        $api = hookedTransportApi($answers, $seen, new Configuration('http://localhost', [], $hook), $auth, $options);
+        try {
+            $api->callOperation('listThings', '/things', 'GET', '/things');
+        } catch (ApiException) {
+        }
+        expect(count($seen))->toBe($sends, $name);
+        expect($hook->retries)->toBe([], $name);
+        expect($hook->events)->toBe(['start:hook', 'finish:hook'], $name);
+    }
+
+    $last = new RecordingCallHook();
+    /** @var \ArrayObject<int, array<string, string>> $seen */
+    $seen = new \ArrayObject();
+    $api = hookedTransportApi([503, 503, 503], $seen, new Configuration('http://localhost', [], $last));
+    expect(fn () => $api->callOperation('listThings', '/things', 'GET', '/things'))->toThrow(ServerException::class);
+    expect($seen)->toHaveCount(3);
+    expect(array_map(static fn (\PetstoreClient\RetryInfo $info): int => $info->attempt, $last->retries))->toBe([1, 2]);
+})->group('hooks027');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('an error thrown by the retry notification is swallowed and a chain tells its observers in the order of the hooks', function (): void {
+    $broken = new \RuntimeException('observer broke');
+    $single = new RecordingCallHook(failOnRetry: $broken);
+    /** @var \ArrayObject<int, array<string, string>> $seen */
+    $seen = new \ArrayObject();
+    $api = hookedTransportApi([503, 503, 200], $seen, new Configuration('http://localhost', [], $single));
+
+    expect($api->callOperation('listThings', '/things', 'GET', '/things')->statusCode)->toBe(200);
+    expect($seen)->toHaveCount(3);
+    expect($single->retries)->toHaveCount(2);
+    expect($single->outcomes[0]->error)->toBeNull();
+
+    /** @var \ArrayObject<int, string> $log */
+    $log = new \ArrayObject();
+    $first = new RecordingCallHook(name: 'a', log: $log, failOnRetry: $broken);
+    /* An observer that takes no retry notification keeps working and is passed over. */
+    $finishOnly = new readonly class ($log) implements CallHook, CallObserver {
+        /** @param \ArrayObject<int, string> $log */
+        public function __construct(private \ArrayObject $log)
+        {
+        }
+
+        /** @param array<string, string> $headers */
+        public function start(CallInfo $info, array &$headers): CallObserver
+        {
+            return $this;
+        }
+
+        public function finish(CallOutcome $outcome): void
+        {
+            $this->log->append('finish:plain');
+        }
+    };
+    $last = new RecordingCallHook(name: 'z', log: $log);
+    $chain = CallHookChain::chain($first, $finishOnly, $last);
+    /** @var \ArrayObject<int, array<string, string>> $seen */
+    $seen = new \ArrayObject();
+    hookedTransportApi([503, 200], $seen, new Configuration('http://localhost', [], $chain))
+        ->callOperation('listThings', '/things', 'GET', '/things');
+
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect($log->getArrayCopy())->toBe(['start:a', 'start:z', 'retry:a', 'retry:z', 'finish:z', 'finish:plain', 'finish:a']);
+    expect($last->retries[0])->toBe($first->retries[0]);
+})->group('hooks028');
+
+/** Matches a random UUID version 4 in lower-case hyphenated form. */
+const UUID_V4 = '/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/';
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a call gets one generated idempotency key and every retry redirect and 401 replay sends it again', function (): void {
+    $options = TransportOptions::builder()->idempotencyHeader('Idempotency-Key')->injectRequestId(true)->build();
+    $header = strtolower('Idempotency-Key');
+    $sequences = [
+        'retries' => [[503, 503, 201], null],
+        'redirect to another origin' => [[[307, ['Location' => 'http://other.example/things']], 201], null],
+        'replay after a 401' => [[401, 201], renewedElsewhereAuthenticator(new \ArrayObject())],
+    ];
+    foreach ($sequences as $name => [$answers, $auth]) {
+        $hook = new RecordingCallHook();
+        /** @var \ArrayObject<int, array<string, string>> $seen */
+        $seen = new \ArrayObject();
+        $api = hookedTransportApi($answers, $seen, new Configuration('http://localhost', [], $hook), $auth, $options);
+
+        $api->callOperation('createThing', '/things', 'POST', '/things');
+
+        $keys = array_column($seen->getArrayCopy(), $header);
+        expect($keys)->toHaveCount(count($answers), $name);
+        expect(array_unique($keys))->toHaveCount(1, $name);
+        expect($keys[0])->toMatch(UUID_V4);
+        expect($hook->headersSeen[0]['Idempotency-Key'])->toBe($keys[0]);
+    }
+
+    /** @var \ArrayObject<int, array<string, string>> $seen */
+    $seen = new \ArrayObject();
+    hookedTransportApi([503], $seen, new Configuration('http://localhost'), null, $options)
+        ->callOperation('dropThing', '/things', 'DELETE', '/things');
+    expect(array_unique(array_column($seen->getArrayCopy(), $header)))->toHaveCount(1);
+    expect(array_unique(array_column($seen->getArrayCopy(), 'x-request-id')))->toHaveCount(2);
+
+    /* The hook sees the key and may replace it, and its own value is then the one repeated. */
+    $replacing = new RecordingCallHook(
+        edit: static fn (array $headers): array => ['Idempotency-Key' => 'from-hook'] + $headers
+    );
+    /** @var \ArrayObject<int, array<string, string>> $seen */
+    $seen = new \ArrayObject();
+    hookedTransportApi([503], $seen, new Configuration('http://localhost', [], $replacing), null, $options)
+        ->callOperation('createThing', '/things', 'POST', '/things');
+    expect(array_column($seen->getArrayCopy(), $header))->toBe(['from-hook', 'from-hook']);
+
+    /* A request to an undocumented endpoint and a call whose only body is rawBody are calls like any other. */
+    $hook = new RecordingCallHook();
+    /** @var list<string> $sent */
+    $sent = [];
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $mock = new MockHttpClient(function (string $method, string $url, array $request) use (&$sent, $header): MockResponse {
+        /** @var array<int, string> $lines */
+        $lines = $request['headers'] ?? [];
+        foreach ($lines as $line) {
+            if (str_starts_with(strtolower($line), $header . ':')) {
+                $sent[] = trim(substr($line, strlen($header) + 1));
+            }
+        }
+
+        return new MockResponse('{}', [
+            'http_code' => count($sent) % 2 === 1 ? 503 : 200,
+            'response_headers' => ['Content-Type' => 'application/json'],
+        ]);
+    });
+    $client = new \PetstoreClient\Client(
+        new BearerAuthenticator('http://localhost', 'test-token'),
+        null,
+        new StubbedDefaultApiClient($mock, $options),
+        callHook: $hook
+    );
+    $client->request('POST', '/preview/items', null, null, ['name' => 'sample']);
+    $client->pet->deletePet(7, new DeletePetOptions(rawBody: ['reason' => 'moved']));
+    expect($sent)->toHaveCount(4);
+    expect($sent[1])->toBe($sent[0]);
+    expect($sent[3])->toBe($sent[2]);
+    expect($sent[2])->not->toBe($sent[0]);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect(array_map(static fn (\PetstoreClient\RetryInfo $info): int => $info->statusCode, $hook->retries))->toBe([503, 503]);
+})->group('retries066');
+
+test('an idempotency key of the caller is kept in any case of its name and repeated on every retry', function (): void {
+    $name = strtoupper('Idempotency-Key');
+    $named = TransportOptions::builder()->idempotencyHeader('Idempotency-Key');
+    $sources = [
+        'transport default' => [TransportOptions::builder()->idempotencyHeader('Idempotency-Key')
+            ->defaultHeader($name, 'mine')->build(), [], []],
+        'configuration default' => [$named->build(), [$name => 'mine'], []],
+        'per call' => [$named->build(), [], [$name => 'mine']],
+    ];
+    foreach ($sources as $source => [$options, $defaults, $callHeaders]) {
+        $hook = new RecordingCallHook();
+        /** @var \ArrayObject<int, array<string, string>> $seen */
+        $seen = new \ArrayObject();
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $api = hookedTransportApi([503, 503], $seen, new Configuration('http://localhost', $defaults, $hook), null, $options);
+
+        $api->postWithHeaders($callHeaders);
+
+        expect(array_column($seen->getArrayCopy(), strtolower($name)))->toBe(['mine', 'mine', 'mine'], $source);
+        expect($hook->headersSeen[0])->not->toHaveKey('Idempotency-Key');
+    }
+})->group('retries067');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('no idempotency key is added without the option or to a safe method and each call gets a new one', function (): void {
+    $header = strtolower('Idempotency-Key');
+    $keysOf = static function (string $method, ?TransportOptions $options) use ($header): array {
+        /** @var \ArrayObject<int, array<string, string>> $seen */
+        $seen = new \ArrayObject();
+        $api = hookedTransportApi([], $seen, new Configuration('http://localhost'), null, $options);
+        $api->callOperation('anyThing', '/things', $method, '/things');
+        $api->callOperation('anyThing', '/things', $method, '/things');
+        expect($seen)->toHaveCount(2);
+
+        return array_column($seen->getArrayCopy(), $header);
+    };
+    $options = TransportOptions::builder()->idempotencyHeader('Idempotency-Key')->build();
+
+    expect($keysOf('POST', null))->toBe([]);
+    foreach (['GET', 'HEAD', 'OPTIONS', 'TRACE', ] as $safe) {
+        expect($keysOf($safe, $options))->toBe([], $safe);
+    }
+    foreach (['POST', 'PUT', 'PATCH', 'DELETE'] as $method) {
+        expect(array_unique($keysOf($method, $options)))->toHaveCount(2, $method);
+    }
+})->group('retries068');
+
 test('the url given to the hook never carries the query string or the fragment', function (): void {
     $hook = new RecordingCallHook();
     $api = new TestableApi(new ScriptedApiClient(), new Configuration('http://localhost', [], $hook));
@@ -3284,7 +3564,6 @@ test('with several schemes the client uses the first it holds and sends none whe
     expect($none->capturedHeaders)->not->toHaveKey('X-API-Key');
 })->group('auth047');
 
-/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a request with no body sends no Content-Type header whatever the default headers case', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost', ['content-type' => 'application/json']);
@@ -3888,6 +4167,7 @@ test('a timeout still raises the network timeout error when an unused cancellati
     expect($token->isCancelled())->toBeFalse();
 })->group('transport085');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('the finish hook gets the cancellation and the call raises it again, never as the timeout error', function (): void {
     $server = cancellationSilentServer();
     $hook = new RecordingCallHook();
@@ -4330,6 +4610,7 @@ test('a non 2xx streaming call raises the typed error with the status and body n
     'internal error' => [500, InternalServerErrorException::class],
 ]);
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a stream call sends the same user agent, request id, trace context and authentication as a buffered call', function (): void {
     /** @var list<array<string, list<string>>> $seen */
     $seen = [];

@@ -459,7 +459,7 @@ class {{classname}}(
         {{#ktUnionMappings}}
         {{#ktModelMappings}}
         "{{{valueLiteral}}}" ->
-          jsonDecoder.json.decodeFromJsonElement({{typeName}}.serializer(), obj)
+          {{invokerPackage}}.ObjectSerializer.decodeVariant(jsonDecoder, {{typeName}}.serializer(), obj)
         {{/ktModelMappings}}
         {{#ktPlainMappings}}
         "{{{valueLiteral}}}" ->
@@ -468,7 +468,7 @@ class {{classname}}(
         {{/ktUnionMappings}}
 {{#ktDefaultVariants}}
         // defaultMapping (D187): a missing or unlisted value is the default variant.
-        else -> jsonDecoder.json.decodeFromJsonElement({{{.}}}.serializer(), obj)
+        else -> {{invokerPackage}}.ObjectSerializer.decodeVariant(jsonDecoder, {{{.}}}.serializer(), obj)
 {{/ktDefaultVariants}}
 {{#ktNoDefaultVariant}}
         else -> throw kotlinx.serialization.SerializationException(
@@ -835,7 +835,7 @@ sealed interface {{classname}} {
         {{#ktUnionMappings}}
         {{#ktModelMappings}}
         "{{{valueLiteral}}}" ->
-          jsonDecoder.json.decodeFromJsonElement({{typeName}}.serializer(), obj)
+          {{invokerPackage}}.ObjectSerializer.decodeVariant(jsonDecoder, {{typeName}}.serializer(), obj)
         {{/ktModelMappings}}
         {{#ktPlainMappings}}
         "{{{valueLiteral}}}" ->
@@ -844,7 +844,7 @@ sealed interface {{classname}} {
         {{/ktUnionMappings}}
 {{#ktDefaultVariants}}
         // defaultMapping (D187): a missing or unlisted value is the default variant.
-        else -> jsonDecoder.json.decodeFromJsonElement({{{.}}}.serializer(), obj)
+        else -> {{invokerPackage}}.ObjectSerializer.decodeVariant(jsonDecoder, {{{.}}}.serializer(), obj)
 {{/ktDefaultVariants}}
 {{#ktNoDefaultVariant}}
         else -> throw kotlinx.serialization.SerializationException(
@@ -1139,7 +1139,7 @@ data class {{classname}}(
       }
       return {{classname}}(
 {{#ktProperties}}
-        decodeItem<{{{decided.typeText}}}>(jsonDecoder.json, array[{{decided.index}}]),
+        decodeItem<{{{decided.typeText}}}>(jsonDecoder, array[{{decided.index}}], {{decided.index}}),
 {{/ktProperties}}
       )
     }
@@ -1151,10 +1151,12 @@ data class {{classname}}(
       json.encodeToJsonElement(json.serializersModule.serializer(kotlin.reflect.typeOf<T>()), value)
 
     private inline fun <reified T> decodeItem(
-      json: kotlinx.serialization.json.Json,
+      decoder: kotlinx.serialization.json.JsonDecoder,
       element: kotlinx.serialization.json.JsonElement,
+      index: Int,
     ): T =
-      json.decodeFromJsonElement(json.serializersModule.serializer(kotlin.reflect.typeOf<T>()), element) as T
+      {{invokerPackage}}.ObjectSerializer.decodeItem(
+        decoder, decoder.serializersModule.serializer(kotlin.reflect.typeOf<T>()), element, index) as T
   }
 {{/ktPositional}}
 }

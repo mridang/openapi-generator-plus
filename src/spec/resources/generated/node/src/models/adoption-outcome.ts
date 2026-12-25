@@ -9,6 +9,7 @@
 
 import { AdoptionResult } from "./adoption-result.js";
 import { Expose, Transform } from "class-transformer";
+import { missingField, readField } from "../decode-path.js";
 import { ObjectSerializer } from "../object-serializer.js";
 
 export class AdoptionOutcome {
@@ -60,7 +61,9 @@ export class AdoptionOutcome {
       const wire = (obj as Record<string, unknown>)["result"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, AdoptionResult);
+        : readField(obj, "result", () =>
+            ObjectSerializer.deserialize(wire, AdoptionResult),
+          );
     },
     { toClassOnly: true },
   )
@@ -90,7 +93,7 @@ export class AdoptionOutcome {
   __validate(): void {
     {
       if (this.result == null) {
-        throw new TypeError("result is required");
+        throw missingField(this.result, "result", "result is required");
       }
     }
   }

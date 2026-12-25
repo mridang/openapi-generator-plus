@@ -45,6 +45,8 @@ __all__ = [
     "CallObserver",
     "CallInfo",
     "CallOutcome",
+    "RetryInfo",
+    "RetryObserver",
     "chain",
     "TransportOptions",
     "ServerConfiguration",
@@ -372,6 +374,8 @@ from petstore_client.call_hook import CallHook as CallHook
 from petstore_client.call_hook import CallObserver as CallObserver
 from petstore_client.call_hook import CallInfo as CallInfo
 from petstore_client.call_hook import CallOutcome as CallOutcome
+from petstore_client.call_hook import RetryInfo as RetryInfo
+from petstore_client.call_hook import RetryObserver as RetryObserver
 from petstore_client.call_hook import chain as chain
 from petstore_client.transport_options import TransportOptions as TransportOptions
 from petstore_client.server_configuration import (

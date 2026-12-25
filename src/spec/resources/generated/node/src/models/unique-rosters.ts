@@ -9,6 +9,7 @@
 
 import { CrewRoster } from "./crew-roster.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { checkItems, invalidField, readField } from "../decode-path.js";
 import { reattachAdditionalProperties } from "../object-serializer.js";
 
 export class UniqueRosters {
@@ -58,9 +59,11 @@ export class UniqueRosters {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["rosters"],
+      readField(obj, "rosters", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["rosters"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -96,9 +99,19 @@ export class UniqueRosters {
       !Array.isArray(this.rosters) &&
       !((this.rosters as unknown) instanceof Set)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["rosters"],
         `rosters must be an array, got ${typeof this.rosters}`,
       );
+    }
+    if (this.rosters != null) {
+      checkItems("rosters", this.rosters as Iterable<unknown>, (__e) => {
+        if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
+          throw new TypeError(
+            `rosters elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
+          );
+        }
+      });
     }
     /**
      * uniqueItems: the declared field type is Set<T>, but deserialization
@@ -113,15 +126,6 @@ export class UniqueRosters {
       Object.assign(this, {
         rosters: new Set(this.rosters as unknown as unknown[]),
       });
-    }
-    if (this.rosters != null) {
-      for (const __e of this.rosters as Iterable<unknown>) {
-        if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
-          throw new TypeError(
-            `rosters elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
-          );
-        }
-      }
     }
   }
 

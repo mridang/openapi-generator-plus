@@ -9,6 +9,7 @@
 
 import { Expose, Transform } from "class-transformer";
 import { Decimal } from "../brand.js";
+import { invalidField } from "../decode-path.js";
 import { decodeStringDecimal } from "../object-serializer.js";
 
 export class NullableBalance {
@@ -93,7 +94,8 @@ export class NullableBalance {
     }
     /* A `type: string` decimal is decoded into a decimal.js Decimal. */
     if (this.balance != null && !Decimal.isDecimal(this.balance)) {
-      throw new TypeError(
+      throw invalidField(
+        ["balance"],
         `balance must be a Decimal, got ${typeof this.balance}`,
       );
     }

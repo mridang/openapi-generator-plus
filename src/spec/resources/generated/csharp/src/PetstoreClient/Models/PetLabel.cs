@@ -66,7 +66,8 @@ public record PetLabel : global::System.Text.Json.Serialization.IJsonOnDeseriali
     {
         if (_label is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "label",
                 "Required property 'label' on PetLabel was null"
             );
         }

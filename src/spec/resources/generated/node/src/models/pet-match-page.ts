@@ -9,6 +9,7 @@
 
 import { Pet } from "./pet.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { checkItems, invalidField, readField } from "../decode-path.js";
 import { reattachAdditionalProperties } from "../object-serializer.js";
 
 export class PetMatchPage {
@@ -62,9 +63,11 @@ export class PetMatchPage {
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["pets"],
+      readField(obj, "pets", () =>
+        reattachAdditionalProperties(
+          value,
+          (obj as Record<string, unknown>)["pets"],
+        ),
       ),
     { toClassOnly: true },
   )
@@ -107,37 +110,44 @@ export class PetMatchPage {
       !Array.isArray(this.pets) &&
       !((this.pets as unknown) instanceof Set)
     ) {
-      throw new TypeError(`pets must be an array, got ${typeof this.pets}`);
+      throw invalidField(
+        ["pets"],
+        `pets must be an array, got ${typeof this.pets}`,
+      );
     }
     if (
       this.owners != null &&
       !Array.isArray(this.owners) &&
       !((this.owners as unknown) instanceof Set)
     ) {
-      throw new TypeError(`owners must be an array, got ${typeof this.owners}`);
+      throw invalidField(
+        ["owners"],
+        `owners must be an array, got ${typeof this.owners}`,
+      );
     }
     if (this.next_cursor != null && typeof this.next_cursor !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["next_cursor"],
         `next_cursor must be a string, got ${typeof this.next_cursor}`,
       );
     }
     if (this.pets != null) {
-      for (const __e of this.pets as Iterable<unknown>) {
+      checkItems("pets", this.pets as Iterable<unknown>, (__e) => {
         if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
           throw new TypeError(
             `pets elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
           );
         }
-      }
+      });
     }
     if (this.owners != null) {
-      for (const __e of this.owners as Iterable<unknown>) {
+      checkItems("owners", this.owners as Iterable<unknown>, (__e) => {
         if (__e != null && typeof __e !== "string") {
           throw new TypeError(
             `owners elements must be strings, got ${typeof __e}`,
           );
         }
-      }
+      });
     }
   }
 

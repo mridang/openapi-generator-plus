@@ -25,7 +25,7 @@
     {
         public override {{typeName}} Read(ref global::System.Text.Json.Utf8JsonReader reader, {{builtin.Type}} typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
-            {{{rawType}}}? value = global::{{packageName}}.ObjectSerializer.ReadJson<{{{rawType}}}>(ref reader, options);
+            {{{rawType}}}? value = global::{{packageName}}.DecodePath.Read<{{{rawType}}}>(ref reader, options);
             return value switch
             {
                 {{#members}}

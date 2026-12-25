@@ -208,6 +208,8 @@ public class TrackEntry extends CatalogEntry {
      */
     @Deprecated
     @JsonProperty("legacyCode")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder legacyCode(String legacyCode) {
       this.legacyCode = legacyCode;
       return this;
@@ -220,6 +222,8 @@ public class TrackEntry extends CatalogEntry {
      * @return this builder
      */
     @JsonProperty("type")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder type(TypeEnum type) {
       this.type = type;
       return this;

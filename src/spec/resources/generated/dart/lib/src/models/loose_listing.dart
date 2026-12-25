@@ -21,15 +21,18 @@ class LooseListing {
   factory LooseListing.fromJson(Map<String, dynamic> json) {
     try {
       return LooseListing(
-        members: json['members'] != null
-            ? deserializeArray(
-                json['members'] as List,
-                (Object? e) => e as Object,
-              )
-            : null,
+        members: decodeAt(
+          'members',
+          () => json['members'] != null
+              ? deserializeArray(
+                  json['members'] as List,
+                  (Object? e) => e as Object,
+                )
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for LooseListing: $e', e);
+      throw invalidValue('LooseListing', e);
     }
   }
 

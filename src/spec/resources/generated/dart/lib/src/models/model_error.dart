@@ -21,11 +21,11 @@ class ModelError {
   factory ModelError.fromJson(Map<String, dynamic> json) {
     try {
       return ModelError(
-        code: readInt32OrNull(json['code']),
-        message: json['message'] as String?,
+        code: decodeAt('code', () => readInt32OrNull(json['code'])),
+        message: decodeAt('message', () => json['message'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for ModelError: $e', e);
+      throw invalidValue('ModelError', e);
     }
   }
 

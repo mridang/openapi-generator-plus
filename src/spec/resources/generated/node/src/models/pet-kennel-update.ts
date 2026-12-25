@@ -9,6 +9,7 @@
 
 import { PetHousingUpdate } from "./pet-housing-update.js";
 import { Expose, Transform } from "class-transformer";
+import { invalidField } from "../decode-path.js";
 import { decodeIntegerField } from "../object-serializer.js";
 
 export class PetKennelUpdate extends PetHousingUpdate {
@@ -96,29 +97,40 @@ export class PetKennelUpdate extends PetHousingUpdate {
   __validate(): void {
     super.__validate();
     if (this.kind != null && typeof this.kind !== "string") {
-      throw new TypeError(`kind must be a string, got ${typeof this.kind}`);
+      throw invalidField(
+        ["kind"],
+        `kind must be a string, got ${typeof this.kind}`,
+      );
     }
     if (this.address != null && typeof this.address !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["address"],
         `address must be a string, got ${typeof this.address}`,
       );
     }
     if (this.doors != null && typeof this.doors !== "number") {
-      throw new TypeError(`doors must be a number, got ${typeof this.doors}`);
+      throw invalidField(
+        ["doors"],
+        `doors must be a number, got ${typeof this.doors}`,
+      );
     }
     if (
       this.doors != null &&
       typeof this.doors === "number" &&
       !Number.isInteger(this.doors)
     ) {
-      throw new TypeError(`doors must be an integer, got ${this.doors}`);
+      throw invalidField(
+        ["doors"],
+        `doors must be an integer, got ${this.doors}`,
+      );
     }
     if (
       this.doors != null &&
       ((this.doors as number) < -2147483648 ||
         (this.doors as number) > 2147483647)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["doors"],
         `doors is outside the 32-bit integer range, got ${this.doors}`,
       );
     }

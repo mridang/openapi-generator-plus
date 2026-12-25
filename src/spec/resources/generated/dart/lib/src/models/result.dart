@@ -18,9 +18,9 @@ class Result {
   /// Creates a [Result] from a JSON map.
   factory Result.fromJson(Map<String, dynamic> json) {
     try {
-      return Result(ok: json['ok'] as bool?);
+      return Result(ok: decodeAt('ok', () => json['ok'] as bool?));
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Result: $e', e);
+      throw invalidValue('Result', e);
     }
   }
 

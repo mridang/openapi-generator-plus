@@ -29,22 +29,23 @@ class Boat extends Vessel {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['registration'] == null) {
-      throw SerializationException(
-        "Missing required field 'registration' for Boat",
-      );
+      throw missingField(json, 'registration', 'Boat');
     }
     try {
       return Boat(
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         vesselType: json.containsKey('vesselType')
-            ? (json['vesselType'] as String?)
+            ? decodeAt('vesselType', () => json['vesselType'] as String?)
             : 'boat',
-        registration: json['registration'] as String,
-        oarCount: readInt32OrNull(json['oarCount']),
+        registration: decodeAt(
+          'registration',
+          () => json['registration'] as String,
+        ),
+        oarCount: decodeAt('oarCount', () => readInt32OrNull(json['oarCount'])),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Boat: $e', e);
+      throw invalidValue('Boat', e);
     }
   }
 

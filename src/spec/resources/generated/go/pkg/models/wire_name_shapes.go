@@ -116,22 +116,22 @@ func (o *WireNameShapes) UnmarshalJSON(data []byte) error {
 	}
 	var out WireNameShapes
 	if value, ok := members["$parent"]; ok {
-		if err := unmarshalValue(value, &out.Parent); err != nil {
+		if err := decodeProperty(value, &out.Parent, "$parent"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["@type"]; ok {
-		if err := unmarshalValue(value, &out.Type); err != nil {
+		if err := decodeProperty(value, &out.Type, "@type"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["a.b"]; ok {
-		if err := unmarshalValue(value, &out.AB); err != nil {
+		if err := decodeProperty(value, &out.AB, "a.b"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["code"]; ok {
-		if err := unmarshalValue(value, &out.Code); err != nil {
+		if err := decodeProperty(value, &out.Code, "code"); err != nil {
 			return err
 		}
 	}

@@ -76,6 +76,16 @@ val transport = TransportOptions.builder().maxRetries(0).build()
 
 `TransportOptions.builder().clock(clock)` injects the clock the SDK reads time from and waits on: a `Clock` (by default `SystemClock`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `CallInfo.clock` is the clock the client was built with, so a call hook that needs the start of a call reads it there. `TransportOptions.builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
+### Idempotency key
+
+Name an idempotency header in the transport options and the SDK adds one generated key to every call whose method is not GET, HEAD, OPTIONS or TRACE. The key is made once per call and every retry sends the same value. A key you send yourself, in the default or the per-call headers, is kept and repeated the same way.
+
+```kotlin statements
+import com.example.petstore.TransportOptions
+
+val transport = TransportOptions.builder().idempotencyHeader("Idempotency-Key").build()
+```
+
 ### Expired tokens
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
@@ -318,6 +328,25 @@ val client = Client.withToken("https://api.example.com", "token", callHook = Ope
 
 `OpenTelemetryCallHook.create(openTelemetry)` uses the instance you give it instead of the global one.
 
+#### Retry notifications
+
+The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications.
+
+```kotlin statements
+import com.example.petstore.CallHook
+import com.example.petstore.CallObserver
+import com.example.petstore.CallOutcome
+import com.example.petstore.RetryInfo
+
+val retryHook = CallHook { call, _ ->
+    object : CallObserver {
+        override fun retry(info: RetryInfo) = println("${call.operationId} attempt ${info.attempt} failed with ${info.statusCode}, waiting ${info.delay}")
+
+        override fun finish(outcome: CallOutcome) = println("${call.operationId} ended with ${outcome.statusCode}")
+    }
+}
+```
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
@@ -536,6 +565,8 @@ Every `ApiException` has `requestMethod` and `requestPath` (the path of the
 request, without its query string) next to `statusCode`, the headers and the
 body, and its string form shows them on a `Request:` line. They are null for an
 exception you built yourself.
+
+When a body fails to decode inside a nested value, the error text ends with the path of the property, such as `items[2].price`.
 
 ### Operations with several success responses
 

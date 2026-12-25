@@ -72,6 +72,15 @@ module Petstore::Client
     # @return [Boolean]
     attr_reader :inject_request_id
 
+    # The name of the header that carries one generated key (a random UUID
+    # version 4) on every call whose method is not GET, HEAD, OPTIONS or TRACE,
+    # such as +Idempotency-Key+. The key is made once per call, before the
+    # call hook starts, and every retry, redirect and replay after a 401 sends the
+    # same value. A header of that name in the default or the per-call headers, in
+    # any case, is kept instead.
+    # @return [String, nil] the header name, or +nil+ when no key is added (the default)
+    attr_reader :idempotency_header
+
     # How many times a failed request is sent again: after a network error
     # that happened before any response, and after a 408, 409, 429 or 5xx
     # (not 501) response. +0+ turns retries off. Waits grow from 0.5 s to a
@@ -138,7 +147,8 @@ module Petstore::Client
     def initialize(verify_ssl:, ca_cert_path:, proxy:, timeout:,
                    follow_redirects:, max_redirects:, user_agent:,
                    default_headers:, inject_request_id:, max_retries: 2, jitter: true, connection: nil,
-                   idle_timeout: 60_000, max_response_bytes: nil, content_decoders: {}, cancellation_token: nil)
+                   idle_timeout: 60_000, max_response_bytes: nil, content_decoders: {}, cancellation_token: nil,
+                   idempotency_header: nil)
       self.class.validate_proxy!(proxy)
       self.class.validate_max_redirects!(max_redirects)
       self.class.validate_connection!(connection, verify_ssl, ca_cert_path, proxy)
@@ -159,6 +169,7 @@ module Petstore::Client
       @max_response_bytes = self.class.validate_max_response_bytes!(max_response_bytes)
       @content_decoders = self.class.validate_content_decoders!(content_decoders)
       @cancellation_token = cancellation_token
+      @idempotency_header = self.class.validate_idempotency_header!(idempotency_header)
       freeze
     end
 
@@ -256,6 +267,21 @@ module Petstore::Client
       end
 
       text.downcase
+    end
+
+    # Validate the name of the idempotency header: +nil+ (no key is added) or an
+    # HTTP header name (RFC 9110 tchar), so the check holds for direct
+    # construction as well as for the builder.
+    # @api private
+    # @param val [String, nil] the header name
+    # @return [String, nil] +val+
+    # @raise [ArgumentError] if it is not +nil+ or a valid header name
+    def self.validate_idempotency_header!(val)
+      return nil if val.nil?
+
+      raise ArgumentError, "Invalid idempotencyHeader: must be a valid HTTP header name (got '#{val}')" unless val.is_a?(String) && val.match?(/\A[A-Za-z0-9!#$%&'*+\-.^_`|~]+\z/)
+
+      val
     end
 
     # Validate a map of content decoders, so the check holds for direct
@@ -375,7 +401,7 @@ module Petstore::Client
         "proxy=#{self.class.redact_url(@proxy).inspect} timeout=#{@timeout.inspect} " \
         "follow_redirects=#{@follow_redirects.inspect} max_redirects=#{@max_redirects.inspect} " \
         "user_agent=#{@user_agent.inspect} default_headers=#{self.class.redact_headers(@default_headers).inspect} " \
-        "inject_request_id=#{@inject_request_id.inspect} max_retries=#{@max_retries.inspect} " \
+        "inject_request_id=#{@inject_request_id.inspect} idempotency_header=#{@idempotency_header.inspect} max_retries=#{@max_retries.inspect} " \
         "jitter=#{@jitter.inspect} " \
         "idle_timeout=#{@idle_timeout.inspect} max_response_bytes=#{@max_response_bytes.inspect} " \
         "content_decoders=#{@content_decoders.keys.inspect}>"
@@ -388,6 +414,7 @@ module Petstore::Client
     # - +verify_ssl+ -- +true+
     # - +follow_redirects+ -- +true+
     # - +inject_request_id+ -- +false+
+    # - +idempotency_header+ -- +nil+ (no key is added)
     # - +timeout+ -- +60_000+ (60 seconds)
     # - +max_retries+ -- +2+
     # - +idle_timeout+ -- +60_000+ (60 seconds)
@@ -406,6 +433,7 @@ module Petstore::Client
         @user_agent = 'petstore_client/2.4.1 (ruby)'
         @default_headers = {} # : Hash[String, String]
         @inject_request_id = false
+        @idempotency_header = nil
         @max_retries = 2
         @jitter = true
         @idle_timeout = 60_000
@@ -509,6 +537,17 @@ module Petstore::Client
         self
       end
 
+      # Set the name of the header that carries one generated key per call (see
+      # {TransportOptions#idempotency_header}).
+      # @param val [String, nil] the header name, such as +Idempotency-Key+, or
+      #   +nil+ to add no key (default)
+      # @return [self]
+      # @raise [ArgumentError] if it is not +nil+ or a valid HTTP header name
+      def idempotency_header(val)
+        @idempotency_header = TransportOptions.validate_idempotency_header!(val)
+        self
+      end
+
       # Set how many times a failed request is sent again (see
       # {TransportOptions#max_retries}).
       # @param val [Integer] the retry count; +0+ disables retries (default +2+)
@@ -588,7 +627,8 @@ module Petstore::Client
           idle_timeout: @idle_timeout,
           max_response_bytes: @max_response_bytes,
           content_decoders: @content_decoders.dup,
-          cancellation_token: @cancellation_token
+          cancellation_token: @cancellation_token,
+          idempotency_header: @idempotency_header
         )
       end
     end

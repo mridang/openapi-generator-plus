@@ -65,7 +65,7 @@ def _parse_timedelta_protobuf(value: datetime.timedelta | str) -> datetime.timed
     """
     if isinstance(value, datetime.timedelta):
         return value
-    if not _DURATION_RE.fullmatch(value):
+    if not isinstance(value, str) or not _DURATION_RE.fullmatch(value):
         raise ValueError(f"Could not parse {value!r} as a protobuf-JSON duration")
     body = value[:-1]
     sign = -1 if body.startswith("-") else 1

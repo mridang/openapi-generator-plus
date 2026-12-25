@@ -37,22 +37,24 @@ class PetKennelUpdate extends PetHousingUpdate {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['kind'] == null) {
-      throw SerializationException(
-        "Missing required field 'kind' for PetKennelUpdate",
-      );
+      throw missingField(json, 'kind', 'PetKennelUpdate');
     }
     try {
       return PetKennelUpdate(
-        kind: json['kind'] as String,
+        kind: decodeAt('kind', () => json['kind'] as String),
         address: json.containsKey('address')
-            ? PatchValue.ofNullable(json['address'] as String?)
+            ? PatchValue.ofNullable(
+                decodeAt('address', () => json['address'] as String?),
+              )
             : const PatchValue.absent(),
         doors: json.containsKey('doors')
-            ? PatchValue.ofNullable(readInt32OrNull(json['doors']))
+            ? PatchValue.ofNullable(
+                decodeAt('doors', () => readInt32OrNull(json['doors'])),
+              )
             : const PatchValue.absent(),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for PetKennelUpdate: $e', e);
+      throw invalidValue('PetKennelUpdate', e);
     }
   }
 

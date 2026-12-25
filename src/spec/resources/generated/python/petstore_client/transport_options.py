@@ -155,6 +155,26 @@ def _content_decoder_name(encoding: str) -> str:
     return encoding.lower()
 
 
+def _assert_valid_idempotency_header(idempotency_header: Optional[str]) -> None:
+    """Reject an idempotency header name that is not ``None`` or an HTTP token (D450).
+
+    Shared by the constructor and the builder so a ``TransportOptions`` built
+    directly cannot carry a name the builder would have refused.
+
+    Raises:
+        ValueError: If the name is not a valid header name.
+    """
+    if idempotency_header is None:
+        return
+    if (
+        not isinstance(idempotency_header, str)
+        or _TOKEN.fullmatch(idempotency_header) is None
+    ):
+        raise ValueError(
+            f"Invalid idempotencyHeader: must be a valid HTTP header name (got '{idempotency_header}')"
+        )
+
+
 def _assert_valid_max_redirects(max_redirects: Optional[int]) -> None:
     """Reject a redirect budget that is not ``None`` or a whole number of at least zero.
 
@@ -437,8 +457,18 @@ class TransportOptions:
     the call.
     """
 
+    idempotency_header: Optional[str] = None
+    """The name of the header that carries a generated idempotency key, or ``None`` for none (the default).
+
+    When set, such as to ``Idempotency-Key``, every call whose method is not
+    GET, HEAD, OPTIONS or TRACE is sent with one generated key, a random UUID version 4.
+    The key is made once per call and every retry, redirect and replay sends the same
+    value. A header of that name you send yourself, in the default or the per-call
+    headers, is kept.
+    """
+
     def __post_init__(self) -> None:
-        """Validate the proxy, the timeout, the retry count, the redirect budget, the body limit and the content decoder names, and make default_headers and content_decoders immutable MappingProxyTypes."""
+        """Validate the proxy, the timeout, the retry count, the redirect budget, the body limit, the idempotency header name and the content decoder names, and make default_headers and content_decoders immutable MappingProxyTypes."""
         _assert_valid_proxy(self.proxy)
         _assert_valid_timeout(self.timeout)
         _assert_valid_max_retries(self.max_retries)
@@ -447,6 +477,7 @@ class TransportOptions:
             object.__setattr__(self, "idle_timeout", None)
         _assert_valid_max_redirects(self.max_redirects)
         _assert_valid_max_response_bytes(self.max_response_bytes)
+        _assert_valid_idempotency_header(self.idempotency_header)
         if not isinstance(self.default_headers, MappingProxyType):
             object.__setattr__(
                 self, "default_headers", MappingProxyType(dict(self.default_headers))
@@ -473,7 +504,8 @@ class TransportOptions:
             f"inject_request_id={self.inject_request_id!r}, "
             f"max_retries={self.max_retries!r}, jitter={self.jitter!r}, idle_timeout={self.idle_timeout!r}, "
             f"max_response_bytes={self.max_response_bytes!r}, "
-            f"content_decoders={list(self.content_decoders)!r})"
+            f"content_decoders={list(self.content_decoders)!r}, "
+            f"idempotency_header={self.idempotency_header!r})"
         )
 
     @classmethod
@@ -500,6 +532,7 @@ class TransportOptionsBuilder:
     - ``idle_timeout`` -- ``60000`` (60 seconds)
     - ``max_response_bytes`` -- ``None`` (no limit)
     - ``content_decoders`` -- none
+    - ``idempotency_header`` -- ``None`` (no key is added)
     - ``user_agent`` -- a package-specific default string
     - All other fields -- ``None`` or empty
 
@@ -528,6 +561,7 @@ class TransportOptionsBuilder:
         self._max_response_bytes: Optional[int] = None
         self._content_decoders: Dict[str, Callable[[bytes], bytes]] = {}
         self._cancellation_token: Optional[CancellationToken] = None
+        self._idempotency_header: Optional[str] = None
 
     def verify_ssl(self, verify_ssl: bool) -> "TransportOptionsBuilder":
         """Enable or disable TLS certificate verification.
@@ -757,6 +791,27 @@ class TransportOptionsBuilder:
         self._cancellation_token = cancellation_token
         return self
 
+    def idempotency_header(
+        self, idempotency_header: Optional[str]
+    ) -> "TransportOptionsBuilder":
+        """Name the header that carries a generated idempotency key.
+
+        See :attr:`TransportOptions.idempotency_header` for the calls that get a key.
+
+        Args:
+            idempotency_header: The header name, such as ``Idempotency-Key``, or
+                ``None`` to add no key (the default).
+
+        Raises:
+            ValueError: If the name is not a valid header name.
+
+        Returns:
+            This builder.
+        """
+        _assert_valid_idempotency_header(idempotency_header)
+        self._idempotency_header = idempotency_header
+        return self
+
     def build(self) -> TransportOptions:
         """Build and return an immutable :class:`TransportOptions` instance.
 
@@ -779,4 +834,5 @@ class TransportOptionsBuilder:
             max_response_bytes=self._max_response_bytes,
             content_decoders=self._content_decoders,
             cancellation_token=self._cancellation_token,
+            idempotency_header=self._idempotency_header,
         )

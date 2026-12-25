@@ -23,6 +23,16 @@ pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<u8>, D::Error>
     STANDARD.decode(&s).map_err(de::Error::custom)
 }
 
+/// One item of a list or a map, decoded where it stands so that a failure is
+/// reported at its index or key.
+struct Decoded(Vec<u8>);
+
+impl<'de> Deserialize<'de> for Decoded {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        deserialize(d).map(Decoded)
+    }
+}
+
 /// Serialize/deserialize `Option<Vec<u8>>` as an optional base64-encoded string.
 pub mod option {
     use super::*;
@@ -57,11 +67,8 @@ pub mod vec {
     }
 
     pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<Vec<u8>>, D::Error> {
-        let strings: Vec<String> = Vec::deserialize(d)?;
-        strings
-            .into_iter()
-            .map(|s| STANDARD.decode(&s).map_err(de::Error::custom))
-            .collect()
+        let items: Vec<Decoded> = Vec::deserialize(d)?;
+        Ok(items.into_iter().map(|item| item.0).collect())
     }
 }
 
@@ -77,15 +84,8 @@ pub mod vec_option {
     }
 
     pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Vec<Vec<u8>>>, D::Error> {
-        let opt: Option<Vec<String>> = Option::deserialize(d)?;
-        match opt {
-            Some(strings) => strings
-                .into_iter()
-                .map(|s| STANDARD.decode(&s).map_err(de::Error::custom))
-                .collect::<Result<Vec<_>, _>>()
-                .map(Some),
-            None => Ok(None),
-        }
+        let opt: Option<Vec<Decoded>> = Option::deserialize(d)?;
+        Ok(opt.map(|items| items.into_iter().map(|item| item.0).collect()))
     }
 }
 
@@ -113,16 +113,8 @@ pub mod map {
     pub fn deserialize<'de, D: Deserializer<'de>>(
         d: D,
     ) -> Result<HashMap<String, Vec<u8>>, D::Error> {
-        let strings: HashMap<String, String> = HashMap::deserialize(d)?;
-        strings
-            .into_iter()
-            .map(|(k, v)| {
-                STANDARD
-                    .decode(&v)
-                    .map(|b| (k, b))
-                    .map_err(de::Error::custom)
-            })
-            .collect()
+        let entries: HashMap<String, Decoded> = HashMap::deserialize(d)?;
+        Ok(entries.into_iter().map(|(k, v)| (k, v.0)).collect())
     }
 }
 
@@ -144,20 +136,8 @@ pub mod map_option {
     pub fn deserialize<'de, D: Deserializer<'de>>(
         d: D,
     ) -> Result<Option<HashMap<String, Vec<u8>>>, D::Error> {
-        let opt: Option<HashMap<String, String>> = Option::deserialize(d)?;
-        match opt {
-            Some(strings) => strings
-                .into_iter()
-                .map(|(k, v)| {
-                    STANDARD
-                        .decode(&v)
-                        .map(|b| (k, b))
-                        .map_err(de::Error::custom)
-                })
-                .collect::<Result<HashMap<_, _>, _>>()
-                .map(Some),
-            None => Ok(None),
-        }
+        let opt: Option<HashMap<String, Decoded>> = Option::deserialize(d)?;
+        Ok(opt.map(|entries| entries.into_iter().map(|(k, v)| (k, v.0)).collect()))
     }
 }
 

@@ -167,9 +167,11 @@ class PetFood(
             val instance: Any =
                 when (discriminator) {
                     "dry" ->
-                        jsonDecoder.json.decodeFromJsonElement(DryFood.serializer(), obj)
+                        com.example.petstore.ObjectSerializer
+                            .decodeVariant(jsonDecoder, DryFood.serializer(), obj)
                     "wet" ->
-                        jsonDecoder.json.decodeFromJsonElement(WetFood.serializer(), obj)
+                        com.example.petstore.ObjectSerializer
+                            .decodeVariant(jsonDecoder, WetFood.serializer(), obj)
                     else -> throw kotlinx.serialization.SerializationException(
                         "Unknown discriminator value '$discriminator' for PetFood",
                     )

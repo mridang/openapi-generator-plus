@@ -58,6 +58,13 @@ defmodule PetstoreClient.ObjectSerializer do
   # rather than left to the parser's default. Every SDK uses the same cap.
   @max_json_depth 1000
 
+  # The key a decode failure carries the path of the failing value under, from
+  # the value up to `deserialize/2`, which takes it off and writes it.
+  @decode_path :__decode_path__
+
+  # A name written into that path as it is; any other name is a quoted key in brackets.
+  @plain_path_name ~r/\A[A-Za-z0-9_-]+\z/
+
   # Returns the maximum nesting depth of `{`/`[` containers in the JSON
   # binary, ignoring characters inside string literals. Cheap pre-flight
   # scan used to refuse a deeply-nested payload before invoking Jason.
@@ -406,7 +413,9 @@ defmodule PetstoreClient.ObjectSerializer do
 
   ## Raises
 
-    `#{inspect(PetstoreClient.Errors.SerializationException)}` if deserialization fails.
+    `#{inspect(PetstoreClient.Errors.SerializationException)}` if deserialization fails. The text of a
+    failure inside a nested value ends with the path of that value, such as
+    `items[2].price`; a failure of the whole body has none.
   """
   @spec deserialize(String.t() | nil, String.t()) :: term()
   def deserialize(nil, _target_type), do: nil
@@ -443,16 +452,81 @@ defmodule PetstoreClient.ObjectSerializer do
   defp convert_guarded(data, target_type) do
     convert_to_type(data, target_type)
   rescue
-    error in [PetstoreClient.Errors.SerializationException] ->
-      reraise error, __STACKTRACE__
-
     error ->
-      reraise PetstoreClient.Errors.SerializationException,
-              [
-                message: "Failed to convert to #{target_type}: #{Exception.message(error)}",
-                cause: error
-              ],
-              __STACKTRACE__
+      {segments, error} = Map.pop(error, @decode_path, [])
+      path = decode_path_text(segments)
+
+      case error do
+        %PetstoreClient.Errors.SerializationException{message: message} ->
+          reraise %{error | message: message <> path}, __STACKTRACE__
+
+        _other ->
+          reraise PetstoreClient.Errors.SerializationException,
+                  [
+                    message:
+                      "Failed to convert to #{target_type}: #{Exception.message(error)}#{path}",
+                    cause: error
+                  ],
+                  __STACKTRACE__
+      end
+  end
+
+  @doc false
+  # Runs the function that decodes the value at `segment` of its container: a
+  # wire name or a map key as a string, a list index as an integer. A failure
+  # records the segment in front of the ones recorded below it, so the path is
+  # complete when it reaches `deserialize/2` (D452). Public because a tuple model
+  # decodes its own elements.
+  @spec decode_at(String.t() | non_neg_integer(), (-> term())) :: term()
+  def decode_at(segment, decode) do
+    decode.()
+  rescue
+    error ->
+      reraise Map.update(error, @decode_path, [segment], &[segment | &1]), __STACKTRACE__
+  end
+
+  # The text a decode failure ends with once its path is known, or an empty
+  # string when there is no path.
+  @spec decode_path_text([String.t() | non_neg_integer()]) :: String.t()
+  defp decode_path_text([]), do: ""
+
+  defp decode_path_text(segments) do
+    path =
+      Enum.reduce(segments, "", fn segment, path ->
+        cond do
+          is_integer(segment) ->
+            "#{path}[#{segment}]"
+
+          not Regex.match?(@plain_path_name, segment) ->
+            path <> "[\"" <> escape_path_name(segment) <> "\"]"
+
+          path == "" ->
+            segment
+
+          true ->
+            path <> "." <> segment
+        end
+      end)
+
+    " (at #{path})"
+  end
+
+  defp escape_path_name(name), do: String.replace(name, ["\\", "\""], &("\\" <> &1))
+
+  # Decodes every item of a list, each at its index.
+  @spec decode_items([term()], String.t()) :: [term()]
+  defp decode_items(items, type) do
+    items
+    |> Enum.with_index()
+    |> Enum.map(fn {item, index} -> decode_at(index, fn -> convert_element(item, type) end) end)
+  end
+
+  # Decodes every value of a map, each at its key.
+  @spec decode_values(map(), String.t()) :: map()
+  defp decode_values(map, type) do
+    Map.new(map, fn {key, value} ->
+      {key, decode_at(to_string(key), fn -> convert_element(value, type) end)}
+    end)
   end
 
   @doc """
@@ -1291,21 +1365,15 @@ defmodule PetstoreClient.ObjectSerializer do
   end
 
   def convert_to_type(data, "Array<" <> rest) when is_list(data) do
-    sub_type = String.trim_trailing(rest, ">")
-    Enum.map(data, fn item -> convert_element(item, sub_type) end)
+    decode_items(data, String.trim_trailing(rest, ">"))
   end
 
   def convert_to_type(data, "MapSet.t(" <> rest) when is_list(data) do
-    sub_type = String.replace_suffix(rest, ")", "")
-    data |> Enum.map(fn item -> convert_element(item, sub_type) end) |> MapSet.new()
+    data |> decode_items(String.replace_suffix(rest, ")", "")) |> MapSet.new()
   end
 
   def convert_to_type(data, "Map<String, " <> rest) when is_map(data) do
-    sub_type = String.trim_trailing(rest, ">")
-
-    Map.new(data, fn {key, value} ->
-      {key, convert_element(value, sub_type)}
-    end)
+    decode_values(data, String.trim_trailing(rest, ">"))
   end
 
   # A container descriptor given the wrong kind of JSON value is a type
@@ -1332,8 +1400,7 @@ defmodule PetstoreClient.ObjectSerializer do
   # descriptor is the bare model name, so simple single-level containers are
   # unchanged.
   def convert_to_type(data, "[" <> rest) when is_list(data) do
-    sub_type = String.replace_suffix(rest, "]", "")
-    Enum.map(data, fn item -> convert_element(item, sub_type) end)
+    decode_items(data, String.replace_suffix(rest, "]", ""))
   end
 
   # An array descriptor ("[Inner]") given a NON-list payload is a type
@@ -1353,11 +1420,7 @@ defmodule PetstoreClient.ObjectSerializer do
   def convert_to_type(data, "[" <> _rest), do: raise_not_a_list(data)
 
   def convert_to_type(data, "%{String.t() => " <> rest) when is_map(data) do
-    sub_type = String.replace_suffix(rest, "}", "")
-
-    Map.new(data, fn {key, value} ->
-      {key, convert_element(value, sub_type)}
-    end)
+    decode_values(data, String.replace_suffix(rest, "}", ""))
   end
 
   def convert_to_type(data, "%{String.t() => " <> _rest), do: raise_not_a_map(data)
@@ -1798,15 +1861,16 @@ defmodule PetstoreClient.ObjectSerializer do
           value = Map.get(data, json_key)
 
           converted =
-            if is_nil(value) do
-              nil
-            else
-              convert_property(value, to_string(type), attr)
-            end
+            decode_at(json_key, fn ->
+              converted =
+                if is_nil(value), do: nil, else: convert_property(value, to_string(type), attr)
 
-          if function_exported?(module, :int32_key?, 1) and module.int32_key?(json_key) do
-            check_int32!(converted, json_key, module)
-          end
+              if function_exported?(module, :int32_key?, 1) and module.int32_key?(json_key) do
+                check_int32!(converted, json_key, module)
+              end
+
+              converted
+            end)
 
           Map.put(acc, attr, converted)
         else
@@ -1852,34 +1916,41 @@ defmodule PetstoreClient.ObjectSerializer do
         data
         |> Enum.reject(fn {key, _v} -> MapSet.member?(declared, key) end)
         |> Map.new(fn {key, value} ->
-          converted =
-            cond do
-              is_nil(value_type) ->
-                floats(value)
-
-              is_nil(value) and nullable ->
-                nil
-
-              is_nil(value) ->
-                raise PetstoreClient.Errors.SerializationException,
-                  message:
-                    "Null additional property '#{key}' for #{inspect(module)}: the value schema is not nullable"
-
-              true ->
-                convert_to_type(value, to_string(value_type))
-            end
-
-          if function_exported?(module, :additional_properties_int32?, 0) do
-            check_int32!(converted, key, module)
-          end
-
-          {key, converted}
+          {key,
+           decode_at(key, fn ->
+             convert_additional_property(value, key, module, value_type, nullable)
+           end)}
         end)
 
       Map.put(transformed, :additional_properties, extras)
     else
       transformed
     end
+  end
+
+  defp convert_additional_property(value, key, module, value_type, nullable) do
+    converted =
+      cond do
+        is_nil(value_type) ->
+          floats(value)
+
+        is_nil(value) and nullable ->
+          nil
+
+        is_nil(value) ->
+          raise PetstoreClient.Errors.SerializationException,
+            message:
+              "Null additional property '#{key}' for #{inspect(module)}: the value schema is not nullable"
+
+        true ->
+          convert_to_type(value, to_string(value_type))
+      end
+
+    if function_exported?(module, :additional_properties_int32?, 0) do
+      check_int32!(converted, key, module)
+    end
+
+    converted
   end
 
   # A `format: int32` value outside -2^31..2^31-1 is refused rather than kept
@@ -1898,18 +1969,14 @@ defmodule PetstoreClient.ObjectSerializer do
   defp assert_required_present(data, module) when is_map(data) do
     if function_exported?(module, :required_fields, 0) do
       Enum.each(module.required_fields(), fn json_key ->
-        cond do
-          not Map.has_key?(data, json_key) ->
-            raise PetstoreClient.Errors.SerializationException,
-              message: "Missing required field '#{json_key}' for #{inspect(module)}"
-
-          is_nil(Map.get(data, json_key)) ->
-            raise PetstoreClient.Errors.SerializationException,
-              message: "Required field '#{json_key}' for #{inspect(module)} must not be null"
-
-          true ->
-            :ok
+        unless Map.has_key?(data, json_key) do
+          raise PetstoreClient.Errors.SerializationException,
+            message: "Missing required field '#{json_key}' for #{inspect(module)}"
         end
+
+        # A missing property has no value to point at, so it fails at the model; a null one fails at
+        # the property.
+        decode_at(json_key, fn -> check_not_null!(Map.get(data, json_key), json_key, module) end)
       end)
     end
 
@@ -1925,6 +1992,13 @@ defmodule PetstoreClient.ObjectSerializer do
 
     :ok
   end
+
+  defp check_not_null!(nil, json_key, module) do
+    raise PetstoreClient.Errors.SerializationException,
+      message: "Required field '#{json_key}' for #{inspect(module)} must not be null"
+  end
+
+  defp check_not_null!(_value, _json_key, _module), do: :ok
 
   @doc false
   @spec parse_ip(term(), 4 | 8) :: :inet.ip_address()

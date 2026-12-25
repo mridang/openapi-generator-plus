@@ -2451,9 +2451,7 @@ class TestRedirectExhaustion:
         assert excinfo.value.status_code in (301, 302, 303, 307, 308)
 
     @pytest.mark.bhv("retries019")
-    def test_the_timeout_budget_starts_afresh_for_every_call(
-        self,
-    ) -> None:
+    def test_the_timeout_budget_starts_afresh_for_every_call(self) -> None:
         from petstore_client.errors import ApiException
 
         responses: list[_FakeResp] = []

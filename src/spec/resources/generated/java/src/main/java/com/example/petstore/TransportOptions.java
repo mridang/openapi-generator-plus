@@ -76,6 +76,7 @@ public final class TransportOptions {
   @Nullable private final CancellationToken cancellationToken;
   private final Clock clock;
   private final boolean jitter;
+  @Nullable private final String idempotencyHeader;
 
   TransportOptions(
       boolean verifySsl,
@@ -109,7 +110,8 @@ public final class TransportOptions {
         contentDecoders,
         null,
         new SystemClock(),
-        true);
+        true,
+        null);
   }
 
   TransportOptions(
@@ -129,9 +131,11 @@ public final class TransportOptions {
       Map<String, ContentDecoder> contentDecoders,
       @Nullable CancellationToken cancellationToken,
       Clock clock,
-      boolean jitter) {
+      boolean jitter,
+      @Nullable String idempotencyHeader) {
     Builder.validateProxy(proxy);
     Builder.validateMaxResponseBytes(maxResponseBytes);
+    Builder.validateIdempotencyHeader(idempotencyHeader);
     Map<String, ContentDecoder> decoders = new LinkedHashMap<>();
     for (Map.Entry<String, ContentDecoder> decoder : contentDecoders.entrySet()) {
       decoders.put(
@@ -155,6 +159,7 @@ public final class TransportOptions {
     this.cancellationToken = cancellationToken;
     this.clock = Objects.requireNonNull(clock, "clock");
     this.jitter = jitter;
+    this.idempotencyHeader = idempotencyHeader;
   }
 
   /**
@@ -189,6 +194,8 @@ public final class TransportOptions {
         + injectRequestId
         + ", maxRetries="
         + maxRetries
+        + ", idempotencyHeader="
+        + idempotencyHeader
         + ", idleTimeout="
         + idleTimeout
         + ", maxResponseBytes="
@@ -356,6 +363,21 @@ public final class TransportOptions {
   }
 
   /**
+   * The name of the header that carries a generated idempotency key, if any.
+   *
+   * <p>When it is set, a call whose method is not GET, HEAD, OPTIONS or TRACE and that carries no
+   * header of that name (in any letter case, in the default or the per-call headers) is sent with
+   * one random UUID in it. The key is made once per call, before the call hook starts, and every
+   * retry, redirect and re-authentication of the call sends the same value.
+   *
+   * @return the header name, or {@code null} to add no key (default)
+   */
+  @Nullable
+  public String getIdempotencyHeader() {
+    return idempotencyHeader;
+  }
+
+  /**
    * The longest a streamed response body may stay silent, in milliseconds.
    *
    * <p>Applies only to a call that returns a stream (a binary operation): the {@link #getTimeout()
@@ -448,6 +470,7 @@ public final class TransportOptions {
    *   <li>{@code injectRequestId} — {@code false}
    *   <li>{@code timeout} — {@code 60000} (60 seconds)
    *   <li>{@code maxRetries} — {@code 2}
+   *   <li>{@code idempotencyHeader} — {@code null} (no key is added)
    *   <li>{@code jitter} — {@code true}
    *   <li>{@code clock} — {@link SystemClock}
    *   <li>{@code idleTimeout} — {@code 60000} (60 seconds)
@@ -475,6 +498,7 @@ public final class TransportOptions {
     @Nullable private CancellationToken cancellationToken = null;
     private Clock clock = new SystemClock();
     private boolean jitter = true;
+    @Nullable private String idempotencyHeader = null;
 
     /**
      * See {@link TransportOptions#getCancellationToken()}.
@@ -516,22 +540,26 @@ public final class TransportOptions {
      */
     private static String validateContentDecoderName(String encoding) {
       Objects.requireNonNull(encoding, "encoding");
-      boolean token = !encoding.isEmpty();
-      for (int i = 0; i < encoding.length(); i++) {
-        char c = encoding.charAt(i);
-        boolean alphanumeric =
-            (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
-        if (!alphanumeric && "!#$%&'*+-.^_`|~".indexOf(c) < 0) {
-          token = false;
-        }
-      }
-      if (!token || "identity".equalsIgnoreCase(encoding)) {
+      if (!isHttpToken(encoding) || "identity".equalsIgnoreCase(encoding)) {
         throw new IllegalArgumentException(
             "Invalid content decoder name: must be an HTTP token other than identity (got '"
                 + encoding
                 + "')");
       }
       return encoding.toLowerCase(Locale.ROOT);
+    }
+
+    /** Whether a text is an HTTP token (RFC 9110 section 5.6.2), the grammar of a header name. */
+    private static boolean isHttpToken(String text) {
+      for (int i = 0; i < text.length(); i++) {
+        char c = text.charAt(i);
+        boolean alphanumeric =
+            (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
+        if (!alphanumeric && "!#$%&'*+-.^_`|~".indexOf(c) < 0) {
+          return false;
+        }
+      }
+      return !text.isEmpty();
     }
 
     /**
@@ -766,6 +794,37 @@ public final class TransportOptions {
     }
 
     /**
+     * Name the header that carries a generated idempotency key.
+     *
+     * <p>See {@link TransportOptions#getIdempotencyHeader()} for which calls get a key.
+     *
+     * @param idempotencyHeader the header name (for example {@code "Idempotency-Key"}), or {@code
+     *     null} to add no key
+     * @return this builder
+     * @throws IllegalArgumentException if {@code idempotencyHeader} is not a valid header name
+     */
+    public Builder idempotencyHeader(@Nullable String idempotencyHeader) {
+      validateIdempotencyHeader(idempotencyHeader);
+      this.idempotencyHeader = idempotencyHeader;
+      return this;
+    }
+
+    /**
+     * Check the name of the idempotency header: {@code null} or an HTTP token.
+     *
+     * @param idempotencyHeader the name as supplied
+     * @throws IllegalArgumentException if the name is not an HTTP token
+     */
+    private static void validateIdempotencyHeader(@Nullable String idempotencyHeader) {
+      if (idempotencyHeader != null && !isHttpToken(idempotencyHeader)) {
+        throw new IllegalArgumentException(
+            "Invalid idempotencyHeader: must be a valid HTTP header name (got '"
+                + idempotencyHeader
+                + "')");
+      }
+    }
+
+    /**
      * Enable or disable automatic {@code X-Request-ID} header injection.
      *
      * @param injectRequestId {@code true} to inject, {@code false} to skip (default)
@@ -833,7 +892,8 @@ public final class TransportOptions {
           contentDecoders,
           cancellationToken,
           clock,
-          jitter);
+          jitter,
+          idempotencyHeader);
     }
   }
 }

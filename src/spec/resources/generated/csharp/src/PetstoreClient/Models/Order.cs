@@ -37,10 +37,7 @@ public record Order
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
-                ref reader,
-                options
-            );
+            string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "placed" => StatusEnum.Placed,

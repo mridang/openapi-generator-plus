@@ -125,7 +125,7 @@ func (o *Moments) UnmarshalJSON(data []byte) error {
 	}
 	var out Moments
 	if value, ok := members["label"]; ok {
-		if err := unmarshalValue(value, &out.Label); err != nil {
+		if err := decodeProperty(value, &out.Label, "label"); err != nil {
 			return err
 		}
 	}
@@ -134,10 +134,10 @@ func (o *Moments) UnmarshalJSON(data []byte) error {
 		/* A typed extra decodes like an element of a map of the same type:
 		 * a null is rejected unless the value schema is nullable. */
 		if isJSONNull(value) {
-			return fmt.Errorf("additional property '%s' must not be null in Moments", key)
+			return atProperty(fmt.Errorf("additional property '%s' must not be null in Moments", key), key)
 		}
 		var extra DateTime
-		if err := unmarshalValue(value, &extra); err != nil {
+		if err := decodeProperty(value, &extra, key); err != nil {
 			return err
 		}
 		if out.AdditionalProperties == nil {

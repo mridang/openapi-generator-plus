@@ -87,14 +87,14 @@ func (o *AttachPetFilesRequest) UnmarshalJSON(data []byte) error {
 	var out AttachPetFilesRequest
 	if value, ok := members["file"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'file' must not be null in AttachPetFilesRequest")
+			return atProperty(fmt.Errorf("required field 'file' must not be null in AttachPetFilesRequest"), "file")
 		}
-		if err := unmarshalValue(value, &out.File); err != nil {
+		if err := decodeProperty(value, &out.File, "file"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["caption"]; ok {
-		if err := unmarshalValue(value, &out.Caption); err != nil {
+		if err := decodeProperty(value, &out.Caption, "caption"); err != nil {
 			return err
 		}
 	}

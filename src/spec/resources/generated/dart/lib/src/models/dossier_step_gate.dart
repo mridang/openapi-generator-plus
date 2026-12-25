@@ -18,9 +18,11 @@ class DossierStepGate {
   /// Creates a [DossierStepGate] from a JSON map.
   factory DossierStepGate.fromJson(Map<String, dynamic> json) {
     try {
-      return DossierStepGate(condition: json['condition'] as String?);
+      return DossierStepGate(
+        condition: decodeAt('condition', () => json['condition'] as String?),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for DossierStepGate: $e', e);
+      throw invalidValue('DossierStepGate', e);
     }
   }
 

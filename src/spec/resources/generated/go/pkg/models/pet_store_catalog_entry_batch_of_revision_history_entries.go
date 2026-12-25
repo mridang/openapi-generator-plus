@@ -72,7 +72,7 @@ func (o *PetStoreCatalogEntryBatchOfRevisionHistoryEntries) UnmarshalJSON(data [
 	}
 	var out PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 	if value, ok := members["entries"]; ok {
-		if err := unmarshalValue(value, &out.Entries); err != nil {
+		if err := decodeProperty(value, &out.Entries, "entries"); err != nil {
 			return err
 		}
 	}

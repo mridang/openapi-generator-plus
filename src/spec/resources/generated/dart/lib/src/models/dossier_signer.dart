@@ -18,9 +18,11 @@ class DossierSigner {
   /// Creates a [DossierSigner] from a JSON map.
   factory DossierSigner.fromJson(Map<String, dynamic> json) {
     try {
-      return DossierSigner(initials: json['initials'] as String?);
+      return DossierSigner(
+        initials: decodeAt('initials', () => json['initials'] as String?),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for DossierSigner: $e', e);
+      throw invalidValue('DossierSigner', e);
     }
   }
 

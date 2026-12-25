@@ -132,6 +132,8 @@ public class DossierOrigin {
      * @return this builder
      */
     @JsonProperty("system")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder system(SystemEnum system) {
       this.system = system;
       return this;

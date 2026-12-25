@@ -9,6 +9,7 @@
 
 import { Vessel } from "./vessel.js";
 import { Expose, Transform } from "class-transformer";
+import { invalidField, missingField } from "../decode-path.js";
 import { decodeIntegerField } from "../object-serializer.js";
 
 export class Ship extends Vessel {
@@ -94,24 +95,31 @@ export class Ship extends Vessel {
     super.__validate();
     {
       if (this.registration == null) {
-        throw new TypeError("registration is required");
+        throw missingField(
+          this.registration,
+          "registration",
+          "registration is required",
+        );
       }
       if (this.tonnage == null) {
-        throw new TypeError("tonnage is required");
+        throw missingField(this.tonnage, "tonnage", "tonnage is required");
       }
     }
     if (this.vesselType != null && typeof this.vesselType !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["vesselType"],
         `vesselType must be a string, got ${typeof this.vesselType}`,
       );
     }
     if (this.registration != null && typeof this.registration !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["registration"],
         `registration must be a string, got ${typeof this.registration}`,
       );
     }
     if (this.tonnage != null && typeof this.tonnage !== "number") {
-      throw new TypeError(
+      throw invalidField(
+        ["tonnage"],
         `tonnage must be a number, got ${typeof this.tonnage}`,
       );
     }
@@ -120,14 +128,18 @@ export class Ship extends Vessel {
       typeof this.tonnage === "number" &&
       !Number.isInteger(this.tonnage)
     ) {
-      throw new TypeError(`tonnage must be an integer, got ${this.tonnage}`);
+      throw invalidField(
+        ["tonnage"],
+        `tonnage must be an integer, got ${this.tonnage}`,
+      );
     }
     if (
       this.tonnage != null &&
       ((this.tonnage as number) < -2147483648 ||
         (this.tonnage as number) > 2147483647)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["tonnage"],
         `tonnage is outside the 32-bit integer range, got ${this.tonnage}`,
       );
     }

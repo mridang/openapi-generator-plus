@@ -18,9 +18,9 @@ class Runtime {
   /// Creates a [Runtime] from a JSON map.
   factory Runtime.fromJson(Map<String, dynamic> json) {
     try {
-      return Runtime(path: json['path'] as String?);
+      return Runtime(path: decodeAt('path', () => json['path'] as String?));
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Runtime: $e', e);
+      throw invalidValue('Runtime', e);
     }
   }
 

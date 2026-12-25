@@ -93,6 +93,8 @@ public class Car extends Vehicle {
      * @return this builder
      */
     @JsonProperty("vehicleType")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder vehicleType(String vehicleType) {
       this.vehicleType = vehicleType;
       return this;
@@ -105,6 +107,8 @@ public class Car extends Vehicle {
      * @return this builder
      */
     @JsonProperty("plate")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder plate(String plate) {
       this.plate = plate;
       return this;
@@ -117,6 +121,8 @@ public class Car extends Vehicle {
      * @return this builder
      */
     @JsonProperty("doorCount")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder doorCount(Integer doorCount) {
       this.doorCount = doorCount;
       return this;

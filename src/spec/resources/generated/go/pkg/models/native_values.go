@@ -246,7 +246,7 @@ func (o *NativeValues) UnmarshalJSON(data []byte) error {
 		}
 	}
 	if value, ok := members["addresses"]; ok {
-		if err := unmarshalValue(value, &out.Addresses); err != nil {
+		if err := decodeProperty(value, &out.Addresses, "addresses"); err != nil {
 			return err
 		}
 	}
@@ -271,22 +271,22 @@ func (o *NativeValues) UnmarshalJSON(data []byte) error {
 		}
 	}
 	if value, ok := members["wait"]; ok {
-		if err := unmarshalValue(value, &out.Wait); err != nil {
+		if err := decodeProperty(value, &out.Wait, "wait"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["since"]; ok {
-		if err := unmarshalValue(value, &out.Since); err != nil {
+		if err := decodeProperty(value, &out.Since, "since"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["host"]; ok {
-		if err := unmarshalValue(value, &out.Host); err != nil {
+		if err := decodeProperty(value, &out.Host, "host"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["contact"]; ok {
-		if err := unmarshalValue(value, &out.Contact); err != nil {
+		if err := decodeProperty(value, &out.Contact, "contact"); err != nil {
 			return err
 		}
 	}

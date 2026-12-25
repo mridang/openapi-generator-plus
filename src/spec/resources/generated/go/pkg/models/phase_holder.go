@@ -72,7 +72,7 @@ func (o *PhaseHolder) UnmarshalJSON(data []byte) error {
 	}
 	var out PhaseHolder
 	if value, ok := members["phase"]; ok {
-		if err := unmarshalValue(value, &out.Phase); err != nil {
+		if err := decodeProperty(value, &out.Phase, "phase"); err != nil {
 			return err
 		}
 	}

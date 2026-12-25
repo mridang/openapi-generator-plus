@@ -747,7 +747,6 @@ test('a success response is decoded by the decoder for the status code actually 
     expect($union->asReservationReceipt()?->receiptCode)->toBe('C1');
 })->group('misc114');
 
-/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a UUID not in canonical form is refused with a type error when built or as a parameter', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '{}');
 
@@ -841,6 +840,7 @@ test('a date-time response header that is not rfc3339 raises a serialization err
         ->toThrow(SerializationException::class, "Response header 'X-Expires-At' is not a valid date-time: 'soon'");
 })->group('headers801');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a header declared on a 404 response is read in its declared type whatever the case of its name, and an absent one stays empty', function (): void {
     $headers = GetMemo404ResponseHeaders::from(new ResponseHeaders(['x-request-id' => 'r1', 'RETRY-AFTER' => '7']));
 
@@ -850,6 +850,7 @@ test('a header declared on a 404 response is read in its declared type whatever 
     expect(GetMemo404ResponseHeaders::from(new ResponseHeaders([]))->retryAfter)->toBeNull();
 })->group('headers802');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a header declared on a 5XX response is read in its declared type, and an absent one stays empty', function (): void {
     $headers = GetMemoServerResponseHeaders::from(new ResponseHeaders(['x-trace-id' => 't1']));
 

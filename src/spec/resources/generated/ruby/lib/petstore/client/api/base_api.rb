@@ -13,6 +13,7 @@ require 'uri'
 require 'cgi/escape'
 require 'json'
 require 'base64'
+require 'securerandom'
 require 'stringio'
 require 'English'
 
@@ -230,6 +231,7 @@ module Petstore::Client
         headers.merge!(header_params)
         call_headers = option_of(request_options, :headers)
         merge_call_headers(headers, call_headers) if call_headers
+        add_idempotency_key(headers, method)
         own_headers = call_headers || {}
         # A 401 to the caller's own Authorization says nothing about the
         # authenticator's credential, so nothing is renewed and nothing is sent again.
@@ -241,6 +243,8 @@ module Petstore::Client
         # whose headers are rebuilt, so what the hook changed is kept as a delta
         # and applied to each of them again.
         call_hook = @config.call_hook
+        # An observer may also respond to +retry+, which _CallObserver does not ask for.
+        # @type var observer: untyped
         observer = nil
         before = nil
         if call_hook
@@ -269,6 +273,8 @@ module Petstore::Client
           call_options = transport_call_options(request_options)
           call_options = remaining_deadline(call_options, started_at)
           call_options = call_options.merge(idle_timeout: idle_timeout) if stream && !idle_timeout.nil?
+          # The retry notification is optional: an observer without it is told nothing.
+          call_options = call_options.merge(on_retry: observer.method(:retry)) if observer.respond_to?(:retry)
           sent_at = ::Petstore::Client.clock_of(@api_client).monotonic
           response = send_call(stream, method, url, request_headers, serialized_body, fresh_headers, call_options)
           if response.status_code == 401 && renewable_auth.respond_to?(:invalidate_access_token) && replayable_body?(serialized_body)
@@ -551,6 +557,19 @@ module Petstore::Client
       end
 
       private
+
+      # Gives a new call its generated idempotency key when the transport options
+      # name a header for it and the caller sends none of that name. The key goes
+      # into the headers every attempt is built from, so each of them repeats it.
+      def add_idempotency_key(headers, method)
+        client = @api_client
+        return unless client.is_a?(::Petstore::Client::DefaultApiClient)
+
+        name = client.idempotency_header_for(method)
+        return if name.nil? || headers.keys.any? { |existing| existing.casecmp?(name) }
+
+        headers[name] = SecureRandom.uuid
+      end
 
       # The query of a +request+ call as the Hash the pipeline encodes: a string,
       # number or boolean value, or a list of those; a +nil+ value is left out.

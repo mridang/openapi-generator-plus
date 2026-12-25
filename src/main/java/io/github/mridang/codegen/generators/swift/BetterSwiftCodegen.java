@@ -466,6 +466,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             filePlan.add("call_hook.mustache", srcDir, "CallHook.swift");
             filePlan.add("call_info.mustache", srcDir, "CallInfo.swift");
             filePlan.add("call_outcome.mustache", srcDir, "CallOutcome.swift");
+            filePlan.add("retry_info.mustache", srcDir, "RetryInfo.swift");
             filePlan.add("api_response.mustache", srcDir, "ApiHttpResponse.swift");
             filePlan.add("api_result.mustache", srcDir, "ApiResult.swift");
             filePlan.add("api_stream_response.mustache", srcDir, "ApiStreamResponse.swift");
@@ -946,11 +947,12 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 .form("encodeOpen", "nullable", "self.%{name}.map { try ObjectSerializer.encode")
                 .form("encodeClose", "*", "(self.%{name})")
                 .form("encodeClose", "nullable", "($0) }")
-                .form("decodeOpen", "*", "try ObjectSerializer.decode")
+                .form("decodeOpen", "*",
+                        "try container.decode(String.self, forKey: .%{name}, through: ObjectSerializer.decode")
                 .form("decodeOpen", "nullable",
-                        "try container.decode(String?.self, forKey: .%{name}).map { try ObjectSerializer.decode")
-                .form("decodeClose", "*", "(try container.decode(String.self, forKey: .%{name}))")
-                .form("decodeClose", "nullable", "($0) }");
+                        "try container.decode(String?.self, forKey: .%{name}, through: { try $0.map(ObjectSerializer.decode")
+                .form("decodeClose", "*", ")")
+                .form("decodeClose", "nullable", ") })");
     }
 
     @Override

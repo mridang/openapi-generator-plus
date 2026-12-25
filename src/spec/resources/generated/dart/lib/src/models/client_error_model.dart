@@ -18,9 +18,11 @@ class ClientErrorModel {
   /// Creates a [ClientErrorModel] from a JSON map.
   factory ClientErrorModel.fromJson(Map<String, dynamic> json) {
     try {
-      return ClientErrorModel(reason: json['reason'] as String?);
+      return ClientErrorModel(
+        reason: decodeAt('reason', () => json['reason'] as String?),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for ClientErrorModel: $e', e);
+      throw invalidValue('ClientErrorModel', e);
     }
   }
 

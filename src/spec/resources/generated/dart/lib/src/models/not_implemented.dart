@@ -18,9 +18,11 @@ class NotImplemented {
   /// Creates a [NotImplemented] from a JSON map.
   factory NotImplemented.fromJson(Map<String, dynamic> json) {
     try {
-      return NotImplemented(reason: json['reason'] as String?);
+      return NotImplemented(
+        reason: decodeAt('reason', () => json['reason'] as String?),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for NotImplemented: $e', e);
+      throw invalidValue('NotImplemented', e);
     }
   }
 

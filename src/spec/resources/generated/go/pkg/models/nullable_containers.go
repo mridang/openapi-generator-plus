@@ -112,25 +112,25 @@ func (o *NullableContainers) UnmarshalJSON(data []byte) error {
 	}
 	var out NullableContainers
 	if value, ok := members["labels"]; ok {
-		if err := unmarshalValue(value, &out.Labels); err != nil {
+		if err := decodeProperty(value, &out.Labels, "labels"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["tags"]; ok {
-		if err := unmarshalValue(value, &out.Tags); err != nil {
+		if err := decodeProperty(value, &out.Tags, "tags"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["aliases"]; ok {
-		if err := unmarshalValue(value, &out.Aliases); err != nil {
+		if err := decodeProperty(value, &out.Aliases, "aliases"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["counters"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'counters' must not be null in NullableContainers")
+			return atProperty(fmt.Errorf("required field 'counters' must not be null in NullableContainers"), "counters")
 		}
-		if err := unmarshalValue(value, &out.Counters); err != nil {
+		if err := decodeProperty(value, &out.Counters, "counters"); err != nil {
 			return err
 		}
 	}

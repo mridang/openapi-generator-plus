@@ -18,9 +18,9 @@ class TextChoice {
   /// Creates a [TextChoice] from a JSON map.
   factory TextChoice.fromJson(Map<String, dynamic> json) {
     try {
-      return TextChoice(text: json['text'] as String?);
+      return TextChoice(text: decodeAt('text', () => json['text'] as String?));
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for TextChoice: $e', e);
+      throw invalidValue('TextChoice', e);
     }
   }
 

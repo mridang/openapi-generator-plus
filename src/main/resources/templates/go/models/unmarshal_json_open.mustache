@@ -4,16 +4,16 @@
 		/* A typed extra decodes like an element of a map of the same type:
 		 * a null is rejected unless the value schema is nullable. */
 		if isJSONNull(value) {
-			return fmt.Errorf("additional property '%s' must not be null in {{classname}}", key)
+			return atProperty(fmt.Errorf("additional property '%s' must not be null in {{classname}}", key), key)
 		}
 {{/vendorExtensions.go.when.nonNullExtras}}
 {{#vendorExtensions.go.when.byteExtras}}
 		if err := checkBase64(key, value); err != nil {
-			return err
+			return atProperty(err, key)
 		}
 {{/vendorExtensions.go.when.byteExtras}}
 		var extra {{{additionalPropertiesType}}}
-		if err := unmarshalValue(value, &extra); err != nil {
+		if err := decodeProperty(value, &extra, key); err != nil {
 			return err
 		}
 		if out.AdditionalProperties == nil {

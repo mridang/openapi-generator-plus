@@ -30,13 +30,13 @@ class WireNameShapes {
   factory WireNameShapes.fromJson(Map<String, dynamic> json) {
     try {
       return WireNameShapes(
-        parent: json['\$parent'] as String?,
-        type: json['@type'] as String?,
-        ab: json['a.b'] as String?,
-        code: json['code'] as String?,
+        parent: decodeAt('\$parent', () => json['\$parent'] as String?),
+        type: decodeAt('@type', () => json['@type'] as String?),
+        ab: decodeAt('a.b', () => json['a.b'] as String?),
+        code: decodeAt('code', () => json['code'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for WireNameShapes: $e', e);
+      throw invalidValue('WireNameShapes', e);
     }
   }
 

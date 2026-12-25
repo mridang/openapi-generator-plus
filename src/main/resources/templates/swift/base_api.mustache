@@ -26,6 +26,14 @@ final class NoAuth: Authenticator, @unchecked Sendable {
     func cookieParams() -> [String: String] { return [:] }
 }
 
+/// The methods that are safe to repeat, so a call with one of them never gets a
+/// generated idempotency key.
+private let safeMethods: Set<String> = [
+{{#idempotency.safeMethods}}
+    "{{{.}}}",
+{{/idempotency.safeMethods}}
+]
+
 /// Base class for all API classes. Provides the `invokeAPI` method that
 /// handles URL construction, header selection, body serialization, request
 /// dispatch, and response deserialization.
@@ -218,6 +226,13 @@ public class BaseApi: @unchecked Sendable {
             started = clock.uptime()
         }
 
+        /// What the transport calls before the wait of each retry, or nil when
+        /// nothing observes the call. An error of the observer is swallowed.
+        var onRetry: (@Sendable (RetryInfo) -> Void)? {
+            guard let observer = observer else { return nil }
+            return { try? observer.retry($0) }
+        }
+
         /// Runs `body` and tells the observer how it ended: `describe` gives the
         /// status and the headers of a result, and an error thrown by `body` is
         /// reported and rethrown as it is.
@@ -279,13 +294,13 @@ public class BaseApi: @unchecked Sendable {
     private func send(
         method: String, url: String, headers: [String: String], body: Any?,
         refresh: (@Sendable () async throws -> [String: String])?,
-        timeout: Int? = nil, maxRetries: Int? = nil
+        timeout: Int? = nil, maxRetries: Int? = nil, onRetry: (@Sendable (RetryInfo) -> Void)? = nil
     ) async throws -> ApiHttpResponse {
         do {
             if let client = apiClient as? DefaultApiClient {
-                return try await client.sendRequest(
+                return try await client.sendObserved(
                     method: method, url: url, headers: headers, body: body, noRedirect: false,
-                    refreshHeaders: refresh, timeout: timeout, maxRetries: maxRetries)
+                    refreshHeaders: refresh, timeout: timeout, maxRetries: maxRetries, onRetry: onRetry)
             }
             return try await apiClient.sendRequest(method: method, url: url, headers: headers, body: body)
         } catch let error as ApiException {
@@ -542,7 +557,8 @@ public class BaseApi: @unchecked Sendable {
          * while waiting is replaced. */
         var response = try await send(
             method: params.method, url: requestURL, headers: headers, body: serializedBody,
-            refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries)
+            refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries,
+            onRetry: run.onRetry)
 
         /* A 401 with a challenge the challenge authenticator (HTTP Digest)
          * accepts is answered: the request is replayed once with the answer. */
@@ -552,7 +568,8 @@ public class BaseApi: @unchecked Sendable {
             headers = Self.mergeHeaders(headers, overriding: ["Authorization": answer])
             response = try await send(
                 method: params.method, url: requestURL, headers: headers, body: serializedBody,
-                refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries)
+                refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries,
+            onRetry: run.onRetry)
         }
 
         /* A revoked or rotated token keeps failing while it is cached. On a 401
@@ -571,7 +588,8 @@ public class BaseApi: @unchecked Sendable {
                 headers = Self.mergeHeaders(headers, overriding: fresh)
                 response = try await send(
                     method: params.method, url: requestURL, headers: headers, body: serializedBody,
-                    refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries)
+                    refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries,
+            onRetry: run.onRetry)
             }
         }
 
@@ -821,6 +839,7 @@ public class BaseApi: @unchecked Sendable {
 
         /* Inject trace context */
         TraceContextUtil.injectTraceContext(headers: &headers)
+        addIdempotencyKey(method: params.method, to: &headers)
         try run.begin(params: params, target: requestURL, headers: &headers)
 
         /* Serialize body -- multipart/form-data is handled separately so that
@@ -881,6 +900,16 @@ public class BaseApi: @unchecked Sendable {
             sentHeaders: sentHeaders)
     }
 
+    /// Gives the call its one idempotency key (D450) when the transport names a
+    /// header for it, the method is not a safe one and no header of that name is
+    /// there. The key goes into the headers every send of the call starts from,
+    /// so each retry, redirect and replay after a 401 repeats it.
+    private func addIdempotencyKey(method: String, to headers: inout [String: String]) {
+        guard let name = apiClient.idempotencyHeader, !safeMethods.contains(method.uppercased()),
+            !headers.keys.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame })
+        else { return }
+        headers[name] = UUID().uuidString.lowercased()
+    }
 
     /// The most of an error body a stream call reads before it raises the error.
     private static let streamErrorBodyLimit = 64 * 1024
@@ -906,7 +935,7 @@ public class BaseApi: @unchecked Sendable {
         try Self.validatePerCall(timeout: params.timeout, maxRetries: params.maxRetries, rawQuery: params.rawQuery)
         let call = try await prepareCall(params, run: run)
         var headers = call.headers
-        var response = try await sendStream(call, headers: headers, params: params)
+        var response = try await sendStream(call, headers: headers, params: params, onRetry: run.onRetry)
 
         /* The Digest answer of a buffered call: the refused response is closed
          * unread and the request is sent once more with the answer. */
@@ -915,7 +944,7 @@ public class BaseApi: @unchecked Sendable {
         {
             response.close()
             headers = Self.mergeHeaders(headers, overriding: ["Authorization": answer])
-            response = try await sendStream(call, headers: headers, params: params)
+            response = try await sendStream(call, headers: headers, params: params, onRetry: run.onRetry)
         }
 
         /* The 401 replay of a buffered call: the refused response is closed
@@ -927,7 +956,7 @@ public class BaseApi: @unchecked Sendable {
             if call.isReplayable, let fresh = try await Self.renewedHeaders(invalidating) {
                 response.close()
                 headers = Self.mergeHeaders(headers, overriding: fresh)
-                response = try await sendStream(call, headers: headers, params: params)
+                response = try await sendStream(call, headers: headers, params: params, onRetry: run.onRetry)
             }
         }
 
@@ -951,7 +980,8 @@ public class BaseApi: @unchecked Sendable {
     /// transport (which retries and re-applies the authentication headers) or
     /// through the one the caller supplied, which sees exactly one call.
     private func sendStream(
-        _ call: PreparedCall, headers: [String: String], params: InvokeAPIParams
+        _ call: PreparedCall, headers: [String: String], params: InvokeAPIParams,
+        onRetry: (@Sendable (RetryInfo) -> Void)?
     ) async throws -> ApiStreamResponse {
         do {
             if let client = apiClient as? DefaultApiClient {
@@ -959,7 +989,7 @@ public class BaseApi: @unchecked Sendable {
                     method: call.method, url: call.url, headers: headers, body: call.body,
                     timeout: params.timeout, maxRetries: params.maxRetries,
                     idleTimeout: params.idleTimeout, refreshHeaders: call.refresh,
-                    acceptCompression: params.acceptCompression)
+                    acceptCompression: params.acceptCompression, onRetry: onRetry)
             }
             return try await apiClient.sendStreaming(
                 method: call.method, url: call.url, headers: headers, body: call.body,

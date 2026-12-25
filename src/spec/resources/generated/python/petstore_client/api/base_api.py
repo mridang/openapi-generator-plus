@@ -49,13 +49,14 @@ from ..default_api_client import (
     DefaultApiClient,
     RequestHandle,
     _IDEMPOTENT_METHODS,
+    _has_header,
     _is_tls_failure,
     _merge_headers,
     _remove_header,
     _retry_delay,
     _should_retry,
 )
-from ..call_hook import CallInfo, CallObserver, CallOutcome
+from ..call_hook import CallInfo, CallObserver, CallOutcome, RetryInfo, RetryObserver
 from ..configuration import Configuration
 from .._constraint_validator import validate_request_body
 from ..object_serializer import ObjectSerializer
@@ -698,6 +699,13 @@ class BaseApi:
             None if "authorization" in call_header_names else effective_auth
         )
 
+        # Made once for the call, so the call hook sees it and every attempt sends the same key (D450).
+        idempotency_headers = (
+            self._api_client._idempotency_headers(method)
+            if isinstance(self._api_client, DefaultApiClient)
+            else {}
+        )
+
         async def build_headers(replay: bool = False) -> Dict[str, str]:
             """Build the request headers from scratch, authentication included.
 
@@ -768,6 +776,9 @@ class BaseApi:
                     if answer is not None:
                         auth_names.add("authorization")
                         _merge_headers(headers, {"Authorization": answer})
+            for name, value in idempotency_headers.items():
+                if not _has_header(headers, name):
+                    headers[name] = value
             inject_trace_context(headers)
             if hook_set or hook_removed:
                 for name in hook_removed:
@@ -950,6 +961,7 @@ class BaseApi:
                         call_timeout,
                         call_max_retries,
                         idle_timeout,
+                        observer,
                     )
                 except NetworkException as error:
                     error._with_request(method, request_path)
@@ -992,6 +1004,7 @@ class BaseApi:
                     renewable_auth,
                     call_timeout,
                     call_max_retries,
+                    observer,
                 )
             except NetworkException as error:
                 error._with_request(method, request_path)
@@ -1222,6 +1235,7 @@ class BaseApi:
         auth: Optional[Authenticator],
         call_timeout: Optional[int] = None,
         call_max_retries: Optional[int] = None,
+        observer: Optional[CallObserver] = None,
     ) -> ApiHttpResponse:
         """Send the request, retrying and re-authenticating as the policy says.
 
@@ -1249,6 +1263,7 @@ class BaseApi:
             call_timeout,
             call_max_retries,
             send,
+            observer,
         )
 
     async def _send_stream_with_policy(
@@ -1262,6 +1277,7 @@ class BaseApi:
         call_timeout: Optional[int] = None,
         call_max_retries: Optional[int] = None,
         idle_timeout: Optional[int] = None,
+        observer: Optional[CallObserver] = None,
     ) -> ApiStreamResponse:
         """:meth:`_send_with_policy` for a stream: everything up to the response headers.
 
@@ -1286,6 +1302,7 @@ class BaseApi:
             call_timeout,
             call_max_retries,
             send,
+            observer,
         )
 
     async def _send_under_policy(
@@ -1298,6 +1315,7 @@ class BaseApi:
         call_timeout: Optional[int],
         call_max_retries: Optional[int],
         send: Callable[[Dict[str, str], Optional[float]], Awaitable[_Resp]],
+        observer: Optional[CallObserver],
     ) -> _Resp:
         client = self._api_client
         replayable = _is_replayable(body)
@@ -1334,6 +1352,7 @@ class BaseApi:
             attempts,
             deadline,
             send_recorded,
+            observer,
         )
         invalidate = getattr(auth, "invalidate_access_token", None)
         if (
@@ -1362,6 +1381,7 @@ class BaseApi:
                 attempts,
                 deadline,
                 send,
+                observer,
             )
         if (
             response.status_code == 401
@@ -1385,6 +1405,7 @@ class BaseApi:
                     attempts,
                     deadline,
                     send,
+                    observer,
                 )
         return response
 
@@ -1404,6 +1425,7 @@ class BaseApi:
         attempts: _Attempts,
         deadline: Optional[float],
         send: Callable[[Dict[str, str], Optional[float]], Awaitable[_Resp]],
+        observer: Optional[CallObserver],
     ) -> _Resp:
         """Send the request, sending it again after a retryable failure.
 
@@ -1415,6 +1437,8 @@ class BaseApi:
         end-to-end ``deadline``; otherwise the last outcome stands. A timeout
         is the budget running out, so it is not retried. ``attempts`` counts the
         retries of the whole call, the replay after a ``401`` included.
+        An ``observer`` that takes retry notifications is told of each retry
+        before its wait; the replay after a ``401`` numbers its attempts from 1.
         """
         client = self._api_client
         clock = clock_of(client)
@@ -1425,7 +1449,9 @@ class BaseApi:
             else None
         )
         current = headers
+        number = 0
         while True:
+            number += 1
             attempt = attempts.used
             response: Optional[_Resp] = None
             failure: Optional[NetworkException] = None
@@ -1469,6 +1495,20 @@ class BaseApi:
                 raise failure
             if response is not None:
                 self._discard(response)
+            if isinstance(observer, RetryObserver):
+                try:
+                    observer.retry(
+                        RetryInfo(
+                            attempt=number,
+                            delay=timedelta(seconds=delay),
+                            status_code=response.status_code
+                            if response is not None
+                            else 0,
+                            error=failure,
+                        )
+                    )
+                except Exception:
+                    pass
             await clock.asleep(delay)
             attempts.used += 1
             current = await rebuild_headers()

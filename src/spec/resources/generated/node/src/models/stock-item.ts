@@ -10,6 +10,7 @@
 import { Availability } from "./availability.js";
 import { Priority } from "./priority.js";
 import { Expose, Transform } from "class-transformer";
+import { invalidField, missingField } from "../decode-path.js";
 import { ObjectSerializer, decodeWithSource } from "../object-serializer.js";
 
 export class StockItem {
@@ -65,7 +66,8 @@ export class StockItem {
    * Quantity grid as an array of integer arrays
    */
   @Expose({ name: "matrix" })
-  /* An array, set or map of integers: each element is read from its exact digits. */
+  /* A container of integers, or one with a map of models, is decoded by the serializer: each
+   * integer is read from its exact digits, and each model is built from its own entry. */
   @Transform(
     ({ obj }) =>
       decodeWithSource(obj, "matrix", (x: unknown) =>
@@ -109,7 +111,7 @@ export class StockItem {
   __validate(): void {
     {
       if (this.priority == null) {
-        throw new TypeError("priority is required");
+        throw missingField(this.priority, "priority", "priority is required");
       }
     }
     if (
@@ -117,12 +119,16 @@ export class StockItem {
       !Array.isArray(this.matrix) &&
       !((this.matrix as unknown) instanceof Set)
     ) {
-      throw new TypeError(`matrix must be an array, got ${typeof this.matrix}`);
+      throw invalidField(
+        ["matrix"],
+        `matrix must be an array, got ${typeof this.matrix}`,
+      );
     }
     if (this.priority != null) {
       const priorityValues = Object.values(Priority);
       if (!(priorityValues as readonly unknown[]).includes(this.priority)) {
-        throw new TypeError(
+        throw invalidField(
+          ["priority"],
           `Unexpected value '${String(this.priority)}' for enum Priority`,
         );
       }
@@ -132,7 +138,8 @@ export class StockItem {
       if (
         !(availabilityValues as readonly unknown[]).includes(this.availability)
       ) {
-        throw new TypeError(
+        throw invalidField(
+          ["availability"],
           `Unexpected value '${String(this.availability)}' for enum Availability`,
         );
       }

@@ -201,7 +201,9 @@ import Testing
       _ = try ObjectSerializer.deserialize("{\"foodType\":\"raw\"}", as: PetFood.self)
     }
     let cause = String(describing: error?.cause)
-        #expect(cause.replacingOccurrences(of: "\\'", with: "'").contains("Unknown discriminator value 'raw' for PetFood"))
+    #expect(
+      cause.replacingOccurrences(of: "\\'", with: "'").contains(
+        "Unknown discriminator value 'raw' for PetFood"))
   }
 
   // bhv: unions020
@@ -547,10 +549,10 @@ import Testing
   /* The merged object of an anyOf is written in the order of the variants and of their properties, not sorted. */
   // bhv: langswift106
   @Test(
-    "the merged object of an any of is written in the order of the variants and of their properties")
+    "the merged object of an any of is written in the order of the variants and of their properties"
+  )
   func testTheMergedObjectOfAnAnyOfIsWrittenInTheOrderOfTheVariantsAndOfTheirProperties() throws {
-    let json =
-      "{\"drugName\":\"a\",\"dosage\":\"d\",\"procedureName\":\"p\",\"durationMinutes\":5}"
+    let json = "{\"drugName\":\"a\",\"dosage\":\"d\",\"procedureName\":\"p\",\"durationMinutes\":5}"
     let decoded = try #require(try ObjectSerializer.deserialize(json, as: PetTreatment.self))
     #expect(try ObjectSerializer.serialize(decoded) == json)
 
@@ -560,8 +562,7 @@ import Testing
       ]))
     #expect(
       try ObjectSerializer.serialize(reversed)
-        == "{\"procedureName\":\"p\",\"durationMinutes\":5,\"drugName\":\"a\",\"dosage\":\"d\"}"
-    )
+        == "{\"procedureName\":\"p\",\"durationMinutes\":5,\"drugName\":\"a\",\"dosage\":\"d\"}")
   }
 
   /* A wrapper built from a value that is not one of its variants is refused, as one built from none is. */

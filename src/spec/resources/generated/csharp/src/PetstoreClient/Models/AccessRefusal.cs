@@ -59,7 +59,8 @@ public record AccessRefusal : global::System.Text.Json.Serialization.IJsonOnDese
     {
         if (_error is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "error",
                 "Required property 'error' on AccessRefusal was null"
             );
         }

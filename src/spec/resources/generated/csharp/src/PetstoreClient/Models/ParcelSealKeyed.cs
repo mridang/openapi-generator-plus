@@ -62,7 +62,8 @@ public record ParcelSealKeyed : global::System.Text.Json.Serialization.IJsonOnDe
     {
         if (_key is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "key",
                 "Required property 'key' on ParcelSealKeyed was null"
             );
         }

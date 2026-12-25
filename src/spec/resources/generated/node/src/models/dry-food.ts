@@ -9,6 +9,7 @@
 
 import { Expose, Transform } from "class-transformer";
 import { Decimal } from "../brand.js";
+import { invalidField, missingField } from "../decode-path.js";
 import { decodePlainNumber } from "../object-serializer.js";
 
 export class DryFood {
@@ -97,29 +98,33 @@ export class DryFood {
   __validate(): void {
     {
       if (this.weightKg == null) {
-        throw new TypeError("weightKg is required");
+        throw missingField(this.weightKg, "weightKg", "weightKg is required");
       }
     }
     if (this.foodType != null && typeof this.foodType !== "string") {
-      throw new TypeError(
+      throw invalidField(
+        ["foodType"],
         `foodType must be a string, got ${typeof this.foodType}`,
       );
     }
     if (this.weightKg != null && typeof this.weightKg !== "number") {
-      throw new TypeError(
+      throw invalidField(
+        ["weightKg"],
         `weightKg must be a number, got ${typeof this.weightKg}`,
       );
     }
     /* A JSON number too large for a double (1e400) decodes to Infinity. */
     if (this.weightKg != null && !Number.isFinite(this.weightKg)) {
-      throw new TypeError(
+      throw invalidField(
+        ["weightKg"],
         `weightKg must be a finite number, got ${this.weightKg}`,
       );
     }
     /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
      * decoded into a decimal.js Decimal from the number's exact text. */
     if (this.pricePerKg != null && !Decimal.isDecimal(this.pricePerKg)) {
-      throw new TypeError(
+      throw invalidField(
+        ["pricePerKg"],
         `pricePerKg must be a Decimal, got ${typeof this.pricePerKg}`,
       );
     }

@@ -62,19 +62,25 @@ class DossierLifetime {
   factory DossierLifetime.fromJson(Map<String, dynamic> json) {
     try {
       return DossierLifetime(
-        seconds: json['seconds'] != null
-            ? DossierSeconds.fromJson(json['seconds'])
-            : null,
+        seconds: decodeAt(
+          'seconds',
+          () => json['seconds'] != null
+              ? DossierSeconds.fromJson(json['seconds'])
+              : null,
+        ),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         channels: json.containsKey('channels')
-            ? (json['channels'] != null
-                  ? deserializeArray(
-                      json['channels'] as List,
-                      (Object? e) =>
-                          DossierLifetimeChannelsEnum.fromJson(e as String),
-                    )
-                  : null)
+            ? decodeAt(
+                'channels',
+                () => json['channels'] != null
+                    ? deserializeArray(
+                        json['channels'] as List,
+                        (Object? e) =>
+                            DossierLifetimeChannelsEnum.fromJson(e as String),
+                      )
+                    : null,
+              )
             : const <DossierLifetimeChannelsEnum>[
                 DossierLifetimeChannelsEnum.portal,
                 DossierLifetimeChannelsEnum.event,
@@ -82,7 +88,7 @@ class DossierLifetime {
               ],
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for DossierLifetime: $e', e);
+      throw invalidValue('DossierLifetime', e);
     }
   }
 

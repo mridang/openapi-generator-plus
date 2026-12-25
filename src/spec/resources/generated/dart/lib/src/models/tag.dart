@@ -22,11 +22,11 @@ class Tag {
   factory Tag.fromJson(Map<String, dynamic> json) {
     try {
       return Tag(
-        id: readInt64OrNull(json['id']),
-        name: json['name'] as String?,
+        id: decodeAt('id', () => readInt64OrNull(json['id'])),
+        name: decodeAt('name', () => json['name'] as String?),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Tag: $e', e);
+      throw invalidValue('Tag', e);
     }
   }
 

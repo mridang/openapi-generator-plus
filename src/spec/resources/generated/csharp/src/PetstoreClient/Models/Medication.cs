@@ -65,7 +65,8 @@ public record Medication : global::System.Text.Json.Serialization.IJsonOnDeseria
     {
         if (_drugName is null)
         {
-            throw new System.Text.Json.JsonException(
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "drugName",
                 "Required property 'drugName' on Medication was null"
             );
         }

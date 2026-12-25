@@ -36,10 +36,7 @@ internal sealed class DossierStepKindConverter : JsonConverter<DossierStepKind>
         JsonSerializerOptions options
     )
     {
-        string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
-            ref reader,
-            options
-        );
+        string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
         {
             "review" => DossierStepKind.Review,

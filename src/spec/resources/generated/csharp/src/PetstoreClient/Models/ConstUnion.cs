@@ -43,11 +43,11 @@ public abstract record ConstUnion
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "thread_item" => global::PetstoreClient.ObjectSerializer.ReadJson<ConstChildA>(
+                    "thread_item" => global::PetstoreClient.DecodePath.Read<ConstChildA>(
                         raw,
                         options
                     ),
-                    "other_item" => global::PetstoreClient.ObjectSerializer.ReadJson<ConstChildB>(
+                    "other_item" => global::PetstoreClient.DecodePath.Read<ConstChildB>(
                         raw,
                         options
                     ),

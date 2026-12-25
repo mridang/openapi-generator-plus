@@ -54,6 +54,11 @@ import io.ktor.client.plugins.pluginOrNull
  * @property injectRequestId Whether to auto-inject an `X-Request-ID` header with a unique UUID on
  *   every request. Useful for distributed tracing and log correlation. The header is only injected
  *   if the caller has not already set one.
+ * @property idempotencyHeader The name of the idempotency header, or `null` (the default) to send
+ *   none. When set, every call whose method is not GET, HEAD, OPTIONS or TRACE and that carries no
+ *   header of that name, in any letter case, gets one generated UUID version 4 as its key. The key
+ *   is made once per call, before the call hook starts, and every retry, redirect hop and replay
+ *   after a `401` sends the same value.
  * @property httpClient Optional caller-supplied Ktor [HttpClient]. When set, the SDK sends every
  *   request through it, keeps its own timeout, redirect, user-agent and header defaults applied on
  *   top, and never closes it: the caller owns its lifecycle. It cannot be combined with
@@ -101,6 +106,7 @@ class TransportOptions private constructor(
     val userAgent: String?,
     val defaultHeaders: Map<String, String>,
     val injectRequestId: Boolean,
+    val idempotencyHeader: String?,
     val httpClient: HttpClient?,
     val maxRetries: Int,
     val idleTimeout: Long?,
@@ -136,6 +142,7 @@ class TransportOptions private constructor(
      * - `verifySsl` - `true`
      * - `followRedirects` - `true`
      * - `injectRequestId` - `false`
+     * - `idempotencyHeader` - `null` (no key is sent)
      * - `timeout` - `60000` (60 seconds)
      * - `maxRetries` - `2`
      * - `idleTimeout` - `60000` (60 seconds)
@@ -154,6 +161,7 @@ class TransportOptions private constructor(
         private var userAgent: String? = "petstore-client/2.4.1 (kotlin)"
         private val defaultHeaders: MutableMap<String, String> = mutableMapOf()
         private var injectRequestId: Boolean = false
+        private var idempotencyHeader: String? = null
         private var httpClient: HttpClient? = null
         private var maxRetries: Int = 2
         private var idleTimeout: Long? = 60_000L
@@ -176,14 +184,16 @@ class TransportOptions private constructor(
             decoder: (ByteArray) -> ByteArray,
         ): Builder =
             apply {
-                val token =
-                    encoding.isNotEmpty() &&
-                        encoding.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "!#$%&'*+-.^_`|~" }
-                require(token && !encoding.equals("identity", ignoreCase = true)) {
+                require(isToken(encoding) && !encoding.equals("identity", ignoreCase = true)) {
                     "Invalid content decoder name: must be an HTTP token other than identity (got '$encoding')"
                 }
                 contentDecoders[encoding.lowercase(java.util.Locale.ROOT)] = decoder
             }
+
+        // A token of RFC 9110 section 5.6.2, the grammar of a header name and of an encoding name.
+        private fun isToken(text: String): Boolean =
+            text.isNotEmpty() &&
+                text.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "!#$%&'*+-.^_`|~" }
 
         private var cancellationToken: kotlinx.coroutines.Job? = null
         private var clock: Clock = SystemClock
@@ -311,6 +321,23 @@ class TransportOptions private constructor(
          * @return this builder
          */
         fun injectRequestId(injectRequestId: Boolean): Builder = apply { this.injectRequestId = injectRequestId }
+
+        /**
+         * Name the header that carries a generated idempotency key.
+         *
+         * See [TransportOptions.idempotencyHeader] for which calls get a key.
+         *
+         * @param idempotencyHeader the header name, for example `Idempotency-Key`, or `null` for no key
+         * @return this builder
+         * @throws IllegalArgumentException if [idempotencyHeader] is not a valid HTTP header name
+         */
+        fun idempotencyHeader(idempotencyHeader: String?): Builder =
+            apply {
+                require(idempotencyHeader == null || isToken(idempotencyHeader)) {
+                    "Invalid idempotencyHeader: must be a valid HTTP header name (got '$idempotencyHeader')"
+                }
+                this.idempotencyHeader = idempotencyHeader
+            }
 
         /**
          * Use a caller-supplied Ktor [HttpClient] as the transport.
@@ -442,6 +469,7 @@ class TransportOptions private constructor(
                 userAgent,
                 defaultHeaders.toMap(),
                 injectRequestId,
+                idempotencyHeader,
                 httpClient,
                 maxRetries,
                 idleTimeout,
@@ -469,7 +497,8 @@ class TransportOptions private constructor(
         return "TransportOptions(verifySsl=$verifySsl, caCertPath=$caCertPath, " +
             "proxy=${proxy?.let { maskUserInfo(it) }}, timeout=$timeout, " +
             "followRedirects=$followRedirects, maxRedirects=$maxRedirects, userAgent=$userAgent, " +
-            "defaultHeaders=$headers, injectRequestId=$injectRequestId, maxRetries=$maxRetries, " +
+            "defaultHeaders=$headers, injectRequestId=$injectRequestId, " +
+            "idempotencyHeader=$idempotencyHeader, maxRetries=$maxRetries, " +
             "idleTimeout=$idleTimeout, maxResponseBytes=$maxResponseBytes, " +
             "contentDecoders=${contentDecoders.keys})"
     }

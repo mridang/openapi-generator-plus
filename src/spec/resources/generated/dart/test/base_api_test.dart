@@ -10137,6 +10137,383 @@ void main() {
         expect(hook.infos.single.url, equals('https://api.example.com/items'));
       },
     );
+
+    test(
+      'the observer is told of each retry before its wait with the attempt the wait the status and the error',
+      tags: ['hooks026'],
+      () async {
+        final log = <String>[];
+        final waits = <Duration>[];
+        final hook = _RetryHook('hook', log);
+        final client = _ScriptedApiClient([
+          _reply(
+            503,
+            headers: ResponseHeaders.fromMap({'retry-after-ms': '250'}),
+          ),
+          const NetworkException(message: 'connection reset'),
+          _reply(200),
+        ]);
+        final api = _HookedApi(
+          client,
+          hook,
+          onWait: (delay) {
+            log.add('wait');
+            waits.add(delay);
+          },
+        );
+
+        await api.invokeApi(method: 'GET', path: '/x');
+
+        expect(
+          log,
+          equals([
+            'start hook',
+            'retry hook',
+            'wait',
+            'retry hook',
+            'wait',
+            'finish hook',
+          ]),
+        );
+        final [first, second] = hook.retries;
+        expect(first.attempt, equals(1));
+        expect(first.delay, equals(const Duration(milliseconds: 250)));
+        expect(first.statusCode, equals(503));
+        expect(first.error, isNull);
+        expect(second.attempt, equals(2));
+        expect(second.statusCode, equals(0));
+        expect(
+          second.error,
+          isA<NetworkException>().having(
+            (e) => e.message,
+            'message',
+            'connection reset',
+          ),
+        );
+        expect(waits, equals([first.delay, second.delay]));
+
+        final streamed = _RetryHook('stream', []);
+        final opened = await _HookedApi(
+          _ScriptedStreamingClient('application/octet-stream', [1], [503, 200]),
+          streamed,
+        ).invokeApiForStream(method: 'GET', path: '/blob', maxRetries: 1);
+        await opened.data!.close();
+        expect(streamed.retries.single.attempt, equals(1));
+        expect(streamed.retries.single.statusCode, equals(503));
+      },
+    );
+
+    test(
+      'a call that is not retried a redirect a 401 replay and a retry the budget refuses give no retry notification',
+      tags: ['hooks027'],
+      () async {
+        Future<_RetryHook> observed(
+          List<ApiHttpResponse> script,
+          int sends, {
+          Authenticator? authenticator,
+          int? timeout,
+        }) async {
+          final hook = _RetryHook('hook', []);
+          final client = _ScriptedApiClient(script);
+          try {
+            await _HookedApi(
+              client,
+              hook,
+              authenticator: authenticator,
+            ).invokeApi(method: 'GET', path: '/x', timeout: timeout);
+          } on ApiException catch (_) {
+            /* Some of the calls end in their error. */
+          }
+          expect(client.sentHeaders, hasLength(sends));
+          return hook;
+        }
+
+        expect((await observed([_reply(200)], 1)).retries, isEmpty);
+        expect((await observed([_reply(404)], 1)).retries, isEmpty);
+        expect(
+          (await observed(
+            [_reply(401), _reply(200)],
+            2,
+            authenticator: _RotatingAuth(),
+          )).retries,
+          isEmpty,
+        );
+        final late = _reply(
+          503,
+          headers: ResponseHeaders.fromMap({'retry-after': '30'}),
+        );
+        expect((await observed([late], 1, timeout: 5000)).retries, isEmpty);
+
+        final failing = await observed([
+          _reply(503),
+          _reply(503),
+          _reply(503),
+        ], 3);
+        expect(failing.retries.map((info) => info.attempt), equals([1, 2]));
+
+        /* The replay after a 401 is a send of its own, so its attempts count from 1 again. */
+        final replayed = await observed(
+          [_reply(503), _reply(401), _reply(503), _reply(200)],
+          4,
+          authenticator: _RotatingAuth(),
+        );
+        expect(replayed.retries.map((info) => info.attempt), equals([1, 1]));
+
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        final paths = <String>[];
+        server.listen((request) {
+          paths.add(request.uri.path);
+          if (request.uri.path == '/a') {
+            request.response
+              ..statusCode = 302
+              ..headers.set('location', '/b');
+          }
+          request.response.close();
+        });
+        try {
+          final redirected = _RetryHook('hook', []);
+          await _HookedApi(
+            DefaultApiClient(),
+            redirected,
+            baseUrl: 'http://localhost:${server.port}',
+          ).invokeApi(method: 'GET', path: '/a');
+          expect(paths, equals(['/a', '/b']));
+          expect(redirected.retries, isEmpty);
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'an error thrown by the retry notification is swallowed and a chain tells its observers in the order of the hooks',
+      tags: ['hooks028'],
+      () async {
+        final broken = StateError('observer broke');
+        final single = _RetryHook('hook', [], failure: broken);
+        final client = _ScriptedApiClient([
+          _reply(503),
+          _reply(503),
+          _reply(200),
+        ]);
+
+        final response = await _HookedApi(
+          client,
+          single,
+        ).invokeApi(method: 'GET', path: '/x');
+
+        expect(response.statusCode, equals(200));
+        expect(single.retries, hasLength(2));
+
+        final log = <String>[];
+        final plain = _RecordingHook();
+        final first = _RetryHook('a', log, failure: broken);
+        final last = _RetryHook('z', log);
+        await _HookedApi(
+          _ScriptedApiClient([_reply(503), _reply(200)]),
+          chainCallHooks([first, plain, last]),
+        ).invokeApi(method: 'GET', path: '/x');
+
+        expect(
+          log,
+          equals([
+            'start a',
+            'start z',
+            'retry a',
+            'retry z',
+            'finish z',
+            'finish a',
+          ]),
+        );
+        expect(last.retries.single, same(first.retries.single));
+        expect(plain.outcomes.single.statusCode, equals(200));
+      },
+    );
+  });
+
+  group('BaseApi idempotency key', () {
+    const name = 'Idempotency-Key';
+    late HttpServer server;
+    late List<int> statuses;
+    late List<Map<String, List<String>>> seen;
+
+    setUp(() async {
+      seen = [];
+      statuses = [];
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        final headers = <String, List<String>>{};
+        request.headers.forEach((key, values) => headers[key] = values);
+        seen.add(headers);
+        await request.drain<void>();
+        final status = statuses.isEmpty ? 200 : statuses.removeAt(0);
+        request.response.statusCode = status;
+        if (status == 307) {
+          request.response.headers.set(
+            'location',
+            'http://127.0.0.1:${server.port}/moved',
+          );
+        }
+        await request.response.close();
+      });
+    });
+
+    tearDown(() => server.close(force: true));
+
+    List<String?> keys() => [
+      for (final headers in seen) headers[name.toLowerCase()]?.join(' + '),
+    ];
+
+    _HookedApi apiOf(
+      TransportOptionsBuilder options, {
+      CallHook? hook,
+      Authenticator? authenticator,
+      Map<String, String> defaultHeaders = const {},
+    }) => _HookedApi(
+      DefaultApiClient(transportOptions: options.build()),
+      hook,
+      authenticator: authenticator,
+      defaultHeaders: defaultHeaders,
+      baseUrl: 'http://localhost:${server.port}',
+    );
+
+    TransportOptionsBuilder named() =>
+        TransportOptionsBuilder().idempotencyHeader(name);
+
+    test(
+      'a call gets one generated idempotency key and every retry redirect and 401 replay sends it again',
+      tags: ['retries066'],
+      () async {
+        for (final script in [
+          [503, 503, 200],
+          [307, 200],
+          [401, 200],
+        ]) {
+          seen.clear();
+          statuses = List.of(script);
+          final hook = _RecordingHook();
+
+          await apiOf(
+            named().injectRequestId(true),
+            hook: hook,
+            authenticator: _RotatingAuth(),
+          ).invokeApi(method: 'POST', path: '/x');
+
+          final key = keys().first;
+          expect(keys(), equals(List.filled(script.length, key)));
+          expect(
+            key,
+            matches(
+              RegExp(
+                r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+              ),
+            ),
+          );
+          expect(hook.seen.single[name], equals(key));
+          if (script.first == 503) {
+            expect(
+              seen.map((headers) => headers['x-request-id']!.single).toSet(),
+              hasLength(3),
+            );
+          }
+        }
+
+        /* The hook may replace the key, and its own value is then the one repeated. */
+        seen.clear();
+        statuses = [503, 200];
+        final replacing = _RecordingHook(
+          edit: (headers) => headers[name] = 'from-hook',
+        );
+        await apiOf(
+          named(),
+          hook: replacing,
+        ).invokeApi(method: 'POST', path: '/x');
+        expect(keys(), equals(['from-hook', 'from-hook']));
+
+        /* A request to an endpoint the document does not describe is a call like any other. */
+        seen.clear();
+        statuses = [503, 200];
+        final told = _RetryHook('request', []);
+        await apiOf(
+          named(),
+          hook: told,
+        ).invokeRequest(method: 'post', path: '/x', body: {'a': 1});
+        expect(keys(), hasLength(2));
+        expect(keys().toSet().single, isNotNull);
+        expect(told.retries.single.statusCode, equals(503));
+
+        /* A credential header stays a credential when it is named as the idempotency header. */
+        seen.clear();
+        statuses = [307, 200];
+        await apiOf(
+          TransportOptionsBuilder().idempotencyHeader('Authorization'),
+        ).invokeApi(method: 'POST', path: '/x');
+        expect(
+          seen.map((headers) => headers.containsKey('authorization')),
+          equals([true, false]),
+        );
+      },
+    );
+
+    test(
+      'an idempotency key of the caller is kept in any case of its name and repeated on every retry',
+      tags: ['retries067'],
+      () async {
+        final mine = {name.toUpperCase(): 'mine'};
+        for (final (transport, config, call) in [
+          (mine, const <String, String>{}, const <String, String>{}),
+          (const <String, String>{}, mine, const <String, String>{}),
+          (const <String, String>{}, const <String, String>{}, mine),
+        ]) {
+          seen.clear();
+          statuses = [503, 503, 200];
+          final hook = _RecordingHook();
+
+          await apiOf(
+            named().defaultHeaders(transport),
+            hook: hook,
+            defaultHeaders: config,
+          ).invokeApi(method: 'POST', path: '/x', callHeaders: call);
+
+          expect(keys(), equals(['mine', 'mine', 'mine']));
+          expect(hook.seen.single.keys, isNot(contains(name)));
+        }
+      },
+    );
+
+    test(
+      'no idempotency key is added without the option or to a safe method and each call gets a new one',
+      tags: ['retries068'],
+      () async {
+        Future<List<String?>> keysOf(
+          String method,
+          TransportOptionsBuilder options,
+        ) async {
+          seen.clear();
+          final api = apiOf(options);
+          await api.invokeApi(method: method, path: '/x');
+          await api.invokeApi(method: method, path: '/x');
+          return keys();
+        }
+
+        expect(
+          await keysOf('POST', TransportOptionsBuilder()),
+          equals([null, null]),
+        );
+        for (final safe in ['GET', 'HEAD', 'OPTIONS', 'TRACE', 'get']) {
+          expect(
+            await keysOf(safe, named()),
+            equals([null, null]),
+            reason: safe,
+          );
+        }
+        for (final method in ['POST', 'PUT', 'PATCH', 'DELETE']) {
+          final sent = await keysOf(method, named());
+          expect(sent, isNot(contains(null)), reason: method);
+          expect(sent.toSet(), hasLength(2), reason: method);
+        }
+      },
+    );
   });
 }
 
@@ -10149,6 +10526,7 @@ class _HookedApi extends BaseApi {
     super.authenticator,
     String baseUrl = 'https://api.example.com',
     Map<String, String> defaultHeaders = const {},
+    this.onWait,
   }) : super(
          apiClient: client,
          config: ConfigurationBuilder()
@@ -10158,8 +10536,40 @@ class _HookedApi extends BaseApi {
              .build(),
        );
 
+  final void Function(Duration delay)? onWait;
+
   @override
-  Future<void> sleepBeforeRetry(Duration delay) async {}
+  Future<void> sleepBeforeRetry(Duration delay) async => onWait?.call(delay);
+}
+
+/// A hook whose observer also takes retry notifications; every step is written
+/// to [log] with its [name].
+class _RetryHook implements CallHook, RetryObserver {
+  _RetryHook(this.name, this.log, {this.failure});
+
+  final String name;
+  final List<String> log;
+  final Object? failure;
+  final List<RetryInfo> retries = [];
+
+  @override
+  CallObserver? start(CallInfo info, Map<String, String> headers) {
+    log.add('start $name');
+    return this;
+  }
+
+  @override
+  void retry(RetryInfo info) {
+    log.add('retry $name');
+    retries.add(info);
+    final error = failure;
+    if (error != null) {
+      throw error;
+    }
+  }
+
+  @override
+  void finish(CallOutcome outcome) => log.add('finish $name');
 }
 
 /// A hook that records what it is told and can edit the headers or fail.

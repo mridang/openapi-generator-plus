@@ -73,9 +73,9 @@ func (o *CrewRoster) UnmarshalJSON(data []byte) error {
 	var out CrewRoster
 	if value, ok := members["names"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'names' must not be null in CrewRoster")
+			return atProperty(fmt.Errorf("required field 'names' must not be null in CrewRoster"), "names")
 		}
-		if err := unmarshalValue(value, &out.Names); err != nil {
+		if err := decodeProperty(value, &out.Names, "names"); err != nil {
 			return err
 		}
 	}

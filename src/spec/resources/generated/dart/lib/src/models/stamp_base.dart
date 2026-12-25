@@ -19,9 +19,9 @@ class StampBase {
   /// Creates a [StampBase] from a JSON map.
   factory StampBase.fromJson(Map<String, dynamic> json) {
     try {
-      return StampBase(id: json['id'] as String?);
+      return StampBase(id: decodeAt('id', () => json['id'] as String?));
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for StampBase: $e', e);
+      throw invalidValue('StampBase', e);
     }
   }
 

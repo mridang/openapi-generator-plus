@@ -87,6 +87,8 @@ public class TreeNode {
      * @return this builder
      */
     @JsonProperty("value")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder value(String value) {
       this.value = value;
       return this;

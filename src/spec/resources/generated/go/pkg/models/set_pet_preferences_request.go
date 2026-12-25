@@ -242,69 +242,69 @@ func (o *SetPetPreferencesRequest) UnmarshalJSON(data []byte) error {
 	var out SetPetPreferencesRequest
 	if value, ok := members["nickname"]; ok {
 		if isJSONNull(value) {
-			return fmt.Errorf("required field 'nickname' must not be null in SetPetPreferencesRequest")
+			return atProperty(fmt.Errorf("required field 'nickname' must not be null in SetPetPreferencesRequest"), "nickname")
 		}
-		if err := unmarshalValue(value, &out.Nickname); err != nil {
+		if err := decodeProperty(value, &out.Nickname, "nickname"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["tags"]; ok {
-		if err := unmarshalValue(value, &out.Tags); err != nil {
+		if err := decodeProperty(value, &out.Tags, "tags"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["note"]; ok {
-		if err := unmarshalValue(value, &out.Note); err != nil {
+		if err := decodeProperty(value, &out.Note, "note"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["renewalDate"]; ok {
-		if err := unmarshalValue(value, &out.RenewalDate); err != nil {
+		if err := decodeProperty(value, &out.RenewalDate, "renewalDate"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["reminder"]; ok {
-		if err := unmarshalValue(value, &out.Reminder); err != nil {
+		if err := decodeProperty(value, &out.Reminder, "reminder"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["intervalDays"]; ok {
-		if err := unmarshalValue(value, &out.IntervalDays); err != nil {
+		if err := decodeProperty(value, &out.IntervalDays, "intervalDays"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["ratio"]; ok {
-		if err := unmarshalValue(value, &out.Ratio); err != nil {
+		if err := decodeProperty(value, &out.Ratio, "ratio"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["urgent"]; ok {
-		if err := unmarshalValue(value, &out.Urgent); err != nil {
+		if err := decodeProperty(value, &out.Urgent, "urgent"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["snooze"]; ok {
-		if err := unmarshalValue(value, &out.Snooze); err != nil {
+		if err := decodeProperty(value, &out.Snooze, "snooze"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["route"]; ok {
-		if err := unmarshalValue(value, &out.Route); err != nil {
+		if err := decodeProperty(value, &out.Route, "route"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["aliases"]; ok {
-		if err := unmarshalValue(value, &out.Aliases); err != nil {
+		if err := decodeProperty(value, &out.Aliases, "aliases"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["limits"]; ok {
-		if err := unmarshalValue(value, &out.Limits); err != nil {
+		if err := decodeProperty(value, &out.Limits, "limits"); err != nil {
 			return err
 		}
 	}
 	if value, ok := members["labels"]; ok {
-		if err := unmarshalValue(value, &out.Labels); err != nil {
+		if err := decodeProperty(value, &out.Labels, "labels"); err != nil {
 			return err
 		}
 	}

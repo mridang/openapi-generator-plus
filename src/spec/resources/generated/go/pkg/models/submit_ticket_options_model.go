@@ -72,7 +72,7 @@ func (o *SubmitTicketOptionsModel) UnmarshalJSON(data []byte) error {
 	}
 	var out SubmitTicketOptionsModel
 	if value, ok := members["urgent"]; ok {
-		if err := unmarshalValue(value, &out.Urgent); err != nil {
+		if err := decodeProperty(value, &out.Urgent, "urgent"); err != nil {
 			return err
 		}
 	}

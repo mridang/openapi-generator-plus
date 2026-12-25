@@ -772,6 +772,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             filePlan.add("clock.mustache", libDir, "clock.ex");
             filePlan.add("call_info.mustache", libDir, "call_info.ex");
             filePlan.add("call_outcome.mustache", libDir, "call_outcome.ex");
+            filePlan.add("retry_info.mustache", libDir, "retry_info.ex");
             filePlan.add("call_hook.mustache", libDir, "call_hook.ex");
             filePlan.add("api_response.mustache", libDir, "api_http_response.ex");
             filePlan.add("api_result.mustache", libDir, "api_result.ex");

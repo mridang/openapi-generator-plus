@@ -9,6 +9,7 @@
 
 import { LetterRoute } from "./letter-route.js";
 import { Expose, Transform } from "class-transformer";
+import { invalidField, readAt } from "../decode-path.js";
 import { checkTuple, decodeIntegerField } from "../object-serializer.js";
 
 export class Letter {
@@ -93,29 +94,39 @@ export class Letter {
    */
   __validate(): void {
     if (this.kind != null && typeof this.kind !== "string") {
-      throw new TypeError(`kind must be a string, got ${typeof this.kind}`);
+      throw invalidField(
+        ["kind"],
+        `kind must be a string, got ${typeof this.kind}`,
+      );
     }
     if (this.pages != null && typeof this.pages !== "number") {
-      throw new TypeError(`pages must be a number, got ${typeof this.pages}`);
+      throw invalidField(
+        ["pages"],
+        `pages must be a number, got ${typeof this.pages}`,
+      );
     }
     if (
       this.pages != null &&
       typeof this.pages === "number" &&
       !Number.isInteger(this.pages)
     ) {
-      throw new TypeError(`pages must be an integer, got ${this.pages}`);
+      throw invalidField(
+        ["pages"],
+        `pages must be an integer, got ${this.pages}`,
+      );
     }
     if (
       this.pages != null &&
       ((this.pages as number) < -2147483648 ||
         (this.pages as number) > 2147483647)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["pages"],
         `pages is outside the 32-bit integer range, got ${this.pages}`,
       );
     }
     if (this.route != null) {
-      checkTuple(this.route, LetterRoute, "route");
+      readAt(["route"], () => checkTuple(this.route, LetterRoute, "route"));
     }
   }
 

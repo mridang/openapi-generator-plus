@@ -69,32 +69,42 @@ class Subscription {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['rank'] == null) {
-      throw SerializationException(
-        "Missing required field 'rank' for Subscription",
-      );
+      throw missingField(json, 'rank', 'Subscription');
     }
     try {
       return Subscription(
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         tier: json.containsKey('tier')
-            ? (json['tier'] != null
-                  ? Tier.fromJson(json['tier'] as String)
-                  : null)
+            ? decodeAt(
+                'tier',
+                () => json['tier'] != null
+                    ? Tier.fromJson(json['tier'] as String)
+                    : null,
+              )
             : Tier.medium,
-        rank: Rank.fromJson(json['rank'] as int),
-        stage: json['stage'] != null
-            ? Stage.fromJson(json['stage'] as String)
-            : null,
-        bucket: json['bucket'] != null
-            ? Bucket.fromJson(json['bucket'] as int)
-            : null,
-        interval: json['interval'] != null
-            ? SubscriptionIntervalEnum.fromJson(json['interval'] as String)
-            : null,
+        rank: decodeAt('rank', () => Rank.fromJson(json['rank'] as int)),
+        stage: decodeAt(
+          'stage',
+          () => json['stage'] != null
+              ? Stage.fromJson(json['stage'] as String)
+              : null,
+        ),
+        bucket: decodeAt(
+          'bucket',
+          () => json['bucket'] != null
+              ? Bucket.fromJson(json['bucket'] as int)
+              : null,
+        ),
+        interval: decodeAt(
+          'interval',
+          () => json['interval'] != null
+              ? SubscriptionIntervalEnum.fromJson(json['interval'] as String)
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Subscription: $e', e);
+      throw invalidValue('Subscription', e);
     }
   }
 

@@ -88,6 +88,8 @@ public class NoticeAcknowledgement {
      * @return this builder
      */
     @JsonProperty("ok")
+    @com.fasterxml.jackson.annotation.JsonSetter(
+        nulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
     public Builder ok(Boolean ok) {
       this.ok = ok;
       return this;

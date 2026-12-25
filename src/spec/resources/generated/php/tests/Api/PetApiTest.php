@@ -661,6 +661,7 @@ test('an operation whose options have required fields refuses a call that omits 
     expect(fn (): mixed => (new \ReflectionMethod($this->api, 'addPetPhotos'))->invoke($this->api, 1))->toThrow(\ArgumentCountError::class);
 })->group('misc010');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a call whose required argument is null raises an argument error naming it and nothing is sent', function (): void {
     [$api, $captured] = newBodyCapturingPetApi();
 

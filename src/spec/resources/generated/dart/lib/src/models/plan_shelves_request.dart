@@ -27,22 +27,20 @@ class PlanShelvesRequest {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['slots'] == null) {
-      throw SerializationException(
-        "Missing required field 'slots' for PlanShelvesRequest",
-      );
+      throw missingField(json, 'slots', 'PlanShelvesRequest');
     }
     try {
       return PlanShelvesRequest(
-        slots: deserializeMap(
-          json['slots'] as Map<String, dynamic>,
-          (Object? e) => ShelfSlot.fromJson(e as Map<String, dynamic>),
+        slots: decodeAt(
+          'slots',
+          () => deserializeMap(
+            json['slots'] as Map<String, dynamic>,
+            (Object? e) => ShelfSlot.fromJson(e as Map<String, dynamic>),
+          ),
         ),
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for PlanShelvesRequest: $e',
-        e,
-      );
+      throw invalidValue('PlanShelvesRequest', e);
     }
   }
 

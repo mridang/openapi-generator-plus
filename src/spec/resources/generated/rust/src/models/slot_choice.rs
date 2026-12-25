@@ -27,10 +27,10 @@ impl<'de> serde::Deserialize<'de> for SlotChoice {
     {
         use serde::de::Error as _;
         let text = crate::object_serializer::json_text(deserializer)?;
-        if let Ok(value) = crate::object_serializer::from_json_text::<TextChoice>(&text) {
+        if let Some(value) = crate::object_serializer::matching_json_text::<TextChoice>(&text) {
             return Ok(SlotChoice::TextChoice(value));
         }
-        if let Ok(value) = crate::object_serializer::from_json_text::<NumberChoice>(&text) {
+        if let Some(value) = crate::object_serializer::matching_json_text::<NumberChoice>(&text) {
             return Ok(SlotChoice::NumberChoice(value));
         }
         Err(D::Error::custom(

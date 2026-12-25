@@ -53,6 +53,8 @@ public enum ConfigurationException: Error, LocalizedError, Equatable {
   case invalidStreamOption(String)
   /// A content decoder name is not an HTTP token, or is `identity`.
   case invalidContentDecoderName(String)
+  /// The name given for the idempotency header is not a valid header name.
+  case invalidIdempotencyHeader(String)
   /// An argument is malformed: bad credentials, a missing required
   /// parameter, a malformed URL, or a header, cookie or multipart value
   /// holding characters that would corrupt the HTTP message.
@@ -100,6 +102,8 @@ public enum ConfigurationException: Error, LocalizedError, Equatable {
     case .invalidContentDecoderName(let name):
       return
         "Invalid content decoder name: must be an HTTP token other than identity (got '\(name)')"
+    case .invalidIdempotencyHeader(let name):
+      return "Invalid idempotencyHeader: must be a valid HTTP header name (got '\(name)')"
     case .invalidArgument(let reason):
       return "Invalid argument: \(reason)"
     case .invalidRequest(let message):

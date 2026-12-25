@@ -354,6 +354,312 @@ import Testing
       auth: BaseApi.noAuthSentinel, operationId: "listItems", urlTemplate: "/items/{id}")
   }
 
+  // MARK: - Idempotency key and retry notifications
+
+  /// Answers each request with the next status, the last one from then on. A 307 points at the
+  /// same server under another host name, which is another origin.
+  private func scriptedStatuses(_ statuses: [Int]) throws -> LoopbackServer {
+    let elsewhere = LockedValue("")
+    let server = try LoopbackServer { request, position in
+      let status = statuses[min(position, statuses.count) - 1]
+      if status == 307 {
+        return .redirect(307, to: elsewhere.get() + request.target)
+      }
+      return LoopbackResponse(
+        status: status, headers: ["Content-Type": "application/json"],
+        body: request.method == "HEAD" ? Data() : Data("{}".utf8))
+    }
+    elsewhere.set(server.alternateOrigin)
+    return server
+  }
+
+  /// An API over the SDK's own transport with a clock that never waits.
+  private func observedApi(
+    _ server: LoopbackServer, hook: (any CallHook)? = nil, authenticator: Authenticator? = nil,
+    clock: any SDKClock = ManualClock(),
+    settings: (TransportOptionsBuilder) -> TransportOptionsBuilder = { $0 }
+  ) throws -> BaseApi {
+    let options = settings(TransportOptionsBuilder().timeout(nil).clock(clock).jitter(false))
+    let config = ConfigurationBuilder().baseURL(server.origin).callHook(hook).build()
+    return BaseApi(
+      apiClient: try DefaultApiClient(transportOptions: try options.build()), config: config,
+      authenticator: authenticator)
+  }
+
+  private func call(_ method: String, headers: [String: String]? = nil) -> BaseApi.InvokeAPIParams {
+    return BaseApi.InvokeAPIParams(
+      method: method, path: "/items", queryParams: [:], headerParams: [:], body: nil,
+      accepts: ["application/json"], contentType: "application/json", returnType: "Void",
+      auth: nil, operationId: "sendItem", urlTemplate: "/items", requestHeaders: headers)
+  }
+
+  private func keys(_ server: LoopbackServer) -> [String?] {
+    return server.requests.map { $0.header("Idempotency-Key") }
+  }
+
+  private func isUuid4(_ text: String?) -> Bool {
+    return text?.range(
+      of: "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\z",
+      options: .regularExpression) != nil
+  }
+
+  // bhv: retries066
+  @Test(
+    "a call that is not safe gets one generated idempotency key and every retry sends the same key")
+  func testACallThatIsNotSafeGetsOneGeneratedIdempotencyKeyAndEveryRetrySendsTheSameKey()
+    async throws
+  {
+    for method in ["POST", "patch", "PUT", "DELETE"] {
+      let server = try scriptedStatuses([503, 503, 200])
+      defer { server.stop() }
+      let api = try observedApi(server) {
+        $0.idempotencyHeader("Idempotency-Key").injectRequestID(true)
+      }
+      _ = try await api.invokeAPI(call(method))
+      #expect(server.requests.count == 3)
+      #expect(isUuid4(keys(server)[0]), "\(method): \(keys(server))")
+      #expect(Set(keys(server)).count == 1)
+      #expect(Set(server.requests.map { $0.header("X-Request-ID") }).count == 3)
+    }
+
+    /* The hook sees the key, and a redirect to another origin still carries it. */
+    let hook = RecordingHook()
+    let redirecting = try scriptedStatuses([307, 200])
+    defer { redirecting.stop() }
+    _ = try await observedApi(redirecting, hook: hook) { $0.idempotencyHeader("Idempotency-Key") }
+      .invokeAPI(call("POST"))
+    #expect(
+      redirecting.requests.map { $0.header("Host")?.hasPrefix("localhost") } == [false, true])
+    let seen = try #require(hook.seenHeaders.first?["Idempotency-Key"])
+    #expect(keys(redirecting) == [seen, seen])
+
+    /* The replay after a 401 and the retries of the replay repeat the key too, on a streamed call as well. */
+    for streamed in [false, true] {
+      let replaying = try scriptedStatuses([503, 401, 503, 200])
+      defer { replaying.stop() }
+      let api = try observedApi(replaying, authenticator: RotatingAuth()) {
+        $0.idempotencyHeader("Idempotency-Key")
+      }
+      if streamed {
+        try await api.invokeAPIForStream(call("POST")).data?.close()
+      } else {
+        _ = try await api.invokeAPI(call("POST"))
+      }
+      #expect(replaying.requests.count == 4)
+      #expect(isUuid4(keys(replaying)[0]))
+      #expect(Set(keys(replaying)).count == 1)
+    }
+  }
+
+  // bhv: retries067
+  @Test(
+    "an idempotency key the caller sends is kept whatever the case of its name and is repeated on every retry"
+  )
+  func testAnIdempotencyKeyTheCallerSendsIsKeptWhateverTheCaseOfItsNameAndIsRepeatedOnEveryRetry()
+    async throws
+  {
+    let name = "Idempotency-Key".uppercased()
+    func copies(_ server: LoopbackServer) -> [Int] {
+      return server.requests.map { request in
+        request.headers.keys.filter { $0.caseInsensitiveCompare(name) == .orderedSame }.count
+      }
+    }
+
+    let perCall = try scriptedStatuses([503, 200])
+    defer { perCall.stop() }
+    _ = try await observedApi(perCall) { $0.idempotencyHeader("Idempotency-Key") }
+      .invokeAPI(call("POST", headers: [name: "mine"]))
+    #expect(keys(perCall) == ["mine", "mine"])
+    #expect(copies(perCall) == [1, 1])
+
+    let byDefault = try scriptedStatuses([503, 200])
+    defer { byDefault.stop() }
+    _ = try await observedApi(byDefault) {
+      $0.idempotencyHeader("Idempotency-Key").defaultHeader(name: name, value: "transport")
+    }.invokeAPI(call("POST"))
+    #expect(keys(byDefault) == ["transport", "transport"])
+    #expect(copies(byDefault) == [1, 1])
+
+    let configured = try scriptedStatuses([503, 200])
+    defer { configured.stop() }
+    let options = try TransportOptionsBuilder().timeout(nil).clock(ManualClock())
+      .idempotencyHeader("Idempotency-Key").build()
+    let config = ConfigurationBuilder().baseURL(configured.origin)
+      .defaultHeader(name: name, value: "config").build()
+    _ = try await BaseApi(
+      apiClient: try DefaultApiClient(transportOptions: options), config: config
+    )
+    .invokeAPI(call("POST"))
+    #expect(keys(configured) == ["config", "config"])
+    #expect(copies(configured) == [1, 1])
+  }
+
+  // bhv: retries068
+  @Test(
+    "no idempotency key is added without the option or for a safe method and a second call gets a new key"
+  )
+  func testNoIdempotencyKeyIsAddedWithoutTheOptionOrForASafeMethodAndASecondCallGetsANewKey()
+    async throws
+  {
+    let unset = try scriptedStatuses([200])
+    defer { unset.stop() }
+    _ = try await observedApi(unset).invokeAPI(call("POST"))
+    #expect(keys(unset) == [nil])
+    #expect(unset.requests[0].headers.keys.allSatisfy { !$0.lowercased().contains("idempotency") })
+
+    let server = try scriptedStatuses([200])
+    defer { server.stop() }
+    let api = try observedApi(server) { $0.idempotencyHeader("Idempotency-Key") }
+    for method in ["GET", "HEAD", "OPTIONS", "TRACE", "get"] {
+      _ = try await api.invokeAPI(call(method))
+    }
+    #expect(keys(server) == [nil, nil, nil, nil, nil])
+    _ = try await api.invokeAPI(call("POST"))
+    _ = try await api.invokeAPI(call("POST"))
+    #expect(Set(keys(server).compactMap { $0 }).count == 2)
+  }
+
+  /// Writes down each retry and the end of the call its observer is told of.
+  private final class RetryLog: CallHook, @unchecked Sendable {
+    let lines = LockedValue<[String]>([])
+    let retries = LockedValue<[RetryInfo]>([])
+    /// The time on this clock when each retry was told.
+    let toldAt = LockedValue<[Duration]>([])
+    let failing: Bool
+
+    init(failing: Bool = false) { self.failing = failing }
+
+    func start(info: CallInfo, headers: inout [String: String]) throws -> (any CallObserver)? {
+      return Observer(log: self, clock: info.clock)
+    }
+
+    private struct Observer: CallObserver {
+      let log: RetryLog
+      let clock: any SDKClock
+
+      func finish(_ outcome: CallOutcome) throws {
+        log.lines.update { $0.append("finish \(outcome.statusCode)") }
+      }
+
+      func retry(_ info: RetryInfo) throws {
+        log.lines.update { $0.append("retry \(info.attempt)") }
+        log.retries.update { $0.append(info) }
+        log.toldAt.update { $0.append(clock.uptime()) }
+        if log.failing { throw HookFailure.finish }
+      }
+    }
+  }
+
+  // bhv: hooks026
+  @Test(
+    "the observer is told of each retry before its wait with the attempt the wait the status code and the error"
+  )
+  func testTheObserverIsToldOfEachRetryBeforeItsWaitWithTheAttemptTheWaitTheStatusCodeAndTheError()
+    async throws
+  {
+    let server = try LoopbackServer { _, position in
+      switch position {
+      case 1: return LoopbackResponse(status: 503, headers: ["Retry-After-Ms": "1500"])
+      case 2: return .dropped
+      default: return .ok()
+      }
+    }
+    defer { server.stop() }
+    let log = RetryLog()
+    _ = try await observedApi(server, hook: log).invokeAPI(call("GET"))
+
+    #expect(server.requests.count == 3)
+    #expect(log.lines.get() == ["retry 1", "retry 2", "finish 200"])
+    let retries = log.retries.get()
+    try #require(retries.count == 2)
+    #expect(retries.map(\.delay) == [.milliseconds(1500), .milliseconds(1000)])
+    #expect(retries.map(\.statusCode) == [503, 0])
+    #expect(retries[0].error == nil)
+    #expect(retries[1].error is NetworkException)
+    /* The first wait has not started when the first retry is told, and is over when the second one is. */
+    #expect(log.toldAt.get() == [.zero, .milliseconds(1500)])
+
+    /* A streamed call tells its retries too. */
+    let streaming = try scriptedStatuses([503, 200])
+    defer { streaming.stop() }
+    let streamLog = RetryLog()
+    try await observedApi(streaming, hook: streamLog).invokeAPIForStream(call("GET")).data?.close()
+    #expect(streamLog.lines.get() == ["retry 1", "finish 200"])
+  }
+
+  // bhv: hooks027
+  @Test(
+    "a call that is not retried a replay after a 401 a redirect and a refused retry give no retry notification"
+  )
+  func testACallThatIsNotRetriedAReplayAfterA401ARedirectAndARefusedRetryGiveNoRetryNotification()
+    async throws
+  {
+    func attempts(
+      _ statuses: [Int], sends: Int, maxRetries: Int = 2, timeout: Int? = nil,
+      authenticator: Authenticator? = nil
+    ) async throws -> [Int] {
+      let server = try scriptedStatuses(statuses)
+      defer { server.stop() }
+      let log = RetryLog()
+      let api = try observedApi(server, hook: log, authenticator: authenticator) {
+        $0.maxRetries(maxRetries).timeout(timeout)
+      }
+      _ = try? await api.invokeAPI(call("GET"))
+      #expect(server.requests.count == sends, "sends for \(statuses)")
+      #expect(log.lines.get().filter { $0.hasPrefix("finish") }.count == 1)
+      return log.retries.get().map(\.attempt)
+    }
+    #expect(try await attempts([200], sends: 1) == [])
+    #expect(try await attempts([404], sends: 1) == [])
+    #expect(try await attempts([503], sends: 1, maxRetries: 0) == [])
+    #expect(try await attempts([307, 200], sends: 2) == [])
+    #expect(try await attempts([401, 200], sends: 2, authenticator: RotatingAuth()) == [])
+    /* The backoff of half a second does not fit in what is left of the budget. */
+    #expect(try await attempts([503], sends: 1, timeout: 400) == [])
+    /* The last attempt fails like the others and is not told. */
+    #expect(try await attempts([503], sends: 3) == [1, 2])
+  }
+
+  // bhv: hooks028
+  @Test(
+    "an error thrown by the retry notification is swallowed and chain tells the observers in the order of the hooks"
+  )
+  func
+    testAnErrorThrownByTheRetryNotificationIsSwallowedAndChainTellsTheObserversInTheOrderOfTheHooks()
+    async throws
+  {
+    let server = try scriptedStatuses([503, 200])
+    defer { server.stop() }
+    let failing = RetryLog(failing: true)
+    let response = try await observedApi(server, hook: failing).invokeAPI(call("GET"))
+    #expect(response.statusCode == 200)
+    #expect(failing.lines.get() == ["retry 1", "finish 200"])
+
+    struct Named: CallHook, CallObserver {
+      let name: String
+      let order: LockedValue<[String]>
+
+      func start(info: CallInfo, headers: inout [String: String]) throws -> (any CallObserver)? {
+        self
+      }
+      func finish(_ outcome: CallOutcome) throws { order.update { $0.append("finish \(name)") } }
+      func retry(_ info: RetryInfo) throws {
+        order.update { $0.append("retry \(name)") }
+        throw HookFailure.finish
+      }
+    }
+    let order = LockedValue<[String]>([])
+    /* The observer of a RecordingHook only knows finish and stays silent on a retry. */
+    let finishOnly = RecordingHook()
+    let chained = try scriptedStatuses([503, 200])
+    defer { chained.stop() }
+    let hook = CallHooks.chain(
+      Named(name: "a", order: order), finishOnly, Named(name: "b", order: order))
+    _ = try await observedApi(chained, hook: hook).invokeAPI(call("GET"))
+    #expect(order.get() == ["retry a", "retry b", "finish b", "finish a"])
+    #expect(finishOnly.outcomes.count == 1)
+  }
+
   // MARK: - Binary response answered with JSON
 
   // bhv: serialization124
@@ -1624,14 +1930,14 @@ import Testing
   }
 
   // bhv: langswift116
-    @Test("a byte field of a form urlencoded body is written as its base64 text")
-    func testAByteFieldOfAFormUrlencodedBodyIsWrittenAsItsBase64Text() throws {
-        let params: [String: Any] = ["thumb": Data("hi".utf8)]
-        let result = try BaseApi.serializeBody(params, contentType: "application/x-www-form-urlencoded")
-        #expect(result.flatMap { String(data: $0, encoding: .utf8) } == "thumb=aGk%3D")
-    }
+  @Test("a byte field of a form urlencoded body is written as its base64 text")
+  func testAByteFieldOfAFormUrlencodedBodyIsWrittenAsItsBase64Text() throws {
+    let params: [String: Any] = ["thumb": Data("hi".utf8)]
+    let result = try BaseApi.serializeBody(params, contentType: "application/x-www-form-urlencoded")
+    #expect(result.flatMap { String(data: $0, encoding: .utf8) } == "thumb=aGk%3D")
+  }
 
-    // bhv: serialization007
+  // bhv: serialization007
   @Test("a literal plus sign is sent as %2B and non-ASCII text as percent-encoded UTF-8 bytes")
   func testALiteralPlusSignIsSentAs2BAndNonASCIITextAsPercentEncodedUTF8Bytes() {
     let params: [String: Any] = ["q": "a+b"]
@@ -3658,22 +3964,24 @@ import Testing
     _ = try await api.invokeAPI(params)
     #expect(transport.urls.first?.contains("api_key=abc123") == true)
   }
-    /* The API-key query wrapper joins its key with an ampersand when the path already carries a query. */
-    // bhv: langswift115
-    @Test("the API key query wrapper joins its key with an ampersand when the path already has a query")
-    func testTheAPIKeyQueryWrapperJoinsItsKeyWithAnAmpersandWhenThePathAlreadyHasAQuery() async throws {
-        let transport = ScriptedTransport([.status(200)])
-        let auth = try ApiKeyQueryAuthenticator(host: "https://example.com", apiKey: "abc123")
-        let config = ConfigurationBuilder().baseURL("https://example.com").build()
-        let api = BaseApi(apiClient: transport, config: config, authenticator: auth)
-        let params = BaseApi.InvokeAPIParams(
-            method: "get", path: "/items?cursor=2", queryParams: [:], headerParams: [:], body: nil,
-            accepts: ["application/json"], contentType: "application/json", returnType: "String",
-            auth: nil, operationId: "listItems", urlTemplate: "/items")
-        _ = try await api.invokeAPI(params)
-        #expect(transport.urls.first?.hasSuffix("/items?cursor=2&api_key=abc123") == true)
-    }
 
+  /* The API-key query wrapper joins its key with an ampersand when the path already carries a query. */
+  // bhv: langswift115
+  @Test(
+    "the API key query wrapper joins its key with an ampersand when the path already has a query")
+  func testTheAPIKeyQueryWrapperJoinsItsKeyWithAnAmpersandWhenThePathAlreadyHasAQuery() async throws
+  {
+    let transport = ScriptedTransport([.status(200)])
+    let auth = try ApiKeyQueryAuthenticator(host: "https://example.com", apiKey: "abc123")
+    let config = ConfigurationBuilder().baseURL("https://example.com").build()
+    let api = BaseApi(apiClient: transport, config: config, authenticator: auth)
+    let params = BaseApi.InvokeAPIParams(
+      method: "get", path: "/items?cursor=2", queryParams: [:], headerParams: [:], body: nil,
+      accepts: ["application/json"], contentType: "application/json", returnType: "String",
+      auth: nil, operationId: "listItems", urlTemplate: "/items")
+    _ = try await api.invokeAPI(params)
+    #expect(transport.urls.first?.hasSuffix("/items?cursor=2&api_key=abc123") == true)
+  }
 
   /* An operation whose named schemes the client does not hold is served by the client's default authenticator. */
   // bhv: misc197
@@ -3901,7 +4209,9 @@ import Testing
 
   /* A stream call sends the user agent, request id, trace context and authentication a buffered call sends. */
   // bhv: streaming017
-  @Test("a stream call sends the same user agent, request id, trace context and authentication as a buffered call")
+  @Test(
+    "a stream call sends the same user agent, request id, trace context and authentication as a buffered call"
+  )
   func testAStreamingCallSendsTheSameUserAgentRequestIdTraceAndAuthHeadersAsBuffered() async throws
   {
     let server = try LoopbackServer { _, _ in .ok("{}") }
@@ -4856,7 +5166,8 @@ extension TraceContextUtilTests {
   /* An operation with two candidate cursors, two array properties, a non-GET method or several 2xx bodies gets no paged method. */
   // bhv: pagination024
   @Test(
-    "an operation with ambiguous cursors several arrays or a non GET method gets no paged method")
+    "an operation with two candidate cursors, two array properties, a non-GET method or several 2xx bodies gets no paged method"
+  )
   func testAnOperationWithAmbiguousCursorsSeveralArraysOrANonGETMethodGetsNoPagedMethod() throws {
     let source = try apiSource("PetApi.swift")
     let found = source.components(separatedBy: "\n")
@@ -5017,7 +5328,8 @@ extension TraceContextUtilTests {
       fetch: { (url: String?) async throws -> ApiResult<[String]> in
         ApiResult(statusCode: 200, data: [url ?? "first"], rawBody: "", headers: [:])
       },
-      items: { $0 }, next: { (page: [String]) -> String? in
+      items: { $0 },
+      next: { (page: [String]) -> String? in
         page == ["first"] ? " \r\n/items?page=2\n " : nil
       })
     var items: [String] = []

@@ -411,6 +411,7 @@ loop kotlinInfo.constraintParts
 loop partModels
 loop fileMediaTypes
 loop sensitiveHeaderNames
+loop idempotency.safeMethods
 template kotlin/secret_string.mustache
 template kotlin/test/SecretStringTest.mustache
 template kotlin/api/api_cursor_paged_head.mustache

@@ -27,6 +27,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"petstore/pkg/internal/decodepath"
 )
 
 // pattern is the google.protobuf.Duration JSON grammar: an optional sign, an
@@ -182,16 +184,16 @@ func walk(value any, leaf func(any) (any, error)) (any, error) {
 		for i, item := range v {
 			converted, err := walk(item, leaf)
 			if err != nil {
-				return nil, err
+				return nil, decodepath.AtIndex(err, i)
 			}
 			v[i] = converted
 		}
 		return v, nil
 	case map[string]any:
-		for key, item := range v {
-			converted, err := walk(item, leaf)
+		for _, key := range decodepath.SortedNames(v) {
+			converted, err := walk(v[key], leaf)
 			if err != nil {
-				return nil, err
+				return nil, decodepath.AtName(err, key)
 			}
 			v[key] = converted
 		}

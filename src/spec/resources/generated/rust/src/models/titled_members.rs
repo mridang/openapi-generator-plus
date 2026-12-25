@@ -27,10 +27,10 @@ impl<'de> serde::Deserialize<'de> for TitledMembers {
     {
         use serde::de::Error as _;
         let text = crate::object_serializer::json_text(deserializer)?;
-        if let Ok(value) = crate::object_serializer::from_json_text::<Note>(&text) {
+        if let Some(value) = crate::object_serializer::matching_json_text::<Note>(&text) {
             return Ok(TitledMembers::Note(value));
         }
-        if let Ok(value) = crate::object_serializer::from_json_text::<Tagged>(&text) {
+        if let Some(value) = crate::object_serializer::matching_json_text::<Tagged>(&text) {
             return Ok(TitledMembers::Tagged(value));
         }
         Err(D::Error::custom(

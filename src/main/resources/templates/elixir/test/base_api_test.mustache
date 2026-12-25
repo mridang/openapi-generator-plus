@@ -107,7 +107,8 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   # A call hook that reports to the test process. It is used as
   # `{RecordingHook, opts}`, where `opts` holds `:pid` and, as a test needs,
   # `:set` (headers to add), `:edit` (a function over the headers),
-  # `:nothing` (return nil), `:start_raises` and `:finish_raises` (an exception).
+  # `:nothing` (return nil), `:name` (sent with a retry), `:start_raises`,
+  # `:retry_raises` and `:finish_raises` (an exception).
   defmodule RecordingClock do
     @moduledoc false
     # A clock that never waits: each sleep is recorded and moves its time on by the duration.
@@ -150,12 +151,31 @@ defmodule {{moduleName}}.Api.BaseApiTest do
       end
     end
 
+    # Sends the waits taken so far too, so a test can tell that it ran before the next one.
+    @impl true
+    def retry(opts, info) do
+      send(opts.pid, {:hook_retry, info, RecordingClock.sleeps(), opts[:name]})
+
+      if opts[:retry_raises], do: raise(opts.retry_raises)
+    end
+
     @impl true
     def finish(opts, outcome) do
       send(opts.pid, {:hook_finish, outcome})
 
       if opts[:finish_raises], do: raise(opts.finish_raises)
     end
+  end
+
+  # A hook written before the retry notification existed.
+  defmodule FinishOnlyHook do
+    @behaviour {{moduleName}}.CallHook
+
+    @impl true
+    def start(_info, headers), do: {headers, self()}
+
+    @impl true
+    def finish(pid, outcome), do: send(pid, {:hook_finish, outcome})
   end
 
   # A transport that is torn down mid-call, as a caller's process is.
@@ -3409,6 +3429,105 @@ defmodule {{moduleName}}.Api.BaseApiTest do
              [["Bearer t1"], ["Bearer t2"]]
   end
 
+  defp send_thing(state, method, header_params \\ %{}, call \\ []) do
+    {{moduleName}}.Api.BaseApi.invoke_api(
+      state, method, "/things", %{}, header_params, nil, ["application/json"], "application/json", nil, nil, call
+    )
+  end
+
+  defp keyed(script, transport_options \\ [], authenticator \\ nil) do
+    options = [idempotency_header: "{{{idempotency.exampleHeader}}}", clock: RecordingClock, jitter: false]
+    retry_state(script, options ++ transport_options, authenticator)
+  end
+
+  # The idempotency key of each attempt made so far, or nil for one that has none.
+  defp sent_keys do
+    Enum.map(attempts(), fn request ->
+      case Req.Request.get_header(request, "{{{idempotency.exampleHeader}}}") do
+        [] -> nil
+        [key] -> key
+      end
+    end)
+  end
+
+  @tag bhv: "retries066"
+  test "a call gets one generated idempotency key and every retry redirect and 401 replay sends it again" do
+    {:ok, tokens} = Agent.start_link(fn -> 1 end)
+
+    for {script, authenticator} <- [
+          {[503, 503, 201], nil},
+          {[{307, [{"location", "https://other.example.com/things"}]}, 201], nil},
+          {[401, 201], %DroppingAuthenticator{agent: tokens}}
+        ] do
+      state = hooked(keyed(script, [], authenticator), recording())
+
+      assert {:ok, _} = send_thing(state, :post)
+
+      keys = sent_keys()
+      assert length(keys) == length(script)
+      assert [key] = Enum.uniq(keys)
+      assert key =~ ~r/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/
+      assert [{_info, seen}] = starts()
+      assert seen["{{{idempotency.exampleHeader}}}"] == key
+    end
+
+    # The request id of the SDK is new for each attempt, the key is not.
+    assert {:ok, _} = send_thing(keyed([503, 200], inject_request_id: true), :delete)
+    requests = attempts()
+    values = fn name -> requests |> Enum.map(&Req.Request.get_header(&1, name)) |> Enum.uniq() end
+    assert [[_key]] = values.("{{{idempotency.exampleHeader}}}")
+    assert [[_first], [_second]] = values.("x-request-id")
+
+    # The hook may replace the key, and its own value is then the one repeated.
+    replacing = hooked(keyed([503, 200]), recording(%{set: %{"{{{idempotency.exampleHeader}}}" => "from-hook"}}))
+    assert {:ok, _} = send_thing(replacing, :post)
+    assert sent_keys() == ["from-hook", "from-hook"]
+
+    # Another credential of the same words is still dropped on the way to another origin.
+    redirect = {307, [{"location", "https://other.example.com/things"}]}
+    assert {:ok, _} = send_thing(keyed([redirect, 200]), :post, %{"X-Other-Key" => "secret"})
+    assert Enum.map(attempts(), &Req.Request.get_header(&1, "x-other-key")) == [["secret"], []]
+  end
+
+  @tag bhv: "retries067"
+  test "an idempotency key of the caller is kept in any case of its name and repeated on every retry" do
+    mine = %{String.upcase("{{{idempotency.exampleHeader}}}") => "mine"}
+    script = [503, 503, 200]
+    configured = {{moduleName}}.Configuration.new(base_url: "http://retry.invalid", default_headers: mine)
+
+    for {state, header_params, call} <- [
+          {keyed(script, default_headers: mine), %{}, []},
+          {%{keyed(script) | config: configured}, %{}, []},
+          {keyed(script), mine, []},
+          {keyed(script), %{}, [headers: mine]}
+        ] do
+      assert {:ok, _} = state |> hooked(recording()) |> send_thing(:post, header_params, call)
+
+      assert sent_keys() == ["mine", "mine", "mine"]
+      assert [{_info, seen}] = starts()
+      refute Map.has_key?(seen, "{{{idempotency.exampleHeader}}}")
+    end
+  end
+
+  @tag bhv: "retries068"
+  test "no idempotency key is added without the option or to a safe method and each call gets a new one" do
+    keys_of = fn state, method ->
+      for _ <- 1..2, do: assert({:ok, _} = send_thing(state, method))
+      sent_keys()
+    end
+
+    assert keys_of.(retry_state([200]), :post) == [nil, nil]
+
+    for method <- ~w({{#idempotency.safeMethods}}{{.}} {{/idempotency.safeMethods}}) do
+      assert keys_of.(keyed([200]), method |> String.downcase() |> String.to_atom()) == [nil, nil]
+    end
+
+    for method <- [:post, :put, :patch, :delete] do
+      assert [first, second] = keys_of.(keyed([200]), method)
+      assert is_binary(first) and is_binary(second) and first != second
+    end
+  end
+
   @tag bhv: "retries006"
   test "does not replay a multipart body with a single-use file part" do
     client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))
@@ -4617,6 +4736,102 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:error, %{{moduleName}}.Errors.NotFoundException{}} = get_thing(failing)
 
     assert length(finishes()) == 2
+  end
+
+  defp retries(acc \\ []) do
+    receive do
+      {:hook_retry, info, waits, name} -> retries(acc ++ [{info, waits, name}])
+    after
+      0 -> acc
+    end
+  end
+
+  defp waiting_nowhere(script, transport_options \\ [], authenticator \\ nil),
+    do: retry_state(script, [clock: RecordingClock, jitter: false] ++ transport_options, authenticator)
+
+  @tag bhv: "hooks026"
+  test "the observer is told of each retry before its wait with the attempt the wait the status and the error" do
+    script = [{503, [{"retry-after-ms", "250"}]}, {:transport_error, :econnrefused}, 200]
+    state = hooked(waiting_nowhere(script), recording())
+
+    assert {:ok, _} = get_thing(state)
+
+    assert [{first, [], nil}, {second, [250], nil}] = retries()
+
+    assert first == %{{moduleName}}.RetryInfo{
+             attempt: 1,
+             delay: %Duration{microsecond: {250_000, 6}},
+             status_code: 503,
+             error: nil
+           }
+
+    assert second.attempt == 2
+    assert second.delay == %Duration{second: 1, microsecond: {0, 6}}
+    assert second.status_code == 0
+    assert %{{moduleName}}.Errors.NetworkException{} = second.error
+    assert RecordingClock.sleeps() == [250, 1000]
+    assert length(attempts()) == 3
+    assert length(finishes()) == 1
+
+    # A streamed call notifies in the same way.
+    server =
+      __MODULE__.RawServer.start(fn _server, socket, hit, _head ->
+        __MODULE__.RawServer.head(socket, if(hit == 1, do: 503, else: 200), ["Content-Length: 0", "Connection: close"])
+      end)
+
+    assert {:ok, result} = server |> raw_state(clock: RecordingClock) |> hooked(recording()) |> stream_call()
+    {{moduleName}}.ByteStream.close(result.data)
+    assert [{%{attempt: 1, status_code: 503}, _waits, nil}] = retries()
+  end
+
+  @tag bhv: "hooks027"
+  test "a call that is not retried a redirect a 401 replay and a retry the budget refuses give no notification" do
+    {:ok, tokens} = Agent.start_link(fn -> 1 end)
+    refreshing = %DroppingAuthenticator{agent: tokens}
+
+    for {state, sends} <- [
+          {waiting_nowhere([200]), 1},
+          {waiting_nowhere([404]), 1},
+          {waiting_nowhere([{302, [{"location", "/elsewhere"}]}, 200]), 2},
+          {waiting_nowhere([401, 200], [], refreshing), 2},
+          {waiting_nowhere([503, 200], timeout: 400), 1}
+        ] do
+      state |> hooked(recording()) |> get_thing()
+
+      assert length(attempts()) == sends
+      assert retries() == []
+      assert length(finishes()) == 1
+    end
+
+    assert {:error, _} = get_thing(hooked(waiting_nowhere([503]), recording()))
+    assert length(attempts()) == 3
+    assert Enum.map(retries(), fn {info, _waits, _name} -> info.attempt end) == [1, 2]
+
+    # The replay after a 401 counts its attempts from 1 again.
+    replayed = waiting_nowhere([503, 401, 503, 200], [], refreshing)
+    assert {:ok, _} = get_thing(hooked(replayed, recording()))
+    assert Enum.map(retries(), fn {info, _waits, _name} -> info.attempt end) == [1, 1]
+  end
+
+  @tag bhv: "hooks028"
+  test "an error thrown by the retry notification is swallowed and a chain tells its observers in the order of the hooks" do
+    failing = recording(%{name: :first, retry_raises: "observer broke"})
+
+    assert {:ok, _} = get_thing(hooked(waiting_nowhere([503, 503, 200]), failing))
+    assert length(attempts()) == 3
+    assert length(retries()) == 2
+    assert [%{error: nil, status_code: 200}] = finishes()
+
+    # An observer that takes no retry notification keeps working and is passed over.
+    chain = {{moduleName}}.CallHook.chain([failing, FinishOnlyHook, recording(%{name: :last})])
+    assert {:ok, _} = get_thing(hooked(waiting_nowhere([503, 200]), chain))
+    assert [{info, _, :first}, {info, _, :last}] = retries()
+    assert info.attempt == 1
+    assert length(finishes()) == 3
+
+    assert {:ok, _} = get_thing(hooked(waiting_nowhere([503, 200]), FinishOnlyHook))
+    assert retries() == []
+    assert length(finishes()) == 1
   end
 
   @tag bhv: "hooks021"

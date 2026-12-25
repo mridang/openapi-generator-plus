@@ -36,6 +36,11 @@ public struct SerializationException: OpenAPIException, LocalizedError {
   /// out, if any.
   public let requestPath: String?
 
+  /* Where in the document a failure raised while a model is read happened, as a DecodingError carries it. */
+  private(set) var codingPath: [any CodingKey] = []
+  /* The path the message ends with, or empty: the description moves it behind the text of the cause. */
+  private(set) var pathText = ""
+
   /// Creates an error with a detail message and an optional cause.
   public init(
     message: String,
@@ -61,14 +66,34 @@ public struct SerializationException: OpenAPIException, LocalizedError {
     statusCode: Int, headers: ResponseHeaders, body: String,
     requestMethod: String, requestPath: String
   ) -> SerializationException {
-    return SerializationException(
+    var error = SerializationException(
       message: message, cause: cause, statusCode: statusCode, responseHeaders: headers,
       responseBody: body, requestMethod: requestMethod, requestPath: requestPath)
+    error.codingPath = codingPath
+    error.pathText = pathText
+    return error
+  }
+
+  /// The same error raised at another place in the document.
+  func at(_ codingPath: [any CodingKey]) -> SerializationException {
+    var error = self
+    error.codingPath = codingPath
+    return error
+  }
+
+  /// The error of a body that failed to decode: the message, then `pathText`,
+  /// which is empty for a failure of the whole body.
+  static func undecodable(_ message: String, pathText: String, cause: Error)
+    -> SerializationException
+  {
+    var error = SerializationException(message: message + pathText, cause: cause)
+    error.pathText = pathText
+    return error
   }
 
   public var errorDescription: String? {
     if let cause = cause {
-      return "\(message): \(cause.localizedDescription)"
+      return "\(message.dropLast(pathText.count)): \(cause.localizedDescription)\(pathText)"
     }
     return message
   }

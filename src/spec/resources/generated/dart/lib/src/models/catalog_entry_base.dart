@@ -25,14 +25,14 @@ class CatalogEntryBase {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['legacyCode'] == null) {
-      throw SerializationException(
-        "Missing required field 'legacyCode' for CatalogEntryBase",
-      );
+      throw missingField(json, 'legacyCode', 'CatalogEntryBase');
     }
     try {
-      return CatalogEntryBase(legacyCode: json['legacyCode'] as String);
+      return CatalogEntryBase(
+        legacyCode: decodeAt('legacyCode', () => json['legacyCode'] as String),
+      );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for CatalogEntryBase: $e', e);
+      throw invalidValue('CatalogEntryBase', e);
     }
   }
 

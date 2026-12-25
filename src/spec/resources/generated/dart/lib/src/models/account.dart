@@ -35,20 +35,21 @@ class Account {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['username'] == null) {
-      throw SerializationException(
-        "Missing required field 'username' for Account",
-      );
+      throw missingField(json, 'username', 'Account');
     }
     try {
       return Account(
-        id: readInt64OrNull(json['id']),
-        username: json['username'] as String,
-        password: json['password'] != null
-            ? SecretString(json['password'] as String)
-            : null,
+        id: decodeAt('id', () => readInt64OrNull(json['id'])),
+        username: decodeAt('username', () => json['username'] as String),
+        password: decodeAt(
+          'password',
+          () => json['password'] != null
+              ? SecretString(json['password'] as String)
+              : null,
+        ),
       );
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Account: $e', e);
+      throw invalidValue('Account', e);
     }
   }
 

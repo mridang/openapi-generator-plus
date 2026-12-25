@@ -9,6 +9,7 @@
 
 import { Expose, Transform, Type } from "class-transformer";
 import { UUID } from "../brand.js";
+import { invalidField } from "../decode-path.js";
 import {
   decodeInt64Field,
   decodeIntegerField,
@@ -145,35 +146,45 @@ export class Order {
       typeof this.id !== "bigint" &&
       typeof this.id !== "number"
     ) {
-      throw new TypeError(`id must be a number, got ${typeof this.id}`);
+      throw invalidField(["id"], `id must be a number, got ${typeof this.id}`);
     }
     if (this.id != null && typeof this.id === "number") {
-      throw new TypeError(`id must be an integer, got ${this.id}`);
+      throw invalidField(["id"], `id must be an integer, got ${this.id}`);
     }
     if (
       typeof this.id === "bigint" &&
       (this.id < -(2n ** 63n) || this.id > 2n ** 63n - 1n)
     ) {
-      throw new TypeError(`id is outside the 64-bit integer range`);
+      throw invalidField(["id"], `id is outside the 64-bit integer range`);
     }
     if (
       this.petId != null &&
       typeof this.petId !== "bigint" &&
       typeof this.petId !== "number"
     ) {
-      throw new TypeError(`petId must be a number, got ${typeof this.petId}`);
+      throw invalidField(
+        ["petId"],
+        `petId must be a number, got ${typeof this.petId}`,
+      );
     }
     if (this.petId != null && typeof this.petId === "number") {
-      throw new TypeError(`petId must be an integer, got ${this.petId}`);
+      throw invalidField(
+        ["petId"],
+        `petId must be an integer, got ${this.petId}`,
+      );
     }
     if (
       typeof this.petId === "bigint" &&
       (this.petId < -(2n ** 63n) || this.petId > 2n ** 63n - 1n)
     ) {
-      throw new TypeError(`petId is outside the 64-bit integer range`);
+      throw invalidField(
+        ["petId"],
+        `petId is outside the 64-bit integer range`,
+      );
     }
     if (this.quantity != null && typeof this.quantity !== "number") {
-      throw new TypeError(
+      throw invalidField(
+        ["quantity"],
         `quantity must be a number, got ${typeof this.quantity}`,
       );
     }
@@ -182,14 +193,18 @@ export class Order {
       typeof this.quantity === "number" &&
       !Number.isInteger(this.quantity)
     ) {
-      throw new TypeError(`quantity must be an integer, got ${this.quantity}`);
+      throw invalidField(
+        ["quantity"],
+        `quantity must be an integer, got ${this.quantity}`,
+      );
     }
     if (
       this.quantity != null &&
       ((this.quantity as number) < -2147483648 ||
         (this.quantity as number) > 2147483647)
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["quantity"],
         `quantity is outside the 32-bit integer range, got ${this.quantity}`,
       );
     }
@@ -200,7 +215,8 @@ export class Order {
      */
     if (this.trackingId != null) {
       if (typeof this.trackingId !== "string") {
-        throw new TypeError(
+        throw invalidField(
+          ["trackingId"],
           `trackingId must be a UUID string, got ${typeof this.trackingId}`,
         );
       }
@@ -209,7 +225,8 @@ export class Order {
           this.trackingId as unknown as string,
         )
       ) {
-        throw new TypeError(
+        throw invalidField(
+          ["trackingId"],
           `trackingId is not a canonical UUID: ${JSON.stringify(this.trackingId)}`,
         );
       }
@@ -219,7 +236,8 @@ export class Order {
       });
     }
     if (this.complete != null && typeof this.complete !== "boolean") {
-      throw new TypeError(
+      throw invalidField(
+        ["complete"],
         `complete must be a boolean, got ${typeof this.complete}`,
       );
     }
@@ -230,14 +248,16 @@ export class Order {
       (!(this.shipDate instanceof Date) ||
         Number.isNaN(this.shipDate.getTime()))
     ) {
-      throw new TypeError(
+      throw invalidField(
+        ["shipDate"],
         `shipDate must be a valid Date, got ${String(this.shipDate)}`,
       );
     }
     if (this.status != null) {
       const statusValues = Object.values(OrderStatusEnum);
       if (!(statusValues as readonly unknown[]).includes(this.status)) {
-        throw new TypeError(
+        throw invalidField(
+          ["status"],
           `Unexpected value '${String(this.status)}' for enum OrderStatusEnum`,
         );
       }

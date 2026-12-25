@@ -363,3 +363,4 @@ loop vendorExtensions.py.cookieContentLines
 loop vendorExtensions.py.cookieStyledLines
 loop vendorExtensions.py.formBodyBlocks
 loop vendorExtensions.py.bodyAssignmentLines
+loop idempotency.safeMethods

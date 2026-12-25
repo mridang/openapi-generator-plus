@@ -20,7 +20,7 @@ pub struct Blobs {
     #[serde(
         flatten,
         serialize_with = "serialize_additional_properties",
-        deserialize_with = "super::base64_serde::map::deserialize"
+        deserialize_with = "crate::object_serializer::extras::deserialize_base64"
     )]
     pub additional_properties: std::collections::HashMap<String, Vec<u8>>,
 }

@@ -98,7 +98,9 @@ class OAuth2TokenManager {
         val expiryMs: Long?,
     )
 
-    private val cachedToken = java.util.concurrent.atomic.AtomicReference<CachedToken?>()
+    private val cachedToken =
+        java.util.concurrent.atomic
+            .AtomicReference<CachedToken?>()
 
     @Volatile
     private var refreshToken: String? = null

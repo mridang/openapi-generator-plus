@@ -4525,6 +4525,9 @@ async fn the_call_hook_reaches_every_api_group_of_the_client() {
 #[test]
 /* bhv: misc187 */
 fn a_client_built_without_a_host_or_token_takes_each_from_the_environment_when_not_passed() {
+    let _guard = ENV_LOCK
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     std::env::set_var(
         "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL",
         "https://env.example.com",
