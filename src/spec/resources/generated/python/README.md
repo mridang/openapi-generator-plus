@@ -67,6 +67,8 @@ def make_transport() -> TransportOptions:
 
 A request is retried after a network error that happened before a response arrived, and after a 408, 409, 429 or 5xx response (not 501). The wait starts at 0.5 s, doubles up to 8 s and is shortened by up to 25% at random; a `Retry-After` header (seconds or an HTTP date, at most 60 s) replaces it. A `Retry-After-Ms` header (milliseconds, at most 60 seconds) is read before it, and an `X-Should-Retry` header of `true` or `false` overrides the status list for a status of 400 or more. Retries never extend the request timeout: when the next wait would outlast what is left of it, the last failure is reported, and a timeout itself is not retried. A single-use `BodySource`, or a multipart body with a single-use file part, is never retried, and every retry is a new request with freshly built authentication headers.
 
+`should_retry` in the per-call options decides for one call. It is given the failed attempt (a `RetryInfo`) and whether the SDK would send it again, and its answer replaces that decision: `False` stops, `True` retries a status or a dropped connection the SDK would not retry. It is asked only while a retry is still possible, so `max_retries`, the timeout and a single-use body keep their limits, and it is not asked after a timeout. An error it raises ends the call. An operation whose document turns retries off (`x-fern-retries` with `disabled: true`) is sent once, whatever the options say.
+
 The `clock` argument of the client's constructor injects the clock the SDK reads time from and waits on: an object with `now()`, `monotonic()`, `sleep(seconds)` and `asleep(seconds)` (by default `SystemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder().jitter(False)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 ### Idempotency key
@@ -207,7 +209,7 @@ A new operation in the API adds a method to the interface, so a fake that implem
 
 ### Per-call options
 
-Every operation takes an optional `options` argument, an Options object that also carries five settings for that one call: `timeout` (milliseconds, one end-to-end budget of at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off), `raw_query` and `raw_body`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+Every operation takes an optional `options` argument, an Options object that also carries six settings for that one call: `timeout` (milliseconds, one end-to-end budget of at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off), `should_retry`, `raw_query` and `raw_body`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ```python file
 from petstore_client.api.options import SearchDocumentsOptions
@@ -528,6 +530,10 @@ The SDK writes no log lines. To log requests, pass your own `urllib3.PoolManager
 `Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
 
 `TransportOptions.builder()` sets `timeout` (milliseconds, one end-to-end budget across redirects and retries; `None` or at least 1), `proxy`, `verify_ssl`, `ca_cert_path`, `follow_redirects`, `max_redirects`, `user_agent`, `default_headers`, `inject_request_id`, `max_retries`, `idle_timeout` and `max_response_bytes`. The proxy is exactly what you configure: `HTTP_PROXY` and `NO_PROXY` are ignored.
+
+### Default query parameters
+
+`Client(authenticator, default_query_params=params)` (or `Configuration.builder().default_query_params(params)`) sets query parameters once for every request, for example a tenant or an API version. A value is a string, a number, a boolean or a list of them, and a parameter the call sends itself under the same name wins. Like a default header it goes to every URL the client calls, and never to the token endpoint.
 
 ### Versioning
 

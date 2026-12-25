@@ -585,6 +585,8 @@ class TestOptionsPerCallSettings:
     def test_a_per_call_retry_budget_of_zero_is_accepted_and_a_negative_or_fractional_budget_is_refused(self, max_retries: Any) -> None:
         with pytest.raises(ValueError, match='Invalid maxRetries'):
             self._options()(max_retries=max_retries)
+        with pytest.raises(ValueError, match='Invalid shouldRetry'):
+            self._options()(should_retry=max_retries)
 
     @pytest.mark.parametrize('timeout, max_retries', [(0, None), (None, -1)])
     @pytest.mark.bhv("misc055")

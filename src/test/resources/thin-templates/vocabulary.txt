@@ -2625,6 +2625,7 @@ collection vendorExtensions.py.extensionSpacing
 collection vendorExtensions.py.formBodyBlocks
 collection vendorExtensions.py.itemsFromBodyArgument
 collection vendorExtensions.py.itemsFromPropertyLambda
+collection vendorExtensions.py.maxRetriesArgument
 collection vendorExtensions.py.pageHasMoreLambda
 collection vendorExtensions.py.pageOptionsDefault
 collection vendorExtensions.py.pageOptionsRequired

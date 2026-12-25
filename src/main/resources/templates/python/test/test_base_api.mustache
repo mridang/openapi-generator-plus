@@ -18,7 +18,7 @@ from urllib.parse import parse_qsl, urlsplit
 from urllib3._collections import HTTPHeaderDict
 from urllib3.exceptions import ProtocolError
 
-from {{packageName}}.api.base_api import BaseApi, NO_AUTH, _NoAuth
+from {{packageName}}.api.base_api import BaseApi, NO_AUTH, _NoAuth, _RequestCall
 from {{packageName}}.api.pet_api import PetApi
 from {{packageName}}.api.store_api import StoreApi
 from {{packageName}}.api.options.find_pets_by_status_options import FindPetsByStatusOptions
@@ -2824,6 +2824,14 @@ async def _get(api: StubApi) -> Any:
     return await api.call('GET', '/x', {}, {}, None, ['application/json'], 'application/json', None)
 
 
+async def _asked(api: StubApi, method: str, should_retry: Callable[[RetryInfo, bool], bool]) -> Any:
+    """One call that asks ``should_retry`` before each retry."""
+    return await api.call_result(
+        method, '/x', {}, {}, None, ['application/json'], 'application/json', None,
+        request_options=_RequestCall(should_retry=should_retry),
+    )
+
+
 _SOON: dict[str, str] = {'Retry-After': '0'}
 _OK: Reply = (200, {}, '{}')
 
@@ -3099,6 +3107,77 @@ class TestAutomaticRetries:
                 request_options=FindPetsByStatusOptions(max_retries=0),
             )
 
+        assert len(server.requests) == 1
+
+    @pytest.mark.bhv("retries1101")
+    async def test_a_should_retry_that_answers_false_stops_a_retry_the_sdk_would_make(self, scripted: Any) -> None:
+        refused = scripted((503, _SOON, '{}'))
+        kept = scripted((503, _SOON, '{}'))
+
+        with pytest.raises(ServerException):
+            await _asked(_retry_api(refused), 'GET', lambda retry, by_default: False)
+        with pytest.raises(ServerException):
+            await _asked(_retry_api(kept), 'GET', lambda retry, by_default: by_default)
+
+        assert (len(refused.requests), len(kept.requests)) == (1, 3)
+
+    @pytest.mark.bhv("retries1102")
+    async def test_a_should_retry_that_answers_true_retries_a_status_the_sdk_would_not_up_to_max_retries(self, scripted: Any) -> None:
+        forced = scripted((423, _SOON, '{}'))
+        kept = scripted((423, _SOON, '{}'))
+
+        with pytest.raises(ClientException):
+            await _asked(_retry_api(forced), 'POST', lambda retry, by_default: True)
+        with pytest.raises(ClientException):
+            await _asked(_retry_api(kept), 'POST', lambda retry, by_default: by_default)
+
+        assert (len(forced.requests), len(kept.requests)) == (3, 1)
+
+    @pytest.mark.bhv("retries1103")
+    async def test_a_should_retry_is_given_each_failed_attempt_and_the_decision_of_the_sdk_and_is_not_asked_for_a_success_or_without_a_retry_left(
+        self, scripted: Any
+    ) -> None:
+        asked: list[tuple[int, int, bool]] = []
+
+        def record(retry: RetryInfo, by_default: bool) -> bool:
+            asked.append((retry.attempt, retry.status_code, by_default))
+            return True
+
+        with pytest.raises(ServerException):
+            await _asked(_retry_api(scripted((503, _SOON, '{}'))), 'GET', record)
+        with pytest.raises(NotFoundException):
+            await _asked(_retry_api(scripted((404, _SOON, '{}'))), 'GET', record)
+        await _asked(_retry_api(scripted(_OK)), 'GET', record)
+
+        assert asked == [(1, 503, True), (2, 503, True), (1, 404, False), (2, 404, False)]
+
+    @pytest.mark.bhv("retries1104")
+    async def test_a_should_retry_can_retry_a_dropped_connection_of_a_post_which_the_sdk_does_not_retry(self, scripted: Any) -> None:
+        server = scripted(None)
+        asked: list[tuple[int, bool, bool]] = []
+
+        def record(retry: RetryInfo, by_default: bool) -> bool:
+            asked.append((retry.status_code, retry.error is not None, by_default))
+            return True
+
+        with pytest.raises(NetworkException):
+            await _asked(_retry_api(server, max_retries=1, jitter=False), 'POST', record)
+
+        assert asked == [(0, True, False)]
+        assert len(server.requests) == 2
+
+    @pytest.mark.bhv("retries1105")
+    async def test_an_error_that_should_retry_raises_ends_the_call_and_reaches_the_caller(self, scripted: Any) -> None:
+        server = scripted((503, _SOON, '{}'))
+        failure = LookupError('no decision')
+
+        def refuse(retry: RetryInfo, by_default: bool) -> bool:
+            raise failure
+
+        with pytest.raises(LookupError) as raised:
+            await _asked(_retry_api(server), 'GET', refuse)
+
+        assert raised.value is failure
         assert len(server.requests) == 1
 
     @pytest.mark.bhv("retries005")

@@ -1029,6 +1029,7 @@ class StoreApi(BaseApi):
             operation_id="createAccount",
             url_template="/store/account",
             request_options=options,
+            max_retries=0,
         )
 
     async def delete_order(

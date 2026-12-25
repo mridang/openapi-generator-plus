@@ -12,7 +12,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 from pydantic import StrictStr
-from typing import Any, List, Mapping, Optional
+from typing import Any, Callable, List, Mapping, Optional
+from petstore_client.call_hook import RetryInfo
 from petstore_client.transport_options import _validated_call_headers
 
 
@@ -20,14 +21,14 @@ from petstore_client.transport_options import _validated_call_headers
 class GetPetSummaryOptions:
     r"""Options for the get_pet_summary operation.
 
-    Besides the operation's own parameters, every Options object carries five
+    Besides the operation's own parameters, every Options object carries six
     per-call settings that override the client's for this call only: a
     ``timeout`` in milliseconds (one end-to-end budget, at least 1), extra
     request ``headers`` (they replace a default header of the same name),
-    ``max_retries`` (at least 0; ``0`` turns retrying off), ``raw_query`` and
-    ``raw_body``. ``None`` keeps the client's setting. A custom ``ApiClient``
-    owns its own timeout, so only the headers, the retry budget, the raw query
-    and the raw body reach it.
+    ``max_retries`` (at least 0; ``0`` turns retrying off), ``raw_query``,
+    ``raw_body`` and ``should_retry``. ``None`` keeps the client's setting. A custom ``ApiClient``
+    owns its own timeout, so only the headers, the retry budget, the retry
+    decision, the raw query and the raw body reach it.
 
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
@@ -39,6 +40,14 @@ class GetPetSummaryOptions:
     replaces its value where it stands. An operation with no request body sends
     the mapping as its whole JSON body. Any other body is refused with a
     ``ValueError``.
+
+    ``should_retry``: Decides for this call only whether a failed attempt is
+    sent again. It is asked before each retry that is still possible, with the
+    attempt that failed and whether the SDK would retry it by its own rule, and
+    its answer decides: ``False`` stops, ``True`` retries. It is not asked when
+    no retry is left, when the body can be sent only once, when the timeout
+    leaves no time for the wait, or after a timeout. What it raises ends the
+    call. It is a plain function called on the event loop, so it must not block.
 
     Attributes:
         session: Session token: "a<b>" & it's required
@@ -52,6 +61,7 @@ class GetPetSummaryOptions:
     max_retries: Optional[int] = None
     raw_query: Optional[str] = None
     raw_body: Optional[Mapping[str, Any]] = None
+    should_retry: Optional[Callable[[RetryInfo, bool], bool]] = None
 
     def __post_init__(self) -> None:
         object.__setattr__(
@@ -63,5 +73,6 @@ class GetPetSummaryOptions:
                 self.max_retries,
                 self.raw_query,
                 self.raw_body,
+                self.should_retry,
             ),
         )

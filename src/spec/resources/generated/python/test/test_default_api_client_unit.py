@@ -277,6 +277,7 @@ class TestDefaultApiClientUnit:
             max_retries = None
             raw_query = None
             raw_body = None
+            should_retry = None
 
         client = DefaultApiClient(
             TransportOptions.builder().default_header("X-Client", "kept").build()
