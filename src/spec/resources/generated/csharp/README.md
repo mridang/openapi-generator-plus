@@ -657,7 +657,8 @@ source generator makes when the SDK is compiled, for every type the API document
 reflection.
 
 An application published this way has no reflection for JSON, so a value of a type the document does not
-name has no metadata: a class or an anonymous object put in a free-form value, or a type argument of
+name has no metadata: a class, an anonymous object or a list of a type
+no operation uses, such as `List<double>`, put in a free-form value, or a type argument of
 `GetTypedErrorBody<T>()` that is no model of this SDK, fails with a `SerializationException`. Put a
 `Dictionary<string, object>`, a `List<object>` or a `JsonNode` in a free-form value instead. An application
 that runs on the JIT reads such a type by reflection.

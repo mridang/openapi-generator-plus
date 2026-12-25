@@ -5301,6 +5301,35 @@ public static class ObjectSerializerTest
                 ),
             };
 
+        /// <summary>A value that differs from the default of the type, or null when it has none to offer.</summary>
+        private static object? Sample(Type declared)
+        {
+            Type type = Nullable.GetUnderlyingType(declared) ?? declared;
+            if (type == typeof(string))
+            {
+                return Guid.NewGuid().ToString();
+            }
+            if (type == typeof(bool))
+            {
+                return true;
+            }
+            if (type.IsEnum)
+            {
+                return Enum.GetValues(type).GetValue(Enum.GetValues(type).Length - 1);
+            }
+            if (type.IsPrimitive || type == typeof(decimal))
+            {
+                return Convert.ChangeType(
+                    Random.Shared.Next(1, 100),
+                    type,
+                    System.Globalization.CultureInfo.InvariantCulture
+                );
+            }
+            return type.IsAbstract || type.IsArray || type == typeof(object)
+                ? null
+                : System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(type);
+        }
+
         [Fact(DisplayName = "every model and every enum inside one has metadata made at compile time")]
         [Trait("bhv", "serializationobject852")]
         public void EveryModelAndEveryEnumInsideOneHasMetadataMadeAtCompileTime()
@@ -5337,13 +5366,17 @@ public static class ObjectSerializerTest
                 object instance = typeInfo.CreateObject!();
                 foreach (var property in typeInfo.Properties)
                 {
-                    if (property.Get is null || property.Set is null)
+                    if (property.Get is null)
                     {
                         continue;
                     }
-                    object? value = property.Get(instance);
-                    property.Set(instance, value);
-                    Assert.Equal(value, property.Get(instance));
+                    Assert.True(property.Set is not null, $"{model}.{property.Name} has no setter");
+                    object? value = Sample(property.PropertyType) ?? property.Get(instance);
+                    property.Set!(instance, value);
+                    Assert.True(
+                        Equals(value, property.Get(instance)),
+                        $"{model}.{property.Name} was not set by its own accessor"
+                    );
                 }
             }
         }

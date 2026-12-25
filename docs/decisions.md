@@ -1685,9 +1685,9 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 **Context.** The C# SDK serialises by reflection and says that Native AOT is not supported ([#905](https://github.com/mridang/openapi-generator-plus/issues/905)). Source generation was blocked because each model's enum converter is a private nested class (SYSLIB1220).
 
-**Decision.** The SDK generates one `JsonSerializerContext` that lists every model, and the enum converters become `internal` top-level types that the context can name. The project sets `IsAotCompatible` only when a build with the trimming and AOT analysers reports no IL2026 and IL3050 warning. The model shape and the public API do not change, and the other eleven languages need nothing.
+**Decision.** The SDK generates one `JsonSerializerContext` that lists every model, and the enum converters become `internal`, so the context can name them. The project sets `IsAotCompatible` only when a build with the trimming and AOT analysers reports no IL2026 and IL3050 warning. The model shape and the public API do not change, and the other eleven languages need nothing.
 
-**Status.** Built, as D470 to D472 record it. The one difference is that the enum converters stay nested in their model and are `internal` there, which is enough for the context to name them.
+**Status.** Built, as D470 to D472 record it. The enum converters stay nested in their model.
 
 ## D432: Ruby ships Sorbet RBI files made from the same decided types as the RBS (design, not yet built)
 
