@@ -498,7 +498,7 @@ func TestOtelHook_NoAttributeCarriesAQueryStringAHeaderValueOrACredential(t *tes
 	h := newOtelHarness(t, otelStubReply{status: 200, body: `[]`})
 	config := petstore.NewConfigurationBuilder().BaseURL("http://127.0.0.1:8080/base").DefaultHeader("X-Custom", "header-value-1").CallHook(h.hook).Build()
 	api := petstore.NewPetApi(h.stub, config, otelBearer{}, petstore.Credentials{})
-	status := options.FindPetsByStatusStatusSold
+	status := "sold"
 
 	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &status}); err != nil {
 		t.Fatal(err)

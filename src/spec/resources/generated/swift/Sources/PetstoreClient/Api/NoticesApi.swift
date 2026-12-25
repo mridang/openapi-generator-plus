@@ -24,7 +24,7 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
   /// Acknowledge a notice
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -45,7 +45,7 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
     return data
   }
 
-  /// Performs the acknowledgeNotice operation and returns the full API result.
+  /// Acknowledge a notice, with its status code, headers and body.
   public func acknowledgeNoticeWithHTTPInfo(options: AcknowledgeNoticeOptions? = nil) async throws
     -> ApiResult<NoticeAcknowledgement>
   {
@@ -94,7 +94,7 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
   ///
   /// - Parameters:
   ///   - body: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///   - requestContentType: Optional request Content-Type, chosen from the declared types (image/*). Defaults to the first declared type (application/octet-stream) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
   public func attachNoticeImage(
     body: BodySource, options: AttachNoticeImageOptions? = nil, requestContentType: String? = nil
@@ -104,7 +104,7 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
     _ = result
   }
 
-  /// Performs the attachNoticeImage operation and returns the full API result.
+  /// Attach an image to the notice board, with its status code, headers and body.
   public func attachNoticeImageWithHTTPInfo(
     body: BodySource, options: AttachNoticeImageOptions? = nil, requestContentType: String? = nil
   ) async throws -> ApiResult<Void> {

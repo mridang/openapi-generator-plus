@@ -1185,6 +1185,8 @@ void main() {
         expect(storeInterface, contains(' exportOrderPartsStream('));
         expect(storeInterface, contains(' exportOrdersStream('));
         expect(storeInterface, contains(' exportOrdersSequenceStream('));
+        expect(storeInterface, contains(' exportShelves('));
+        expect(storeInterface, contains(' exportShelvesWithHttpInfo('));
         expect(storeInterface, contains(' followOrders('));
         expect(storeInterface, contains(' followOrdersWithHttpInfo('));
         expect(storeInterface, contains(' followOrdersStream('));

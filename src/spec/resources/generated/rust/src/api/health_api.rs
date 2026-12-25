@@ -75,7 +75,7 @@ impl HealthApi {
     }
 
     /// Reports that the service is up, with a body that names no model
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     ///
     /// Response 200 example: Example
     /// ```json
@@ -103,7 +103,7 @@ impl HealthApi {
         }
     }
 
-    /// Performs the ping_health operation and returns the full API result.
+    /// Reports that the service is up, with a body that names no model, with its status code, headers and body.
     pub async fn ping_health_with_http_info(
         &self,
         options: Option<&PingHealthOptions>,
@@ -168,7 +168,7 @@ impl HealthApi {
     }
 
     /// Probes one component, whose path parameter is an inline union with no schema name
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     ///
     /// Response 200 example: Example
     /// ```json
@@ -197,7 +197,7 @@ impl HealthApi {
         }
     }
 
-    /// Performs the probe_health operation and returns the full API result.
+    /// Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
     pub async fn probe_health_with_http_info(
         &self,
         probe: ProbeHealthProbeParameter,
@@ -288,19 +288,23 @@ impl HealthApi {
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
 pub trait HealthApiTrait {
+    /// The `ping_health` operation.
     fn ping_health(
         &self,
         options: Option<&PingHealthOptions>,
     ) -> impl Future<Output = Result<String, crate::Error>>;
+    /// The `ping_health` operation with its status code, headers and body.
     fn ping_health_with_http_info(
         &self,
         options: Option<&PingHealthOptions>,
     ) -> impl Future<Output = Result<ApiResult<String>, crate::Error>>;
+    /// The `probe_health` operation.
     fn probe_health(
         &self,
         probe: ProbeHealthProbeParameter,
         options: Option<&ProbeHealthOptions>,
     ) -> impl Future<Output = Result<String, crate::Error>>;
+    /// The `probe_health` operation with its status code, headers and body.
     fn probe_health_with_http_info(
         &self,
         probe: ProbeHealthProbeParameter,

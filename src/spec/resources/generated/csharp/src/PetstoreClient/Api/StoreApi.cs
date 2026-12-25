@@ -51,6 +51,12 @@ public class StoreApi : BaseApi, IStoreApi
 
     private static readonly string[] ExportOrdersSequenceAccepts = ["application/json-seq"];
 
+    private static readonly string[] ExportShelvesAccepts =
+    [
+        "application/octet-stream",
+        "application/json",
+    ];
+
     private static readonly string[] FollowOrdersAccepts = ["application/json"];
 
     private static readonly string[] FollowOrdersStreamAccepts = ["text/event-stream"];
@@ -143,7 +149,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Checks the ticket audit log
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task AUDITR153Async(
@@ -159,9 +165,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Checks the ticket audit log (with HTTP info)
+    /// Checks the ticket audit log, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -200,7 +206,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Audit the shelves, answering with the slots or with a task that was accepted
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[AuditShelvesResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -237,9 +243,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Audit the shelves, answering with the slots or with a task that was accepted (with HTTP info)
+    /// Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -311,7 +317,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Count the shelves, answering with the counts or with a task that was accepted
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[CountShelvesResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -348,9 +354,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Count the shelves, answering with the counts or with a task that was accepted (with HTTP info)
+    /// Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -422,8 +428,8 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Create an account
     /// </summary>
-    /// <param name="account"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="account"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Account]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -461,10 +467,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Create an account (with HTTP info)
+    /// Create an account, with its status code, headers and body.
     /// </summary>
-    /// <param name="account"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="account"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -506,8 +512,8 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Delete purchase order by ID
     /// </summary>
-    /// <param name="orderId">ID of the order to delete</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="orderId">ID of the order to delete (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
@@ -527,10 +533,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Delete purchase order by ID (with HTTP info)
+    /// Delete purchase order by ID, with its status code, headers and body.
     /// </summary>
-    /// <param name="orderId">ID of the order to delete</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="orderId">ID of the order to delete (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -588,7 +594,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Exports every order as JSON Lines, with an item schema beside the array schema
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -631,7 +637,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Exports every order as a multipart/mixed body, one order per part
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -674,7 +680,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Exports every order as JSON Lines
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -717,7 +723,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Exports every order as a JSON text sequence
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -759,9 +765,120 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
+    /// Export the shelves, answering with the file or with the receipt of an export that was accepted
+    /// </summary>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[ExportShelvesResponse]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ExportShelvesResponse> ExportShelvesAsync(
+        ExportShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<ExportShelvesResponse>> task =
+            ExportShelvesWithHttpInfoAsync(options, cancellationToken);
+        ApiResult<ExportShelvesResponse> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for ExportShelves but received none",
+                result.Headers,
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+    /// </summary>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<ExportShelvesResponse>
+    > ExportShelvesWithHttpInfoAsync(
+        ExportShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/store/shelf-export";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<ExportShelvesResponse>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ExportShelvesAccepts,
+                "application/json",
+                typeof(ExportShelvesResponse),
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "StoreApi.ExportShelves",
+                operationId: "exportShelves",
+                urlTemplate: "/store/shelf-export",
+                decodeByStatus: (status, body) =>
+                {
+                    if (status == 200)
+                    {
+                        byte[]? variant = Serializer.Deserialize<byte[]>(body);
+                        return variant is null ? null : new ExportShelvesResponse(variant);
+                    }
+                    if (status == 202)
+                    {
+                        ReservationReceipt? variant = Serializer.Deserialize<ReservationReceipt>(
+                            body
+                        );
+                        return variant is null ? null : new ExportShelvesResponse(variant);
+                    }
+                    /* An undeclared 2xx status names no schema: it decodes as the
+                       first declared success type that accepts the body, in
+                       declaration order. The last type's failure is the one raised. */
+                    try
+                    {
+                        byte[]? tried = Serializer.Deserialize<byte[]>(body);
+                        if (tried is not null)
+                        {
+                            return new ExportShelvesResponse(tried);
+                        }
+                    }
+                    catch (SerializationException) { }
+                    ReservationReceipt? lastVariant = Serializer.Deserialize<ReservationReceipt>(
+                        body
+                    );
+                    return lastVariant is null ? null : new ExportShelvesResponse(lastVariant);
+                },
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Returns the latest order change, or streams the changes as server-sent events
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -800,9 +917,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns the latest order change, or streams the changes as server-sent events (with HTTP info)
+    /// Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -843,7 +960,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns the latest order change, or streams the changes as server-sent events
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -886,7 +1003,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Read the audit trail, which needs a bearer token and an API key together
     /// </summary>
     /// <remarks>One security requirement that names two schemes, so a request carries both credentials.</remarks>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -923,10 +1040,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Read the audit trail, which needs a bearer token and an API key together (with HTTP info)
+    /// Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
     /// </summary>
     /// <remarks>One security requirement that names two schemes, so a request carries both credentials.</remarks>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -967,8 +1084,8 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Echoes a swatch supplied via path, query and header parameters.
     /// </summary>
-    /// <param name="pathSwatch"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="pathSwatch"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Category]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1006,10 +1123,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Echoes a swatch supplied via path, query and header parameters. (with HTTP info)
+    /// Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
     /// </summary>
-    /// <param name="pathSwatch"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="pathSwatch"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1093,7 +1210,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a model exercising schema defaults on deserialize.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Defaults]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1130,9 +1247,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns a model exercising schema defaults on deserialize. (with HTTP info)
+    /// Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1173,7 +1290,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a department (mutual-recursion codegen fixture).
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Department]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1210,9 +1327,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns a department (mutual-recursion codegen fixture). (with HTTP info)
+    /// Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1253,7 +1370,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns categories grouped into an array of string-keyed maps.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Dictionary<string, Category>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1292,9 +1409,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns categories grouped into an array of string-keyed maps. (with HTTP info)
+    /// Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1335,7 +1452,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns pet inventories by status
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Dictionary<string, int>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1372,9 +1489,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns pet inventories by status (with HTTP info)
+    /// Returns pet inventories by status, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1416,9 +1533,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// Read a ledger entry, whose path parameter is named like a local of the generated method
     /// </summary>
     /// <remarks>The query parameter has the wire name of a path parameter, and the path parameter is named path.</remarks>
-    /// <param name="accountId"></param>
-    /// <param name="pathParam"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="accountId"> (required)</param>
+    /// <param name="pathParam"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1457,12 +1574,12 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Read a ledger entry, whose path parameter is named like a local of the generated method (with HTTP info)
+    /// Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
     /// </summary>
     /// <remarks>The query parameter has the wire name of a path parameter, and the path parameter is named path.</remarks>
-    /// <param name="accountId"></param>
-    /// <param name="pathParam"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="accountId"> (required)</param>
+    /// <param name="pathParam"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1562,7 +1679,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a matrix as an array of integer arrays.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<List<int>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1599,9 +1716,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns a matrix as an array of integer arrays. (with HTTP info)
+    /// Returns a matrix as an array of integer arrays, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1642,10 +1759,10 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Reads a memo from the server its path declares
     /// </summary>
-    /// <param name="memoId">The memo to address</param>
+    /// <param name="memoId">The memo to address (required)</param>
     /// <example>Example: m1</example>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -1697,11 +1814,11 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Reads a memo from the server its path declares (with HTTP info)
+    /// Reads a memo from the server its path declares, with its status code, headers and body.
     /// </summary>
-    /// <param name="memoId">The memo to address</param>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="memoId">The memo to address (required)</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -1783,7 +1900,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Reads one exact decimal as the whole response body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[decimal]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1820,9 +1937,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Reads one exact decimal as the whole response body. (with HTTP info)
+    /// Reads one exact decimal as the whole response body, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1863,7 +1980,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Reads values of the formats the SDKs type natively.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[NativeValues]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1900,9 +2017,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Reads values of the formats the SDKs type natively. (with HTTP info)
+    /// Reads values of the formats the SDKs type natively, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2031,8 +2148,8 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Find purchase order by ID
     /// </summary>
-    /// <param name="orderId">ID of order to return</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="orderId">ID of order to return (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2075,10 +2192,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Find purchase order by ID (with HTTP info)
+    /// Find purchase order by ID, with its status code, headers and body.
     /// </summary>
-    /// <param name="orderId">ID of order to return</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="orderId">ID of order to return (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2136,8 +2253,8 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Find purchase order by tracking id
     /// </summary>
-    /// <param name="trackingId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="trackingId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2175,10 +2292,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Find purchase order by tracking id (with HTTP info)
+    /// Find purchase order by tracking id, with its status code, headers and body.
     /// </summary>
-    /// <param name="trackingId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="trackingId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2290,7 +2407,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[StockItem]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2327,9 +2444,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields. (with HTTP info)
+    /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2385,7 +2502,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a bare enum (value-type response codegen fixture).
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Swatch]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2424,9 +2541,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns a bare enum (value-type response codegen fixture). (with HTTP info)
+    /// Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2465,7 +2582,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns swatches grouped as an array of string-keyed enum maps.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Dictionary<string, Swatch>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2504,9 +2621,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns swatches grouped as an array of string-keyed enum maps. (with HTTP info)
+    /// Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2547,7 +2664,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns timestamps grouped as an array of string-keyed maps.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Dictionary<string, DateTimeOffset>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2589,9 +2706,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns timestamps grouped as an array of string-keyed maps. (with HTTP info)
+    /// Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2632,7 +2749,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a self-referential tree (recursive-type codegen fixture)
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[TreeNode]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2671,9 +2788,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns a self-referential tree (recursive-type codegen fixture) (with HTTP info)
+    /// Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2712,8 +2829,8 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Reads a workspace
     /// </summary>
-    /// <param name="quote"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="quote"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -2756,10 +2873,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Reads a workspace (with HTTP info)
+    /// Reads a workspace, with its status code, headers and body.
     /// </summary>
-    /// <param name="quote"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="quote"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -2866,9 +2983,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// Checks that a memo exists with a HEAD request
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
-    /// <param name="memoId">The memo whose revisions are read or changed</param>
+    /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
     /// <example>Example: m1</example>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task HeadMemoAsync(
@@ -2886,11 +3003,11 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Checks that a memo exists with a HEAD request (with HTTP info)
+    /// Checks that a memo exists with a HEAD request, with its status code, headers and body.
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
-    /// <param name="memoId">The memo whose revisions are read or changed</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2951,7 +3068,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Reads a list of exact decimals as the whole response body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<decimal>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2988,9 +3105,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Reads a list of exact decimals as the whole response body. (with HTTP info)
+    /// Reads a list of exact decimals as the whole response body, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3031,7 +3148,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Looks an account up by a password-formatted query and header value
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Account]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3068,9 +3185,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Looks an account up by a password-formatted query and header value (with HTTP info)
+    /// Looks an account up by a password-formatted query and header value, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3156,9 +3273,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// Lists the methods a memo accepts with an OPTIONS request
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
-    /// <param name="memoId">The memo whose revisions are read or changed</param>
+    /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
     /// <example>Example: m1</example>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task OptionsMemoAsync(
@@ -3176,11 +3293,11 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Lists the methods a memo accepts with an OPTIONS request (with HTTP info)
+    /// Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
-    /// <param name="memoId">The memo whose revisions are read or changed</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3244,10 +3361,10 @@ public class StoreApi : BaseApi, IStoreApi
     /// Changes a memo with a PATCH request
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
-    /// <param name="memoId">The memo whose revisions are read or changed</param>
+    /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
     /// <example>Example: m1</example>
-    /// <param name="memo">The fields of the memo to change</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="memo">The fields of the memo to change (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -3307,12 +3424,12 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Changes a memo with a PATCH request (with HTTP info)
+    /// Changes a memo with a PATCH request, with its status code, headers and body.
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
-    /// <param name="memoId">The memo whose revisions are read or changed</param>
-    /// <param name="memo">The fields of the memo to change</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
+    /// <param name="memo">The fields of the memo to change (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -3391,8 +3508,8 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Place an order for a pet
     /// </summary>
-    /// <param name="order"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="order"> (optional)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3434,10 +3551,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Place an order for a pet (with HTTP info)
+    /// Place an order for a pet, with its status code, headers and body.
     /// </summary>
-    /// <param name="order"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="order"> (optional)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3478,7 +3595,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Plan the shelves
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[File2]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3517,9 +3634,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Plan the shelves (with HTTP info)
+    /// Plan the shelves, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3584,7 +3701,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Reserve stock, answering with the existing or a new reservation
     /// </summary>
     /// <remarks>Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.</remarks>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ReserveStockResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3622,10 +3739,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Reserve stock, answering with the existing or a new reservation (with HTTP info)
+    /// Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
     /// </summary>
     /// <remarks>Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.</remarks>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3698,7 +3815,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Searches the store; exercises content-encoded, Set and time-of-day parameters.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Order>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3735,9 +3852,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Searches the store; exercises content-encoded, Set and time-of-day parameters. (with HTTP info)
+    /// Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3819,8 +3936,8 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Submit an allowance whose schema uses every validation keyword
     /// </summary>
-    /// <param name="allowance"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="allowance"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task SubmitAllowanceAsync(
@@ -3835,10 +3952,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Submit an allowance whose schema uses every validation keyword (with HTTP info)
+    /// Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
     /// </summary>
-    /// <param name="allowance"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="allowance"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3880,8 +3997,8 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Submits a support ticket
     /// </summary>
-    /// <param name="submitTicket"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="submitTicket"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -3928,10 +4045,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Submits a support ticket (with HTTP info)
+    /// Submits a support ticket, with its status code, headers and body.
     /// </summary>
-    /// <param name="submitTicket"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="submitTicket"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -4001,7 +4118,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Submits the last ticket again
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task SubmitTicket_0Async(
@@ -4015,9 +4132,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Submits the last ticket again (with HTTP info)
+    /// Submits the last ticket again, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4058,8 +4175,8 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Reads the settings of a ticket
     /// </summary>
-    /// <param name="ticketCode"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="ticketCode"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[TicketSettings]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4097,10 +4214,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Reads the settings of a ticket (with HTTP info)
+    /// Reads the settings of a ticket, with its status code, headers and body.
     /// </summary>
-    /// <param name="ticketCode"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="ticketCode"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4164,9 +4281,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// Echoes a memo request with a TRACE request
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
-    /// <param name="memoId">The memo whose revisions are read or changed</param>
+    /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
     /// <example>Example: m1</example>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task TraceMemoAsync(
@@ -4184,11 +4301,11 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Echoes a memo request with a TRACE request (with HTTP info)
+    /// Echoes a memo request with a TRACE request, with its status code, headers and body.
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
-    /// <param name="memoId">The memo whose revisions are read or changed</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4249,7 +4366,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Streams plain text notices as server-sent events
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -4292,7 +4409,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Streams order changes as server-sent events whose data is JSON
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -4336,7 +4453,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Streams order changes as server-sent events
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>

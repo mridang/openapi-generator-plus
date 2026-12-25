@@ -1746,6 +1746,20 @@ class TestPetApiErrorHandling:
         result = await api.get_pet_avatar(1)
         assert await result.read_all() == b"FAKE_BINARY_DATA"
 
+    @pytest.mark.bhv("serialization860")
+    @pytest.mark.parametrize("body", ['"dGVzdA=="', "[1,2,3]", "5", "true", "null"])
+    async def test_a_binary_result_keeps_the_bytes_of_a_json_body_and_only_a_json_string_is_decoded_as_base64(
+        self, body: str
+    ) -> None:
+        api, _ = _create_mock_server(200, "application/json", body)
+        streamed = await api.get_pet_avatar(1)
+        assert await streamed.read_all() == body.encode()
+
+        api, _ = _create_mock_server(200, "application/json", body)
+        assert await api.get_pet_avatar_thumbnail(1) == (
+            b"test" if body.startswith('"') else body.encode()
+        )
+
     @pytest.mark.bhv("operations089")
     async def test_uploading_a_multipart_mock_sends_the_parts_and_returns_the_result(
         self,

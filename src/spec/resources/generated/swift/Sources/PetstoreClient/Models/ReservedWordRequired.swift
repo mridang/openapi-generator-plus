@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// ReservedWordRequired A required property named after a keyword in Go and C#.
+/// A required property named after a keyword in Go and C#.
 public struct ReservedWordRequired: Codable, Sendable, Equatable, Hashable {
   public let type: String
   public let event: String

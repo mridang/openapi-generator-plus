@@ -915,6 +915,8 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("ExportOrderPartsStreamAsync", StoreListed);
         Assert.Contains("ExportOrdersStreamAsync", StoreListed);
         Assert.Contains("ExportOrdersSequenceStreamAsync", StoreListed);
+        Assert.Contains("ExportShelvesAsync", StoreListed);
+        Assert.Contains("ExportShelvesWithHttpInfoAsync", StoreListed);
         Assert.Contains("FollowOrdersAsync", StoreListed);
         Assert.Contains("FollowOrdersWithHttpInfoAsync", StoreListed);
         Assert.Contains("FollowOrdersStreamAsync", StoreListed);

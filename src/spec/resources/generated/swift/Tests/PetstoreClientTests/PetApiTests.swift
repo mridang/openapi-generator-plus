@@ -849,6 +849,20 @@ final class PetApiTests {
 
   // MARK: - Mock Tests
 
+  // bhv: serialization860
+  @Test(
+    "a binary result keeps the bytes of a JSON body and only a JSON string is decoded as base64",
+    arguments: ["\"dGVzdA==\"", "[1,2,3]", "5", "true", "null"])
+  func testABinaryResultKeepsTheBytesOfAJSONBodyAndOnlyAJSONStringIsDecodedAsBase64(body: String)
+    async throws
+  {
+    let mockApi = petApiForMock(statusCode: 200, body: body, contentType: "application/json")
+    let stream = try await mockApi.getPetAvatar(petId: 1)
+    #expect(try await stream.readAll() == Data(body.utf8))
+    let bytes = try await mockApi.getPetAvatarThumbnail(petId: 1)
+    #expect(String(decoding: bytes, as: UTF8.self) == (body.hasPrefix("\"") ? "test" : body))
+  }
+
   // bhv: operations034
   @Test("downloading a binary mock returns the bytes")
   func testDownloadingABinaryMockReturnsTheBytes() async throws {

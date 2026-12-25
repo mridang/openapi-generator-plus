@@ -100,6 +100,12 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
     /// <inheritdoc/>
     public bool Jitter => _transportOptions.Jitter;
 
+    /* The settings a call that names neither runs under: the replay after a 401 gets what the
+       first send left of them. */
+    internal int? CallTimeout => _transportOptions.Timeout;
+
+    internal int CallMaxRetries => _transportOptions.MaxRetries;
+
     /// <inheritdoc/>
     public string? IdempotencyHeader =>
         _transportOptions.IdempotencyHeader is { } name

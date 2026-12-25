@@ -20,12 +20,10 @@ import (
 // Account is a model class generated from the OpenAPI schema.
 // See https://example.com/docs/account Account <docs> & "notes" it's here
 type Account struct {
-	// Read-only: the server sets this property. It is still sent and received
-	// like any other property.
+	// Read-only: set by the server, and still sent and received like any other property.
 	Id       *int64 `json:"id,omitempty"`
 	Username string `json:"username"`
-	// Write-only: the server never returns this property. It is still sent
-	// and received like any other property.
+	// Write-only: never returned by the server, and still sent and received like any other property.
 	Password *secret.SecretString `json:"password,omitempty"`
 }
 

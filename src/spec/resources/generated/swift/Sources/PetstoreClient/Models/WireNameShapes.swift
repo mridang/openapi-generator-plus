@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// WireNameShapes Ends a comment early with *_/ or opens one with /_*, holds a regex ^[a-z]+$, a generic List<String>, #{interpolation}, $variable, \(swift) and an @example tag.
+/// Ends a comment early with *_/ or opens one with /_*, holds a regex ^[a-z]+$, a generic List<String>, #{interpolation}, $variable, \(swift) and an @example tag.
 public struct WireNameShapes: Codable, Sendable, Equatable, Hashable {
   /// A wire name that starts with a dollar sign.
   public let parent: String?

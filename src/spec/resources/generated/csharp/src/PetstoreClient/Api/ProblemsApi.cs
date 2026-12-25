@@ -59,8 +59,8 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <summary>
     /// Read a fallback, declaring a default response
     /// </summary>
-    /// <param name="fallbackId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="fallbackId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -102,10 +102,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
     }
 
     /// <summary>
-    /// Read a fallback, declaring a default response (with HTTP info)
+    /// Read a fallback, declaring a default response, with its status code, headers and body.
     /// </summary>
-    /// <param name="fallbackId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="fallbackId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -173,8 +173,8 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <summary>
     /// Read a member, declaring a 404 with a different schema
     /// </summary>
-    /// <param name="memberId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="memberId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -216,10 +216,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
     }
 
     /// <summary>
-    /// Read a member, declaring a 404 with a different schema (with HTTP info)
+    /// Read a member, declaring a 404 with a different schema, with its status code, headers and body.
     /// </summary>
-    /// <param name="memberId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="memberId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -285,8 +285,8 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <summary>
     /// Read a project, declaring a 404 with its own schema
     /// </summary>
-    /// <param name="projectId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="projectId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -328,10 +328,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
     }
 
     /// <summary>
-    /// Read a project, declaring a 404 with its own schema (with HTTP info)
+    /// Read a project, declaring a 404 with its own schema, with its status code, headers and body.
     /// </summary>
-    /// <param name="projectId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="projectId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -397,8 +397,8 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <summary>
     /// Read a range, declaring one schema for every 4XX status
     /// </summary>
-    /// <param name="rangeId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="rangeId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -440,10 +440,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
     }
 
     /// <summary>
-    /// Read a range, declaring one schema for every 4XX status (with HTTP info)
+    /// Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
     /// </summary>
-    /// <param name="rangeId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="rangeId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -509,8 +509,8 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <summary>
     /// Read an upstream, declaring one schema for every 5XX status
     /// </summary>
-    /// <param name="upstreamId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="upstreamId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -552,10 +552,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
     }
 
     /// <summary>
-    /// Read an upstream, declaring one schema for every 5XX status (with HTTP info)
+    /// Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
     /// </summary>
-    /// <param name="upstreamId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="upstreamId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -623,8 +623,8 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <summary>
     /// Take a lock, declaring one schema under two statuses
     /// </summary>
-    /// <param name="lockId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="lockId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -667,10 +667,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
     }
 
     /// <summary>
-    /// Take a lock, declaring one schema under two statuses (with HTTP info)
+    /// Take a lock, declaring one schema under two statuses, with its status code, headers and body.
     /// </summary>
-    /// <param name="lockId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="lockId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>

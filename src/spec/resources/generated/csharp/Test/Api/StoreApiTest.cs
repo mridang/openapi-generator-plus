@@ -221,6 +221,23 @@ public class StoreApiTest
         );
     }
 
+    [Fact(DisplayName = "a binary success body beside a JSON one is the bytes member of the union")]
+    [Trait("bhv", "serialization861")]
+    public async global::System.Threading.Tasks.Task ABinarySuccessBodyBesideAJSONOneIsTheBytesMemberOfTheUnion()
+    {
+        var file = await NewStoreApiForMock(200, "application/octet-stream", "c2hlbGY=")
+            .ExportShelvesAsync();
+        Assert.Equal("shelf"u8.ToArray(), file.AsByte());
+
+        var accepted = await NewStoreApiForMock(
+                202,
+                "application/json",
+                "{\"receiptCode\":\"R-1\",\"expiresAt\":\"2030-01-01T00:00:00Z\"}"
+            )
+            .ExportShelvesAsync();
+        Assert.Equal("R-1", accepted.AsReservationReceipt()?.ReceiptCode);
+    }
+
     [Fact(DisplayName = "getting an order that is not found raises the not found error")]
     [Trait("bhv", "operations106")]
     public async global::System.Threading.Tasks.Task GettingAnOrderThatIsNotFoundRaisesTheNotFoundError()

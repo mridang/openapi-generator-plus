@@ -14,12 +14,16 @@ import Foundation
 /// your own tests. A fake implements the full form of each operation; the forms that leave out
 /// the optional parameters are provided by the extension below.
 public protocol NoticesApiProtocol: Sendable {
+  /// The `acknowledgeNotice` operation.
   func acknowledgeNotice(options: AcknowledgeNoticeOptions?) async throws -> NoticeAcknowledgement
+  /// The `acknowledgeNotice` operation with its status code, headers and body.
   func acknowledgeNoticeWithHTTPInfo(options: AcknowledgeNoticeOptions?) async throws -> ApiResult<
     NoticeAcknowledgement
   >
+  /// The `attachNoticeImage` operation.
   func attachNoticeImage(
     body: BodySource, options: AttachNoticeImageOptions?, requestContentType: String?) async throws
+  /// The `attachNoticeImage` operation with its status code, headers and body.
   func attachNoticeImageWithHTTPInfo(
     body: BodySource, options: AttachNoticeImageOptions?, requestContentType: String?
   ) async throws -> ApiResult<Void>

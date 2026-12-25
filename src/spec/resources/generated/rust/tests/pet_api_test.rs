@@ -625,6 +625,34 @@ async fn a_binary_return_type_gets_the_raw_bytes_of_a_json_body() {
 }
 
 #[tokio::test]
+/* bhv: serialization860 */
+async fn a_binary_result_keeps_the_bytes_of_a_json_body_and_only_a_json_string_is_decoded_as_base64(
+) {
+    for (body, bytes) in [
+        (r#""dGVzdA==""#, "test"),
+        ("[1,2,3]", "[1,2,3]"),
+        ("5", "5"),
+        ("true", "true"),
+        ("null", "null"),
+    ] {
+        let (api, _) = new_pet_api_for_mock(200, "application/json", body);
+        let mut stream = api.get_pet_avatar(1, None).await.expect("the stream");
+        assert_eq!(
+            stream.read_all().await.expect("the body"),
+            body.as_bytes().to_vec()
+        );
+
+        let (api, _) = new_pet_api_for_mock(200, "application/json", body);
+        assert_eq!(
+            api.get_pet_avatar_thumbnail(1, None)
+                .await
+                .expect("the bytes"),
+            bytes.as_bytes().to_vec()
+        );
+    }
+}
+
+#[tokio::test]
 /* bhv: operations055 */
 async fn getting_a_pet_photo_returns_the_photo_bytes() {
     let (api, _) = new_pet_api_for_mock(200, "image/jpeg", "FAKE_JPEG_BYTES");

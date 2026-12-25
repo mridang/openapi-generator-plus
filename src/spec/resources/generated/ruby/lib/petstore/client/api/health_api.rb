@@ -21,7 +21,7 @@ module Petstore::Client
       end
 
       # Reports that the service is up, with a body that names no model
-      # @param options [PingHealthOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [PingHealthOptions] The per-call timeout, retry count, headers and raw query.
       #
       # Response 200 example: Example
       # pong
@@ -45,6 +45,7 @@ module Petstore::Client
         result.data
       end
 
+      # Reports that the service is up, with a body that names no model, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def ping_health_with_http_info(options = nil)
@@ -68,8 +69,8 @@ module Petstore::Client
       end
 
       # Probes one component, whose path parameter is an inline union with no schema name
-      # @param probe [ProbeHealthProbeParameter]
-      # @param options [ProbeHealthOptions] per-call options: the optional timeout, headers and max_retries
+      # @param probe [ProbeHealthProbeParameter] (required)
+      # @param options [ProbeHealthOptions] The per-call timeout, retry count, headers and raw query.
       #
       # Response 200 example: Example
       # ok
@@ -93,6 +94,7 @@ module Petstore::Client
         result.data
       end
 
+      # Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def probe_health_with_http_info(probe, options = nil)

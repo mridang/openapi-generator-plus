@@ -20,8 +20,10 @@ import 'options/search_documents_options.dart';
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
 abstract interface class DocumentsApiInterface {
+  /// The `searchDocuments` operation.
   Future<DocumentShapes> searchDocuments(SearchDocumentsOptions? options);
 
+  /// The `searchDocuments` operation with its status code, headers and body.
   Future<ApiResult<DocumentShapes>> searchDocumentsWithHttpInfo(
     SearchDocumentsOptions? options,
   );
@@ -36,8 +38,8 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface {
     super.schemeAuthenticators,
   });
 
-  /// `contentTypes` The content types to match.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `contentTypes` The content types to match. (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<DocumentShapes> searchDocuments(
     SearchDocumentsOptions? options,
@@ -61,7 +63,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface {
     return data;
   }
 
-  /// Performs the searchDocuments operation and returns the full API result.
+  /// The searchDocuments operation, with its status code, headers and body.
   @override
   Future<ApiResult<DocumentShapes>> searchDocumentsWithHttpInfo(
     SearchDocumentsOptions? options,

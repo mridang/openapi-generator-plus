@@ -21,6 +21,7 @@ from petstore_client.models.category import Category
 from petstore_client.models.count_shelves_response import CountShelvesResponse
 from petstore_client.models.defaults import Defaults
 from petstore_client.models.department import Department
+from petstore_client.models.export_shelves_response import ExportShelvesResponse
 from petstore_client.models.file2 import File2
 from petstore_client.models.memo import Memo
 from petstore_client.models.native_values import NativeValues
@@ -57,6 +58,7 @@ from .options.export_order_lines_options import ExportOrderLinesOptions
 from .options.export_order_parts_options import ExportOrderPartsOptions
 from .options.export_orders_options import ExportOrdersOptions
 from .options.export_orders_sequence_options import ExportOrdersSequenceOptions
+from .options.export_shelves_options import ExportShelvesOptions
 from .options.follow_orders_options import FollowOrdersOptions
 from .options.get_audit_trail_options import GetAuditTrailOptions
 from .options.get_by_swatch_options import GetBySwatchOptions
@@ -226,6 +228,20 @@ class StoreApiProtocol(Protocol):
         stream_options: Optional[StreamOptions] = None,
     ) -> JsonLinesStream[Order]:
         """The ``export_orders_sequence_stream`` operation: its JSON Lines items as a stream."""
+        ...
+
+    async def export_shelves(
+        self,
+        options: Optional[ExportShelvesOptions] = None,
+    ) -> ExportShelvesResponse:
+        """The ``export_shelves`` operation."""
+        ...
+
+    async def export_shelves_with_http_info(
+        self,
+        options: Optional[ExportShelvesOptions] = None,
+    ) -> "ApiResult[ExportShelvesResponse]":
+        """The ``export_shelves`` operation with its status code, headers and body."""
         ...
 
     async def follow_orders(
@@ -790,7 +806,7 @@ class StoreApi(BaseApi):
         options: Optional[AuditShelvesOptions] = None,
     ) -> AuditShelvesResponse:
         """Audit the shelves, answering with the slots or with a task that was accepted
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: AuditShelvesResponse
         :raises ApiException: if fails to make API call
         """
@@ -815,8 +831,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[AuditShelvesOptions] = None,
     ) -> "ApiResult[AuditShelvesResponse]":
-        """Audit the shelves, answering with the slots or with a task that was accepted (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -859,7 +875,7 @@ class StoreApi(BaseApi):
         options: Optional[Auditr153Options] = None,
     ) -> None:
         """Checks the ticket audit log
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         """
         result = await self.auditr153_with_http_info(
@@ -872,8 +888,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[Auditr153Options] = None,
     ) -> "ApiResult[None]":
-        """Checks the ticket audit log (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Checks the ticket audit log, with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -902,7 +918,7 @@ class StoreApi(BaseApi):
         options: Optional[CountShelvesOptions] = None,
     ) -> CountShelvesResponse:
         """Count the shelves, answering with the counts or with a task that was accepted
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: CountShelvesResponse
         :raises ApiException: if fails to make API call
         """
@@ -927,8 +943,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[CountShelvesOptions] = None,
     ) -> "ApiResult[CountShelvesResponse]":
-        """Count the shelves, answering with the counts or with a task that was accepted (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -973,7 +989,7 @@ class StoreApi(BaseApi):
     ) -> Account:
         """Create an account
         :param account:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Account
         :raises ApiException: if fails to make API call
         """
@@ -1000,9 +1016,9 @@ class StoreApi(BaseApi):
         account: Account,
         options: Optional[CreateAccountOptions] = None,
     ) -> "ApiResult[Account]":
-        """Create an account (with HTTP info)
+        """Create an account, with its status code, headers and body.
         :param account:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -1038,7 +1054,7 @@ class StoreApi(BaseApi):
     ) -> None:
         """Delete purchase order by ID
         :param order_id: ID of the order to delete (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
         :raises NotFoundException: on HTTP 404
@@ -1055,9 +1071,9 @@ class StoreApi(BaseApi):
         order_id: Int64,
         options: Optional[DeleteOrderOptions] = None,
     ) -> "ApiResult[None]":
-        """Delete purchase order by ID (with HTTP info)
+        """Delete purchase order by ID, with its status code, headers and body.
         :param order_id: ID of the order to delete (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -1102,7 +1118,7 @@ class StoreApi(BaseApi):
         stream_options: Optional[StreamOptions] = None,
     ) -> JsonLinesStream[Order]:
         """Exports every order as JSON Lines, with an item schema beside the array schema
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
         :return: JsonLinesStream[Order]
         :raises ApiException: if the first request fails
@@ -1134,7 +1150,7 @@ class StoreApi(BaseApi):
         stream_options: Optional[StreamOptions] = None,
     ) -> JsonLinesStream[Order]:
         """Exports every order as a multipart/mixed body, one order per part
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
         :return: JsonLinesStream[Order]
         :raises ApiException: if the first request fails
@@ -1166,7 +1182,7 @@ class StoreApi(BaseApi):
         stream_options: Optional[StreamOptions] = None,
     ) -> JsonLinesStream[Order]:
         """Exports every order as JSON Lines
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
         :return: JsonLinesStream[Order]
         :raises ApiException: if the first request fails
@@ -1198,7 +1214,7 @@ class StoreApi(BaseApi):
         stream_options: Optional[StreamOptions] = None,
     ) -> JsonLinesStream[Order]:
         """Exports every order as a JSON text sequence
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
         :return: JsonLinesStream[Order]
         :raises ApiException: if the first request fails
@@ -1225,12 +1241,81 @@ class StoreApi(BaseApi):
             stream_options=stream_options,
         )
 
+    async def export_shelves(
+        self,
+        options: Optional[ExportShelvesOptions] = None,
+    ) -> ExportShelvesResponse:
+        """Export the shelves, answering with the file or with the receipt of an export that was accepted
+        :param options: The per-call timeout, retry count, headers and raw query.
+        :return: ExportShelvesResponse
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.export_shelves_with_http_info(
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for export_shelves but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def export_shelves_with_http_info(
+        self,
+        options: Optional[ExportShelvesOptions] = None,
+    ) -> "ApiResult[ExportShelvesResponse]":
+        """Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        path = "/store/shelf-export"
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = None
+
+        def decode_success(status_code: int, body: str) -> Any:
+            """Decode the body by the status code the server answered with."""
+            if status_code == 200:
+                return ExportShelvesResponse(
+                    self._object_serializer.deserialize(body, "bytes")
+                )
+            if status_code == 202:
+                return ExportShelvesResponse(
+                    self._object_serializer.deserialize(body, "ReservationReceipt")
+                )
+            return self._object_serializer.deserialize(body, "ExportShelvesResponse")
+
+        return await self._invoke_api_for_result(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/octet-stream", "application/json"],
+            "application/json",
+            "ExportShelvesResponse",
+            NO_AUTH,
+            operation_name="export_shelves",
+            operation_id="exportShelves",
+            url_template="/store/shelf-export",
+            request_options=options,
+            decode_success=decode_success,
+        )
+
     async def follow_orders(
         self,
         options: Optional[FollowOrdersOptions] = None,
     ) -> Order:
         """Returns the latest order change, or streams the changes as server-sent events
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Order
         :raises ApiException: if fails to make API call
         """
@@ -1255,8 +1340,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[FollowOrdersOptions] = None,
     ) -> "ApiResult[Order]":
-        """Returns the latest order change, or streams the changes as server-sent events (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -1286,7 +1371,7 @@ class StoreApi(BaseApi):
         stream_options: Optional[StreamOptions] = None,
     ) -> SseStream[Order]:
         """Returns the latest order change, or streams the changes as server-sent events
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
         :return: SseStream[Order]
         :raises ApiException: if the first request fails
@@ -1318,7 +1403,7 @@ class StoreApi(BaseApi):
     ) -> ApiResponse:
         """Read the audit trail, which needs a bearer token and an API key together
         One security requirement that names two schemes, so a request carries both credentials.
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResponse
         :raises ApiException: if fails to make API call
         """
@@ -1343,9 +1428,9 @@ class StoreApi(BaseApi):
         self,
         options: Optional[GetAuditTrailOptions] = None,
     ) -> "ApiResult[ApiResponse]":
-        """Read the audit trail, which needs a bearer token and an API key together (with HTTP info)
+        """Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
         One security requirement that names two schemes, so a request carries both credentials.
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -1381,7 +1466,7 @@ class StoreApi(BaseApi):
     ) -> Category:
         """Echoes a swatch supplied via path, query and header parameters.
         :param path_swatch:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: Category
         :raises ApiException: if fails to make API call
         """
@@ -1408,9 +1493,9 @@ class StoreApi(BaseApi):
         path_swatch: Swatch,
         options: Optional[GetBySwatchOptions] = None,
     ) -> "ApiResult[Category]":
-        """Echoes a swatch supplied via path, query and header parameters. (with HTTP info)
+        """Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
         :param path_swatch:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -1482,7 +1567,7 @@ class StoreApi(BaseApi):
         options: Optional[GetDefaultsOptions] = None,
     ) -> Defaults:
         """Returns a model exercising schema defaults on deserialize.
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Defaults
         :raises ApiException: if fails to make API call
         """
@@ -1507,8 +1592,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[GetDefaultsOptions] = None,
     ) -> "ApiResult[Defaults]":
-        """Returns a model exercising schema defaults on deserialize. (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -1537,7 +1622,7 @@ class StoreApi(BaseApi):
         options: Optional[GetDepartmentOptions] = None,
     ) -> Department:
         """Returns a department (mutual-recursion codegen fixture).
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Department
         :raises ApiException: if fails to make API call
         """
@@ -1562,8 +1647,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[GetDepartmentOptions] = None,
     ) -> "ApiResult[Department]":
-        """Returns a department (mutual-recursion codegen fixture). (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -1592,7 +1677,7 @@ class StoreApi(BaseApi):
         options: Optional[GetGroupedCategoriesOptions] = None,
     ) -> List[Dict[str, Category]]:
         """Returns categories grouped into an array of string-keyed maps.
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: List[Dict[str, Category]]
         :raises ApiException: if fails to make API call
         """
@@ -1617,8 +1702,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[GetGroupedCategoriesOptions] = None,
     ) -> "ApiResult[List[Dict[str, Category]]]":
-        """Returns categories grouped into an array of string-keyed maps. (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -1647,7 +1732,7 @@ class StoreApi(BaseApi):
         options: Optional[GetInventoryOptions] = None,
     ) -> Dict[str, Int32]:
         """Returns pet inventories by status
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Dict[str, Int32]
         :raises ApiException: if fails to make API call
         """
@@ -1672,8 +1757,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[GetInventoryOptions] = None,
     ) -> "ApiResult[Dict[str, Int32]]":
-        """Returns pet inventories by status (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Returns pet inventories by status, with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -1707,7 +1792,7 @@ class StoreApi(BaseApi):
         The query parameter has the wire name of a path parameter, and the path parameter is named path.
         :param account_id:  (required)
         :param path_param:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResponse
         :raises ApiException: if fails to make API call
         """
@@ -1736,11 +1821,11 @@ class StoreApi(BaseApi):
         path_param: StrictStr,
         options: Optional[GetLedgerEntryOptions] = None,
     ) -> "ApiResult[ApiResponse]":
-        """Read a ledger entry, whose path parameter is named like a local of the generated method (with HTTP info)
+        """Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
         The query parameter has the wire name of a path parameter, and the path parameter is named path.
         :param account_id:  (required)
         :param path_param:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -1813,7 +1898,7 @@ class StoreApi(BaseApi):
         options: Optional[GetMatrixOptions] = None,
     ) -> List[List[Int32]]:
         """Returns a matrix as an array of integer arrays.
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: List[List[Int32]]
         :raises ApiException: if fails to make API call
         """
@@ -1838,8 +1923,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[GetMatrixOptions] = None,
     ) -> "ApiResult[List[List[Int32]]]":
-        """Returns a matrix as an array of integer arrays. (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Returns a matrix as an array of integer arrays, with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -1874,7 +1959,8 @@ class StoreApi(BaseApi):
         # Example
         #
         # >>> m1
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param server: The server to send the request to, or None for the default.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Memo
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -1910,9 +1996,10 @@ class StoreApi(BaseApi):
         server: Optional["GetMemoServer"] = None,
         options: Optional[GetMemoOptions] = None,
     ) -> "ApiResult[Memo]":
-        """Reads a memo from the server its path declares (with HTTP info)
+        """Reads a memo from the server its path declares, with its status code, headers and body.
         :param memo_id: The memo to address (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param server: The server to send the request to, or None for the default.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -1960,7 +2047,7 @@ class StoreApi(BaseApi):
         options: Optional[GetNativeAmountOptions] = None,
     ) -> JsonNumber:
         """Reads one exact decimal as the whole response body.
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: JsonNumber
         :raises ApiException: if fails to make API call
         """
@@ -1985,8 +2072,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[GetNativeAmountOptions] = None,
     ) -> "ApiResult[JsonNumber]":
-        """Reads one exact decimal as the whole response body. (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Reads one exact decimal as the whole response body, with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2015,7 +2102,7 @@ class StoreApi(BaseApi):
         options: Optional[GetNativeValuesOptions] = None,
     ) -> NativeValues:
         """Reads values of the formats the SDKs type natively.
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: NativeValues
         :raises ApiException: if fails to make API call
         """
@@ -2040,8 +2127,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[GetNativeValuesOptions] = None,
     ) -> "ApiResult[NativeValues]":
-        """Reads values of the formats the SDKs type natively. (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Reads values of the formats the SDKs type natively, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2168,7 +2255,7 @@ class StoreApi(BaseApi):
     ) -> Order:
         """Find purchase order by ID
         :param order_id: ID of order to return (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Order
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -2197,9 +2284,9 @@ class StoreApi(BaseApi):
         order_id: Int64,
         options: Optional[GetOrderByIdOptions] = None,
     ) -> "ApiResult[Order]":
-        """Find purchase order by ID (with HTTP info)
+        """Find purchase order by ID, with its status code, headers and body.
         :param order_id: ID of order to return (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -2245,7 +2332,7 @@ class StoreApi(BaseApi):
     ) -> Order:
         """Find purchase order by tracking id
         :param tracking_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: Order
         :raises ApiException: if fails to make API call
         """
@@ -2272,9 +2359,9 @@ class StoreApi(BaseApi):
         tracking_id: uuid.UUID,
         options: GetOrderByTrackingIdOptions,
     ) -> "ApiResult[Order]":
-        """Find purchase order by tracking id (with HTTP info)
+        """Find purchase order by tracking id, with its status code, headers and body.
         :param tracking_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2362,7 +2449,7 @@ class StoreApi(BaseApi):
         options: Optional[GetStockItemOptions] = None,
     ) -> StockItem:
         """Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: StockItem
         :raises ApiException: if fails to make API call
         """
@@ -2387,8 +2474,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[GetStockItemOptions] = None,
     ) -> "ApiResult[StockItem]":
-        """Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields. (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2429,7 +2516,7 @@ class StoreApi(BaseApi):
         options: Optional[GetSwatchOptions] = None,
     ) -> Swatch:
         """Returns a bare enum (value-type response codegen fixture).
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Swatch
         :raises ApiException: if fails to make API call
         """
@@ -2454,8 +2541,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[GetSwatchOptions] = None,
     ) -> "ApiResult[Swatch]":
-        """Returns a bare enum (value-type response codegen fixture). (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2484,7 +2571,7 @@ class StoreApi(BaseApi):
         options: Optional[GetSwatchGroupsOptions] = None,
     ) -> List[Dict[str, Swatch]]:
         """Returns swatches grouped as an array of string-keyed enum maps.
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: List[Dict[str, Swatch]]
         :raises ApiException: if fails to make API call
         """
@@ -2509,8 +2596,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[GetSwatchGroupsOptions] = None,
     ) -> "ApiResult[List[Dict[str, Swatch]]]":
-        """Returns swatches grouped as an array of string-keyed enum maps. (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2539,7 +2626,7 @@ class StoreApi(BaseApi):
         options: Optional[GetTimestampGroupsOptions] = None,
     ) -> List[Dict[str, AwareDatetime]]:
         """Returns timestamps grouped as an array of string-keyed maps.
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: List[Dict[str, AwareDatetime]]
         :raises ApiException: if fails to make API call
         """
@@ -2564,8 +2651,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[GetTimestampGroupsOptions] = None,
     ) -> "ApiResult[List[Dict[str, AwareDatetime]]]":
-        """Returns timestamps grouped as an array of string-keyed maps. (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2594,7 +2681,7 @@ class StoreApi(BaseApi):
         options: Optional[GetTreeOptions] = None,
     ) -> TreeNode:
         """Returns a self-referential tree (recursive-type codegen fixture)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: TreeNode
         :raises ApiException: if fails to make API call
         """
@@ -2619,8 +2706,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[GetTreeOptions] = None,
     ) -> "ApiResult[TreeNode]":
-        """Returns a self-referential tree (recursive-type codegen fixture) (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2651,7 +2738,7 @@ class StoreApi(BaseApi):
     ) -> Workspace:
         """Reads a workspace
         :param quote:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: Workspace
         :raises ApiException: if fails to make API call
 
@@ -2681,9 +2768,9 @@ class StoreApi(BaseApi):
         quote: StrictStr,
         options: GetWorkspaceOptions,
     ) -> "ApiResult[Workspace]":
-        """Reads a workspace (with HTTP info)
+        """Reads a workspace, with its status code, headers and body.
         :param quote:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2744,7 +2831,7 @@ class StoreApi(BaseApi):
         # Example
         #
         # >>> m1
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         """
         result = await self.head_memo_with_http_info(
@@ -2759,10 +2846,10 @@ class StoreApi(BaseApi):
         memo_id: StrictStr,
         options: Optional[HeadMemoOptions] = None,
     ) -> "ApiResult[None]":
-        """Checks that a memo exists with a HEAD request (with HTTP info)
+        """Checks that a memo exists with a HEAD request, with its status code, headers and body.
         Revisions of one memo, read and changed with the less common HTTP methods.
         :param memo_id: The memo whose revisions are read or changed (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2804,7 +2891,7 @@ class StoreApi(BaseApi):
         options: Optional[ListNativeAmountsOptions] = None,
     ) -> List[JsonNumber]:
         """Reads a list of exact decimals as the whole response body.
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: List[JsonNumber]
         :raises ApiException: if fails to make API call
         """
@@ -2829,8 +2916,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[ListNativeAmountsOptions] = None,
     ) -> "ApiResult[List[JsonNumber]]":
-        """Reads a list of exact decimals as the whole response body. (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Reads a list of exact decimals as the whole response body, with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2859,7 +2946,7 @@ class StoreApi(BaseApi):
         options: LookupAccountOptions,
     ) -> Account:
         """Looks an account up by a password-formatted query and header value
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: Account
         :raises ApiException: if fails to make API call
         """
@@ -2884,8 +2971,8 @@ class StoreApi(BaseApi):
         self,
         options: LookupAccountOptions,
     ) -> "ApiResult[Account]":
-        """Looks an account up by a password-formatted query and header value (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Looks an account up by a password-formatted query and header value, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2955,7 +3042,7 @@ class StoreApi(BaseApi):
         # Example
         #
         # >>> m1
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         """
         result = await self.options_memo_with_http_info(
@@ -2970,10 +3057,10 @@ class StoreApi(BaseApi):
         memo_id: StrictStr,
         options: Optional[OptionsMemoOptions] = None,
     ) -> "ApiResult[None]":
-        """Lists the methods a memo accepts with an OPTIONS request (with HTTP info)
+        """Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
         Revisions of one memo, read and changed with the less common HTTP methods.
         :param memo_id: The memo whose revisions are read or changed (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -3023,7 +3110,7 @@ class StoreApi(BaseApi):
         #
         # >>> m1
         :param memo: The fields of the memo to change (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Memo
         :raises ApiException: if fails to make API call
 
@@ -3061,11 +3148,11 @@ class StoreApi(BaseApi):
         memo: Memo,
         options: Optional[PatchMemoOptions] = None,
     ) -> "ApiResult[Memo]":
-        """Changes a memo with a PATCH request (with HTTP info)
+        """Changes a memo with a PATCH request, with its status code, headers and body.
         Revisions of one memo, read and changed with the less common HTTP methods.
         :param memo_id: The memo whose revisions are read or changed (required)
         :param memo: The fields of the memo to change (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -3114,7 +3201,7 @@ class StoreApi(BaseApi):
     ) -> Order:
         """Place an order for a pet
         :param order:  (optional)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Order
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -3142,9 +3229,9 @@ class StoreApi(BaseApi):
         order: Optional[Order] = None,
         options: Optional[PlaceOrderOptions] = None,
     ) -> "ApiResult[Order]":
-        """Place an order for a pet (with HTTP info)
+        """Place an order for a pet, with its status code, headers and body.
         :param order:  (optional)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -3174,7 +3261,7 @@ class StoreApi(BaseApi):
         options: PlanShelvesOptions,
     ) -> File2:
         """Plan the shelves
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: File2
         :raises ApiException: if fails to make API call
         """
@@ -3199,8 +3286,8 @@ class StoreApi(BaseApi):
         self,
         options: PlanShelvesOptions,
     ) -> "ApiResult[File2]":
-        """Plan the shelves (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Plan the shelves, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -3241,7 +3328,7 @@ class StoreApi(BaseApi):
     ) -> ReserveStockResponse:
         """Reserve stock, answering with the existing or a new reservation
         Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ReserveStockResponse
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -3267,9 +3354,9 @@ class StoreApi(BaseApi):
         self,
         options: Optional[ReserveStockOptions] = None,
     ) -> "ApiResult[ReserveStockResponse]":
-        """Reserve stock, answering with the existing or a new reservation (with HTTP info)
+        """Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
         Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -3313,7 +3400,7 @@ class StoreApi(BaseApi):
         options: Optional[SearchStoreOptions] = None,
     ) -> List[Order]:
         """Searches the store; exercises content-encoded, Set and time-of-day parameters.
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: List[Order]
         :raises ApiException: if fails to make API call
         """
@@ -3338,8 +3425,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[SearchStoreOptions] = None,
     ) -> "ApiResult[List[Order]]":
-        """Searches the store; exercises content-encoded, Set and time-of-day parameters. (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -3410,7 +3497,7 @@ class StoreApi(BaseApi):
     ) -> None:
         """Submit an allowance whose schema uses every validation keyword
         :param allowance:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         """
         result = await self.submit_allowance_with_http_info(
@@ -3425,9 +3512,9 @@ class StoreApi(BaseApi):
         allowance: Allowance,
         options: Optional[SubmitAllowanceOptions] = None,
     ) -> "ApiResult[None]":
-        """Submit an allowance whose schema uses every validation keyword (with HTTP info)
+        """Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
         :param allowance:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -3463,7 +3550,7 @@ class StoreApi(BaseApi):
     ) -> SubmitTicket:
         """Submits a support ticket
         :param submit_ticket:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: SubmitTicket
         :raises ApiException: if fails to make API call
         :raises AccessRefusalException: on HTTP 403 with a ``AccessRefusal`` body
@@ -3497,9 +3584,9 @@ class StoreApi(BaseApi):
         submit_ticket: SubmitTicket,
         options: Optional[SubmitTicketOptions] = None,
     ) -> "ApiResult[SubmitTicket]":
-        """Submits a support ticket (with HTTP info)
+        """Submits a support ticket, with its status code, headers and body.
         :param submit_ticket:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises AccessRefusalException: on HTTP 403 with a ``AccessRefusal`` body
@@ -3555,7 +3642,7 @@ class StoreApi(BaseApi):
         options: Optional[SubmitTicket0Options] = None,
     ) -> None:
         """Submits the last ticket again
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         """
         result = await self.submit_ticket_0_with_http_info(
@@ -3568,8 +3655,8 @@ class StoreApi(BaseApi):
         self,
         options: Optional[SubmitTicket0Options] = None,
     ) -> "ApiResult[None]":
-        """Submits the last ticket again (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Submits the last ticket again, with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -3600,7 +3687,7 @@ class StoreApi(BaseApi):
     ) -> TicketSettings:
         """Reads the settings of a ticket
         :param ticket_code:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: TicketSettings
         :raises ApiException: if fails to make API call
         """
@@ -3627,9 +3714,9 @@ class StoreApi(BaseApi):
         ticket_code: StrictStr,
         options: Optional[TicketsSettingsOptions] = None,
     ) -> "ApiResult[TicketSettings]":
-        """Reads the settings of a ticket (with HTTP info)
+        """Reads the settings of a ticket, with its status code, headers and body.
         :param ticket_code:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -3677,7 +3764,7 @@ class StoreApi(BaseApi):
         # Example
         #
         # >>> m1
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         """
         result = await self.trace_memo_with_http_info(
@@ -3692,10 +3779,10 @@ class StoreApi(BaseApi):
         memo_id: StrictStr,
         options: Optional[TraceMemoOptions] = None,
     ) -> "ApiResult[None]":
-        """Echoes a memo request with a TRACE request (with HTTP info)
+        """Echoes a memo request with a TRACE request, with its status code, headers and body.
         Revisions of one memo, read and changed with the less common HTTP methods.
         :param memo_id: The memo whose revisions are read or changed (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -3738,7 +3825,7 @@ class StoreApi(BaseApi):
         stream_options: Optional[StreamOptions] = None,
     ) -> SseStream[str]:
         """Streams plain text notices as server-sent events
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
         :return: SseStream[str]
         :raises ApiException: if the first request fails
@@ -3769,7 +3856,7 @@ class StoreApi(BaseApi):
         stream_options: Optional[StreamOptions] = None,
     ) -> SseStream[Order]:
         """Streams order changes as server-sent events whose data is JSON
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
         :return: SseStream[Order]
         :raises ApiException: if the first request fails
@@ -3801,7 +3888,7 @@ class StoreApi(BaseApi):
         stream_options: Optional[StreamOptions] = None,
     ) -> SseStream[Order]:
         """Streams order changes as server-sent events
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
         :return: SseStream[Order]
         :raises ApiException: if the first request fails

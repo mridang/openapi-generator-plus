@@ -719,6 +719,7 @@ test('every API group has an interface listing its operations and the with http 
     expect($storeListed)->toContain('exportOrderPartsStream');
     expect($storeListed)->toContain('exportOrdersStream');
     expect($storeListed)->toContain('exportOrdersSequenceStream');
+    expect($storeListed)->toContain('exportShelves')->toContain('exportShelvesWithHttpInfo');
     expect($storeListed)->toContain('followOrders')->toContain('followOrdersWithHttpInfo');
     expect($storeListed)->toContain('followOrdersStream');
     expect($storeListed)->toContain('getAuditTrail')->toContain('getAuditTrailWithHttpInfo');

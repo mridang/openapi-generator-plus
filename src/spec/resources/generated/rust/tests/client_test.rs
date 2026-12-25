@@ -3034,6 +3034,29 @@ impl StoreApiTrait for FakeStoreApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn export_shelves(
+        &self,
+        options: Option<&ExportShelvesOptions>,
+    ) -> impl Future<Output = Result<ExportShelvesResponse, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("export_shelves( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn export_shelves_with_http_info(
+        &self,
+        options: Option<&ExportShelvesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ExportShelvesResponse>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "export_shelves_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn follow_orders(
         &self,
         options: Option<&FollowOrdersOptions>,
@@ -4221,6 +4244,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(store_listed.contains(&"export_order_parts_stream".to_string()));
     assert!(store_listed.contains(&"export_orders_stream".to_string()));
     assert!(store_listed.contains(&"export_orders_sequence_stream".to_string()));
+    assert!(store_listed.contains(&"export_shelves".to_string()));
+    assert!(store_listed.contains(&"export_shelves_with_http_info".to_string()));
     assert!(store_listed.contains(&"follow_orders".to_string()));
     assert!(store_listed.contains(&"follow_orders_with_http_info".to_string()));
     assert!(store_listed.contains(&"follow_orders_stream".to_string()));

@@ -39,14 +39,16 @@ func NewTasksApi(apiClient ApiClient, config *Configuration, authenticator Authe
 // TasksApiInterface is the set of operations TasksApi provides. Depend
 // on it instead of the struct to substitute a fake in your own tests.
 type TasksApiInterface interface {
+	// The GetCurrentTask operation.
 	GetCurrentTask(ctx context.Context, callOptions ...RequestOption) (*Task, error)
+	// The GetCurrentTask operation with its status code, headers and body.
 	GetCurrentTaskWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[Task], error)
 }
 
 var _ TasksApiInterface = (*TasksApi)(nil)
 
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /tasks/current
 func (a *TasksApi) GetCurrentTask(ctx context.Context, callOptions ...RequestOption) (*Task, error) {
@@ -63,7 +65,7 @@ func (a *TasksApi) GetCurrentTask(ctx context.Context, callOptions ...RequestOpt
 	return result.Data, nil
 }
 
-// GetCurrentTaskWithHTTPInfo performs the GetCurrentTask operation and returns the full API result.
+// GetCurrentTaskWithHTTPInfo The GetCurrentTask operation, with its status code, headers and body.
 func (a *TasksApi) GetCurrentTaskWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[Task], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */

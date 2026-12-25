@@ -40,15 +40,17 @@ func NewDocumentsApi(apiClient ApiClient, config *Configuration, authenticator A
 // DocumentsApiInterface is the set of operations DocumentsApi provides. Depend
 // on it instead of the struct to substitute a fake in your own tests.
 type DocumentsApiInterface interface {
+	// The SearchDocuments operation.
 	SearchDocuments(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*DocumentShapes, error)
+	// The SearchDocuments operation with its status code, headers and body.
 	SearchDocumentsWithHTTPInfo(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*ApiResult[DocumentShapes], error)
 }
 
 var _ DocumentsApiInterface = (*DocumentsApi)(nil)
 
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /search/documents
 func (a *DocumentsApi) SearchDocuments(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*DocumentShapes, error) {
@@ -65,7 +67,7 @@ func (a *DocumentsApi) SearchDocuments(ctx context.Context, options *opts.Search
 	return result.Data, nil
 }
 
-// SearchDocumentsWithHTTPInfo performs the SearchDocuments operation and returns the full API result.
+// SearchDocumentsWithHTTPInfo The SearchDocuments operation, with its status code, headers and body.
 func (a *DocumentsApi) SearchDocumentsWithHTTPInfo(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (_ *ApiResult[DocumentShapes], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */

@@ -274,8 +274,8 @@ impl PetApi {
     }
 
     /// Add a new pet to the store
-    /// * `pet`: Create a new pet in the store
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `pet`: Create a new pet in the store (required)
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -303,7 +303,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the add_pet operation and returns the full API result.
+    /// Add a new pet to the store, with its status code, headers and body.
     pub async fn add_pet_with_http_info(
         &self,
         pet: Pet,
@@ -378,7 +378,7 @@ impl PetApi {
 
     /// Add a label to a pet
     /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -396,7 +396,7 @@ impl PetApi {
         Ok(())
     }
 
-    /// Performs the add_pet_label operation and returns the full API result.
+    /// Add a label to a pet, with its status code, headers and body.
     pub async fn add_pet_label_with_http_info(
         &self,
         pet_id: i64,
@@ -492,8 +492,8 @@ impl PetApi {
 
     /// Add a label to a pet
     /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
-    /// * `label`: The label text.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `label`: The label text. (required)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -510,7 +510,7 @@ impl PetApi {
         Ok(())
     }
 
-    /// Performs the add_pet_label_form operation and returns the full API result.
+    /// Add a label to a pet, with its status code, headers and body.
     pub async fn add_pet_label_form_with_http_info(
         &self,
         pet_id: i64,
@@ -621,7 +621,7 @@ impl PetApi {
 
     /// Add photos to the pet's gallery
     /// Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -649,7 +649,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the add_pet_photos operation and returns the full API result.
+    /// Add photos to the pet's gallery, with its status code, headers and body.
     pub async fn add_pet_photos_with_http_info(
         &self,
         pet_id: i64,
@@ -786,7 +786,7 @@ impl PetApi {
     }
 
     /// Record a treatment for a pet
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn add_pet_treatment(
         &self,
         pet_id: i64,
@@ -813,7 +813,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the add_pet_treatment operation and returns the full API result.
+    /// Record a treatment for a pet, with its status code, headers and body.
     pub async fn add_pet_treatment_with_http_info(
         &self,
         pet_id: i64,
@@ -902,7 +902,7 @@ impl PetApi {
     }
 
     /// Appends a note to a pet, where every option is optional and the body is a form
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn append_pet_note(
         &self,
         pet_id: i64,
@@ -913,7 +913,7 @@ impl PetApi {
         Ok(())
     }
 
-    /// Performs the append_pet_note operation and returns the full API result.
+    /// Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
     pub async fn append_pet_note_with_http_info(
         &self,
         pet_id: i64,
@@ -1022,7 +1022,7 @@ impl PetApi {
 
     /// Attach files in a multipart/mixed request
     /// Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn attach_pet_files(
         &self,
         pet_id: i64,
@@ -1048,7 +1048,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the attach_pet_files operation and returns the full API result.
+    /// Attach files in a multipart/mixed request, with its status code, headers and body.
     pub async fn attach_pet_files_with_http_info(
         &self,
         pet_id: i64,
@@ -1180,7 +1180,7 @@ impl PetApi {
 
     /// Upload an image whose content type the caller chooses
     /// The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn attach_pet_image(
         &self,
         pet_id: i64,
@@ -1206,7 +1206,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the attach_pet_image operation and returns the full API result.
+    /// Upload an image whose content type the caller chooses, with its status code, headers and body.
     pub async fn attach_pet_image_with_http_info(
         &self,
         pet_id: i64,
@@ -1353,7 +1353,7 @@ impl PetApi {
 
     /// Create an adoption request
     /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn create_adoption(
         &self,
         adoption: Adoption,
@@ -1379,7 +1379,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the create_adoption operation and returns the full API result.
+    /// Create an adoption request, with its status code, headers and body.
     pub async fn create_adoption_with_http_info(
         &self,
         adoption: Adoption,
@@ -1455,9 +1455,9 @@ impl PetApi {
 
     /// Deletes a pet
     /// Requires the OAuth scopes `pets:write` of `machineAuth`.
-    /// * `pet_id`: Pet id to delete
-    /// * `api_key`: Session cookie used for authentication
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `pet_id`: Pet id to delete (required)
+    /// * `api_key`: Session cookie used for authentication (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -1472,7 +1472,7 @@ impl PetApi {
         Ok(())
     }
 
-    /// Performs the delete_pet operation and returns the full API result.
+    /// Deletes a pet, with its status code, headers and body.
     pub async fn delete_pet_with_http_info(
         &self,
         pet_id: i64,
@@ -1607,7 +1607,7 @@ impl PetApi {
 
     /// Download a vet document
     /// Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -1638,7 +1638,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the download_pet_document operation and returns the full API result.
+    /// Download a vet document, with its status code, headers and body.
     pub async fn download_pet_document_with_http_info(
         &self,
         pet_id: i64,
@@ -1756,8 +1756,8 @@ impl PetApi {
     }
 
     /// List pets born on a given date
-    /// * `born_on`: Date of birth to match
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `born_on`: Date of birth to match (required)
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn find_pets_born_on(
         &self,
         born_on: chrono::NaiveDate,
@@ -1783,7 +1783,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the find_pets_born_on operation and returns the full API result.
+    /// List pets born on a given date, with its status code, headers and body.
     pub async fn find_pets_born_on_with_http_info(
         &self,
         born_on: chrono::NaiveDate,
@@ -1876,25 +1876,15 @@ impl PetApi {
 
     /// Finds Pets by status
     /// See <https://example.com/docs/filtering> Find out more about filtering
-    /// * `status`: Status values that need to be considered for filter
-    /// * `filter`: Filter criteria as key-value pairs
-    /// * `born_after`: Only return pets born on or after this date
-    /// * `report_date`: Reference date for the report
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `status`: Status values that need to be considered for filter (optional) (deprecated)
+    /// * `filter`: Filter criteria as key-value pairs (optional)
+    /// * `born_after`: Only return pets born on or after this date (optional)
+    /// * `report_date`: Reference date for the report (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
-    /// ### `status` — Available only
-    /// Show only pets currently in stock
-    /// ```json
-    /// available
-    /// ```
-    /// ### `status` — Sold pets
-    /// Show pets that have been sold
-    /// ```json
-    /// sold
-    /// ```
     #[deprecated(note = "This operation is deprecated.")]
     pub async fn find_pets_by_status(
         &self,
@@ -1918,7 +1908,8 @@ impl PetApi {
         }
     }
 
-    /// Performs the find_pets_by_status operation and returns the full API result.
+    /// Finds Pets by status, with its status code, headers and body.
+    /// See <https://example.com/docs/filtering> Find out more about filtering
     #[deprecated(note = "This operation is deprecated.")]
     pub async fn find_pets_by_status_with_http_info(
         &self,
@@ -2092,7 +2083,8 @@ impl PetApi {
     }
 
     /// Get external pet info
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `server`: The server to send the request to, or `None` for the default.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_external_pet_info(
         &self,
         pet_id: i64,
@@ -2119,7 +2111,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the get_external_pet_info operation and returns the full API result.
+    /// Get external pet info, with its status code, headers and body.
     pub async fn get_external_pet_info_with_http_info(
         &self,
         pet_id: i64,
@@ -2219,7 +2211,8 @@ impl PetApi {
     }
 
     /// Get multi-server pet info
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `server`: The server to send the request to, or `None` for the default.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_multi_server_pet_info(
         &self,
         pet_id: i64,
@@ -2247,7 +2240,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the get_multi_server_pet_info operation and returns the full API result.
+    /// Get multi-server pet info, with its status code, headers and body.
     pub async fn get_multi_server_pet_info_with_http_info(
         &self,
         pet_id: i64,
@@ -2348,7 +2341,7 @@ impl PetApi {
 
     /// Get the pet's profile photo
     /// Returns the raw image bytes of the pet's current avatar.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -2376,7 +2369,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the get_pet_avatar operation and returns the full API result.
+    /// Get the pet's profile photo, with its status code, headers and body.
     pub async fn get_pet_avatar_with_http_info(
         &self,
         pet_id: i64,
@@ -2471,7 +2464,7 @@ impl PetApi {
 
     /// Get the pet's avatar thumbnail as base64
     /// Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -2502,7 +2495,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the get_pet_avatar_thumbnail operation and returns the full API result.
+    /// Get the pet's avatar thumbnail as base64, with its status code, headers and body.
     pub async fn get_pet_avatar_thumbnail_with_http_info(
         &self,
         pet_id: i64,
@@ -2595,8 +2588,9 @@ impl PetApi {
 
     /// Find pet by ID
     /// Returns a single pet
-    /// * `pet_id`: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `pet_id`: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
+    /// * `server`: The server to send the request to, or `None` for the default.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -2644,7 +2638,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the get_pet_by_id operation and returns the full API result.
+    /// Find pet by ID, with its status code, headers and body.
     #[deprecated(note = "This operation is deprecated.")]
     pub async fn get_pet_by_id_with_http_info(
         &self,
@@ -2745,7 +2739,7 @@ impl PetApi {
     }
 
     /// Look up a pet by name (simple string path param + required query)
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn get_pet_by_name(
         &self,
         name: String,
@@ -2769,7 +2763,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the get_pet_by_name operation and returns the full API result.
+    /// Look up a pet by name (simple string path param + required query), with its status code, headers and body.
     pub async fn get_pet_by_name_with_http_info(
         &self,
         name: String,
@@ -2960,7 +2954,7 @@ impl PetApi {
     }
 
     /// Look up a pet by note (required query parameters whose value may be null)
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn get_pet_by_note(
         &self,
         options: Option<&GetPetByNoteOptions>,
@@ -2983,7 +2977,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the get_pet_by_note operation and returns the full API result.
+    /// Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
     pub async fn get_pet_by_note_with_http_info(
         &self,
         options: Option<&GetPetByNoteOptions>,
@@ -3145,7 +3139,7 @@ impl PetApi {
 
     /// Get the pet's passport
     /// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3175,7 +3169,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the get_pet_passport operation and returns the full API result.
+    /// Get the pet's passport, with its status code, headers and body.
     pub async fn get_pet_passport_with_http_info(
         &self,
         pet_id: i64,
@@ -3268,7 +3262,7 @@ impl PetApi {
 
     /// Get a photo or its metadata
     /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3299,7 +3293,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the get_pet_photo operation and returns the full API result.
+    /// Get a photo or its metadata, with its status code, headers and body.
     pub async fn get_pet_photo_with_http_info(
         &self,
         pet_id: i64,
@@ -3415,7 +3409,7 @@ impl PetApi {
 
     /// Get a photo or its metadata
     /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3446,7 +3440,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the get_pet_photo_jpeg operation and returns the full API result.
+    /// Get a photo or its metadata, with its status code, headers and body.
     pub async fn get_pet_photo_jpeg_with_http_info(
         &self,
         pet_id: i64,
@@ -3562,7 +3556,7 @@ impl PetApi {
 
     /// Get a photo or its metadata
     /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3593,7 +3587,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the get_pet_photo_png operation and returns the full API result.
+    /// Get a photo or its metadata, with its status code, headers and body.
     pub async fn get_pet_photo_png_with_http_info(
         &self,
         pet_id: i64,
@@ -3709,10 +3703,10 @@ impl PetApi {
 
     /// Get a \<plain\> "text" summary & it's short
     /// Returns '''plain''' text for /pets/#{id} and \<b\> & "c" it's done
-    /// * `as_of`: Summary date, sent as a matrix-style path segment
-    /// * `session`: Session token: "a\<b\>" & it's required
-    /// * `days`: Extra dates to summarise
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `as_of`: Summary date, sent as a matrix-style path segment (required)
+    /// * `session`: Session token: "a\<b\>" & it's required (required)
+    /// * `days`: Extra dates to summarise (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3748,7 +3742,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the get_pet_summary operation and returns the full API result.
+    /// Get a \<plain\> "text" summary & it's short, with its status code, headers and body.
     pub async fn get_pet_summary_with_http_info(
         &self,
         pet_id: i64,
@@ -3936,10 +3930,10 @@ impl PetApi {
     }
 
     /// Get a tag for a pet
-    /// * `revision`: Query value whose RFC 3986 reserved characters must be sent literally (OAS allowReserved), for example a version expression such as v1.0/beta:rc1 keeping the slash and colon.
-    /// * `criteria`: Object-valued query parameter, form style exploded (the OAS default for query)
-    /// * `fingerprint`: Opaque bytes, base64 on the wire (OAS format byte)
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `revision`: Query value whose RFC 3986 reserved characters must be sent literally (OAS allowReserved), for example a version expression such as v1.0/beta:rc1 keeping the slash and colon. (optional)
+    /// * `criteria`: Object-valued query parameter, form style exploded (the OAS default for query) (optional)
+    /// * `fingerprint`: Opaque bytes, base64 on the wire (OAS format byte) (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn get_pet_tag(
         &self,
         pet_id: i64,
@@ -3966,7 +3960,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the get_pet_tag operation and returns the full API result.
+    /// Get a tag for a pet, with its status code, headers and body.
     pub async fn get_pet_tag_with_http_info(
         &self,
         pet_id: i64,
@@ -4293,7 +4287,8 @@ impl PetApi {
     }
 
     /// Get staging pet info
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `server`: The server to send the request to, or `None` for the default.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_staging_pet_info(
         &self,
         pet_id: i64,
@@ -4320,7 +4315,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the get_staging_pet_info operation and returns the full API result.
+    /// Get staging pet info, with its status code, headers and body.
     pub async fn get_staging_pet_info_with_http_info(
         &self,
         pet_id: i64,
@@ -4420,7 +4415,7 @@ impl PetApi {
     }
 
     /// Lists archived pets; it looks paged, and the generator option says it is not
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn list_pet_archive(
         &self,
         options: Option<&ListPetArchiveOptions>,
@@ -4443,7 +4438,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the list_pet_archive operation and returns the full API result.
+    /// Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
     pub async fn list_pet_archive_with_http_info(
         &self,
         options: Option<&ListPetArchiveOptions>,
@@ -4540,10 +4535,10 @@ impl PetApi {
     }
 
     /// Lists the pet catalog one page at a time with a next-cursor token
-    /// * `bucket`: Bucket to filter the catalog by, an integer enum with non-contiguous values
-    /// * `limit`: The number of pets on a page
-    /// * `cursor`: Where to continue, as returned in next_cursor of the previous page
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `bucket`: Bucket to filter the catalog by, an integer enum with non-contiguous values (optional)
+    /// * `limit`: The number of pets on a page (optional)
+    /// * `cursor`: Where to continue, as returned in next_cursor of the previous page (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn list_pet_catalog(
         &self,
         options: Option<&ListPetCatalogOptions>,
@@ -4566,7 +4561,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the list_pet_catalog operation and returns the full API result.
+    /// Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
     pub async fn list_pet_catalog_with_http_info(
         &self,
         options: Option<&ListPetCatalogOptions>,
@@ -4749,7 +4744,7 @@ impl PetApi {
     }
 
     /// Lists pet events; only the generator option says it is paged
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn list_pet_events(
         &self,
         options: Option<&ListPetEventsOptions>,
@@ -4772,7 +4767,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the list_pet_events operation and returns the full API result.
+    /// Lists pet events; only the generator option says it is paged, with its status code, headers and body.
     pub async fn list_pet_events_with_http_info(
         &self,
         options: Option<&ListPetEventsOptions>,
@@ -4907,8 +4902,8 @@ impl PetApi {
     }
 
     /// Lists the pet feed one page at a time with a Link header
-    /// * `limit`: The number of pets on a page
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `limit`: The number of pets on a page (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn list_pet_feed(
         &self,
         options: Option<&ListPetFeedOptions>,
@@ -4931,7 +4926,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the list_pet_feed operation and returns the full API result.
+    /// Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
     pub async fn list_pet_feed_with_http_info(
         &self,
         options: Option<&ListPetFeedOptions>,
@@ -5067,7 +5062,7 @@ impl PetApi {
     }
 
     /// Finds pets and their owners; two lists make it ambiguous, so it is not paged
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn list_pet_matches(
         &self,
         options: Option<&ListPetMatchesOptions>,
@@ -5090,7 +5085,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the list_pet_matches operation and returns the full API result.
+    /// Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
     pub async fn list_pet_matches_with_http_info(
         &self,
         options: Option<&ListPetMatchesOptions>,
@@ -5187,8 +5182,8 @@ impl PetApi {
     }
 
     /// Lists pets with the URL of the next page in the body
-    /// * `limit`: The number of pets on a page
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `limit`: The number of pets on a page (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn list_pet_next_url(
         &self,
         options: Option<&ListPetNextUrlOptions>,
@@ -5211,7 +5206,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the list_pet_next_url operation and returns the full API result.
+    /// Lists pets with the URL of the next page in the body, with its status code, headers and body.
     pub async fn list_pet_next_url_with_http_info(
         &self,
         options: Option<&ListPetNextUrlOptions>,
@@ -5349,7 +5344,7 @@ impl PetApi {
     }
 
     /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn list_pet_notes(
         &self,
         options: Option<&ListPetNotesOptions>,
@@ -5372,7 +5367,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the list_pet_notes operation and returns the full API result.
+    /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
     pub async fn list_pet_notes_with_http_info(
         &self,
         options: Option<&ListPetNotesOptions>,
@@ -5504,9 +5499,9 @@ impl PetApi {
     }
 
     /// Lists pets by offset and limit; the list ends on an empty page
-    /// * `offset`: The offset of the first pet on the page
-    /// * `limit`: The number of pets on a page
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `offset`: The offset of the first pet on the page (optional)
+    /// * `limit`: The number of pets on a page (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn list_pet_offsets(
         &self,
         options: Option<&ListPetOffsetsOptions>,
@@ -5529,7 +5524,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the list_pet_offsets operation and returns the full API result.
+    /// Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
     pub async fn list_pet_offsets_with_http_info(
         &self,
         options: Option<&ListPetOffsetsOptions>,
@@ -5692,9 +5687,9 @@ impl PetApi {
     }
 
     /// Lists pets one numbered page at a time; the list ends on an empty page
-    /// * `page`: The number of the page, from 1
-    /// * `per_page`: The number of pets on a page
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `page`: The number of the page, from 1 (optional)
+    /// * `per_page`: The number of pets on a page (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn list_pet_page_numbers(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
@@ -5717,7 +5712,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the list_pet_page_numbers operation and returns the full API result.
+    /// Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
     pub async fn list_pet_page_numbers_with_http_info(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
@@ -5880,9 +5875,9 @@ impl PetApi {
     }
 
     /// Lists pets after the id of the last one; the has_more flag says when the list ends
-    /// * `starting_after`: The id of the last pet of the previous page
-    /// * `limit`: The number of pets on a page
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `starting_after`: The id of the last pet of the previous page (optional)
+    /// * `limit`: The number of pets on a page (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn list_pets_after(
         &self,
         options: Option<&ListPetsAfterOptions>,
@@ -5905,7 +5900,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the list_pets_after operation and returns the full API result.
+    /// Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
     pub async fn list_pets_after_with_http_info(
         &self,
         options: Option<&ListPetsAfterOptions>,
@@ -6068,7 +6063,7 @@ impl PetApi {
     }
 
     /// Post a note in either JSON or XML
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn post_note(
         &self,
         post_note_request: PostNoteRequest,
@@ -6081,7 +6076,7 @@ impl PetApi {
         Ok(())
     }
 
-    /// Performs the post_note operation and returns the full API result.
+    /// Post a note in either JSON or XML, with its status code, headers and body.
     pub async fn post_note_with_http_info(
         &self,
         post_note_request: PostNoteRequest,
@@ -6149,7 +6144,7 @@ impl PetApi {
     }
 
     /// Post a note in either JSON or XML
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn post_note_xml(
         &self,
         post_note_request: PostNoteRequest,
@@ -6162,7 +6157,7 @@ impl PetApi {
         Ok(())
     }
 
-    /// Performs the post_note_xml operation and returns the full API result.
+    /// Post a note in either JSON or XML, with its status code, headers and body.
     pub async fn post_note_xml_with_http_info(
         &self,
         post_note_request: PostNoteRequest,
@@ -6232,7 +6227,7 @@ impl PetApi {
     /// Reads a pet as a machine client
     /// Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
     /// Requires the OAuth scopes `pets:read` of `machineAuth`.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -6262,7 +6257,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the read_pet_as_machine operation and returns the full API result.
+    /// Reads a pet as a machine client, with its status code, headers and body.
     pub async fn read_pet_as_machine_with_http_info(
         &self,
         pet_id: i64,
@@ -6355,7 +6350,7 @@ impl PetApi {
     }
 
     /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn record_pet_catalog_entry(
         &self,
         pet_id: i64,
@@ -6372,7 +6367,7 @@ impl PetApi {
         Ok(())
     }
 
-    /// Performs the record_pet_catalog_entry operation and returns the full API result.
+    /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
     pub async fn record_pet_catalog_entry_with_http_info(
         &self,
         pet_id: i64,
@@ -6473,7 +6468,7 @@ impl PetApi {
     }
 
     /// Registers a callback for a pet, with a uri query parameter and a required uri form field
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn register_pet_webhook(
         &self,
         pet_id: i64,
@@ -6486,7 +6481,7 @@ impl PetApi {
         Ok(())
     }
 
-    /// Performs the register_pet_webhook operation and returns the full API result.
+    /// Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
     pub async fn register_pet_webhook_with_http_info(
         &self,
         pet_id: i64,
@@ -6652,7 +6647,7 @@ impl PetApi {
     }
 
     /// Schedule a reminder for a pet
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -6670,7 +6665,7 @@ impl PetApi {
         Ok(())
     }
 
-    /// Performs the schedule_pet_reminder operation and returns the full API result.
+    /// Schedule a reminder for a pet, with its status code, headers and body.
     pub async fn schedule_pet_reminder_with_http_info(
         &self,
         pet_id: i64,
@@ -6836,26 +6831,11 @@ impl PetApi {
     }
 
     /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
-    /// * `owner`: The owner of the pets to search for; a manager is written `"the boss"` in the records.
-    /// * `tags`: Tags the pets must carry.
-    /// * `ids`: Pet ids to match.
-    /// * `owners`: Tag objects the pets must match.
-    /// * `options`: Options for query, header, form, and cookie parameters.
-    /// ### `owner` — Example
-    ///
-    /// ```json
-    /// Ada
-    /// ```
-    /// ### `tags` — Example
-    ///
-    /// ```json
-    /// ["red","blue"]
-    /// ```
-    /// ### `ids` — Example
-    ///
-    /// ```json
-    /// [1,2,3]
-    /// ```
+    /// * `owner`: The owner of the pets to search for; a manager is written `"the boss"` in the records. (required)
+    /// * `tags`: Tags the pets must carry. (optional)
+    /// * `ids`: Pet ids to match. (optional)
+    /// * `owners`: Tag objects the pets must match. (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn search_pets_by_owner(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
@@ -6878,7 +6858,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the search_pets_by_owner operation and returns the full API result.
+    /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
     pub async fn search_pets_by_owner_with_http_info(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
@@ -7091,7 +7071,7 @@ impl PetApi {
 
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -7109,7 +7089,7 @@ impl PetApi {
         Ok(())
     }
 
-    /// Performs the set_pet_avatar operation and returns the full API result.
+    /// Set the pet's profile photo, with its status code, headers and body.
     pub async fn set_pet_avatar_with_http_info(
         &self,
         pet_id: i64,
@@ -7206,7 +7186,7 @@ impl PetApi {
 
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -7224,7 +7204,7 @@ impl PetApi {
         Ok(())
     }
 
-    /// Performs the set_pet_avatar_jpeg operation and returns the full API result.
+    /// Set the pet's profile photo, with its status code, headers and body.
     pub async fn set_pet_avatar_jpeg_with_http_info(
         &self,
         pet_id: i64,
@@ -7327,7 +7307,7 @@ impl PetApi {
 
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -7345,7 +7325,7 @@ impl PetApi {
         Ok(())
     }
 
-    /// Performs the set_pet_avatar_png operation and returns the full API result.
+    /// Set the pet's profile photo, with its status code, headers and body.
     pub async fn set_pet_avatar_png_with_http_info(
         &self,
         pet_id: i64,
@@ -7448,7 +7428,7 @@ impl PetApi {
 
     /// Set the pet's avatar thumbnail as base64
     /// Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -7470,7 +7450,7 @@ impl PetApi {
         Ok(())
     }
 
-    /// Performs the set_pet_avatar_thumbnail operation and returns the full API result.
+    /// Set the pet's avatar thumbnail as base64, with its status code, headers and body.
     pub async fn set_pet_avatar_thumbnail_with_http_info(
         &self,
         pet_id: i64,
@@ -7573,7 +7553,7 @@ impl PetApi {
 
     /// Update a pet's notification preferences
     /// Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -7603,7 +7583,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the set_pet_preferences operation and returns the full API result.
+    /// Update a pet's notification preferences, with its status code, headers and body.
     pub async fn set_pet_preferences_with_http_info(
         &self,
         pet_id: i64,
@@ -7768,9 +7748,9 @@ impl PetApi {
     }
 
     /// Update an existing pet
-    /// * `pet_id`: ID of pet to update
-    /// * `pet`: Pet object that needs to be updated
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `pet_id`: ID of pet to update (required)
+    /// * `pet`: Pet object that needs to be updated (required)
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -7800,7 +7780,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the update_pet operation and returns the full API result.
+    /// Update an existing pet, with its status code, headers and body.
     pub async fn update_pet_with_http_info(
         &self,
         pet_id: i64,
@@ -7896,8 +7876,8 @@ impl PetApi {
 
     /// Update a part of a pet's profile
     /// A property that is left out keeps its value, and a property that is null is cleared.
-    /// * `pet_id`: ID of the pet to update
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `pet_id`: ID of the pet to update (required)
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn update_pet_profile(
         &self,
         pet_id: i64,
@@ -7911,7 +7891,7 @@ impl PetApi {
         Ok(())
     }
 
-    /// Performs the update_pet_profile operation and returns the full API result.
+    /// Update a part of a pet's profile, with its status code, headers and body.
     pub async fn update_pet_profile_with_http_info(
         &self,
         pet_id: i64,
@@ -8007,7 +7987,7 @@ impl PetApi {
 
     /// Upload the pet's adoption certificate
     /// Attaches a single adoption certificate document. No metadata fields are required alongside the file.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8037,7 +8017,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the upload_pet_certificate operation and returns the full API result.
+    /// Upload the pet's adoption certificate, with its status code, headers and body.
     pub async fn upload_pet_certificate_with_http_info(
         &self,
         pet_id: i64,
@@ -8152,7 +8132,7 @@ impl PetApi {
 
     /// Attach a vet document or health record
     /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8182,7 +8162,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the upload_pet_document operation and returns the full API result.
+    /// Attach a vet document or health record, with its status code, headers and body.
     pub async fn upload_pet_document_with_http_info(
         &self,
         pet_id: i64,
@@ -8333,7 +8313,7 @@ impl PetApi {
 
     /// Attach a vet document or health record
     /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8365,7 +8345,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the upload_pet_document_octet operation and returns the full API result.
+    /// Attach a vet document or health record, with its status code, headers and body.
     pub async fn upload_pet_document_octet_with_http_info(
         &self,
         pet_id: i64,
@@ -8468,11 +8448,11 @@ impl PetApi {
 
     /// Upload a scan of the pet's paperwork
     /// Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
-    /// * `body`: The scanned paperwork
+    /// * `body`: The scanned paperwork (required)
     /// * `request_content_type`: the request Content-Type to send, one of
     ///   `image/*`; `None` sends the first declared one. Only the header changes:
     ///   the caller supplies a body the server accepts for the chosen type.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8505,7 +8485,7 @@ impl PetApi {
         }
     }
 
-    /// Performs the upload_pet_scan operation and returns the full API result.
+    /// Upload a scan of the pet's paperwork, with its status code, headers and body.
     pub async fn upload_pet_scan_with_http_info(
         &self,
         pet_id: i64,
@@ -8649,186 +8629,221 @@ impl PetApi {
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
 pub trait PetApiTrait {
+    /// The `add_pet` operation.
     fn add_pet(
         &self,
         pet: Pet,
         options: Option<&AddPetOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
+    /// The `add_pet` operation with its status code, headers and body.
     fn add_pet_with_http_info(
         &self,
         pet: Pet,
         options: Option<&AddPetOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The `add_pet_label` operation.
     fn add_pet_label(
         &self,
         pet_id: i64,
         pet_label: PetLabel,
         options: Option<&AddPetLabelOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `add_pet_label` operation with its status code, headers and body.
     fn add_pet_label_with_http_info(
         &self,
         pet_id: i64,
         pet_label: PetLabel,
         options: Option<&AddPetLabelOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `add_pet_label_form` operation.
     fn add_pet_label_form(
         &self,
         pet_id: i64,
         options: Option<&AddPetLabelFormOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `add_pet_label_form` operation with its status code, headers and body.
     fn add_pet_label_form_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&AddPetLabelFormOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `add_pet_photos` operation.
     fn add_pet_photos(
         &self,
         pet_id: i64,
         options: Option<&AddPetPhotosOptions>,
     ) -> impl Future<Output = Result<Vec<Photo>, crate::Error>>;
+    /// The `add_pet_photos` operation with its status code, headers and body.
     fn add_pet_photos_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&AddPetPhotosOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Photo>>, crate::Error>>;
+    /// The `add_pet_treatment` operation.
     fn add_pet_treatment(
         &self,
         pet_id: i64,
         pet_treatment: PetTreatment,
         options: Option<&AddPetTreatmentOptions>,
     ) -> impl Future<Output = Result<PetTreatment, crate::Error>>;
+    /// The `add_pet_treatment` operation with its status code, headers and body.
     fn add_pet_treatment_with_http_info(
         &self,
         pet_id: i64,
         pet_treatment: PetTreatment,
         options: Option<&AddPetTreatmentOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetTreatment>, crate::Error>>;
+    /// The `append_pet_note` operation.
     fn append_pet_note(
         &self,
         pet_id: i64,
         options: Option<&AppendPetNoteOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `append_pet_note` operation with its status code, headers and body.
     fn append_pet_note_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&AppendPetNoteOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `attach_pet_files` operation.
     fn attach_pet_files(
         &self,
         pet_id: i64,
         options: Option<&AttachPetFilesOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
+    /// The `attach_pet_files` operation with its status code, headers and body.
     fn attach_pet_files_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&AttachPetFilesOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    /// The `attach_pet_image` operation.
     fn attach_pet_image(
         &self,
         pet_id: i64,
         options: Option<&AttachPetImageOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
+    /// The `attach_pet_image` operation with its status code, headers and body.
     fn attach_pet_image_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&AttachPetImageOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    /// The `create_adoption` operation.
     fn create_adoption(
         &self,
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<Adoption, crate::Error>>;
+    /// The `create_adoption` operation with its status code, headers and body.
     fn create_adoption_with_http_info(
         &self,
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<ApiResult<Adoption>, crate::Error>>;
+    /// The `delete_pet` operation.
     fn delete_pet(
         &self,
         pet_id: i64,
         options: Option<&DeletePetOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `delete_pet` operation with its status code, headers and body.
     fn delete_pet_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&DeletePetOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `download_pet_document` operation.
     fn download_pet_document(
         &self,
         pet_id: i64,
         document_id: i64,
         options: Option<&DownloadPetDocumentOptions>,
     ) -> impl Future<Output = Result<ByteStream, crate::Error>>;
+    /// The `download_pet_document` operation with its status code, headers and body.
     fn download_pet_document_with_http_info(
         &self,
         pet_id: i64,
         document_id: i64,
         options: Option<&DownloadPetDocumentOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
+    /// The `find_pets_born_on` operation.
     fn find_pets_born_on(
         &self,
         born_on: chrono::NaiveDate,
         options: Option<&FindPetsBornOnOptions>,
     ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>>;
+    /// The `find_pets_born_on` operation with its status code, headers and body.
     fn find_pets_born_on_with_http_info(
         &self,
         born_on: chrono::NaiveDate,
         options: Option<&FindPetsBornOnOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>>;
+    /// The `find_pets_by_status` operation.
     #[deprecated(note = "This operation is deprecated.")]
     fn find_pets_by_status(
         &self,
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>>;
+    /// The `find_pets_by_status` operation with its status code, headers and body.
     #[deprecated(note = "This operation is deprecated.")]
     fn find_pets_by_status_with_http_info(
         &self,
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>>;
+    /// The `get_external_pet_info` operation.
     fn get_external_pet_info(
         &self,
         pet_id: i64,
         server: Option<&dyn GetExternalPetInfoServer>,
         options: Option<&GetExternalPetInfoOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
+    /// The `get_external_pet_info` operation with its status code, headers and body.
     fn get_external_pet_info_with_http_info(
         &self,
         pet_id: i64,
         server: Option<&dyn GetExternalPetInfoServer>,
         options: Option<&GetExternalPetInfoOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The `get_multi_server_pet_info` operation.
     fn get_multi_server_pet_info(
         &self,
         pet_id: i64,
         server: Option<&dyn GetMultiServerPetInfoServer>,
         options: Option<&GetMultiServerPetInfoOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
+    /// The `get_multi_server_pet_info` operation with its status code, headers and body.
     fn get_multi_server_pet_info_with_http_info(
         &self,
         pet_id: i64,
         server: Option<&dyn GetMultiServerPetInfoServer>,
         options: Option<&GetMultiServerPetInfoOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The `get_pet_avatar` operation.
     fn get_pet_avatar(
         &self,
         pet_id: i64,
         options: Option<&GetPetAvatarOptions>,
     ) -> impl Future<Output = Result<ByteStream, crate::Error>>;
+    /// The `get_pet_avatar` operation with its status code, headers and body.
     fn get_pet_avatar_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&GetPetAvatarOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
+    /// The `get_pet_avatar_thumbnail` operation.
     fn get_pet_avatar_thumbnail(
         &self,
         pet_id: i64,
         options: Option<&GetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<Vec<u8>, crate::Error>>;
+    /// The `get_pet_avatar_thumbnail` operation with its status code, headers and body.
     fn get_pet_avatar_thumbnail_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&GetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<u8>>, crate::Error>>;
+    /// The `get_pet_by_id` operation.
     #[deprecated(note = "This operation is deprecated.")]
     fn get_pet_by_id(
         &self,
@@ -8836,6 +8851,7 @@ pub trait PetApiTrait {
         server: Option<&dyn GetPetByIdServer>,
         options: Option<&GetPetByIdOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
+    /// The `get_pet_by_id` operation with its status code, headers and body.
     #[deprecated(note = "This operation is deprecated.")]
     fn get_pet_by_id_with_http_info(
         &self,
@@ -8843,408 +8859,490 @@ pub trait PetApiTrait {
         server: Option<&dyn GetPetByIdServer>,
         options: Option<&GetPetByIdOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The `get_pet_by_name` operation.
     fn get_pet_by_name(
         &self,
         name: String,
         options: Option<&GetPetByNameOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
+    /// The `get_pet_by_name` operation with its status code, headers and body.
     fn get_pet_by_name_with_http_info(
         &self,
         name: String,
         options: Option<&GetPetByNameOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The `get_pet_by_note` operation.
     fn get_pet_by_note(
         &self,
         options: Option<&GetPetByNoteOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
+    /// The `get_pet_by_note` operation with its status code, headers and body.
     fn get_pet_by_note_with_http_info(
         &self,
         options: Option<&GetPetByNoteOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The `get_pet_passport` operation.
     fn get_pet_passport(
         &self,
         pet_id: i64,
         options: Option<&GetPetPassportOptions>,
     ) -> impl Future<Output = Result<PetPassport, crate::Error>>;
+    /// The `get_pet_passport` operation with its status code, headers and body.
     fn get_pet_passport_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&GetPetPassportOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetPassport>, crate::Error>>;
+    /// The `get_pet_photo` operation.
     fn get_pet_photo(
         &self,
         pet_id: i64,
         photo_id: i64,
         options: Option<&GetPetPhotoOptions>,
     ) -> impl Future<Output = Result<ByteStream, crate::Error>>;
+    /// The `get_pet_photo` operation with its status code, headers and body.
     fn get_pet_photo_with_http_info(
         &self,
         pet_id: i64,
         photo_id: i64,
         options: Option<&GetPetPhotoOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
+    /// The `get_pet_photo_jpeg` operation.
     fn get_pet_photo_jpeg(
         &self,
         pet_id: i64,
         photo_id: i64,
         options: Option<&GetPetPhotoJpegOptions>,
     ) -> impl Future<Output = Result<ByteStream, crate::Error>>;
+    /// The `get_pet_photo_jpeg` operation with its status code, headers and body.
     fn get_pet_photo_jpeg_with_http_info(
         &self,
         pet_id: i64,
         photo_id: i64,
         options: Option<&GetPetPhotoJpegOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
+    /// The `get_pet_photo_png` operation.
     fn get_pet_photo_png(
         &self,
         pet_id: i64,
         photo_id: i64,
         options: Option<&GetPetPhotoPngOptions>,
     ) -> impl Future<Output = Result<ByteStream, crate::Error>>;
+    /// The `get_pet_photo_png` operation with its status code, headers and body.
     fn get_pet_photo_png_with_http_info(
         &self,
         pet_id: i64,
         photo_id: i64,
         options: Option<&GetPetPhotoPngOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
+    /// The `get_pet_summary` operation.
     fn get_pet_summary(
         &self,
         pet_id: i64,
         as_of: chrono::NaiveDate,
         options: Option<&GetPetSummaryOptions>,
     ) -> impl Future<Output = Result<String, crate::Error>>;
+    /// The `get_pet_summary` operation with its status code, headers and body.
     fn get_pet_summary_with_http_info(
         &self,
         pet_id: i64,
         as_of: chrono::NaiveDate,
         options: Option<&GetPetSummaryOptions>,
     ) -> impl Future<Output = Result<ApiResult<String>, crate::Error>>;
+    /// The `get_pet_tag` operation.
     fn get_pet_tag(
         &self,
         pet_id: i64,
         tag_name: String,
         options: Option<&GetPetTagOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
+    /// The `get_pet_tag` operation with its status code, headers and body.
     fn get_pet_tag_with_http_info(
         &self,
         pet_id: i64,
         tag_name: String,
         options: Option<&GetPetTagOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The `get_staging_pet_info` operation.
     fn get_staging_pet_info(
         &self,
         pet_id: i64,
         server: Option<&dyn GetStagingPetInfoServer>,
         options: Option<&GetStagingPetInfoOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
+    /// The `get_staging_pet_info` operation with its status code, headers and body.
     fn get_staging_pet_info_with_http_info(
         &self,
         pet_id: i64,
         server: Option<&dyn GetStagingPetInfoServer>,
         options: Option<&GetStagingPetInfoOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The `list_pet_archive` operation.
     fn list_pet_archive(
         &self,
         options: Option<&ListPetArchiveOptions>,
     ) -> impl Future<Output = Result<PetArchivePage, crate::Error>>;
+    /// The `list_pet_archive` operation with its status code, headers and body.
     fn list_pet_archive_with_http_info(
         &self,
         options: Option<&ListPetArchiveOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetArchivePage>, crate::Error>>;
+    /// The `list_pet_catalog` operation.
     fn list_pet_catalog(
         &self,
         options: Option<&ListPetCatalogOptions>,
     ) -> impl Future<Output = Result<PetCatalogPage, crate::Error>>;
+    /// The `list_pet_catalog` operation with its status code, headers and body.
     fn list_pet_catalog_with_http_info(
         &self,
         options: Option<&ListPetCatalogOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetCatalogPage>, crate::Error>>;
+    /// The items of the `list_pet_catalog` operation, read page by page.
     fn list_pet_catalog_pages(
         &self,
         options: Option<&ListPetCatalogOptions>,
     ) -> Paginator<Pet, String, PetCatalogPage>;
+    /// The `list_pet_events` operation.
     fn list_pet_events(
         &self,
         options: Option<&ListPetEventsOptions>,
     ) -> impl Future<Output = Result<PetEventPage, crate::Error>>;
+    /// The `list_pet_events` operation with its status code, headers and body.
     fn list_pet_events_with_http_info(
         &self,
         options: Option<&ListPetEventsOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetEventPage>, crate::Error>>;
+    /// The items of the `list_pet_events` operation, read page by page.
     fn list_pet_events_pages(
         &self,
         options: Option<&ListPetEventsOptions>,
     ) -> Paginator<String, String, PetEventPage>;
+    /// The `list_pet_feed` operation.
     fn list_pet_feed(
         &self,
         options: Option<&ListPetFeedOptions>,
     ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>>;
+    /// The `list_pet_feed` operation with its status code, headers and body.
     fn list_pet_feed_with_http_info(
         &self,
         options: Option<&ListPetFeedOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>>;
+    /// The items of the `list_pet_feed` operation, read page by page.
     fn list_pet_feed_pages(
         &self,
         options: Option<&ListPetFeedOptions>,
     ) -> Paginator<Pet, (), Vec<Pet>>;
+    /// The `list_pet_matches` operation.
     fn list_pet_matches(
         &self,
         options: Option<&ListPetMatchesOptions>,
     ) -> impl Future<Output = Result<PetMatchPage, crate::Error>>;
+    /// The `list_pet_matches` operation with its status code, headers and body.
     fn list_pet_matches_with_http_info(
         &self,
         options: Option<&ListPetMatchesOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetMatchPage>, crate::Error>>;
+    /// The `list_pet_next_url` operation.
     fn list_pet_next_url(
         &self,
         options: Option<&ListPetNextUrlOptions>,
     ) -> impl Future<Output = Result<PetNextUrlPage, crate::Error>>;
+    /// The `list_pet_next_url` operation with its status code, headers and body.
     fn list_pet_next_url_with_http_info(
         &self,
         options: Option<&ListPetNextUrlOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetNextUrlPage>, crate::Error>>;
+    /// The items of the `list_pet_next_url` operation, read page by page.
     fn list_pet_next_url_pages(
         &self,
         options: Option<&ListPetNextUrlOptions>,
     ) -> Paginator<Pet, (), PetNextUrlPage>;
+    /// The `list_pet_notes` operation.
     fn list_pet_notes(
         &self,
         options: Option<&ListPetNotesOptions>,
     ) -> impl Future<Output = Result<PetNotePage, crate::Error>>;
+    /// The `list_pet_notes` operation with its status code, headers and body.
     fn list_pet_notes_with_http_info(
         &self,
         options: Option<&ListPetNotesOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetNotePage>, crate::Error>>;
+    /// The items of the `list_pet_notes` operation, read page by page.
     fn list_pet_notes_pages(
         &self,
         options: Option<&ListPetNotesOptions>,
     ) -> Paginator<String, String, PetNotePage>;
+    /// The `list_pet_offsets` operation.
     fn list_pet_offsets(
         &self,
         options: Option<&ListPetOffsetsOptions>,
     ) -> impl Future<Output = Result<PetOffsetPage, crate::Error>>;
+    /// The `list_pet_offsets` operation with its status code, headers and body.
     fn list_pet_offsets_with_http_info(
         &self,
         options: Option<&ListPetOffsetsOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetOffsetPage>, crate::Error>>;
+    /// The items of the `list_pet_offsets` operation, read page by page.
     fn list_pet_offsets_pages(
         &self,
         options: Option<&ListPetOffsetsOptions>,
     ) -> Paginator<Pet, i32, PetOffsetPage>;
+    /// The `list_pet_page_numbers` operation.
     fn list_pet_page_numbers(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
     ) -> impl Future<Output = Result<PetPageNumberPage, crate::Error>>;
+    /// The `list_pet_page_numbers` operation with its status code, headers and body.
     fn list_pet_page_numbers_with_http_info(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetPageNumberPage>, crate::Error>>;
+    /// The items of the `list_pet_page_numbers` operation, read page by page.
     fn list_pet_page_numbers_pages(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
     ) -> Paginator<Pet, i32, PetPageNumberPage>;
+    /// The `list_pets_after` operation.
     fn list_pets_after(
         &self,
         options: Option<&ListPetsAfterOptions>,
     ) -> impl Future<Output = Result<PetAfterPage, crate::Error>>;
+    /// The `list_pets_after` operation with its status code, headers and body.
     fn list_pets_after_with_http_info(
         &self,
         options: Option<&ListPetsAfterOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetAfterPage>, crate::Error>>;
+    /// The items of the `list_pets_after` operation, read page by page.
     fn list_pets_after_pages(
         &self,
         options: Option<&ListPetsAfterOptions>,
     ) -> Paginator<Pet, String, PetAfterPage>;
+    /// The `post_note` operation.
     fn post_note(
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `post_note` operation with its status code, headers and body.
     fn post_note_with_http_info(
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `post_note_xml` operation.
     fn post_note_xml(
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteXmlOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `post_note_xml` operation with its status code, headers and body.
     fn post_note_xml_with_http_info(
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteXmlOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `read_pet_as_machine` operation.
     fn read_pet_as_machine(
         &self,
         pet_id: i64,
         options: Option<&ReadPetAsMachineOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
+    /// The `read_pet_as_machine` operation with its status code, headers and body.
     fn read_pet_as_machine_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&ReadPetAsMachineOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The `record_pet_catalog_entry` operation.
     fn record_pet_catalog_entry(
         &self,
         pet_id: i64,
         pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: Option<&RecordPetCatalogEntryOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `record_pet_catalog_entry` operation with its status code, headers and body.
     fn record_pet_catalog_entry_with_http_info(
         &self,
         pet_id: i64,
         pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: Option<&RecordPetCatalogEntryOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `register_pet_webhook` operation.
     fn register_pet_webhook(
         &self,
         pet_id: i64,
         options: Option<&RegisterPetWebhookOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `register_pet_webhook` operation with its status code, headers and body.
     fn register_pet_webhook_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&RegisterPetWebhookOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `schedule_pet_reminder` operation.
     fn schedule_pet_reminder(
         &self,
         pet_id: i64,
         pet_label: Option<PetLabel>,
         options: Option<&SchedulePetReminderOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `schedule_pet_reminder` operation with its status code, headers and body.
     fn schedule_pet_reminder_with_http_info(
         &self,
         pet_id: i64,
         pet_label: Option<PetLabel>,
         options: Option<&SchedulePetReminderOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `search_pets_by_owner` operation.
     fn search_pets_by_owner(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
     ) -> impl Future<Output = Result<PetNotePage, crate::Error>>;
+    /// The `search_pets_by_owner` operation with its status code, headers and body.
     fn search_pets_by_owner_with_http_info(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetNotePage>, crate::Error>>;
+    /// The items of the `search_pets_by_owner` operation, read page by page.
     fn search_pets_by_owner_pages(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
     ) -> Paginator<String, String, PetNotePage>;
+    /// The `set_pet_avatar` operation.
     fn set_pet_avatar(
         &self,
         pet_id: i64,
         set_pet_avatar_request: SetPetAvatarRequest,
         options: Option<&SetPetAvatarOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `set_pet_avatar` operation with its status code, headers and body.
     fn set_pet_avatar_with_http_info(
         &self,
         pet_id: i64,
         set_pet_avatar_request: SetPetAvatarRequest,
         options: Option<&SetPetAvatarOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `set_pet_avatar_jpeg` operation.
     fn set_pet_avatar_jpeg(
         &self,
         pet_id: i64,
         body: BodySource,
         options: Option<&SetPetAvatarJpegOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `set_pet_avatar_jpeg` operation with its status code, headers and body.
     fn set_pet_avatar_jpeg_with_http_info(
         &self,
         pet_id: i64,
         body: BodySource,
         options: Option<&SetPetAvatarJpegOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `set_pet_avatar_png` operation.
     fn set_pet_avatar_png(
         &self,
         pet_id: i64,
         body: BodySource,
         options: Option<&SetPetAvatarPngOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `set_pet_avatar_png` operation with its status code, headers and body.
     fn set_pet_avatar_png_with_http_info(
         &self,
         pet_id: i64,
         body: BodySource,
         options: Option<&SetPetAvatarPngOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `set_pet_avatar_thumbnail` operation.
     fn set_pet_avatar_thumbnail(
         &self,
         pet_id: i64,
         set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
         options: Option<&SetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `set_pet_avatar_thumbnail` operation with its status code, headers and body.
     fn set_pet_avatar_thumbnail_with_http_info(
         &self,
         pet_id: i64,
         set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
         options: Option<&SetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `set_pet_preferences` operation.
     fn set_pet_preferences(
         &self,
         pet_id: i64,
         options: Option<&SetPetPreferencesOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
+    /// The `set_pet_preferences` operation with its status code, headers and body.
     fn set_pet_preferences_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&SetPetPreferencesOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    /// The `update_pet` operation.
     fn update_pet(
         &self,
         pet_id: i64,
         pet: Pet,
         options: Option<&UpdatePetOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
+    /// The `update_pet` operation with its status code, headers and body.
     fn update_pet_with_http_info(
         &self,
         pet_id: i64,
         pet: Pet,
         options: Option<&UpdatePetOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The `update_pet_profile` operation.
     fn update_pet_profile(
         &self,
         pet_id: i64,
         pet_profile_update: PetProfileUpdate,
         options: Option<&UpdatePetProfileOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `update_pet_profile` operation with its status code, headers and body.
     fn update_pet_profile_with_http_info(
         &self,
         pet_id: i64,
         pet_profile_update: PetProfileUpdate,
         options: Option<&UpdatePetProfileOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `upload_pet_certificate` operation.
     fn upload_pet_certificate(
         &self,
         pet_id: i64,
         options: Option<&UploadPetCertificateOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
+    /// The `upload_pet_certificate` operation with its status code, headers and body.
     fn upload_pet_certificate_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&UploadPetCertificateOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    /// The `upload_pet_document` operation.
     fn upload_pet_document(
         &self,
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
+    /// The `upload_pet_document` operation with its status code, headers and body.
     fn upload_pet_document_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    /// The `upload_pet_document_octet` operation.
     fn upload_pet_document_octet(
         &self,
         pet_id: i64,
         body: BodySource,
         options: Option<&UploadPetDocumentOctetOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
+    /// The `upload_pet_document_octet` operation with its status code, headers and body.
     fn upload_pet_document_octet_with_http_info(
         &self,
         pet_id: i64,
         body: BodySource,
         options: Option<&UploadPetDocumentOctetOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    /// The `upload_pet_scan` operation.
     fn upload_pet_scan(
         &self,
         pet_id: i64,
@@ -9253,6 +9351,7 @@ pub trait PetApiTrait {
 
         request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ByteStream, crate::Error>>;
+    /// The `upload_pet_scan` operation with its status code, headers and body.
     fn upload_pet_scan_with_http_info(
         &self,
         pet_id: i64,

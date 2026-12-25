@@ -54,6 +54,12 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     transportOptions.jitter
   }
 
+  /// The timeout in milliseconds and the retry count of a call that names neither. The replay
+  /// after a 401 gets what the first send left of them.
+  var callLimits: (timeout: Int?, maxRetries: Int) {
+    (transportOptions.timeout, transportOptions.maxRetries)
+  }
+
   /// The name of ``TransportOptions/idempotencyHeader``, or `nil` when a default header of that
   /// name is the key of every call.
   public var idempotencyHeader: String? {

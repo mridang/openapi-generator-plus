@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// DossierTag The label of a step, written as an object
+/// The label of a step, written as an object
 public struct DossierTag: Codable, Sendable, Equatable, Hashable {
   public let text: String?
 

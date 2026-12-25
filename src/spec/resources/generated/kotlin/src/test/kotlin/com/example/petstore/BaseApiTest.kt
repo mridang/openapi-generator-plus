@@ -259,6 +259,38 @@ class BaseApiTest {
     }
 
     @Test
+    @Tag("langkotlin860")
+    @DisplayName("the replay after a 401 runs in the time and with the retries the first send left")
+    fun theReplayAfterA401RunsInTheTimeAndWithTheRetriesTheFirstSendLeft() {
+        val (retried, sends) = anyMethodAnswers(listOf(503, 401, 503, 503, 200)) { maxRetries(2) }
+        assertThrows(ServiceUnavailableException::class.java) {
+            runBlocking { PerCallApi(retried).call(method = "GET", auth = RotatingOAuthAuthenticator()) }
+        }
+        assertEquals(4, sends.size)
+
+        val time = FakeClock()
+        val slow =
+            object : com.example.petstore.auth.HttpAwareAuthenticator {
+                override fun setApiClient(apiClient: ApiClient) {
+                    // It never calls back into the client.
+                }
+
+                override fun invalidateAccessToken() = time.advance(10_000.milliseconds)
+
+                override fun getHost(): String = ""
+
+                override suspend fun getAuthHeaders(): Map<String, String> = mapOf("Authorization" to "Bearer t")
+            }
+        val (timed, seen) = anyMethodAnswers(listOf(401, 200)) { clock(time).timeout(10_000) }
+        val spent =
+            assertThrows(NetworkTimeoutException::class.java) {
+                runBlocking { PerCallApi(timed).call(method = "GET", auth = slow) }
+            }
+        assertTrue(spent.message.orEmpty().contains("10000 ms"), spent.message)
+        assertEquals(1, seen.size)
+    }
+
+    @Test
     @Tag("retries005")
     @DisplayName("a retry asks the authenticator for the headers again")
     fun aRetryAsksTheAuthenticatorForFreshHeaders() {
@@ -2188,6 +2220,28 @@ class BaseApiTest {
             }
             assertEquals("bearer-cred", client.capturedHeaders["X-Bearer"])
             assertEquals("api-key-cred", client.capturedHeaders["X-Key"])
+        }
+
+        @Test
+        @Tag("langkotlin861")
+        @DisplayName("credential cookies keep the order of the requirement and an empty Cookie header counts as absent")
+        fun credentialCookiesKeepTheOrderOfTheRequirementAndAnEmptyCookieHeaderCountsAsAbsent() {
+            val client = CapturingApiClient()
+            val config =
+                Configuration
+                    .builder()
+                    .baseUrl("http://localhost")
+                    .defaultHeader("Cookie", "")
+                    .build()
+            val first = TestAuthenticator(emptyMap(), emptyMap(), mapOf("zCookie" to "1"))
+            val second = TestAuthenticator(emptyMap(), emptyMap(), mapOf("aCookie" to "2"))
+            val api = StoreApi(client, config, null, mapOf("petStoreBearer" to first, "apiKeyHeader" to second))
+            try {
+                runBlocking { api.getAuditTrail() }
+            } catch (_: Exception) {
+                // The response shape is irrelevant; only the outbound headers are asserted.
+            }
+            assertEquals("zCookie=1; aCookie=2", client.capturedHeaders["Cookie"])
         }
 
         @Test

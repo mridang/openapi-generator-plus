@@ -181,6 +181,22 @@ defmodule PetstoreClient.Api.StoreApiTest do
              PetstoreClient.Api.StoreApi.reserve_stock(created)
   end
 
+  @tag bhv: "serialization861"
+  test "a binary success body beside a JSON one is the bytes member of the union" do
+    file = new_store_api_for_mock(200, "application/octet-stream", "shelf")
+    assert {:ok, "shelf"} = PetstoreClient.Api.StoreApi.export_shelves(file)
+
+    accepted =
+      new_store_api_for_mock(
+        202,
+        "application/json",
+        ~s({"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"})
+      )
+
+    assert {:ok, %PetstoreClient.Models.ReservationReceipt{receipt_code: "R-1"}} =
+             PetstoreClient.Api.StoreApi.export_shelves(accepted)
+  end
+
   @tag bhv: "misc080"
   test "a response body is decoded with the schema of its own status code so other bodies are refused" do
     existing =

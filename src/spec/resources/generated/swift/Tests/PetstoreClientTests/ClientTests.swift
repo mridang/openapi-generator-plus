@@ -3938,6 +3938,24 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func exportShelves(options: ExportShelvesOptions?) async throws -> ExportShelvesResponse {
+    let parts: [String] = []
+    var call = "exportShelves(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func exportShelvesWithHTTPInfo(options: ExportShelvesOptions?) async throws -> ApiResult<
+    ExportShelvesResponse
+  > {
+    let parts: [String] = []
+    var call = "exportShelvesWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func followOrders(options: FollowOrdersOptions?) async throws -> Order {
     let parts: [String] = []
     var call = "followOrders(" + parts.joined(separator: ",") + ")"
@@ -4965,6 +4983,8 @@ private func environmentClient(
     #expect(storeListed.contains("exportOrderPartsStream"))
     #expect(storeListed.contains("exportOrdersStream"))
     #expect(storeListed.contains("exportOrdersSequenceStream"))
+    #expect(storeListed.contains("exportShelves"))
+    #expect(storeListed.contains("exportShelvesWithHTTPInfo"))
     #expect(storeListed.contains("followOrders"))
     #expect(storeListed.contains("followOrdersWithHTTPInfo"))
     #expect(storeListed.contains("followOrdersStream"))

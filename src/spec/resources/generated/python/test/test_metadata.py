@@ -1354,6 +1354,13 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.store_api",
             "StoreApi",
+            "export_shelves",
+            "ExportShelvesOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
             "follow_orders",
             "FollowOrdersOptions",
             True,

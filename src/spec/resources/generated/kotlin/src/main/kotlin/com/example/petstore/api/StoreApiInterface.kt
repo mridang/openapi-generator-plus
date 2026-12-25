@@ -24,6 +24,7 @@ import com.example.petstore.api.options.ExportOrderLinesOptions
 import com.example.petstore.api.options.ExportOrderPartsOptions
 import com.example.petstore.api.options.ExportOrdersOptions
 import com.example.petstore.api.options.ExportOrdersSequenceOptions
+import com.example.petstore.api.options.ExportShelvesOptions
 import com.example.petstore.api.options.FollowOrdersOptions
 import com.example.petstore.api.options.GetAuditTrailOptions
 import com.example.petstore.api.options.GetBySwatchOptions
@@ -69,6 +70,7 @@ import com.example.petstore.models.Category
 import com.example.petstore.models.CountShelvesResponse
 import com.example.petstore.models.Defaults
 import com.example.petstore.models.Department
+import com.example.petstore.models.ExportShelvesResponse
 import com.example.petstore.models.Memo
 import com.example.petstore.models.ModelFile2
 import com.example.petstore.models.NativeValues
@@ -158,6 +160,12 @@ interface StoreApiInterface {
         options: ExportOrdersSequenceOptions? = null,
         streamOptions: StreamOptions? = null,
     ): JsonLinesStream<Order>
+
+    /** The `exportShelves` operation. */
+    suspend fun exportShelves(options: ExportShelvesOptions? = null): ExportShelvesResponse
+
+    /** The `exportShelves` operation with its status code, headers and body. */
+    suspend fun exportShelvesWithHttpInfo(options: ExportShelvesOptions? = null): ApiResult<ExportShelvesResponse>
 
     /** The `followOrders` operation. */
     suspend fun followOrders(options: FollowOrdersOptions? = null): Order

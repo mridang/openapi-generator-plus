@@ -255,7 +255,8 @@ export abstract class BaseApi {
    *   undefined to use the client-level authenticator
    * @param rawBody whether the body is `format: binary` bytes sent unchanged
    * @param returnKind how a non-JSON success body is read: `string` for a plain
-   *   string return, `binary` for a `format: binary` return, `model` otherwise
+   *   string return, `binary` for a `format: binary` return, `union` for the success bodies
+   *   of several statuses, `model` otherwise
    * @param operationName the operation name, used in error messages
    * @param requestOptions per-call options: its `signal` cancels this call and is
    *   merged with the client-level `cancellationToken` of the transport options; its
@@ -281,7 +282,7 @@ export abstract class BaseApi {
     returnType: ((json: unknown, statusCode: number) => T) | null,
     auth?: Authenticator | null,
     rawBody = false,
-    returnKind?: "model" | "string" | "binary",
+    returnKind?: "model" | "string" | "binary" | "union",
     operationName = "",
     requestOptions?: RequestOptions,
     errorSchemas?: ErrorSchemas,
@@ -597,7 +598,7 @@ export abstract class BaseApi {
     returnType: ((json: unknown, statusCode: number) => T) | null,
     auth: Authenticator | null | undefined,
     rawBody: boolean,
-    returnKind: "model" | "string" | "binary" | undefined,
+    returnKind: "model" | "string" | "binary" | "union" | undefined,
     operationName: string,
     requestOptions: RequestOptions | undefined,
     errorSchemas: ErrorSchemas | undefined,
@@ -1108,7 +1109,8 @@ export abstract class BaseApi {
    *   undefined to use the client-level authenticator
    * @param rawBody whether the body is `format: binary` bytes sent unchanged
    * @param returnKind how a non-JSON success body is read: `string` for a plain
-   *   string return, `binary` for a `format: binary` return, `model` otherwise
+   *   string return, `binary` for a `format: binary` return, `union` for the success bodies
+   *   of several statuses, `model` otherwise
    * @param operationName the operation name, used in error messages
    * @param requestOptions per-call options: its `signal` cancels this call and is
    *   merged with the client-level `cancellationToken` of the transport options; its
@@ -1134,7 +1136,7 @@ export abstract class BaseApi {
     returnType: ((json: unknown, statusCode: number) => T) | null,
     auth?: Authenticator | null,
     rawBody = false,
-    returnKind?: "model" | "string" | "binary",
+    returnKind?: "model" | "string" | "binary" | "union",
     operationName = "",
     requestOptions?: RequestOptions,
     errorSchemas?: ErrorSchemas,
@@ -1466,7 +1468,7 @@ export abstract class BaseApi {
     headers: ResponseHeaders,
     body: string,
     returnType: (json: unknown, statusCode: number) => T,
-    returnKind: "model" | "string" | "binary" | undefined,
+    returnKind: "model" | "string" | "binary" | "union" | undefined,
     operationName: string,
   ): T {
     const respContentType =
@@ -1508,9 +1510,13 @@ export abstract class BaseApi {
         mediaType === "application/xml" ||
         mediaType === "application/javascript" ||
         mediaType.endsWith("+xml");
-      if (returnKind !== "model" && returnKind !== "binary" && isText) {
+      if ((returnKind === "string" || returnKind === undefined) && isText) {
         return body as unknown as T;
-      } else if (returnKind !== "model") {
+      } else if (returnKind === "union" && !isText) {
+        /* The transport carries a binary body as base64 text: it is handed over
+         * as a format: byte value, which decodes to the bytes. */
+        return returnType(body, statusCode);
+      } else if (returnKind !== "model" && returnKind !== "union") {
         return base64Decode(body) as unknown as T;
       } else {
         throw new SerializationException(

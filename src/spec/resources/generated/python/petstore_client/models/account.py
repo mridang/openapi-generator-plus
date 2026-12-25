@@ -26,11 +26,17 @@ class Account(ApiModel):
     """
 
     id: Optional[Int64] = Field(
-        default=None, alias="id", json_schema_extra={"readOnly": True}
+        default=None,
+        alias="id",
+        description="Read-only: set by the server, and still sent and received like any other property.",
+        json_schema_extra={"readOnly": True},
     )
     username: StrictStr = Field(alias="username")
     password: Optional[SecretString] = Field(
-        default=None, alias="password", json_schema_extra={"writeOnly": True}
+        default=None,
+        alias="password",
+        description="Write-only: never returned by the server, and still sent and received like any other property.",
+        json_schema_extra={"writeOnly": True},
     )
 
     # Strict primitives (Item 8 — Int64/StrictStr/...) carry the

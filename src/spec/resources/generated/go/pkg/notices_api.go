@@ -41,9 +41,13 @@ func NewNoticesApi(apiClient ApiClient, config *Configuration, authenticator Aut
 // NoticesApiInterface is the set of operations NoticesApi provides. Depend
 // on it instead of the struct to substitute a fake in your own tests.
 type NoticesApiInterface interface {
+	// The AcknowledgeNotice operation.
 	AcknowledgeNotice(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (*NoticeAcknowledgement, error)
+	// The AcknowledgeNotice operation with its status code, headers and body.
 	AcknowledgeNoticeWithHTTPInfo(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (*ApiResult[NoticeAcknowledgement], error)
+	// The AttachNoticeImage operation.
 	AttachNoticeImage(ctx context.Context, body *BodySource, callOptions ...RequestOption) error
+	// The AttachNoticeImage operation with its status code, headers and body.
 	AttachNoticeImageWithHTTPInfo(ctx context.Context, body *BodySource, callOptions ...RequestOption) (*ApiResult[any], error)
 }
 
@@ -52,8 +56,8 @@ var _ NoticesApiInterface = (*NoticesApi)(nil)
 // AcknowledgeNotice Acknowledge a notice
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Response 200 example: Example
 // {"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}
@@ -73,7 +77,7 @@ func (a *NoticesApi) AcknowledgeNotice(ctx context.Context, options *opts.Acknow
 	return result.Data, nil
 }
 
-// AcknowledgeNoticeWithHTTPInfo performs the AcknowledgeNotice operation and returns the full API result.
+// AcknowledgeNoticeWithHTTPInfo Acknowledge a notice, with its status code, headers and body.
 func (a *NoticesApi) AcknowledgeNoticeWithHTTPInfo(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (_ *ApiResult[NoticeAcknowledgement], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
@@ -191,7 +195,7 @@ func (a *NoticesApi) AcknowledgeNoticeWithHTTPInfo(ctx context.Context, options 
 // AttachNoticeImage Attach an image to the notice board
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery, WithRequestContentType.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRequestContentType)
 //
 // PUT /notices/attachment
 func (a *NoticesApi) AttachNoticeImage(ctx context.Context, body *BodySource, callOptions ...RequestOption) error {
@@ -203,7 +207,7 @@ func (a *NoticesApi) AttachNoticeImage(ctx context.Context, body *BodySource, ca
 	return nil
 }
 
-// AttachNoticeImageWithHTTPInfo performs the AttachNoticeImage operation and returns the full API result.
+// AttachNoticeImageWithHTTPInfo Attach an image to the notice board, with its status code, headers and body.
 func (a *NoticesApi) AttachNoticeImageWithHTTPInfo(ctx context.Context, body *BodySource, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */

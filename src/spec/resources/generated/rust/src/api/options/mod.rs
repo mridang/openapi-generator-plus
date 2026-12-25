@@ -152,6 +152,8 @@ mod export_orders_options;
 pub use export_orders_options::*;
 mod export_orders_sequence_options;
 pub use export_orders_sequence_options::*;
+mod export_shelves_options;
+pub use export_shelves_options::*;
 mod follow_orders_options;
 pub use follow_orders_options::*;
 mod get_audit_trail_options;

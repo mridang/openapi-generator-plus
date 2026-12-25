@@ -32,50 +32,86 @@ import {
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface ProblemsApiInterface {
+  /**
+   * The `getFallback` operation.
+   */
   getFallback(
     fallbackId: string,
     requestOptions?: RequestOptions,
   ): Promise<ModelResult>;
+  /**
+   * The `getFallback` operation with its status code, headers and body.
+   */
   getFallbackWithHttpInfo(
     fallbackId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>>;
+  /**
+   * The `getMember` operation.
+   */
   getMember(
     memberId: string,
     requestOptions?: RequestOptions,
   ): Promise<ModelResult>;
+  /**
+   * The `getMember` operation with its status code, headers and body.
+   */
   getMemberWithHttpInfo(
     memberId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>>;
+  /**
+   * The `getProject` operation.
+   */
   getProject(
     projectId: string,
     requestOptions?: RequestOptions,
   ): Promise<ModelResult>;
+  /**
+   * The `getProject` operation with its status code, headers and body.
+   */
   getProjectWithHttpInfo(
     projectId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>>;
+  /**
+   * The `getRange` operation.
+   */
   getRange(
     rangeId: string,
     requestOptions?: RequestOptions,
   ): Promise<ModelResult>;
+  /**
+   * The `getRange` operation with its status code, headers and body.
+   */
   getRangeWithHttpInfo(
     rangeId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>>;
+  /**
+   * The `getUpstream` operation.
+   */
   getUpstream(
     upstreamId: string,
     requestOptions?: RequestOptions,
   ): Promise<ModelResult>;
+  /**
+   * The `getUpstream` operation with its status code, headers and body.
+   */
   getUpstreamWithHttpInfo(
     upstreamId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>>;
+  /**
+   * The `takeLock` operation.
+   */
   takeLock(
     lockId: string,
     requestOptions?: RequestOptions,
   ): Promise<ModelResult>;
+  /**
+   * The `takeLock` operation with its status code, headers and body.
+   */
   takeLockWithHttpInfo(
     lockId: string,
     requestOptions?: RequestOptions,
@@ -99,7 +135,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read a fallback, declaring a default response
    * @param fallbackId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws UnexpectedFailureException on HTTP default with a UnexpectedFailure body
@@ -128,8 +164,8 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Read a fallback, declaring a default response (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Read a fallback, declaring a default response, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws UnexpectedFailureException on HTTP default with a UnexpectedFailure body
    */
@@ -189,7 +225,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read a member, declaring a 404 with a different schema
    * @param memberId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws MemberNotFoundException on HTTP 404 with a MemberNotFound body
@@ -218,8 +254,8 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Read a member, declaring a 404 with a different schema (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Read a member, declaring a 404 with a different schema, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws MemberNotFoundException on HTTP 404 with a MemberNotFound body
    */
@@ -279,7 +315,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read a project, declaring a 404 with its own schema
    * @param projectId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws ProjectNotFoundException on HTTP 404 with a ProjectNotFound body
@@ -308,8 +344,8 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Read a project, declaring a 404 with its own schema (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Read a project, declaring a 404 with its own schema, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws ProjectNotFoundException on HTTP 404 with a ProjectNotFound body
    */
@@ -369,7 +405,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read a range, declaring one schema for every 4XX status
    * @param rangeId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws RejectedRequestException on HTTP 4XX with a RejectedRequest body
@@ -398,8 +434,8 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Read a range, declaring one schema for every 4XX status (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws RejectedRequestException on HTTP 4XX with a RejectedRequest body
    */
@@ -459,7 +495,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read an upstream, declaring one schema for every 5XX status
    * @param upstreamId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws UpstreamFailureException on HTTP 5XX with a UpstreamFailure body
@@ -488,8 +524,8 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Read an upstream, declaring one schema for every 5XX status (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws UpstreamFailureException on HTTP 5XX with a UpstreamFailure body
    */
@@ -549,7 +585,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Take a lock, declaring one schema under two statuses
    * @param lockId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws StateConflictException on HTTP 409 with a StateConflict body
@@ -579,8 +615,8 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Take a lock, declaring one schema under two statuses (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Take a lock, declaring one schema under two statuses, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws StateConflictException on HTTP 409 with a StateConflict body
    * @throws StateConflictException on HTTP 423 with a StateConflict body

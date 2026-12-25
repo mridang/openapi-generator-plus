@@ -21,19 +21,24 @@ import 'options/attach_notice_image_options.dart';
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
 abstract interface class NoticesApiInterface {
+  /// The `acknowledgeNotice` operation.
   Future<NoticeAcknowledgement> acknowledgeNotice(
     AcknowledgeNoticeOptions? options,
   );
 
+  /// The `acknowledgeNotice` operation with its status code, headers and body.
   Future<ApiResult<NoticeAcknowledgement>> acknowledgeNoticeWithHttpInfo(
     AcknowledgeNoticeOptions? options,
   );
+
+  /// The `attachNoticeImage` operation.
   Future<void> attachNoticeImage(
     BodySource body,
     AttachNoticeImageOptions? options, [
     String? requestContentType,
   ]);
 
+  /// The `attachNoticeImage` operation with its status code, headers and body.
   Future<ApiResult<void>> attachNoticeImageWithHttpInfo(
     BodySource body,
     AttachNoticeImageOptions? options, [
@@ -51,7 +56,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
   });
 
   /// Acknowledge a notice
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -80,7 +85,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
     return data;
   }
 
-  /// Performs the acknowledgeNotice operation and returns the full API result.
+  /// Acknowledge a notice, with its status code, headers and body.
   @override
   Future<ApiResult<NoticeAcknowledgement>> acknowledgeNoticeWithHttpInfo(
     AcknowledgeNoticeOptions? options,
@@ -137,7 +142,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
   }
 
   /// Attach an image to the notice board
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<void> attachNoticeImage(
     BodySource body,
@@ -147,7 +152,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
     await attachNoticeImageWithHttpInfo(body, options, requestContentType);
   }
 
-  /// Performs the attachNoticeImage operation and returns the full API result.
+  /// Attach an image to the notice board, with its status code, headers and body.
   @override
   Future<ApiResult<void>> attachNoticeImageWithHttpInfo(
     BodySource body,

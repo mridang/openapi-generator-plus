@@ -551,6 +551,7 @@ public class BaseApi: @unchecked Sendable {
       timeout: params.timeout, maxRetries: params.maxRetries, rawQuery: params.rawQuery)
     let clock = apiClient.clock
     let callStart = clock.uptime()
+    let budget = CallBudget(params, apiClient: apiClient)
     let call = try await prepareCall(params, run: run)
     var headers = call.headers
     let requestURL = call.url
@@ -573,7 +574,7 @@ public class BaseApi: @unchecked Sendable {
     var response = try await send(
       method: params.method, url: requestURL, headers: headers, body: serializedBody,
       refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries,
-      onRetry: run.onRetry)
+      onRetry: budget.counting(run.onRetry))
 
     /* A 401 with a challenge the challenge authenticator (HTTP Digest)
      * accepts is answered: the request is replayed once with the answer. */
@@ -582,9 +583,10 @@ public class BaseApi: @unchecked Sendable {
         effectiveAuth, response.headers, method: params.method, url: requestURL)
     {
       headers = Self.mergeHeaders(headers, overriding: ["Authorization": answer])
+      let replay = try budget.replay(params, url: requestURL)
       response = try await send(
         method: params.method, url: requestURL, headers: headers, body: serializedBody,
-        refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries,
+        refresh: refresh, timeout: replay.timeout, maxRetries: replay.maxRetries,
         onRetry: run.onRetry)
     }
 
@@ -602,9 +604,10 @@ public class BaseApi: @unchecked Sendable {
       }
       if call.isReplayable, let fresh = try await Self.renewedHeaders(invalidating) {
         headers = Self.mergeHeaders(headers, overriding: fresh)
+        let replay = try budget.replay(params, url: requestURL)
         response = try await send(
           method: params.method, url: requestURL, headers: headers, body: serializedBody,
-          refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries,
+          refresh: refresh, timeout: replay.timeout, maxRetries: replay.maxRetries,
           onRetry: run.onRetry)
       }
     }
@@ -702,6 +705,53 @@ public class BaseApi: @unchecked Sendable {
     var last: [String: String] {
       get { lock.withLock { headers } }
       set { lock.withLock { headers = newValue } }
+    }
+  }
+
+  /// What the first send of a call leaves for the replay after a 401. The replay is part of the
+  /// call, so it runs in the time and with the retries that are left (D137, D1061).
+  private final class CallBudget: @unchecked Sendable {
+    private let lock = NSLock()
+    private let clock: any SDKClock
+    private let started: Duration
+    private let timeout: Int?
+    private let maxRetries: Int?
+    private var retriesUsed = 0
+
+    init(_ params: InvokeAPIParams, apiClient: any ApiClient) {
+      let limits = (apiClient as? DefaultApiClient)?.callLimits
+      let callClock = apiClient.clock
+      clock = callClock
+      started = callClock.uptime()
+      timeout = params.timeout ?? limits?.timeout
+      maxRetries = params.maxRetries ?? limits?.maxRetries
+    }
+
+    /// The listener of the first send: it counts each retry and hands it to `onRetry`.
+    func counting(_ onRetry: (@Sendable (RetryInfo) -> Void)?) -> @Sendable (RetryInfo) -> Void {
+      return { [self] retry in
+        lock.withLock { retriesUsed += 1 }
+        onRetry?(retry)
+      }
+    }
+
+    /// The params of the replay: those of the call, with the timeout and the retries that are left.
+    func replay(_ params: InvokeAPIParams, url: String) throws -> InvokeAPIParams {
+      var left = params
+      left.maxRetries = maxRetries.map { max($0 - lock.withLock { retriesUsed }, 0) }
+      if let timeout = timeout {
+        let spent = (clock.uptime() - started).components
+        let remaining =
+          timeout - Int(spent.seconds) * 1000 - Int(spent.attoseconds / 1_000_000_000_000_000)
+        left.timeout = remaining
+        if remaining <= 0 {
+          throw NetworkTimeoutException(
+            message: "Request timed out after \(timeout) ms",
+            requestMethod: params.method.uppercased(),
+            requestPath: ApiException.pathOfRequestURL(url))
+        }
+      }
+      return left
     }
   }
 
@@ -960,10 +1010,11 @@ public class BaseApi: @unchecked Sendable {
   > {
     try Self.validatePerCall(
       timeout: params.timeout, maxRetries: params.maxRetries, rawQuery: params.rawQuery)
+    let budget = CallBudget(params, apiClient: apiClient)
     let call = try await prepareCall(params, run: run)
     var headers = call.headers
     var response = try await sendStream(
-      call, headers: headers, params: params, onRetry: run.onRetry)
+      call, headers: headers, params: params, onRetry: budget.counting(run.onRetry))
 
     /* The Digest answer of a buffered call: the refused response is closed
      * unread and the request is sent once more with the answer. */
@@ -973,7 +1024,9 @@ public class BaseApi: @unchecked Sendable {
     {
       response.close()
       headers = Self.mergeHeaders(headers, overriding: ["Authorization": answer])
-      response = try await sendStream(call, headers: headers, params: params, onRetry: run.onRetry)
+      response = try await sendStream(
+        call, headers: headers, params: try budget.replay(params, url: call.url),
+        onRetry: run.onRetry)
     }
 
     /* The 401 replay of a buffered call: the refused response is closed
@@ -987,7 +1040,8 @@ public class BaseApi: @unchecked Sendable {
         response.close()
         headers = Self.mergeHeaders(headers, overriding: fresh)
         response = try await sendStream(
-          call, headers: headers, params: params, onRetry: run.onRetry)
+          call, headers: headers, params: try budget.replay(params, url: call.url),
+          onRetry: run.onRetry)
       }
     }
 
@@ -1253,7 +1307,7 @@ public class BaseApi: @unchecked Sendable {
     let (response, requestPath) = try await invokeAPIWithPath(params, run: run)
     let data: T?
     do {
-      data = response.body.isEmpty ? nil : try decode(response)
+      data = response.body.isEmpty ? nil : try decode(BaseApi.byteValue(of: response))
     } catch let error as SerializationException {
       throw error.withResponse(
         statusCode: response.statusCode, headers: response.headers, body: response.body,
@@ -1265,6 +1319,19 @@ public class BaseApi: @unchecked Sendable {
       rawBody: response.body,
       headers: response.headers
     )
+  }
+
+  /// The response with a binary body as the JSON string of a `format: byte` value, which decodes to
+  /// the bytes; the transport carries such a body as base64 text. Any other response is unchanged.
+  private static func byteValue(of response: ApiHttpResponse) -> ApiHttpResponse {
+    let contentType = response.headers.value(forName: "content-type") ?? ""
+    if contentType.isEmpty || HeaderSelector().isJsonMime(contentType)
+      || isTextContentType(contentType)
+    {
+      return response
+    }
+    return ApiHttpResponse(
+      statusCode: response.statusCode, body: "\"\(response.body)\"", headers: response.headers)
   }
 
   /// Whether a response Content-Type is text-class: `text/*`,

@@ -1235,6 +1235,24 @@ defmodule PetstoreClient.Api.PetApiTest do
     assert {:ok, "FAKE_BINARY_DATA"} = PetstoreClient.ByteStream.read_all(result)
   end
 
+  @tag bhv: "serialization860"
+  test "a binary result keeps the bytes of a JSON body and only a JSON string is decoded as base64" do
+    for {body, bytes} <- [
+          {~s("dGVzdA=="), "test"},
+          {"[1,2,3]", "[1,2,3]"},
+          {"5", "5"},
+          {"true", "true"},
+          {"null", "null"}
+        ] do
+      api = new_pet_api_for_mock(200, "application/json", body)
+      assert {:ok, stream} = PetstoreClient.Api.PetApi.get_pet_avatar(api, 1)
+      assert {:ok, ^body} = PetstoreClient.ByteStream.read_all(stream)
+
+      api = new_pet_api_for_mock(200, "application/json", body)
+      assert {:ok, ^bytes} = PetstoreClient.Api.PetApi.get_pet_avatar_thumbnail(api, 1)
+    end
+  end
+
   @tag bhv: "operations089"
   test "uploading a multipart mock sends the parts and returns the result" do
     api =

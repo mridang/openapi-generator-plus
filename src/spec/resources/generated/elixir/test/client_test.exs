@@ -1215,6 +1215,9 @@ defmodule PetstoreClient.ClientTest do
     assert :export_orders_stream! in store_listed
     assert :export_orders_sequence_stream in store_listed
     assert :export_orders_sequence_stream! in store_listed
+    assert :export_shelves in store_listed
+    assert :export_shelves! in store_listed
+    assert :export_shelves_with_http_info in store_listed
     assert :follow_orders in store_listed
     assert :follow_orders! in store_listed
     assert :follow_orders_with_http_info in store_listed

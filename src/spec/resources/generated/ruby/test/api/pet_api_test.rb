@@ -1384,6 +1384,23 @@ describe Petstore::Client::Api::PetApi do
       end
     end
 
+    # bhv: serialization860
+    it 'a binary result keeps the bytes of a JSON body and only a JSON string is decoded as base64' do
+      ['"dGVzdA=="', '[1,2,3]', '5', 'true', 'null'].each do |body|
+        expected = { get_pet_avatar: body, get_pet_avatar_thumbnail: body.start_with?('"') ? 'test' : body }
+        expected.each do |operation, bytes|
+          api, server, thread = new_pet_api_for_mock(200, 'application/json', body)
+          begin
+            result = api.public_send(operation, 1)
+            _(operation == :get_pet_avatar ? result.read_all : result.read).must_equal bytes
+          ensure
+            server.close
+            thread.join(2)
+          end
+        end
+      end
+    end
+
     # bhv: operations089
     it 'uploading a multipart mock sends the parts and returns the result' do
       api, server, thread = new_pet_api_for_mock(200, 'application/json', '{"code":200,"type":"","message":"success"}')
@@ -1979,6 +1996,26 @@ describe Petstore::Client::Api::PetApi do
         sent = captured.pop
         _(sent).must_include "name=\"caption\"\r\nContent-Type: text/markdown\r\nX-Caption-Format: commonmark\r\n\r\nhello\r\n"
         _(sent).must_include "name=\"file\"; filename=\"file\"\r\nContent-Type: application/octet-stream\r\n\r\nbin\r\n"
+      ensure
+        server.close
+        thread.join(2)
+      end
+    end
+
+    # bhv: langruby862
+    it 'a nested multipart part keeps the property order and ends with its delimiter and a blank line' do
+      _api, server, thread, captured = capture_request_body
+      begin
+        nested = Petstore::Client::ValueSerializer::NestedEncoding.new({}, [], nil)
+        part = Petstore::Client::ValueSerializer::EncodedPart.new({ 'zeta' => '1', 'alpha' => '2' }, 'multipart/mixed', {}, nested)
+        Petstore::Client::DefaultApiClient.new.send_request(
+          'POST', "http://127.0.0.1:#{server.addr[1]}/items", { 'Content-Type' => 'multipart/form-data' }, { 'outer' => part }
+        )
+        sent = captured.pop
+        inner = sent[%r{multipart/mixed; boundary="?([0-9a-f-]{36})}, 1]
+        _(sent).must_include "\r\n\r\n--#{inner}\r\nContent-Disposition: form-data; name=\"zeta\"\r\n\r\n1\r\n" \
+                             "--#{inner}\r\nContent-Disposition: form-data; name=\"alpha\"\r\n\r\n2\r\n" \
+                             "--#{inner}--\r\n\r\n--"
       ensure
         server.close
         thread.join(2)

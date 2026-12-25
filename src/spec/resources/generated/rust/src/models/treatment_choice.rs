@@ -12,7 +12,7 @@
 use super::Medication;
 use super::Surgery;
 
-/// TreatmentChoice A medication or a surgery, without a discriminator
+/// A medication or a surgery, without a discriminator
 #[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(untagged)]
 pub enum TreatmentChoice {
