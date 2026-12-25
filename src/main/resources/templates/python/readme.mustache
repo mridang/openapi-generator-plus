@@ -561,7 +561,8 @@ options = TransportOptions.builder().async_transport(True).build()
 client = {{clientClassName}}.with_token("https://api.example.com", "my-token", options)
 ```
 
-A connection belongs to the event loop that opened it, so close the client before that loop ends.
+A connection belongs to the event loop that opened it, so open and close the client inside that
+loop: `with` goes inside the coroutine you pass to `asyncio.run`, not around the call.
 `async_transport` cannot be combined with your own `pool_manager`. Token requests of an OAuth
 authenticator still use urllib3 on a worker thread.
 

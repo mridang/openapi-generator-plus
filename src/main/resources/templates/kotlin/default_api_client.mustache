@@ -1013,6 +1013,7 @@ class DefaultApiClient internal constructor(
         }
     }
 
+    @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
     private fun appendFormField(
         parts: MultipartWriter,
         fieldName: String,
@@ -1064,7 +1065,7 @@ class DefaultApiClient internal constructor(
             is String, is Number, is Boolean, is Enum<*>, is java.time.temporal.TemporalAccessor,
             is java.time.Duration, is java.net.URI, is {{secretTypeName}},
             -> parts.part(fieldName, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
-            else -> if (value::class.qualifiedName == "kotlin.uuid.Uuid") {
+            else -> if (value is kotlin.uuid.Uuid) {
                 parts.part(fieldName, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
             } else {
                 // Serialize the object part through the SDK's configured

@@ -139,7 +139,7 @@ client = Client.with_token("https://api.example.com", "token", options)
 
 - **What it changes.** A call that waits holds no thread. On a machine with 4 cores, 300 calls of half a second each took 19 seconds with the default transport and 1.1 seconds with this one.
 - **What stays.** The operations, their options, the errors, the retries, the redirect rules, the timeouts, cancellation, the streams and the bytes on the wire. `DefaultApiClient` holds the rules of a call as steps, and each transport only performs them. HTTP/2 is off in both.
-- **Event loops.** A connection belongs to the loop that opened it. One client can be used from several loops, each with its own connections. Close the client while its loop still runs; after the loop has ended, Python can report the sockets as unclosed.
+- **Event loops.** A connection belongs to the loop that opened it. One client can be used from several loops, each with its own connections. Close the client while its loop still runs, so put `with` inside the coroutine you pass to `asyncio.run` and not around it. After the loop has ended, the sockets are closed when Python frees them, and it can report them as unclosed.
 - **Limits.** The number of connections in use has none, so bound your own concurrency when the server needs it. Up to 100 idle connections are kept for each loop.
 - **Worker threads that remain.** `get_auth_headers` of an authenticator, which may fetch a token with urllib3, the reads of a file or stream request body, and the decoding of a response body over 64 KiB.
 - **Refused.** `pool_manager` together with `async_transport` is a `ValueError`, and `async_transport` without httpx is an `ImportError` that names the extra. Both are raised when the client is built.

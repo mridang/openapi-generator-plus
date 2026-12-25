@@ -254,6 +254,29 @@ class TestTheSameRequest:
         assert by_httpx == await send(DefaultApiClient(cleared))
         assert "User-Agent" not in "".join(by_httpx)
 
+        # The server stands in for a proxy, which gets the whole URL and its own credentials.
+        proxied = (
+            TransportOptions.builder()
+            .proxy(server.url.replace("//", "//user:pass@"))
+            .build()
+        )
+        for client in (HttpxApiClient(proxied), DefaultApiClient(proxied)):
+            await client._send_async(
+                "GET", "http://api.example.com/things?n=1", {}, None, None
+            )
+            client.close()
+        first, second = (
+            (
+                request.line,
+                sorted(
+                    (name.lower(), value) for name, value in request.headers.items()
+                ),
+            )
+            for request in server.requests
+        )
+        assert first == second
+        assert first[0] == "GET http://api.example.com/things?n=1 HTTP/1.1"
+
     @pytest.mark.bhv("langpython246")
     async def test_the_async_transport_follows_a_redirect_and_drops_the_credentials_at_another_origin(
         self, server: _Server
@@ -301,6 +324,9 @@ class TestTheSameRequest:
         assert (
             await _get(proxied, chasm_internal_http_url, "/test/echo")
         ).status_code == 200
+        for client in (HttpxApiClient(proxied), DefaultApiClient(proxied)):
+            with pytest.raises(ValueError, match="Not supported URL scheme ftp"):
+                await client._send_async("GET", "ftp://127.0.0.1/x", {}, None, None)
         with pytest.raises(ApiException) as refused:
             await _get(
                 _options().proxy(f"http://{proxy_auth_host_port}").build(),
@@ -447,6 +473,36 @@ class TestTimeoutsAndCancellation:
         token.cancel()
         with pytest.raises(RuntimeError, match="The call was cancelled"):
             await reading
+        client.close()
+
+    @pytest.mark.bhv("langpython259")
+    async def test_two_readers_of_one_stream_of_the_async_transport_take_turns(
+        self, server: _Server
+    ) -> None:
+        head = _response(b"one", length=6)
+
+        async def reply(request: _Request, writer: asyncio.StreamWriter) -> None:
+            writer.write(head)
+            await asyncio.sleep(0.05)
+            writer.write(b"two")
+
+        server.reply = reply
+        client = HttpxApiClient(_options().build())
+        stream = await _open(client, server.url)
+        assert await asyncio.gather(stream.read(3), stream.read(3)) == [b"one", b"two"]
+        client.close()
+
+    @pytest.mark.bhv("langpython260")
+    async def test_a_blocking_read_of_an_async_transport_body_works_on_a_thread_and_is_refused_on_the_loop(
+        self, server: _Server
+    ) -> None:
+        client = HttpxApiClient(_options().build())
+        response = await client._send_streaming_async(
+            "GET", server.url + "/file", {}, None, None, None
+        )
+        with pytest.raises(RuntimeError, match="with await"):
+            response.body.read(100)
+        assert await asyncio.to_thread(response.body.read, 100) == b'{"ok":true}'
         client.close()
 
 

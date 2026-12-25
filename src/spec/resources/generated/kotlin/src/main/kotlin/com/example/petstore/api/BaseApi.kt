@@ -1682,6 +1682,7 @@ abstract class BaseApi {
      * form, and a model, map or nested array as compact JSON, the default
      * contentType of the specification for such a value.
      */
+    @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
     private fun formText(value: Any): String {
         val scalar =
             value is String ||
@@ -1691,7 +1692,7 @@ abstract class BaseApi {
                 value is Enum<*> ||
                 value is java.time.temporal.TemporalAccessor ||
                 value is java.time.Duration ||
-                value::class.qualifiedName == "kotlin.uuid.Uuid" ||
+                value is kotlin.uuid.Uuid ||
                 value is java.net.URI ||
                 value is ByteArray
         return if (scalar) objectSerializer.stringify(value) else objectSerializer.serialize(value)

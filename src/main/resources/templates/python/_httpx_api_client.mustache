@@ -206,6 +206,8 @@ class _HttpxStreamBody:
         self._encoding = (response.headers.get('content-encoding') or '').lower()
         self._decoded = self._decode()
         self._held = b''
+        # Two readers take turns, as they do on the socket of the default transport.
+        self._turn = asyncio.Lock()
         self._reading: Optional['asyncio.Task[Optional[bytes]]'] = None
         self._stopped: Optional[Exception] = None
         self._ended = False
@@ -219,7 +221,18 @@ class _HttpxStreamBody:
                     yield decoded
 
     def read(self, size: int = -1) -> bytes:
-        """:meth:`_read_async` for a worker thread, while the event loop of the call runs."""
+        """:meth:`_read_async` for a worker thread, while the event loop of the call runs.
+
+        Raises:
+            RuntimeError: If it is called on that loop, or the loop has stopped: neither could
+                ever deliver the bytes.
+        """
+        try:
+            on_loop = asyncio.get_running_loop() is self._loop
+        except RuntimeError:
+            on_loop = False
+        if on_loop or not self._loop.is_running():
+            raise RuntimeError('A body of the async transport is read with await on its event loop')
         return asyncio.run_coroutine_threadsafe(self._read_async(size), self._loop).result()
 
     async def _read_async(self, size: int = -1) -> bytes:
@@ -229,12 +242,13 @@ class _HttpxStreamBody:
             while chunk := await self._read_async(_DECODED_CHUNK):
                 chunks.append(chunk)
             return b''.join(chunks)
-        if self._stopped is not None:
-            raise self._stopped
-        if not self._held and not self._ended:
-            self._held = await self._next() or b''
-        data, self._held = self._held[:size], self._held[size:]
-        return data
+        async with self._turn:
+            if self._stopped is not None:
+                raise self._stopped
+            if not self._held and not self._ended:
+                self._held = await self._next() or b''
+            data, self._held = self._held[:size], self._held[size:]
+            return data
 
     async def _next(self) -> Optional[bytes]:
         """The next decoded bytes, or ``None`` when the body has ended."""
@@ -454,7 +468,9 @@ class HttpxApiClient(DefaultApiClient):
         # urllib3 parses and escapes the URL for both transports, so the same text is refused and the
         # same bytes are sent: httpx leaves an escaped URL as it is.
         target = parse_url(step.url)
-        if target.host is None or target.scheme not in ('http', 'https'):
+        if target.scheme not in ('http', 'https'):
+            raise urllib3.exceptions.URLSchemeUnknown(str(target.scheme))
+        if target.host is None:
             raise urllib3.exceptions.LocationValueError('No host specified.')
         origin = f'{target.scheme}://{target.host}' + (f':{target.port}' if target.port else '')
         # The marker is how urllib3 is told to send no User-Agent of its own; httpx sends none.
@@ -462,6 +478,9 @@ class HttpxApiClient(DefaultApiClient):
         headers: Dict[str, str] = {
             name: str(value) for name, value in step.headers.items() if value != skipped
         }
+        if self._transport_options.proxy and target.scheme == 'http' and not _has_header(headers, 'Accept'):
+            # urllib3 adds this to a request that a proxy forwards.
+            headers['Accept'] = '*/*'
         body = self._wire_body(step.body, step.opened)
         if isinstance(body, bytes) and not _has_header(headers, 'Content-Length'):
             headers['Content-Length'] = str(len(body))

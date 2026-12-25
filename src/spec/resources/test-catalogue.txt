@@ -1730,6 +1730,8 @@ langpython255 | The client token ends an open stream of the async transport.
 langpython256 | Closing a client with the async transport ends its streams and lets a running call finish.
 langpython257 | The async transport is off by default and chosen with the transport options.
 langpython258 | Choosing the async transport without httpx names the extra to install.
+langpython259 | Two readers of one stream of the async transport take turns.
+langpython260 | A blocking read of an async transport body works on a thread and is refused on the loop.
 langruby001 | The generated YARD documentation shows operation prose without literal escape sequences
 langruby002 | The generated YARD options documentation shows prose without literal escape sequences
 langruby003 | A generated server class built from enum-valued variables resolves its URL from those values

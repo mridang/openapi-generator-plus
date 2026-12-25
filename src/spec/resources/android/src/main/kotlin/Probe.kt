@@ -1,4 +1,5 @@
 import com.example.petstore.Client
+import com.example.petstore.DefaultApiClient
 import com.example.petstore.api.options.GetBySwatchOptions
 import com.example.petstore.errors.ApiException
 import com.example.petstore.models.Allowance
@@ -14,6 +15,7 @@ import com.example.petstore.models.PetTreatment
 import com.example.petstore.models.Sparse
 import com.example.petstore.models.Surgery
 import com.example.petstore.models.Swatch
+import com.github.luben.zstd.Zstd
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.runBlocking
 import java.math.BigDecimal
@@ -21,10 +23,15 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.URI
 import java.util.Base64
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 /** The JSON of a pet with the id 8, compressed with Brotli. */
 private const val PET_AS_BROTLI =
     "CxyAeyJpZCI6OCwibmFtZSI6IkJyaWUiLCJwaG90b1VybHMiOlsiaHR0cDovL2EuZXhhbXBsZS8xIl19Aw=="
+
+/** A pet with the id 9, compressed with Zstandard, whose decoder is found by name and calls native code. */
+private val PET_AS_ZSTD = """{"id":9,"name":"Zed","photoUrls":["http://a.example/1"]}"""
 
 /** The target of the last request, as it was sent. */
 @Volatile
@@ -36,14 +43,15 @@ private fun serve(): HttpServer =
         createContext("/") { exchange ->
             asked = exchange.requestURI.toString()
             val sent = exchange.requestBody.readBytes()
-            val compressed = exchange.requestURI.path.endsWith("/8")
+            val encoding = mapOf("/8" to "br", "/9" to "zstd")[exchange.requestURI.path.removePrefix("/pet")]
             val body =
                 when {
-                    compressed -> Base64.getDecoder().decode(PET_AS_BROTLI)
+                    encoding == "zstd" -> Zstd.compress(PET_AS_ZSTD.toByteArray())
+                    encoding == "br" -> Base64.getDecoder().decode(PET_AS_BROTLI)
                     sent.isEmpty() -> """{"id":7,"name":"Rex","photoUrls":["http://a.example/1"],"status":"sold"}""".toByteArray()
                     else -> sent
                 }
-            if (compressed) exchange.responseHeaders.add("Content-Encoding", "br")
+            encoding?.let { exchange.responseHeaders.add("Content-Encoding", it) }
             exchange.responseHeaders.add("Content-Type", "application/json")
             exchange.sendResponseHeaders(if (exchange.requestURI.path == "/refuse") 422 else 200, body.size.toLong())
             exchange.responseBody.write(body)
@@ -74,7 +82,12 @@ fun main() {
     }
 }
 
+@OptIn(ExperimentalUuidApi::class)
 private fun run(port: Int) {
+    val part = mapOf("id" to Uuid.parse("123e4567-e89b-12d3-a456-426614174000"))
+    val multipart = mapOf("Content-Type" to "multipart/form-data")
+    val sent = runBlocking { DefaultApiClient().use { it.sendRequest("POST", "http://127.0.0.1:$port/echo", multipart, part) } }
+    println(sent.body.lines().filterNot { it.startsWith("--") })
     Client.withToken("http://127.0.0.1:$port", "secret").use { client ->
         runBlocking {
             val rex =
@@ -87,6 +100,7 @@ private fun run(port: Int) {
                 )
             println(client.pet.getPetById(7))
             println(client.pet.getPetById(8))
+            println(client.pet.getPetById(9))
             client.store.getBySwatch(Swatch.RED, GetBySwatchOptions(querySwatch = Swatch.GREEN))
             println(asked)
             println(client.pet.addPet(rex))

@@ -12,6 +12,11 @@
     public *** component*();
 }
 
+# An enum is written by the value it stands for, also one an operation declares for its server.
+-keepclassmembers enum com.example.petstore.** {
+    public *** getValue();
+}
+
 # The type of the additional properties is read from the signature of their getter.
 -keepattributes Signature
 
@@ -19,8 +24,9 @@
 -keep class org.brotli.dec.BrotliInputStream {
     public <init>(java.io.InputStream);
 }
--keep class com.github.luben.zstd.ZstdInputStream {
-    public <init>(java.io.InputStream);
+# The native library of zstd-jni finds its classes, methods and fields by name.
+-keep class com.github.luben.zstd.** {
+    *;
 }
 
 # OpenTelemetry is optional, and the SDK works without it.

@@ -24,6 +24,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
     implementation("org.brotli:dec:0.1.2")
+    implementation("com.github.luben:zstd-jni:1.5.6-4")
     r8("com.android.tools:r8:9.6.3")
     animalSniffer("org.codehaus.mojo:animal-sniffer-ant-tasks:1.30.0")
     androidSignature("com.toasttab.android:gummy-bears-api-26:0.17.0@signature")
