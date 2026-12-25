@@ -253,6 +253,7 @@ loop vendorExtensions.rubyOp.consumes
 loop vendorExtensions.rubyOp.produces
 loop vendorExtensions.rubyOp.prefixes
 loop vendorExtensions.rubyOp.rawBodies
+loop vendorExtensions.rubyOp.maxRetriesArgument
 loop vendorExtensions.rubyOp.recordSeparators
 loop vendorExtensions.rubyOp.typedErrorBlocks
 loop vendorExtensions.rubyOp.errorSchemas

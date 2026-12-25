@@ -15,7 +15,7 @@ module Petstore::Client
       # Options for the list_pet_events operation.
       #
       # The optional +timeout+ (milliseconds), +headers+, +max_retries+,
-      # +raw_query+ and +raw_body+ members apply to this call alone: a
+      # +raw_query+, +raw_body+ and +should_retry+ members apply to this call alone: a
       # +timeout+ replaces the client's end-to-end timeout, +headers+ are sent
       # in addition to (and win over) the client's default headers, and
       # +max_retries+ replaces the client's retry count. When nil, the client's
@@ -29,24 +29,33 @@ module Petstore::Client
       # level of a JSON object body after the documented properties, for a
       # field the specification does not declare. A key named like a documented
       # property replaces its value.
+      #
+      # +should_retry+: Decides whether a failed attempt is sent again. It is
+      # called with the {RetryInfo} of the attempt that failed and whether the
+      # SDK would retry it by its own rule, before each retry that is still
+      # possible, and its answer decides: +false+ stops, +true+ retries. It is
+      # not called when no retry is left, when the body can be sent only once,
+      # when the timeout leaves no time for the wait, or after a timeout. What
+      # it raises ends the call.
       # @param since [String]
       class ListPetEventsOptions
-        attr_reader :since, :timeout, :headers, :max_retries, :raw_query, :raw_body
+        attr_reader :since, :timeout, :headers, :max_retries, :raw_query, :raw_body, :should_retry
 
-        def initialize(since: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil)
+        def initialize(since: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil, should_retry: nil)
           @since = since
           @timeout = timeout
           @headers = headers&.dup&.freeze
           @max_retries = max_retries
           @raw_query = raw_query
           @raw_body = raw_body
+          @should_retry = should_retry
           freeze
         end
 
         # Returns a copy of these options with the given members replaced: the
         # same value for every other parameter, the same timeout, retry count,
-        # headers, raw query and raw body. A paged list uses it to send each page
-        # with its own cursor.
+        # retry decision, headers, raw query and raw body. A paged list uses it to
+        # send each page with its own cursor.
         #
         # @param changes [Hash{Symbol => Object}] the members to replace
         # @return [ListPetEventsOptions] the copy
@@ -54,7 +63,7 @@ module Petstore::Client
           self.class.new(
             since: @since,
             timeout: @timeout, headers: @headers, max_retries: @max_retries, raw_query: @raw_query,
-            raw_body: @raw_body,
+            raw_body: @raw_body, should_retry: @should_retry,
             **changes
           )
         end

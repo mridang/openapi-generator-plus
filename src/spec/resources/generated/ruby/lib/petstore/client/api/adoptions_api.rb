@@ -23,7 +23,7 @@ module Petstore::Client
       # Create an adoption request
       # Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
       # @param adoption [Adoption]
-      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [Adoption]
       # @raise [ApiException] if fails to make API call
       def create_adoption(adoption, options = nil)
@@ -78,7 +78,7 @@ module Petstore::Client
       end
 
       # Finds Pets by status
-      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers, max_retries and should_retry, plus the query, header, form and cookie parameters
       # @return [Array<Pet>]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -155,7 +155,7 @@ module Petstore::Client
       # Fetch the decision on an adoption
       # Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
       # @param adoption_id [String]
-      # @param options [GetAdoptionOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetAdoptionOptions] per-call options: the optional timeout, headers, max_retries and should_retry, plus the query, header, form and cookie parameters
       # @return [AdoptionResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -230,7 +230,7 @@ module Petstore::Client
       # Upload the signed adoption contract
       # @param adoption_id [String]
       # @param body [BodySource]
-      # @param options [UploadAdoptionContractOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [UploadAdoptionContractOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404

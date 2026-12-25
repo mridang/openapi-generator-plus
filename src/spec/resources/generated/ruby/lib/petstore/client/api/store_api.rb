@@ -36,7 +36,7 @@ module Petstore::Client
       end
 
       # Audit the shelves, answering with the slots or with a task that was accepted
-      # @param options [AuditShelvesOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [AuditShelvesOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [AuditShelvesResponse]
       # @raise [ApiException] if fails to make API call
       def audit_shelves(options = nil)
@@ -80,7 +80,7 @@ module Petstore::Client
       end
 
       # Checks the ticket audit log
-      # @param options [Auditr153Options] per-call options: the optional timeout, headers and max_retries
+      # @param options [Auditr153Options] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def auditr153(options = nil)
@@ -110,7 +110,7 @@ module Petstore::Client
       end
 
       # Count the shelves, answering with the counts or with a task that was accepted
-      # @param options [CountShelvesOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [CountShelvesOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [CountShelvesResponse]
       # @raise [ApiException] if fails to make API call
       def count_shelves(options = nil)
@@ -155,7 +155,7 @@ module Petstore::Client
 
       # Create an account
       # @param account [Account]
-      # @param options [CreateAccountOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [CreateAccountOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [Account]
       # @raise [ApiException] if fails to make API call
       def create_account(account, options = nil)
@@ -205,13 +205,14 @@ module Petstore::Client
           operation_id: 'StoreApi.create_account',
           spec_operation_id: 'createAccount',
           url_template: '/store/account',
+          max_retries: 0,
           request_options: options
         )
       end
 
       # Delete purchase order by ID
       # @param order_id [Integer] ID of the order to delete
-      # @param options [DeleteOrderOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [DeleteOrderOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -251,7 +252,7 @@ module Petstore::Client
       end
 
       # Exports every order as JSON Lines, with an item schema beside the array schema
-      # @param options [ExportOrderLinesOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [ExportOrderLinesOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [JsonLinesStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
@@ -277,7 +278,7 @@ module Petstore::Client
       end
 
       # Exports every order as a multipart/mixed body, one order per part
-      # @param options [ExportOrderPartsOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [ExportOrderPartsOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [JsonLinesStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
@@ -303,7 +304,7 @@ module Petstore::Client
       end
 
       # Exports every order as JSON Lines
-      # @param options [ExportOrdersOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [ExportOrdersOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [JsonLinesStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
@@ -329,7 +330,7 @@ module Petstore::Client
       end
 
       # Exports every order as a JSON text sequence
-      # @param options [ExportOrdersSequenceOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [ExportOrdersSequenceOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [JsonLinesStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
@@ -356,7 +357,7 @@ module Petstore::Client
       end
 
       # Returns the latest order change, or streams the changes as server-sent events
-      # @param options [FollowOrdersOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [FollowOrdersOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [Order]
       # @raise [ApiException] if fails to make API call
       def follow_orders(options = nil)
@@ -400,7 +401,7 @@ module Petstore::Client
       end
 
       # Returns the latest order change, or streams the changes as server-sent events
-      # @param options [FollowOrdersOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [FollowOrdersOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [SseStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
@@ -428,7 +429,7 @@ module Petstore::Client
 
       # Read the audit trail, which needs a bearer token and an API key together
       # One security requirement that names two schemes, so a request carries both credentials.
-      # @param options [GetAuditTrailOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetAuditTrailOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [ApiResponse]
       # @raise [ApiException] if fails to make API call
       def get_audit_trail(options = nil)
@@ -473,7 +474,7 @@ module Petstore::Client
 
       # Echoes a swatch supplied via path, query and header parameters.
       # @param path_swatch [Swatch]
-      # @param options [GetBySwatchOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetBySwatchOptions] per-call options: the optional timeout, headers, max_retries and should_retry, plus the query, header, form and cookie parameters
       # @return [Category]
       # @raise [ApiException] if fails to make API call
       def get_by_swatch(path_swatch, options = nil)
@@ -532,7 +533,7 @@ module Petstore::Client
       end
 
       # Returns a model exercising schema defaults on deserialize.
-      # @param options [GetDefaultsOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetDefaultsOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [Defaults]
       # @raise [ApiException] if fails to make API call
       def get_defaults(options = nil)
@@ -576,7 +577,7 @@ module Petstore::Client
       end
 
       # Returns a department (mutual-recursion codegen fixture).
-      # @param options [GetDepartmentOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetDepartmentOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [Department]
       # @raise [ApiException] if fails to make API call
       def get_department(options = nil)
@@ -620,7 +621,7 @@ module Petstore::Client
       end
 
       # Returns categories grouped into an array of string-keyed maps.
-      # @param options [GetGroupedCategoriesOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetGroupedCategoriesOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [Array<Hash<String, Category>>]
       # @raise [ApiException] if fails to make API call
       def get_grouped_categories(options = nil)
@@ -664,7 +665,7 @@ module Petstore::Client
       end
 
       # Returns pet inventories by status
-      # @param options [GetInventoryOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetInventoryOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [Hash<String, Integer>]
       # @raise [ApiException] if fails to make API call
       def get_inventory(options = nil)
@@ -711,7 +712,7 @@ module Petstore::Client
       # The query parameter has the wire name of a path parameter, and the path parameter is named path.
       # @param account_id [String]
       # @param path_param [String]
-      # @param options [GetLedgerEntryOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetLedgerEntryOptions] per-call options: the optional timeout, headers, max_retries and should_retry, plus the query, header, form and cookie parameters
       # @return [ApiResponse]
       # @raise [ApiException] if fails to make API call
       def get_ledger_entry(account_id, path_param, options = nil)
@@ -785,7 +786,7 @@ module Petstore::Client
       end
 
       # Returns a matrix as an array of integer arrays.
-      # @param options [GetMatrixOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetMatrixOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [Array<Array<Integer>>]
       # @raise [ApiException] if fails to make API call
       def get_matrix(options = nil)
@@ -831,7 +832,7 @@ module Petstore::Client
       # Reads a memo from the server its path declares
       # @param memo_id [String] The memo to address
       # Example for +memo_id+ — Example: m1
-      # @param options [GetMemoOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetMemoOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       #
       # Response 200 example: A short memo
       # <tt>{"memoId":"m1","text":"Restock on Friday"}</tt>
@@ -899,7 +900,7 @@ module Petstore::Client
       end
 
       # Reads one exact decimal as the whole response body.
-      # @param options [GetNativeAmountOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetNativeAmountOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [BigDecimal]
       # @raise [ApiException] if fails to make API call
       def get_native_amount(options = nil)
@@ -943,7 +944,7 @@ module Petstore::Client
       end
 
       # Reads values of the formats the SDKs type natively.
-      # @param options [GetNativeValuesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetNativeValuesOptions] per-call options: the optional timeout, headers, max_retries and should_retry, plus the query, header, form and cookie parameters
       # @return [NativeValues]
       # @raise [ApiException] if fails to make API call
       def get_native_values(options = nil)
@@ -1029,7 +1030,7 @@ module Petstore::Client
 
       # Find purchase order by ID
       # @param order_id [Integer] ID of order to return
-      # @param options [GetOrderByIdOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetOrderByIdOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [Order]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -1084,7 +1085,7 @@ module Petstore::Client
 
       # Find purchase order by tracking id
       # @param tracking_id [String]
-      # @param options [GetOrderByTrackingIdOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetOrderByTrackingIdOptions] per-call options: the optional timeout, headers, max_retries and should_retry, plus the query, header, form and cookie parameters
       # @return [Order]
       # @raise [ApiException] if fails to make API call
       def get_order_by_tracking_id(tracking_id, options)
@@ -1170,7 +1171,7 @@ module Petstore::Client
       end
 
       # Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
-      # @param options [GetStockItemOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetStockItemOptions] per-call options: the optional timeout, headers, max_retries and should_retry, plus the query, header, form and cookie parameters
       # @return [StockItem]
       # @raise [ApiException] if fails to make API call
       def get_stock_item(options = nil)
@@ -1222,7 +1223,7 @@ module Petstore::Client
       end
 
       # Returns a bare enum (value-type response codegen fixture).
-      # @param options [GetSwatchOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetSwatchOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [Swatch]
       # @raise [ApiException] if fails to make API call
       def get_swatch(options = nil)
@@ -1266,7 +1267,7 @@ module Petstore::Client
       end
 
       # Returns swatches grouped as an array of string-keyed enum maps.
-      # @param options [GetSwatchGroupsOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetSwatchGroupsOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [Array<Hash<String, Swatch>>]
       # @raise [ApiException] if fails to make API call
       def get_swatch_groups(options = nil)
@@ -1310,7 +1311,7 @@ module Petstore::Client
       end
 
       # Returns timestamps grouped as an array of string-keyed maps.
-      # @param options [GetTimestampGroupsOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetTimestampGroupsOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [Array<Hash<String, Time>>]
       # @raise [ApiException] if fails to make API call
       def get_timestamp_groups(options = nil)
@@ -1354,7 +1355,7 @@ module Petstore::Client
       end
 
       # Returns a self-referential tree (recursive-type codegen fixture)
-      # @param options [GetTreeOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetTreeOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [TreeNode]
       # @raise [ApiException] if fails to make API call
       def get_tree(options = nil)
@@ -1399,7 +1400,7 @@ module Petstore::Client
 
       # Reads a workspace
       # @param quote [String]
-      # @param options [GetWorkspaceOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetWorkspaceOptions] per-call options: the optional timeout, headers, max_retries and should_retry, plus the query, header, form and cookie parameters
       #
       # Response 200 example: Example
       # <tt>{"accept":"*/*"}</tt>
@@ -1467,7 +1468,7 @@ module Petstore::Client
       # Revisions of one memo, read and changed with the less common HTTP methods.
       # @param memo_id [String] The memo whose revisions are read or changed
       # Example for +memo_id+ — Example: m1
-      # @param options [HeadMemoOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [HeadMemoOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def head_memo(memo_id, options = nil)
@@ -1508,7 +1509,7 @@ module Petstore::Client
       end
 
       # Reads a list of exact decimals as the whole response body.
-      # @param options [ListNativeAmountsOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [ListNativeAmountsOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [Array<BigDecimal>]
       # @raise [ApiException] if fails to make API call
       def list_native_amounts(options = nil)
@@ -1552,7 +1553,7 @@ module Petstore::Client
       end
 
       # Looks an account up by a password-formatted query and header value
-      # @param options [LookupAccountOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [LookupAccountOptions] per-call options: the optional timeout, headers, max_retries and should_retry, plus the query, header, form and cookie parameters
       # @return [Account]
       # @raise [ApiException] if fails to make API call
       def lookup_account(options)
@@ -1618,7 +1619,7 @@ module Petstore::Client
       # Revisions of one memo, read and changed with the less common HTTP methods.
       # @param memo_id [String] The memo whose revisions are read or changed
       # Example for +memo_id+ — Example: m1
-      # @param options [OptionsMemoOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [OptionsMemoOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def options_memo(memo_id, options = nil)
@@ -1663,7 +1664,7 @@ module Petstore::Client
       # @param memo_id [String] The memo whose revisions are read or changed
       # Example for +memo_id+ — Example: m1
       # @param memo [Memo] The fields of the memo to change
-      # @param options [PatchMemoOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [PatchMemoOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       #
       # Request body example: A short memo
       # <tt>{"memoId":"m1","text":"Restock on Friday"}</tt>
@@ -1739,7 +1740,7 @@ module Petstore::Client
 
       # Place an order for a pet
       # @param order [Order]
-      # @param options [PlaceOrderOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [PlaceOrderOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [Order]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -1791,7 +1792,7 @@ module Petstore::Client
       end
 
       # Plan the shelves
-      # @param options [PlanShelvesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [PlanShelvesOptions] per-call options: the optional timeout, headers, max_retries and should_retry, plus the query, header, form and cookie parameters
       # @return [File2]
       # @raise [ApiException] if fails to make API call
       def plan_shelves(options)
@@ -1844,7 +1845,7 @@ module Petstore::Client
 
       # Reserve stock, answering with the existing or a new reservation
       # Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
-      # @param options [ReserveStockOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [ReserveStockOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [ReserveStockResponse]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -1890,7 +1891,7 @@ module Petstore::Client
       end
 
       # Searches the store; exercises content-encoded, Set and time-of-day parameters.
-      # @param options [SearchStoreOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [SearchStoreOptions] per-call options: the optional timeout, headers, max_retries and should_retry, plus the query, header, form and cookie parameters
       # @return [Array<Order>]
       # @raise [ApiException] if fails to make API call
       def search_store(options = nil)
@@ -1953,7 +1954,7 @@ module Petstore::Client
 
       # Submit an allowance whose schema uses every validation keyword
       # @param allowance [Allowance]
-      # @param options [SubmitAllowanceOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [SubmitAllowanceOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def submit_allowance(allowance, options = nil)
@@ -1995,7 +1996,7 @@ module Petstore::Client
 
       # Submits a support ticket
       # @param submit_ticket [SubmitTicket]
-      # @param options [SubmitTicketOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [SubmitTicketOptions] per-call options: the optional timeout, headers, max_retries and should_retry, plus the query, header, form and cookie parameters
       #
       # Request body example: A ticket that refers to an external schema URL.
       # The first line of the description and its second line.
@@ -2066,7 +2067,7 @@ module Petstore::Client
       end
 
       # Submits the last ticket again
-      # @param options [SubmitTicket0Options] per-call options: the optional timeout, headers and max_retries
+      # @param options [SubmitTicket0Options] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def submit_ticket_0(options = nil)
@@ -2097,7 +2098,7 @@ module Petstore::Client
 
       # Reads the settings of a ticket
       # @param ticket_code [String]
-      # @param options [TicketsSettingsOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [TicketsSettingsOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [TicketSettings]
       # @raise [ApiException] if fails to make API call
       def tickets_settings(ticket_code, options = nil)
@@ -2155,7 +2156,7 @@ module Petstore::Client
       # Revisions of one memo, read and changed with the less common HTTP methods.
       # @param memo_id [String] The memo whose revisions are read or changed
       # Example for +memo_id+ — Example: m1
-      # @param options [TraceMemoOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [TraceMemoOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def trace_memo(memo_id, options = nil)
@@ -2196,7 +2197,7 @@ module Petstore::Client
       end
 
       # Streams plain text notices as server-sent events
-      # @param options [WatchNoticesOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [WatchNoticesOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [SseStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
@@ -2223,7 +2224,7 @@ module Petstore::Client
       end
 
       # Streams order changes as server-sent events whose data is JSON
-      # @param options [WatchOrderEnvelopesOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [WatchOrderEnvelopesOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [SseStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
@@ -2250,7 +2251,7 @@ module Petstore::Client
       end
 
       # Streams order changes as server-sent events
-      # @param options [WatchOrdersOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [WatchOrdersOptions] per-call options: the optional timeout, headers, max_retries and should_retry, plus the query, header, form and cookie parameters
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [SseStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call

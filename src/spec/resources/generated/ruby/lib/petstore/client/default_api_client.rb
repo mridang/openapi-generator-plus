@@ -331,16 +331,20 @@ module Petstore::Client
     #   addition to the transport's own token
     # @param on_retry [Proc, nil] called with a {RetryInfo} before the wait of
     #   each retry; an error it raises is swallowed
+    # @param should_retry [#call, nil] called with a {RetryInfo} and whether the
+    #   SDK would retry, before each retry that is still possible; its answer
+    #   decides and an error it raises ends the call
     # @return [ApiHttpResponse] the HTTP response
     def send_request(method, url, headers, body, no_redirect: false, retry_headers: nil, no_default_headers: false,
-                     timeout: nil, max_retries: nil, cancellation_token: nil, on_retry: nil)
+                     timeout: nil, max_retries: nil, cancellation_token: nil, on_retry: nil,
+                     should_retry: nil)
       validate_header_values!(headers)
       validate_header_values!(@transport_options.default_headers) unless no_default_headers
       enter_request
       begin
         with_client_cancellation(cancellation_token) do
           perform_request(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout,
-                          max_retries, guarded_notice(on_retry, cancellation_token))
+                          max_retries, guarded_notice(on_retry, cancellation_token), should_retry)
         end
       ensure
         leave_request
@@ -373,10 +377,13 @@ module Petstore::Client
     #   milliseconds, 0 to disable it, or nil for the transport's setting
     # @param on_retry [Proc, nil] called with a {RetryInfo} before the wait of
     #   each retry; an error it raises is swallowed
+    # @param should_retry [#call, nil] called with a {RetryInfo} and whether the
+    #   SDK would retry, before each retry that is still possible; its answer
+    #   decides and an error it raises ends the call
     # @return [ApiStreamResponse] the status, the response headers and the open body
     # @raise [Errors::NetworkException] if the request fails before the headers
     def send_streaming(method, url, headers, body, no_redirect: false, retry_headers: nil, no_default_headers: false,
-                       timeout: nil, max_retries: nil, idle_timeout: nil, on_retry: nil)
+                       timeout: nil, max_retries: nil, idle_timeout: nil, on_retry: nil, should_retry: nil)
       validate_header_values!(headers)
       validate_header_values!(@transport_options.default_headers) unless no_default_headers
       idle_ms = idle_timeout.nil? ? @transport_options.idle_timeout : TransportOptions.validate_idle_timeout!(idle_timeout)
@@ -385,7 +392,7 @@ module Petstore::Client
       begin
         response = with_client_cancellation do
           perform_stream(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout,
-                         max_retries, idle_ms, guarded_notice(on_retry))
+                         max_retries, idle_ms, guarded_notice(on_retry), should_retry)
         end
         handed_over = true
         # The body is part of the call: the client-level token stays bound to it
@@ -543,7 +550,7 @@ module Petstore::Client
     # The body of {#send_request}: one call, every redirect hop and retry
     # included, while the request is counted as in flight.
     def perform_request(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout, max_retries,
-                        on_retry = nil)
+                        on_retry = nil, should_retry = nil)
       # The timeout is one budget for the whole call: every redirect hop and
       # every retry is sent with what is left of it, measured on the monotonic
       # clock.
@@ -555,7 +562,7 @@ module Petstore::Client
 
       Thread.current[HeadSignal::RAW_HEAD_KEY] = nil
       response = transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers,
-                                       timeout_ms, max_retries || @transport_options.max_retries, nil, on_retry)
+                                       timeout_ms, max_retries || @transport_options.max_retries, nil, on_retry, should_retry)
       raw_head = Thread.current[HeadSignal::RAW_HEAD_KEY]
       Thread.current[HeadSignal::RAW_HEAD_KEY] = nil
       raw_lines = raw_head && raw_head[0] == response.status.to_i ? raw_head[1] : nil
@@ -609,13 +616,14 @@ module Petstore::Client
     # The body of {#send_streaming}: the header phase of a call, then the open
     # stream.
     def perform_stream(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout, max_retries,
-                       idle_ms, on_retry = nil)
+                       idle_ms, on_retry = nil, should_retry = nil)
       timeout_ms = timeout == false ? nil : (timeout || @transport_options.timeout)
       seconds = timeout_ms ? timeout_ms.to_f / 1000.0 : nil
       deadline = seconds ? (@clock.monotonic + seconds.to_f).to_f : nil
 
       hop = transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers,
-                                  timeout_ms, max_retries || @transport_options.max_retries, StreamSpec.new(idle_ms), on_retry)
+                                  timeout_ms, max_retries || @transport_options.max_retries, StreamSpec.new(idle_ms), on_retry,
+                                  should_retry)
       open_stream(hop)
     end
 
@@ -883,10 +891,12 @@ module Petstore::Client
 
     # Send the request, and send it again after a failure that is worth
     # another try, as far as +max_retries+, the body and the deadline allow.
-    # The last failure is what the caller gets. +on_retry+ is told of each retry
-    # before its wait.
+    # The last failure is what the caller gets. +should_retry+ is asked before each
+    # retry that is still possible, for any status of 400 or more and any method,
+    # and its answer replaces the rule of the SDK (D1101). +on_retry+ is told of
+    # each retry before its wait.
     def transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers, timeout_ms, call_max_retries,
-                              stream = nil, on_retry = nil)
+                              stream = nil, on_retry = nil, should_retry = nil)
       max_retries = replayable_body?(body) ? call_max_retries : 0
       attempt = 0
       current_headers = headers
@@ -897,10 +907,11 @@ module Petstore::Client
         response = nil
         begin
           response = transmit(method, url, current_headers, body, no_redirect, deadline, no_default_headers, timeout_ms, stream)
-          return response unless attempt < max_retries && retry_response?(response)
+          by_default = retry_response?(response)
+          return response unless attempt < max_retries && (should_retry ? response.status.to_i >= 400 : by_default)
         rescue Errors::NetworkException => e
-          raise unless attempt < max_retries && retryable_network_error?(e) &&
-                       IDEMPOTENT_METHODS.include?(method.to_s.upcase)
+          by_default = IDEMPOTENT_METHODS.include?(method.to_s.upcase)
+          raise unless attempt < max_retries && retryable_network_error?(e) && (should_retry || by_default)
 
           failure = e
         end
@@ -909,6 +920,9 @@ module Petstore::Client
         out_of_time = deadline && (@clock.monotonic + delay) >= deadline
         return give_up(failure, response) if out_of_time
 
+        info = retry_info(attempt + 1, delay, response, failure) if on_retry || should_retry
+        return give_up(failure, response) if should_retry && info && retry_refused?(should_retry, info, by_default, response)
+
         if retry_headers
           renewed = renewed_headers(retry_headers)
           return give_up(failure, response) if renewed.nil?
@@ -916,21 +930,30 @@ module Petstore::Client
           current_headers = renewed
         end
         abort_hop(response)
-        notify_retry(on_retry, attempt + 1, delay, response, failure) if on_retry
+        on_retry.call(info) if on_retry && info
         pause(delay)
         attempt += 1
       end
     end
 
-    # Tells +on_retry+ that attempt number +attempt+ failed and that the next one
-    # is sent after +delay+ seconds.
-    def notify_retry(on_retry, attempt, delay, response, failure)
-      on_retry.call(
-        RetryInfo.new(
-          attempt: attempt, delay: ISO8601::Duration.new(format('PT%.9fS', delay)),
-          status_code: response ? response.status.to_i : 0, error: failure
-        )
+    # What a retry is described by: attempt number +attempt+ failed and the next
+    # one is sent after +delay+ seconds.
+    def retry_info(attempt, delay, response, failure)
+      RetryInfo.new(
+        attempt: attempt, delay: ISO8601::Duration.new(format('PT%.9fS', delay)),
+        status_code: response ? response.status.to_i : 0, error: failure
       )
+    end
+
+    # Whether the caller's +should_retry+ refuses the retry. What it raises ends
+    # the call, and a response that is still held is let go of first.
+    def retry_refused?(should_retry, info, by_default, response)
+      answered = false
+      refused = !should_retry.call(info, by_default)
+      answered = true
+      refused
+    ensure
+      abort_hop(response) unless answered
     end
 
     # +on_retry+ with every error it raises swallowed, so the call goes on. The

@@ -10,6 +10,9 @@
           operation_id: '{{vendorExtensions.op.callName}}',
           spec_operation_id: '{{{vendorExtensions.decided.opIdLiteral}}}',
           url_template: '{{{vendorExtensions.decided.opUrlTemplate}}}',
+{{#vendorExtensions.rubyOp.maxRetriesArgument}}
+          max_retries: {{{.}}},
+{{/vendorExtensions.rubyOp.maxRetriesArgument}}
           request_options: options{{#vendorExtensions.rubyOp.streamOnlyBlocks}},
           item_type: {{{vendorExtensions.rubyOp.itemLiteral}}},
 {{#vendorExtensions.rubyOp.sseBlocks}}
