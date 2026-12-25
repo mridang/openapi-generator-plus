@@ -479,11 +479,6 @@ impl OAuth2TokenManager {
                 return Ok(token);
             }
         }
-        if is_refresh_grant && params.get("refresh_token").is_none_or(String::is_empty) {
-            return Err(Box::new(OAuth2TokenException::new(
-                "The access token has expired and no refresh token is held".to_string(),
-            )));
-        }
 
         if is_refresh_grant {
             let mut current = params.clone();

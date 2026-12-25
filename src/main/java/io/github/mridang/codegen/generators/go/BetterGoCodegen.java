@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.go;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import io.github.mridang.codegen.generators.operation.OperationProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.files.DecidedClient;
@@ -389,6 +390,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         
                 filePlan.add("readme.mustache", "", "README.md");
                 filePlan.add("skills.mustache", "", "SKILLS.md");
+                filePlan.add("reference.mustache", "", "REFERENCE.md");
                 filePlan.add("doc.mustache", "pkg", "doc.go");
                 filePlan.add("configuration.mustache", "pkg", "configuration.go");
                 filePlan.add(
@@ -1875,5 +1877,75 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 .form("pageDoc", "*", "")
                 .form("pageDoc", "options",
                         "// param options: " + OperationProse.PARAMETERS);
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("*?", "nil")
+                .everyArgument()
+                .parameter("*", "%{name} %{type}")
+                .options("&options.%{type}{%{fields}}", "%{name}: %{value}")
+                .fieldName(parameter -> toVarName(parameter.baseName))
+                .fieldType(BetterGoCodegen::referenceFieldType)
+                .printImports("fmt")
+                .fieldTakesValue(parameter -> !parameter.isNullable || isPlain(parameter))
+                .fieldValue((parameter, value) -> parameter.isNullable
+                        ? "new(" + parameter.dataType.replace("*", "") + "(" + value + "))" : value)
+                .literals(text -> ReferenceSyntax.rename(text, BetterGoCodegen::isModelName, name -> "models." + name))
+                .types(this::referenceType)
+                .imports(this::referenceImports);
+    }
+
+    /** A type of an argument as a caller's file names it: a model, or a type of the package itself. */
+    private String referenceType(String text) {
+        return ReferenceSyntax.rename(text, BetterGoCodegen::isModelName,
+                name -> (generatedModelNames().contains(name) ? "models." : packageName + ".") + name);
+    }
+
+    /** Whether a parameter holds a plain value, whose address the example takes with {@code new}. */
+    private static boolean isPlain(CodegenParameter parameter) {
+        return Set.of("string", "bool", "int32", "int64", "float32", "float64")
+                .contains(parameter.dataType.replace("*", ""));
+    }
+
+    /** The type of an Options field: a file is a body source there. */
+    private static String referenceFieldType(CodegenParameter parameter) {
+        final String type = parameter.dataType.replace("io.Reader", "*BodySource");
+        return parameter.isNullable && !type.startsWith("*") ? "*" + type : type;
+    }
+
+    /** The import lines of an example, from the package names its code is qualified with. */
+    private List<String> referenceImports(List<String> values, List<String> types) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types);
+        final List<String> named = ReferenceSyntax.namesIn(code, name -> true);
+        final List<String> lines = new ArrayList<>(List.of("\"" + packageName + "/pkg\""));
+        for (final Map.Entry<String, String> each : REFERENCE_PACKAGES.entrySet()) {
+            if (named.contains(each.getKey())) {
+                lines.add("\"" + each.getValue() + "\"");
+            }
+        }
+        for (final String own : List.of("models", "options", "secret")) {
+            if (named.contains(own)) {
+                lines.add("\"" + packageName + "/pkg/" + own + "\"");
+            }
+        }
+        return lines;
+    }
+
+    private static final Map<String, String> REFERENCE_PACKAGES = Map.of(
+            "civil", "cloud.google.com/go/civil", "decimal", "github.com/shopspring/decimal",
+            "netip", "net/netip", "time", "time", "uuid", "github.com/google/uuid");
+
+    @Override
+    protected Map<String, String> referenceForms() {
+        return Map.of("New{0}({1})", "{0}{}");
+    }
+
+    /** Whether a bare name of a literal is one of the models package, and not a field of a date. */
+    private static boolean isModelName(String name) {
+        return Character.isUpperCase(name.charAt(0)) && !List.of("Year", "Month", "Day").contains(name);
     }
 }

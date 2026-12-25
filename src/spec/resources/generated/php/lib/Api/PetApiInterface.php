@@ -358,7 +358,8 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
-     * @deprecated This operation is deprecated.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
      * @see https://example.com/docs/filtering Find out more about filtering
      */
     public function findPetsByStatus(?FindPetsByStatusOptions $options = null): \Ds\Vector;
@@ -372,7 +373,8 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
-     * @deprecated This operation is deprecated.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
      * @see https://example.com/docs/filtering Find out more about filtering
      */
     public function findPetsByStatusWithHttpInfo(?FindPetsByStatusOptions $options = null): ApiResult;
@@ -546,7 +548,7 @@ interface PetApiInterface
     /**
      * Get the pet's passport
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
+     * Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
      * @param GetPetPassportOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's

@@ -56,6 +56,6 @@ enum class ClientAuthMethod {
  */
 internal fun formEncode(text: String): String =
     URLEncoder
-        .encode(text, Charsets.UTF_8)
+        .encode(text, "UTF-8")
         .replace("*", "%2A")
         .replace("%7E", "~")

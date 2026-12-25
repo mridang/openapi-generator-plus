@@ -15,7 +15,6 @@ import '../../api_client.dart';
 import '../../api_http_response.dart';
 import '../../cancellation_token.dart';
 import '../../clock.dart';
-import '../../environment.dart';
 import '../../errors/api_exception.dart';
 import '../../errors/oauth2_token_exception.dart';
 import '../../object_serializer.dart';
@@ -83,42 +82,21 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
 
   /// Creates a new OpenID Connect authenticator.
   ///
-  /// Each credential not passed is read from its environment variable (default
-  /// `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET` and
-  /// `SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI`, or the names given). An empty variable
-  /// counts as unset.
-  OpenIdConnectAuthenticator({
-    required String host,
-    required String openIdConnectUrl,
-    String? clientId,
-    String? clientSecret,
-    String? clientIdVariable,
-    String? clientSecretVariable,
-    String? redirectUri,
-    String? redirectUriVariable,
-    List<String> scopes = const [],
-    Map<String, String>? environment,
-  }) : _host = host,
-       _openIdConnectUrl = openIdConnectUrl,
-       _clientId = requireCredential(
-         clientId,
-         clientIdVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID',
-         'clientId',
-         environment,
-       ),
-       _clientSecret = requireCredential(
-         clientSecret,
-         clientSecretVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET',
-         'clientSecret',
-         environment,
-       ),
-       _redirectUri = requireCredential(
-         redirectUri,
-         redirectUriVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI',
-         'redirectUri',
-         environment,
-       ),
-       _scopes = ['openid', ...scopes.where((s) => s != 'openid')];
+  /// Nothing is read from the environment: the authenticator of a security
+  /// scheme of the API reads its own variables.
+  OpenIdConnectAuthenticator(
+    String host,
+    String openIdConnectUrl,
+    String clientId,
+    String clientSecret,
+    String redirectUri,
+    List<String> scopes,
+  ) : _host = host,
+      _openIdConnectUrl = openIdConnectUrl,
+      _clientId = clientId,
+      _clientSecret = clientSecret,
+      _redirectUri = redirectUri,
+      _scopes = ['openid', ...scopes.where((s) => s != 'openid')];
 
   @override
   String host() => _host;
@@ -439,13 +417,13 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
      * it, or the code exchange would not prove the challenge. */
     final pendingVerifier = _delegate?.pendingPkceVerifier;
     _delegate = OAuth2AuthorizationCodeAuthenticator(
-      host: _host,
-      clientId: _clientId,
-      clientSecret: _clientSecret,
-      authorizationUrl: authorizationEndpoint,
-      tokenUrl: tokenEndpoint,
-      redirectUri: _redirectUri,
-      scopes: _scopes,
+      _host,
+      _clientId,
+      _clientSecret,
+      authorizationEndpoint,
+      tokenEndpoint,
+      _redirectUri,
+      _scopes,
       tokenManager: _tokenManager,
     );
     _delegate!.resumePkce(pendingVerifier);

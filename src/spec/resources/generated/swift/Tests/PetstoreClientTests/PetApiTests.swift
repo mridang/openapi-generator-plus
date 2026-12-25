@@ -87,6 +87,27 @@ final class PetApiTests {
     }
   }
 
+  // bhv: operations901
+  @Test("the deprecation marker carries the reason the replacement and the removal date")
+  func testTheDeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate() throws {
+    let source = try String(
+      contentsOf: apiSourceDirectory().appendingPathComponent("PetApi.swift"), encoding: .utf8)
+    let marker =
+      "This operation is deprecated. Listing by status moved to the paged catalog. "
+      + "Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    #expect(source.contains("\"\(marker)\""))
+  }
+
+  // bhv: operations902
+  @Test("the documentation of a pre release operation says so")
+  func testTheDocumentationOfAPreReleaseOperationSaysSo() throws {
+    let block = try leadingDocBlock(before: "public func getPetPassport(", in: "PetApi.swift")
+    #expect(
+      block.contains(where: {
+        $0.contains("Pre-release (beta): this operation can change or be removed without notice.")
+      }))
+  }
+
   // bhv: operations033
   @Test("deprecation markers sit on every variant of a deprecated operation")
   func testDeprecationMarkersSitOnEveryVariantOfADeprecatedOperation() throws {
@@ -3379,7 +3400,11 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  @available(*, deprecated, message: "This operation is deprecated.")
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
   public func findPetsByStatus(options: FindPetsByStatusOptions?) async throws -> [Pet] {
     let parts: [String] = []
     var call = "findPetsByStatus(" + parts.joined(separator: ",") + ")"
@@ -3388,7 +3413,11 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  @available(*, deprecated, message: "This operation is deprecated.")
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
   public func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions?) async throws
     -> ApiResult<[Pet]>
   {

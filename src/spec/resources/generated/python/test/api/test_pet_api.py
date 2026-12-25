@@ -1380,6 +1380,23 @@ class TestPetApi:
         assert Pet.model_fields["status"].deprecated is not None
         assert "deprecated" in inspect.getsource(FindPetsByStatusOptions)
 
+    @pytest.mark.bhv("operations901")
+    def test_the_deprecation_marker_carries_the_reason_the_replacement_and_the_removal_date(
+        self,
+    ) -> None:
+        assert (
+            "This operation is deprecated. Listing by status moved to the paged catalog."
+            " Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15)."
+            " It will be removed on 2027-01-31."
+        ) in str(PetApi.find_pets_by_status.__doc__)
+
+    @pytest.mark.bhv("operations902")
+    def test_the_documentation_of_a_pre_release_operation_says_so(self) -> None:
+        assert (
+            "Pre-release (beta): this operation can change or be removed without notice."
+            in str(PetApi.get_pet_passport.__doc__)
+        )
+
     @pytest.mark.bhv("operations033")
     def test_deprecation_markers_sit_on_every_variant_of_a_deprecated_operation(
         self,

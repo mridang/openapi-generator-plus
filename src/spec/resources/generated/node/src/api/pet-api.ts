@@ -444,7 +444,7 @@ export interface PetApiInterface {
   ): Promise<ApiResult<Array<Pet>>>;
   /**
    * The `findPetsByStatus` operation.
-   * @deprecated This operation is deprecated.
+   * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
    */
   findPetsByStatus(
     options?: FindPetsByStatusOptions,
@@ -452,7 +452,7 @@ export interface PetApiInterface {
   ): Promise<Array<Pet>>;
   /**
    * The `findPetsByStatus` operation with its status code, headers and body.
-   * @deprecated This operation is deprecated.
+   * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
    */
   findPetsByStatusWithHttpInfo(
     options?: FindPetsByStatusOptions,
@@ -2262,7 +2262,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @return Array<Pet>
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
-   * @deprecated This operation is deprecated.
+   * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
    * @see {@link https://example.com/docs/filtering} Find out more about filtering
    */
   async findPetsByStatus(
@@ -2293,7 +2293,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
-   * @deprecated This operation is deprecated.
+   * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
    * @see {@link https://example.com/docs/filtering} Find out more about filtering
    */
   async findPetsByStatusWithHttpInfo(
@@ -3044,12 +3044,13 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Get the pet's passport
-   * Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
+   * Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
    * @param petId  (required)
    * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetPassport
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
+   * @beta
    */
   async getPetPassport(
     petId: bigint,
@@ -3079,6 +3080,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
+   * @beta
    */
   async getPetPassportWithHttpInfo(
     petId: bigint,

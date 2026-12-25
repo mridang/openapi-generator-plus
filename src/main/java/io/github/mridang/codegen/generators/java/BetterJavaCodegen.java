@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.java;
 
+import java.util.regex.Pattern;
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
@@ -447,6 +449,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("reflect_config.mustache", nativeImageFolder, "reflect-config.json");
             filePlan.add("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".java");
             filePlan.add("api_exception.mustache", errorsFolder, "ApiException.java");
@@ -1296,5 +1299,64 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     protected String serverEnumValueSuffix() {
         return ".getValue()";
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        final Set<String> models = generatedModelNames();
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("*?", "null")
+                .bodyAfterRequiredOptions()
+                .everyStreamArgument()
+                .parameter("*", "%{type} %{name}")
+                .options("new %{type}(%{fields})", "%{value}")
+                .literals(this::callerText)
+                .imports((values, types) -> referenceImports(values, types, models));
+    }
+
+    /** The types of the class library an example imports instead of writing their package. */
+    private static final Pattern LIBRARY_TYPE = Pattern.compile("(?<![\\w.])((?:java|kotlin)\\.[a-z.]+\\.)([A-Z]\\w*)");
+
+    /** A literal with the library types it names written without their package. */
+    private String callerText(String text) {
+        return ReferenceSyntax.outsideStrings(text, plain -> LIBRARY_TYPE.matcher(plain).replaceAll(match -> {
+            final String name = match.group(2);
+            if (generatedModelNames().contains(name)) {
+                return java.util.regex.Matcher.quoteReplacement(match.group());
+            }
+            libraryTypes.put(name, match.group(1) + name);
+            return name;
+        }));
+    }
+
+    /** The library types the examples name so far, by their simple name. */
+    private final Map<String, String> libraryTypes = new HashMap<>();
+
+    /** The import lines of an example: the models, the Options classes and the library types it names. */
+    private List<String> referenceImports(List<String> values, List<String> types, Set<String> models) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types);
+        final List<String> lines = new ArrayList<>();
+        ReferenceSyntax.namesIn(code, models::contains)
+                .forEach(name -> lines.add("import " + modelPackage() + "." + name + ";"));
+        ReferenceSyntax.namesIn(code, name -> !models.contains(name) && importMapping.containsKey(name)
+                        && !importMapping.get(name).contains("{"))
+                .forEach(name -> lines.add("import " + importMapping.get(name) + ";"));
+        ReferenceSyntax.namesIn(types, name -> !models.contains(name) && name.endsWith("Options"))
+                .forEach(name -> lines.add("import " + apiPackage() + ".options." + name + ";"));
+        ReferenceSyntax.namesIn(code, name -> !models.contains(name) && libraryTypes.containsKey(name))
+                .forEach(name -> lines.add("import " + libraryTypes.get(name) + ";"));
+        ReferenceSyntax.namesIn(types, List.of("BodySource", "SecretString")::contains)
+                .forEach(name -> lines.add("import " + invokerPackage + "." + name + ";"));
+        return lines;
+    }
+
+    @Override
+    protected Map<String, String> referenceForms() {
+        return Map.of(
+                "new java.util.ArrayList<>(java.util.List.of({0}))", "java.util.List.of({0})",
+                "new java.util.LinkedHashSet<>(java.util.List.of({0}))", "java.util.Set.of({0})",
+                "new java.util.HashMap<>(java.util.Map.ofEntries({0}))", "java.util.Map.ofEntries({0})");
     }
 }

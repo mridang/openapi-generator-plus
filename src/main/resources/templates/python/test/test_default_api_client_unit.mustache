@@ -3282,7 +3282,7 @@ class TestInjectedPoolManager:
     def teardown_class(cls) -> None:
         cls.server.shutdown()
 
-    @pytest.mark.bhv("langpython243")
+    @pytest.mark.bhv("langpython261")
     def test_the_pool_manager_of_the_transport_options_sends_the_requests(self) -> None:
         pool = _RecordingPool()
         client = DefaultApiClient(TransportOptions.builder().pool_manager(pool).build())

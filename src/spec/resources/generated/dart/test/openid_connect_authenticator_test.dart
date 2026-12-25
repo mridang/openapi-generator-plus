@@ -1519,12 +1519,12 @@ void main() {
           ..enqueue('');
         final auth =
             OpenIdConnectAuthenticator(
-                host: 'https://api.example.com',
-                openIdConnectUrl:
-                    'https://auth.example.com/.well-known/openid-configuration',
-                clientId: 'my-client-id',
-                clientSecret: 'my-client-secret',
-                redirectUri: 'https://app.example.com/callback',
+                'https://api.example.com',
+                'https://auth.example.com/.well-known/openid-configuration',
+                'my-client-id',
+                'my-client-secret',
+                'https://app.example.com/callback',
+                const [],
               )
               ..setApiClient(client)
               ..restoreToken(

@@ -2836,6 +2836,13 @@ collection vendorExtensions.kt.selectsArguments
 collection vendorExtensions.kt.selectsDocs
 collection vendorExtensions.kt.serverDocs
 collection vendorExtensions.kt.serverOverrides
+collection referenceGroups
+collection codeSamples
+collection vendorExtensions.nodeView.stageTags
+collection plainCalls
+collection feedCalls
+collection downloadCalls
+collection printImports
 collection vendorExtensions.cs.plainSummaryTexts
 collection vendorExtensions.dartOp.httpInfoSummaryDocs
 collection vendorExtensions.rubyOp.serverDocs

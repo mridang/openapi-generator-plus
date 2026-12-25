@@ -2340,6 +2340,29 @@ class PetApiTest {
                 .isAnnotationPresent(Deprecated.class)).isFalse();
     }
 
+    /** The source of the pet operations with the line breaks of its comments taken out. */
+    private static String petApiProse() throws java.io.IOException {
+        return java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/java", "{{apiPackage}}".replace('.', '/'), "PetApi.java"))
+                .replaceAll("\\s+(?:\\* +)?", " ");
+    }
+
+    @Test
+    @Tag("operations901")
+    @DisplayName("the deprecation marker carries the reason the replacement and the removal date")
+    void theDeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate() throws java.io.IOException {
+        assertThat(petApiProse()).contains("@deprecated This operation is deprecated."
+                + " Listing by status moved to the paged catalog. Use listPetCatalog instead."
+                + " Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.");
+    }
+
+    @Test
+    @Tag("operations902")
+    @DisplayName("the documentation of a pre release operation says so")
+    void theDocumentationOfAPreReleaseOperationSaysSo() throws java.io.IOException {
+        assertThat(petApiProse()).contains("Pre-release (beta): this operation can change or be removed without notice.");
+    }
+
     @Test
     @Tag("operations033")
     @DisplayName("deprecation markers sit on every variant of a deprecated operation")

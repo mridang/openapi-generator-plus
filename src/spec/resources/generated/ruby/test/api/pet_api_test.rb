@@ -2243,20 +2243,34 @@ describe Petstore::Client::Api::PetApi do
       _(block).must_include '# @raise [ApiException] if fails to make API call'
     end
 
+    # bhv: operations901
+    it 'the deprecation marker carries the reason the replacement and the removal date' do
+      _(doc_block('find_pets_by_status')).must_include(
+        '# @deprecated This operation is deprecated. Listing by status moved to the paged catalog. ' \
+        'Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). ' \
+        'It will be removed on 2027-01-31.'
+      )
+    end
+
+    # bhv: operations902
+    it 'the documentation of a pre release operation says so' do
+      _(doc_block('get_pet_passport').join("\n")).must_include 'Pre-release (beta): this operation can change or be removed without notice.'
+    end
+
     # F1155: the deprecation marker sits on the data method and on its
     # with_http_info twin, only on the deprecated operations, and on the
     # deprecated parameter and model.
     # bhv: operations033
     it 'deprecation markers sit on every variant of a deprecated operation' do
       %w[find_pets_by_status find_pets_by_status_with_http_info get_pet_by_id get_pet_by_id_with_http_info].each do |name|
-        _(doc_block(name)).must_include '# @deprecated This operation is deprecated.'
+        _(doc_block(name).join("\n")).must_include '# @deprecated This operation is deprecated.'
       end
     end
 
     # bhv: langruby006
     it 'an operation that is not deprecated carries no deprecation marker on its options class' do
       %w[add_pet add_pet_with_http_info delete_pet].each do |name|
-        _(doc_block(name)).wont_include '# @deprecated This operation is deprecated.'
+        _(doc_block(name).join("\n")).wont_include '# @deprecated This operation is deprecated.'
       end
     end
 

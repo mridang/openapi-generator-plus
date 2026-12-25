@@ -2253,6 +2253,17 @@ test('deprecated operations parameters and models carry the deprecation marker',
     expect($tag)->toContain('@deprecated This schema is deprecated.');
 })->group('operations032');
 
+test('the deprecation marker carries the reason the replacement and the removal date', function (): void {
+    $doc = (string) (new \ReflectionMethod(PetApi::class, 'findPetsByStatus'))->getDocComment();
+    expect($doc)->toContain('@deprecated This operation is deprecated. Listing by status moved to the paged catalog.'
+        . ' Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.');
+})->group('operations901');
+
+test('the documentation of a pre release operation says so', function (): void {
+    $doc = (string) (new \ReflectionMethod(PetApi::class, 'getPetPassport'))->getDocComment();
+    expect($doc)->toContain('Pre-release (beta): this operation can change or be removed without notice.');
+})->group('operations902');
+
 test('deprecation markers sit on every variant of a deprecated operation', function (): void {
     foreach (['findPetsByStatus', 'findPetsByStatusWithHttpInfo', 'getPetById', 'getPetByIdWithHttpInfo'] as $method) {
         $doc = (new \ReflectionMethod(PetApi::class, $method))->getDocComment();

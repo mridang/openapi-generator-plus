@@ -723,12 +723,6 @@ public sealed class OAuth2TokenManager
             }
         }
 
-        if (isRefreshGrant
-            && (!parameters.TryGetValue("refresh_token", out string? heldToken) || string.IsNullOrEmpty(heldToken)))
-        {
-            throw new OAuth2TokenException("The access token has expired and no refresh token is held");
-        }
-
         return await FetchTokenAsync(tokenUrl, parameters, extraHeaders, cancellationToken).ConfigureAwait(false);
     }
 

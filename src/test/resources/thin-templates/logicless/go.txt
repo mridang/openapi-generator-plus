@@ -447,6 +447,9 @@ template go/api/api_decoded_results.mustache
 template go/api/operation_prelude_optional_values.mustache
 template go/api/operation_prelude_required_values.mustache
 template go/models/model_open.mustache
+template go/code_samples.mustache
+template go/reference.mustache
+template go/reference_call.mustache
 loop vendorExtensions.go.orderedTable
 loop vendorExtensions.go.checkedParts
 loop vendorExtensions.go.interfaceDeprecations
@@ -456,6 +459,17 @@ loop decidedSlot.slotLines.pageDoc
 loop vendorExtensions.decided.queryStrings
 loop forms
 loop reserved
+loop calls
+loop codeSamples
+loop deprecations
+loop entries
+loop referenceGroups
+loop returning
+loop summaries
+loop plainCalls
+loop feedCalls
+loop downloadCalls
+loop printImports
 loop vendorExtensions.go.readOnlyNotes
 loop vendorExtensions.go.writeOnlyNotes
 loop vendorExtensions.go.argumentExamples

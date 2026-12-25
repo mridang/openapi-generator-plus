@@ -83,7 +83,7 @@ module Petstore::Client
       # @return [Array<Pet>]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
-      # @deprecated This operation is deprecated.
+      # @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
       # @see https://example.com/docs/filtering Find out more about filtering
       def find_pets_by_status(options = nil)
         result = find_pets_by_status_with_http_info(options)
@@ -107,7 +107,7 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
-      # @deprecated This operation is deprecated.
+      # @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
       # @see https://example.com/docs/filtering Find out more about filtering
       def find_pets_by_status_with_http_info(options = nil)
         path = '/pet/findByStatus'

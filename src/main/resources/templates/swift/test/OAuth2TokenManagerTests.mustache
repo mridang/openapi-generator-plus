@@ -1961,7 +1961,7 @@ import Testing
             _ = try await waited
             Issue.record("the call must fail after the revocation")
         } catch let error as OAuth2TokenException {
-            #expect(error == .invalidResponse("The access token has expired and no refresh token is held"))
+            #expect(error == .noRefreshToken)
         }
     }
 

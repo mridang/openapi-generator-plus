@@ -556,6 +556,12 @@ class TestLifecycle:
             Client.with_token(
                 "https://api.example.com", "token", _options().build(), object()
             )
+        with pytest.raises(ValueError, match="pool_manager"):
+            Client.with_token(
+                "https://api.example.com",
+                "token",
+                _options().pool_manager(object()).build(),
+            )
 
     @pytest.mark.bhv("langpython258")
     def test_choosing_the_async_transport_without_httpx_names_the_extra_to_install(

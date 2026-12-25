@@ -509,6 +509,7 @@ examples003 | The README Usage fence and the quickstart hold the same statements
 examples004 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
 examples005 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
 examples006 | The SDK Makefile has an examples target that builds every file under examples
+examples007 | The reference page has every operation, and a call of each one that is not deprecated
 headers001 | Defaults Content-Type to application/json when empty
 headers002 | The Content-Type defaults to application/json when none is given
 headers003 | Does not reorder or prioritize JSON types
@@ -2625,6 +2626,8 @@ operations502 | An operation whose success response declares a media type with a
 operations503 | The method of an operation that keeps the plain name still sends every declared success media type in Accept, in declaration order, beside the methods named for the other types
 operations850 | An operation whose request body is declared under a media range (image/*) sends the concrete Content-Type the caller picks inside the range, application/octet-stream when it picks none, and the declared Accept (*/*); the bytes go out and come back verbatim, and a type outside the range or a range itself is refused with the canonical unsupported request content-type error
 operations900 | A multipart file part is streamed from a single-use source: a 3 MiB file part and a caption sent to attachPetFiles arrive with the exact file bytes and the caption
+operations901 | The deprecation marker of an operation carries the reason, the method to use instead, the version and day of the deprecation and the day of the removal
+operations902 | The documentation of a pre-release operation names its stage and says that it can change or be removed without notice
 options001 | Config default header overrides operation-negotiated Accept
 options002 | Null options omit an allowEmptyValue query parameter
 options003 | Server variable overrides resolve in base URL

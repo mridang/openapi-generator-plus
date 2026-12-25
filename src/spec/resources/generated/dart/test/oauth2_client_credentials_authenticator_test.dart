@@ -580,10 +580,11 @@ void main() {
         final saved = <String>[];
         final auth =
             OAuth2ClientCredentialsAuthenticator(
-                host: 'https://api.example.com',
-                clientId: 'my-client-id',
-                clientSecret: 'my-client-secret',
-                tokenUrl: 'https://auth.example.com/token',
+                'https://api.example.com',
+                'my-client-id',
+                'my-client-secret',
+                'https://auth.example.com/token',
+                const [],
                 clientAuthMethod: ClientAuthMethod.basic,
               )
               ..setApiClient(client)
@@ -619,10 +620,11 @@ void main() {
         var tokens = 0;
         final auth =
             OAuth2ClientCredentialsAuthenticator(
-              host: 'https://api.example.com',
-              clientId: 'id',
-              clientSecret: 'sec',
-              tokenUrl: 'https://auth.example.com/token',
+              'https://api.example.com',
+              'id',
+              'sec',
+              'https://auth.example.com/token',
+              const [],
             )..setTokenListener((token) {
               if (token.accessToken.expose() == 'tok2') throw failure;
             });

@@ -399,9 +399,6 @@ final class OAuth2TokenManager
                  * re-running the original grant below. */
             }
         }
-        if ($isRefreshGrant && ($params['refresh_token'] ?? '') === '') {
-            throw new OAuth2TokenException('The access token has expired and no refresh token is held');
-        }
         return $this->fetchToken($tokenUrl, $params, $extraHeaders);
     }
 

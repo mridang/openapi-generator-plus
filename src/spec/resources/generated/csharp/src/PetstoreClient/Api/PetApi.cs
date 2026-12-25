@@ -1663,7 +1663,9 @@ public class PetApi : BaseApi, IPetApi
     /// <seealso href="https://example.com/docs/filtering">Find out more about filtering</seealso>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
-    [Obsolete("This operation is deprecated.")]
+    [Obsolete(
+        "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     public async global::System.Threading.Tasks.Task<List<Pet>> FindPetsByStatusAsync(
         FindPetsByStatusOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1705,7 +1707,9 @@ public class PetApi : BaseApi, IPetApi
     /// <seealso href="https://example.com/docs/filtering">Find out more about filtering</seealso>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
-    [Obsolete("This operation is deprecated.")]
+    [Obsolete(
+        "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<List<Pet>>
     > FindPetsByStatusWithHttpInfoAsync(
@@ -2673,7 +2677,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Get the pet's passport
     /// </summary>
-    /// <remarks>Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.</remarks>
+    /// <remarks>Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.</remarks>
     /// <param name="petId"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -2716,7 +2720,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Get the pet's passport, with its status code, headers and body.
     /// </summary>
-    /// <remarks>Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.</remarks>
+    /// <remarks>Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.</remarks>
     /// <param name="petId"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>

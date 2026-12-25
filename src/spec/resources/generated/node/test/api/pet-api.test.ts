@@ -1926,6 +1926,25 @@ describe("PetApi doc comments", () => {
     ).toContain("@deprecated");
   });
 
+  // bhv: operations901
+  test("the deprecation marker carries the reason the replacement and the removal date", () => {
+    const end = source.indexOf("  async findPetsByStatus(");
+    expect(source.slice(source.lastIndexOf("/**", end), end)).toContain(
+      "@deprecated This operation is deprecated. Listing by status moved to the paged catalog. " +
+        "Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.",
+    );
+  });
+
+  // bhv: operations902
+  test("the documentation of a pre release operation says so", () => {
+    const end = source.indexOf("  async getPetPassport(");
+    const doc = source.slice(source.lastIndexOf("/**", end), end);
+    expect(doc).toContain(
+      "Pre-release (beta): this operation can change or be removed without notice.",
+    );
+    expect(doc).toContain("   * @beta\n");
+  });
+
   // bhv: operations033
   test("deprecation markers sit on every variant of a deprecated operation", () => {
     for (const name of ["findPetsByStatus", "findPetsByStatusWithHttpInfo"]) {

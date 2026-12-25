@@ -494,8 +494,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
         current["refresh_token"] = session.refreshToken
       }
       guard current["refresh_token"]?.isEmpty == false else {
-        throw OAuth2TokenException.invalidResponse(
-          "The access token has expired and no refresh token is held")
+        throw OAuth2TokenException.noRefreshToken
       }
       return try await requestToken(tokenURL: tokenURL, params: current, extraHeaders: extraHeaders)
     }
@@ -520,10 +519,6 @@ public final class OAuth2TokenManager: @unchecked Sendable {
          * Fall back to re-running the original grant below. */
       }
     }
-    if params["grant_type"] == "refresh_token" && (params["refresh_token"] ?? "").isEmpty {
-      throw OAuth2TokenException.noRefreshToken
-    }
-
     return try await requestToken(tokenURL: tokenURL, params: params, extraHeaders: extraHeaders)
   }
 

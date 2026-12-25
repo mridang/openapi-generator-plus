@@ -683,7 +683,7 @@ public final class RustOperationView {
 
     /** The attribute of a deprecated operation. */
     public List<String> deprecationLines() {
-        return OptionalBlock.of(deprecations() ? "#[deprecated(note = \"This operation is deprecated.\")]" : null);
+        return OptionalBlock.of(deprecations() ? "#[deprecated(note = \"" + decided().opDeprecationLiteral() + "\")]" : null);
     }
 
     /** The attribute that silences the deprecation warning inside a deprecated operation. */

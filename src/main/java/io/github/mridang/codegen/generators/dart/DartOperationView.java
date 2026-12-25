@@ -91,7 +91,7 @@ public final class DartOperationView {
 
     /** The deprecation annotation, as a line of its own, when the operation is deprecated. */
     public List<String> deprecationLines() {
-        return OptionalBlock.of(op.isDeprecated ? "@Deprecated('This operation is deprecated.')" : null);
+        return OptionalBlock.of(op.isDeprecated ? "@Deprecated('" + decided().opDeprecationLiteral() + "')" : null);
     }
 
 

@@ -17,8 +17,8 @@ import org.junit.jupiter.api.Test;
 /**
  * Base class for the examples gate. Three tests: {@code make examples} builds the shipped
  * quickstart, {@code make examples-run} runs it against the shared mock server, and the fence gate
- * below. The fence gate reads {@code README.md} and {@code SKILLS.md} from the golden,
- * takes every fence tagged with the SDK language, checks that each declares its kind ({@code
+ * below. The fence gate reads {@code README.md}, {@code SKILLS.md} and {@code REFERENCE.md} from the
+ * golden, takes every fence tagged with the SDK language, checks that each declares its kind ({@code
  * file} or {@code statements}), wraps them with the language's harness, writes the wrapped files
  * under the SDK root inside the runtime container and builds them with the language's own
  * compiler or type checker. The harness only wraps (a file shell, imports hoisted where the
@@ -32,8 +32,8 @@ public abstract class AbstractExamplesSpec extends AbstractIntegrationSpec {
   protected abstract String getFenceLanguage();
 
   /**
-   * Wraps the fences into files that the build commands compile. Every fence of the two markdown
-   * files is passed, in file order (README first).
+   * Wraps the fences into files that the build commands compile. Every fence of the three
+   * markdown files is passed, in file order (README first).
    */
   protected abstract List<HarnessFile> wrap(List<Fence> fences);
 
@@ -81,7 +81,7 @@ public abstract class AbstractExamplesSpec extends AbstractIntegrationSpec {
 
   private List<Fence> readFences() throws IOException {
     List<Fence> fences = new ArrayList<>();
-    for (String name : new String[] {"README.md", "SKILLS.md"}) {
+    for (String name : new String[] {"README.md", "SKILLS.md", "REFERENCE.md"}) {
       String text = Files.readString(tempOutputDir.resolve(name), StandardCharsets.UTF_8);
       fences.addAll(FenceExtractor.extract(name, text, getFenceLanguage()));
     }
@@ -103,7 +103,7 @@ public abstract class AbstractExamplesSpec extends AbstractIntegrationSpec {
     List<Fence> fences = readFences();
 
     assertThat(fences)
-        .withFailMessage("README.md and SKILLS.md hold no fence tagged '%s'", getFenceLanguage())
+        .withFailMessage("README.md, SKILLS.md and REFERENCE.md hold no fence tagged '%s'", getFenceLanguage())
         .isNotEmpty();
     List<String> undeclared = new ArrayList<>();
     for (Fence fence : fences) {
@@ -128,7 +128,7 @@ public abstract class AbstractExamplesSpec extends AbstractIntegrationSpec {
 
     assertThat(result.isSuccess())
         .withFailMessage(
-            "A fence in README.md or SKILLS.md does not build ('%s' fences: %d):\n%s",
+            "A fence in README.md, SKILLS.md or REFERENCE.md does not build ('%s' fences: %d):\n%s",
             getFenceLanguage(), fences.size(), result.output())
         .isTrue();
   }
