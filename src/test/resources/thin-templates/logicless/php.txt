@@ -116,6 +116,7 @@ template php/errors/UnsupportedMediaTypeException.mustache
 template php/event_stream.mustache
 template php/examples/quickstart.mustache
 template php/exploded_fields.mustache
+template php/gitattributes.mustache
 template php/gitignore.mustache
 template php/header_selector.mustache
 template php/link_header.mustache
@@ -448,6 +449,7 @@ loop summaries
 loop tags
 loop texts
 loop threeStateFields
+loop generatedFilePatterns
 loop threeStateSections
 loop threeStateTables
 loop threeStates

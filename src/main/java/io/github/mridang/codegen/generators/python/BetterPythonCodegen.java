@@ -696,6 +696,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             filePlan.add("makefile.mustache", "", "Makefile");
             filePlan.add("editorconfig.mustache", "", ".editorconfig");
             filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add("gitattributes.mustache", "", ".gitattributes");
         
         filePlan.when(FileCondition.EXAMPLES, () -> {
             filePlan.add("examples/quickstart.mustache", "examples", "quickstart.py");

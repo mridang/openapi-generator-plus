@@ -582,6 +582,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             filePlan.add("editorconfig.mustache", "", ".editorconfig");
             filePlan.add("detekt_yml.mustache", "", "detekt.yml");
             filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add("gitattributes.mustache", "", ".gitattributes");
             filePlan.add(
                 "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES");
         

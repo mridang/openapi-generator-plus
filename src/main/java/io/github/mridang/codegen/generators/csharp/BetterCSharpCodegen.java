@@ -342,6 +342,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add("csproj.mustache", invokerFolder, pkg + ".csproj");
             filePlan.add("editorconfig.mustache", "", ".editorconfig");
             filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add("gitattributes.mustache", "", ".gitattributes");
             filePlan.add("dotnet_tools.mustache", ".config", "dotnet-tools.json");
             filePlan.add("docfx.mustache", "", "docfx.json");
             filePlan.add("docfx_index.mustache", "", "index.md");

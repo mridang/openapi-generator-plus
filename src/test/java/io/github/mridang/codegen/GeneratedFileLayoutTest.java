@@ -22,6 +22,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.ResourceAccessMode;
 import org.junit.jupiter.api.parallel.ResourceLock;
 
@@ -600,6 +601,95 @@ class GeneratedFileLayoutTest {
             .as("%s/.gitignore", sdk.getFileName())
             .anyMatch(line -> line.matches("/?\\.out/?"));
       }
+    }
+  }
+
+  /** What git says of the {@code linguist-generated} attribute of files of one golden, alone in a repository. */
+  private static Map<String, String> generatedMarks(Path work, String language, List<String> files)
+      throws IOException {
+    Path repository = Files.createDirectory(work.resolve(language));
+    Files.copy(GOLDENS.resolve(language).resolve(".gitattributes"), repository.resolve(".gitattributes"));
+    git(repository, List.of("init", "--quiet"));
+    List<String> command = new ArrayList<>(List.of("check-attr", "-z", "linguist-generated", "--"));
+    command.addAll(files);
+    String[] fields = git(repository, command).split("\u0000", -1);
+    Map<String, String> marks = new TreeMap<>();
+    for (int i = 0; i + 2 < fields.length; i += 3) {
+      marks.put(fields[i], fields[i + 2]);
+    }
+    assertThat(marks).as("files git answered for in %s", language).hasSameSizeAs(files);
+    return marks;
+  }
+
+  private static String git(Path repository, List<String> arguments) throws IOException {
+    List<String> command = new ArrayList<>(List.of("git"));
+    command.addAll(arguments);
+    Process process =
+        new ProcessBuilder(command).directory(repository.toFile()).redirectErrorStream(true).start();
+    String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+    try {
+      assertThat(process.waitFor()).as("%s: %s", command, output).isZero();
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IOException("interrupted while running " + command, e);
+    }
+    return output;
+  }
+
+  /** The files of a golden whose role starts with one of the prefixes, by language. */
+  private static Map<String, List<String>> filesOfRoles(String... prefixes) throws IOException {
+    Map<String, List<String>> found = new TreeMap<>();
+    FileRoleNormaliser.SpecNames spec = FileRoleNormaliser.SpecNames.read(SPEC);
+    for (String language : FileRoleNormaliser.languages()) {
+      FileRoleNormaliser normaliser = new FileRoleNormaliser(language, spec);
+      List<String> matching = new ArrayList<>();
+      for (String file : files(language)) {
+        Classified classified = normaliser.classify(file);
+        if (classified.kind == Kind.PER_SPEC
+            && Arrays.stream(prefixes).anyMatch(classified.role::startsWith)) {
+          matching.add(file);
+        }
+      }
+      assertThat(matching).as("%s files of %s", language, Arrays.toString(prefixes)).isNotEmpty();
+      found.put(language, matching);
+    }
+    return found;
+  }
+
+  @Test
+  void gitReadsEveryApiAndOptionsFileAsGenerated(@TempDir Path work) throws IOException {
+    for (Map.Entry<String, List<String>> sdk : filesOfRoles("api:", "options:").entrySet()) {
+      assertThat(generatedMarks(work, sdk.getKey(), sdk.getValue()))
+          .as(sdk.getKey())
+          .allSatisfy((file, mark) -> assertThat(mark).as(file).isEqualTo("true"));
+    }
+  }
+
+  @Test
+  void gitReadsEveryModelFileAsGenerated(@TempDir Path work) throws IOException {
+    for (Map.Entry<String, List<String>> sdk : filesOfRoles("model:").entrySet()) {
+      assertThat(generatedMarks(work, sdk.getKey(), sdk.getValue()))
+          .as(sdk.getKey())
+          .allSatisfy((file, mark) -> assertThat(mark).as(file).isEqualTo("true"));
+    }
+  }
+
+  @Test
+  void gitReadsNoProjectFileAsGenerated(@TempDir Path work) throws IOException {
+    FileRoleNormaliser.SpecNames spec = FileRoleNormaliser.SpecNames.read(SPEC);
+    for (String language : FileRoleNormaliser.languages()) {
+      FileRoleNormaliser normaliser = new FileRoleNormaliser(language, spec);
+      List<String> project = new ArrayList<>();
+      for (String file : files(language)) {
+        Kind kind = normaliser.classify(file).kind;
+        if (kind == Kind.MANIFEST || kind == Kind.TEST || kind == Kind.EXAMPLE) {
+          project.add(file);
+        }
+      }
+      assertThat(project).contains("README.md");
+      assertThat(generatedMarks(work, language, project))
+          .as(language)
+          .allSatisfy((file, mark) -> assertThat(mark).as(file).isEqualTo("unspecified"));
     }
   }
 

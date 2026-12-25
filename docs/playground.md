@@ -1,6 +1,8 @@
 # The generator in the browser
 
-The generator is also built as WebAssembly, so it runs in a web page with no server, no Docker and no Java. The playground is a page that does this, published with GitHub Pages at <https://mridang.github.io/kaminoid/>, and the same build is on npm as `@mridang/kaminoid-wasm` for use in other pages.
+The generator is also built as WebAssembly, so it runs in a web page with no server, no Docker and no Java. The playground is a page that does this, and the same build can be packed as the npm package `@mridang/kaminoid-wasm` for use in other pages.
+
+**Neither is published yet.** The page will be at `https://mridang.github.io/kaminoid/`. Until then, build both as described in [Building it](#building-it).
 
 ## Using the playground
 
