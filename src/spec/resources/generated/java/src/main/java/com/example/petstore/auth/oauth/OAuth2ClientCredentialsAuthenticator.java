@@ -12,6 +12,7 @@ package com.example.petstore.auth.oauth;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.SecretString;
+import com.example.petstore.auth.BaseAuthenticator;
 import com.example.petstore.auth.HttpAwareAuthenticator;
 import java.util.Collections;
 import java.util.HashMap;
@@ -27,7 +28,8 @@ import javax.annotation.Nullable;
  * {@link ApiClient} with the same transport configuration (proxy, TLS, timeouts) as regular API
  * calls.
  */
-public class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthenticator {
+public class OAuth2ClientCredentialsAuthenticator extends BaseAuthenticator
+    implements HttpAwareAuthenticator {
 
   private final String host;
   private final String clientId;
@@ -101,6 +103,7 @@ public class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthentica
       OAuth2ClientCredentialsAuthenticator source,
       List<String> scopes,
       OAuth2TokenManager tokenManager) {
+    super(source.challengeResponder());
     this.host = source.host;
     this.clientId = source.clientId;
     this.clientSecret = source.clientSecret;

@@ -4314,13 +4314,30 @@ com.example.petstore.auth.ArchiveDigestAuthenticator: public java.lang.String to
 com.example.petstore.auth.ArchiveDigestAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getAuthHeaders()
 com.example.petstore.auth.ArchiveDigestAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getCookieParams()
 com.example.petstore.auth.ArchiveDigestAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getQueryParams()
+com.example.petstore.auth.AuthenticationChallenge: public com.example.petstore.auth.AuthenticationChallenge(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, java.util.Map<java.lang.String, java.lang.String>, java.lang.String)
+com.example.petstore.auth.AuthenticationChallenge: public final boolean equals(java.lang.Object)
+com.example.petstore.auth.AuthenticationChallenge: public final int hashCode()
+com.example.petstore.auth.AuthenticationChallenge: public java.lang.Integer maxAge()
+com.example.petstore.auth.AuthenticationChallenge: public java.lang.String acrValues()
+com.example.petstore.auth.AuthenticationChallenge: public java.lang.String error()
+com.example.petstore.auth.AuthenticationChallenge: public java.lang.String errorDescription()
+com.example.petstore.auth.AuthenticationChallenge: public java.lang.String rawHeader()
+com.example.petstore.auth.AuthenticationChallenge: public java.lang.String realm()
+com.example.petstore.auth.AuthenticationChallenge: public java.lang.String scheme()
+com.example.petstore.auth.AuthenticationChallenge: public java.lang.String scope()
+com.example.petstore.auth.AuthenticationChallenge: public java.lang.String toString()
+com.example.petstore.auth.AuthenticationChallenge: public java.util.Map<java.lang.String, java.lang.String> parameters()
+com.example.petstore.auth.AuthenticationChallenge: public static java.util.List<com.example.petstore.auth.AuthenticationChallenge> parse(java.lang.String)
 com.example.petstore.auth.Authenticator: public abstract java.lang.String getHost()
 com.example.petstore.auth.Authenticator: public abstract java.util.Map<java.lang.String, java.lang.String> getAuthHeaders()
 com.example.petstore.auth.Authenticator: public default java.util.Map<java.lang.String, java.lang.String> getCookieParams()
 com.example.petstore.auth.Authenticator: public default java.util.Map<java.lang.String, java.lang.String> getQueryParams()
 com.example.petstore.auth.BaseAuthenticator: protected com.example.petstore.auth.BaseAuthenticator()
+com.example.petstore.auth.BaseAuthenticator: protected com.example.petstore.auth.BaseAuthenticator(com.example.petstore.auth.ChallengeResponder)
 com.example.petstore.auth.BaseAuthenticator: public abstract java.lang.String getHost()
 com.example.petstore.auth.BaseAuthenticator: public abstract java.util.Map<java.lang.String, java.lang.String> getAuthHeaders()
+com.example.petstore.auth.BaseAuthenticator: public final com.example.petstore.auth.ChallengeResponder challengeResponder()
+com.example.petstore.auth.BaseAuthenticator: public void setChallengeCallback(com.example.petstore.auth.ChallengeCallback)
 com.example.petstore.auth.BasicAuthenticator: public com.example.petstore.auth.BasicAuthenticator(java.lang.String, java.lang.String, com.example.petstore.SecretString)
 com.example.petstore.auth.BasicAuthenticator: public com.example.petstore.auth.BasicAuthenticator(java.lang.String, java.lang.String, java.lang.String)
 com.example.petstore.auth.BasicAuthenticator: public java.lang.String getHost()
@@ -4335,6 +4352,14 @@ com.example.petstore.auth.BearerAuthenticator: public java.lang.String toString(
 com.example.petstore.auth.BearerAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getAuthHeaders()
 com.example.petstore.auth.ChallengeAuthenticator: public abstract boolean acceptChallenge(java.lang.String)
 com.example.petstore.auth.ChallengeAuthenticator: public abstract java.lang.String authorization(java.lang.String, java.lang.String)
+com.example.petstore.auth.ChallengeCallback: public abstract com.example.petstore.auth.Authenticator onChallenge(com.example.petstore.auth.AuthenticationChallenge, com.example.petstore.CallInfo, com.example.petstore.auth.oauth.AuthServerClient) throws java.lang.InterruptedException
+com.example.petstore.auth.ChallengeResponder: public boolean answer(com.example.petstore.auth.AuthenticationChallenge, com.example.petstore.CallInfo, com.example.petstore.auth.oauth.AuthServerClient, com.example.petstore.auth.Authenticator, long)
+com.example.petstore.auth.ChallengeResponder: public boolean isActive()
+com.example.petstore.auth.ChallengeResponder: public com.example.petstore.auth.Authenticator given()
+com.example.petstore.auth.ChallengeResponder: public com.example.petstore.auth.ChallengeResponder()
+com.example.petstore.auth.ChallengeResponder: public long runs()
+com.example.petstore.auth.ChallengeResponder: public static com.example.petstore.auth.AuthenticationChallenge toAnswer(java.lang.String)
+com.example.petstore.auth.ChallengeResponder: public void forget(com.example.petstore.auth.Authenticator)
 com.example.petstore.auth.DigestAuthenticator: public boolean acceptChallenge(java.lang.String)
 com.example.petstore.auth.DigestAuthenticator: public com.example.petstore.auth.DigestAuthenticator(java.lang.String, java.lang.String, java.lang.String)
 com.example.petstore.auth.DigestAuthenticator: public java.lang.String authorization(java.lang.String, java.lang.String)
@@ -4386,6 +4411,8 @@ com.example.petstore.auth.oauth.AdoptionAuthAuthorizationCodeAuthenticator: publ
 com.example.petstore.auth.oauth.AdoptionAuthAuthorizationCodeAuthenticator: public com.example.petstore.auth.oauth.AdoptionAuthAuthorizationCodeAuthenticator(java.lang.String, java.lang.String, java.lang.String, java.lang.String)
 com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator: public com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator(java.lang.String)
 com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator: public com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator(java.lang.String, java.lang.String, java.lang.String)
+com.example.petstore.auth.oauth.AuthServerClient: public com.example.petstore.auth.oauth.AuthServerClient(com.example.petstore.ApiClient)
+com.example.petstore.auth.oauth.AuthServerClient: public java.util.Map<java.lang.String, java.lang.Object> postForm(java.lang.String, java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator: public com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator(java.lang.String)
 com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator: public com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator(java.lang.String, java.lang.String)
 com.example.petstore.auth.oauth.ClientAuthMethod: public static com.example.petstore.auth.oauth.ClientAuthMethod valueOf(java.lang.String)
@@ -7982,13 +8009,13 @@ public class com.example.petstore.api.PetApi extends com.example.petstore.api.Ba
 public class com.example.petstore.api.ProblemsApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.ProblemsApiInterface
 public class com.example.petstore.api.StoreApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.StoreApiInterface
 public class com.example.petstore.api.TasksApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.TasksApiInterface
-public class com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
-public class com.example.petstore.auth.oauth.OAuth2ClientCredentialsAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
-public class com.example.petstore.auth.oauth.OAuth2DeviceAuthorizationAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
-public class com.example.petstore.auth.oauth.OAuth2ImplicitAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
-public class com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
+public class com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator extends com.example.petstore.auth.BaseAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
+public class com.example.petstore.auth.oauth.OAuth2ClientCredentialsAuthenticator extends com.example.petstore.auth.BaseAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
+public class com.example.petstore.auth.oauth.OAuth2DeviceAuthorizationAuthenticator extends com.example.petstore.auth.BaseAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
+public class com.example.petstore.auth.oauth.OAuth2ImplicitAuthenticator extends com.example.petstore.auth.BaseAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
+public class com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator extends com.example.petstore.auth.BaseAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
 public class com.example.petstore.auth.oauth.OAuth2TokenManager
-public class com.example.petstore.auth.oauth.OpenIdConnectAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
+public class com.example.petstore.auth.oauth.OpenIdConnectAuthenticator extends com.example.petstore.auth.BaseAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
 public class com.example.petstore.errors.AccessRefusalException extends com.example.petstore.errors.ForbiddenException
 public class com.example.petstore.errors.ApiException extends com.example.petstore.errors.OpenAPIException
 public class com.example.petstore.errors.BadGatewayException extends com.example.petstore.errors.ServerException
@@ -8432,8 +8459,10 @@ public final class com.example.petstore.auth.ApiKeyLocation extends java.lang.En
 public final class com.example.petstore.auth.ApiKeyQueryAuthenticator extends com.example.petstore.auth.BaseAuthenticator
 public final class com.example.petstore.auth.ApiKeySchemeAuthenticator extends com.example.petstore.auth.BaseAuthenticator
 public final class com.example.petstore.auth.ArchiveDigestAuthenticator extends com.example.petstore.auth.BaseAuthenticator implements com.example.petstore.auth.ChallengeAuthenticator
+public final class com.example.petstore.auth.AuthenticationChallenge extends java.lang.Record
 public final class com.example.petstore.auth.BasicAuthenticator extends com.example.petstore.auth.BaseAuthenticator
 public final class com.example.petstore.auth.BearerAuthenticator extends com.example.petstore.auth.BaseAuthenticator
+public final class com.example.petstore.auth.ChallengeResponder
 public final class com.example.petstore.auth.DigestAuthenticator extends com.example.petstore.auth.BaseAuthenticator implements com.example.petstore.auth.ChallengeAuthenticator
 public final class com.example.petstore.auth.InternalApiKeyAuthenticator extends com.example.petstore.auth.BaseAuthenticator
 public final class com.example.petstore.auth.PetStoreBasicAuthenticator extends com.example.petstore.auth.BaseAuthenticator
@@ -8442,6 +8471,7 @@ public final class com.example.petstore.auth.ServiceTokenAuthenticator extends c
 public final class com.example.petstore.auth.SessionCookieAuthenticator extends com.example.petstore.auth.BaseAuthenticator
 public final class com.example.petstore.auth.oauth.AdoptionAuthAuthorizationCodeAuthenticator extends com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator
 public final class com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator extends com.example.petstore.auth.oauth.OAuth2ClientCredentialsAuthenticator
+public final class com.example.petstore.auth.oauth.AuthServerClient
 public final class com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator extends com.example.petstore.auth.oauth.OAuth2ImplicitAuthenticator
 public final class com.example.petstore.auth.oauth.ClientAuthMethod extends java.lang.Enum<com.example.petstore.auth.oauth.ClientAuthMethod>
 public final class com.example.petstore.auth.oauth.DeviceAuthDeviceAuthorizationAuthenticator extends com.example.petstore.auth.oauth.OAuth2DeviceAuthorizationAuthenticator
@@ -8720,5 +8750,6 @@ public interface com.example.petstore.api.StoreApiInterface
 public interface com.example.petstore.api.TasksApiInterface
 public interface com.example.petstore.auth.Authenticator
 public interface com.example.petstore.auth.ChallengeAuthenticator extends com.example.petstore.auth.Authenticator
+public interface com.example.petstore.auth.ChallengeCallback
 public interface com.example.petstore.auth.HttpAwareAuthenticator extends com.example.petstore.auth.Authenticator
 public interface com.example.petstore.errors.ErrorFactory

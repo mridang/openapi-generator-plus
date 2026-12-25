@@ -15,6 +15,7 @@ import com.example.petstore.ApiHttpResponse;
 import com.example.petstore.Clock;
 import com.example.petstore.SecretString;
 import com.example.petstore.SystemClock;
+import com.example.petstore.auth.BaseAuthenticator;
 import com.example.petstore.auth.HttpAwareAuthenticator;
 import com.example.petstore.errors.ApiException;
 import com.example.petstore.errors.OAuth2TokenException;
@@ -50,7 +51,8 @@ import javax.annotation.Nullable;
  * token exchange requests use the shared {@link ApiClient} with the same transport configuration
  * (proxy, TLS, timeouts) as regular API calls.
  */
-public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
+public class OpenIdConnectAuthenticator extends BaseAuthenticator
+    implements HttpAwareAuthenticator {
 
   private static final Pattern MAX_AGE_PATTERN =
       Pattern.compile("max-age=(\\d+)", Pattern.CASE_INSENSITIVE);

@@ -10,6 +10,7 @@ import {{invokerPackage}}.ApiHttpResponse;
 import {{invokerPackage}}.Clock;
 import {{invokerPackage}}.SystemClock;
 import {{invokerPackage}}.errors.SerializationException;
+import {{invokerPackage}}.auth.BaseAuthenticator;
 import {{invokerPackage}}.auth.HttpAwareAuthenticator;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -44,7 +45,7 @@ import javax.annotation.Nullable;
  * {@link ApiClient} with the same transport configuration (proxy, TLS,
  * timeouts) as regular API calls.
  */
-public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
+public class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator {
 
     private static final Pattern MAX_AGE_PATTERN =
             Pattern.compile("max-age=(\\d+)", Pattern.CASE_INSENSITIVE);

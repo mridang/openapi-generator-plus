@@ -903,6 +903,24 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return sourceFolder;
     }
 
+    /** The callback type has a file of its own, and the client sits beside the token manager that shares it. */
+    @Override
+    protected void planChallengeFiles() {
+        super.planChallengeFiles();
+        filePlan.add(
+                "auth/challenge_callback.mustache", getAuthDir(), toAuthFilename("challenge_callback"));
+    }
+
+    @Override
+    protected String getAuthServerClientTemplate() {
+        return "auth/oauth/auth_server_client.mustache";
+    }
+
+    @Override
+    protected String getAuthServerClientDir() {
+        return getOAuthDir();
+    }
+
     /**
      * Registers base auth supporting files and, when test generation
      * is enabled, the OAuth test class files.

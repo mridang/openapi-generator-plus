@@ -43,9 +43,9 @@ public enum ClientAuthMethod {
     String credentials =
         Base64.getEncoder()
             .encodeToString(
-                (OAuth2TokenManager.formEncode(clientId)
+                (AuthServerClient.formEncode(clientId)
                         + ":"
-                        + OAuth2TokenManager.formEncode(clientSecret.expose()))
+                        + AuthServerClient.formEncode(clientSecret.expose()))
                     .getBytes(StandardCharsets.UTF_8));
     headers.put("Authorization", "Basic " + credentials);
   }

@@ -29,9 +29,13 @@ import com.example.petstore.RetryInfo;
 import com.example.petstore.SseStream;
 import com.example.petstore.StreamOptions;
 import com.example.petstore.TraceContextUtil;
+import com.example.petstore.auth.AuthenticationChallenge;
 import com.example.petstore.auth.Authenticator;
+import com.example.petstore.auth.BaseAuthenticator;
 import com.example.petstore.auth.ChallengeAuthenticator;
+import com.example.petstore.auth.ChallengeResponder;
 import com.example.petstore.auth.HttpAwareAuthenticator;
+import com.example.petstore.auth.oauth.AuthServerClient;
 import com.example.petstore.errors.ApiException;
 import com.example.petstore.errors.ErrorFactory;
 import com.example.petstore.errors.SerializationException;
@@ -1108,9 +1112,14 @@ public abstract class BaseApi {
     @Nullable final Map<String, String> headerParams;
 
     /** The credential to renew after a 401, or null when there is none to renew. */
-    @Nullable final Authenticator auth;
+    @Nullable Authenticator auth;
 
-    final Map<String, String> sentAuthHeaders;
+    Map<String, String> sentAuthHeaders;
+
+    /**
+     * What answers a challenge of the API with new credentials, or null when no callback is set.
+     */
+    @Nullable final Challenged challenged;
 
     /**
      * The header that numbers the attempts, or null when the option is off or the caller sends one.
@@ -1135,6 +1144,7 @@ public abstract class BaseApi {
         @Nullable Map<String, String> headerParams,
         @Nullable Authenticator auth,
         Map<String, String> sentAuthHeaders,
+        @Nullable Challenged challenged,
         @Nullable String attemptHeader) {
       this.call = call;
       this.method = call.method();
@@ -1144,6 +1154,7 @@ public abstract class BaseApi {
       this.headerParams = headerParams;
       this.auth = auth;
       this.sentAuthHeaders = sentAuthHeaders;
+      this.challenged = challenged;
       this.attemptHeader = attemptHeader;
     }
 
@@ -1169,17 +1180,7 @@ public abstract class BaseApi {
     /* D232: the duration starts once the hook's start has returned, so the time the hook
      * spends starting is excluded; it runs to the moment the outcome is known. */
     final CallObserver observer =
-        hook == null
-            ? null
-            : hook.start(
-                new CallInfo(
-                    call.specOperationId(),
-                    request.method.toUpperCase(java.util.Locale.ROOT),
-                    call.urlTemplate(),
-                    stripQueryAndFragment(request.urlWithoutQuery),
-                    serverAddressOf(request.urlWithoutQuery),
-                    apiClient.clock()),
-                request.headers);
+        hook == null ? null : hook.start(callInfoOf(request), request.headers);
     if (observer == null) {
       return sendAndDecode(stream, request, returnType, idleTimeoutMillis, successDecoder);
     }
@@ -1202,6 +1203,17 @@ public abstract class BaseApi {
             null,
             Duration.ofNanos(apiClient.clock().nanoTime() - observedFromNanos)));
     return result;
+  }
+
+  /** What a call hook and a challenge callback are told of a call. */
+  private CallInfo callInfoOf(OutgoingRequest request) {
+    return new CallInfo(
+        request.call.specOperationId(),
+        request.method.toUpperCase(java.util.Locale.ROOT),
+        request.call.urlTemplate(),
+        stripQueryAndFragment(request.urlWithoutQuery),
+        serverAddressOf(request.urlWithoutQuery),
+        apiClient.clock());
   }
 
   /**
@@ -1233,17 +1245,20 @@ public abstract class BaseApi {
 
     String url = resolveUrl(call.path());
 
-    Authenticator effectiveAuth;
+    Authenticator configuredAuth;
     if (auth == NO_AUTH) {
-      effectiveAuth = null;
+      configuredAuth = null;
     } else if (auth != null) {
-      effectiveAuth = auth;
+      configuredAuth = auth;
       if (auth instanceof HttpAwareAuthenticator httpAware) {
         httpAware.setApiClient(apiClient);
       }
     } else {
-      effectiveAuth = this.authenticator;
+      configuredAuth = this.authenticator;
     }
+    final Challenged answerable = Challenged.of(configuredAuth);
+    final Authenticator effectiveAuth =
+        answerable == null ? configuredAuth : currentCredentials(answerable.configured());
     final long callStartNanos = apiClient.clock().nanoTime();
     Map<String, Object> queryParams = new java.util.LinkedHashMap<>(call.queryParams());
     if (effectiveAuth != null) {
@@ -1364,19 +1379,18 @@ public abstract class BaseApi {
 
     /* A 401 to the caller's own Authorization says nothing about the authenticator's credential,
      * so nothing is renewed and nothing is sent again. */
-    final Authenticator renewableAuth =
+    final boolean ownAuthorization =
         headerParams != null
-                && headerParams.keySet().stream().anyMatch("Authorization"::equalsIgnoreCase)
-            ? null
-            : effectiveAuth;
+            && headerParams.keySet().stream().anyMatch("Authorization"::equalsIgnoreCase);
     return new OutgoingRequest(
         call,
         url,
         urlWithoutQuery,
         headers,
         headerParams,
-        renewableAuth,
+        ownAuthorization ? null : effectiveAuth,
         sentAuthHeaders,
+        ownAuthorization ? null : answerable,
         attemptHeader);
   }
 
@@ -1872,7 +1886,7 @@ public abstract class BaseApi {
     private final OutgoingRequest request;
     @Nullable private final Integer timeoutMillis;
     @Nullable private final Integer maxRetries;
-    private final long startNanos;
+    private long startNanos;
     private int retriesUsed;
 
     /**
@@ -1891,7 +1905,9 @@ public abstract class BaseApi {
       this.maxRetries = ownRetries == null ? apiClient.maxRetries() : ownRetries;
       this.startNanos = apiClient.clock().nanoTime();
       this.retryListener =
-          auth instanceof HttpAwareAuthenticator || auth instanceof ChallengeAuthenticator
+          request.challenged != null
+                  || auth instanceof HttpAwareAuthenticator
+                  || auth instanceof ChallengeAuthenticator
               ? retry -> {
                 retriesUsed++;
                 if (ownListener != null) {
@@ -1899,6 +1915,11 @@ public abstract class BaseApi {
                 }
               }
               : ownListener;
+    }
+
+    /** Leaves a wait that is no part of the call, such as that for a person, out of its time. */
+    void leaveOut(long nanos) {
+      startNanos += nanos;
     }
 
     /** The milliseconds left of the timeout, or {@code null} when the call has none. */
@@ -1923,6 +1944,120 @@ public abstract class BaseApi {
     }
   }
 
+  /** The authenticator of a call whose challenge callback is set, and the state it was sent in. */
+  private record Challenged(
+      Authenticator configured,
+      Authenticator owner,
+      ChallengeResponder responder,
+      @Nullable Authenticator given,
+      long runs) {
+
+    /** The first credential of a call that has a callback, or {@code null} when none has. */
+    @Nullable
+    static Challenged of(@Nullable Authenticator configured) {
+      java.util.List<Authenticator> parts =
+          configured instanceof AllOfAuthenticator all
+              ? all.parts()
+              : configured == null ? List.of() : List.of(configured);
+      for (Authenticator part : parts) {
+        if (part instanceof BaseAuthenticator base && base.challengeResponder().isActive()) {
+          ChallengeResponder responder = base.challengeResponder();
+          long runs = responder.runs();
+          return new Challenged(
+              java.util.Objects.requireNonNull(configured),
+              part,
+              responder,
+              responder.given(),
+              runs);
+        }
+      }
+      return null;
+    }
+  }
+
+  /**
+   * The credentials to send now: those a challenge callback gave in place of their authenticator.
+   */
+  private Authenticator currentCredentials(Authenticator configured) {
+    if (configured instanceof AllOfAuthenticator all) {
+      return AllOfAuthenticator.of(all.parts().stream().map(this::currentCredentials).toList());
+    }
+    Authenticator given =
+        configured instanceof BaseAuthenticator base ? base.challengeResponder().given() : null;
+    if (given instanceof HttpAwareAuthenticator httpAware) {
+      httpAware.setApiClient(apiClient);
+    }
+    return given == null ? configured : given;
+  }
+
+  /**
+   * Gives the challenge of a refused call to the callback of its authenticator, and puts the new
+   * credentials on the request.
+   *
+   * @return whether the request is to be sent once more; {@code false} leaves the response as the
+   *     answer of a client without a callback
+   */
+  private boolean answeredByCallback(
+      OutgoingRequest request,
+      int status,
+      ApiHttpResponse.ResponseHeaders responseHeaders,
+      CallBudget budget) {
+    final Challenged challenged = request.challenged;
+    if (challenged == null || (status != 401 && status != 403)) {
+      return false;
+    }
+    AuthenticationChallenge challenge =
+        ChallengeResponder.toAnswer(
+            String.join(", ", responseHeaders.allValues("WWW-Authenticate")));
+    boolean given = false;
+    if (challenge != null && replayableBody(request.body)) {
+      long askedNanos = apiClient.clock().nanoTime();
+      given =
+          challenged
+              .responder()
+              .answer(
+                  challenge,
+                  callInfoOf(request),
+                  new AuthServerClient(apiClient),
+                  challenged.owner(),
+                  challenged.runs());
+      budget.leaveOut(apiClient.clock().nanoTime() - askedNanos);
+    }
+    if (!given) {
+      if (status == 401 && challenged.given() != null) {
+        challenged.responder().forget(challenged.given());
+      }
+      return false;
+    }
+    Authenticator renewed = currentCredentials(challenged.configured());
+    Map<String, String> fresh;
+    try {
+      fresh = renewed.getAuthHeaders();
+    } catch (com.example.petstore.errors.OpenAPIException ignored) {
+      /* Credentials that cannot be read leave the refused response as the answer. */
+      return false;
+    }
+    Map<String, String> added =
+        renewedAuthHeaders(fresh, request.sentAuthHeaders, request.headers, request.headerParams);
+    for (Map.Entry<String, String> old : request.sentAuthHeaders.entrySet()) {
+      request
+          .headers
+          .entrySet()
+          .removeIf(
+              sent ->
+                  sent.getKey().equalsIgnoreCase(old.getKey())
+                      && sent.getValue().equals(old.getValue()));
+    }
+    request
+        .headers
+        .keySet()
+        .removeIf(name -> added.keySet().stream().anyMatch(name::equalsIgnoreCase));
+    request.headers.putAll(added);
+    request.auth = renewed;
+    request.sentAuthHeaders = fresh;
+    return true;
+  }
+
   /** {@link #sendReplayingOnUnauthorized} for a stream: the refused response is closed unread. */
   private ApiStreamResponse sendStreamReplayingOnUnauthorized(
       OutgoingRequest request, @Nullable Integer idleTimeoutMillis) {
@@ -1936,6 +2071,16 @@ public abstract class BaseApi {
             request.call.timeoutMillis(),
             request.call.maxRetries(),
             budget.retryListener);
+    if (answeredByCallback(request, response.statusCode(), response.headers(), budget)) {
+      response.close();
+      return sendStream(
+          request,
+          idleTimeoutMillis,
+          request.sentAuthHeaders,
+          budget.timeoutLeft(),
+          budget.retriesLeft(),
+          request.retryListener);
+    }
     if (response.statusCode() == 401 && auth instanceof ChallengeAuthenticator challenged) {
       String answer = answerChallenge(challenged, response.headers(), request);
       if (answer == null) {
@@ -2075,7 +2220,7 @@ public abstract class BaseApi {
   /**
    * Send the request, and when an OAuth2 or OpenID Connect authenticator was refused with {@code
    * 401}, drop its cached access token and send the request once more with the fresh authentication
-   * headers.
+   * headers. A challenge callback is asked first (D1123), and a call is sent again once at most.
    *
    * <p>A second {@code 401} is returned as is, so the caller sees the usual {@code
    * UnauthorizedException}. The request is not sent again when its body is single use, or a
@@ -2094,6 +2239,14 @@ public abstract class BaseApi {
             request.call.timeoutMillis(),
             request.call.maxRetries(),
             budget.retryListener);
+    if (answeredByCallback(request, response.statusCode(), response.headers(), budget)) {
+      return send(
+          request,
+          request.sentAuthHeaders,
+          budget.timeoutLeft(),
+          budget.retriesLeft(),
+          request.retryListener);
+    }
     if (response.statusCode() == 401 && auth instanceof ChallengeAuthenticator challenged) {
       String answer = answerChallenge(challenged, response.headers(), request);
       if (answer == null) {

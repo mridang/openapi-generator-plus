@@ -1,0 +1,51 @@
+final class BackchannelSignIn {
+
+    static ChallengeCallback callback(
+            String host, String backchannelUrl, String tokenUrl, String clientId, String clientSecret, String loginHint) {
+        return (challenge, call, authServer) -> {
+            // Any other challenge keeps its error.
+            if (!"insufficient_user_authentication".equals(challenge.error())) {
+                return null;
+            }
+
+            // Ask the authorization server to contact the user.
+            Map<String, String> request = new HashMap<>();
+            request.put("client_id", clientId);
+            request.put("client_secret", clientSecret);
+            request.put("login_hint", loginHint);
+            request.put("scope", "openid");
+            request.put("binding_message", "Approve " + call.operationId());
+            if (challenge.acrValues() != null) {
+                request.put("acr_values", challenge.acrValues());
+            }
+            Map<String, Object> started = authServer.postForm(backchannelUrl, request);
+
+            // Poll the token endpoint until the user has answered.
+            Map<String, String> poll = new HashMap<>();
+            poll.put("grant_type", "urn:openid:params:grant-type:ciba");
+            poll.put("auth_req_id", String.valueOf(started.get("auth_req_id")));
+            poll.put("client_id", clientId);
+            poll.put("client_secret", clientSecret);
+            int interval = started.get("interval") instanceof Number seconds ? seconds.intValue() : 5;
+            while (true) {
+                call.clock().sleep(Duration.ofSeconds(interval));
+                try {
+                    Map<String, Object> token = authServer.postForm(tokenUrl, poll);
+                    return new BearerAuthenticator(host, String.valueOf(token.get("access_token")));
+                } catch (OAuth2ServerException refusal) {
+                    String code = refusal.getCode();
+                    if ("slow_down".equals(code)) {
+                        // The server asks for five more seconds between two polls.
+                        interval += 5;
+                    } else if ("expired_token".equals(code)) {
+                        // The user did not answer in time, so the caller gets the error of the API.
+                        return null;
+                    } else if (!"authorization_pending".equals(code)) {
+                        // Any other refusal, such as access_denied, reaches the caller.
+                        throw refusal;
+                    }
+                }
+            }
+        };
+    }
+}
