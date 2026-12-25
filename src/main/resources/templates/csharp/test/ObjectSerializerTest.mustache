@@ -5398,7 +5398,7 @@ public static class ObjectSerializerTest
             if (type.IsPrimitive || type == typeof(decimal))
             {
                 return Convert.ChangeType(
-                    Random.Shared.Next(1, 100),
+                    new Bogus.Randomizer().Int(1, 99),
                     type,
                     System.Globalization.CultureInfo.InvariantCulture
                 );

@@ -1384,7 +1384,7 @@ class BetterCSharpCodegenTest {
     private BetterCSharpCodegen.ModelText view(
         io.github.mridang.codegen.generators.model.DecidedModel decided, CodegenModel model) {
       model.vendorExtensions.put("decided", decided);
-      return new BetterCSharpCodegen.ModelText(model, text -> text, "OpenApi");
+      return new BetterCSharpCodegen.ModelText(model, text -> text);
     }
 
     private BetterCSharpCodegen.ModelText base(String name) {

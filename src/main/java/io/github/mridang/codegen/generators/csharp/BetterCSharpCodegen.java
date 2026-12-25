@@ -1012,7 +1012,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             for (final ModelMap entry : models.getModels()) {
                 final CodegenModel model = entry.getModel();
                 entry.put("csModel", List.of(model));
-                model.vendorExtensions.put("cs", new ModelText(model, docText()::singleLine, packageName));
+                model.vendorExtensions.put("cs", new ModelText(model, docText()::singleLine));
                 for (final CodegenProperty property : model.vars) {
                     property.vendorExtensions.put("cs", new PropertyText(model, property, packageName));
                 }
@@ -1025,12 +1025,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     public static final class ModelText {
         private final CodegenModel model;
         private final UnaryOperator<String> singleLine;
-        private final String rootNamespace;
 
-        ModelText(CodegenModel model, UnaryOperator<String> singleLine, String rootNamespace) {
+        ModelText(CodegenModel model, UnaryOperator<String> singleLine) {
             this.model = model;
             this.singleLine = singleLine;
-            this.rootNamespace = rootNamespace;
         }
 
         private DecidedModel decided() {
