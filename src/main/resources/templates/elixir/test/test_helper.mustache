@@ -27,6 +27,7 @@ if missing_dependencies != [] do
           "required by the generated tests but not declared in mix.exs; every entry " <>
           "in .openapi-generator/DEV-DEPENDENCIES must be declared there"
 end
+{{#elixirView.when.generateTests}}
 
 # An in-process HTTP/1.1 server on a raw socket, so a test can stall a body,
 # cut it short or reset the connection, which neither the shared mock server
@@ -211,7 +212,6 @@ defmodule {{moduleName}}.RawServer do
     end
   end
 end
-{{#elixirView.when.generateTests}}
 
 System.put_env("TESTCONTAINERS_RYUK_DISABLED", "true")
 Process.flag(:trap_exit, true)
