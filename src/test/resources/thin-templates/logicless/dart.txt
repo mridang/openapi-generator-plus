@@ -374,6 +374,7 @@ loop textList
 loop textValue
 loop threeStateModels
 loop threeStateReads
+loop generatedFilePatterns
 loop threeStateSections
 loop threeStateWrites
 loop triedDecoders

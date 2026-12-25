@@ -304,6 +304,7 @@ loop earlierCrates
 loop coreModules
 loop modelCrates
 loop standaloneDocLines
+loop generatedFilePatterns
 loop threeStateSections
 template rust/errors/api_error_info.mustache
 template rust/workspace/chunk_cargo_toml.mustache

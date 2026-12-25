@@ -145,6 +145,7 @@ loop pyWithoutVariables
 loop queryParams
 loop requiredParams
 loop serverVariables
+loop generatedFilePatterns
 loop threeStateSections
 loop variants
 loop vendorExtensions.decided.callSignatureNoServer

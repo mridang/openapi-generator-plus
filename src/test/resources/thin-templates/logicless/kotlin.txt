@@ -355,6 +355,7 @@ loop rows
 loop schemaBodies
 loop styledAllowEmpty
 loop textListReads
+loop generatedFilePatterns
 loop threeStateSections
 loop urls
 loop validated

@@ -131,6 +131,7 @@ loop swiftHeaders
 loop descriptions
 loop examples
 loop threeStateReadLines
+loop generatedFilePatterns
 loop threeStateSections
 loop threeStateWriteLines
 loop parsedListReads

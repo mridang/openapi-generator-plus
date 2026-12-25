@@ -255,6 +255,7 @@ loop pathParams
 loop queryParams
 loop serverTypeDefs
 loop serverVariables
+loop generatedFilePatterns
 loop threeStateSections
 loop twoStateSections
 loop variants

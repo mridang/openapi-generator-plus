@@ -256,6 +256,7 @@ loop cookieReads
 loop textListReads
 loop parsedListReads
 loop textReads
+loop generatedFilePatterns
 loop threeStateSections
 loop threeStates
 loop plains

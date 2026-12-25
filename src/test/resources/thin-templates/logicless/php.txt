@@ -449,6 +449,7 @@ loop summaries
 loop tags
 loop texts
 loop threeStateFields
+loop generatedFilePatterns
 loop threeStateSections
 loop threeStateTables
 loop threeStates

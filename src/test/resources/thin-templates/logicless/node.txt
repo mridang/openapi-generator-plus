@@ -306,6 +306,7 @@ loop parsedListBlocks
 loop textListBlocks
 loop parsedScalarBlocks
 loop textScalarBlocks
+loop generatedFilePatterns
 loop threeStateSections
 loop parserBlocks
 loop integerBlocks

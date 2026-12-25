@@ -457,6 +457,7 @@ loop operations
 loop urls
 loop streams
 loop threeStateNames
+loop generatedFilePatterns
 loop threeStateSections
 loop calls
 loop fileMediaTypes
