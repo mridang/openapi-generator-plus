@@ -838,10 +838,6 @@ module Petstore::Client
                       end
           StringIO.new(raw_bytes)
         elsif !resp_content_type || @header_selector.json_mime?(resp_content_type)
-          # Only a JSON string is base64: a byte result keeps any other JSON
-          # document as the bytes that arrived.
-          return response.body if decode_type == 'ByteArray' && !response.body.lstrip.start_with?('"')
-
           ::Petstore::Client::ObjectSerializer.deserialize(response.body, decode_type)
         elsif decode_type == 'ByteArray' && !text_response_content_type?(resp_content_type)
           # The transport carries a binary body as base64 text; a byte result is the bytes.
@@ -1135,6 +1131,9 @@ module Petstore::Client
       # type that accepts the body wins, and the last refusal is raised when none does.
       def decode_success_data(response, return_type, operation_id)
         declared = return_type_for_status(return_type, response.status_code)
+        # Only a JSON string is base64: a byte result keeps any other JSON
+        # document as the bytes that arrived. A union has a type for each status.
+        return response.body if return_type == 'ByteArray' && other_json_document?(response)
         return decode_success_body(response, declared, operation_id) if declared
         return nil unless return_type.is_a?(Hash) && response.status_code.between?(200, 299)
 
@@ -1148,6 +1147,13 @@ module Petstore::Client
         raise last_error if last_error
 
         nil
+      end
+
+      # Whether a response carries a JSON document that is not a string.
+      def other_json_document?(response)
+        content_type = response.headers.get('content-type')
+        json = content_type.nil? || @header_selector.json_mime?(content_type.split(';').first.to_s.strip)
+        json && !response.body.lstrip.start_with?('"')
       end
 
       # Whether the operation's target return type denotes raw binary data

@@ -310,10 +310,10 @@ class JavaOperationViewTest {
     void successResponsesAreSortedIntoBranches() {
         final Map<String, Object> range = Map.of("isRange", true);
         final Map<String, Object> status = Map.of("statusCode", "201");
-        final Map<String, Object> last = Map.of("isLast", true);
+        final Map<String, Object> last = Map.of("statusCode", "202", "isLast", true);
         decorators.put("successResponses", List.of(range, status, last));
         assertEquals(List.of(Map.of("rangeBranch", List.of(range)), Map.of("statusBranch", List.of(status)),
-                Map.of("lastBranch", List.of(last))), view.successBranches());
+                Map.of("statusBranch", List.of(last))), view.successBranches());
         assertEquals(List.of("null"), view.decoderLines());
         decorators.put("hasMultiple2xx", true);
         assertEquals(YES, view.when().getOrDefault("callMultipleSuccesses", List.of()));

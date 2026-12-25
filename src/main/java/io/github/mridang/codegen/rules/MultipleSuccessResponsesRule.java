@@ -53,6 +53,9 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
     /** Operation extension holding the name of the synthesised union component. */
     public static final String X_SUCCESS_UNION = "x-success-union";
 
+    /** Set on an operation whose success union has a member that holds the bytes of a binary body. */
+    public static final String X_SUCCESS_BYTES = "x-success-bytes";
+
     private static final Pattern SUCCESS_CODE = Pattern.compile("2\\d\\d|2XX", Pattern.CASE_INSENSITIVE);
     private static final Pattern NON_IDENTIFIER = Pattern.compile("[^A-Za-z0-9]");
     private static final String REF_PREFIX = "#/components/schemas/";
@@ -169,6 +172,9 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
         }
         operation.addExtension(X_SUCCESS_RESPONSES, mapping);
         operation.addExtension(X_SUCCESS_UNION, unionName);
+        if (!binaryCodes.isEmpty()) {
+            operation.addExtension(X_SUCCESS_BYTES, true);
+        }
         logger.info("Operation '{}' has {} distinct 2xx schemas; synthesised union '{}'.",
                 operation.getOperationId(), variantRefs.size(), unionName);
     }

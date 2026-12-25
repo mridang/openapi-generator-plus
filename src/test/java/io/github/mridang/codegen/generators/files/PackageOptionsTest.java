@@ -121,4 +121,13 @@ class PackageOptionsTest {
             }
         }
     }
+
+    @Test
+    void aNameInAListMayContainAComma() {
+        final java.util.Map<String, Object> values = new java.util.HashMap<>();
+        values.put(PackageOptions.AUTHORS, java.util.List.of("Doe, Jane", "Ada"));
+        PackageOptions.read(values);
+        assertEquals(java.util.List.of("Doe, Jane", "Ada"), PackageOptions.authorNames(values));
+        assertEquals("Doe, Jane, Ada", values.get(PackageOptions.AUTHORS));
+    }
 }

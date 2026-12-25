@@ -180,9 +180,11 @@ class DecidedStreamTest {
     }
 
     @Test
-    void aBinaryBodyBesideAStatusThatAnswersWithJsonIsReadInFull() {
+    void aBinaryBodyIsReadInFullOnlyAsAMemberOfTheSuccessUnion() {
         CodegenOperation op = responding("200", schema("File"), "application/octet-stream");
         op.responses.add(response("201", schema("Receipt"), "application/json"));
+        assertEquals(Kind.BINARY, decide(op).kind());
+        op.vendorExtensions.put(io.github.mridang.codegen.rules.MultipleSuccessResponsesRule.X_SUCCESS_BYTES, true);
         assertEquals(Kind.NONE, decide(op).kind());
     }
 

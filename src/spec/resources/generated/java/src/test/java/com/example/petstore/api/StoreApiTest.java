@@ -902,18 +902,21 @@ class StoreApiTest {
   @Tag("serialization861")
   @DisplayName("a binary success body beside a JSON one is the bytes member of the union")
   void binarySuccessBodyBesideAJSONOneIsTheBytesMemberOfTheUnion() throws Exception {
-    com.example.petstore.models.ExportShelvesResponse file =
-        newStoreApiForMock(200, "application/octet-stream", "shelf").exportShelves();
-    assertThat(file.getActualInstance()).isEqualTo("shelf".getBytes(StandardCharsets.UTF_8));
-
-    com.example.petstore.models.ExportShelvesResponse accepted =
-        newStoreApiForMock(
-                202,
-                "application/json",
-                "{\"receiptCode\":\"R-1\",\"expiresAt\":\"2030-01-01T00:00:00Z\"}")
-            .exportShelves();
-    assertThat(accepted.getActualInstance())
-        .isInstanceOf(com.example.petstore.models.ReservationReceipt.class);
+    for (int status : new int[] {200, 203}) {
+      com.example.petstore.models.ExportShelvesResponse file =
+          newStoreApiForMock(status, "application/octet-stream", "shelf").exportShelves();
+      assertThat(file.getActualInstance()).isEqualTo("shelf".getBytes(StandardCharsets.UTF_8));
+    }
+    for (int status : new int[] {202, 203}) {
+      com.example.petstore.models.ExportShelvesResponse accepted =
+          newStoreApiForMock(
+                  status,
+                  "application/json",
+                  "{\"receiptCode\":\"R-1\",\"expiresAt\":\"2030-01-01T00:00:00Z\"}")
+              .exportShelves();
+      assertThat(accepted.getActualInstance())
+          .isInstanceOf(com.example.petstore.models.ReservationReceipt.class);
+    }
   }
 
   @Test

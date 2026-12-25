@@ -205,7 +205,6 @@ loop serverQualifiers
 loop optionsArguments
 loop rangeBranch
 loop statusBranch
-loop lastBranch
 loop javaApiClasses
 loop javaBodyReturns
 loop operation

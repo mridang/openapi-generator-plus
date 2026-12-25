@@ -369,6 +369,43 @@ test('the replay after a 401 is retried under the retries of the call', function
     expect(count($attempts))->toBe(3);
 })->group('langphp096');
 
+test('the replay after a 401 has the retries that the first send left', function (): void {
+    /** @var \ArrayObject<int, string> $attempts */
+    $attempts = new \ArrayObject();
+    $mock = new \Symfony\Component\HttpClient\MockHttpClient(
+        function (string $method, string $url, array $options) use ($attempts): \Symfony\Component\HttpClient\Response\MockResponse {
+            if ($url === 'https://auth.example.com/token') {
+                return new \Symfony\Component\HttpClient\Response\MockResponse(
+                    (string) json_encode(['access_token' => 't' . (count($attempts) + 1), 'expires_in' => 3600]),
+                    ['http_code' => 200, 'response_headers' => ['Content-Type' => 'application/json']]
+                );
+            }
+            $attempts[] = $url;
+            $status = [1 => 503, 2 => 401, 3 => 503, 4 => 503][count($attempts)] ?? 200;
+
+            return new \Symfony\Component\HttpClient\Response\MockResponse(
+                '{"ok":true}',
+                ['http_code' => $status, 'response_headers' => ['Content-Type' => 'application/json']]
+            );
+        }
+    );
+    $client = new StubbedDefaultApiClient($mock, TransportOptions::builder()->maxRetries(0)->build());
+    $auth = new \{{invokerPackage}}\Auth\OAuth\OAuth2ClientCredentialsAuthenticator(
+        'https://api.example.com',
+        'id',
+        'secret',
+        'https://auth.example.com/token',
+        []
+    );
+    $auth->setApiClient($client);
+    $api = new TestableApi($client, new Configuration('http://localhost'), $auth);
+
+    $call = static fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object', null, maxRetries: 2);
+
+    expect($call)->toThrow(\{{invokerPackage}}\Errors\ServiceUnavailableException::class);
+    expect(count($attempts))->toBe(4);
+})->group('langphp861');
+
 test('a query parameter whose value is empty or unset produces no query entry at all', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));

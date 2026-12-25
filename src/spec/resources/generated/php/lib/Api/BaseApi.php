@@ -1209,6 +1209,7 @@ class BaseApi
                         $observer
                     )
                     : $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
+                $budget = $this->apiClient instanceof AbstractApiClient ? $this->apiClient->callBudget() : null;
                 $statusCode = $response->statusCode;
                 $responseHeaders = $response->headers;
 
@@ -1229,8 +1230,10 @@ class BaseApi
                         $retryAuthHeaders = null;
                     }
                     if ($retryAuthHeaders !== null) {
-                        /* The replay is part of the same call: it takes the retries and the timeout
-                         * of the call, like the first send. */
+                        /* The replay is part of the same call: it runs in the time and with the
+                         * retries that the first send left. */
+                        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                        [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url) : [null, 0];
                         $replayHeaders = static fn (): array => array_merge($headersForAttempt(), $retryAuthHeaders);
                         $response = $this->apiClient instanceof AbstractApiClient
                             ? $this->apiClient->sendWithRetries(
@@ -1238,8 +1241,8 @@ class BaseApi
                                 $url,
                                 $replayHeaders,
                                 $serializedBody,
-                                $timeout,
-                                $maxRetries,
+                                $replayTimeout,
+                                $replayRetries,
                                 $observer
                             )
                             : $this->apiClient->sendRequest($method, $url, $replayHeaders(), $serializedBody);
@@ -1256,14 +1259,15 @@ class BaseApi
                 ) {
                     /* HTTP Digest (D192): the challenge is answered and the request
                      * replayed once; a second 401 stands. */
+                    [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url) : [null, 0];
                     $response = $this->apiClient instanceof AbstractApiClient
                         ? $this->apiClient->sendWithRetries(
                             $method,
                             $url,
                             $headersForAttempt,
                             $serializedBody,
-                            $timeout,
-                            $maxRetries,
+                            $replayTimeout,
+                            $replayRetries,
                             $observer
                         )
                         : $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
@@ -1350,6 +1354,7 @@ class BaseApi
             $idleTimeoutMs,
             $observer
         );
+        $budget = $this->apiClient instanceof AbstractApiClient ? $this->apiClient->callBudget() : null;
         $statusCode = $stream->statusCode;
         $responseHeaders = $stream->headers;
 
@@ -1369,13 +1374,15 @@ class BaseApi
             }
             if ($retryAuthHeaders !== null) {
                 $stream->close();
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url) : [$timeout, $maxRetries];
                 $stream = $this->callStreaming(
                     $method,
                     $url,
                     static fn (): array => array_merge($headersForAttempt(), $retryAuthHeaders),
                     $serializedBody,
-                    $timeout,
-                    $maxRetries,
+                    $replayTimeout,
+                    $replayRetries,
                     $idleTimeoutMs,
                     $observer
                 );
@@ -1391,13 +1398,15 @@ class BaseApi
             && $this->acceptsChallenge($effectiveAuth, $stream->headers)
         ) {
             $stream->close();
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url) : [$timeout, $maxRetries];
             $stream = $this->callStreaming(
                 $method,
                 $url,
                 $headersForAttempt,
                 $serializedBody,
-                $timeout,
-                $maxRetries,
+                $replayTimeout,
+                $replayRetries,
                 $idleTimeoutMs,
                 $observer
             );

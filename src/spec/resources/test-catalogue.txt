@@ -1494,6 +1494,7 @@ langphp094 | A 401 is replayed for a custom authenticator that can drop its acce
 langphp095 | Several cookie credentials are written in the order of the security requirement, and an empty Cookie header counts as absent.
 langphp096 | The replay after a 401 is part of the same call: it is retried under the retries of the call, like the first send.
 langphp860 | A bounded read of a stream returns the buffered response: the status, the headers, and the text or the base64 text of a binary body.
+langphp861 | The replay after a 401 is part of the call: it has the retries that the first send left.
 langphp862 | A nested multipart part keeps the property order, and ends with its closing delimiter and a blank line.
 langpython001 | Operation prose reaches the docstring verbatim.
 langpython002 | Path parameter doc carries the required label.

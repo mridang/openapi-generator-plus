@@ -91,6 +91,29 @@ class MultipleSuccessResponsesRuleTest extends BaseRuleTest<MultipleSuccessRespo
     }
 
     @Test
+    @DisplayName("Should mark the union that holds bytes, and no other")
+    void onlyAUnionThatHoldsBytesIsMarked() {
+        final OpenAPI bytes = spec(new ApiResponses().addApiResponse("200", binary())
+                .addApiResponse("201", json(ref("Receipt"))));
+        rule.apply(bytes, Map.of(), logger);
+        assertEquals(true, op(bytes).getExtensions().get(MultipleSuccessResponsesRule.X_SUCCESS_BYTES));
+
+        final ApiResponse either = json(ref("Reservation"));
+        either.getContent().addMediaType("application/octet-stream",
+                new MediaType().schema(new StringSchema().format("binary")));
+        final OpenAPI negotiated = spec(new ApiResponses().addApiResponse("200", either)
+                .addApiResponse("202", json(ref("Receipt"))));
+        rule.apply(negotiated, Map.of(), logger);
+        assertFalse(op(negotiated).getExtensions().containsKey(MultipleSuccessResponsesRule.X_SUCCESS_BYTES));
+
+        final OpenAPI schemaless = spec(new ApiResponses().addApiResponse("200", binary()).addApiResponse("202",
+                new ApiResponse().description("ok")
+                        .content(new Content().addMediaType("application/json", new MediaType()))));
+        rule.apply(schemaless, Map.of(), logger);
+        assertNull(op(schemaless).getExtensions());
+    }
+
+    @Test
     @DisplayName("Should leave two binary success bodies alone")
     void binarySuccessesWithoutAJsonOneAreLeftAlone() {
         final OpenAPI api = spec(new ApiResponses().addApiResponse("200", binary()).addApiResponse("206", binary()));

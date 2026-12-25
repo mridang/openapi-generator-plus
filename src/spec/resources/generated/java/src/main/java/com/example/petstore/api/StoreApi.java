@@ -358,10 +358,15 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 new TypeReference<List<ShelfSlot>>() {}.getType(),
                 AuditShelvesResponse::new);
           }
-          return decodeVariant(
-              successBody,
-              new TypeReference<Map<String, Object>>() {}.getType(),
-              AuditShelvesResponse::new);
+          if (successStatus == 202) {
+            return decodeVariant(
+                successBody,
+                new TypeReference<Map<String, Object>>() {}.getType(),
+                AuditShelvesResponse::new);
+          }
+          /* A success status the document does not name decodes as the union itself. */
+          return objectSerializer.deserialize(
+              successBody, new TypeReference<AuditShelvesResponse>() {}.getType());
         };
     return invokeApiForResult(
         "auditShelves",
@@ -539,10 +544,15 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 new TypeReference<com.example.petstore.models.ShelfCounts>() {}.getType(),
                 CountShelvesResponse::new);
           }
-          return decodeVariant(
-              successBody,
-              new TypeReference<Map<String, ShelfSlot>>() {}.getType(),
-              CountShelvesResponse::new);
+          if (successStatus == 203) {
+            return decodeVariant(
+                successBody,
+                new TypeReference<Map<String, ShelfSlot>>() {}.getType(),
+                CountShelvesResponse::new);
+          }
+          /* A success status the document does not name decodes as the union itself. */
+          return objectSerializer.deserialize(
+              successBody, new TypeReference<CountShelvesResponse>() {}.getType());
         };
     return invokeApiForResult(
         "countShelves",
@@ -1009,10 +1019,15 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
             return decodeVariant(
                 successBody, new TypeReference<byte[]>() {}.getType(), ExportShelvesResponse::new);
           }
-          return decodeVariant(
-              successBody,
-              new TypeReference<com.example.petstore.models.ReservationReceipt>() {}.getType(),
-              ExportShelvesResponse::new);
+          if (successStatus == 202) {
+            return decodeVariant(
+                successBody,
+                new TypeReference<com.example.petstore.models.ReservationReceipt>() {}.getType(),
+                ExportShelvesResponse::new);
+          }
+          /* A success status the document does not name decodes as the union itself. */
+          return objectSerializer.deserialize(
+              successBody, new TypeReference<ExportShelvesResponse>() {}.getType());
         };
     return invokeApiForResult(
         "exportShelves",
@@ -3767,10 +3782,15 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 new TypeReference<com.example.petstore.models.Reservation>() {}.getType(),
                 ReserveStockResponse::new);
           }
-          return decodeVariant(
-              successBody,
-              new TypeReference<com.example.petstore.models.ReservationReceipt>() {}.getType(),
-              ReserveStockResponse::new);
+          if (successStatus == 201) {
+            return decodeVariant(
+                successBody,
+                new TypeReference<com.example.petstore.models.ReservationReceipt>() {}.getType(),
+                ReserveStockResponse::new);
+          }
+          /* A success status the document does not name decodes as the union itself. */
+          return objectSerializer.deserialize(
+              successBody, new TypeReference<ReserveStockResponse>() {}.getType());
         };
     return invokeApiForResult(
         "reserveStock",

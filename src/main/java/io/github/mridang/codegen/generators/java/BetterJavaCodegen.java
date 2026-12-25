@@ -763,7 +763,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         additionalProperties.put("artifactVersion", artifactVersion);
         // The authors become a list the pom renders as one developer each (F894).
         final List<Map<String, String>> authorList = new ArrayList<>();
-        for (final String name : PackageOptions.authors(additionalProperties.get(PackageOptions.AUTHORS))) {
+        for (final String name : PackageOptions.authorNames(additionalProperties)) {
             authorList.add(Map.of("name", name));
         }
         if (!authorList.isEmpty()) {

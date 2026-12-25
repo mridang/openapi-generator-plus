@@ -228,15 +228,18 @@ import Testing
   // bhv: serialization861
   @Test("a binary success body beside a JSON one is the bytes member of the union")
   func testABinarySuccessBodyBesideAJSONOneIsTheBytesMemberOfTheUnion() async throws {
-    let file = try await storeApiForMock(
-      statusCode: 200, body: "c2hlbGY=", contentType: "application/octet-stream"
-    ).exportShelves()
-    #expect(file.asData == Data("shelf".utf8))
-
-    let accepted = try await storeApiForMock(
-      statusCode: 202, body: "{\"receiptCode\":\"R-1\",\"expiresAt\":\"2030-01-01T00:00:00Z\"}"
-    ).exportShelves()
-    #expect(accepted.asReservationReceipt?.receiptCode == "R-1")
+    for status in [200, 203] {
+      let file = try await storeApiForMock(
+        statusCode: status, body: "c2hlbGY=", contentType: "application/octet-stream"
+      ).exportShelves()
+      #expect(file.asData == Data("shelf".utf8))
+    }
+    for status in [202, 203] {
+      let accepted = try await storeApiForMock(
+        statusCode: status, body: "{\"receiptCode\":\"R-1\",\"expiresAt\":\"2030-01-01T00:00:00Z\"}"
+      ).exportShelves()
+      #expect(accepted.asReservationReceipt?.receiptCode == "R-1")
+    }
   }
 
   /* Per-call options are values: changing a copy of a field leaves the built options as they were. */

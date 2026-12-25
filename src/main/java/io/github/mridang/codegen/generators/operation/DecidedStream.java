@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.operation;
 
 import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.rules.StreamedMediaTypeRule;
+import io.github.mridang.codegen.rules.MultipleSuccessResponsesRule;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -63,7 +64,7 @@ public final class DecidedStream {
 
     /**
      * Decides whether and how an operation streams. A JSON Lines, JSON text sequence, sequential multipart or event stream response that is declared beside
-     * a JSON or binary one gets no stream method, and neither does a binary response beside a status that answers with JSON.
+     * a JSON or binary one gets no stream method, and neither does a binary response that is a member of the success union.
      *
      * @param op the operation
      * @param body the decided request body of the operation
@@ -73,7 +74,6 @@ public final class DecidedStream {
         Kind kind = Kind.NONE;
         boolean hasJsonSuccess = false;
         boolean hasBinarySuccess = false;
-        boolean jsonOnlySuccess = false;
         boolean recordSeparated = false;
         CodegenProperty itemSchema = null;
         if (op.responses != null) {
@@ -81,8 +81,6 @@ public final class DecidedStream {
                 if (r == null || r.code == null || !r.code.startsWith("2") || r.getContent() == null) {
                     continue;
                 }
-                boolean json = false;
-                boolean binary = false;
                 for (Map.Entry<String, CodegenMediaType> e : r.getContent().entrySet()) {
                     String mt = baseMediaType(e.getKey());
                     CodegenProperty schema = e.getValue() == null ? null : e.getValue().getSchema();
@@ -101,19 +99,16 @@ public final class DecidedStream {
                         }
                     } else if ("application/octet-stream".equals(mt) || (schema != null && schema.isBinary)) {
                         hasBinarySuccess = true;
-                        binary = true;
                         if (kind == Kind.NONE) {
                             kind = Kind.BINARY;
                         }
                     } else if (mt.contains("json")) {
                         hasJsonSuccess = true;
-                        json = true;
                     }
                 }
-                jsonOnlySuccess |= json && !binary;
             }
         }
-        if (kind == Kind.BINARY && jsonOnlySuccess) {
+        if (kind == Kind.BINARY && op.vendorExtensions.containsKey(MultipleSuccessResponsesRule.X_SUCCESS_BYTES)) {
             // The success bodies are one union (MultipleSuccessResponsesRule), whose binary member is read as bytes.
             kind = Kind.NONE;
         }

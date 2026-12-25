@@ -708,7 +708,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             extras.add("\"homepage\": " + toDoubleQuotedLiteral(homepage));
         }
         final List<String> authorLines = new ArrayList<>();
-        for (final String trimmed : PackageOptions.authors(options.get(PackageOptions.AUTHORS))) {
+        for (final String trimmed : PackageOptions.authorNames(options)) {
             final int open = trimmed.indexOf('<');
             final int close = trimmed.indexOf('>', open + 1);
             if (open > 0 && close > open) {

@@ -1903,11 +1903,11 @@ No language is left out. What differs is what each one already has to tell absen
 
 ## D1061: The replay after a 401 runs in what the first send left of the call
 
-**Context.** D413 decides that the replay shares the deadline and the retries of the call. Java, Kotlin, C# and Swift sent it as a second transport call with a new timeout and a new retry count ([#822](https://github.com/mridang/kaminoid/issues/822)).
+**Context.** D413 decides that the replay shares the deadline and the retries of the call. Java, Kotlin, C#, Swift and PHP sent it as a second transport call with a new timeout and a new retry count ([#822](https://github.com/mridang/kaminoid/issues/822)).
 
-**Decision.** The time is counted from the first send of the call, and the time in which a new token is obtained counts too. The replay gets the milliseconds and the retries that are left. When no time is left the replay is not sent, and the call fails with `NetworkTimeoutException`. A transport that the caller wrote and that does not tell its own settings gets the per-call settings only.
+**Decision.** The time is counted from the first send of the call, and the time in which a new token is obtained counts too. C#, Swift and Dart start counting a little earlier, before the credentials of the first send are obtained. The replay gets the milliseconds and the retries that are left. When no time is left the replay is not sent, and the call fails with `NetworkTimeoutException`. A transport that the caller wrote and that does not tell its own settings gets the per-call settings only.
 
-**Consequences.** The Java `ApiClient` interface has two more default methods, `timeoutMillis()` and `maxRetries()`, next to `clock()` and `idempotencyHeader()`, because Java has no visibility between package and public; Kotlin, C# and Swift read the settings internally. Tests: `langjava860`, `langkotlin860`, `langcsharp860`, `langswift860`, `langgo860`, `langdart860`, `langrust860` and `langelixir860`, next to `langnode189`, `langpython241`, `langphp096` and `langruby112`.
+**Consequences.** The Java `ApiClient` interface has two more default methods, `timeoutMillis()` and `maxRetries()`, next to `clock()` and `idempotencyHeader()`, because Java has no visibility between package and public; Kotlin, C#, Swift and PHP read them internally. Tests: `langjava860`, `langkotlin860`, `langcsharp860`, `langswift860`, `langgo860`, `langdart860`, `langrust860` and `langelixir860`, next to `langnode189`, `langpython241`, `langphp861` and `langruby112`.
 
 ## D1062: Go has no enum type for a parameter
 
@@ -1971,9 +1971,9 @@ No language is left out. What differs is what each one already has to tell absen
 
 **Context.** D413 decides that an operation with several success bodies returns their union. When one status answered with bytes and another with JSON, the method returned a stream, and a JSON answer was handed over as bytes ([#835](https://github.com/mridang/kaminoid/issues/835)).
 
-**Decision.** Such an operation returns the union in every SDK. The binary body is a `format: byte` member, so it is read in full and the caller gets the bytes; the status decides which member the body is. The transport carries a binary body as base64 text, and the decoder takes that text as the JSON string of the member. An operation whose success statuses are all binary keeps its stream, and so does one status that offers both media types, because there the body is what the caller negotiated.
+**Decision.** Such an operation returns the union in every SDK. The binary body is a `format: byte` member, so it is read in full and the caller gets the bytes; the status decides which member the body is. The transport carries a binary body as base64 text, and the decoder takes that text as the JSON string of the member. An operation whose success statuses are all binary keeps its stream, and so does one status that offers both media types, because there the body is what the caller negotiated. It also keeps the stream when no union holds the bytes, as when the other status declares no schema. A success status the document does not name decodes as the first member that accepts the body.
 
-**Consequences.** The binary status must answer with a content type that is not text or JSON; bytes that arrive under a text content type are decoded as that text says and refused. Tests: `MultipleSuccessResponsesRuleTest`, `DecidedStreamTest`, and `serialization861` in every SDK.
+**Consequences.** An empty file is an empty body, which the operation reports as it does for any other result, where a stream was empty. The binary status must answer with a content type that is not text or JSON; bytes that arrive under a text content type are decoded as that text says and refused. Tests: `MultipleSuccessResponsesRuleTest`, `DecidedStreamTest`, and `serialization861` in every SDK.
 
 ## Decision numbers in use
 

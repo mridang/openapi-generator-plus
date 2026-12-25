@@ -88,7 +88,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     /** Makes the {@code authors} option the {@code authorList} the templates iterate (F894). */
     void putAuthors() {
         final List<Map<String, String>> authorList = new ArrayList<>();
-        for (final String name : PackageOptions.authors(additionalProperties.get(PackageOptions.AUTHORS))) {
+        for (final String name : PackageOptions.authorNames(additionalProperties)) {
             authorList.add(Map.of("name", name));
         }
         additionalProperties.put("authorList", authorList);

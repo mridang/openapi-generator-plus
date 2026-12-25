@@ -684,8 +684,7 @@ public final class JavaOperationView {
     public List<Map<String, Object>> successBranches() {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Map<String, Object> row : rows("successResponses")) {
-            final String kind = OptionalBlock.isSet(row.get("isLast")) ? "lastBranch"
-                    : OptionalBlock.isSet(row.get("isRange")) ? "rangeBranch" : "statusBranch";
+            final String kind = OptionalBlock.isSet(row.get("isRange")) ? "rangeBranch" : "statusBranch";
             out.add(Map.of(kind, List.of(row)));
         }
         return out;

@@ -359,7 +359,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      */
     private void putManifestMetadata() {
         final List<Map<String, String>> authorList = new ArrayList<>();
-        for (final String name : PackageOptions.authors(additionalProperties.get(PackageOptions.AUTHORS))) {
+        for (final String name : PackageOptions.authorNames(additionalProperties)) {
             authorList.add(Map.of("name", RubyModelDescriptor.DESCRIPTOR.stringBody(name)));
         }
         additionalProperties.put("authorList", authorList);

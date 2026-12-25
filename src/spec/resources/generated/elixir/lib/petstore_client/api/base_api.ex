@@ -1811,6 +1811,8 @@ defmodule PetstoreClient.Api.BaseApi do
   # `{:error, _}` from the send try/rescue above. The success path returns
   # `{:ok, ApiResult}`.
   defp decode_success_body(response, return_type, operation_id) do
+    # An operation with several success types decodes a body as the type of its status.
+    by_status = is_tuple(return_type)
     return_type = return_type_for_status(return_type, response.status_code)
 
     data =
@@ -1827,7 +1829,16 @@ defmodule PetstoreClient.Api.BaseApi do
             PetstoreClient.HeaderSelector.json_mime?(resp_content_type)
 
         cond do
-          is_json and return_type == "binary()" and not json_string?(response.body) ->
+          by_status and not is_json and not text_content_type?(resp_content_type) ->
+            # The transport carries a binary body as base64 text: it is handed over as
+            # the JSON string of a format: byte value, which decodes to the bytes.
+            PetstoreClient.ObjectSerializer.deserialize(
+              "\"" <> response.body <> "\"",
+              return_type
+            )
+
+          is_json and return_type == "binary()" and not by_status and
+              not json_string?(response.body) ->
             # A binary operation that also declares application/json (content
             # negotiation) answered with any other JSON document: the caller gets
             # its raw bytes, never a decode error. A JSON string literal (format: byte)
@@ -1846,7 +1857,7 @@ defmodule PetstoreClient.Api.BaseApi do
             # the quoted literal is never base64-decoded directly.
             PetstoreClient.ObjectSerializer.deserialize(response.body, return_type)
 
-          return_type == "binary()" ->
+          return_type == "binary()" and not by_status ->
             # Binary operations declare `return_type = "binary()"`. The
             # transport base64-encodes non-text response bodies into the
             # `response.body` string, so decode it back to raw bytes

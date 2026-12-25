@@ -223,12 +223,12 @@ void main() {
         server.listen((request) {
           calls++;
           request.response
-            ..statusCode = calls == 1 ? 200 : 202
-            ..headers.contentType = calls == 1
+            ..statusCode = [200, 203, 202, 203][calls - 1]
+            ..headers.contentType = calls <= 2
                 ? ContentType.binary
                 : ContentType.json
             ..write(
-              calls == 1
+              calls <= 2
                   ? 'shelf'
                   : '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}',
             )
@@ -237,10 +237,14 @@ void main() {
 
         try {
           final api = _storeApiFor(server);
-          final file = await api.exportShelves(null);
-          expect(file.actualInstance, equals(utf8.encode('shelf')));
-          final accepted = await api.exportShelves(null);
-          expect(accepted.actualInstance, isA<ReservationReceipt>());
+          for (var i = 0; i < 2; i++) {
+            final file = await api.exportShelves(null);
+            expect(file.actualInstance, equals(utf8.encode('shelf')));
+          }
+          for (var i = 0; i < 2; i++) {
+            final accepted = await api.exportShelves(null);
+            expect(accepted.actualInstance, isA<ReservationReceipt>());
+          }
         } finally {
           await server.close();
         }

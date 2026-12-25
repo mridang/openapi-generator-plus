@@ -3877,13 +3877,17 @@ func TestStore_ABinarySuccessBodyBesideAJSONOneIsTheBytesMemberOfTheUnion(t *tes
 	t.Parallel()
 	var calls atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		if calls.Add(1) == 1 {
+		call := calls.Add(1)
+		if call <= 2 {
 			w.Header().Set("Content-Type", "application/octet-stream")
+			if call == 2 {
+				w.WriteHeader(203)
+			}
 			_, _ = w.Write([]byte("shelf"))
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(202)
+		w.WriteHeader(199 + int(call))
 		_, _ = w.Write([]byte(`{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}`))
 	}))
 	defer server.Close()
@@ -3893,16 +3897,20 @@ func TestStore_ABinarySuccessBodyBesideAJSONOneIsTheBytesMemberOfTheUnion(t *tes
 	}
 	defer func() { _ = client.Close() }()
 
-	file, err := client.Store.ExportShelves(context.Background())
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
+	for range 2 {
+		file, err := client.Store.ExportShelves(context.Background())
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got, ok := file.AsByteSlice(); !ok || string(got) != "shelf" {
+			t.Errorf("expected the bytes of the file, got %q", got)
+		}
 	}
-	if got, ok := file.AsByteSlice(); !ok || string(got) != "shelf" {
-		t.Errorf("expected the bytes of the file, got %q", got)
-	}
-	accepted, err := client.Store.ExportShelves(context.Background())
-	if err != nil || !accepted.IsReservationReceipt() {
-		t.Errorf("expected the receipt, got %v %v", accepted, err)
+	for range 2 {
+		accepted, err := client.Store.ExportShelves(context.Background())
+		if err != nil || !accepted.IsReservationReceipt() {
+			t.Errorf("expected the receipt, got %v %v", accepted, err)
+		}
 	}
 }
 

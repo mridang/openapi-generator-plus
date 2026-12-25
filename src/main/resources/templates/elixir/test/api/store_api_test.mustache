@@ -160,13 +160,17 @@ defmodule {{moduleName}}.Api.StoreApiTest do
 
   @tag bhv: "serialization861"
   test "a binary success body beside a JSON one is the bytes member of the union" do
-    file = new_store_api_for_mock(200, "application/octet-stream", "shelf")
-    assert {:ok, "shelf"} = {{moduleName}}.Api.StoreApi.export_shelves(file)
+    for status <- [200, 203] do
+      file = new_store_api_for_mock(status, "application/octet-stream", "shelf")
+      assert {:ok, "shelf"} = {{moduleName}}.Api.StoreApi.export_shelves(file)
+    end
 
-    accepted = new_store_api_for_mock(202, "application/json", ~s({"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}))
+    for status <- [202, 203] do
+      accepted = new_store_api_for_mock(status, "application/json", ~s({"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}))
 
-    assert {:ok, %{{moduleName}}.Models.ReservationReceipt{receipt_code: "R-1"}} =
-             {{moduleName}}.Api.StoreApi.export_shelves(accepted)
+      assert {:ok, %{{moduleName}}.Models.ReservationReceipt{receipt_code: "R-1"}} =
+               {{moduleName}}.Api.StoreApi.export_shelves(accepted)
+    end
   end
 
   @tag bhv: "misc080"

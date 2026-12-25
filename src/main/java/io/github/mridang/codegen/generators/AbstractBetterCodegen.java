@@ -813,7 +813,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected final void putPackageMetadata(final boolean escapeAuthors) {
         final List<Map<String, String>> authorsList = new ArrayList<>();
-        for (final String name : PackageOptions.authors(additionalProperties.get(PackageOptions.AUTHORS))) {
+        for (final String name : PackageOptions.authorNames(additionalProperties)) {
             authorsList.add(Map.of("name", escapeAuthors ? jsonStringBody(name) : name));
         }
         additionalProperties.put("authorsList", authorsList);

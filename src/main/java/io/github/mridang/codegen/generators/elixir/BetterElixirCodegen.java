@@ -952,7 +952,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
      */
     private void putManifestProperties() {
         final List<Map<String, String>> authorList = new ArrayList<>();
-        for (final String name : PackageOptions.authors(additionalProperties.get(PackageOptions.AUTHORS))) {
+        for (final String name : PackageOptions.authorNames(additionalProperties)) {
             final Map<String, String> author = new HashMap<>();
             author.put("text", name);
             author.put("literal", ElixirModelDescriptor.DESCRIPTOR.stringLiteral(name));

@@ -36,6 +36,9 @@ public final class PackageOptions {
     /** The option that holds the address of the license text. */
     public static final String LICENSE_URL = "licenseUrl";
 
+    /** The key under which {@link #read} keeps the names of the authors one by one. */
+    private static final String AUTHOR_NAMES = "authorNames";
+
     /** The URL options, in the order a manifest lists them. */
     public static final List<String> URLS =
             List.of(REPOSITORY_URL, HOMEPAGE_URL, DOCUMENTATION_URL, ISSUE_TRACKER_URL);
@@ -91,7 +94,24 @@ public final class PackageOptions {
         if (repository != null && !values.containsKey(HOMEPAGE_URL)) {
             values.put(HOMEPAGE_URL, repository);
         }
-        putOrRemove(values, AUTHORS, String.join(", ", authors(values.get(AUTHORS))));
+        final List<String> names = authors(values.get(AUTHORS));
+        if (names.isEmpty()) {
+            values.remove(AUTHOR_NAMES);
+        } else {
+            values.put(AUTHOR_NAMES, names);
+        }
+        putOrRemove(values, AUTHORS, String.join(", ", names));
+    }
+
+    /**
+     * The names of the authors, each as the caller gave it: a name in a list may contain a comma.
+     *
+     * @param values the option values, after {@link #read}
+     * @return the names
+     */
+    public static List<String> authorNames(Map<String, Object> values) {
+        return values.get(AUTHOR_NAMES) instanceof List<?> names
+                ? names.stream().map(String::valueOf).toList() : authors(values.get(AUTHORS));
     }
 
     /**
