@@ -16,16 +16,16 @@ use std::sync::{Arc, Mutex};
 
 use petstore::api_client::{ApiClient, RequestBody, RequestOptions};
 use petstore::api_http_response::ApiHttpResponse;
-use petstore::auth::oauth::OAuth2TokenManager;
 use petstore::auth::oauth::{
     DeviceAuthDeviceAuthorizationAuthenticator, DeviceAuthorization,
     OAuth2DeviceAuthorizationAuthenticator,
 };
+use petstore::auth::oauth::{OAuth2Token, OAuth2TokenManager, TokenListener};
 use petstore::auth::Authenticator;
 use petstore::OAuth2AuthorizationCodeException;
 use petstore::{ApiException, ConfigurationException, NetworkException, NetworkTimeoutException};
 use petstore::{Clock, SystemClock};
-use petstore::{OAuth2ServerException, OAuth2TokenException};
+use petstore::{OAuth2ServerException, OAuth2TokenException, SecretString};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -2432,6 +2432,286 @@ async fn a_token_response_with_an_empty_or_non_string_access_token_or_a_non_obje
         assert!(err.to_string().contains(problem), "{}", err);
     }
 }
+/// A token to restore, with the given access token and refresh token.
+fn saved_token(access_token: &str, refresh_token: Option<&str>) -> OAuth2Token {
+    OAuth2Token {
+        access_token: SecretString::new(access_token),
+        refresh_token: refresh_token.map(SecretString::new),
+        expires_at: None,
+        scopes: vec![],
+    }
+}
+
+/// The form of a client credentials grant, the smallest one a server accepts.
+fn client_credentials_form() -> HashMap<String, String> {
+    HashMap::from([("grant_type".to_string(), "client_credentials".to_string())])
+}
+
+/// A listener that keeps the tokens it is given, and the tokens.
+fn recording_listener() -> (TokenListener, Arc<Mutex<Vec<OAuth2Token>>>) {
+    let tokens = Arc::new(Mutex::new(Vec::new()));
+    let sink = tokens.clone();
+    let listener: TokenListener = Arc::new(move |token| {
+        sink.lock().unwrap().push(token);
+        Ok(())
+    });
+    (listener, tokens)
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoauthtwotokenmgr950 */
+async fn the_token_parameters_are_sent_with_every_token_request_and_never_replace_a_field_of_the_grant(
+) {
+    let client = Arc::new(FakeApiClient::new());
+    client.enqueue(
+        r#"{"access_token":"tok1","refresh_token":"ref1","expires_in":0}"#,
+        200,
+    );
+    client.enqueue(r#"{"access_token":"tok2","expires_in":3600}"#, 200);
+    let manager = OAuth2TokenManager::new();
+    manager.set_api_client(client.clone());
+    manager.set_token_params(HashMap::from([
+        (
+            "audience".to_string(),
+            "https://api.example.com".to_string(),
+        ),
+        ("grant_type".to_string(), "ignored".to_string()),
+    ]));
+    let mut grant = client_credentials_form();
+    grant.insert("client_id".to_string(), "id".to_string());
+
+    for _ in 0..2 {
+        manager
+            .get_access_token("https://auth.example.com/token", &grant)
+            .await
+            .expect("should succeed");
+    }
+
+    let bodies: Vec<String> = client
+        .requests()
+        .into_iter()
+        .map(|(_, body)| body)
+        .collect();
+    assert_eq!(
+        vec![
+            "grant_type=client_credentials&client_id=id&audience=https%3A%2F%2Fapi.example.com",
+            "grant_type=refresh_token&refresh_token=ref1&client_id=id&audience=https%3A%2F%2Fapi.example.com",
+        ],
+        bodies
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoauthtwotokenmgr951 */
+async fn the_token_listener_is_given_every_token_a_grant_or_a_refresh_obtains_and_no_cached_one() {
+    let clock = Arc::new(FakeClock::new());
+    let start = clock.now();
+    let client = Arc::new(FakeApiClient::with_clock(clock.clone()));
+    client.enqueue(
+        r#"{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}"#,
+        200,
+    );
+    client.enqueue(r#"{"access_token":"tok2"}"#, 200);
+    let manager = OAuth2TokenManager::new();
+    manager.set_api_client(client);
+    let (listener, tokens) = recording_listener();
+    manager.set_token_listener(Some(listener));
+
+    for seconds in [0, 60, 3600] {
+        clock.advance(std::time::Duration::from_secs(seconds));
+        manager
+            .get_access_token("https://auth.example.com/token", &client_credentials_form())
+            .await
+            .expect("should succeed");
+    }
+
+    let first = OAuth2Token {
+        expires_at: Some(start + std::time::Duration::from_secs(59 * 60)),
+        ..saved_token("tok1", Some("ref1"))
+    };
+    assert_eq!(
+        vec![first, saved_token("tok2", Some("ref1"))],
+        *tokens.lock().unwrap()
+    );
+    let printed = format!("{:?}", tokens.lock().unwrap());
+    assert!(
+        !printed.contains("tok1") && !printed.contains("ref1"),
+        "{}",
+        printed
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoauthtwotokenmgr952 */
+async fn a_restored_token_is_used_until_it_expires_and_its_refresh_token_then_obtains_the_next_one()
+{
+    let clock = Arc::new(FakeClock::new());
+    let client = Arc::new(FakeApiClient::with_clock(clock.clone()));
+    client.enqueue(r#"{"access_token":"tok2","expires_in":3600}"#, 200);
+    let manager = OAuth2TokenManager::new();
+    manager
+        .restore_token(OAuth2Token {
+            expires_at: Some(clock.now() + std::time::Duration::from_secs(60)),
+            ..saved_token("saved", Some("saved-refresh"))
+        })
+        .await;
+    manager.set_api_client(client.clone());
+    let url = "https://auth.example.com/token";
+
+    let first = manager
+        .get_access_token(url, &client_credentials_form())
+        .await
+        .expect("should succeed");
+    assert_eq!("saved", first);
+    assert!(client.requests().is_empty());
+
+    clock.advance(std::time::Duration::from_secs(60));
+    let second = manager
+        .get_access_token(url, &client_credentials_form())
+        .await
+        .expect("should succeed");
+    assert_eq!("tok2", second);
+    assert_eq!(
+        vec![(
+            url.to_string(),
+            "grant_type=refresh_token&refresh_token=saved-refresh".to_string()
+        )],
+        client.requests()
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoauthtwotokenmgr953 */
+async fn an_error_of_the_token_listener_fails_the_call_and_keeps_the_token() {
+    let client = Arc::new(FakeApiClient::new());
+    client.enqueue(r#"{"access_token":"tok2","expires_in":3600}"#, 200);
+    let manager = OAuth2TokenManager::new();
+    manager.set_api_client(client.clone());
+    manager
+        .restore_token(saved_token("", Some("saved-refresh")))
+        .await;
+    manager.set_token_listener(Some(Arc::new(|_| Err("the disk is full".into()))));
+    let url = "https://auth.example.com/token";
+
+    let error = manager
+        .get_access_token(url, &client_credentials_form())
+        .await
+        .expect_err("the listener fails");
+    assert_eq!("the disk is full", error.to_string());
+
+    let token = manager
+        .get_access_token(url, &client_credentials_form())
+        .await
+        .expect("the token was kept");
+    assert_eq!("tok2", token);
+    assert_eq!(1, client.requests().len());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoauthtwotokenmgr954 */
+async fn revoking_posts_the_refresh_token_or_the_access_token_and_forgets_the_session() {
+    let client = Arc::new(FakeApiClient::new());
+    client.enqueue(r#"{"error":"temporarily_unavailable"}"#, 503);
+    client.enqueue("", 200);
+    client.enqueue("", 200);
+    let manager = OAuth2TokenManager::new();
+    manager.set_api_client(client.clone());
+    manager.set_token_params(HashMap::from([("audience".to_string(), "a".to_string())]));
+    manager.restore_token(saved_token("acc", Some("ref"))).await;
+    let url = "https://auth.example.com/revoke";
+    let authentication = HashMap::from([("client_id".to_string(), "id".to_string())]);
+    let none = HashMap::new();
+
+    let refused = manager
+        .revoke_token(url, &authentication, &none)
+        .await
+        .expect_err("a 503");
+    assert!(
+        refused.downcast_ref::<OAuth2ServerException>().is_some(),
+        "{}",
+        refused
+    );
+    assert_eq!("ref", manager.refresh_token().await);
+
+    manager
+        .revoke_token(url, &authentication, &none)
+        .await
+        .expect("the revocation succeeds");
+    assert_eq!("", manager.refresh_token().await);
+    manager
+        .revoke_token(url, &authentication, &none)
+        .await
+        .expect("nothing to revoke");
+    assert_eq!(2, client.requests().len());
+
+    manager.restore_token(saved_token("acc", None)).await;
+    manager
+        .revoke_token(url, &authentication, &none)
+        .await
+        .expect("the revocation succeeds");
+    assert_eq!(
+        vec![
+            (
+                url.to_string(),
+                "client_id=id&token=ref&token_type_hint=refresh_token".to_string()
+            ),
+            (
+                url.to_string(),
+                "client_id=id&token=acc&token_type_hint=access_token".to_string()
+            ),
+        ],
+        client.requests()[1..]
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoauthtwotokenmgr955 */
+async fn a_scope_set_shares_the_token_parameters_and_the_listener_and_is_restored_and_revoked() {
+    let client = Arc::new(FakeApiClient::new());
+    client.enqueue(r#"{"access_token":"tok1"}"#, 200);
+    client.enqueue("", 200);
+    let scopes = |names: [&str; 2]| names.map(str::to_string).to_vec();
+    let url = "https://auth.example.com/token";
+    let manager = OAuth2TokenManager::new();
+    manager.set_api_client(client.clone());
+    let scoped = manager.for_scopes(&scopes(["write", "read"]));
+    manager.set_token_params(HashMap::from([("audience".to_string(), "a".to_string())]));
+    let (listener, tokens) = recording_listener();
+    manager.set_token_listener(Some(listener));
+
+    scoped
+        .get_access_token(url, &client_credentials_form())
+        .await
+        .expect("should succeed");
+    let saved = tokens.lock().unwrap().remove(0);
+    assert_eq!(scopes(["read", "write"]), saved.scopes);
+    assert_eq!(
+        "grant_type=client_credentials&audience=a",
+        client.requests()[0].1
+    );
+
+    let later = OAuth2TokenManager::new();
+    later.restore_token(saved).await;
+    later.set_api_client(client.clone());
+    let token = later
+        .for_scopes(&scopes(["read", "write"]))
+        .get_access_token(url, &client_credentials_form())
+        .await
+        .expect("the restored token is used");
+    assert_eq!("tok1", token);
+    later
+        .revoke_token(
+            "https://auth.example.com/revoke",
+            &HashMap::new(),
+            &HashMap::new(),
+        )
+        .await
+        .expect("the revocation succeeds");
+    assert_eq!(
+        "token=tok1&token_type_hint=access_token",
+        client.requests()[1].1
+    );
+}
 
 /// A device authorization authenticator against the scripted client.
 fn device_authenticator(
@@ -2715,6 +2995,45 @@ async fn before_polling_completes_the_authenticator_refuses_and_afterwards_sends
     assert_eq!(
         Some("Bearer device-token"),
         headers.get("Authorization").map(String::as_str)
+    );
+}
+
+/// A restored token lets the device flow authenticate without a poll, and a
+/// revoked one needs a new approval.
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoauthtwodevice950 */
+async fn a_restored_token_needs_no_poll_and_a_revoked_one_needs_a_new_approval() {
+    let client = Arc::new(FakeApiClient::new());
+    client.enqueue("", 200);
+    let authenticator = device_authenticator(client.clone(), vec![]);
+    authenticator
+        .restore_token(saved_token("saved", None))
+        .await;
+
+    let headers = authenticator
+        .try_auth_headers()
+        .await
+        .expect("the restored token is used");
+    assert_eq!(
+        Some("Bearer saved"),
+        headers.get("Authorization").map(String::as_str)
+    );
+
+    authenticator
+        .revoke_token("https://auth.example.com/revoke")
+        .await
+        .expect("the revocation succeeds");
+    assert_eq!(
+        "client_id=device-client&token=saved&token_type_hint=access_token",
+        client.requests()[0].1
+    );
+    let error = authenticator
+        .try_auth_headers()
+        .await
+        .expect_err("the session is gone");
+    assert_eq!(
+        Some(&OAuth2AuthorizationCodeException::DeviceTokenNotPolled),
+        error.downcast_ref::<OAuth2AuthorizationCodeException>()
     );
 }
 

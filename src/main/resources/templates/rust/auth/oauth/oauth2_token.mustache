@@ -1,0 +1,30 @@
+{{>api_info}}
+
+use std::sync::Arc;
+use std::time::SystemTime;
+
+use crate::secret_string::SecretString;
+
+/// One token an OAuth2 or OpenID Connect authenticator holds, in a form that can
+/// be saved and handed to `restore_token` in a later process. Read the two
+/// secrets with [`SecretString::expose`]; their printed form is redacted.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OAuth2Token {
+    /// The access token. An empty one makes the next call refresh.
+    pub access_token: SecretString,
+    /// The refresh token, `None` when the server sent none.
+    pub refresh_token: Option<SecretString>,
+    /// When the SDK asks for a new token, a little before the server ends this
+    /// one. `None` means the server gave no lifetime.
+    pub expires_at: Option<SystemTime>,
+    /// The scope set of an operation the token was requested for, empty for a
+    /// token of the scopes the authenticator was configured with.
+    pub scopes: Vec<String>,
+}
+
+/// A callback that receives every token the SDK obtains, so that it can be
+/// saved. An error it returns fails the call that obtained the token with that
+/// same error; the token itself is kept and the next call uses it. It must not
+/// call the authenticator.
+pub type TokenListener =
+    Arc<dyn Fn(OAuth2Token) -> Result<(), Box<dyn std::error::Error + Send + Sync>> + Send + Sync>;

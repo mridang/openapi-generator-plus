@@ -12,15 +12,17 @@
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, RwLock};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use tokio::sync::Mutex;
 
 use crate::api_client::{ApiClient, RequestBody, RequestOptions};
+use crate::auth::oauth::oauth2_token::{OAuth2Token, TokenListener};
 use crate::clock::{Clock, SystemClock};
 use crate::errors::configuration_exception::ConfigurationException;
 use crate::errors::oauth2_server_exception::OAuth2ServerException;
 use crate::errors::oauth2_token_exception::OAuth2TokenException;
+use crate::secret_string::SecretString;
 use crate::utils::form_url_encode;
 
 /// OAuth2TokenManager manages the OAuth2 token lifecycle: fetching, caching,
@@ -48,27 +50,85 @@ pub struct OAuth2TokenManager {
     /* Token state is protected by a tokio Mutex held across the network
      * call to provide single-flight refresh semantics. */
     inner: Mutex<TokenManagerInner>,
-    /* Set once an authorization code has been exchanged. It lives here, with
-     * the tokens, so it survives anything that rebuilds the authenticator
-     * around this manager (OIDC rediscovery). */
+    /* Set once a grant the user took part in (a code exchange, an approved
+     * device, a restored token) gave the session. It lives here, with the
+     * tokens, so it survives anything that rebuilds the authenticator around
+     * this manager (OIDC rediscovery). */
     exchanged: AtomicBool,
     /* Set by `stop`; a token request after that fails with a typed error. */
     stopped: AtomicBool,
-    /* One manager per scope set an operation asks for, sharing this one's client. */
+    /* The scope set this manager caches the token of, empty for the
+     * configured scopes. */
+    scopes: Vec<String>,
+    /* The token parameters and the listener, one value for this manager and
+     * the managers of its scope sets. */
+    settings: Arc<std::sync::Mutex<TokenSettings>>,
+    /* One manager per scope set an operation asks for, sharing this one's
+     * client and settings. */
     scoped: std::sync::Mutex<HashMap<String, Arc<OAuth2TokenManager>>>,
     /* PKCE code verifier of the last authorization URL, kept here with the
      * session so rebuilding the authenticator (OIDC rediscovery) keeps it. */
     pkce_verifier: std::sync::Mutex<Option<String>>,
 }
 
+#[derive(Default)]
+struct TokenSettings {
+    /* The fields `set_token_params` adds to every token request. */
+    params: HashMap<String, String>,
+    /* Told of every token obtained; None when nobody listens. */
+    listener: Option<TokenListener>,
+}
+
+/// When a held token stops being used.
+#[derive(Clone, Copy)]
+enum TokenExpiry {
+    /// Of a token this process obtained: the lifetime the server gave runs on
+    /// the monotonic clock.
+    Obtained(Instant),
+    /// Of a restored token: a moment of the wall clock.
+    Restored(SystemTime),
+}
+
+impl TokenExpiry {
+    fn has_passed(self, clock: &dyn Clock) -> bool {
+        match self {
+            Self::Obtained(expiry) => clock.instant() >= expiry,
+            Self::Restored(expiry) => clock.now() >= expiry,
+        }
+    }
+
+    fn wall_time(self, clock: &dyn Clock) -> SystemTime {
+        match self {
+            Self::Obtained(expiry) => {
+                clock.now() + expiry.saturating_duration_since(clock.instant())
+            }
+            Self::Restored(expiry) => expiry,
+        }
+    }
+}
+
 #[derive(Clone)]
 struct TokenManagerInner {
     access_token: String,
     refresh_token: String,
-    token_expiry: Option<Instant>,
+    token_expiry: Option<TokenExpiry>,
     /* The id_token of the last token response: None when it carried none,
      * an empty string when its value was not a JSON string. */
     last_id_token: Option<String>,
+}
+
+impl TokenManagerInner {
+    /// The access token, while there is one that has not expired.
+    fn live_access_token(&self, clock: &dyn Clock) -> Option<String> {
+        if self.access_token.is_empty()
+            || self
+                .token_expiry
+                .is_some_and(|expiry| expiry.has_passed(clock))
+        {
+            return None;
+        }
+        Some(self.access_token.clone())
+    }
 }
 
 /// A check of the `id_token` of a code exchange, run before the session is
@@ -89,6 +149,10 @@ impl OAuth2TokenManager {
     /// The ApiClient must be injected via `set_api_client` before any token
     /// requests are made.
     pub fn new() -> Self {
+        Self::with_settings(Vec::new(), Arc::default())
+    }
+
+    fn with_settings(scopes: Vec<String>, settings: Arc<std::sync::Mutex<TokenSettings>>) -> Self {
         Self {
             api_client: RwLock::new(None),
             inner: Mutex::new(TokenManagerInner {
@@ -99,6 +163,8 @@ impl OAuth2TokenManager {
             }),
             exchanged: AtomicBool::new(false),
             stopped: AtomicBool::new(false),
+            scopes,
+            settings,
             scoped: std::sync::Mutex::new(HashMap::new()),
             pkce_verifier: std::sync::Mutex::new(None),
         }
@@ -148,7 +214,12 @@ impl OAuth2TokenManager {
             .lock()
             .unwrap()
             .entry(set.join(" "))
-            .or_insert_with(|| Arc::new(OAuth2TokenManager::new()))
+            .or_insert_with(|| {
+                Arc::new(OAuth2TokenManager::with_settings(
+                    set,
+                    self.settings.clone(),
+                ))
+            })
             .clone();
         if let Some(client) = self.api_client.read().unwrap().clone() {
             manager.set_api_client(client);
@@ -159,9 +230,137 @@ impl OAuth2TokenManager {
         manager
     }
 
-    /// Records that an authorization code has been exchanged for this session.
-    pub(crate) fn mark_exchanged(&self) {
+    /// Sets fields to add to every token request, refreshes included, such as
+    /// the `audience` some servers require. A field the grant itself sends keeps
+    /// its value.
+    pub fn set_token_params(&self, params: HashMap<String, String>) {
+        self.settings.lock().unwrap().params = params;
+    }
+
+    /// Sets the function told of every token this manager obtains. `None`
+    /// removes it.
+    pub fn set_token_listener(&self, listener: Option<TokenListener>) {
+        self.settings.lock().unwrap().listener = listener;
+    }
+
+    /// Replaces the session with a token saved earlier. A token with scopes
+    /// becomes the token of that scope set. The listener is not told.
+    pub async fn restore_token(&self, token: OAuth2Token) {
+        if token.scopes.is_empty() {
+            self.restore_session(token).await;
+        } else {
+            self.for_scopes(&token.scopes).restore_session(token).await;
+        }
+    }
+
+    async fn restore_session(&self, token: OAuth2Token) {
+        let mut inner = self.inner.lock().await;
+        inner.access_token = token.access_token.expose().to_string();
+        inner.refresh_token = token
+            .refresh_token
+            .map(|secret| secret.expose().to_string())
+            .unwrap_or_default();
+        inner.token_expiry = token.expires_at.map(TokenExpiry::Restored);
         self.exchanged.store(true, Ordering::SeqCst);
+    }
+
+    /// Revokes the tokens of this manager and of its scope sets at
+    /// `revocation_url` (RFC 7009) and forgets them. For each it sends the refresh
+    /// token, which ends the access tokens of the same grant with it, or the
+    /// access token when no refresh token is held; a manager that holds neither
+    /// sends nothing. `params` and `extra_headers` carry the client
+    /// authentication. When a request fails its error is returned and that token
+    /// is kept, so the call can be repeated.
+    pub async fn revoke_token(
+        &self,
+        revocation_url: &str,
+        params: &HashMap<String, String>,
+        extra_headers: &HashMap<String, String>,
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+        self.revoke_session(revocation_url, params, extra_headers)
+            .await?;
+        let scoped: Vec<Arc<OAuth2TokenManager>> =
+            self.scoped.lock().unwrap().values().cloned().collect();
+        let client = self.api_client.read().unwrap().clone();
+        for manager in scoped {
+            if let Some(client) = &client {
+                manager.ensure_api_client(client.clone());
+            }
+            manager
+                .revoke_session(revocation_url, params, extra_headers)
+                .await?;
+        }
+        Ok(())
+    }
+
+    async fn revoke_session(
+        &self,
+        revocation_url: &str,
+        params: &HashMap<String, String>,
+        extra_headers: &HashMap<String, String>,
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+        let mut inner = self.inner.lock().await;
+        self.ensure_running()?;
+        let (token, hint) = if inner.refresh_token.is_empty() {
+            (&inner.access_token, "access_token")
+        } else {
+            (&inner.refresh_token, "refresh_token")
+        };
+        if !token.is_empty() {
+            let mut form = params.clone();
+            form.insert("token".to_string(), token.clone());
+            form.insert("token_type_hint".to_string(), hint.to_string());
+            self.post_form(revocation_url, &form, extra_headers).await?;
+        }
+        inner.access_token = String::new();
+        inner.refresh_token = String::new();
+        inner.token_expiry = None;
+        self.exchanged.store(false, Ordering::SeqCst);
+        Ok(())
+    }
+
+    /// Hands the session to the listener. The caller holds the session lock, so
+    /// the listener sees the tokens in the order they were obtained.
+    fn notify(
+        &self,
+        inner: &TokenManagerInner,
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+        let Some(listener) = self.settings.lock().unwrap().listener.clone() else {
+            return Ok(());
+        };
+        let clock = self.clock();
+        listener(OAuth2Token {
+            access_token: SecretString::new(inner.access_token.as_str()),
+            refresh_token: Some(inner.refresh_token.as_str())
+                .filter(|token| !token.is_empty())
+                .map(SecretString::new),
+            expires_at: inner
+                .token_expiry
+                .map(|expiry| expiry.wall_time(clock.as_ref())),
+            scopes: self.scopes.clone(),
+        })
+    }
+
+    /// Fails once the manager has been stopped.
+    fn ensure_running(&self) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+        if self.stopped.load(Ordering::SeqCst) {
+            return Err(Box::new(OAuth2TokenException::new(
+                "The token manager has been stopped.".to_string(),
+            )));
+        }
+        Ok(())
+    }
+
+    /// The injected API client, or the error of a manager that was given none.
+    fn client(&self) -> Result<Arc<dyn ApiClient>, Box<dyn std::error::Error + Send + Sync>> {
+        self.api_client.read().unwrap().clone().ok_or_else(|| {
+            Box::new(ConfigurationException::InvalidState(
+                "ApiClient has not been injected. \
+                 Ensure the Client constructor calls set_api_client \
+                 on HttpAwareAuthenticator before making API requests"
+                    .to_string(),
+            )) as Box<dyn std::error::Error + Send + Sync>
+        })
     }
 
     /// Stops the manager. Stopping again is a no-op; any token request after
@@ -173,7 +372,8 @@ impl OAuth2TokenManager {
         self.stopped.store(true, Ordering::SeqCst);
     }
 
-    /// Returns `true` once an authorization code has been exchanged.
+    /// Returns `true` while the session came from a grant the user took part in
+    /// (a code exchange, an approved device) or from [`Self::restore_token`].
     pub fn is_exchanged(&self) -> bool {
         self.exchanged.load(Ordering::SeqCst)
     }
@@ -197,14 +397,7 @@ impl OAuth2TokenManager {
     /// Returns the cached access token while it is still valid, without any network call.
     pub async fn cached_access_token(&self) -> Option<String> {
         let inner = self.inner.lock().await;
-        if inner.access_token.is_empty() {
-            return None;
-        }
-        match inner.token_expiry {
-            None => Some(inner.access_token.clone()),
-            Some(expiry) if self.clock().instant() < expiry => Some(inner.access_token.clone()),
-            Some(_) => None,
-        }
+        inner.live_access_token(self.clock().as_ref())
     }
 
     /// Returns the current refresh token, if any.
@@ -260,46 +453,43 @@ impl OAuth2TokenManager {
         params: &HashMap<String, String>,
         extra_headers: &HashMap<String, String>,
     ) -> Result<String, Box<dyn std::error::Error + Send + Sync>> {
-        if self.stopped.load(Ordering::SeqCst) {
-            return Err(Box::new(OAuth2TokenException::new(
-                "The token manager has been stopped.".to_string(),
-            )));
-        }
+        self.ensure_running()?;
         /* Hold the mutex across the network call so concurrent callers
          * collapse onto a single refresh (single-flight). The first caller
          * performs the exchange; subsequent callers re-check the cache and
          * return the token populated by the winner. */
         let mut inner = self.inner.lock().await;
 
-        let clock = self.clock();
-        if !inner.access_token.is_empty() {
-            match inner.token_expiry {
-                None => return Ok(inner.access_token.clone()),
-                Some(expiry) => {
-                    /* The stored expiry already carries the safety margin, so
-                     * it is compared as is. An unparseable or non-positive
-                     * expires_in is stored as "now" and reads as stale. */
-                    if clock.instant() < expiry {
-                        return Ok(inner.access_token.clone());
-                    }
-                }
-            }
+        /* The stored expiry already carries the safety margin, so it is
+         * compared as is. An unparseable or non-positive expires_in is stored
+         * as "now" and reads as stale. */
+        if let Some(token) = inner.live_access_token(self.clock().as_ref()) {
+            return Ok(token);
         }
 
-        let client = self
-            .api_client
-            .read()
-            .unwrap()
-            .as_ref()
-            .ok_or_else(|| {
-                Box::new(ConfigurationException::InvalidState(
-                    "ApiClient has not been injected. \
-                     Ensure the Client constructor calls set_api_client \
-                     on HttpAwareAuthenticator before making API requests"
-                        .to_string(),
-                )) as Box<dyn std::error::Error + Send + Sync>
-            })?
-            .clone();
+        let token = self
+            .request_token(
+                &mut inner,
+                token_url,
+                refresh_url.unwrap_or(token_url),
+                params,
+                extra_headers,
+            )
+            .await?;
+        self.notify(&inner)?;
+        Ok(token)
+    }
+
+    /// Runs the refresh grant when a refresh token is held, else the grant of
+    /// `params`, and keeps the answer. The caller holds the session lock.
+    async fn request_token(
+        &self,
+        inner: &mut TokenManagerInner,
+        token_url: &str,
+        refresh_url: &str,
+        params: &HashMap<String, String>,
+        extra_headers: &HashMap<String, String>,
+    ) -> Result<String, Box<dyn std::error::Error + Send + Sync>> {
         let current_refresh_token = inner.refresh_token.clone();
 
         /* If we have a refresh token, try the refresh_token grant first.
@@ -317,20 +507,16 @@ impl OAuth2TokenManager {
             if let Some(client_secret) = params.get("client_secret") {
                 refresh_params.insert("client_secret".to_string(), client_secret.clone());
             }
-            if let Ok(token) = Self::fetch_token_locked(
-                &mut inner,
-                client.clone(),
-                refresh_url.unwrap_or(token_url),
-                &refresh_params,
-                extra_headers,
-            )
-            .await
+            if let Ok(token) = self
+                .fetch_token_locked(inner, refresh_url, &refresh_params, extra_headers)
+                .await
             {
                 return Ok(token);
             }
         }
 
-        Self::fetch_token_locked(&mut inner, client, token_url, params, extra_headers).await
+        self.fetch_token_locked(inner, token_url, params, extra_headers)
+            .await
     }
 
     /// Exchanges an authorization code: POSTs `params` verbatim to `token_url`
@@ -362,37 +548,24 @@ impl OAuth2TokenManager {
         id_token_check: Option<IdTokenCheck<'_>>,
     ) -> Result<String, Box<dyn std::error::Error + Send + Sync>> {
         let mut inner = self.inner.lock().await;
-        let client = self
-            .api_client
-            .read()
-            .unwrap()
-            .as_ref()
-            .ok_or_else(|| {
-                Box::new(ConfigurationException::InvalidState(
-                    "ApiClient has not been injected. \
-                     Ensure the Client constructor calls set_api_client \
-                     on HttpAwareAuthenticator before making API requests"
-                        .to_string(),
-                )) as Box<dyn std::error::Error + Send + Sync>
-            })?
-            .clone();
         let previous = inner.clone();
         inner.access_token = String::new();
         inner.refresh_token = String::new();
         inner.token_expiry = None;
-        let result =
-            match Self::fetch_token_locked(&mut inner, client, token_url, params, extra_headers)
-                .await
-            {
-                Ok(token) => match id_token_check {
-                    Some(check) => check(inner.last_id_token.as_deref()).map(|()| token),
-                    None => Ok(token),
-                },
-                Err(e) => Err(e),
-            };
+        let result = match self
+            .fetch_token_locked(&mut inner, token_url, params, extra_headers)
+            .await
+        {
+            Ok(token) => match id_token_check {
+                Some(check) => check(inner.last_id_token.as_deref()).map(|()| token),
+                None => Ok(token),
+            },
+            Err(e) => Err(e),
+        };
         match result {
             Ok(token) => {
-                self.mark_exchanged();
+                self.exchanged.store(true, Ordering::SeqCst);
+                self.notify(&inner)?;
                 Ok(token)
             }
             Err(e) => {
@@ -405,66 +578,15 @@ impl OAuth2TokenManager {
     /// POSTs `params` as a form in the token-request key order to `url`
     /// through the injected client, with redirects refused, and returns the
     /// body of a 2xx answer. A non-2xx answer is an [`OAuth2ServerException`].
-    /// The device authorization request uses it; it leaves the session alone.
+    /// The token, revocation and device authorization requests use it; it
+    /// leaves the session alone and adds no token parameters.
     pub(crate) async fn post_form(
         &self,
         url: &str,
         params: &HashMap<String, String>,
-    ) -> Result<String, Box<dyn std::error::Error + Send + Sync>> {
-        let client = self
-            .api_client
-            .read()
-            .unwrap()
-            .as_ref()
-            .ok_or_else(|| {
-                Box::new(ConfigurationException::InvalidState(
-                    "ApiClient has not been injected. \
-                     Ensure the Client constructor calls set_api_client \
-                     on HttpAwareAuthenticator before making API requests"
-                        .to_string(),
-                )) as Box<dyn std::error::Error + Send + Sync>
-            })?
-            .clone();
-        let mut headers = HashMap::new();
-        headers.insert(
-            "Content-Type".to_string(),
-            "application/x-www-form-urlencoded".to_string(),
-        );
-        headers.insert("Accept".to_string(), "application/json".to_string());
-        let body: String = ordered_params(params)
-            .into_iter()
-            .map(|(k, v)| format!("{}={}", form_url_encode(k), form_url_encode(v)))
-            .collect::<Vec<_>>()
-            .join("&");
-        let response = client
-            .send_request_with_options(
-                "POST",
-                url,
-                &headers,
-                Some(&RequestBody::Bytes(body.into_bytes())),
-                &RequestOptions::new()
-                    .no_redirect(true)
-                    .no_default_headers(true),
-            )
-            .await?;
-        if response.status_code() < 200 || response.status_code() >= 300 {
-            return Err(Box::new(parse_oauth2_server_error(
-                response.status_code(),
-                response.body(),
-            )) as Box<dyn std::error::Error + Send + Sync>);
-        }
-        Ok(response.body().to_string())
-    }
-
-    /// Performs the token exchange while the caller already holds the
-    /// `inner` mutex. The lock guarantees single-flight refresh.
-    async fn fetch_token_locked(
-        inner: &mut TokenManagerInner,
-        client: Arc<dyn ApiClient>,
-        token_url: &str,
-        params: &HashMap<String, String>,
         extra_headers: &HashMap<String, String>,
     ) -> Result<String, Box<dyn std::error::Error + Send + Sync>> {
+        let client = self.client()?;
         let mut headers = HashMap::new();
         headers.insert(
             "Content-Type".to_string(),
@@ -493,7 +615,7 @@ impl OAuth2TokenManager {
         let response = client
             .send_request_with_options(
                 "POST",
-                token_url,
+                url,
                 &headers,
                 Some(&RequestBody::Bytes(body.into_bytes())),
                 &request_options,
@@ -516,10 +638,29 @@ impl OAuth2TokenManager {
                 response.body(),
             )) as Box<dyn std::error::Error + Send + Sync>);
         }
+        Ok(response.body().to_string())
+    }
+
+    /// Performs the token exchange while the caller already holds the
+    /// `inner` mutex. The lock guarantees single-flight refresh.
+    async fn fetch_token_locked(
+        &self,
+        inner: &mut TokenManagerInner,
+        token_url: &str,
+        params: &HashMap<String, String>,
+        extra_headers: &HashMap<String, String>,
+    ) -> Result<String, Box<dyn std::error::Error + Send + Sync>> {
+        let mut form = self.settings.lock().unwrap().params.clone();
+        form.extend(
+            params
+                .iter()
+                .map(|(name, value)| (name.clone(), value.clone())),
+        );
+        let body = self.post_form(token_url, &form, extra_headers).await?;
 
         /* A 2xx answer the SDK cannot use is an OAuth2TokenException, never a
          * leaked serde_json::Error. */
-        let parsed: serde_json::Value = serde_json::from_str(response.body()).map_err(|_| {
+        let parsed: serde_json::Value = serde_json::from_str(&body).map_err(|_| {
             Box::new(OAuth2TokenException::new(
                 "Token response is not valid JSON".to_string(),
             )) as Box<dyn std::error::Error + Send + Sync>
@@ -568,7 +709,7 @@ impl OAuth2TokenManager {
          * fetch do: the token is cached until a 401 or an invalidate. Keeping
          * the previous, already lapsed expiry would refresh on every call. */
         inner.token_expiry = None;
-        let clock = client.clock();
+        let clock = self.clock();
         if let Some(expires_in_value) = parsed.get("expires_in") {
             if !expires_in_value.is_null() {
                 /* RFC 6749 §5.1 says expires_in is a JSON number, but real-world
@@ -586,9 +727,10 @@ impl OAuth2TokenManager {
                     let margin = Duration::from_secs(
                         EXPIRY_SAFETY_MARGIN_SECONDS.min(expires_in.div_ceil(2)),
                     );
-                    inner.token_expiry = Some(clock.instant() + (lifetime - margin));
+                    inner.token_expiry =
+                        Some(TokenExpiry::Obtained(clock.instant() + (lifetime - margin)));
                 } else {
-                    inner.token_expiry = Some(clock.instant());
+                    inner.token_expiry = Some(TokenExpiry::Obtained(clock.instant()));
                 }
             }
         }
