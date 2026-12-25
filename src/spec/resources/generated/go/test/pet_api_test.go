@@ -78,9 +78,9 @@ func newPetApiForIntegration(t *testing.T) *petstore.PetApi {
 	return petstore.NewPetApi(client, config, nil, petstore.Credentials{})
 }
 
-func newPetApiForMock(t *testing.T, server *httptest.Server) *petstore.PetApi {
+func newPetApiForMock(t *testing.T, baseURL string) *petstore.PetApi {
 	t.Helper()
-	config := petstore.NewConfigurationBuilder().BaseURL(server.URL).Build()
+	config := petstore.NewConfigurationBuilder().BaseURL(baseURL).Build()
 	client := petstore.NewDefaultApiClient(noRetryTransport(t))
 	return petstore.NewPetApi(client, config, nil, petstore.Credentials{})
 }
@@ -248,14 +248,13 @@ func TestPetApi_DeletePetWithHttpInfoReturnsTheFullResultWithItsStatusCode(t *te
 func TestPetApi_FindPetsByStatusSendsTheDeepObjectFilterAsBracketedPairs(t *testing.T) {
 	t.Parallel()
 	var query string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		query = r.URL.RawQuery
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`[]`))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	filter := map[string]string{"color": "blue", "size": "large"}
 	_, _ = api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Filter: &filter})
@@ -269,12 +268,11 @@ func TestPetApi_FindPetsByStatusSendsTheDeepObjectFilterAsBracketedPairs(t *test
 func newPetApiRecordingQueries(t *testing.T, defaults ...map[string]any) (*petstore.PetApi, *[]string) {
 	t.Helper()
 	var queries []string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		queries = append(queries, r.URL.RawQuery)
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`[]`))
 	}))
-	t.Cleanup(server.Close)
 	builder := petstore.NewConfigurationBuilder().BaseURL(server.URL)
 	for _, params := range defaults {
 		builder.DefaultQueryParams(params)
@@ -385,7 +383,7 @@ func newPetApiRecordingRequests(t *testing.T, answer string) (*petstore.PetApi, 
 	t.Helper()
 	var mu sync.Mutex
 	var requests []petRecordedRequest
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		payload, _ := io.ReadAll(r.Body)
 		mu.Lock()
 		requests = append(requests, petRecordedRequest{method: r.Method, path: r.URL.Path, contentType: r.Header.Get("Content-Type"), body: string(payload)})
@@ -393,13 +391,12 @@ func newPetApiRecordingRequests(t *testing.T, answer string) (*petstore.PetApi, 
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(answer))
 	}))
-	t.Cleanup(server.Close)
 	recorded := func() []petRecordedRequest {
 		mu.Lock()
 		defer mu.Unlock()
 		return append([]petRecordedRequest(nil), requests...)
 	}
-	return newPetApiForMock(t, server), recorded, server.URL
+	return newPetApiForMock(t, server.URL), recorded, server.URL
 }
 
 // A rawBody on a call with a JSON object body is merged after the documented properties in the order of the map, and a key named like a documented property replaces its value in place.
@@ -555,15 +552,14 @@ func TestPetApi_FindPetsByStatusWithHttpInfoReturnsTheFullResultWithItsStatusCod
 func TestPetApi_FindPetsByStatusExplicitEmptyStatusSendsStatusKeyInQuery(t *testing.T) {
 	t.Parallel()
 	var capturedQuery string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		capturedQuery = r.URL.RawQuery
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`[]`))
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	// (a) status omitted: the key must not appear on the wire.
 	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{}); err != nil {
@@ -590,14 +586,13 @@ func TestPetApi_FindPetsByStatusExplicitEmptyStatusSendsStatusKeyInQuery(t *test
 func TestPetApi_AnAllowEmptyValueQueryParameterIsSentWhenItsValueIsAnEmptyString(t *testing.T) {
 	t.Parallel()
 	var capturedQuery string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		capturedQuery = r.URL.RawQuery
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`[]`))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	empty := ""
 	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &empty}); err != nil {
@@ -613,14 +608,13 @@ func TestPetApi_AnAllowEmptyValueQueryParameterIsSentWhenItsValueIsAnEmptyString
 func TestPetApi_FindPetsByStatusOmittingStatusSendsNoStatusKeyInQuery(t *testing.T) {
 	t.Parallel()
 	var capturedQuery string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		capturedQuery = r.URL.RawQuery
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`[]`))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{}); err != nil {
 		t.Fatalf("FindPetsByStatus failed: %v", err)
@@ -636,15 +630,14 @@ func TestPetApi_FindPetsByStatusOmittingStatusSendsNoStatusKeyInQuery(t *testing
 func TestPetApi_ADigitLeadingQueryParameterKeepsItsWireName(t *testing.T) {
 	t.Parallel()
 	var capturedQuery string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		capturedQuery = r.URL.RawQuery
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`[]`))
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 	page := int32(2)
 	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{N2ndPage: &page}); err != nil {
 		t.Fatalf("FindPetsByStatus failed: %v", err)
@@ -659,14 +652,13 @@ func TestPetApi_ADigitLeadingQueryParameterKeepsItsWireName(t *testing.T) {
 // bhv: operations017
 func TestPetApi_ATextPlainResponseReturnsAString(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte("hello world"))
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 	result, err := api.GetPetSummary(context.Background(), int64(1), civil.Date{Year: 2024, Month: 1, Day: 15}, &options.GetPetSummaryOptions{Session: "abc"})
 	if err != nil {
 		t.Fatalf("GetPetSummary failed: %v", err)
@@ -699,14 +691,13 @@ func TestPetApi_SetPetAvatarAsPngSendsTheImagePngVariant(t *testing.T) {
 
 	var capturedContentType string
 	var capturedBody []byte
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		capturedContentType = r.Header.Get("Content-Type")
 		capturedBody, _ = io.ReadAll(r.Body)
 		w.WriteHeader(204)
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 	f, err := os.CreateTemp("", "pet-avatar-png-*")
 	if err != nil {
 		t.Fatalf("CreateTemp failed: %v", err)
@@ -739,14 +730,13 @@ func TestPetApi_SetPetAvatarAsPngSendsTheImagePngVariant(t *testing.T) {
 func TestPetApi_APassportInASecondMediaTypeWithTheSameSchemaDecodesToTheSameModel(t *testing.T) {
 	t.Parallel()
 	body := []byte(`{"thumbnail":"dGVzdC10aHVtYm5haWw="}`)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/vnd.petstore.passport+json")
 		w.WriteHeader(200)
 		_, _ = w.Write(body)
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 	result, err := api.GetPetPassport(context.Background(), int64(1))
 	if err != nil {
 		t.Fatalf("GetPetPassport failed: %v", err)
@@ -816,14 +806,13 @@ func TestPetApi_SetPetAvatarStreamsRawBytesWithDeclaredContentType(t *testing.T)
 
 	var capturedBody []byte
 	var capturedContentType string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		capturedContentType = r.Header.Get("Content-Type")
 		capturedBody, _ = io.ReadAll(r.Body)
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	f, err := os.CreateTemp("", "pet-avatar-*")
 	if err != nil {
@@ -866,7 +855,7 @@ func TestPetApi_UploadPetScanSendsTheChosenTypeInsideTheDeclaredMediaRange(t *te
 	var mu sync.Mutex
 	var contentTypes, accepts []string
 	var bodies [][]byte
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		mu.Lock()
 		defer mu.Unlock()
@@ -877,8 +866,7 @@ func TestPetApi_UploadPetScanSendsTheChosenTypeInsideTheDeclaredMediaRange(t *te
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte("processed-scan"))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	for _, selector := range [][]petstore.RequestOption{{petstore.WithRequestContentType("image/webp")}, nil} {
 		scan, err := api.UploadPetScan(context.Background(), int64(1), petstore.BodyFromBytes(payload), selector...)
@@ -925,7 +913,7 @@ func TestPetApi_AMultipartFilePartIsStreamedFromASingleUseSource(t *testing.T) {
 	}
 	var mu sync.Mutex
 	var received []byte
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		mu.Lock()
 		defer mu.Unlock()
@@ -934,8 +922,7 @@ func TestPetApi_AMultipartFilePartIsStreamedFromASingleUseSource(t *testing.T) {
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"code":200,"type":"","message":"ok"}`))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	single := io.MultiReader(bytes.NewReader(file[:fileSize/2]), bytes.NewReader(file[fileSize/2:]))
 	caption := "hello"
@@ -961,13 +948,12 @@ func TestPetApi_AMultipartFilePartIsStreamedFromASingleUseSource(t *testing.T) {
 func TestPetApi_SetPetAvatarThumbnailStillSendsAByteBodyAsABase64JsonString(t *testing.T) {
 	t.Parallel()
 	var capturedBody []byte
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		capturedBody, _ = io.ReadAll(r.Body)
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 	thumbnail := models.NewSetPetAvatarThumbnailRequest([]byte{0xFF, 0xD8, 0xFF, 0xE0})
 	if err := api.SetPetAvatarThumbnail(context.Background(), int64(1), thumbnail); err != nil {
 		t.Fatalf("SetPetAvatarThumbnail failed: %v", err)
@@ -1090,7 +1076,7 @@ func TestPetApi_UploadPetDocumentSendsPrimitiveFieldsAsPlainTextParts(t *testing
 	t.Parallel()
 	parts := map[string]string{}
 	partTypes := map[string]string{}
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, params, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 		if err == nil {
 			mr := multipart.NewReader(r.Body, params["boundary"])
@@ -1108,9 +1094,8 @@ func TestPetApi_UploadPetDocumentSendsPrimitiveFieldsAsPlainTextParts(t *testing
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{}`))
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 	isPrimary := true
 	pageCount := int64(3)
 	takenAt := models.DateTime(time.Date(2024, 1, 15, 10, 30, 0, 0, time.UTC))
@@ -1159,16 +1144,15 @@ func TestPetApi_UploadPetDocumentOctetStreamSelectionSendsRawBytesNotMultipart(t
 
 	var capturedBody []byte
 	var capturedContentType string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		capturedContentType = r.Header.Get("Content-Type")
 		capturedBody, _ = io.ReadAll(r.Body)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"code":200,"type":"ok","message":"done"}`))
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 	f := newTempFile(t, string(payload))
 
 	if _, err := api.UploadPetDocumentOctet(context.Background(), int64(1), petstore.BodyFromReader(f)); err != nil {
@@ -1197,16 +1181,15 @@ func TestPetApi_UploadPetDocumentDefaultSelectionStillSendsAMultipartBody(t *tes
 	t.Parallel()
 
 	var capturedContentType string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		capturedContentType = r.Header.Get("Content-Type")
 		_, _ = io.ReadAll(r.Body)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"code":200,"type":"ok","message":"done"}`))
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 	f := newTempFile(t, "document-content")
 
 	if _, err := api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: petstore.BodyFromReader(f)}); err != nil {
@@ -1275,14 +1258,13 @@ func TestPetApi_GettingAPetPhotoReturnsThePhotoBytes(t *testing.T) {
 func TestPetApi_APerCallAcceptHeaderReplacesTheDeclaredResponseMediaTypesOnTheWire(t *testing.T) {
 	t.Parallel()
 	var accepts []string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		accepts = r.Header.Values("Accept")
 		w.Header().Set("Content-Type", "image/png")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte{0x89, 0x50})
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	stream, err := api.GetPetPhoto(context.Background(), int64(1), int64(1), petstore.WithHeaders(map[string]string{"Accept": "image/png"}))
 	if err != nil {
@@ -1299,14 +1281,13 @@ func TestPetApi_APerCallAcceptHeaderReplacesTheDeclaredResponseMediaTypesOnTheWi
 func TestPetApi_GetPetPhotoJpegSendsOnlyImageJpegAsTheAcceptHeader(t *testing.T) {
 	t.Parallel()
 	var accepts []string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		accepts = r.Header.Values("Accept")
 		w.Header().Set("Content-Type", "image/jpeg")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte{0xFF, 0xD8})
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	stream, err := api.GetPetPhotoJpeg(context.Background(), int64(1), int64(1))
 	if err != nil {
@@ -1323,14 +1304,13 @@ func TestPetApi_GetPetPhotoJpegSendsOnlyImageJpegAsTheAcceptHeader(t *testing.T)
 func TestPetApi_ACallWithoutAPerCallAcceptSendsEveryDeclaredMediaTypeInOrder(t *testing.T) {
 	t.Parallel()
 	var accepts []string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		accepts = r.Header.Values("Accept")
 		w.Header().Set("Content-Type", "image/jpeg")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte{0xFF, 0xD8})
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	stream, err := api.GetPetPhoto(context.Background(), int64(1), int64(1))
 	if err != nil {
@@ -1365,7 +1345,7 @@ func TestPetApi_GetPetTagSendsByteParametersAsStandardPaddedBase64(t *testing.T)
 			w.WriteHeader(200)
 			_, _ = w.Write([]byte(`{}`))
 		}))
-		api := newPetApiForMock(t, server)
+		api := newPetApiForMock(t, server.URL)
 		value := tc.value
 		_, _ = api.GetPetTag(context.Background(), int64(5), "cute", &options.GetPetTagOptions{
 			Fingerprint:  &value,
@@ -1386,14 +1366,13 @@ func TestPetApi_GetPetTagSendsByteParametersAsStandardPaddedBase64(t *testing.T)
 func TestPetApi_GetPetTagSendsAnEmptyObjectInANonExplodedFormQueryAsAnEmptyValue(t *testing.T) {
 	t.Parallel()
 	var query string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		query = r.URL.RawQuery
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{}`))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	criteria := models.PetCriteria{}
 	_, _ = api.GetPetTag(context.Background(), int64(5), "cute", &options.GetPetTagOptions{CriteriaCsv: &criteria})
@@ -1409,14 +1388,13 @@ func TestPetApi_GetPetTagSendsAnEmptyObjectInANonExplodedFormQueryAsAnEmptyValue
 func TestPetApi_GetPetTagSendsObjectValuedQueryAndHeaderParametersInTheirStyles(t *testing.T) {
 	t.Parallel()
 	var rawPath, query, header string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		rawPath, query, header = r.URL.Path, r.URL.RawQuery, r.Header.Get("X-Criteria")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{}`))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	breed := "lab"
 	minAge := int32(3)
@@ -1469,14 +1447,13 @@ func TestPetApi_GettingAPetTagReturnsTheTag(t *testing.T) {
 func TestPetApi_ACallSendsTheMatrixDateSegmentTheSessionCookieAndTheDateArray(t *testing.T) {
 	t.Parallel()
 	var rawPath, query, cookie string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		rawPath, query, cookie = r.URL.Path, r.URL.RawQuery, r.Header.Get("Cookie")
 		w.Header().Set("Content-Type", "text/plain")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte("summary"))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	days := []civil.Date{{Year: 2024, Month: 1, Day: 15}, {Year: 2024, Month: 2, Day: 1}}
 	if _, err := api.GetPetSummary(context.Background(), int64(7), civil.Date{Year: 2024, Month: 1, Day: 15}, &options.GetPetSummaryOptions{
@@ -1501,14 +1478,13 @@ func TestPetApi_ACallSendsTheMatrixDateSegmentTheSessionCookieAndTheDateArray(t 
 func TestPetApi_GetPetTagUsesTheMatrixAndLabelPathStyles(t *testing.T) {
 	t.Parallel()
 	var rawPath string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		rawPath = r.URL.Path
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	if _, err := api.GetPetTag(context.Background(), int64(5), "cute", &options.GetPetTagOptions{}); err != nil {
 		t.Fatalf("GetPetTag failed: %v", err)
@@ -1522,13 +1498,12 @@ func TestPetApi_GetPetTagUsesTheMatrixAndLabelPathStyles(t *testing.T) {
 // bhv: operations062
 func TestPetApi_GetPetAvatarThumbnailDecodesAJSONStringLiteralAsBase64Bytes(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`"aGk="`))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	result, err := api.GetPetAvatarThumbnail(context.Background(), int64(1))
 	if err != nil {
@@ -1543,13 +1518,12 @@ func TestPetApi_GetPetAvatarThumbnailDecodesAJSONStringLiteralAsBase64Bytes(t *t
 // bhv: operations063
 func TestPetApi_GetPetAvatarThumbnailRejectsMalformedBase64WithASerializationError(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`"!!not*base64??"`))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	_, err := api.GetPetAvatarThumbnail(context.Background(), int64(1))
 	var serErr *pkgerrors.SerializationException
@@ -1563,14 +1537,13 @@ func TestPetApi_GetPetAvatarThumbnailRejectsMalformedBase64WithASerializationErr
 func TestPetApi_PerCallOptionsOverrideTheOptionsObjectAndUnsetOnesFallThroughToItsValue(t *testing.T) {
 	t.Parallel()
 	var seen []string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = append(seen, r.Header.Get("X-Correlation-Id"))
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 	object := &options.GetPetByNameOptions{Category: "dog", XCorrelationId: "from-object"}
 
 	if _, err := api.GetPetByName(context.Background(), "rex", object, petstore.WithHeaders(map[string]string{"X-Correlation-Id": "per-call"})); err != nil {
@@ -1589,14 +1562,13 @@ func TestPetApi_PerCallOptionsOverrideTheOptionsObjectAndUnsetOnesFallThroughToI
 func TestPetApi_GetPetByNameKeepsANameThatOnlyContainsDots(t *testing.T) {
 	t.Parallel()
 	var rawPath string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		rawPath = r.URL.Path
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	if _, err := api.GetPetByName(context.Background(), "...", &options.GetPetByNameOptions{Category: "dog", XCorrelationId: "c-1"}); err != nil {
 		t.Fatalf("GetPetByName failed: %v", err)
@@ -1611,14 +1583,13 @@ func TestPetApi_ANullRequiredNullableQueryParameterIsSentAsTheKeyWithAnEmptyValu
 	t.Parallel()
 	t.Run("nullRequiredNullableQueryIsAnEmptyValue", func(t *testing.T) {
 		var query string
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			query = r.URL.RawQuery
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(200)
 			_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 		}))
-		defer server.Close()
-		api := newPetApiForMock(t, server)
+		api := newPetApiForMock(t, server.URL)
 
 		rank := int64(3)
 		if _, err := api.GetPetByNote(context.Background(), &options.GetPetByNoteOptions{Rank: &rank}); err != nil {
@@ -1630,13 +1601,12 @@ func TestPetApi_ANullRequiredNullableQueryParameterIsSentAsTheKeyWithAnEmptyValu
 	})
 	t.Run("binaryBodyIsSentAsRawBytes", func(t *testing.T) {
 		var gotBody []byte
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			gotBody, _ = io.ReadAll(r.Body)
 			w.WriteHeader(200)
 		}))
-		defer server.Close()
 
-		api := newPetApiForMock(t, server)
+		api := newPetApiForMock(t, server.URL)
 		if err := api.SetPetAvatarJpeg(context.Background(), int64(1), petstore.BodyFromReader(strings.NewReader("raw-reader-bytes"))); err != nil {
 			t.Fatalf("SetPetAvatar with a strings.Reader failed: %v", err)
 		}
@@ -1651,14 +1621,13 @@ func TestPetApi_EveryNullRequiredNullableQueryParameterIsSentAsAnEmptyValueInDec
 	t.Parallel()
 	t.Run("everyNullRequiredNullableQueryIsSentInOrder", func(t *testing.T) {
 		var query string
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			query = r.URL.RawQuery
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(200)
 			_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 		}))
-		defer server.Close()
-		api := newPetApiForMock(t, server)
+		api := newPetApiForMock(t, server.URL)
 
 		if _, err := api.GetPetByNote(context.Background(), &options.GetPetByNoteOptions{}); err != nil {
 			t.Fatalf("GetPetByNote failed: %v", err)
@@ -1669,12 +1638,11 @@ func TestPetApi_EveryNullRequiredNullableQueryParameterIsSentAsAnEmptyValueInDec
 	})
 	t.Run("perCallHeaderIsSentWithThatCall", func(t *testing.T) {
 		var got string
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			got = r.Header.Get("X-Per-Call")
 			w.Header().Set("Content-Type", "application/json")
 			_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 		}))
-		defer server.Close()
 		client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 		if err != nil {
 			t.Fatal(err)
@@ -1695,14 +1663,13 @@ func TestPetApi_ANonNullRequiredNullableQueryParameterIsSentWithItsValue(t *test
 	t.Parallel()
 	t.Run("nonNullRequiredNullableQueryIsSentWithItsValue", func(t *testing.T) {
 		var query string
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			query = r.URL.RawQuery
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(200)
 			_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 		}))
-		defer server.Close()
-		api := newPetApiForMock(t, server)
+		api := newPetApiForMock(t, server.URL)
 
 		note := "a b"
 		rank := int64(3)
@@ -1714,10 +1681,9 @@ func TestPetApi_ANonNullRequiredNullableQueryParameterIsSentWithItsValue(t *test
 		}
 	})
 	t.Run("emptyBodyOnAValueReturnIsATypedApiError", func(t *testing.T) {
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(200)
 		}))
-		defer server.Close()
 		client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 		if err != nil {
 			t.Fatal(err)
@@ -1736,14 +1702,13 @@ func TestPetApi_ANonNullRequiredNullableQueryParameterIsSentWithItsValue(t *test
 func TestPetApi_AnAllowReservedTagValueKeepsReservedCharactersAndPercentEncodesTheHashSign(t *testing.T) {
 	t.Parallel()
 	var query string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		query = r.URL.RawQuery
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	revision := "v1.0/beta:rc1#frag"
 	if _, err := api.GetPetTag(context.Background(), int64(5), "cute", &options.GetPetTagOptions{Revision: &revision}); err != nil {
@@ -1778,14 +1743,13 @@ func TestPetApi_GetExternalPetInfoUsesThePerOperationServer(t *testing.T) {
 func TestPetApi_DownloadingABinaryMockReturnsTheBytes(t *testing.T) {
 	t.Parallel()
 	binaryData := []byte{0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A}
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.WriteHeader(200)
 		_, _ = w.Write(binaryData)
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	result, err := api.GetPetAvatarWithHTTPInfo(context.Background(), int64(1))
 	if err != nil {
@@ -1802,7 +1766,7 @@ func TestPetApi_DownloadingABinaryMockReturnsTheBytes(t *testing.T) {
 func TestPetApi_UploadingAMultipartMockSendsThePartsAndReturnsTheResult(t *testing.T) {
 	t.Parallel()
 	var method, path, part string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		method, path = r.Method, r.URL.Path
 		if file, _, err := r.FormFile("file"); err == nil {
 			content, _ := io.ReadAll(file)
@@ -1812,9 +1776,8 @@ func TestPetApi_UploadingAMultipartMockSendsThePartsAndReturnsTheResult(t *testi
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"code":200,"type":"","message":"success"}`))
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	result, err := api.UploadPetCertificate(context.Background(), int64(1), &options.UploadPetCertificateOptions{File: petstore.BodyFromBytes([]byte("fake-cert"))})
 	if err != nil {
@@ -1837,7 +1800,7 @@ func TestPetApi_AModelSentAsAMultipartPartDeclaresTheApplicationJsonMediaType(t 
 	t.Parallel()
 	var metadataPartContentType string
 	var sawMetadataPart bool
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, params, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 		if err == nil {
 			if boundary, ok := params["boundary"]; ok {
@@ -1858,9 +1821,8 @@ func TestPetApi_AModelSentAsAMultipartPartDeclaresTheApplicationJsonMediaType(t 
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`[]`))
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 	f := newTempFile(t, "photo1")
 	caption := "Test photo"
 	metadata := models.NewPhotoMetadata()
@@ -1893,7 +1855,7 @@ func TestPetApi_MultipartModelPartUsesWireKeys(t *testing.T) {
 	t.Parallel()
 	var metadataPartBody string
 	var sawMetadataPart bool
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, params, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 		if err == nil {
 			if boundary, ok := params["boundary"]; ok {
@@ -1915,9 +1877,8 @@ func TestPetApi_MultipartModelPartUsesWireKeys(t *testing.T) {
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`[]`))
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 	f := newTempFile(t, "photo1")
 
 	isPrimary := true
@@ -1988,7 +1949,7 @@ func TestPetApi_MultipartFilePartContentTypeFromExtension(t *testing.T) {
 	t.Parallel()
 	var filePartContentType, filePartFileName string
 	var sawFilePart bool
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, params, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 		if err == nil {
 			if boundary, ok := params["boundary"]; ok {
@@ -2010,9 +1971,8 @@ func TestPetApi_MultipartFilePartContentTypeFromExtension(t *testing.T) {
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`[]`))
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	// A *BodySource carries no file name (D234): the part takes the field name
 	// as its filename, and its Content-Type comes from that name's extension,
@@ -2039,14 +1999,13 @@ func TestPetApi_MultipartFilePartContentTypeFromExtension(t *testing.T) {
 // bhv: transport091
 func TestPetApi_TheSDKLeavesACallerSuppliedFileOrUploadStreamOpenAfterSendingTheRequest(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.Copy(io.Discard, r.Body)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`[]`))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	body := newTempFile(t, "raw-bytes")
 	if err := api.SetPetAvatarJpeg(context.Background(), int64(1), petstore.BodyFromReader(body)); err != nil {
@@ -2071,12 +2030,11 @@ func TestPetApi_TheSDKLeavesACallerSuppliedFileOrUploadStreamOpenAfterSendingThe
 func TestPetApi_ANullRequiredQueryParameterRaisesTheLanguagesArgumentErrorNamingTheParameter(t *testing.T) {
 	t.Parallel()
 	requests := 0
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requests++
 		w.WriteHeader(http.StatusOK)
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	_, err := api.GetPetByName(context.Background(), "rex", &options.GetPetByNameOptions{XCorrelationId: "c-1"})
 	if !errors.Is(err, petstore.ErrMissingRequiredParameter) {
@@ -2093,12 +2051,11 @@ func TestPetApi_ANullRequiredQueryParameterRaisesTheLanguagesArgumentErrorNaming
 func TestPetApi_GetPetByNameRefusesAnEmptyRequiredHeaderBeforeSending(t *testing.T) {
 	t.Parallel()
 	requests := 0
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requests++
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	_, err := api.GetPetByName(context.Background(), "rex", &options.GetPetByNameOptions{Category: "c"})
 	if !errors.Is(err, petstore.ErrMissingRequiredParameter) {
@@ -2125,12 +2082,11 @@ func TestPetApi_GetPetByNameRefusesAnEmptyRequiredHeaderBeforeSending(t *testing
 func TestPetApi_GetPetSummaryRefusesAnEmptyRequiredCookieBeforeSending(t *testing.T) {
 	t.Parallel()
 	requests := 0
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requests++
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	_, err := api.GetPetSummary(context.Background(), int64(1), civil.Date{Year: 2024, Month: 1, Day: 15}, &options.GetPetSummaryOptions{Session: ""})
 	if !errors.Is(err, petstore.ErrMissingRequiredParameter) {
@@ -2145,7 +2101,7 @@ func TestPetApi_GetPetSummaryRefusesAnEmptyRequiredCookieBeforeSending(t *testin
 func TestPetApi_UploadFieldAcceptsAnIoReader(t *testing.T) {
 	t.Parallel()
 	var gotFile string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, params, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 		if err == nil {
 			mr := multipart.NewReader(r.Body, params["boundary"])
@@ -2164,9 +2120,8 @@ func TestPetApi_UploadFieldAcceptsAnIoReader(t *testing.T) {
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`[]`))
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 	metadata := models.NewPhotoMetadata()
 	_, _ = api.AddPetPhotos(context.Background(), int64(1), &options.AddPetPhotosOptions{
 		Files:    []*petstore.BodySource{petstore.BodyFromReader(bytes.NewReader([]byte("in-memory-photo")))},
@@ -2180,14 +2135,13 @@ func TestPetApi_UploadFieldAcceptsAnIoReader(t *testing.T) {
 // bhv: operations037
 func TestPetApi_ErrorHandlingReturnsANotFoundErrorForAMissingPet(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(404)
 		_, _ = w.Write([]byte(`{"message":"Pet not found"}`))
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	_, err := api.GetPetById(context.Background(), int64(99999), nil)
 	if err == nil {
@@ -2206,13 +2160,12 @@ func TestPetApi_ErrorHandlingReturnsANotFoundErrorForAMissingPet(t *testing.T) {
 // bhv: operations038
 func TestPetApi_ErrorHandlingRaisesTheServerErrorForAFailingPetCall(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(500)
 		_, _ = w.Write([]byte(`{"message":"Internal server error"}`))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	_, err := api.GetPetById(context.Background(), int64(1), nil)
 	var serverErr *pkgerrors.InternalServerErrorException
@@ -2231,14 +2184,13 @@ func TestPetApi_ErrorHandlingRaisesTheServerErrorForAFailingPetCall(t *testing.T
 // bhv: operations036
 func TestPetApi_AnEmptyBodyOnAnOperationThatReturnsAValueRaisesAnAPIError(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		// Intentionally write no body.
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	_, err := api.GetPetById(context.Background(), int64(1), nil)
 	if err == nil {
@@ -2267,13 +2219,12 @@ func TestPetApi_AnEmptyBodyOnAnOperationThatReturnsAValueRaisesAnAPIError(t *tes
 func TestPetApi_AnOperationNoSchemeCredentialMatchesUsesTheClientLevelAuthenticator(t *testing.T) {
 	t.Parallel()
 	var capturedAuth string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		capturedAuth = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 	}))
-	defer server.Close()
 
 	config := petstore.NewConfigurationBuilder().BaseURL(server.URL).Build()
 	api := petstore.NewPetApi(petstore.NewDefaultApiClient(nil), config, &perCallPetAuth{}, petstore.Credentials{})
@@ -2292,13 +2243,12 @@ func TestPetApi_AnOperationNoSchemeCredentialMatchesUsesTheClientLevelAuthentica
 func TestPetApi_ACredentialHeldForASchemeTheOperationDoesNotNameIsNeverSent(t *testing.T) {
 	t.Parallel()
 	var gotAuth, gotQuery string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotAuth, gotQuery = r.Header.Get("Authorization"), r.URL.RawQuery
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	query, err := auth.NewApiKeyQueryAuthenticator(server.URL, "query-key")
 	if err != nil {
 		t.Fatal(err)
@@ -2327,13 +2277,12 @@ func TestPetApi_ACredentialHeldForASchemeTheOperationDoesNotNameIsNeverSent(t *t
 func TestPetApi_AddPetUsesTheClientCredentialsWhenNoSchemeCredentialIsHeld(t *testing.T) {
 	t.Parallel()
 	var capturedAuth string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		capturedAuth = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	config := petstore.NewConfigurationBuilder().
 		BaseURL(server.URL).
 		DefaultHeader("Authorization", "Bearer default-token").
@@ -2357,13 +2306,12 @@ func TestPetApi_AddPetUsesTheClientCredentialsWhenNoSchemeCredentialIsHeld(t *te
 func TestPetApi_AddPetUsesTheCredentialOfTheSchemeTheSpecRequires(t *testing.T) {
 	t.Parallel()
 	var gotAuth, gotQuery string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotAuth, gotQuery = r.Header.Get("Authorization"), r.URL.RawQuery
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	bearer, err := auth.NewPetStoreBearerAuthenticator(server.URL, "bearer-token")
 	if err != nil {
 		t.Fatal(err)
@@ -2396,13 +2344,12 @@ func TestPetApi_AddPetUsesTheCredentialOfTheSchemeTheSpecRequires(t *testing.T) 
 func TestPetApi_NewTakesTheCredentialsOfEachScheme(t *testing.T) {
 	t.Parallel()
 	var gotAuth string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotAuth = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	bearer, err := auth.NewPetStoreBearerAuthenticator(server.URL, "group-token")
 	if err != nil {
 		t.Fatal(err)
@@ -2425,13 +2372,12 @@ func TestPetApi_NewTakesTheCredentialsOfEachScheme(t *testing.T) {
 func TestPetApi_TestAddPetUsesTheFirstDeclaredSchemeTheClientHoldsACredentialFor(t *testing.T) {
 	t.Parallel()
 	var gotKey, gotAuth string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotKey, gotAuth = r.Header.Get("X-API-Key"), r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	bearer, _ := auth.NewPetStoreBearerAuthenticator(server.URL, "bearer-token")
 	header, _ := auth.NewApiKeyHeaderAuthenticator(server.URL, "header-key")
 	client, err := petstore.NewClientWithCredentials(server.URL, petstore.Credentials{PetStoreBearer: bearer, ApiKeyHeader: header}, nil)
@@ -2454,7 +2400,7 @@ func TestPetApi_TestAddPetUsesTheFirstDeclaredSchemeTheClientHoldsACredentialFor
 func TestPetApi_EachAPIGroupOfAClientHoldsTheDefaultAndSchemeCredentialsItWasBuiltWith(t *testing.T) {
 	t.Parallel()
 	var petKey, storeAuth, storeKey string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		if strings.HasPrefix(r.URL.Path, "/store/audit") {
@@ -2465,7 +2411,6 @@ func TestPetApi_EachAPIGroupOfAClientHoldsTheDefaultAndSchemeCredentialsItWasBui
 		petKey = r.Header.Get("X-API-Key")
 		_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	bearer, _ := auth.NewPetStoreBearerAuthenticator(server.URL, "bearer-token")
 	header, _ := auth.NewApiKeyHeaderAuthenticator(server.URL, "header-key")
 	client, err := petstore.NewClientWithCredentials(server.URL, petstore.Credentials{PetStoreBearer: bearer, ApiKeyHeader: header}, nil)
@@ -2490,13 +2435,12 @@ func TestPetApi_EachAPIGroupOfAClientHoldsTheDefaultAndSchemeCredentialsItWasBui
 func TestPetApi_AnAlternativeWhoseRequirementNamesTwoSchemesSendsTheCredentialsOfBoth(t *testing.T) {
 	t.Parallel()
 	var gotAuth, gotKey string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotAuth, gotKey = r.Header.Get("Authorization"), r.Header.Get("X-API-Key")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"code":1}`))
 	}))
-	defer server.Close()
 	bearer, _ := auth.NewPetStoreBearerAuthenticator(server.URL, "bearer-token")
 	header, _ := auth.NewApiKeyHeaderAuthenticator(server.URL, "header-key")
 	client, err := petstore.NewClientWithCredentials(server.URL, petstore.Credentials{PetStoreBearer: bearer, ApiKeyHeader: header}, nil)
@@ -2518,13 +2462,12 @@ func TestPetApi_AnAlternativeWhoseRequirementNamesTwoSchemesSendsTheCredentialsO
 func TestPetApi_ADeclaredMultipartContentTypeOtherThanFormDataReachesTheTransportUnchanged(t *testing.T) {
 	t.Parallel()
 	var gotType string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotType = r.Header.Get("Content-Type")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"code":1}`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -2549,13 +2492,12 @@ func TestPetApi_ADeclaredMultipartContentTypeOtherThanFormDataReachesTheTranspor
 func TestPetApi_AnOperationThatDeclaresNoSecurityRequirementSendsNoCredentialOnTheWire(t *testing.T) {
 	t.Parallel()
 	var gotAuth string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotAuth = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{}`))
 	}))
-	defer server.Close()
 	bearer, _ := auth.NewPetStoreBearerAuthenticator(server.URL, "bearer-token")
 	client, err := petstore.NewClientWithCredentials(server.URL, petstore.Credentials{PetStoreBearer: bearer}, nil)
 	if err != nil {
@@ -2587,13 +2529,12 @@ func TestPetApi_AClientWithNoHostOrAnEmptyTokenIsRefusedAtConstruction(t *testin
 func TestPetApi_AddingAPetUsesTheConfiguredCredentials(t *testing.T) {
 	t.Parallel()
 	var capturedAuth string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		capturedAuth = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 	}))
-	defer server.Close()
 
 	config := petstore.NewConfigurationBuilder().
 		BaseURL(server.URL).
@@ -2630,7 +2571,7 @@ func TestPetApi_AddingAPetUsesTheConfiguredCredentials(t *testing.T) {
 // bhv: operations086
 func TestPetApi_UnsecuredOperationOptionsHasNoAuthField(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if got := r.Header.Get("Authorization"); got != "" {
 			t.Errorf("unsecured GetPetById sent an Authorization header: %q", got)
 		}
@@ -2638,7 +2579,6 @@ func TestPetApi_UnsecuredOperationOptionsHasNoAuthField(t *testing.T) {
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 	}))
-	defer server.Close()
 
 	config := petstore.NewConfigurationBuilder().BaseURL(server.URL).Build()
 	client := petstore.NewDefaultApiClient(nil)
@@ -2664,13 +2604,12 @@ func TestPetApi_UnsecuredOperationOptionsHasNoAuthField(t *testing.T) {
 func TestPetApi_DeletePetCookieParamWithCRLFFailsClosed(t *testing.T) {
 	t.Parallel()
 	var called bool
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		called = true
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	for _, bad := range []string{"abc\r\ndef", "abc\ndef", "abc\rdef", "abc\x00def"} {
 		injected := bad
@@ -2699,13 +2638,12 @@ func TestPetApi_DeletePetSendsALegalCookieValueRaw(t *testing.T) {
 	t.Parallel()
 	var sawCookie string
 	var hits int
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		sawCookie = r.Header.Get("Cookie")
 		hits++
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	for _, ok := range []string{"abc123", "a%20b%3Bc", "a=b", "x/y:z"} {
 		value := ok
@@ -2735,13 +2673,12 @@ func TestPetApi_DeletePetSendsALegalCookieValueRaw(t *testing.T) {
 func TestPetApi_DeletePetCookieParamWithACharacterOutsideCookieOctetFailsBeforeSending(t *testing.T) {
 	t.Parallel()
 	var sawCookie string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		sawCookie = r.Header.Get("Cookie")
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 	good := "session-abc123"
 	if err := api.DeletePet(context.Background(), int64(1), &options.DeletePetOptions{ApiKey: &good}); err != nil {
 		t.Fatalf("DeletePet failed for a valid cookie value: %v", err)
@@ -2759,15 +2696,14 @@ func TestPetApi_DeletePetCookieParamWithACharacterOutsideCookieOctetFailsBeforeS
 // bhv: operations127
 func TestPetApi_AMalformed2xxBodyFailsWithASerializationErrorInsteadOfReturningTheRawString(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		// Truncated / malformed JSON for a 2xx response.
 		_, _ = w.Write([]byte(`{"id":1,"name":"Rex","photoUrls":[`))
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	_, err := api.GetPetById(context.Background(), int64(1), nil)
 	if err == nil {
@@ -2963,20 +2899,19 @@ func TestPetApi_DeprecatedOperationsParametersAndModelsCarryTheDeprecationMarker
 func TestPetApi_AddPetTreatmentSendsTheChosenAnyOfVariantAsTheBody(t *testing.T) {
 	t.Parallel()
 	var body string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		raw, _ := io.ReadAll(r.Body)
 		body = string(raw)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"drugName":"Amoxicillin","dosage":"250mg"}`))
 	}))
-	defer server.Close()
 
 	var treatment models.PetTreatment
 	if err := json.Unmarshal([]byte(`{"drugName":"Amoxicillin","dosage":"250mg"}`), &treatment); err != nil {
 		t.Fatalf("failed to build the request body: %v", err)
 	}
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 	result, err := api.AddPetTreatment(context.Background(), int64(7), treatment, nil)
 	if err != nil {
 		t.Fatalf("AddPetTreatment failed: %v", err)
@@ -2996,14 +2931,13 @@ func TestPetApi_AddPetTreatmentSendsTheChosenAnyOfVariantAsTheBody(t *testing.T)
 // bhv: operations130
 func TestPetApi_AMalformed2xxJSONBodyPropagatesTheDeserializationError(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{ not json`))
 	}))
-	defer server.Close()
 
-	_, err := newPetApiForMock(t, server).GetPetById(context.Background(), int64(1), nil)
+	_, err := newPetApiForMock(t, server.URL).GetPetById(context.Background(), int64(1), nil)
 	var serErr *pkgerrors.SerializationException
 	if !errors.As(err, &serErr) {
 		t.Fatalf("expected the deserialization error to propagate as *SerializationException, got %T: %v", err, err)
@@ -3044,7 +2978,7 @@ func TestPetApi_AnErrorResponseIsThrownAsTheExceptionClassForItsStatusThroughThe
 func TestPetApi_MultipartPartsAreSentInDeclarationOrder(t *testing.T) {
 	t.Parallel()
 	var names []string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, params, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 		if err == nil {
 			mr := multipart.NewReader(r.Body, params["boundary"])
@@ -3060,11 +2994,10 @@ func TestPetApi_MultipartPartsAreSentInDeclarationOrder(t *testing.T) {
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{}`))
 	}))
-	defer server.Close()
 
 	notes := "n"
 	isPrimary := true
-	_, _ = newPetApiForMock(t, server).UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{
+	_, _ = newPetApiForMock(t, server.URL).UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{
 		File:      petstore.BodyFromReader(newTempFile(t, "document-content")),
 		Notes:     &notes,
 		IsPrimary: &isPrimary,
@@ -3079,13 +3012,12 @@ func TestPetApi_MultipartPartsAreSentInDeclarationOrder(t *testing.T) {
 func TestPetApi_AnOperationUsesTheFirstSchemeOfItsSecurityRequirementThatTheClientHolds(t *testing.T) {
 	t.Parallel()
 	var gotKey, gotAuth string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotKey, gotAuth = r.Header.Get("X-API-Key"), r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"x","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	bearer, _ := auth.NewPetStoreBearerAuthenticator(server.URL, "bearer-token")
 	client, err := petstore.NewClientWithCredentials(server.URL, petstore.Credentials{PetStoreBearer: bearer}, nil)
 	if err != nil {
@@ -3186,15 +3118,14 @@ func TestPetApi_AFakeRaisesTheSDKTypedErrorFromAnOperationAsTheRealClientDoes(t 
 	t.Parallel()
 	typed := &pkgerrors.NotFoundException{ClientException: pkgerrors.ClientException{ApiException: *pkgerrors.NewApiException(404, "not found", "", petstore.NewResponseHeaders(nil), nil, nil)}}
 	fake := &recordingPetApi{err: typed}
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(404)
 		_, _ = w.Write([]byte(`{"message":"not found"}`))
 	}))
-	defer server.Close()
 
 	_, fakeErr := lookupPet(fake, 1)
-	_, realErr := lookupPet(newPetApiForMock(t, server), 1)
+	_, realErr := lookupPet(newPetApiForMock(t, server.URL), 1)
 
 	if got := classifyLookupError(fakeErr); got != "not found" {
 		t.Errorf("expected the typed handler to run for the fake, got %q", got)
@@ -3248,13 +3179,12 @@ func TestPetApi_CallingAnOperationWithoutPerCallOptionsReachesTheFakeWithTheOpti
 func TestPetApi_EachOperationSendsOnlyTheCredentialOfTheSchemeItNames(t *testing.T) {
 	t.Parallel()
 	var gotKey, gotAuth string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotKey, gotAuth = r.Header.Get("X-API-Key"), r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	bearer, _ := auth.NewPetStoreBearerAuthenticator(server.URL, "bearer-token")
 	header, _ := auth.NewApiKeyHeaderAuthenticator(server.URL, "header-key")
 	client, err := petstore.NewClientWithCredentials(server.URL, petstore.Credentials{PetStoreBearer: bearer, ApiKeyHeader: header}, nil)
@@ -3277,13 +3207,12 @@ func TestPetApi_EachOperationSendsOnlyTheCredentialOfTheSchemeItNames(t *testing
 func TestPetApi_AnOperationsSchemeCredentialReplacesTheDefaultAuthorizationHeader(t *testing.T) {
 	t.Parallel()
 	var gotAuth string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotAuth = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	bearer, _ := auth.NewPetStoreBearerAuthenticator(server.URL, "scheme-token")
 	opts, err := petstore.NewTransportOptionsBuilder().DefaultHeader("Authorization", "Bearer default-token").Build()
 	if err != nil {
@@ -3309,13 +3238,12 @@ func TestPetApi_AnOperationsSchemeCredentialReplacesTheDefaultAuthorizationHeade
 func TestPetApi_AnOperationThatInheritsDocumentLevelSecuritySendsTheClientsAuthenticator(t *testing.T) {
 	t.Parallel()
 	var gotAuth string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotAuth = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "client-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3333,13 +3261,12 @@ func TestPetApi_AnOperationThatInheritsDocumentLevelSecuritySendsTheClientsAuthe
 func TestPetApi_WithSeveralSchemesTheClientUsesTheFirstItHoldsAndSendsNoneWhenItHoldsNone(t *testing.T) {
 	t.Parallel()
 	var gotKey, gotAuth string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotKey, gotAuth = r.Header.Get("X-API-Key"), r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	bearer, _ := auth.NewPetStoreBearerAuthenticator(server.URL, "bearer-token")
 	admin, _ := auth.NewAdminBasicAuthenticator(server.URL, "admin", "secret")
 
@@ -3377,12 +3304,11 @@ func TestPetApi_WithSeveralSchemesTheClientUsesTheFirstItHoldsAndSendsNoneWhenIt
 func TestPetApi_ARequestWithNoBodySendsNoContentTypeHeaderWhateverTheDefaultHeadersCase(t *testing.T) {
 	t.Parallel()
 	var got string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		got = r.Header.Get("Content-Type")
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	opts, err := petstore.NewTransportOptionsBuilder().DefaultHeader("content-type", "application/json").Build()
 	if err != nil {
 		t.Fatal(err)
@@ -3406,14 +3332,13 @@ func TestPetApi_ARequestWithNoBodySendsNoContentTypeHeaderWhateverTheDefaultHead
 func TestPetApi_ACallWithAMissingOrNullRequiredParameterRaisesAnArgumentErrorAndSendsNothing(t *testing.T) {
 	t.Parallel()
 	hits := make(chan struct{}, 1)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
 		case hits <- struct{}{}:
 		default:
 		}
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3477,7 +3402,7 @@ func TestPetApi_ACallToAnExternalVariantOperationIsSentToTheURLOfTheGeneratedSer
 func TestPetApi_ADateOnlyParameterIsSentAsABareDateInFormQueryHeaderAndPathPositions(t *testing.T) {
 	t.Parallel()
 	var gotPath, gotQuery, gotReportDate string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPath, gotQuery, gotReportDate = r.URL.EscapedPath(), r.URL.RawQuery, r.Header.Get("Report-Date")
 		w.Header().Set("Content-Type", "application/json")
 		if strings.Contains(r.URL.Path, "summary") {
@@ -3486,7 +3411,6 @@ func TestPetApi_ADateOnlyParameterIsSentAsABareDateInFormQueryHeaderAndPathPosit
 		}
 		_, _ = w.Write([]byte(`[]`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3518,12 +3442,11 @@ func TestPetApi_ADateOnlyParameterIsSentAsABareDateInFormQueryHeaderAndPathPosit
 func TestPetApi_APathParameterIsWrittenUsingTheSerializationStyleTheOperationDeclares(t *testing.T) {
 	t.Parallel()
 	var gotPath string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPath = r.URL.EscapedPath()
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`""`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3542,11 +3465,10 @@ func TestPetApi_APathParameterIsWrittenUsingTheSerializationStyleTheOperationDec
 // bhv: serialization128
 func TestPetApi_AResponseDeclaredAsBytesOrStringIsReturnedUnchangedWhateverItsContentType(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain")
 		_, _ = w.Write([]byte("hello world"))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3564,12 +3486,11 @@ func TestPetApi_AResponseDeclaredAsBytesOrStringIsReturnedUnchangedWhateverItsCo
 func TestPetApi_AnOperationWhoseParametersAreAllOptionalRunsWithNoArgumentsAndSendsNone(t *testing.T) {
 	t.Parallel()
 	var gotQuery string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotQuery = r.URL.RawQuery
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`[]`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3588,10 +3509,9 @@ func TestPetApi_AnOperationWhoseParametersAreAllOptionalRunsWithNoArgumentsAndSe
 // bhv: misc004
 func TestPetApi_CallingAnOperationWithRequiredFieldsAndNoOptionsObjectNamesTheFirstMissingField(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3609,14 +3529,13 @@ func TestPetApi_CallingAnOperationWithRequiredFieldsAndNoOptionsObjectNamesTheFi
 func TestPetApi_AMissingRequiredPathParameterAndOptionsObjectAreNamedAndNothingIsSent(t *testing.T) {
 	t.Parallel()
 	hits := make(chan struct{}, 1)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
 		case hits <- struct{}{}:
 		default:
 		}
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3639,12 +3558,11 @@ func TestPetApi_AMissingRequiredPathParameterAndOptionsObjectAreNamedAndNothingI
 func TestPetApi_ASuppliedRequiredCookieParameterIsSentInTheCookieHeader(t *testing.T) {
 	t.Parallel()
 	var gotCookie string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotCookie = r.Header.Get("Cookie")
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`"ok"`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3664,12 +3582,11 @@ func TestPetApi_ASuppliedRequiredCookieParameterIsSentInTheCookieHeader(t *testi
 func TestPetApi_AnOperationCalledWithoutAnOptionsObjectSendsNoneOfThePerCallHeaders(t *testing.T) {
 	t.Parallel()
 	var gotPerCall string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPerCall = r.Header.Get("X-Per-Call")
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3688,10 +3605,9 @@ func TestPetApi_AnOperationCalledWithoutAnOptionsObjectSendsNoneOfThePerCallHead
 // bhv: misc010
 func TestPetApi_AnOperationWhoseOptionsHaveRequiredFieldsRefusesACallThatOmitsTheOptions(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3708,12 +3624,11 @@ func TestPetApi_AnOperationWhoseOptionsHaveRequiredFieldsRefusesACallThatOmitsTh
 func TestStore_AnOptionsObjectForAnOperationWithNoParametersAcceptsTimeoutHeadersAndRetries(t *testing.T) {
 	t.Parallel()
 	var gotPerCall string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPerCall = r.Header.Get("X-Per-Call")
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"available":1}`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3730,11 +3645,10 @@ func TestStore_AnOptionsObjectForAnOperationWithNoParametersAcceptsTimeoutHeader
 // bhv: misc013
 func TestStore_AnOperationWithNoParametersCanBeCalledWithNoArgumentAndReturnsItsResult(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"available":3}`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3751,11 +3665,10 @@ func TestStore_AnOperationWithNoParametersCanBeCalledWithNoArgumentAndReturnsIts
 // bhv: misc005
 func TestPetApi_AListOperationThatReceivesABareJSONNullBodyRaisesAnAPIError(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`null`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3773,11 +3686,10 @@ func TestPetApi_AListOperationThatReceivesABareJSONNullBodyRaisesAnAPIError(t *t
 // bhv: misc014
 func TestStore_ASuccessResponseWithALiteralNullBodyForAnOperationThatMustReturnOneRaisesAnError(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`null`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3795,12 +3707,11 @@ func TestStore_ASuccessResponseWithALiteralNullBodyForAnOperationThatMustReturnO
 // bhv: results007
 func TestPetApi_AResultReturnsThePayloadRawBodyAndResponseHeadersTogetherExactlyAsSupplied(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("X-Test", "header-value")
 		_, _ = w.Write([]byte(`{"id":5,"name":"Test","photoUrls":[]}`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3820,12 +3731,11 @@ func TestPetApi_AResultReturnsThePayloadRawBodyAndResponseHeadersTogetherExactly
 // bhv: misc048
 func TestStore_ASuccessStatusNoDeclaredResponseNamesDecodesAsTheOperationsUnionReturnType(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(202)
 		_, _ = w.Write([]byte(`{"reservationId":7,"quantity":2}`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3843,11 +3753,10 @@ func TestStore_ASuccessStatusNoDeclaredResponseNamesDecodesAsTheOperationsUnionR
 func TestStore_APerCallRetryBudgetOfZeroIsAcceptedAndANegativeOrFractionalBudgetIsRefused(t *testing.T) {
 	t.Parallel()
 	var hits atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		hits.Add(1)
 		w.WriteHeader(503)
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3867,12 +3776,11 @@ func TestStore_APerCallRetryBudgetOfZeroIsAcceptedAndANegativeOrFractionalBudget
 func TestStore_PerCallHeadersAreAReadOnlyCopyThatLaterChangesToTheCallersMapDoNotReach(t *testing.T) {
 	t.Parallel()
 	var got string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		got = r.Header.Get("X-Per-Call")
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"available":1}`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3913,12 +3821,11 @@ func TestStore_AnInvalidPerCallTimeoutRetryCountOrHeaderSetIsRefusedWithAnArgume
 // bhv: misc079
 func TestStore_OperationsDeclaringDifferentBodyTypesPerSuccessStatusDecodeEachByItsOwnStatus(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(201)
 		_, _ = w.Write([]byte(`{"receiptCode":"C1","expiresAt":"2026-01-02T03:04:05Z"}`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3936,7 +3843,7 @@ func TestStore_OperationsDeclaringDifferentBodyTypesPerSuccessStatusDecodeEachBy
 func TestStore_ABinarySuccessBodyBesideAJSONOneIsTheBytesMemberOfTheUnion(t *testing.T) {
 	t.Parallel()
 	var calls atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		call := calls.Add(1)
 		if call <= 2 {
 			w.Header().Set("Content-Type", "application/octet-stream")
@@ -3950,7 +3857,6 @@ func TestStore_ABinarySuccessBodyBesideAJSONOneIsTheBytesMemberOfTheUnion(t *tes
 		w.WriteHeader(199 + int(call))
 		_, _ = w.Write([]byte(`{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -3978,12 +3884,11 @@ func TestStore_ABinarySuccessBodyBesideAJSONOneIsTheBytesMemberOfTheUnion(t *tes
 // bhv: misc080
 func TestStore_AResponseBodyIsDecodedWithTheSchemaOfItsOwnStatusCodeSoOtherBodiesAreRefused(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"receiptCode":"C1","expiresAt":"2026-01-02T03:04:05Z"}`))
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -4000,13 +3905,12 @@ func TestStore_AResponseBodyIsDecodedWithTheSchemaOfItsOwnStatusCodeSoOtherBodie
 func TestPetApi_ACookieValueAlreadyPercentEncodedByTheCallerReachesTheWireUnchanged(t *testing.T) {
 	t.Parallel()
 	var cookie string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		cookie = r.Header.Get("Cookie")
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 	value := "a%20b"
 	if err := api.DeletePet(context.Background(), int64(1), &options.DeletePetOptions{ApiKey: &value}); err != nil {
 		t.Fatalf("DeletePet failed: %v", err)
@@ -4020,14 +3924,13 @@ func TestPetApi_ACookieValueAlreadyPercentEncodedByTheCallerReachesTheWireUnchan
 func TestPetApi_ARequiredCookieParameterIsSentInTheCookieHeaderWithItsValue(t *testing.T) {
 	t.Parallel()
 	var cookie string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		cookie = r.Header.Get("Cookie")
 		w.Header().Set("Content-Type", "text/plain")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte("summary"))
 	}))
-	defer server.Close()
-	api := newPetApiForMock(t, server)
+	api := newPetApiForMock(t, server.URL)
 
 	if _, err := api.GetPetSummary(context.Background(), int64(7), civil.Date{Year: 2024, Month: 1, Day: 15}, &options.GetPetSummaryOptions{Session: "abc123"}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -4351,7 +4254,7 @@ func TestPetApi_ThePrintedFormOfABuiltRequestShowsNoQueryNoHeaderAndNoBody(t *te
 func TestPetApi_TheWithStreamingResponseMethodReturnsWhenTheHeadersArriveWithTheBodyUnread(t *testing.T) {
 	t.Parallel()
 	release := make(chan struct{})
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("X-Rate", "9")
 		w.WriteHeader(200)
@@ -4360,8 +4263,7 @@ func TestPetApi_TheWithStreamingResponseMethodReturnsWhenTheHeadersArriveWithThe
 		<-release
 		_, _ = w.Write([]byte(`"name":"rex","photoUrls":[]}`))
 	}))
-	defer server.Close()
-	stream, err := newPetApiForMock(t, server).GetPetByIdWithStreamingResponse(context.Background(), 7, nil)
+	stream, err := newPetApiForMock(t, server.URL).GetPetByIdWithStreamingResponse(context.Background(), 7, nil)
 	/* The rest of the body is written only now, so the call did not wait for it. */
 	close(release)
 	if err != nil {
@@ -4380,9 +4282,8 @@ func TestPetApi_TheWithStreamingResponseMethodReturnsWhenTheHeadersArriveWithThe
 // bhv: streaming961
 func TestPetApi_TheWithStreamingResponseMethodRaisesTheTypedErrorOfAStatusOutside2xx(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.NotFoundHandler())
-	defer server.Close()
-	stream, err := newPetApiForMock(t, server).GetPetByIdWithStreamingResponse(context.Background(), 7, nil)
+	server := mount(t, http.NotFoundHandler())
+	stream, err := newPetApiForMock(t, server.URL).GetPetByIdWithStreamingResponse(context.Background(), 7, nil)
 	var notFound *pkgerrors.NotFoundException
 	if !errors.As(err, &notFound) || stream != nil {
 		t.Errorf("expected a NotFoundException and no stream, got %v and %v", err, stream)

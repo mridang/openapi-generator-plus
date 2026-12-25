@@ -141,7 +141,7 @@ final class PetApiTests {
         let client = DefaultApiClient()
         let error = await #expect(throws: NetworkException.self) {
             _ = try await client.sendRequest(
-                method: "GET", url: "http://127.0.0.1:1/unreachable", headers: [:], body: nil)
+                method: "GET", url: refusedOrigin() + "/unreachable", headers: [:], body: nil)
         }
         guard let error else { return }
         #expect(!(error is NetworkTimeoutException))
@@ -2801,13 +2801,14 @@ final class PetApiTests {
     // MARK: - Request controls
 
     /// Answers each request with the next status, the last one from then on, and a pet as the body.
-    private func petServer(_ statuses: [Int] = [200]) throws -> LoopbackServer {
-        return try LoopbackServer { _, position in
+    private func petServer(_ statuses: [Int] = [200], ownOrigin: Bool = false) throws -> LoopbackServer {
+        let answer: @Sendable (LoopbackRequest, Int) -> LoopbackResponse = { _, position in
             LoopbackResponse(
                 status: statuses[min(position, statuses.count) - 1],
                 headers: ["Content-Type": "application/json", "Retry-After-Ms": "0"],
                 body: Data("{\"id\":7,\"name\":\"rex\",\"photoUrls\":[]}".utf8))
         }
+        return try ownOrigin ? LoopbackServer(handler: answer) : LoopbackServer.mount(handler: answer)
     }
 
     /// Counts the calls that a hook sees.
@@ -2898,9 +2899,9 @@ final class PetApiTests {
     // bhv: options963
     @Test("a call with a requestUrl on another origin goes out without the credential")
     func testACallWithARequestUrlOnAnotherOriginGoesOutWithoutTheCredential() async throws {
-        let home = try petServer()
+        let home = try petServer(ownOrigin: true)
         defer { home.stop() }
-        let other = try petServer()
+        let other = try petServer(ownOrigin: true)
         defer { other.stop() }
         _ = try await controlledApi(home).getPetById(
             petId: 7, options: GetPetByIdOptions(requestUrl: other.origin + "/pet/7"))

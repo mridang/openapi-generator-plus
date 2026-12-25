@@ -11,7 +11,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:io' as io;
+import 'dart:typed_data';
 
+import 'package:test/test.dart';
 import 'package:testcontainers_core/testcontainers_core.dart';
 
 late String proxyUrl;
@@ -67,10 +69,17 @@ Future<void> setUpContainers() async {
         '/etc/squid/squid.conf',
         0x1A4,
       )
-      .withNetwork(_network);
+      .withNetwork(_network)
+      /* The ports are open before Squid serves, so readiness is an answer from
+       * the proxy itself: 400 for a request that names no target. */
+      .waitingFor(
+        CompositeWaitStrategy([
+          HttpWaitStrategy(3128).forStatusCode(400),
+          HttpWaitStrategy(3129).forStatusCode(400),
+        ]),
+      );
 
   await _squidContainer.start();
-  await Future<void>.delayed(const Duration(seconds: 3));
 
   final squidHost = await _squidContainer.containerHostIp();
   final squidPort = await _squidContainer.exposedPort(3128);
@@ -137,6 +146,123 @@ Future<void> tearDownContainers() async {
   await _chasmContainer.stop();
   await _squidContainer.stop();
   await _network.remove();
+}
+
+/// The handlers [mount] serves, each under the first path segment it is named by.
+final Map<String, void Function(HttpRequest request)> _mounts = {};
+int _mountCount = 0;
+
+/// The one HTTP server of a test file, started by the first [mount]. It runs in
+/// the root zone, because it outlives the test that starts it.
+final Future<HttpServer> _mountServer = Zone.root.run(() async {
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  server.listen((request) {
+    final path = request.uri.path;
+    final end = path.indexOf('/', 1);
+    final name = end < 0 ? path.substring(1) : path.substring(1, end);
+    final handler = _mounts[name];
+    if (handler == null) {
+      request.response.statusCode = HttpStatus.notFound;
+      unawaited(request.response.close());
+      return;
+    }
+    final rest = end < 0 ? '/' : path.substring(end);
+    handler(_MountedRequest(request, request.uri.replace(path: rest)));
+  });
+  return server;
+});
+
+/// Serves [handler] until the test ends and returns the base URL it answers
+/// under. The handler sees the path as if it had a server of its own, so no
+/// test opens a port or gives one back.
+Future<String> mount(void Function(HttpRequest request) handler) async {
+  final server = await _mountServer;
+  final name = 'mount-${++_mountCount}';
+  _mounts[name] = Zone.current.bindUnaryCallbackGuarded(handler);
+  addTearDown(() => _mounts.remove(name));
+  return 'http://127.0.0.1:${server.port}/$name';
+}
+
+/// A request of the shared server without the path segment of its mount.
+class _MountedRequest extends StreamView<Uint8List> implements HttpRequest {
+  _MountedRequest(this._request, this.uri) : super(_request);
+
+  final HttpRequest _request;
+
+  @override
+  final Uri uri;
+
+  @override
+  Uri get requestedUri => _request.requestedUri.replace(path: uri.path);
+
+  @override
+  X509Certificate? get certificate => _request.certificate;
+
+  @override
+  HttpConnectionInfo? get connectionInfo => _request.connectionInfo;
+
+  @override
+  int get contentLength => _request.contentLength;
+
+  @override
+  List<Cookie> get cookies => _request.cookies;
+
+  @override
+  HttpHeaders get headers => _request.headers;
+
+  @override
+  String get method => _request.method;
+
+  @override
+  bool get persistentConnection => _request.persistentConnection;
+
+  @override
+  String get protocolVersion => _request.protocolVersion;
+
+  @override
+  HttpResponse get response => _request.response;
+
+  @override
+  HttpSession get session => _request.session;
+}
+
+/// A URL of 127.0.0.1 that refuses every connection with the error of the
+/// operating system: one end of an open connection holds its port until the
+/// test ends, so nothing listens on it and nothing can take it.
+Future<String> refusedUrl() async {
+  final holder = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+  addTearDown(holder.close);
+  final held = await Socket.connect(
+    InternetAddress.loopbackIPv4,
+    holder.port,
+    sourceAddress: InternetAddress.loopbackIPv4,
+  );
+  addTearDown(held.destroy);
+  return 'http://127.0.0.1:${held.port}';
+}
+
+/// A URL of 127.0.0.1 on which no TCP handshake completes: the queue of a
+/// listening socket that accepts nothing is full, so a new connection waits.
+Future<String> unansweredUrl() async {
+  final full = await ServerSocket.bind(
+    InternetAddress.loopbackIPv4,
+    0,
+    backlog: 1,
+  );
+  addTearDown(full.close);
+  for (var queued = 0; queued < 100; queued++) {
+    try {
+      final socket = await Socket.connect(
+        InternetAddress.loopbackIPv4,
+        full.port,
+        timeout: const Duration(milliseconds: 250),
+      );
+      addTearDown(socket.destroy);
+    } on SocketException {
+      return 'http://127.0.0.1:${full.port}';
+    }
+  }
+  throw StateError('the queue of a listening socket never filled up');
 }
 
 /// What a [RawServer] does with one connection: [hit] counts the connections

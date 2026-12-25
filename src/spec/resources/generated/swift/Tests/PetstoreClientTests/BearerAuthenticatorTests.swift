@@ -325,8 +325,11 @@ import Testing
   @Test("a passed token provider is used even when the environment holds a token")
   func testAPassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken() async throws {
     let name = "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN"
+    let previous = ProcessInfo.processInfo.environment[name]
     setenv(name, "from-env", 1)
-    defer { unsetenv(name) }
+    defer {
+      if let previous { setenv(name, previous, 1) } else { unsetenv(name) }
+    }
     let auth = PetStoreBearerAuthenticator(
       host: "https://api.example.com", tokenProvider: { "from-provider" })
     #expect(try await auth.authHeaders()["Authorization"] == "Bearer from-provider")

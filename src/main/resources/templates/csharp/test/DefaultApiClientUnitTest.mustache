@@ -3601,10 +3601,11 @@ public class DefaultApiClientUnitTest
     [Trait("bhv", "transport032")]
     public async {{builtin.Task}} ConnectionRefusedRaisesNetworkError()
     {
+        using RefusingPort refusing = new();
         var client = new DefaultApiClient(TransportOptions.Builder().MaxRetries(0).Build());
         var ex = await Assert.ThrowsAsync<{{packageName}}.Errors.NetworkException>(() => client.SendRequestAsync(
             "GET",
-            new {{builtin.Uri}}("http://127.0.0.1:1/never"),
+            new {{builtin.Uri}}(refusing.Url("/never")),
             new Dictionary<string, string>(),
             null
         ));
@@ -3657,6 +3658,7 @@ public class DefaultApiClientUnitTest
     [Trait("bhv", "transport072")]
     public async {{builtin.Task}} ADeadlineThatExpiresDuringConnectionOrBodySendRaisesTheTimeoutErrorNotAConnectionError()
     {
+        using RefusingPort refusing = new();
         using var handler = new SocketsHttpHandler
         {
             ConnectCallback = async (_, cancellationToken) =>
@@ -3679,7 +3681,7 @@ public class DefaultApiClientUnitTest
         var refused = new DefaultApiClient(TransportOptions.Builder().MaxRetries(0).Build());
         var ex = await Assert.ThrowsAsync<{{packageName}}.Errors.NetworkException>(() => refused.SendRequestAsync(
             "GET",
-            new {{builtin.Uri}}("http://127.0.0.1:1/never"),
+            new {{builtin.Uri}}(refusing.Url("/never")),
             new Dictionary<string, string>(),
             null
         ));
@@ -4214,11 +4216,12 @@ public class DefaultApiClientUnitTest
     [Trait("bhv", "errors078")]
     public async {{builtin.Task}} ATransportFailureMessageNeverShowsTheQueryStringOfTheRequestURL()
     {
+        using RefusingPort refusing = new();
         var client = new DefaultApiClient(TransportOptions.Builder().MaxRetries(0).Build());
 
         var ex = await Assert.ThrowsAsync<{{packageName}}.Errors.NetworkException>(() => client.SendRequestAsync(
             "GET",
-            new {{builtin.Uri}}("http://127.0.0.1:1/never?token=SECRET-VALUE"),
+            new {{builtin.Uri}}(refusing.Url("/never?token=SECRET-VALUE")),
             new Dictionary<string, string>(),
             null
         ));
@@ -7984,6 +7987,40 @@ public sealed record Upload(byte[] Bytes, bool Chunked);
 /// number of the connection (1 for the first) and the request head.
 /// </summary>
 public delegate {{builtin.Task}} RawScript(RawServer server, TcpClient socket, int hit, string head);
+
+/// <summary>
+/// The collection of the tests that change something the whole process sees, such as an environment
+/// variable, the default proxy or the trace propagator. It runs after every parallel collection, so no
+/// other test can observe the change.
+/// </summary>
+[CollectionDefinition("ProcessState", DisableParallelization = true)]
+public sealed class ProcessStateGroup
+{
+}
+
+/// <summary>
+/// A port that refuses every connection: its socket is bound, so no other process gets the port, and
+/// it never listens.
+/// </summary>
+public sealed class RefusingPort : IDisposable
+{
+    private readonly Socket _socket = new(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+
+    /// <summary>Takes a free port.</summary>
+    public RefusingPort()
+    {
+        _socket.Bind(new IPEndPoint(IPAddress.Loopback, 0));
+    }
+
+    /// <summary>The URL of <paramref name="path"/> on this port.</summary>
+    public string Url(string path)
+    {
+        return "http://127.0.0.1:" + ((IPEndPoint)_socket.LocalEndPoint!).Port + path;
+    }
+
+    /// <inheritdoc/>
+    public void Dispose() => _socket.Dispose();
+}
 
 /// <summary>
 /// An in-process HTTP/1.1 server on a raw socket, so a test can stall a body, cut it

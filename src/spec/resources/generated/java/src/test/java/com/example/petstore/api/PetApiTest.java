@@ -55,6 +55,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -67,6 +68,9 @@ class PetApiTest {
   private PetApi api;
   private PetStoreBearerAuthenticator bearerAuth;
   private AdminBasicAuthenticator basicAuth;
+
+  /** The mounts of the test that have no end of their own. */
+  private final List<ChasmContainer.Mount> mounts = new java.util.ArrayList<>();
 
   @BeforeEach
   void setUp() {
@@ -84,6 +88,11 @@ class PetApiTest {
             config,
             null,
             Map.of("petStoreBearer", bearerAuth, "adminBasic", basicAuth));
+  }
+
+  @AfterEach
+  void unmount() {
+    mounts.forEach(ChasmContainer.Mount::close);
   }
 
   @Test
@@ -463,18 +472,17 @@ class PetApiTest {
   }
 
   private PetApi newPetApiForMock(int status, String contentType, String body) throws Exception {
-    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          byte[] responseBytes = body.getBytes(StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().set("Content-Type", contentType);
-          exchange.sendResponseHeaders(status, responseBytes.length);
-          exchange.getResponseBody().write(responseBytes);
-          exchange.getResponseBody().close();
-        });
-    server.start();
-    String baseUrl = "http://localhost:" + server.getAddress().getPort();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              byte[] responseBytes = body.getBytes(StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().set("Content-Type", contentType);
+              exchange.sendResponseHeaders(status, responseBytes.length);
+              exchange.getResponseBody().write(responseBytes);
+              exchange.getResponseBody().close();
+            });
+    mounts.add(server);
+    String baseUrl = server.url();
     Configuration config = Configuration.builder().baseUrl(baseUrl).build();
     return new PetApi(new DefaultApiClient(), config);
   }
@@ -677,35 +685,33 @@ class PetApiTest {
   void theClientRoutesEachSchemesCredentialOnlyToTheOperationsThatRequireThatScheme()
       throws Exception {
     List<Map<String, String>> sent = new java.util.ArrayList<>();
-    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          Map<String, String> seen = new HashMap<>();
-          seen.put("path", exchange.getRequestURI().getPath());
-          seen.put(
-              "authorization",
-              String.valueOf(exchange.getRequestHeaders().getFirst("Authorization")));
-          synchronized (sent) {
-            sent.add(seen);
-          }
-          byte[] responseBytes =
-              "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}".getBytes(StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().set("Content-Type", "application/json");
-          exchange.sendResponseHeaders(200, responseBytes.length);
-          exchange.getResponseBody().write(responseBytes);
-          exchange.getResponseBody().close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              Map<String, String> seen = new HashMap<>();
+              seen.put("path", exchange.getRequestURI().getPath());
+              seen.put(
+                  "authorization",
+                  String.valueOf(exchange.getRequestHeaders().getFirst("Authorization")));
+              synchronized (sent) {
+                sent.add(seen);
+              }
+              byte[] responseBytes =
+                  "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}".getBytes(StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().set("Content-Type", "application/json");
+              exchange.sendResponseHeaders(200, responseBytes.length);
+              exchange.getResponseBody().write(responseBytes);
+              exchange.getResponseBody().close();
+            });
     try (var client =
-        Client.builder("http://localhost:" + server.getAddress().getPort())
+        Client.builder(server.url())
             .petStoreBearer(new PetStoreBearerAuthenticator("http://ignored", "bearer-1"))
             .adminBasic(new AdminBasicAuthenticator("http://ignored", "admin", "password"))
             .build()) {
       client.pet.addPet(Pet.builder().name("x").photoUrls(Set.of()).build());
       client.pet.deletePet(7L);
     } finally {
-      server.stop(0);
+      server.close();
     }
 
     assertThat(sent).hasSize(2);
@@ -719,25 +725,23 @@ class PetApiTest {
       "a request with no credential is sent with no authorization header and is not refused")
   void requestWithNoCredentialIsSentWithNoAuthorizationHeaderAndIsNotRefused() throws Exception {
     List<String> sent = new java.util.ArrayList<>();
-    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          synchronized (sent) {
-            sent.add(String.valueOf(exchange.getRequestHeaders().getFirst("Authorization")));
-          }
-          byte[] responseBytes =
-              "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}".getBytes(StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().set("Content-Type", "application/json");
-          exchange.sendResponseHeaders(200, responseBytes.length);
-          exchange.getResponseBody().write(responseBytes);
-          exchange.getResponseBody().close();
-        });
-    server.start();
-    try (var client = Client.builder("http://localhost:" + server.getAddress().getPort()).build()) {
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              synchronized (sent) {
+                sent.add(String.valueOf(exchange.getRequestHeaders().getFirst("Authorization")));
+              }
+              byte[] responseBytes =
+                  "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}".getBytes(StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().set("Content-Type", "application/json");
+              exchange.sendResponseHeaders(200, responseBytes.length);
+              exchange.getResponseBody().write(responseBytes);
+              exchange.getResponseBody().close();
+            });
+    try (var client = Client.builder(server.url()).build()) {
       client.pet.addPet(Pet.builder().name("x").photoUrls(Set.of()).build());
     } finally {
-      server.stop(0);
+      server.close();
     }
 
     assertThat(sent).containsExactly("null");
@@ -766,20 +770,19 @@ class PetApiTest {
     // credentials configured on the Configuration (the default Authorization
     // header) are all there is. Verify that token reaches the wire.
     final String[] capturedAuthHeader = new String[1];
-    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          capturedAuthHeader[0] = exchange.getRequestHeaders().getFirst("Authorization");
-          byte[] responseBytes =
-              "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}".getBytes(StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().set("Content-Type", "application/json");
-          exchange.sendResponseHeaders(200, responseBytes.length);
-          exchange.getResponseBody().write(responseBytes);
-          exchange.getResponseBody().close();
-        });
-    server.start();
-    String baseUrl = "http://localhost:" + server.getAddress().getPort();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              capturedAuthHeader[0] = exchange.getRequestHeaders().getFirst("Authorization");
+              byte[] responseBytes =
+                  "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}".getBytes(StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().set("Content-Type", "application/json");
+              exchange.sendResponseHeaders(200, responseBytes.length);
+              exchange.getResponseBody().write(responseBytes);
+              exchange.getResponseBody().close();
+            });
+    mounts.add(server);
+    String baseUrl = server.url();
     Configuration defaultConfig =
         Configuration.builder()
             .baseUrl(baseUrl)
@@ -939,22 +942,21 @@ class PetApiTest {
       // Map regardless of the selected content-type.
       final byte[][] capturedBody = new byte[1][];
       final String[] capturedContentType = new String[1];
-      HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
-      server.createContext(
-          "/",
-          exchange -> {
-            capturedContentType[0] = exchange.getRequestHeaders().getFirst("Content-Type");
-            capturedBody[0] = exchange.getRequestBody().readAllBytes();
-            byte[] responseBytes =
-                "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}".getBytes(StandardCharsets.UTF_8);
-            exchange.getResponseHeaders().set("Content-Type", "application/json");
-            exchange.sendResponseHeaders(200, responseBytes.length);
-            exchange.getResponseBody().write(responseBytes);
-            exchange.getResponseBody().close();
-          });
-      server.start();
+      ChasmContainer.Mount server =
+          ChasmContainer.mount(
+              exchange -> {
+                capturedContentType[0] = exchange.getRequestHeaders().getFirst("Content-Type");
+                capturedBody[0] = exchange.getRequestBody().readAllBytes();
+                byte[] responseBytes =
+                    "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
+                        .getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type", "application/json");
+                exchange.sendResponseHeaders(200, responseBytes.length);
+                exchange.getResponseBody().write(responseBytes);
+                exchange.getResponseBody().close();
+              });
       try {
-        String baseUrl = "http://localhost:" + server.getAddress().getPort();
+        String baseUrl = server.url();
         Configuration config = Configuration.builder().baseUrl(baseUrl).build();
         PetApi petApi = new PetApi(new DefaultApiClient(), config);
 
@@ -973,7 +975,7 @@ class PetApiTest {
         assertThat(capturedContentType[0]).doesNotContain("multipart");
         assertThat(capturedContentType[0]).doesNotContain("boundary");
       } finally {
-        server.stop(0);
+        server.close();
       }
     }
   }
@@ -1280,21 +1282,20 @@ class PetApiTest {
   @DisplayName("multipart parts are sent in declaration order")
   void multipartPartsAreSentInDeclarationOrder() throws Exception {
     final byte[][] capturedBody = new byte[1][];
-    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          capturedBody[0] = exchange.getRequestBody().readAllBytes();
-          byte[] responseBytes =
-              "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}".getBytes(StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().set("Content-Type", "application/json");
-          exchange.sendResponseHeaders(200, responseBytes.length);
-          exchange.getResponseBody().write(responseBytes);
-          exchange.getResponseBody().close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              capturedBody[0] = exchange.getRequestBody().readAllBytes();
+              byte[] responseBytes =
+                  "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
+                      .getBytes(StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().set("Content-Type", "application/json");
+              exchange.sendResponseHeaders(200, responseBytes.length);
+              exchange.getResponseBody().write(responseBytes);
+              exchange.getResponseBody().close();
+            });
     try {
-      String baseUrl = "http://localhost:" + server.getAddress().getPort();
+      String baseUrl = server.url();
       Configuration config = Configuration.builder().baseUrl(baseUrl).build();
       PetApi petApi = new PetApi(new DefaultApiClient(), config);
 
@@ -1311,7 +1312,7 @@ class PetApiTest {
       assertThat(documentType).isGreaterThan(file);
       assertThat(notes).isGreaterThan(documentType);
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1399,21 +1400,20 @@ class PetApiTest {
       "a multipart part whose encoding declares a content type sends it after its disposition")
   void multipartPartWhoseEncodingDeclaresAContentTypeSendsItAfterItsDisposition() throws Exception {
     final byte[][] capturedBody = new byte[1][];
-    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          capturedBody[0] = exchange.getRequestBody().readAllBytes();
-          byte[] responseBytes =
-              "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}".getBytes(StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().set("Content-Type", "application/json");
-          exchange.sendResponseHeaders(200, responseBytes.length);
-          exchange.getResponseBody().write(responseBytes);
-          exchange.getResponseBody().close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              capturedBody[0] = exchange.getRequestBody().readAllBytes();
+              byte[] responseBytes =
+                  "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
+                      .getBytes(StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().set("Content-Type", "application/json");
+              exchange.sendResponseHeaders(200, responseBytes.length);
+              exchange.getResponseBody().write(responseBytes);
+              exchange.getResponseBody().close();
+            });
     try {
-      String baseUrl = "http://localhost:" + server.getAddress().getPort();
+      String baseUrl = server.url();
       Configuration config = Configuration.builder().baseUrl(baseUrl).build();
       PetApi petApi = new PetApi(new DefaultApiClient(), config);
 
@@ -1443,7 +1443,7 @@ class PetApiTest {
                   "abc",
                   ""));
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1455,7 +1455,7 @@ class PetApiTest {
   void nestedMultipartPartKeepsThePropertyOrderAndEndsWithItsDelimiterAndABlankLine()
       throws Exception {
     final byte[][] capturedBody = new byte[1][];
-    HttpServer server = startWireCaptureServer(capturedBody);
+    ChasmContainer.Mount server = startWireCaptureServer(capturedBody);
     try {
       var fields = new com.example.petstore.models.Medication("1").toBuilder().dosage("2").build();
       var nested =
@@ -1463,7 +1463,7 @@ class PetApiTest {
       new DefaultApiClient()
           .sendRequest(
               "POST",
-              "http://localhost:" + server.getAddress().getPort(),
+              server.url(),
               Map.of("Content-Type", "multipart/form-data"),
               Map.of(
                   "outer",
@@ -1484,29 +1484,28 @@ class PetApiTest {
                   + inner
                   + "--\r\n\r\n--");
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
-  private static HttpServer startWireCaptureServer(byte[][] capturedBody) throws Exception {
-    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          capturedBody[0] = exchange.getRequestBody().readAllBytes();
-          byte[] responseBytes =
-              "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}".getBytes(StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().set("Content-Type", "application/json");
-          exchange.sendResponseHeaders(200, responseBytes.length);
-          exchange.getResponseBody().write(responseBytes);
-          exchange.getResponseBody().close();
-        });
-    server.start();
+  private static ChasmContainer.Mount startWireCaptureServer(byte[][] capturedBody) {
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              capturedBody[0] = exchange.getRequestBody().readAllBytes();
+              byte[] responseBytes =
+                  "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
+                      .getBytes(StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().set("Content-Type", "application/json");
+              exchange.sendResponseHeaders(200, responseBytes.length);
+              exchange.getResponseBody().write(responseBytes);
+              exchange.getResponseBody().close();
+            });
     return server;
   }
 
-  private static PetApi petApiFor(HttpServer server) {
-    String baseUrl = "http://localhost:" + server.getAddress().getPort();
+  private static PetApi petApiFor(ChasmContainer.Mount server) {
+    String baseUrl = server.url();
     return new PetApi(new DefaultApiClient(), Configuration.builder().baseUrl(baseUrl).build());
   }
 
@@ -1517,7 +1516,7 @@ class PetApiTest {
           + " picks")
   void multipartPartWithAChosenContentTypeSendsThatTypeAsItsContentType() throws Exception {
     final byte[][] capturedBody = new byte[1][];
-    HttpServer server = startWireCaptureServer(capturedBody);
+    ChasmContainer.Mount server = startWireCaptureServer(capturedBody);
     try {
       petApiFor(server)
           .attachPetImage(
@@ -1535,7 +1534,7 @@ class PetApiTest {
                   "",
                   "abc"));
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1546,7 +1545,7 @@ class PetApiTest {
           + " is picked")
   void multipartPartWithNoChosenContentTypeIsSentAsItWasBefore() throws Exception {
     final byte[][] capturedBody = new byte[1][];
-    HttpServer server = startWireCaptureServer(capturedBody);
+    ChasmContainer.Mount server = startWireCaptureServer(capturedBody);
     try {
       petApiFor(server)
           .attachPetImage(
@@ -1562,7 +1561,7 @@ class PetApiTest {
                   "",
                   "abc"));
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1571,7 +1570,7 @@ class PetApiTest {
   @DisplayName("a chosen content type outside the declared list is refused and nothing is sent")
   void chosenContentTypeOutsideTheDeclaredListIsRefusedAndNothingIsSent() throws Exception {
     final byte[][] capturedBody = new byte[1][];
-    HttpServer server = startWireCaptureServer(capturedBody);
+    ChasmContainer.Mount server = startWireCaptureServer(capturedBody);
     try {
       PetApi petApi = petApiFor(server);
 
@@ -1587,7 +1586,7 @@ class PetApiTest {
               "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg");
       assertThat(capturedBody[0]).isNull();
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1597,7 +1596,7 @@ class PetApiTest {
       "a supplied part header with no fixed value is sent on its part after the fixed headers")
   void suppliedPartHeaderIsSentOnItsPartAfterTheFixedHeaders() throws Exception {
     final byte[][] capturedBody = new byte[1][];
-    HttpServer server = startWireCaptureServer(capturedBody);
+    ChasmContainer.Mount server = startWireCaptureServer(capturedBody);
     try {
       petApiFor(server)
           .attachPetImage(
@@ -1618,7 +1617,7 @@ class PetApiTest {
                   "",
                   "hi"));
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1627,7 +1626,7 @@ class PetApiTest {
   @DisplayName("a part header value holding a line break is refused and nothing is sent")
   void partHeaderValueHoldingALineBreakIsRefusedAndNothingIsSent() throws Exception {
     final byte[][] capturedBody = new byte[1][];
-    HttpServer server = startWireCaptureServer(capturedBody);
+    ChasmContainer.Mount server = startWireCaptureServer(capturedBody);
     try {
       PetApi petApi = petApiFor(server);
 
@@ -1644,7 +1643,7 @@ class PetApiTest {
               "Part header 'X-Note-Id' of part 'note' contains a line break or control character");
       assertThat(capturedBody[0]).isNull();
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1653,7 +1652,7 @@ class PetApiTest {
   @DisplayName("a part header the caller does not supply is not sent and the fixed one still is")
   void partHeaderThatIsNotSuppliedIsNotSentAndTheFixedHeaderStillIs() throws Exception {
     final byte[][] capturedBody = new byte[1][];
-    HttpServer server = startWireCaptureServer(capturedBody);
+    ChasmContainer.Mount server = startWireCaptureServer(capturedBody);
     try {
       petApiFor(server)
           .attachPetImage(
@@ -1672,7 +1671,7 @@ class PetApiTest {
                   "",
                   "hi"));
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1685,21 +1684,20 @@ class PetApiTest {
       payload[i] = (byte) (i * 31 + 7);
     }
     final byte[][] capturedBody = new byte[1][];
-    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          capturedBody[0] = exchange.getRequestBody().readAllBytes();
-          byte[] responseBytes =
-              "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}".getBytes(StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().set("Content-Type", "application/json");
-          exchange.sendResponseHeaders(200, responseBytes.length);
-          exchange.getResponseBody().write(responseBytes);
-          exchange.getResponseBody().close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              capturedBody[0] = exchange.getRequestBody().readAllBytes();
+              byte[] responseBytes =
+                  "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
+                      .getBytes(StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().set("Content-Type", "application/json");
+              exchange.sendResponseHeaders(200, responseBytes.length);
+              exchange.getResponseBody().write(responseBytes);
+              exchange.getResponseBody().close();
+            });
     try {
-      String baseUrl = "http://localhost:" + server.getAddress().getPort();
+      String baseUrl = server.url();
       Configuration config = Configuration.builder().baseUrl(baseUrl).build();
       PetApi petApi = new PetApi(new DefaultApiClient(), config);
 
@@ -1732,7 +1730,7 @@ class PetApiTest {
       System.arraycopy(payload, 0, filePart, fileHead.length, payload.length);
       assertThat(capturedBody[0]).containsSequence(filePart);
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1807,27 +1805,22 @@ class PetApiTest {
     java.util.List<String> contentTypes = new java.util.concurrent.CopyOnWriteArrayList<>();
     java.util.List<String> accepts = new java.util.concurrent.CopyOnWriteArrayList<>();
     java.util.List<byte[]> bodies = new java.util.concurrent.CopyOnWriteArrayList<>();
-    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          contentTypes.add(String.valueOf(exchange.getRequestHeaders().getFirst("Content-Type")));
-          accepts.add(String.valueOf(exchange.getRequestHeaders().getFirst("Accept")));
-          bodies.add(exchange.getRequestBody().readAllBytes());
-          byte[] scan = "processed-scan".getBytes(StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().set("Content-Type", "image/png");
-          exchange.sendResponseHeaders(200, scan.length);
-          exchange.getResponseBody().write(scan);
-          exchange.getResponseBody().close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              contentTypes.add(
+                  String.valueOf(exchange.getRequestHeaders().getFirst("Content-Type")));
+              accepts.add(String.valueOf(exchange.getRequestHeaders().getFirst("Accept")));
+              bodies.add(exchange.getRequestBody().readAllBytes());
+              byte[] scan = "processed-scan".getBytes(StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().set("Content-Type", "image/png");
+              exchange.sendResponseHeaders(200, scan.length);
+              exchange.getResponseBody().write(scan);
+              exchange.getResponseBody().close();
+            });
     try {
       PetApi scanApi =
-          new PetApi(
-              new DefaultApiClient(),
-              Configuration.builder()
-                  .baseUrl("http://localhost:" + server.getAddress().getPort())
-                  .build());
+          new PetApi(new DefaultApiClient(), Configuration.builder().baseUrl(server.url()).build());
       byte[] payload = new byte[] {0x52, 0x49, 0x46, 0x46};
 
       try (ByteStream scan =
@@ -1852,7 +1845,7 @@ class PetApiTest {
       assertThat(accepts).containsExactly("*/*", "*/*");
       assertThat(bodies.get(0)).isEqualTo(payload);
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1904,21 +1897,20 @@ class PetApiTest {
     // Primitive multipart fields are text parts with no part Content-Type
     // and the canonical stringify form; never quoted JSON parts.
     final byte[][] capturedBody = new byte[1][];
-    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          capturedBody[0] = exchange.getRequestBody().readAllBytes();
-          byte[] responseBytes =
-              "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}".getBytes(StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().set("Content-Type", "application/json");
-          exchange.sendResponseHeaders(200, responseBytes.length);
-          exchange.getResponseBody().write(responseBytes);
-          exchange.getResponseBody().close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              capturedBody[0] = exchange.getRequestBody().readAllBytes();
+              byte[] responseBytes =
+                  "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
+                      .getBytes(StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().set("Content-Type", "application/json");
+              exchange.sendResponseHeaders(200, responseBytes.length);
+              exchange.getResponseBody().write(responseBytes);
+              exchange.getResponseBody().close();
+            });
     try {
-      String baseUrl = "http://localhost:" + server.getAddress().getPort();
+      String baseUrl = server.url();
       Configuration config = Configuration.builder().baseUrl(baseUrl).build();
       PetApi petApi = new PetApi(new DefaultApiClient(), config);
 
@@ -1938,7 +1930,7 @@ class PetApiTest {
       assertThat(wireText).contains("name=\"takenAt\"\r\n\r\n2024-01-15T10:30:00.000+00:00\r\n");
       assertThat(wireText).contains("name=\"swatch\"\r\n\r\nred\r\n");
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1952,22 +1944,21 @@ class PetApiTest {
     // multipart/form-data envelope with a boundary.
     final byte[][] capturedBody = new byte[1][];
     final String[] capturedContentType = new String[1];
-    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          capturedContentType[0] = exchange.getRequestHeaders().getFirst("Content-Type");
-          capturedBody[0] = exchange.getRequestBody().readAllBytes();
-          byte[] responseBytes =
-              "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}".getBytes(StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().set("Content-Type", "application/json");
-          exchange.sendResponseHeaders(200, responseBytes.length);
-          exchange.getResponseBody().write(responseBytes);
-          exchange.getResponseBody().close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              capturedContentType[0] = exchange.getRequestHeaders().getFirst("Content-Type");
+              capturedBody[0] = exchange.getRequestBody().readAllBytes();
+              byte[] responseBytes =
+                  "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
+                      .getBytes(StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().set("Content-Type", "application/json");
+              exchange.sendResponseHeaders(200, responseBytes.length);
+              exchange.getResponseBody().write(responseBytes);
+              exchange.getResponseBody().close();
+            });
     try {
-      String baseUrl = "http://localhost:" + server.getAddress().getPort();
+      String baseUrl = server.url();
       Configuration config = Configuration.builder().baseUrl(baseUrl).build();
       PetApi petApi = new PetApi(new DefaultApiClient(), config);
 
@@ -1987,7 +1978,7 @@ class PetApiTest {
       assertThat(wireText).contains("Content-Disposition: form-data");
       assertThat(wireText).contains("name=\"file\"");
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -3905,27 +3896,24 @@ class PetApiTest {
   void theWithStreamingResponseMethodReturnsWhenTheHeadersArriveWithTheBodyUnread()
       throws Exception {
     java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
-    HttpServer server =
-        HttpServer.create(new InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          exchange.getResponseHeaders().set("Content-Type", "application/json");
-          exchange.getResponseHeaders().set("X-Rate", "9");
-          exchange.sendResponseHeaders(200, 0);
-          exchange.getResponseBody().write("{\"id\":7,".getBytes(StandardCharsets.UTF_8));
-          exchange.getResponseBody().flush();
-          try {
-            release.await();
-          } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
-          }
-          exchange
-              .getResponseBody()
-              .write("\"name\":\"rex\",\"photoUrls\":[]}".getBytes(StandardCharsets.UTF_8));
-          exchange.close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              exchange.getResponseHeaders().set("Content-Type", "application/json");
+              exchange.getResponseHeaders().set("X-Rate", "9");
+              exchange.sendResponseHeaders(200, 0);
+              exchange.getResponseBody().write("{\"id\":7,".getBytes(StandardCharsets.UTF_8));
+              exchange.getResponseBody().flush();
+              try {
+                release.await();
+              } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+              }
+              exchange
+                  .getResponseBody()
+                  .write("\"name\":\"rex\",\"photoUrls\":[]}".getBytes(StandardCharsets.UTF_8));
+              exchange.close();
+            });
     try (ByteStream stream = petApiFor(server).getPetByIdWithStreamingResponse(7L)) {
       /* The rest of the body is written only now, so the call did not wait for it. */
       release.countDown();
@@ -3935,7 +3923,7 @@ class PetApiTest {
           .isEqualTo("{\"id\":7,\"name\":\"rex\",\"photoUrls\":[]}");
     } finally {
       release.countDown();
-      server.stop(0);
+      server.close();
     }
   }
 

@@ -1,7 +1,21 @@
 defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
-  use ExUnit.Case, async: true
+  # Not async: the tests set the credential variables of the whole VM.
+  use ExUnit.Case, async: false
 
   alias PetstoreClient.Auth.BearerAuthenticator
+
+  setup do
+    saved =
+      Map.new(
+        [
+          "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN",
+          "SWAGGER_PETSTORE_OPEN_API_3_0_UNRELATED_AUTH007"
+        ],
+        fn name -> {name, System.get_env(name)} end
+      )
+
+    on_exit(fn -> System.put_env(saved) end)
+  end
 
   describe "BearerAuthenticator" do
     @tag bhv: "authsecret001"
@@ -58,7 +72,6 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
     test "an environment variable set to an empty value is treated as unset by the implicit authenticator" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
       System.put_env(name, "")
-      on_exit(fn -> System.delete_env(name) end)
 
       assert_raise ArgumentError, ~r/Missing the credential/, fn ->
         BearerAuthenticator.new("https://api.example.com", nil)
@@ -81,7 +94,6 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
     test "a client built without a host or token takes each from the environment when not passed" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
       System.put_env(name, "from-env")
-      on_exit(fn -> System.delete_env(name) end)
 
       auth = BearerAuthenticator.new("https://api.example.com", nil)
       assert BearerAuthenticator.auth_headers(auth)["Authorization"] == "Bearer from-env"
@@ -179,7 +191,6 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
     test "reads the token from the environment when none is passed" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
       System.put_env(name, "from-env")
-      on_exit(fn -> System.delete_env(name) end)
 
       auth = BearerAuthenticator.new("https://api.example.com", nil)
       assert BearerAuthenticator.auth_headers(auth)["Authorization"] == "Bearer from-env"
@@ -195,7 +206,6 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
     test "a passed token provider is used even when the environment holds a token" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
       System.put_env(name, "from-env")
-      on_exit(fn -> System.delete_env(name) end)
 
       auth = BearerAuthenticator.new("https://api.example.com", fn -> "from-provider" end)
       assert BearerAuthenticator.auth_headers(auth)["Authorization"] == "Bearer from-provider"
@@ -205,7 +215,6 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
     test "an explicit token wins over the environment" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
       System.put_env(name, "env-token")
-      on_exit(fn -> System.delete_env(name) end)
 
       auth = BearerAuthenticator.new("https://api.example.com", "explicit-token")
       assert BearerAuthenticator.auth_headers(auth)["Authorization"] == "Bearer explicit-token"
@@ -214,7 +223,6 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
     @tag bhv: "authscheme011"
     test "an empty environment variable of a second bearer scheme counts as unset and fails naming it" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
-      on_exit(fn -> System.delete_env(name) end)
       message = "Missing the credential 'token': pass it, or set the environment variable #{name}"
 
       System.put_env(name, "")
@@ -227,7 +235,6 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
     @tag bhv: "lifecycle013"
     test "fails when the client is built with no token and no variable" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
-      on_exit(fn -> System.delete_env(name) end)
       message = "Missing the credential 'token': pass it, or set the environment variable #{name}"
 
       System.put_env(name, "")
@@ -247,7 +254,6 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
     test "a client built without a token reads it from the environment" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
       System.put_env(name, "env-token")
-      on_exit(fn -> System.delete_env(name) end)
 
       auth = BearerAuthenticator.new("https://api.example.com", nil)
 
@@ -323,7 +329,6 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
     test "an empty environment token counts as unset and construction fails naming the variable" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
       System.put_env(name, "")
-      on_exit(fn -> System.delete_env(name) end)
 
       assert_raise ArgumentError, ~r/#{name}/, fn ->
         BearerAuthenticator.new("https://api.example.com", nil)
@@ -352,7 +357,6 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
     test "the environment variable is read once at construction" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
       System.put_env(name, "first")
-      on_exit(fn -> System.delete_env(name) end)
 
       auth = BearerAuthenticator.new("https://api.example.com", nil)
       System.put_env(name, "second")
@@ -372,7 +376,6 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
     @tag bhv: "auth003"
     test "an empty or unset environment variable counts as no value" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
-      on_exit(fn -> System.delete_env(name) end)
       System.put_env(name, "")
 
       auth = BearerAuthenticator.new("https://api.example.com", "explicit-token")
@@ -389,7 +392,6 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
       other = "SWAGGER_PETSTORE_OPEN_API_3_0_UNRELATED_AUTH007"
       System.delete_env(own)
       System.put_env(other, "not-a-token")
-      on_exit(fn -> System.delete_env(other) end)
 
       assert_raise ArgumentError, ~r/Missing the credential 'token'/, fn ->
         BearerAuthenticator.new("https://api.example.com", nil)
@@ -414,7 +416,6 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
     @tag bhv: "auth022"
     test "an explicit argument wins over the token provider which wins over the environment" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
-      on_exit(fn -> System.delete_env(name) end)
       System.put_env(name, "from-env")
 
       explicit = BearerAuthenticator.new("https://api.example.com", "explicit")
@@ -430,7 +431,6 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
     @tag bhv: "config025"
     test "an empty base URL or token environment value counts as unset and fails naming it" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
-      on_exit(fn -> System.delete_env(name) end)
       System.put_env(name, "")
 
       assert_raise ArgumentError,

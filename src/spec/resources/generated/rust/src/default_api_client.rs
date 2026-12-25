@@ -2572,11 +2572,17 @@ mod tests {
     #[tokio::test]
     /* bhv: errors078 */
     async fn a_transport_failure_message_never_shows_the_query_string_of_the_request_url() {
+        /* A socket that is bound and never listens refuses the connection. */
+        let refused = tokio::net::TcpSocket::new_v4().expect("a socket");
+        refused
+            .bind(std::net::SocketAddr::from(([127, 0, 0, 1], 0)))
+            .expect("failed to bind");
+        let address = refused.local_addr().expect("local address");
         let err = reqwest::Client::new()
-            .get("http://127.0.0.1:1/items?api_key=SECRET")
+            .get(format!("http://{address}/items?api_key=SECRET"))
             .send()
             .await
-            .expect_err("nothing listens on port 1");
+            .expect_err("the connection is refused");
         let boxed = super::transport_error(err);
         let mut text = boxed.to_string();
         let mut source = boxed.source();

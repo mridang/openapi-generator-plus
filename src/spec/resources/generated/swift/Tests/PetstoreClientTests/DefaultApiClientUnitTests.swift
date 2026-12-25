@@ -23,7 +23,11 @@ import Testing
   /* Every server a test started, kept listening until the test ends. */
   private var servers: [LoopbackServer] = []
 
-  /// A client built from the transport options, and the origin of a loopback
+  deinit {
+    for server in servers { server.stop() }
+  }
+
+  /// A client built from the transport options, and the origin of a script on the shared loopback
   /// server that answers every request with what the handler returns.
   private func makeClient(
     transport: TransportOptions? = nil,
@@ -43,10 +47,10 @@ import Testing
   @Test(
     "clearing the proxy with no value removes a proxy set earlier and an empty string is refused")
   func testClearingTheProxyWithNoValueRemovesAProxySetEarlierAndAnEmptyStringIsRefused() throws {
-    let opts = try TransportOptionsBuilder().proxy("http://127.0.0.1:1").proxy(nil).build()
+    let opts = try TransportOptionsBuilder().proxy("http://proxy.invalid").proxy(nil).build()
     #expect(opts.proxy == nil)
     #expect(throws: ConfigurationException.self) {
-      try TransportOptionsBuilder().proxy("http://127.0.0.1:1").proxy("").build()
+      try TransportOptionsBuilder().proxy("http://proxy.invalid").proxy("").build()
     }
   }
 
@@ -94,7 +98,7 @@ import Testing
   @Test("leaves proxy auth header null when no proxy configured")
   func testLeavesProxyAuthHeaderNullWhenNoProxyConfigured() async throws {
     #expect(DefaultApiClient.buildProxyCredential(nil) == nil)
-    let server = try LoopbackServer { _, _ in .ok() }
+    let server = try LoopbackServer.mount { _, _ in .ok() }
     defer { server.stop() }
     let response = try await DefaultApiClient().sendRequest(
       method: "GET", url: server.origin + "/plain", headers: [:], body: nil)
@@ -2575,7 +2579,7 @@ import Testing
   // bhv: transport028
   @Test("a per call timeout replaces the transport timeout")
   func testAPerCallTimeoutReplacesTheTransportTimeout() async throws {
-    let server = try LoopbackServer { _, _ in
+    let server = try LoopbackServer.mount { _, _ in
       LoopbackResponse(
         status: 200, headers: ["Content-Type": "application/json"], body: Data("{}".utf8),
         delay: 1.5)
@@ -2749,7 +2753,7 @@ import Testing
   // bhv: transport002
   @Test("the timeout reaches the transport for this call only")
   func testTheTimeoutReachesTheTransportForThisCallOnly() async throws {
-    let server = try LoopbackServer { _, _ in
+    let server = try LoopbackServer.mount { _, _ in
       LoopbackResponse(
         status: 200, headers: ["Content-Type": "application/json"], body: Data("{}".utf8),
         delay: 1.5)
@@ -2896,7 +2900,7 @@ import Testing
   // bhv: retries019
   @Test("the timeout budget starts afresh for every call")
   func testTheTimeoutBudgetStartsAfreshForEveryCall() async throws {
-    let server = try LoopbackServer { _, _ in
+    let server = try LoopbackServer.mount { _, _ in
       LoopbackResponse(
         status: 200, headers: ["Content-Type": "application/json"], body: Data("{}".utf8),
         delay: 1.0)
@@ -3065,7 +3069,7 @@ import Testing
     async throws
   {
     var paths: [String] = []
-    let server = try scriptedServer { request in
+    let server = try scriptedServer(ownOrigin: true) { request in
       let path = request.url?.path ?? ""
       paths.append(path)
       if path == "/a" {
@@ -3798,7 +3802,7 @@ import Testing
   // bhv: lifecycle020
   @Test("close never closes a caller supplied http client")
   func testCloseNeverClosesACallerSuppliedHttpClient() async throws {
-    let server = try LoopbackServer { _, _ in .ok() }
+    let server = try LoopbackServer.mount { _, _ in .ok() }
     defer { server.stop() }
     let probe = SessionInvalidationProbe()
     let session = URLSession(configuration: .ephemeral, delegate: probe, delegateQueue: nil)

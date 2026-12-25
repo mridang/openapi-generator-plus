@@ -8,9 +8,8 @@ using Xunit;
 
 namespace Test;
 
-/* The environment is process-wide, so every test that sets a variable shares one
- * collection and the runner never executes two of them at the same time. */
-[Collection("Environment")]
+/* The environment is process-wide, so the tests that set a variable never run beside another one. */
+[Collection("ProcessState")]
 public sealed class SchemeAuthenticatorTest
 {
     private const string Host = "https://api.example.com";
