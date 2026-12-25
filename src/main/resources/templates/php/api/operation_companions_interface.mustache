@@ -1,0 +1,28 @@
+
+    /**
+     * Builds the request of {{operationId}} and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body.
+     *
+{{>api/operation_interface_info_doc}}
+{{#vendorExtensions.phpView.streamOptionsTags}}
+     * @param StreamOptions|null $streamOptions The stream settings, or null for the defaults; the request carries the last event id
+{{/vendorExtensions.phpView.streamOptionsTags}}
+     * @return BuiltRequest
+     * @throws \{{invokerPackage}}\Errors\ApiException when the authenticator cannot get its token
+{{>api/operation_doc_deprecated}}
+     */
+    public function {{vendorExtensions.op.asRequestName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}{{{vendorExtensions.phpView.streamOptionsParameter}}}): BuiltRequest;
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+
+    /**
+     * Performs {{operationId}} and returns once the response headers arrive, with the body unread and
+     * undecoded. Read the {@see ByteStream} and close it.
+     *
+{{>api/operation_interface_info_doc}}
+     * @return ByteStream
+     * @throws \{{invokerPackage}}\Errors\ApiException
+{{>api/operation_doc_throws}}
+{{>api/operation_doc_deprecated}}
+     */
+    public function {{vendorExtensions.op.streamingResponseName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ByteStream;
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}

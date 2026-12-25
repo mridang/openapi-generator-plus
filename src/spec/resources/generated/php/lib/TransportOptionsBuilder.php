@@ -26,6 +26,8 @@ use Psr\Clock\ClockInterface;
  * - followRedirects: true
  * - injectRequestId: false
  * - idempotencyHeader: null (no key is added)
+ * - attemptHeader: null (no attempt number is sent)
+ * - compressRequests: false
  * - timeout: 60000 (60 seconds)
  * - idleTimeout: 60000 (60 seconds)
  * - maxResponseBytes: null (no limit)
@@ -70,6 +72,12 @@ final class TransportOptionsBuilder
 
     /** @var string|null The header that carries the generated idempotency key, or null for none. */
     private ?string $idempotencyHeader = null;
+
+    /** @var string|null The header that carries the attempt number, or null for none. */
+    private ?string $attemptHeader = null;
+
+    /** @var bool Whether the serialised request bodies are sent gzipped. */
+    private bool $compressRequests = false;
 
     /** @var int Maximum number of automatic retries (0 disables). */
     private int $maxRetries = 2;
@@ -229,6 +237,40 @@ final class TransportOptionsBuilder
     }
 
     /**
+     * Name the header that carries the number of the attempt, such as `X-Attempt-Number`.
+     *
+     * Every send then carries it: 1 for the first and one more for each retry, so a server can tell a
+     * retry from a first attempt. A header of that name you send yourself, in the default or the
+     * per-call headers, is kept. build() rejects a name that is not a valid header name with an
+     * \InvalidArgumentException.
+     *
+     * @param string|null $attemptHeader the header name, or null to send no number (the default)
+     * @return self this builder
+     */
+    public function attemptHeader(?string $attemptHeader): self
+    {
+        $this->attemptHeader = $attemptHeader;
+        return $this;
+    }
+
+    /**
+     * Set whether the bodies the SDK serialises (JSON, forms and text) are sent gzipped with
+     * `Content-Encoding: gzip`.
+     *
+     * A {@see BodySource}, a multipart body and a call that carries its own `Content-Encoding` header
+     * are never compressed. When the server answers 415, the body is sent once more as it is,
+     * whatever the method; that is not a retry.
+     *
+     * @param bool $compressRequests true to compress, false to send the bodies as they are (the default)
+     * @return self this builder
+     */
+    public function compressRequests(bool $compressRequests): self
+    {
+        $this->compressRequests = $compressRequests;
+        return $this;
+    }
+
+    /**
      * Set the maximum number of automatic retries.
      *
      * A request is retried after a network error that happened before a
@@ -381,6 +423,8 @@ final class TransportOptionsBuilder
             sleeper: $this->sleeper,
             jitter: $this->jitter,
             idempotencyHeader: $this->idempotencyHeader,
+            attemptHeader: $this->attemptHeader,
+            compressRequests: $this->compressRequests,
         );
     }
 }

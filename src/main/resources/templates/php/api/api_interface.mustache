@@ -2,6 +2,7 @@
 namespace {{apiPackage}};
 
 use {{invokerPackage}}\ApiResult;
+use {{invokerPackage}}\BuiltRequest;
 {{#phpFile.byteStreamImports}}
 use {{invokerPackage}}\ByteStream;
 {{/phpFile.byteStreamImports}}
@@ -24,8 +25,8 @@ use {{modelPackage}}\{{.}};
 {{#phpFile.groups}}
 /**
  * Contract of {@see {{classname}}}: every operation of the {{baseName}} API group and its
- * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
- * your own tests.
+ * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to
+ * substitute a hand-written fake in your own tests.
  */
 interface {{apiInterfaceName}}
 {
@@ -49,8 +50,8 @@ interface {{apiInterfaceName}}
 {{#vendorExtensions.phpView.voidMethods}}
     public function {{operationId}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): void;
 {{/vendorExtensions.phpView.voidMethods}}
-
 {{#vendorExtensions.phpView.resultMethods}}
+
     /**
 {{>api/operation_interface_info_doc}}
      * @return ApiResult<{{{vendorExtensions.phpDocReturnType}}}>
@@ -60,11 +61,8 @@ interface {{apiInterfaceName}}
      */
     public function {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult;
 {{/vendorExtensions.phpView.resultMethods}}
-{{#vendorExtensions.phpView.paged}}
-
-{{>api/operation_pages_interface}}
-{{/vendorExtensions.phpView.paged}}
 {{#vendorExtensions.phpView.voidMethods}}
+
     /**
 {{>api/operation_interface_info_doc}}
      * @return ApiResult<null>
@@ -74,6 +72,11 @@ interface {{apiInterfaceName}}
      */
     public function {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult;
 {{/vendorExtensions.phpView.voidMethods}}
+{{>api/operation_companions_interface}}
+{{#vendorExtensions.phpView.paged}}
+
+{{>api/operation_pages_interface}}
+{{/vendorExtensions.phpView.paged}}
 {{#vendorExtensions.phpView.separators}}
 
 {{/vendorExtensions.phpView.separators}}

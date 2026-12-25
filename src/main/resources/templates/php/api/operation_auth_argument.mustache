@@ -1,5 +1,5 @@
 {{#vendorExtensions.phpView.authenticatedNotes}}
-            /* The security requirement is passed below as scheme ids; null lets
+            /* The security requirement is given below as scheme ids; null lets
              * BaseApi pick the credential of the scheme the operation requires. */
 {{/vendorExtensions.phpView.authenticatedNotes}}
 {{#vendorExtensions.phpView.anonymousNotes}}
@@ -7,4 +7,4 @@
              * sentinel so BaseApi suppresses the client credential instead
              * of falling back to it. */
 {{/vendorExtensions.phpView.anonymousNotes}}
-            {{{vendorExtensions.phpView.authArgument}}},
+            'auth' => {{{vendorExtensions.phpView.authArgument}}},
