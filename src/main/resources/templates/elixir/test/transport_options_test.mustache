@@ -687,6 +687,28 @@ defmodule {{moduleName}}.TransportOptionsTest do
                  fn -> {{moduleName}}.TransportOptions.new(idempotency_header: 5) end
   end
 
+  @tag bhv: "retries962"
+  test "an attempt header is off by default and a name that is not a valid header name is refused" do
+    off = {{moduleName}}.TransportOptions.new()
+    assert off.attempt_header == nil
+    assert off.compress_requests == false
+
+    on = {{moduleName}}.TransportOptions.new(attempt_header: "{{{requestControls.exampleAttemptHeader}}}", compress_requests: true)
+    assert on.attempt_header == "{{{requestControls.exampleAttemptHeader}}}"
+    assert inspect(on) =~ ~s(attempt_header: "{{{requestControls.exampleAttemptHeader}}}")
+    assert inspect(on) =~ "compress_requests: true"
+
+    for name <- ["", "Attempt Number", "Attempt:", "Attempt\r\nX-Evil", "Attempt\n", "Essai é"] do
+      assert_raise ArgumentError,
+                   "Invalid attemptHeader: must be a valid HTTP header name (got '#{name}')",
+                   fn -> {{moduleName}}.TransportOptions.new(attempt_header: name) end
+    end
+
+    assert_raise ArgumentError,
+                 "Invalid compressRequests: must be a boolean (got nil)",
+                 fn -> {{moduleName}}.TransportOptions.new(compress_requests: nil) end
+  end
+
   @tag bhv: "misc134"
   test "a zero timeout is refused when the configuration is built with an argument error" do
     assert_raise ArgumentError,

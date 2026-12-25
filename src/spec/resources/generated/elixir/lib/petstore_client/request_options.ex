@@ -16,6 +16,8 @@ defmodule PetstoreClient.RequestOptions do
   * `timeout` - Milliseconds for this call, replacing the timeout of the transport.
   * `max_retries` - How many times this call is retried (0 for none), replacing the
     `max_retries` of the transport.
+  * `omit_headers` - Names of default headers that this call leaves out, in any case. A header
+    passed to the call itself, and the credential, are still sent.
   * `cancellation_token` - A `#{inspect(PetstoreClient.CancellationToken)}`: cancelling it ends this
     call, which returns `{:error, %#{inspect(PetstoreClient.Errors.CancelledException)}{}}`.
 
@@ -30,8 +32,9 @@ defmodule PetstoreClient.RequestOptions do
   @type t :: %__MODULE__{
           timeout: pos_integer() | nil,
           max_retries: non_neg_integer() | nil,
+          omit_headers: [String.t()] | nil,
           cancellation_token: PetstoreClient.CancellationToken.t() | nil
         }
 
-  defstruct timeout: nil, max_retries: nil, cancellation_token: nil
+  defstruct timeout: nil, max_retries: nil, omit_headers: nil, cancellation_token: nil
 end

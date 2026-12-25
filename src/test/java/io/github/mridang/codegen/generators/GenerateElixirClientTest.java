@@ -167,9 +167,11 @@ class GenerateElixirClientTest {
             Keyword.validate!(opts, [
                     :timeout,
                     :headers,
+                    :omit_headers,
                     :max_retries,
                     :raw_query,
                     :raw_body,
+                    :request_url,
                     :cancellation_token,
                     :server
                   ])\
@@ -196,6 +198,8 @@ class GenerateElixirClientTest {
             .contains("timeout: pos_integer() | nil")
             .contains("headers: %{optional(String.t()) => String.t()} | nil")
             .contains("max_retries: non_neg_integer() | nil")
+            .contains("omit_headers: [String.t()] | nil")
+            .contains("request_url: String.t() | nil")
             .doesNotContainPattern("(?m)^\\s*auth:");
       }
     }

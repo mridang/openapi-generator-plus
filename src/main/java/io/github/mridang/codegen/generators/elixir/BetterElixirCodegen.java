@@ -776,6 +776,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             filePlan.add("call_hook.mustache", libDir, "call_hook.ex");
             filePlan.add("api_response.mustache", libDir, "api_http_response.ex");
             filePlan.add("api_result.mustache", libDir, "api_result.ex");
+            filePlan.add("built_request.mustache", libDir, "built_request.ex");
             filePlan.add("api_stream_response.mustache", libDir, "api_stream_response.ex");
             filePlan.add("body_source.mustache", libDir, "body_source.ex");
             filePlan.add("byte_stream.mustache", libDir, "byte_stream.ex");
@@ -819,11 +820,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     @Override
     protected String httpInfoSuffix() {
         return "_with_http_info";
-    }
-
-    @Override
-    protected String pageFetchPattern() {
-        return "%s_page";
     }
 
     @Override

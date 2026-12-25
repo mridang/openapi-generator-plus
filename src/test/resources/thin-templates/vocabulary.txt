@@ -2461,7 +2461,6 @@ collection vendorExtensions.ex.plainContentTypeChecks
 collection vendorExtensions.ex.plainResultClauses
 collection vendorExtensions.ex.requiredFormFieldLines
 collection vendorExtensions.ex.scopeSummaryLines
-collection vendorExtensions.ex.streamOpenHeads
 
 # Texts, values and blocks the go views decide.
 collection arrayBody
