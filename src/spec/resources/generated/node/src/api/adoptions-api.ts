@@ -10,9 +10,12 @@
 import type { ApiClient, RequestOptions } from "../api-client.js";
 import { ApiException } from "../errors/api-exception.js";
 import type { ApiResult } from "../api-result.js";
+import type { BuiltRequest } from "../built-request.js";
 import type { BodySource } from "../body-source.js";
+import type { ByteStream } from "../byte-stream.js";
 import type { Authenticator } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
+import type { OperationCall } from "./base-api.js";
 import { Configuration } from "../configuration.js";
 import { ObjectSerializer } from "../object-serializer.js";
 import { ValueSerializer } from "../value-serializer.js";
@@ -24,7 +27,7 @@ import type { GetAdoptionOptions } from "./options/get-adoption-options.js";
 
 /**
  * The contract of {@link AdoptionsApi}: every operation of the Adoptions API group and its
- * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
+ * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to substitute a hand-written fake in
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface AdoptionsApiInterface {
@@ -36,6 +39,14 @@ export interface AdoptionsApiInterface {
     adoption: DeepInput<Adoption>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Adoption>>;
+  createAdoptionAsRequest(
+    adoption: DeepInput<Adoption>,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  createAdoptionWithStreamingResponse(
+    adoption: DeepInput<Adoption>,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   /** @deprecated This operation is deprecated. */
   findPetsByStatus(
     options?: FindPetsByStatusOptions,
@@ -46,6 +57,16 @@ export interface AdoptionsApiInterface {
     options?: FindPetsByStatusOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Pet>>>;
+  /** @deprecated This operation is deprecated. */
+  findPetsByStatusAsRequest(
+    options?: FindPetsByStatusOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /** @deprecated This operation is deprecated. */
+  findPetsByStatusWithStreamingResponse(
+    options?: FindPetsByStatusOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   getAdoption(
     adoptionId: UUID,
     options?: GetAdoptionOptions,
@@ -56,6 +77,16 @@ export interface AdoptionsApiInterface {
     options?: GetAdoptionOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<AdoptionResult>>;
+  getAdoptionAsRequest(
+    adoptionId: UUID,
+    options?: GetAdoptionOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  getAdoptionWithStreamingResponse(
+    adoptionId: UUID,
+    options?: GetAdoptionOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   uploadAdoptionContract(
     adoptionId: UUID,
     body: BodySource,
@@ -66,6 +97,11 @@ export interface AdoptionsApiInterface {
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  uploadAdoptionContractAsRequest(
+    adoptionId: UUID,
+    body: BodySource,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
 }
 
 /**
@@ -86,7 +122,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Create an adoption request
    * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
    * @param adoption  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @return Adoption
    * @throws {ApiException} if fails to make API call
    */
@@ -115,13 +151,41 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Create an adoption request (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @throws {ApiException} if fails to make API call
    */
   async createAdoptionWithHttpInfo(
     adoption: DeepInput<Adoption>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Adoption>> {
+    return await this.invokeForResult(
+      this.#createAdoptionCall(adoption, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, Adoption)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `createAdoption` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async createAdoptionAsRequest(
+    adoption: DeepInput<Adoption>,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#createAdoptionCall(adoption, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of createAdoption and describes its call. */
+  #createAdoptionCall(
+    adoption: DeepInput<Adoption>,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (adoption == null) {
       throw new TypeError(
         "Missing the required parameter 'adoption' when calling AdoptionsApi.createAdoption",
@@ -130,27 +194,42 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     const path = "/adoptions";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "POST",
-      path,
+    return this.atRequestUrl({
+      method: "POST",
+      path: path,
       queryParams,
       headerParams,
-      adoption,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, Adoption)!,
-      this.resolveSchemeAuth(["adoptionAuth"], {
+      body: adoption,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: this.resolveSchemeAuth(["adoptionAuth"], {
         adoptionAuth: ["adoptions:write"],
       }),
-      false,
-      "model",
-      "createAdoption",
+      rawBody: false,
+      operationName: "createAdoption",
       requestOptions,
-      undefined,
-      "createAdoption",
-      "/adoptions",
-      "Adoption",
+      errorSchemas: undefined,
+      operationId: "createAdoption",
+      urlTemplate: "/adoptions",
+      bodyType: "Adoption",
+    });
+  }
+
+  /**
+   * Performs `createAdoption` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async createAdoptionWithStreamingResponse(
+    adoption: DeepInput<Adoption>,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#createAdoptionCall(adoption, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
@@ -163,7 +242,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * @param options.bornAfter Only return pets born on or after this date (optional)
    * @param options.n2ndPage  (optional)
    * @param options.reportDate Reference date for the report (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @return Array<Pet>
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -195,7 +274,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Finds Pets by status (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @deprecated This operation is deprecated.
@@ -204,6 +283,35 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     options?: FindPetsByStatusOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Pet>>> {
+    return await this.invokeForResult(
+      this.#findPetsByStatusCall(options, requestOptions),
+      (json: unknown) => ObjectSerializer.deserializeArray(json, Pet),
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `findPetsByStatus` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   * @deprecated This operation is deprecated.
+   */
+  async findPetsByStatusAsRequest(
+    options?: FindPetsByStatusOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#findPetsByStatusCall(options, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of findPetsByStatus and describes its call. */
+  #findPetsByStatusCall(
+    options?: FindPetsByStatusOptions,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     const path = "/pet/findByStatus";
     const queryParams: Record<string, unknown> = {};
     if (options?.status != null) {
@@ -267,24 +375,41 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         false,
       ) as string;
     }
-    return await this.invokeApiForResult(
-      "GET",
-      path,
+    return this.atRequestUrl({
+      method: "GET",
+      path: path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserializeArray(json, Pet),
-      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      false,
-      "model",
-      "findPetsByStatus",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      rawBody: false,
+      operationName: "findPetsByStatus",
       requestOptions,
-      undefined,
-      "findPetsByStatus",
-      "/pet/findByStatus",
+      errorSchemas: undefined,
+      operationId: "findPetsByStatus",
+      urlTemplate: "/pet/findByStatus",
+    });
+  }
+
+  /**
+   * Performs `findPetsByStatus` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   * @throws BadRequestException on HTTP 400
+   * @deprecated This operation is deprecated.
+   */
+  async findPetsByStatusWithStreamingResponse(
+    options?: FindPetsByStatusOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#findPetsByStatusCall(options, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
@@ -294,7 +419,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * @param options options for query, header, form, and cookie parameters
    * @param options.maxFee Highest fee in USD the caller will pay (optional)
    * @param options.minFee  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @return AdoptionResult
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -326,7 +451,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Fetch the decision on an adoption (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -335,6 +460,36 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     options?: GetAdoptionOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<AdoptionResult>> {
+    return await this.invokeForResult(
+      this.#getAdoptionCall(adoptionId, options, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, AdoptionResult)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getAdoption` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getAdoptionAsRequest(
+    adoptionId: UUID,
+    options?: GetAdoptionOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getAdoptionCall(adoptionId, options, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getAdoption and describes its call. */
+  #getAdoptionCall(
+    adoptionId: UUID,
+    options?: GetAdoptionOptions,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (adoptionId == null || adoptionId === "") {
       throw new TypeError(
         "Missing the required parameter 'adoptionId' when calling AdoptionsApi.getAdoption",
@@ -384,33 +539,50 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
+    return this.atRequestUrl({
+      method: "GET",
+      path: path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, AdoptionResult)!,
-      this.resolveSchemeAuth(["adoptionClientAuth"], {
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: this.resolveSchemeAuth(["adoptionClientAuth"], {
         adoptionClientAuth: ["adoptions:read"],
       }),
-      false,
-      "model",
-      "getAdoption",
+      rawBody: false,
+      operationName: "getAdoption",
       requestOptions,
-      undefined,
-      "getAdoption",
-      "/adoptions/{adoptionId}",
+      errorSchemas: undefined,
+      operationId: "getAdoption",
+      urlTemplate: "/adoptions/{adoptionId}",
+    });
+  }
+
+  /**
+   * Performs `getAdoption` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   * @throws NotFoundException on HTTP 404
+   */
+  async getAdoptionWithStreamingResponse(
+    adoptionId: UUID,
+    options?: GetAdoptionOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getAdoptionCall(adoptionId, options, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Upload the signed adoption contract
    * @param adoptionId  (required)
    * @param body  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -428,7 +600,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Upload the signed adoption contract (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -437,6 +609,36 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
+    return await this.invokeForResult(
+      this.#uploadAdoptionContractCall(adoptionId, body, requestOptions),
+      null,
+      undefined,
+    );
+  }
+
+  /**
+   * Builds the request of `uploadAdoptionContract` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async uploadAdoptionContractAsRequest(
+    adoptionId: UUID,
+    body: BodySource,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#uploadAdoptionContractCall(adoptionId, body, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of uploadAdoptionContract and describes its call. */
+  #uploadAdoptionContractCall(
+    adoptionId: UUID,
+    body: BodySource,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (adoptionId == null || adoptionId === "") {
       throw new TypeError(
         "Missing the required parameter 'adoptionId' when calling AdoptionsApi.uploadAdoptionContract",
@@ -463,23 +665,21 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "PUT",
-      path,
+    return this.atRequestUrl({
+      method: "PUT",
+      path: path,
       queryParams,
       headerParams,
-      body,
-      [],
-      "application/octet-stream",
-      null,
-      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      true,
-      undefined,
-      "uploadAdoptionContract",
+      body: body,
+      accepts: [],
+      contentType: "application/octet-stream",
+      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      rawBody: true,
+      operationName: "uploadAdoptionContract",
       requestOptions,
-      undefined,
-      "uploadAdoptionContract",
-      "/adoptions/{adoptionId}/contract",
-    );
+      errorSchemas: undefined,
+      operationId: "uploadAdoptionContract",
+      urlTemplate: "/adoptions/{adoptionId}/contract",
+    });
   }
 }
