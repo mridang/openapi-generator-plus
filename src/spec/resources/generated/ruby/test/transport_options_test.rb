@@ -704,6 +704,29 @@ describe Petstore::Client::TransportOptions, 'builder entry point and printable 
     end
   end
 
+  # bhv: retries962
+  it 'an attempt header is off by default and a name that is not a valid header name is refused' do
+    off = Petstore::Client::TransportOptions.builder.build
+    _(off.attempt_header).must_be_nil
+    _(off.compress_requests).must_equal false
+    on = Petstore::Client::TransportOptions.builder.attempt_header('X-Attempt-Number').compress_requests(true).build
+    _(on.attempt_header).must_equal 'X-Attempt-Number'
+    _(on.inspect).must_include 'attempt_header="X-Attempt-Number" compress_requests=true'
+
+    ['', 'Attempt Number', 'Attempt:', "Attempt\r\nX-Evil", "Attempt\n"].each do |name|
+      message = "Invalid attemptHeader: must be a valid HTTP header name (got '#{name}')"
+      err = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.attempt_header(name) }
+      _(err.message).must_equal message
+      err = assert_raises(ArgumentError) do
+        Petstore::Client::TransportOptions.new(
+          verify_ssl: true, ca_cert_path: nil, proxy: nil, timeout: nil, follow_redirects: true,
+          max_redirects: nil, user_agent: nil, default_headers: {}, inject_request_id: false, attempt_header: name
+        )
+      end
+      _(err.message).must_equal message
+    end
+  end
+
   # bhv: misc134
   it 'a zero timeout is refused when the configuration is built with an argument error' do
     _(proc {

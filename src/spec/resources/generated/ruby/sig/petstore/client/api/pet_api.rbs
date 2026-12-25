@@ -71,247 +71,482 @@ module Petstore::Client
     interface _PetApiInterface
       def add_pet: (Models::Pet pet, ?Options::AddPetOptions? options) -> Models::Pet
       def add_pet_with_http_info: (Models::Pet pet, ?Options::AddPetOptions? options) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def add_pet_with_streaming_response: (Models::Pet pet, ?Options::AddPetOptions? options) -> ::Petstore::Client::ByteStream
+      def add_pet_as_request: (Models::Pet pet, ?Options::AddPetOptions? options) -> ::Petstore::Client::BuiltRequest
       def add_pet_label: (Integer pet_id, Models::PetLabel pet_label, ?Options::AddPetLabelOptions? options) -> void
       def add_pet_label_with_http_info: (Integer pet_id, Models::PetLabel pet_label, ?Options::AddPetLabelOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def add_pet_label_as_request: (Integer pet_id, Models::PetLabel pet_label, ?Options::AddPetLabelOptions? options) -> ::Petstore::Client::BuiltRequest
       def add_pet_label_form: (Integer pet_id, Options::AddPetLabelFormOptions options) -> void
       def add_pet_label_form_with_http_info: (Integer pet_id, Options::AddPetLabelFormOptions options) -> ::Petstore::Client::ApiResult[nil]
+      def add_pet_label_form_as_request: (Integer pet_id, Options::AddPetLabelFormOptions options) -> ::Petstore::Client::BuiltRequest
       def add_pet_photos: (Integer pet_id, Options::AddPetPhotosOptions options) -> Array[Models::Photo]
       def add_pet_photos_with_http_info: (Integer pet_id, Options::AddPetPhotosOptions options) -> ::Petstore::Client::ApiResult[Array[Models::Photo]]
+      def add_pet_photos_with_streaming_response: (Integer pet_id, Options::AddPetPhotosOptions options) -> ::Petstore::Client::ByteStream
+      def add_pet_photos_as_request: (Integer pet_id, Options::AddPetPhotosOptions options) -> ::Petstore::Client::BuiltRequest
       def add_pet_treatment: (Integer pet_id, Models::PetTreatment pet_treatment, ?Options::AddPetTreatmentOptions? options) -> Models::PetTreatment
       def add_pet_treatment_with_http_info: (Integer pet_id, Models::PetTreatment pet_treatment, ?Options::AddPetTreatmentOptions? options) -> ::Petstore::Client::ApiResult[Models::PetTreatment]
+      def add_pet_treatment_with_streaming_response: (Integer pet_id, Models::PetTreatment pet_treatment, ?Options::AddPetTreatmentOptions? options) -> ::Petstore::Client::ByteStream
+      def add_pet_treatment_as_request: (Integer pet_id, Models::PetTreatment pet_treatment, ?Options::AddPetTreatmentOptions? options) -> ::Petstore::Client::BuiltRequest
       def append_pet_note: (Integer pet_id, ?Options::AppendPetNoteOptions? options) -> void
       def append_pet_note_with_http_info: (Integer pet_id, ?Options::AppendPetNoteOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def append_pet_note_as_request: (Integer pet_id, ?Options::AppendPetNoteOptions? options) -> ::Petstore::Client::BuiltRequest
       def attach_pet_files: (Integer pet_id, Options::AttachPetFilesOptions options) -> Models::ApiResponse
       def attach_pet_files_with_http_info: (Integer pet_id, Options::AttachPetFilesOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def attach_pet_files_with_streaming_response: (Integer pet_id, Options::AttachPetFilesOptions options) -> ::Petstore::Client::ByteStream
+      def attach_pet_files_as_request: (Integer pet_id, Options::AttachPetFilesOptions options) -> ::Petstore::Client::BuiltRequest
       def attach_pet_image: (Integer pet_id, Options::AttachPetImageOptions options) -> Models::ApiResponse
       def attach_pet_image_with_http_info: (Integer pet_id, Options::AttachPetImageOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def attach_pet_image_with_streaming_response: (Integer pet_id, Options::AttachPetImageOptions options) -> ::Petstore::Client::ByteStream
+      def attach_pet_image_as_request: (Integer pet_id, Options::AttachPetImageOptions options) -> ::Petstore::Client::BuiltRequest
       def create_adoption: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> Models::Adoption
       def create_adoption_with_http_info: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> ::Petstore::Client::ApiResult[Models::Adoption]
+      def create_adoption_with_streaming_response: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> ::Petstore::Client::ByteStream
+      def create_adoption_as_request: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> ::Petstore::Client::BuiltRequest
       def delete_pet: (Integer pet_id, ?Options::DeletePetOptions? options) -> void
       def delete_pet_with_http_info: (Integer pet_id, ?Options::DeletePetOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def delete_pet_as_request: (Integer pet_id, ?Options::DeletePetOptions? options) -> ::Petstore::Client::BuiltRequest
       def download_pet_document: (Integer pet_id, Integer document_id, ?Options::DownloadPetDocumentOptions? options) -> ::Petstore::Client::ByteStream
       def download_pet_document_with_http_info: (Integer pet_id, Integer document_id, ?Options::DownloadPetDocumentOptions? options) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
+      def download_pet_document_as_request: (Integer pet_id, Integer document_id, ?Options::DownloadPetDocumentOptions? options) -> ::Petstore::Client::BuiltRequest
       def find_pets_born_on: (Date born_on, ?Options::FindPetsBornOnOptions? options) -> Array[Models::Pet]
       def find_pets_born_on_with_http_info: (Date born_on, ?Options::FindPetsBornOnOptions? options) -> ::Petstore::Client::ApiResult[Array[Models::Pet]]
+      def find_pets_born_on_with_streaming_response: (Date born_on, ?Options::FindPetsBornOnOptions? options) -> ::Petstore::Client::ByteStream
+      def find_pets_born_on_as_request: (Date born_on, ?Options::FindPetsBornOnOptions? options) -> ::Petstore::Client::BuiltRequest
       def find_pets_by_status: (?Options::FindPetsByStatusOptions? options) -> Array[Models::Pet]
       def find_pets_by_status_with_http_info: (?Options::FindPetsByStatusOptions? options) -> ::Petstore::Client::ApiResult[Array[Models::Pet]]
+      def find_pets_by_status_with_streaming_response: (?Options::FindPetsByStatusOptions? options) -> ::Petstore::Client::ByteStream
+      def find_pets_by_status_as_request: (?Options::FindPetsByStatusOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_external_pet_info: (Integer pet_id, ?Options::GetExternalPetInfoOptions? options, ?server: GetExternalPetInfoServer?) -> Models::Pet
       def get_external_pet_info_with_http_info: (Integer pet_id, ?Options::GetExternalPetInfoOptions? options, ?server: GetExternalPetInfoServer?) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def get_external_pet_info_with_streaming_response: (Integer pet_id, ?Options::GetExternalPetInfoOptions? options, ?server: GetExternalPetInfoServer?) -> ::Petstore::Client::ByteStream
+      def get_external_pet_info_as_request: (Integer pet_id, ?Options::GetExternalPetInfoOptions? options, ?server: GetExternalPetInfoServer?) -> ::Petstore::Client::BuiltRequest
       def get_multi_server_pet_info: (Integer pet_id, ?Options::GetMultiServerPetInfoOptions? options, ?server: GetMultiServerPetInfoServer?) -> Models::Pet
       def get_multi_server_pet_info_with_http_info: (Integer pet_id, ?Options::GetMultiServerPetInfoOptions? options, ?server: GetMultiServerPetInfoServer?) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def get_multi_server_pet_info_with_streaming_response: (Integer pet_id, ?Options::GetMultiServerPetInfoOptions? options, ?server: GetMultiServerPetInfoServer?) -> ::Petstore::Client::ByteStream
+      def get_multi_server_pet_info_as_request: (Integer pet_id, ?Options::GetMultiServerPetInfoOptions? options, ?server: GetMultiServerPetInfoServer?) -> ::Petstore::Client::BuiltRequest
       def get_pet_avatar: (Integer pet_id, ?Options::GetPetAvatarOptions? options) -> ::Petstore::Client::ByteStream
       def get_pet_avatar_with_http_info: (Integer pet_id, ?Options::GetPetAvatarOptions? options) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
+      def get_pet_avatar_as_request: (Integer pet_id, ?Options::GetPetAvatarOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_pet_avatar_thumbnail: (Integer pet_id, ?Options::GetPetAvatarThumbnailOptions? options) -> String
       def get_pet_avatar_thumbnail_with_http_info: (Integer pet_id, ?Options::GetPetAvatarThumbnailOptions? options) -> ::Petstore::Client::ApiResult[String]
+      def get_pet_avatar_thumbnail_with_streaming_response: (Integer pet_id, ?Options::GetPetAvatarThumbnailOptions? options) -> ::Petstore::Client::ByteStream
+      def get_pet_avatar_thumbnail_as_request: (Integer pet_id, ?Options::GetPetAvatarThumbnailOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_pet_by_id: (Integer pet_id, ?Options::GetPetByIdOptions? options, ?server: GetPetByIdServer?) -> Models::Pet
       def get_pet_by_id_with_http_info: (Integer pet_id, ?Options::GetPetByIdOptions? options, ?server: GetPetByIdServer?) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def get_pet_by_id_with_streaming_response: (Integer pet_id, ?Options::GetPetByIdOptions? options, ?server: GetPetByIdServer?) -> ::Petstore::Client::ByteStream
+      def get_pet_by_id_as_request: (Integer pet_id, ?Options::GetPetByIdOptions? options, ?server: GetPetByIdServer?) -> ::Petstore::Client::BuiltRequest
       def get_pet_by_name: (String name, Options::GetPetByNameOptions options) -> Models::Pet
       def get_pet_by_name_with_http_info: (String name, Options::GetPetByNameOptions options) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def get_pet_by_name_with_streaming_response: (String name, Options::GetPetByNameOptions options) -> ::Petstore::Client::ByteStream
+      def get_pet_by_name_as_request: (String name, Options::GetPetByNameOptions options) -> ::Petstore::Client::BuiltRequest
       def get_pet_by_note: (Options::GetPetByNoteOptions options) -> Models::Pet
       def get_pet_by_note_with_http_info: (Options::GetPetByNoteOptions options) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def get_pet_by_note_with_streaming_response: (Options::GetPetByNoteOptions options) -> ::Petstore::Client::ByteStream
+      def get_pet_by_note_as_request: (Options::GetPetByNoteOptions options) -> ::Petstore::Client::BuiltRequest
       def get_pet_passport: (Integer pet_id, ?Options::GetPetPassportOptions? options) -> Models::PetPassport
       def get_pet_passport_with_http_info: (Integer pet_id, ?Options::GetPetPassportOptions? options) -> ::Petstore::Client::ApiResult[Models::PetPassport]
+      def get_pet_passport_with_streaming_response: (Integer pet_id, ?Options::GetPetPassportOptions? options) -> ::Petstore::Client::ByteStream
+      def get_pet_passport_as_request: (Integer pet_id, ?Options::GetPetPassportOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_pet_photo: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoOptions? options) -> ::Petstore::Client::ByteStream
       def get_pet_photo_with_http_info: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoOptions? options) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
+      def get_pet_photo_as_request: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_pet_photo_jpeg: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoJpegOptions? options) -> ::Petstore::Client::ByteStream
       def get_pet_photo_jpeg_with_http_info: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoJpegOptions? options) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
+      def get_pet_photo_jpeg_as_request: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoJpegOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_pet_photo_png: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoPngOptions? options) -> ::Petstore::Client::ByteStream
       def get_pet_photo_png_with_http_info: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoPngOptions? options) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
+      def get_pet_photo_png_as_request: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoPngOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_pet_summary: (Integer pet_id, Date as_of, Options::GetPetSummaryOptions options) -> String
       def get_pet_summary_with_http_info: (Integer pet_id, Date as_of, Options::GetPetSummaryOptions options) -> ::Petstore::Client::ApiResult[String]
+      def get_pet_summary_with_streaming_response: (Integer pet_id, Date as_of, Options::GetPetSummaryOptions options) -> ::Petstore::Client::ByteStream
+      def get_pet_summary_as_request: (Integer pet_id, Date as_of, Options::GetPetSummaryOptions options) -> ::Petstore::Client::BuiltRequest
       def get_pet_tag: (Integer pet_id, String tag_name, ?Options::GetPetTagOptions? options) -> Models::Pet
       def get_pet_tag_with_http_info: (Integer pet_id, String tag_name, ?Options::GetPetTagOptions? options) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def get_pet_tag_with_streaming_response: (Integer pet_id, String tag_name, ?Options::GetPetTagOptions? options) -> ::Petstore::Client::ByteStream
+      def get_pet_tag_as_request: (Integer pet_id, String tag_name, ?Options::GetPetTagOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_staging_pet_info: (Integer pet_id, ?Options::GetStagingPetInfoOptions? options, ?server: GetStagingPetInfoServer?) -> Models::Pet
       def get_staging_pet_info_with_http_info: (Integer pet_id, ?Options::GetStagingPetInfoOptions? options, ?server: GetStagingPetInfoServer?) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def get_staging_pet_info_with_streaming_response: (Integer pet_id, ?Options::GetStagingPetInfoOptions? options, ?server: GetStagingPetInfoServer?) -> ::Petstore::Client::ByteStream
+      def get_staging_pet_info_as_request: (Integer pet_id, ?Options::GetStagingPetInfoOptions? options, ?server: GetStagingPetInfoServer?) -> ::Petstore::Client::BuiltRequest
       def list_pet_archive: (?Options::ListPetArchiveOptions? options) -> Models::PetArchivePage
       def list_pet_archive_with_http_info: (?Options::ListPetArchiveOptions? options) -> ::Petstore::Client::ApiResult[Models::PetArchivePage]
+      def list_pet_archive_with_streaming_response: (?Options::ListPetArchiveOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_archive_as_request: (?Options::ListPetArchiveOptions? options) -> ::Petstore::Client::BuiltRequest
       def list_pet_catalog: (?Options::ListPetCatalogOptions? options) -> Models::PetCatalogPage
       def list_pet_catalog_with_http_info: (?Options::ListPetCatalogOptions? options) -> ::Petstore::Client::ApiResult[Models::PetCatalogPage]
+      def list_pet_catalog_with_streaming_response: (?Options::ListPetCatalogOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_catalog_as_request: (?Options::ListPetCatalogOptions? options) -> ::Petstore::Client::BuiltRequest
       def list_pet_catalog_pages: (?Options::ListPetCatalogOptions? options) -> ::Petstore::Client::Paginator[Models::Pet, String]
       def list_pet_events: (?Options::ListPetEventsOptions? options) -> Models::PetEventPage
       def list_pet_events_with_http_info: (?Options::ListPetEventsOptions? options) -> ::Petstore::Client::ApiResult[Models::PetEventPage]
+      def list_pet_events_with_streaming_response: (?Options::ListPetEventsOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_events_as_request: (?Options::ListPetEventsOptions? options) -> ::Petstore::Client::BuiltRequest
       def list_pet_events_pages: (?Options::ListPetEventsOptions? options) -> ::Petstore::Client::Paginator[String, String]
       def list_pet_feed: (?Options::ListPetFeedOptions? options) -> Array[Models::Pet]
       def list_pet_feed_with_http_info: (?Options::ListPetFeedOptions? options) -> ::Petstore::Client::ApiResult[Array[Models::Pet]]
+      def list_pet_feed_with_streaming_response: (?Options::ListPetFeedOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_feed_as_request: (?Options::ListPetFeedOptions? options) -> ::Petstore::Client::BuiltRequest
       def list_pet_feed_pages: (?Options::ListPetFeedOptions? options) -> ::Petstore::Client::Paginator[Models::Pet, nil]
       def list_pet_matches: (?Options::ListPetMatchesOptions? options) -> Models::PetMatchPage
       def list_pet_matches_with_http_info: (?Options::ListPetMatchesOptions? options) -> ::Petstore::Client::ApiResult[Models::PetMatchPage]
+      def list_pet_matches_with_streaming_response: (?Options::ListPetMatchesOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_matches_as_request: (?Options::ListPetMatchesOptions? options) -> ::Petstore::Client::BuiltRequest
       def list_pet_next_url: (?Options::ListPetNextUrlOptions? options) -> Models::PetNextUrlPage
       def list_pet_next_url_with_http_info: (?Options::ListPetNextUrlOptions? options) -> ::Petstore::Client::ApiResult[Models::PetNextUrlPage]
+      def list_pet_next_url_with_streaming_response: (?Options::ListPetNextUrlOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_next_url_as_request: (?Options::ListPetNextUrlOptions? options) -> ::Petstore::Client::BuiltRequest
       def list_pet_next_url_pages: (?Options::ListPetNextUrlOptions? options) -> ::Petstore::Client::Paginator[Models::Pet, nil]
       def list_pet_notes: (?Options::ListPetNotesOptions? options) -> Models::PetNotePage
       def list_pet_notes_with_http_info: (?Options::ListPetNotesOptions? options) -> ::Petstore::Client::ApiResult[Models::PetNotePage]
+      def list_pet_notes_with_streaming_response: (?Options::ListPetNotesOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_notes_as_request: (?Options::ListPetNotesOptions? options) -> ::Petstore::Client::BuiltRequest
       def list_pet_notes_pages: (?Options::ListPetNotesOptions? options) -> ::Petstore::Client::Paginator[String, String]
       def list_pet_offsets: (?Options::ListPetOffsetsOptions? options) -> Models::PetOffsetPage
       def list_pet_offsets_with_http_info: (?Options::ListPetOffsetsOptions? options) -> ::Petstore::Client::ApiResult[Models::PetOffsetPage]
+      def list_pet_offsets_with_streaming_response: (?Options::ListPetOffsetsOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_offsets_as_request: (?Options::ListPetOffsetsOptions? options) -> ::Petstore::Client::BuiltRequest
       def list_pet_offsets_pages: (?Options::ListPetOffsetsOptions? options) -> ::Petstore::Client::Paginator[Models::Pet, Integer]
       def list_pet_page_numbers: (?Options::ListPetPageNumbersOptions? options) -> Models::PetPageNumberPage
       def list_pet_page_numbers_with_http_info: (?Options::ListPetPageNumbersOptions? options) -> ::Petstore::Client::ApiResult[Models::PetPageNumberPage]
+      def list_pet_page_numbers_with_streaming_response: (?Options::ListPetPageNumbersOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_page_numbers_as_request: (?Options::ListPetPageNumbersOptions? options) -> ::Petstore::Client::BuiltRequest
       def list_pet_page_numbers_pages: (?Options::ListPetPageNumbersOptions? options) -> ::Petstore::Client::Paginator[Models::Pet, Integer]
       def list_pets_after: (?Options::ListPetsAfterOptions? options) -> Models::PetAfterPage
       def list_pets_after_with_http_info: (?Options::ListPetsAfterOptions? options) -> ::Petstore::Client::ApiResult[Models::PetAfterPage]
+      def list_pets_after_with_streaming_response: (?Options::ListPetsAfterOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pets_after_as_request: (?Options::ListPetsAfterOptions? options) -> ::Petstore::Client::BuiltRequest
       def list_pets_after_pages: (?Options::ListPetsAfterOptions? options) -> ::Petstore::Client::Paginator[Models::Pet, String]
       def post_note: (Models::PostNoteRequest post_note_request, ?Options::PostNoteOptions? options) -> void
       def post_note_with_http_info: (Models::PostNoteRequest post_note_request, ?Options::PostNoteOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def post_note_as_request: (Models::PostNoteRequest post_note_request, ?Options::PostNoteOptions? options) -> ::Petstore::Client::BuiltRequest
       def post_note_xml: (Models::PostNoteRequest post_note_request, ?Options::PostNoteXmlOptions? options) -> void
       def post_note_xml_with_http_info: (Models::PostNoteRequest post_note_request, ?Options::PostNoteXmlOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def post_note_xml_as_request: (Models::PostNoteRequest post_note_request, ?Options::PostNoteXmlOptions? options) -> ::Petstore::Client::BuiltRequest
       def read_pet_as_machine: (Integer pet_id, ?Options::ReadPetAsMachineOptions? options) -> Models::Pet
       def read_pet_as_machine_with_http_info: (Integer pet_id, ?Options::ReadPetAsMachineOptions? options) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def read_pet_as_machine_with_streaming_response: (Integer pet_id, ?Options::ReadPetAsMachineOptions? options) -> ::Petstore::Client::ByteStream
+      def read_pet_as_machine_as_request: (Integer pet_id, ?Options::ReadPetAsMachineOptions? options) -> ::Petstore::Client::BuiltRequest
       def record_pet_catalog_entry: (Integer pet_id, Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, ?Options::RecordPetCatalogEntryOptions? options) -> void
       def record_pet_catalog_entry_with_http_info: (Integer pet_id, Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, ?Options::RecordPetCatalogEntryOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def record_pet_catalog_entry_as_request: (Integer pet_id, Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, ?Options::RecordPetCatalogEntryOptions? options) -> ::Petstore::Client::BuiltRequest
       def register_pet_webhook: (Integer pet_id, Options::RegisterPetWebhookOptions options) -> void
       def register_pet_webhook_with_http_info: (Integer pet_id, Options::RegisterPetWebhookOptions options) -> ::Petstore::Client::ApiResult[nil]
+      def register_pet_webhook_as_request: (Integer pet_id, Options::RegisterPetWebhookOptions options) -> ::Petstore::Client::BuiltRequest
       def schedule_pet_reminder: (Integer pet_id, Options::SchedulePetReminderOptions options, Models::PetLabel? pet_label) -> void
       def schedule_pet_reminder_with_http_info: (Integer pet_id, Options::SchedulePetReminderOptions options, Models::PetLabel? pet_label) -> ::Petstore::Client::ApiResult[nil]
+      def schedule_pet_reminder_as_request: (Integer pet_id, Options::SchedulePetReminderOptions options, Models::PetLabel? pet_label) -> ::Petstore::Client::BuiltRequest
       def search_pets_by_owner: (Options::SearchPetsByOwnerOptions options) -> Models::PetNotePage
       def search_pets_by_owner_with_http_info: (Options::SearchPetsByOwnerOptions options) -> ::Petstore::Client::ApiResult[Models::PetNotePage]
+      def search_pets_by_owner_with_streaming_response: (Options::SearchPetsByOwnerOptions options) -> ::Petstore::Client::ByteStream
+      def search_pets_by_owner_as_request: (Options::SearchPetsByOwnerOptions options) -> ::Petstore::Client::BuiltRequest
       def search_pets_by_owner_pages: (Options::SearchPetsByOwnerOptions options) -> ::Petstore::Client::Paginator[String, String]
       def set_pet_avatar: (Integer pet_id, Models::SetPetAvatarRequest set_pet_avatar_request, ?Options::SetPetAvatarOptions? options) -> void
       def set_pet_avatar_with_http_info: (Integer pet_id, Models::SetPetAvatarRequest set_pet_avatar_request, ?Options::SetPetAvatarOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def set_pet_avatar_as_request: (Integer pet_id, Models::SetPetAvatarRequest set_pet_avatar_request, ?Options::SetPetAvatarOptions? options) -> ::Petstore::Client::BuiltRequest
       def set_pet_avatar_jpeg: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarJpegOptions? options) -> void
       def set_pet_avatar_jpeg_with_http_info: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarJpegOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def set_pet_avatar_jpeg_as_request: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarJpegOptions? options) -> ::Petstore::Client::BuiltRequest
       def set_pet_avatar_png: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarPngOptions? options) -> void
       def set_pet_avatar_png_with_http_info: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarPngOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def set_pet_avatar_png_as_request: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarPngOptions? options) -> ::Petstore::Client::BuiltRequest
       def set_pet_avatar_thumbnail: (Integer pet_id, Models::SetPetAvatarThumbnailRequest set_pet_avatar_thumbnail_request, ?Options::SetPetAvatarThumbnailOptions? options) -> void
       def set_pet_avatar_thumbnail_with_http_info: (Integer pet_id, Models::SetPetAvatarThumbnailRequest set_pet_avatar_thumbnail_request, ?Options::SetPetAvatarThumbnailOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def set_pet_avatar_thumbnail_as_request: (Integer pet_id, Models::SetPetAvatarThumbnailRequest set_pet_avatar_thumbnail_request, ?Options::SetPetAvatarThumbnailOptions? options) -> ::Petstore::Client::BuiltRequest
       def set_pet_preferences: (Integer pet_id, Options::SetPetPreferencesOptions options) -> Models::ApiResponse
       def set_pet_preferences_with_http_info: (Integer pet_id, Options::SetPetPreferencesOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def set_pet_preferences_with_streaming_response: (Integer pet_id, Options::SetPetPreferencesOptions options) -> ::Petstore::Client::ByteStream
+      def set_pet_preferences_as_request: (Integer pet_id, Options::SetPetPreferencesOptions options) -> ::Petstore::Client::BuiltRequest
       def update_pet: (Integer pet_id, Models::Pet pet, ?Options::UpdatePetOptions? options) -> Models::Pet
       def update_pet_with_http_info: (Integer pet_id, Models::Pet pet, ?Options::UpdatePetOptions? options) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def update_pet_with_streaming_response: (Integer pet_id, Models::Pet pet, ?Options::UpdatePetOptions? options) -> ::Petstore::Client::ByteStream
+      def update_pet_as_request: (Integer pet_id, Models::Pet pet, ?Options::UpdatePetOptions? options) -> ::Petstore::Client::BuiltRequest
       def update_pet_profile: (Integer pet_id, Models::PetProfileUpdate pet_profile_update, ?Options::UpdatePetProfileOptions? options) -> void
       def update_pet_profile_with_http_info: (Integer pet_id, Models::PetProfileUpdate pet_profile_update, ?Options::UpdatePetProfileOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def update_pet_profile_as_request: (Integer pet_id, Models::PetProfileUpdate pet_profile_update, ?Options::UpdatePetProfileOptions? options) -> ::Petstore::Client::BuiltRequest
       def upload_pet_certificate: (Integer pet_id, Options::UploadPetCertificateOptions options) -> Models::ApiResponse
       def upload_pet_certificate_with_http_info: (Integer pet_id, Options::UploadPetCertificateOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def upload_pet_certificate_with_streaming_response: (Integer pet_id, Options::UploadPetCertificateOptions options) -> ::Petstore::Client::ByteStream
+      def upload_pet_certificate_as_request: (Integer pet_id, Options::UploadPetCertificateOptions options) -> ::Petstore::Client::BuiltRequest
       def upload_pet_document: (Integer pet_id, Options::UploadPetDocumentOptions options) -> Models::ApiResponse
       def upload_pet_document_with_http_info: (Integer pet_id, Options::UploadPetDocumentOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def upload_pet_document_with_streaming_response: (Integer pet_id, Options::UploadPetDocumentOptions options) -> ::Petstore::Client::ByteStream
+      def upload_pet_document_as_request: (Integer pet_id, Options::UploadPetDocumentOptions options) -> ::Petstore::Client::BuiltRequest
       def upload_pet_document_octet: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetDocumentOctetOptions? options) -> Models::ApiResponse
       def upload_pet_document_octet_with_http_info: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetDocumentOctetOptions? options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def upload_pet_document_octet_with_streaming_response: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetDocumentOctetOptions? options) -> ::Petstore::Client::ByteStream
+      def upload_pet_document_octet_as_request: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetDocumentOctetOptions? options) -> ::Petstore::Client::BuiltRequest
       def upload_pet_scan: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetScanOptions? options, ?request_content_type: String?) -> ::Petstore::Client::ByteStream
       def upload_pet_scan_with_http_info: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetScanOptions? options, ?request_content_type: String?) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
+      def upload_pet_scan_as_request: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetScanOptions? options, ?request_content_type: String?) -> ::Petstore::Client::BuiltRequest
     end
     class PetApi < BaseApi
       def initialize: (?::Petstore::Client::ApiClient? api_client, ?::Petstore::Client::Configuration config, ?::Petstore::Client::Auth::Authenticator? authenticator, ?Hash[String, ::Petstore::Client::Auth::Authenticator] scheme_authenticators) -> void
       def add_pet: (Models::Pet pet, ?Options::AddPetOptions? options) -> Models::Pet
       def add_pet_with_http_info: (Models::Pet pet, ?Options::AddPetOptions? options) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def add_pet_with_streaming_response: (Models::Pet pet, ?Options::AddPetOptions? options) -> ::Petstore::Client::ByteStream
+      def add_pet_as_request: (Models::Pet pet, ?Options::AddPetOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def add_pet_call_description: (Models::Pet pet, ?Options::AddPetOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def add_pet_label: (Integer pet_id, Models::PetLabel pet_label, ?Options::AddPetLabelOptions? options) -> void
       def add_pet_label_with_http_info: (Integer pet_id, Models::PetLabel pet_label, ?Options::AddPetLabelOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def add_pet_label_as_request: (Integer pet_id, Models::PetLabel pet_label, ?Options::AddPetLabelOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def add_pet_label_call_description: (Integer pet_id, Models::PetLabel pet_label, ?Options::AddPetLabelOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def add_pet_label_form: (Integer pet_id, Options::AddPetLabelFormOptions options) -> void
       def add_pet_label_form_with_http_info: (Integer pet_id, Options::AddPetLabelFormOptions options) -> ::Petstore::Client::ApiResult[nil]
+      def add_pet_label_form_as_request: (Integer pet_id, Options::AddPetLabelFormOptions options) -> ::Petstore::Client::BuiltRequest
+      private def add_pet_label_form_call_description: (Integer pet_id, Options::AddPetLabelFormOptions options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def add_pet_photos: (Integer pet_id, Options::AddPetPhotosOptions options) -> Array[Models::Photo]
       def add_pet_photos_with_http_info: (Integer pet_id, Options::AddPetPhotosOptions options) -> ::Petstore::Client::ApiResult[Array[Models::Photo]]
+      def add_pet_photos_with_streaming_response: (Integer pet_id, Options::AddPetPhotosOptions options) -> ::Petstore::Client::ByteStream
+      def add_pet_photos_as_request: (Integer pet_id, Options::AddPetPhotosOptions options) -> ::Petstore::Client::BuiltRequest
+      private def add_pet_photos_call_description: (Integer pet_id, Options::AddPetPhotosOptions options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def add_pet_treatment: (Integer pet_id, Models::PetTreatment pet_treatment, ?Options::AddPetTreatmentOptions? options) -> Models::PetTreatment
       def add_pet_treatment_with_http_info: (Integer pet_id, Models::PetTreatment pet_treatment, ?Options::AddPetTreatmentOptions? options) -> ::Petstore::Client::ApiResult[Models::PetTreatment]
+      def add_pet_treatment_with_streaming_response: (Integer pet_id, Models::PetTreatment pet_treatment, ?Options::AddPetTreatmentOptions? options) -> ::Petstore::Client::ByteStream
+      def add_pet_treatment_as_request: (Integer pet_id, Models::PetTreatment pet_treatment, ?Options::AddPetTreatmentOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def add_pet_treatment_call_description: (Integer pet_id, Models::PetTreatment pet_treatment, ?Options::AddPetTreatmentOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def append_pet_note: (Integer pet_id, ?Options::AppendPetNoteOptions? options) -> void
       def append_pet_note_with_http_info: (Integer pet_id, ?Options::AppendPetNoteOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def append_pet_note_as_request: (Integer pet_id, ?Options::AppendPetNoteOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def append_pet_note_call_description: (Integer pet_id, ?Options::AppendPetNoteOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def attach_pet_files: (Integer pet_id, Options::AttachPetFilesOptions options) -> Models::ApiResponse
       def attach_pet_files_with_http_info: (Integer pet_id, Options::AttachPetFilesOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def attach_pet_files_with_streaming_response: (Integer pet_id, Options::AttachPetFilesOptions options) -> ::Petstore::Client::ByteStream
+      def attach_pet_files_as_request: (Integer pet_id, Options::AttachPetFilesOptions options) -> ::Petstore::Client::BuiltRequest
+      private def attach_pet_files_call_description: (Integer pet_id, Options::AttachPetFilesOptions options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def attach_pet_image: (Integer pet_id, Options::AttachPetImageOptions options) -> Models::ApiResponse
       def attach_pet_image_with_http_info: (Integer pet_id, Options::AttachPetImageOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def attach_pet_image_with_streaming_response: (Integer pet_id, Options::AttachPetImageOptions options) -> ::Petstore::Client::ByteStream
+      def attach_pet_image_as_request: (Integer pet_id, Options::AttachPetImageOptions options) -> ::Petstore::Client::BuiltRequest
+      private def attach_pet_image_call_description: (Integer pet_id, Options::AttachPetImageOptions options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def create_adoption: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> Models::Adoption
       def create_adoption_with_http_info: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> ::Petstore::Client::ApiResult[Models::Adoption]
+      def create_adoption_with_streaming_response: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> ::Petstore::Client::ByteStream
+      def create_adoption_as_request: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def create_adoption_call_description: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def delete_pet: (Integer pet_id, ?Options::DeletePetOptions? options) -> void
       def delete_pet_with_http_info: (Integer pet_id, ?Options::DeletePetOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def delete_pet_as_request: (Integer pet_id, ?Options::DeletePetOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def delete_pet_call_description: (Integer pet_id, ?Options::DeletePetOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def download_pet_document: (Integer pet_id, Integer document_id, ?Options::DownloadPetDocumentOptions? options) -> ::Petstore::Client::ByteStream
       def download_pet_document_with_http_info: (Integer pet_id, Integer document_id, ?Options::DownloadPetDocumentOptions? options) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
+      def download_pet_document_as_request: (Integer pet_id, Integer document_id, ?Options::DownloadPetDocumentOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def download_pet_document_call_description: (Integer pet_id, Integer document_id, ?Options::DownloadPetDocumentOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def find_pets_born_on: (Date born_on, ?Options::FindPetsBornOnOptions? options) -> Array[Models::Pet]
       def find_pets_born_on_with_http_info: (Date born_on, ?Options::FindPetsBornOnOptions? options) -> ::Petstore::Client::ApiResult[Array[Models::Pet]]
+      def find_pets_born_on_with_streaming_response: (Date born_on, ?Options::FindPetsBornOnOptions? options) -> ::Petstore::Client::ByteStream
+      def find_pets_born_on_as_request: (Date born_on, ?Options::FindPetsBornOnOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def find_pets_born_on_call_description: (Date born_on, ?Options::FindPetsBornOnOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def find_pets_by_status: (?Options::FindPetsByStatusOptions? options) -> Array[Models::Pet]
       def find_pets_by_status_with_http_info: (?Options::FindPetsByStatusOptions? options) -> ::Petstore::Client::ApiResult[Array[Models::Pet]]
+      def find_pets_by_status_with_streaming_response: (?Options::FindPetsByStatusOptions? options) -> ::Petstore::Client::ByteStream
+      def find_pets_by_status_as_request: (?Options::FindPetsByStatusOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def find_pets_by_status_call_description: (?Options::FindPetsByStatusOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_external_pet_info: (Integer pet_id, ?Options::GetExternalPetInfoOptions? options, ?server: GetExternalPetInfoServer?) -> Models::Pet
       def get_external_pet_info_with_http_info: (Integer pet_id, ?Options::GetExternalPetInfoOptions? options, ?server: GetExternalPetInfoServer?) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def get_external_pet_info_with_streaming_response: (Integer pet_id, ?Options::GetExternalPetInfoOptions? options, ?server: GetExternalPetInfoServer?) -> ::Petstore::Client::ByteStream
+      def get_external_pet_info_as_request: (Integer pet_id, ?Options::GetExternalPetInfoOptions? options, ?server: GetExternalPetInfoServer?) -> ::Petstore::Client::BuiltRequest
+      private def get_external_pet_info_call_description: (Integer pet_id, ?Options::GetExternalPetInfoOptions? options, ?server: GetExternalPetInfoServer?) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_multi_server_pet_info: (Integer pet_id, ?Options::GetMultiServerPetInfoOptions? options, ?server: GetMultiServerPetInfoServer?) -> Models::Pet
       def get_multi_server_pet_info_with_http_info: (Integer pet_id, ?Options::GetMultiServerPetInfoOptions? options, ?server: GetMultiServerPetInfoServer?) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def get_multi_server_pet_info_with_streaming_response: (Integer pet_id, ?Options::GetMultiServerPetInfoOptions? options, ?server: GetMultiServerPetInfoServer?) -> ::Petstore::Client::ByteStream
+      def get_multi_server_pet_info_as_request: (Integer pet_id, ?Options::GetMultiServerPetInfoOptions? options, ?server: GetMultiServerPetInfoServer?) -> ::Petstore::Client::BuiltRequest
+      private def get_multi_server_pet_info_call_description: (Integer pet_id, ?Options::GetMultiServerPetInfoOptions? options, ?server: GetMultiServerPetInfoServer?) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_pet_avatar: (Integer pet_id, ?Options::GetPetAvatarOptions? options) -> ::Petstore::Client::ByteStream
       def get_pet_avatar_with_http_info: (Integer pet_id, ?Options::GetPetAvatarOptions? options) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
+      def get_pet_avatar_as_request: (Integer pet_id, ?Options::GetPetAvatarOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_pet_avatar_call_description: (Integer pet_id, ?Options::GetPetAvatarOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_pet_avatar_thumbnail: (Integer pet_id, ?Options::GetPetAvatarThumbnailOptions? options) -> String
       def get_pet_avatar_thumbnail_with_http_info: (Integer pet_id, ?Options::GetPetAvatarThumbnailOptions? options) -> ::Petstore::Client::ApiResult[String]
+      def get_pet_avatar_thumbnail_with_streaming_response: (Integer pet_id, ?Options::GetPetAvatarThumbnailOptions? options) -> ::Petstore::Client::ByteStream
+      def get_pet_avatar_thumbnail_as_request: (Integer pet_id, ?Options::GetPetAvatarThumbnailOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_pet_avatar_thumbnail_call_description: (Integer pet_id, ?Options::GetPetAvatarThumbnailOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_pet_by_id: (Integer pet_id, ?Options::GetPetByIdOptions? options, ?server: GetPetByIdServer?) -> Models::Pet
       def get_pet_by_id_with_http_info: (Integer pet_id, ?Options::GetPetByIdOptions? options, ?server: GetPetByIdServer?) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def get_pet_by_id_with_streaming_response: (Integer pet_id, ?Options::GetPetByIdOptions? options, ?server: GetPetByIdServer?) -> ::Petstore::Client::ByteStream
+      def get_pet_by_id_as_request: (Integer pet_id, ?Options::GetPetByIdOptions? options, ?server: GetPetByIdServer?) -> ::Petstore::Client::BuiltRequest
+      private def get_pet_by_id_call_description: (Integer pet_id, ?Options::GetPetByIdOptions? options, ?server: GetPetByIdServer?) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_pet_by_name: (String name, Options::GetPetByNameOptions options) -> Models::Pet
       def get_pet_by_name_with_http_info: (String name, Options::GetPetByNameOptions options) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def get_pet_by_name_with_streaming_response: (String name, Options::GetPetByNameOptions options) -> ::Petstore::Client::ByteStream
+      def get_pet_by_name_as_request: (String name, Options::GetPetByNameOptions options) -> ::Petstore::Client::BuiltRequest
+      private def get_pet_by_name_call_description: (String name, Options::GetPetByNameOptions options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_pet_by_note: (Options::GetPetByNoteOptions options) -> Models::Pet
       def get_pet_by_note_with_http_info: (Options::GetPetByNoteOptions options) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def get_pet_by_note_with_streaming_response: (Options::GetPetByNoteOptions options) -> ::Petstore::Client::ByteStream
+      def get_pet_by_note_as_request: (Options::GetPetByNoteOptions options) -> ::Petstore::Client::BuiltRequest
+      private def get_pet_by_note_call_description: (Options::GetPetByNoteOptions options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_pet_passport: (Integer pet_id, ?Options::GetPetPassportOptions? options) -> Models::PetPassport
       def get_pet_passport_with_http_info: (Integer pet_id, ?Options::GetPetPassportOptions? options) -> ::Petstore::Client::ApiResult[Models::PetPassport]
+      def get_pet_passport_with_streaming_response: (Integer pet_id, ?Options::GetPetPassportOptions? options) -> ::Petstore::Client::ByteStream
+      def get_pet_passport_as_request: (Integer pet_id, ?Options::GetPetPassportOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_pet_passport_call_description: (Integer pet_id, ?Options::GetPetPassportOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_pet_photo: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoOptions? options) -> ::Petstore::Client::ByteStream
       def get_pet_photo_with_http_info: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoOptions? options) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
+      def get_pet_photo_as_request: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_pet_photo_call_description: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_pet_photo_jpeg: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoJpegOptions? options) -> ::Petstore::Client::ByteStream
       def get_pet_photo_jpeg_with_http_info: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoJpegOptions? options) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
+      def get_pet_photo_jpeg_as_request: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoJpegOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_pet_photo_jpeg_call_description: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoJpegOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_pet_photo_png: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoPngOptions? options) -> ::Petstore::Client::ByteStream
       def get_pet_photo_png_with_http_info: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoPngOptions? options) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
+      def get_pet_photo_png_as_request: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoPngOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_pet_photo_png_call_description: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoPngOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_pet_summary: (Integer pet_id, Date as_of, Options::GetPetSummaryOptions options) -> String
       def get_pet_summary_with_http_info: (Integer pet_id, Date as_of, Options::GetPetSummaryOptions options) -> ::Petstore::Client::ApiResult[String]
+      def get_pet_summary_with_streaming_response: (Integer pet_id, Date as_of, Options::GetPetSummaryOptions options) -> ::Petstore::Client::ByteStream
+      def get_pet_summary_as_request: (Integer pet_id, Date as_of, Options::GetPetSummaryOptions options) -> ::Petstore::Client::BuiltRequest
+      private def get_pet_summary_call_description: (Integer pet_id, Date as_of, Options::GetPetSummaryOptions options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_pet_tag: (Integer pet_id, String tag_name, ?Options::GetPetTagOptions? options) -> Models::Pet
       def get_pet_tag_with_http_info: (Integer pet_id, String tag_name, ?Options::GetPetTagOptions? options) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def get_pet_tag_with_streaming_response: (Integer pet_id, String tag_name, ?Options::GetPetTagOptions? options) -> ::Petstore::Client::ByteStream
+      def get_pet_tag_as_request: (Integer pet_id, String tag_name, ?Options::GetPetTagOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_pet_tag_call_description: (Integer pet_id, String tag_name, ?Options::GetPetTagOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_staging_pet_info: (Integer pet_id, ?Options::GetStagingPetInfoOptions? options, ?server: GetStagingPetInfoServer?) -> Models::Pet
       def get_staging_pet_info_with_http_info: (Integer pet_id, ?Options::GetStagingPetInfoOptions? options, ?server: GetStagingPetInfoServer?) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def get_staging_pet_info_with_streaming_response: (Integer pet_id, ?Options::GetStagingPetInfoOptions? options, ?server: GetStagingPetInfoServer?) -> ::Petstore::Client::ByteStream
+      def get_staging_pet_info_as_request: (Integer pet_id, ?Options::GetStagingPetInfoOptions? options, ?server: GetStagingPetInfoServer?) -> ::Petstore::Client::BuiltRequest
+      private def get_staging_pet_info_call_description: (Integer pet_id, ?Options::GetStagingPetInfoOptions? options, ?server: GetStagingPetInfoServer?) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def list_pet_archive: (?Options::ListPetArchiveOptions? options) -> Models::PetArchivePage
       def list_pet_archive_with_http_info: (?Options::ListPetArchiveOptions? options) -> ::Petstore::Client::ApiResult[Models::PetArchivePage]
+      def list_pet_archive_with_streaming_response: (?Options::ListPetArchiveOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_archive_as_request: (?Options::ListPetArchiveOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def list_pet_archive_call_description: (?Options::ListPetArchiveOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def list_pet_catalog: (?Options::ListPetCatalogOptions? options) -> Models::PetCatalogPage
       def list_pet_catalog_with_http_info: (?Options::ListPetCatalogOptions? options) -> ::Petstore::Client::ApiResult[Models::PetCatalogPage]
+      def list_pet_catalog_with_streaming_response: (?Options::ListPetCatalogOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_catalog_as_request: (?Options::ListPetCatalogOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def list_pet_catalog_call_description: (?Options::ListPetCatalogOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def list_pet_catalog_pages: (?Options::ListPetCatalogOptions? options) -> ::Petstore::Client::Paginator[Models::Pet, String]
       def list_pet_events: (?Options::ListPetEventsOptions? options) -> Models::PetEventPage
       def list_pet_events_with_http_info: (?Options::ListPetEventsOptions? options) -> ::Petstore::Client::ApiResult[Models::PetEventPage]
+      def list_pet_events_with_streaming_response: (?Options::ListPetEventsOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_events_as_request: (?Options::ListPetEventsOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def list_pet_events_call_description: (?Options::ListPetEventsOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def list_pet_events_pages: (?Options::ListPetEventsOptions? options) -> ::Petstore::Client::Paginator[String, String]
       def list_pet_feed: (?Options::ListPetFeedOptions? options) -> Array[Models::Pet]
       def list_pet_feed_with_http_info: (?Options::ListPetFeedOptions? options) -> ::Petstore::Client::ApiResult[Array[Models::Pet]]
+      def list_pet_feed_with_streaming_response: (?Options::ListPetFeedOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_feed_as_request: (?Options::ListPetFeedOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def list_pet_feed_call_description: (?Options::ListPetFeedOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       private def list_pet_feed_page: (?Options::ListPetFeedOptions? options, ?page_url: String?) -> ::Petstore::Client::ApiResult[Array[Models::Pet]]
       def list_pet_feed_pages: (?Options::ListPetFeedOptions? options) -> ::Petstore::Client::Paginator[Models::Pet, nil]
       def list_pet_matches: (?Options::ListPetMatchesOptions? options) -> Models::PetMatchPage
       def list_pet_matches_with_http_info: (?Options::ListPetMatchesOptions? options) -> ::Petstore::Client::ApiResult[Models::PetMatchPage]
+      def list_pet_matches_with_streaming_response: (?Options::ListPetMatchesOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_matches_as_request: (?Options::ListPetMatchesOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def list_pet_matches_call_description: (?Options::ListPetMatchesOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def list_pet_next_url: (?Options::ListPetNextUrlOptions? options) -> Models::PetNextUrlPage
       def list_pet_next_url_with_http_info: (?Options::ListPetNextUrlOptions? options) -> ::Petstore::Client::ApiResult[Models::PetNextUrlPage]
+      def list_pet_next_url_with_streaming_response: (?Options::ListPetNextUrlOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_next_url_as_request: (?Options::ListPetNextUrlOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def list_pet_next_url_call_description: (?Options::ListPetNextUrlOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       private def list_pet_next_url_page: (?Options::ListPetNextUrlOptions? options, ?page_url: String?) -> ::Petstore::Client::ApiResult[Models::PetNextUrlPage]
       def list_pet_next_url_pages: (?Options::ListPetNextUrlOptions? options) -> ::Petstore::Client::Paginator[Models::Pet, nil]
       def list_pet_notes: (?Options::ListPetNotesOptions? options) -> Models::PetNotePage
       def list_pet_notes_with_http_info: (?Options::ListPetNotesOptions? options) -> ::Petstore::Client::ApiResult[Models::PetNotePage]
+      def list_pet_notes_with_streaming_response: (?Options::ListPetNotesOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_notes_as_request: (?Options::ListPetNotesOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def list_pet_notes_call_description: (?Options::ListPetNotesOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def list_pet_notes_pages: (?Options::ListPetNotesOptions? options) -> ::Petstore::Client::Paginator[String, String]
       def list_pet_offsets: (?Options::ListPetOffsetsOptions? options) -> Models::PetOffsetPage
       def list_pet_offsets_with_http_info: (?Options::ListPetOffsetsOptions? options) -> ::Petstore::Client::ApiResult[Models::PetOffsetPage]
+      def list_pet_offsets_with_streaming_response: (?Options::ListPetOffsetsOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_offsets_as_request: (?Options::ListPetOffsetsOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def list_pet_offsets_call_description: (?Options::ListPetOffsetsOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def list_pet_offsets_pages: (?Options::ListPetOffsetsOptions? options) -> ::Petstore::Client::Paginator[Models::Pet, Integer]
       def list_pet_page_numbers: (?Options::ListPetPageNumbersOptions? options) -> Models::PetPageNumberPage
       def list_pet_page_numbers_with_http_info: (?Options::ListPetPageNumbersOptions? options) -> ::Petstore::Client::ApiResult[Models::PetPageNumberPage]
+      def list_pet_page_numbers_with_streaming_response: (?Options::ListPetPageNumbersOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pet_page_numbers_as_request: (?Options::ListPetPageNumbersOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def list_pet_page_numbers_call_description: (?Options::ListPetPageNumbersOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def list_pet_page_numbers_pages: (?Options::ListPetPageNumbersOptions? options) -> ::Petstore::Client::Paginator[Models::Pet, Integer]
       def list_pets_after: (?Options::ListPetsAfterOptions? options) -> Models::PetAfterPage
       def list_pets_after_with_http_info: (?Options::ListPetsAfterOptions? options) -> ::Petstore::Client::ApiResult[Models::PetAfterPage]
+      def list_pets_after_with_streaming_response: (?Options::ListPetsAfterOptions? options) -> ::Petstore::Client::ByteStream
+      def list_pets_after_as_request: (?Options::ListPetsAfterOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def list_pets_after_call_description: (?Options::ListPetsAfterOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def list_pets_after_pages: (?Options::ListPetsAfterOptions? options) -> ::Petstore::Client::Paginator[Models::Pet, String]
       def post_note: (Models::PostNoteRequest post_note_request, ?Options::PostNoteOptions? options) -> void
       def post_note_with_http_info: (Models::PostNoteRequest post_note_request, ?Options::PostNoteOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def post_note_as_request: (Models::PostNoteRequest post_note_request, ?Options::PostNoteOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def post_note_call_description: (Models::PostNoteRequest post_note_request, ?Options::PostNoteOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def post_note_xml: (Models::PostNoteRequest post_note_request, ?Options::PostNoteXmlOptions? options) -> void
       def post_note_xml_with_http_info: (Models::PostNoteRequest post_note_request, ?Options::PostNoteXmlOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def post_note_xml_as_request: (Models::PostNoteRequest post_note_request, ?Options::PostNoteXmlOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def post_note_xml_call_description: (Models::PostNoteRequest post_note_request, ?Options::PostNoteXmlOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def read_pet_as_machine: (Integer pet_id, ?Options::ReadPetAsMachineOptions? options) -> Models::Pet
       def read_pet_as_machine_with_http_info: (Integer pet_id, ?Options::ReadPetAsMachineOptions? options) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def read_pet_as_machine_with_streaming_response: (Integer pet_id, ?Options::ReadPetAsMachineOptions? options) -> ::Petstore::Client::ByteStream
+      def read_pet_as_machine_as_request: (Integer pet_id, ?Options::ReadPetAsMachineOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def read_pet_as_machine_call_description: (Integer pet_id, ?Options::ReadPetAsMachineOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def record_pet_catalog_entry: (Integer pet_id, Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, ?Options::RecordPetCatalogEntryOptions? options) -> void
       def record_pet_catalog_entry_with_http_info: (Integer pet_id, Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, ?Options::RecordPetCatalogEntryOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def record_pet_catalog_entry_as_request: (Integer pet_id, Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, ?Options::RecordPetCatalogEntryOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def record_pet_catalog_entry_call_description: (Integer pet_id, Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, ?Options::RecordPetCatalogEntryOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def register_pet_webhook: (Integer pet_id, Options::RegisterPetWebhookOptions options) -> void
       def register_pet_webhook_with_http_info: (Integer pet_id, Options::RegisterPetWebhookOptions options) -> ::Petstore::Client::ApiResult[nil]
+      def register_pet_webhook_as_request: (Integer pet_id, Options::RegisterPetWebhookOptions options) -> ::Petstore::Client::BuiltRequest
+      private def register_pet_webhook_call_description: (Integer pet_id, Options::RegisterPetWebhookOptions options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def schedule_pet_reminder: (Integer pet_id, Options::SchedulePetReminderOptions options, Models::PetLabel? pet_label) -> void
       def schedule_pet_reminder_with_http_info: (Integer pet_id, Options::SchedulePetReminderOptions options, Models::PetLabel? pet_label) -> ::Petstore::Client::ApiResult[nil]
+      def schedule_pet_reminder_as_request: (Integer pet_id, Options::SchedulePetReminderOptions options, Models::PetLabel? pet_label) -> ::Petstore::Client::BuiltRequest
+      private def schedule_pet_reminder_call_description: (Integer pet_id, Options::SchedulePetReminderOptions options, Models::PetLabel? pet_label) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def search_pets_by_owner: (Options::SearchPetsByOwnerOptions options) -> Models::PetNotePage
       def search_pets_by_owner_with_http_info: (Options::SearchPetsByOwnerOptions options) -> ::Petstore::Client::ApiResult[Models::PetNotePage]
+      def search_pets_by_owner_with_streaming_response: (Options::SearchPetsByOwnerOptions options) -> ::Petstore::Client::ByteStream
+      def search_pets_by_owner_as_request: (Options::SearchPetsByOwnerOptions options) -> ::Petstore::Client::BuiltRequest
+      private def search_pets_by_owner_call_description: (Options::SearchPetsByOwnerOptions options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def search_pets_by_owner_pages: (Options::SearchPetsByOwnerOptions options) -> ::Petstore::Client::Paginator[String, String]
       def set_pet_avatar: (Integer pet_id, Models::SetPetAvatarRequest set_pet_avatar_request, ?Options::SetPetAvatarOptions? options) -> void
       def set_pet_avatar_with_http_info: (Integer pet_id, Models::SetPetAvatarRequest set_pet_avatar_request, ?Options::SetPetAvatarOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def set_pet_avatar_as_request: (Integer pet_id, Models::SetPetAvatarRequest set_pet_avatar_request, ?Options::SetPetAvatarOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def set_pet_avatar_call_description: (Integer pet_id, Models::SetPetAvatarRequest set_pet_avatar_request, ?Options::SetPetAvatarOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def set_pet_avatar_jpeg: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarJpegOptions? options) -> void
       def set_pet_avatar_jpeg_with_http_info: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarJpegOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def set_pet_avatar_jpeg_as_request: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarJpegOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def set_pet_avatar_jpeg_call_description: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarJpegOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def set_pet_avatar_png: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarPngOptions? options) -> void
       def set_pet_avatar_png_with_http_info: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarPngOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def set_pet_avatar_png_as_request: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarPngOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def set_pet_avatar_png_call_description: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarPngOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def set_pet_avatar_thumbnail: (Integer pet_id, Models::SetPetAvatarThumbnailRequest set_pet_avatar_thumbnail_request, ?Options::SetPetAvatarThumbnailOptions? options) -> void
       def set_pet_avatar_thumbnail_with_http_info: (Integer pet_id, Models::SetPetAvatarThumbnailRequest set_pet_avatar_thumbnail_request, ?Options::SetPetAvatarThumbnailOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def set_pet_avatar_thumbnail_as_request: (Integer pet_id, Models::SetPetAvatarThumbnailRequest set_pet_avatar_thumbnail_request, ?Options::SetPetAvatarThumbnailOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def set_pet_avatar_thumbnail_call_description: (Integer pet_id, Models::SetPetAvatarThumbnailRequest set_pet_avatar_thumbnail_request, ?Options::SetPetAvatarThumbnailOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def set_pet_preferences: (Integer pet_id, Options::SetPetPreferencesOptions options) -> Models::ApiResponse
       def set_pet_preferences_with_http_info: (Integer pet_id, Options::SetPetPreferencesOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def set_pet_preferences_with_streaming_response: (Integer pet_id, Options::SetPetPreferencesOptions options) -> ::Petstore::Client::ByteStream
+      def set_pet_preferences_as_request: (Integer pet_id, Options::SetPetPreferencesOptions options) -> ::Petstore::Client::BuiltRequest
+      private def set_pet_preferences_call_description: (Integer pet_id, Options::SetPetPreferencesOptions options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def update_pet: (Integer pet_id, Models::Pet pet, ?Options::UpdatePetOptions? options) -> Models::Pet
       def update_pet_with_http_info: (Integer pet_id, Models::Pet pet, ?Options::UpdatePetOptions? options) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def update_pet_with_streaming_response: (Integer pet_id, Models::Pet pet, ?Options::UpdatePetOptions? options) -> ::Petstore::Client::ByteStream
+      def update_pet_as_request: (Integer pet_id, Models::Pet pet, ?Options::UpdatePetOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def update_pet_call_description: (Integer pet_id, Models::Pet pet, ?Options::UpdatePetOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def update_pet_profile: (Integer pet_id, Models::PetProfileUpdate pet_profile_update, ?Options::UpdatePetProfileOptions? options) -> void
       def update_pet_profile_with_http_info: (Integer pet_id, Models::PetProfileUpdate pet_profile_update, ?Options::UpdatePetProfileOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def update_pet_profile_as_request: (Integer pet_id, Models::PetProfileUpdate pet_profile_update, ?Options::UpdatePetProfileOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def update_pet_profile_call_description: (Integer pet_id, Models::PetProfileUpdate pet_profile_update, ?Options::UpdatePetProfileOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def upload_pet_certificate: (Integer pet_id, Options::UploadPetCertificateOptions options) -> Models::ApiResponse
       def upload_pet_certificate_with_http_info: (Integer pet_id, Options::UploadPetCertificateOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def upload_pet_certificate_with_streaming_response: (Integer pet_id, Options::UploadPetCertificateOptions options) -> ::Petstore::Client::ByteStream
+      def upload_pet_certificate_as_request: (Integer pet_id, Options::UploadPetCertificateOptions options) -> ::Petstore::Client::BuiltRequest
+      private def upload_pet_certificate_call_description: (Integer pet_id, Options::UploadPetCertificateOptions options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def upload_pet_document: (Integer pet_id, Options::UploadPetDocumentOptions options) -> Models::ApiResponse
       def upload_pet_document_with_http_info: (Integer pet_id, Options::UploadPetDocumentOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def upload_pet_document_with_streaming_response: (Integer pet_id, Options::UploadPetDocumentOptions options) -> ::Petstore::Client::ByteStream
+      def upload_pet_document_as_request: (Integer pet_id, Options::UploadPetDocumentOptions options) -> ::Petstore::Client::BuiltRequest
+      private def upload_pet_document_call_description: (Integer pet_id, Options::UploadPetDocumentOptions options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def upload_pet_document_octet: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetDocumentOctetOptions? options) -> Models::ApiResponse
       def upload_pet_document_octet_with_http_info: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetDocumentOctetOptions? options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def upload_pet_document_octet_with_streaming_response: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetDocumentOctetOptions? options) -> ::Petstore::Client::ByteStream
+      def upload_pet_document_octet_as_request: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetDocumentOctetOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def upload_pet_document_octet_call_description: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetDocumentOctetOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def upload_pet_scan: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetScanOptions? options, ?request_content_type: String?) -> ::Petstore::Client::ByteStream
       def upload_pet_scan_with_http_info: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetScanOptions? options, ?request_content_type: String?) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
+      def upload_pet_scan_as_request: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetScanOptions? options, ?request_content_type: String?) -> ::Petstore::Client::BuiltRequest
+      private def upload_pet_scan_call_description: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetScanOptions? options, ?request_content_type: String?) -> ::Petstore::Client::Api::BaseApi::CallDescription
     end
   end
 end

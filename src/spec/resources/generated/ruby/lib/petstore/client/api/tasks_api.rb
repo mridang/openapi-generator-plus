@@ -44,24 +44,61 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_current_task_with_http_info(options = nil)
+        call = get_current_task_call_description(options)
+        invoke_api_for_result(*call.arguments, 'Task', call.auth, **call.settings)
+      end
+
+      # Performs the get_current_task operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [GetCurrentTaskOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def get_current_task_with_streaming_response(options = nil)
+        call = get_current_task_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_current_task and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [GetCurrentTaskOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_current_task_as_request(options = nil)
+        build_request(get_current_task_call_description(options))
+      end
+
+      # Checks the arguments of get_current_task and describes its call.
+      #
+      # @api private
+      def get_current_task_call_description(options = nil)
         path = '/tasks/current'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Task',
-          ::Petstore::Client::Api::BaseApi::NO_AUTH,
-          operation_id: 'TasksApi.get_current_task',
-          spec_operation_id: 'getCurrentTask',
-          url_template: '/tasks/current',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            ::Petstore::Client::Api::BaseApi::NO_AUTH,
+            {
+              operation_id: 'TasksApi.get_current_task',
+              spec_operation_id: 'getCurrentTask',
+              url_template: '/tasks/current',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_current_task_call_description
     end
   end
 end

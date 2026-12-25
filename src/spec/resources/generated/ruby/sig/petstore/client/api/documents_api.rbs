@@ -3,11 +3,16 @@ module Petstore::Client
     interface _DocumentsApiInterface
       def search_documents: (?Options::SearchDocumentsOptions? options) -> Models::DocumentShapes
       def search_documents_with_http_info: (?Options::SearchDocumentsOptions? options) -> ::Petstore::Client::ApiResult[Models::DocumentShapes]
+      def search_documents_with_streaming_response: (?Options::SearchDocumentsOptions? options) -> ::Petstore::Client::ByteStream
+      def search_documents_as_request: (?Options::SearchDocumentsOptions? options) -> ::Petstore::Client::BuiltRequest
     end
     class DocumentsApi < BaseApi
       def initialize: (?::Petstore::Client::ApiClient? api_client, ?::Petstore::Client::Configuration config, ?::Petstore::Client::Auth::Authenticator? authenticator, ?Hash[String, ::Petstore::Client::Auth::Authenticator] scheme_authenticators) -> void
       def search_documents: (?Options::SearchDocumentsOptions? options) -> Models::DocumentShapes
       def search_documents_with_http_info: (?Options::SearchDocumentsOptions? options) -> ::Petstore::Client::ApiResult[Models::DocumentShapes]
+      def search_documents_with_streaming_response: (?Options::SearchDocumentsOptions? options) -> ::Petstore::Client::ByteStream
+      def search_documents_as_request: (?Options::SearchDocumentsOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def search_documents_call_description: (?Options::SearchDocumentsOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
     end
   end
 end

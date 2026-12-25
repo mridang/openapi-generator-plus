@@ -15,7 +15,7 @@ module Petstore::Client
       # Options for the attach_pet_image operation.
       #
       # The optional +timeout+ (milliseconds), +headers+, +max_retries+,
-      # +raw_query+ and +raw_body+ members apply to this call alone: a
+      # +raw_query+, +raw_body+, +omit_headers+ and +request_url+ members apply to this call alone: a
       # +timeout+ replaces the client's end-to-end timeout, +headers+ are sent
       # in addition to (and win over) the client's default headers, and
       # +max_retries+ replaces the client's retry count. When nil, the client's
@@ -29,14 +29,24 @@ module Petstore::Client
       # level of a JSON object body after the documented properties, for a
       # field the specification does not declare. A key named like a documented
       # property replaces its value.
+      #
+      # +omit_headers+: The names of default headers to leave out of this call, in
+      # any case: it is sent as if neither the configuration nor the transport
+      # options held them. A header the call sets itself, and the credential of the
+      # client, are still sent.
+      #
+      # +request_url+: An absolute http or https URL that the server returned, sent
+      # to in place of the base URL, the path and the documented query. The
+      # credential of the client is sent only when the URL has the origin (scheme,
+      # host and port) of the base URL. On a +_pages+ method it is the first page.
       # @param image [BodySource]
       # @param note [String]
       # @param image_content_type [String] The content type of the image part, one of those its encoding declares.
       # @param note_x_note_id [String] The value of the X-Note-Id header of the note part.
       class AttachPetImageOptions
-        attr_reader :image, :note, :image_content_type, :note_x_note_id, :timeout, :headers, :max_retries, :raw_query, :raw_body
+        attr_reader :image, :note, :image_content_type, :note_x_note_id, :timeout, :headers, :max_retries, :raw_query, :raw_body, :omit_headers, :request_url
 
-        def initialize(image:, note: nil, image_content_type: nil, note_x_note_id: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil)
+        def initialize(image:, note: nil, image_content_type: nil, note_x_note_id: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil, omit_headers: nil, request_url: nil)
           @image = image
           @note = note
           @image_content_type = image_content_type
@@ -46,6 +56,8 @@ module Petstore::Client
           @max_retries = max_retries
           @raw_query = raw_query
           @raw_body = raw_body
+          @omit_headers = omit_headers&.dup&.freeze
+          @request_url = request_url
           freeze
         end
       end

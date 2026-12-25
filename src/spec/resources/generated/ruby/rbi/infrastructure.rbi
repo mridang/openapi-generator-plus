@@ -254,6 +254,12 @@ module Petstore::Client
     sig { returns(T.nilable(String)) }
     attr_reader :idempotency_header
 
+    sig { returns(T.nilable(String)) }
+    attr_reader :attempt_header
+
+    sig { returns(T::Boolean) }
+    attr_reader :compress_requests
+
     sig { returns(Integer) }
     attr_reader :max_retries
 
@@ -293,10 +299,12 @@ module Petstore::Client
         max_response_bytes: T.nilable(Integer),
         content_decoders: T::Hash[String, T.untyped],
         cancellation_token: T.nilable(CancellationToken),
-        idempotency_header: T.nilable(String)
+        idempotency_header: T.nilable(String),
+        attempt_header: T.nilable(String),
+        compress_requests: T::Boolean
       ).void
     end
-    def initialize(verify_ssl:, ca_cert_path:, proxy:, timeout:, follow_redirects:, max_redirects:, user_agent:, default_headers:, inject_request_id:, max_retries: T.unsafe(nil), jitter: T.unsafe(nil), connection: T.unsafe(nil), idle_timeout: T.unsafe(nil), max_response_bytes: T.unsafe(nil), content_decoders: T.unsafe(nil), cancellation_token: T.unsafe(nil), idempotency_header: T.unsafe(nil)); end
+    def initialize(verify_ssl:, ca_cert_path:, proxy:, timeout:, follow_redirects:, max_redirects:, user_agent:, default_headers:, inject_request_id:, max_retries: T.unsafe(nil), jitter: T.unsafe(nil), connection: T.unsafe(nil), idle_timeout: T.unsafe(nil), max_response_bytes: T.unsafe(nil), content_decoders: T.unsafe(nil), cancellation_token: T.unsafe(nil), idempotency_header: T.unsafe(nil), attempt_header: T.unsafe(nil), compress_requests: T.unsafe(nil)); end
 
     sig { returns(TransportOptions::Builder) }
     def self.builder; end
@@ -327,6 +335,12 @@ module Petstore::Client
 
     sig { params(arg0: T.untyped).returns(T.nilable(String)) }
     def self.validate_idempotency_header!(arg0); end
+
+    sig { params(arg0: T.untyped).returns(T.nilable(String)) }
+    def self.validate_attempt_header!(arg0); end
+
+    sig { params(arg0: T.untyped).returns(T.nilable(T::Array[String])) }
+    def self.validate_omit_headers!(arg0); end
 
     sig { params(arg0: T::Hash[String, T.untyped]).returns(T::Hash[String, T.untyped]) }
     def self.validate_content_decoders!(arg0); end
@@ -385,6 +399,12 @@ module Petstore::Client
 
       sig { params(arg0: T.nilable(String)).returns(Builder) }
       def idempotency_header(arg0); end
+
+      sig { params(arg0: T.nilable(String)).returns(Builder) }
+      def attempt_header(arg0); end
+
+      sig { params(arg0: T::Boolean).returns(Builder) }
+      def compress_requests(arg0); end
 
       sig { params(arg0: Integer).returns(Builder) }
       def max_retries(arg0); end
@@ -546,6 +566,36 @@ module Petstore::Client
     def initialize(status_code:, data:, raw_body:, headers:); end
   end
 
+  class BuiltRequest
+    sig { returns(String) }
+    attr_reader :method
+
+    sig { returns(String) }
+    attr_reader :url
+
+    sig { returns(T::Hash[String, String]) }
+    attr_reader :headers
+
+    sig { returns(T.nilable(T.any(String, BodySource))) }
+    attr_reader :body
+
+    sig do
+      params(
+        method: String,
+        url: String,
+        headers: T::Hash[String, String],
+        body: T.nilable(T.any(String, BodySource))
+      ).void
+    end
+    def initialize(method:, url:, headers:, body:); end
+
+    sig { returns(String) }
+    def inspect; end
+
+    sig { returns(String) }
+    def to_s; end
+  end
+
   class ApiStreamResponse
     sig { returns(Integer) }
     attr_reader :status_code
@@ -648,6 +698,18 @@ module Petstore::Client
 
     sig { params(arg0: T.untyped).void }
     def release(arg0); end
+
+    sig { returns(T.nilable(String)) }
+    attr_reader :filename
+
+    sig { returns(T.nilable(String)) }
+    attr_reader :content_type
+
+    sig { params(arg0: T.nilable(String)).returns(BodySource) }
+    def with_filename(arg0); end
+
+    sig { params(arg0: T.nilable(String)).returns(BodySource) }
+    def with_content_type(arg0); end
 
     sig { returns(String) }
     def to_s; end
@@ -782,6 +844,9 @@ module Petstore::Client
     sig { returns(T.nilable(Integer)) }
     attr_reader :max_retries
 
+    sig { returns(T.nilable(T::Array[String])) }
+    attr_reader :omit_headers
+
     sig { returns(T.nilable(CancellationToken)) }
     attr_reader :cancellation_token
 
@@ -789,10 +854,11 @@ module Petstore::Client
       params(
         timeout: T.nilable(Numeric),
         max_retries: T.nilable(Integer),
-        cancellation_token: T.nilable(CancellationToken)
+        cancellation_token: T.nilable(CancellationToken),
+        omit_headers: T.nilable(T::Array[String])
       ).void
     end
-    def initialize(timeout: T.unsafe(nil), max_retries: T.unsafe(nil), cancellation_token: T.unsafe(nil)); end
+    def initialize(timeout: T.unsafe(nil), max_retries: T.unsafe(nil), cancellation_token: T.unsafe(nil), omit_headers: T.unsafe(nil)); end
   end
 
   module EventStream
@@ -1862,8 +1928,25 @@ module Petstore::Client
     sig { returns(T::Boolean) }
     def jitter; end
 
-    sig { params(arg0: T.any(Symbol, String)).returns(T.nilable(String)) }
-    def idempotency_header_for(arg0); end
+    sig { params(arg0: T.any(Symbol, String), arg1: T::Array[String]).returns(T.nilable(String)) }
+    def idempotency_header_for(arg0, arg1 = T.unsafe(nil)); end
+
+    sig { params(arg0: T::Array[String]).returns(T.nilable(String)) }
+    def attempt_header_for(arg0 = T.unsafe(nil)); end
+
+    sig { params(arg0: T::Array[String]).returns(T::Boolean) }
+    def compresses_requests?(arg0 = T.unsafe(nil)); end
+
+    sig { params(arg0: T::Hash[String, String], arg1: T::Array[String]).returns(T::Hash[String, String]) }
+    def self.without_headers(arg0, arg1); end
+
+    sig do
+      params(
+        arg0: T::Hash[String, String],
+        arg1: T.untyped
+      ).returns([T::Hash[String, String], T.any(String, BodySource)])
+    end
+    def write_multipart(arg0, arg1); end
 
     sig { params(arg0: T.nilable(TransportOptions), clock: T.untyped).void }
     def initialize(arg0 = T.unsafe(nil), clock: T.unsafe(nil)); end
@@ -1880,10 +1963,12 @@ module Petstore::Client
         timeout: T.nilable(T.any(Numeric, FalseClass)),
         max_retries: T.nilable(Integer),
         cancellation_token: T.nilable(CancellationToken),
-        on_retry: T.nilable(T.proc.params(arg0: RetryInfo).returns(T.untyped))
+        on_retry: T.nilable(T.proc.params(arg0: RetryInfo).returns(T.untyped)),
+        omit_default_headers: T::Array[String],
+        plain_body: T.nilable(T.proc.returns(String))
       ).returns(ApiHttpResponse)
     end
-    def send_request(arg0, arg1, arg2, arg3, no_redirect: T.unsafe(nil), retry_headers: T.unsafe(nil), no_default_headers: T.unsafe(nil), timeout: T.unsafe(nil), max_retries: T.unsafe(nil), cancellation_token: T.unsafe(nil), on_retry: T.unsafe(nil)); end
+    def send_request(arg0, arg1, arg2, arg3, no_redirect: T.unsafe(nil), retry_headers: T.unsafe(nil), no_default_headers: T.unsafe(nil), timeout: T.unsafe(nil), max_retries: T.unsafe(nil), cancellation_token: T.unsafe(nil), on_retry: T.unsafe(nil), omit_default_headers: T.unsafe(nil), plain_body: T.unsafe(nil)); end
 
     sig do
       params(
@@ -1897,10 +1982,12 @@ module Petstore::Client
         timeout: T.nilable(T.any(Numeric, FalseClass)),
         max_retries: T.nilable(Integer),
         idle_timeout: T.nilable(T.any(Integer, Float)),
-        on_retry: T.nilable(T.proc.params(arg0: RetryInfo).returns(T.untyped))
+        on_retry: T.nilable(T.proc.params(arg0: RetryInfo).returns(T.untyped)),
+        omit_default_headers: T::Array[String],
+        plain_body: T.nilable(T.proc.returns(String))
       ).returns(ApiStreamResponse)
     end
-    def send_streaming(arg0, arg1, arg2, arg3, no_redirect: T.unsafe(nil), retry_headers: T.unsafe(nil), no_default_headers: T.unsafe(nil), timeout: T.unsafe(nil), max_retries: T.unsafe(nil), idle_timeout: T.unsafe(nil), on_retry: T.unsafe(nil)); end
+    def send_streaming(arg0, arg1, arg2, arg3, no_redirect: T.unsafe(nil), retry_headers: T.unsafe(nil), no_default_headers: T.unsafe(nil), timeout: T.unsafe(nil), max_retries: T.unsafe(nil), idle_timeout: T.unsafe(nil), on_retry: T.unsafe(nil), omit_default_headers: T.unsafe(nil), plain_body: T.unsafe(nil)); end
 
     sig do
       type_parameters(:T).params(
@@ -2858,6 +2945,62 @@ module Petstore::Client
         ).returns(ApiResult[T.untyped])
       end
       def request(arg0, arg1, arg2 = T.unsafe(nil), arg3 = T.unsafe(nil), arg4 = T.unsafe(nil), arg5 = T.unsafe(nil)); end
+
+      class CallDescription
+        sig { returns([Symbol, String, T::Hash[String, T.untyped], T::Hash[String, String], T.untyped, T::Array[String], T.nilable(String)]) }
+        attr_reader :arguments
+
+        sig { returns(T.untyped) }
+        attr_reader :auth
+
+        sig { returns(T::Hash[Symbol, T.untyped]) }
+        attr_reader :settings
+
+        sig do
+          params(
+            arg0: [Symbol, String, T::Hash[String, T.untyped], T::Hash[String, String], T.untyped, T::Array[String], T.nilable(String)],
+            arg1: T.untyped,
+            arg2: T::Hash[Symbol, T.untyped]
+          ).void
+        end
+        def initialize(arg0, arg1, arg2); end
+      end
+
+      class PreparedCall
+        sig { returns(String) }
+        attr_reader :url
+
+        sig { returns(T::Hash[String, String]) }
+        attr_reader :headers
+
+        sig { returns(T.untyped) }
+        attr_reader :auth
+
+        sig { returns(T::Hash[String, String]) }
+        attr_reader :own_headers
+
+        sig { returns(T::Array[String]) }
+        attr_reader :omitted
+
+        sig { returns(T.nilable(String)) }
+        attr_reader :merged_body
+
+        sig { returns(T.nilable(String)) }
+        attr_reader :attempt_header
+
+        sig do
+          params(
+            arg0: String,
+            arg1: T::Hash[String, String],
+            arg2: T.untyped,
+            arg3: T::Hash[String, String],
+            arg4: T::Array[String],
+            arg5: T.nilable(String),
+            arg6: T.nilable(String)
+          ).void
+        end
+        def initialize(arg0, arg1, arg2, arg3, arg4, arg5, arg6); end
+      end
 
       RAW_QUERY_PATTERN = T.let(T.unsafe(nil), Regexp)
       REQUEST_METHODS = T.let(T.unsafe(nil), T::Array[String])
