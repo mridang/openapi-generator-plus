@@ -27,7 +27,8 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   # is refreshed slightly before it lapses (avoiding a race against the server
   # clock). It is capped at half the lifetime, so a 60 s token is reused for
   # 30 s instead of never. Expiry is kept on the monotonic clock, so a wall
-  # clock step cannot make a token look valid for longer or lapse at once.
+  # clock step cannot make a token look valid for longer or lapse at once. Only a
+  # restored token, whose expiry is a date, is compared with the wall clock.
   @max_expiry_margin_ms 60_000
 
   # A server-supplied expires_in is clamped to one year before any arithmetic,
@@ -38,10 +39,14 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
           api_client: term() | nil,
           access_token: String.t() | nil,
           refresh_token: String.t() | nil,
-          token_expiry: integer() | nil,
+          token_expiry: integer() | {:wall, integer()} | nil,
           token_exchanged: boolean(),
           code_verifier: String.t() | nil,
-          id_token: String.t() | nil
+          id_token: String.t() | nil,
+          token_params: %{optional(String.t()) => String.t()},
+          token_listener: PetstoreClient.Auth.OAuth.OAuth2Token.listener() | nil,
+          scopes: [String.t()],
+          scoped: %{optional(String.t()) => pid()}
         }
 
   @doc """
@@ -58,7 +63,11 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
           token_expiry: nil,
           token_exchanged: false,
           code_verifier: nil,
-          id_token: nil
+          id_token: nil,
+          token_params: %{},
+          token_listener: nil,
+          scopes: [],
+          scoped: %{}
         }
       end,
       opts
@@ -71,6 +80,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   @spec set_api_client(pid(), term()) :: :ok
   def set_api_client(manager, client) do
     write(manager, &Map.put(&1, :api_client, client))
+    manager |> scoped_managers() |> Enum.each(&set_api_client(&1, client))
   end
 
   @doc """
@@ -97,17 +107,24 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   # each set is fetched once and cached on its own.
   @spec for_scopes(pid(), [String.t()]) :: pid()
   def for_scopes(manager, scopes) do
-    key = scopes |> Enum.uniq() |> Enum.sort() |> Enum.join(" ")
+    unique = scopes |> Enum.uniq() |> Enum.sort()
+    key = Enum.join(unique, " ")
 
     Agent.get_and_update(
       manager,
       fn state ->
-        scoped = Map.get(state, :scoped, %{})
-
         child =
-          case Map.get(scoped, key) do
+          case Map.get(state.scoped, key) do
             nil ->
               {:ok, started} = start_link()
+
+              shared = %{
+                scopes: unique,
+                token_params: state.token_params,
+                token_listener: state.token_listener
+              }
+
+              write(started, &Map.merge(&1, shared))
               started
 
             existing ->
@@ -115,14 +132,14 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
           end
 
         if state.api_client, do: set_api_client(child, state.api_client)
-        {child, Map.put(state, :scoped, Map.put(scoped, key, child))}
+        {child, %{state | scoped: Map.put(state.scoped, key, child)}}
       end,
       :infinity
     )
   end
 
   defp scoped_managers(manager) do
-    read(manager, fn state -> state |> Map.get(:scoped, %{}) |> Map.values() end)
+    read(manager, &Map.values(&1.scoped))
   end
 
   # The state is read and changed through these two. The five seconds that an
@@ -130,6 +147,166 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   # of another process holds the Agent.
   defp read(manager, fun), do: Agent.get(manager, fun, :infinity)
   defp write(manager, fun), do: Agent.update(manager, fun, :infinity)
+
+  @doc """
+  Set fields to add to every token request, refreshes included, such as the
+  audience some servers require. A field the grant itself sends keeps its value.
+  """
+  @spec set_token_params(pid(), %{optional(String.t()) => String.t()}) :: :ok
+  def set_token_params(manager, params) when is_map(params) do
+    write(manager, &%{&1 | token_params: params})
+    manager |> scoped_managers() |> Enum.each(&set_token_params(&1, params))
+  end
+
+  @doc """
+  Set the function told of every token this manager obtains; `nil` removes it. It
+  runs inside the Agent, after the token is kept, so the tokens reach it in the
+  order they were obtained.
+  """
+  @spec set_token_listener(pid(), PetstoreClient.Auth.OAuth.OAuth2Token.listener() | nil) :: :ok
+  def set_token_listener(manager, listener) when is_nil(listener) or is_function(listener, 1) do
+    write(manager, &%{&1 | token_listener: listener})
+    manager |> scoped_managers() |> Enum.each(&set_token_listener(&1, listener))
+  end
+
+  @doc """
+  Replace the session with a token saved earlier. A token with scopes becomes the
+  token of that scope set. The listener is not told.
+  """
+  @spec restore_token(pid(), PetstoreClient.Auth.OAuth.OAuth2Token.t()) :: :ok
+  def restore_token(manager, %PetstoreClient.Auth.OAuth.OAuth2Token{scopes: [_ | _]} = token) do
+    manager |> for_scopes(token.scopes) |> restore_token(%{token | scopes: []})
+  end
+
+  def restore_token(manager, %PetstoreClient.Auth.OAuth.OAuth2Token{} = token) do
+    write(manager, fn state ->
+      %{
+        state
+        | access_token: exposed(token.access_token),
+          refresh_token: exposed(token.refresh_token),
+          token_expiry:
+            token.expires_at && {:wall, DateTime.to_unix(token.expires_at, :millisecond)},
+          token_exchanged: true
+      }
+    end)
+  end
+
+  # An empty secret counts as none.
+  defp exposed(nil), do: nil
+
+  defp exposed(secret) do
+    case PetstoreClient.SecretString.expose(secret) do
+      "" -> nil
+      value -> value
+    end
+  end
+
+  @doc """
+  Revoke the tokens of this manager and of its scope sets at `revocation_url`
+  (RFC 7009) and forget them.
+
+  For each it sends the refresh token, which ends the access tokens of the same
+  grant with it, or the access token when no refresh token is held; a manager that
+  holds neither sends nothing. `params` and `extra_headers` carry the client
+  authentication. When a request fails its error is raised and that token is kept,
+  so the call can be repeated. The `:cancellation_token` option stops the request.
+  """
+  @spec revoke_token(
+          pid(),
+          String.t(),
+          %{optional(String.t()) => String.t()},
+          %{optional(String.t()) => String.t()},
+          keyword()
+        ) :: :ok
+  def revoke_token(manager, revocation_url, params, extra_headers \\ %{}, opts \\ []) do
+    :ok = PetstoreClient.CancellationToken.check!([Keyword.get(opts, :cancellation_token)])
+    request = {extra_headers, request_options(opts)}
+    :ok = manager |> exclusively(&revoke(&1, revocation_url, params, request)) |> unwrap()
+
+    manager
+    |> scoped_managers()
+    |> Enum.each(&revoke_token(&1, revocation_url, params, extra_headers, opts))
+  end
+
+  defp revoke(state, revocation_url, params, request) do
+    case held_token(state) do
+      nil -> :ok
+      held -> send_form(state.api_client, revocation_url, Map.merge(held, params), request)
+    end
+
+    {{:ok, :ok},
+     %{state | access_token: nil, refresh_token: nil, token_expiry: nil, token_exchanged: false}}
+  rescue
+    e -> {{:raise, :error, e, __STACKTRACE__}, state}
+  end
+
+  defp held_token(%{refresh_token: token}) when is_binary(token),
+    do: %{"token" => token, "token_type_hint" => "refresh_token"}
+
+  defp held_token(%{access_token: token}) when is_binary(token),
+    do: %{"token" => token, "token_type_hint" => "access_token"}
+
+  defp held_token(_state), do: nil
+
+  # Runs `fun` inside the Agent, one caller at a time.
+  defp exclusively(manager, fun) do
+    Agent.get_and_update(manager, fun, :infinity)
+  catch
+    :exit, {reason, _} when reason in [:noproc, :normal, :shutdown] ->
+      raise PetstoreClient.Errors.OAuth2TokenException,
+        message: "The token manager has been stopped."
+  end
+
+  # The answer of a function run inside the Agent, whose failure is raised here in
+  # the caller, so that the Agent and its session outlive it.
+  defp unwrap({:ok, value}), do: value
+  defp unwrap({:raise, kind, reason, stacktrace}), do: :erlang.raise(kind, reason, stacktrace)
+
+  defp request_options(opts) do
+    case Keyword.get(opts, :cancellation_token) do
+      nil -> []
+      token -> [cancellation_token: token]
+    end
+  end
+
+  # Keeps the session a token request gave and hands it to the listener; a failed
+  # request leaves the session as it was.
+  defp settle({:ok, new_state}, _state), do: {notify(new_state), new_state}
+  defp settle({:raise, _kind, _reason, _stacktrace} = failure, state), do: {failure, state}
+
+  defp notify(%{token_listener: nil} = state), do: {:ok, state.access_token}
+
+  defp notify(state) do
+    state.token_listener.(%PetstoreClient.Auth.OAuth.OAuth2Token{
+      access_token: PetstoreClient.SecretString.new(state.access_token),
+      refresh_token: state.refresh_token && PetstoreClient.SecretString.new(state.refresh_token),
+      expires_at: expires_at(state),
+      scopes: state.scopes
+    })
+
+    {:ok, state.access_token}
+  catch
+    kind, reason -> {:raise, kind, reason, __STACKTRACE__}
+  end
+
+  # The expiry of a token just obtained, as a date.
+  defp expires_at(%{token_expiry: nil}), do: nil
+
+  defp expires_at(state) do
+    clock = PetstoreClient.Clock.for_client(state.api_client)
+    DateTime.add(clock.now(), state.token_expiry - clock.monotonic_ms(), :millisecond)
+  end
+
+  defp fresh?(%{access_token: nil}), do: false
+  defp fresh?(%{token_expiry: nil}), do: true
+
+  defp fresh?(%{token_expiry: {:wall, expiry}} = state) do
+    DateTime.to_unix(PetstoreClient.Clock.for_client(state.api_client).now(), :millisecond) <
+      expiry
+  end
+
+  defp fresh?(state),
+    do: PetstoreClient.Clock.for_client(state.api_client).monotonic_ms() < state.token_expiry
 
   @doc """
   Record that the authorization code has been exchanged.
@@ -143,7 +320,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   end
 
   @doc """
-  Whether the authorization code has been exchanged.
+  Whether the authorization code has been exchanged, or a token restored.
   """
   @spec exchanged?(pid()) :: boolean()
   def exchanged?(manager) do
@@ -233,86 +410,57 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
         ) :: String.t()
   def get_access_token(manager, token_url, params, extra_headers \\ %{}, opts \\ []) do
     refresh_url = Keyword.get(opts, :refresh_url, token_url)
+    request = {extra_headers, request_options(opts)}
 
-    request_opts =
-      Enum.reject([cancellation_token: Keyword.get(opts, :cancellation_token)], fn {_key, value} ->
-        is_nil(value)
-      end)
+    manager
+    |> exclusively(fn state ->
+      if fresh?(state) do
+        {{:ok, state.access_token}, state}
+      else
+        state |> request_token({token_url, refresh_url}, params, request) |> settle(state)
+      end
+    end)
+    |> unwrap()
+  end
 
-    result =
-      Agent.get_and_update(
-        manager,
-        fn state ->
-          now = PetstoreClient.Clock.for_client(state.api_client).monotonic_ms()
+  # Runs the refresh grant when a refresh token is held, else the grant of `params`.
+  defp request_token(state, {token_url, refresh_url}, params, request) do
+    cond do
+      params["grant_type"] != "refresh_token" and is_binary(state.refresh_token) and
+          state.refresh_token != "" ->
+        refresh_params =
+          %{"grant_type" => "refresh_token", "refresh_token" => state.refresh_token}
+          |> maybe_put(params, "client_id")
+          |> maybe_put(params, "client_secret")
 
-          cond do
-            state.access_token && (is_nil(state.token_expiry) || now < state.token_expiry) ->
-              {{:ok, state.access_token}, state}
+        case try_fetch_token(state, refresh_url, refresh_params, request) do
+          {:raise, :error, %PetstoreClient.Errors.CancelledException{}, _stacktrace} = cancelled ->
+            # A cancelled refresh is the caller's cancellation, not a
+            # failed refresh: it is raised as it is, with no fallback.
+            cancelled
 
-            params["grant_type"] != "refresh_token" and is_binary(state.refresh_token) and
-                state.refresh_token != "" ->
-              refresh_params =
-                %{"grant_type" => "refresh_token", "refresh_token" => state.refresh_token}
-                |> maybe_put(params, "client_id")
-                |> maybe_put(params, "client_secret")
+          {:raise, _kind, _reason, _stacktrace} ->
+            # Refresh failed (e.g. refresh token revoked or expired).
+            # Fall back to re-running the original grant.
+            try_fetch_token(state, token_url, params, request)
 
-              case try_fetch_token(
-                     state,
-                     refresh_url,
-                     refresh_params,
-                     {extra_headers, request_opts}
-                   ) do
-                {:ok, new_state} ->
-                  {{:ok, new_state.access_token}, new_state}
+          refreshed ->
+            refreshed
+        end
 
-                {:cancelled, exception, stacktrace} ->
-                  # A cancelled refresh is the caller's cancellation, not a
-                  # failed refresh: it is raised as it is, with no fallback.
-                  {{:raise, exception, stacktrace}, state}
+      params["grant_type"] == "refresh_token" and params["refresh_token"] in [nil, ""] ->
+        # An expired session with no refresh token to renew it: nothing is sent, because a
+        # refresh grant with an empty token could only be refused by the server.
+        exception =
+          PetstoreClient.Errors.OAuth2TokenException.exception(
+            message: "The access token has expired and no refresh token is held"
+          )
 
-                :error ->
-                  # Refresh failed (e.g. refresh token revoked or expired).
-                  # Fall back to re-running the original grant.
-                  try do
-                    new_state =
-                      fetch_token(state, token_url, params, {extra_headers, request_opts})
+        {:raise, :error, exception, []}
 
-                    {{:ok, new_state.access_token}, new_state}
-                  rescue
-                    e -> {{:raise, e, __STACKTRACE__}, state}
-                  end
-              end
-
-            params["grant_type"] == "refresh_token" and params["refresh_token"] in [nil, ""] ->
-              # An expired session with no refresh token to renew it: nothing is sent, because a
-              # refresh grant with an empty token could only be refused by the server.
-              exception =
-                PetstoreClient.Errors.OAuth2TokenException.exception(
-                  message: "The access token has expired and no refresh token is held"
-                )
-
-              {{:raise, exception, []}, state}
-
-            true ->
-              try do
-                new_state = fetch_token(state, token_url, params, {extra_headers, request_opts})
-                {{:ok, new_state.access_token}, new_state}
-              rescue
-                e -> {{:raise, e, __STACKTRACE__}, state}
-              end
-          end
-        end,
-        :infinity
-      )
-
-    case result do
-      {:ok, token} -> token
-      {:raise, exception, stacktrace} -> reraise exception, stacktrace
+      true ->
+        try_fetch_token(state, token_url, params, request)
     end
-  catch
-    :exit, {reason, _} when reason in [:noproc, :normal, :shutdown] ->
-      raise PetstoreClient.Errors.OAuth2TokenException,
-        message: "The token manager has been stopped."
   end
 
   @doc """
@@ -337,32 +485,20 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
         ) ::
           String.t()
   def exchange(manager, token_url, params, extra_headers \\ %{}, id_token_check \\ nil) do
-    result =
-      Agent.get_and_update(
-        manager,
-        fn state ->
-          cleared = %{state | access_token: nil, refresh_token: nil, token_expiry: nil}
+    manager
+    |> exclusively(fn state ->
+      state |> run_exchange({token_url, params, extra_headers}, id_token_check) |> settle(state)
+    end)
+    |> unwrap()
+  end
 
-          try do
-            fetched = fetch_token(cleared, token_url, params, {extra_headers, []})
-            if id_token_check, do: id_token_check.(fetched.id_token)
-            new_state = %{fetched | token_exchanged: true}
-            {{:ok, new_state.access_token}, new_state}
-          rescue
-            e -> {{:raise, e, __STACKTRACE__}, state}
-          end
-        end,
-        :infinity
-      )
-
-    case result do
-      {:ok, token} -> token
-      {:raise, exception, stacktrace} -> reraise exception, stacktrace
-    end
-  catch
-    :exit, {reason, _} when reason in [:noproc, :normal, :shutdown] ->
-      raise PetstoreClient.Errors.OAuth2TokenException,
-        message: "The token manager has been stopped."
+  defp run_exchange(state, {token_url, params, extra_headers}, id_token_check) do
+    cleared = %{state | access_token: nil, refresh_token: nil, token_expiry: nil}
+    fetched = fetch_token(cleared, token_url, params, {extra_headers, []})
+    if id_token_check, do: id_token_check.(fetched.id_token)
+    {:ok, %{fetched | token_exchanged: true}}
+  rescue
+    e -> {:raise, :error, e, __STACKTRACE__}
   end
 
   defp maybe_put(map, params, key) do
@@ -375,8 +511,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   defp try_fetch_token(state, token_url, params, request) do
     {:ok, fetch_token(state, token_url, params, request)}
   rescue
-    e in [PetstoreClient.Errors.CancelledException] -> {:cancelled, e, __STACKTRACE__}
-    _ -> :error
+    e -> {:raise, :error, e, __STACKTRACE__}
   end
 
   @doc """
@@ -444,7 +579,9 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   end
 
   defp fetch_token(state, token_url, params, request) do
-    response = send_form(state.api_client, token_url, params, request)
+    response =
+      send_form(state.api_client, token_url, Map.merge(state.token_params, params), request)
+
     apply_token_response(state, response)
   end
 

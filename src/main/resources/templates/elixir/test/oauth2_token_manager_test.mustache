@@ -1888,6 +1888,180 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
       assert Enum.all?(seen, &(&1 in tokens))
     end
   end
+  describe "saved, extended and revoked tokens" do
+    alias {{moduleName}}.Auth.OAuth.OAuth2Token
+    alias {{moduleName}}.Auth.OAuth.OAuth2TokenManager
+    alias {{moduleName}}.{{secretTypeName}}
+
+    @token_url "https://auth.example.com/token"
+    @revocation_url "https://auth.example.com/revoke"
+    @grant %{"grant_type" => "client_credentials"}
+
+    defp answer(status, body), do: %{{moduleName}}.ApiHttpResponse{status_code: status, body: body}
+
+    defp manager_on(fake_client) do
+      {:ok, manager} = OAuth2TokenManager.start_link()
+      OAuth2TokenManager.set_api_client(manager, fake_client)
+      manager
+    end
+
+    # A listener that sends every token it is told of to the test.
+    defp listening(manager) do
+      test_pid = self()
+      OAuth2TokenManager.set_token_listener(manager, &send(test_pid, {:saved, &1}))
+    end
+
+    @tag bhv: "authoauthtwotokenmgr950"
+    test "the token parameters are sent with every token request and never replace a field of the grant" do
+      fake_client =
+        FakeApiClient.new([
+          answer(200, ~s({"access_token":"tok1","refresh_token":"ref1","expires_in":0})),
+          answer(200, ~s({"access_token":"tok2","expires_in":3600}))
+        ])
+
+      manager = manager_on(fake_client)
+      OAuth2TokenManager.set_token_params(manager, %{"audience" => "https://api.example.com", "grant_type" => "ignored"})
+
+      for _call <- 1..2, do: OAuth2TokenManager.get_access_token(manager, @token_url, Map.put(@grant, "client_id", "id"))
+
+      assert FakeApiClient.bodies(fake_client) == [
+               "grant_type=client_credentials&client_id=id&audience=https%3A%2F%2Fapi.example.com",
+               "grant_type=refresh_token&refresh_token=ref1&client_id=id&audience=https%3A%2F%2Fapi.example.com"
+             ]
+    end
+
+    @tag bhv: "authoauthtwotokenmgr951"
+    test "the token listener is given every token a grant or a refresh obtains and no cached one" do
+      start_supervised!(%{id: FakeClock, start: {FakeClock, :start, []}})
+
+      fake_client =
+        FakeApiClient.new([
+          answer(200, ~s({"access_token":"tok1","refresh_token":"ref1","expires_in":3600})),
+          answer(200, ~s({"access_token":"tok2"}))
+        ])
+
+      manager = manager_on(%{fake_client | clock: FakeClock})
+      :ok = listening(manager)
+
+      for wait <- [0, 60_000, 3_600_000] do
+        FakeClock.advance(wait)
+        OAuth2TokenManager.get_access_token(manager, @token_url, @grant)
+      end
+
+      assert_received {:saved, first}
+      assert_received {:saved, second}
+      refute_received {:saved, _cached}
+      assert {{secretTypeName}}.{{secretAccessor}}(first.access_token) == "tok1"
+      assert {{secretTypeName}}.{{secretAccessor}}(first.refresh_token) == "ref1"
+      assert DateTime.compare(first.expires_at, ~U[2024-01-01 00:59:00Z]) == :eq
+      assert {{secretTypeName}}.{{secretAccessor}}(second.access_token) == "tok2"
+      assert {{secretTypeName}}.{{secretAccessor}}(second.refresh_token) == "ref1"
+      assert second.expires_at == nil
+      refute inspect(first) =~ "tok1"
+      refute inspect(first) =~ "ref1"
+    end
+
+    @tag bhv: "authoauthtwotokenmgr952"
+    test "a restored token is used until it expires and its refresh token then obtains the next one" do
+      start_supervised!(%{id: FakeClock, start: {FakeClock, :start, []}})
+      fake_client = FakeApiClient.new([answer(200, ~s({"access_token":"tok2","expires_in":3600}))])
+      manager = manager_on(%{fake_client | clock: FakeClock})
+
+      OAuth2TokenManager.restore_token(manager, %OAuth2Token{
+        access_token: {{secretTypeName}}.new("saved"),
+        refresh_token: {{secretTypeName}}.new("saved-refresh"),
+        expires_at: DateTime.add(FakeClock.now(), 60, :second)
+      })
+
+      assert OAuth2TokenManager.get_access_token(manager, @token_url, @grant) == "saved"
+      assert FakeApiClient.call_count(fake_client) == 0
+      FakeClock.advance(60_000)
+      assert OAuth2TokenManager.get_access_token(manager, @token_url, @grant) == "tok2"
+      assert FakeApiClient.bodies(fake_client) == ["grant_type=refresh_token&refresh_token=saved-refresh"]
+    end
+
+    @tag bhv: "authoauthtwotokenmgr953"
+    test "an error of the token listener fails the call and keeps the token" do
+      restored = %OAuth2Token{access_token: {{secretTypeName}}.new(""), refresh_token: {{secretTypeName}}.new("saved-refresh")}
+
+      failures = [
+        {:error, RuntimeError.exception("the disk is full")},
+        {:exit, {:noproc, {GenServer, :call, [:token_store, :save, 5_000]}}},
+        {:throw, :the_disk_is_full}
+      ]
+
+      for {kind, reason} <- failures do
+        fake_client = FakeApiClient.new([answer(200, ~s({"access_token":"tok2","expires_in":3600}))])
+        manager = manager_on(fake_client)
+        OAuth2TokenManager.restore_token(manager, restored)
+        OAuth2TokenManager.set_token_listener(manager, fn _token -> :erlang.raise(kind, reason, []) end)
+
+        raised =
+          try do
+            OAuth2TokenManager.get_access_token(manager, @token_url, @grant)
+          catch
+            caught_kind, caught_reason -> {caught_kind, caught_reason}
+          end
+
+        assert raised == {kind, reason}
+        assert OAuth2TokenManager.get_access_token(manager, @token_url, @grant) == "tok2"
+        assert FakeApiClient.call_count(fake_client) == 1
+      end
+    end
+
+    @tag bhv: "authoauthtwotokenmgr954"
+    test "revoking posts the refresh token or the access token and forgets the session while a refusal keeps it" do
+      fake_client =
+        FakeApiClient.new([answer(503, ~s({"error":"temporarily_unavailable"})), answer(200, ""), answer(200, "")])
+
+      manager = manager_on(fake_client)
+      OAuth2TokenManager.set_token_params(manager, %{"audience" => "a"})
+      access = {{secretTypeName}}.new("acc")
+      OAuth2TokenManager.restore_token(manager, %OAuth2Token{access_token: access, refresh_token: {{secretTypeName}}.new("ref")})
+      revoke = fn opts -> OAuth2TokenManager.revoke_token(manager, @revocation_url, %{"client_id" => "id"}, %{}, opts) end
+
+      assert_raise {{moduleName}}.Errors.OAuth2ServerException, fn -> revoke.([]) end
+      assert OAuth2TokenManager.refresh_token(manager) == "ref"
+      assert revoke.([]) == :ok
+      assert OAuth2TokenManager.refresh_token(manager) == nil
+      assert FakeApiClient.last_url(fake_client) == @revocation_url
+      assert revoke.([]) == :ok
+      assert FakeApiClient.call_count(fake_client) == 2
+
+      OAuth2TokenManager.restore_token(manager, %OAuth2Token{access_token: access})
+      cancelled = {{moduleName}}.CancellationToken.new()
+      {{moduleName}}.CancellationToken.cancel(cancelled)
+      assert_raise {{moduleName}}.Errors.CancelledException, fn -> revoke.(cancellation_token: cancelled) end
+      assert revoke.([]) == :ok
+
+      assert [_refused, refresh, access_only] = FakeApiClient.bodies(fake_client)
+      assert refresh == "client_id=id&token=ref&token_type_hint=refresh_token"
+      assert access_only == "client_id=id&token=acc&token_type_hint=access_token"
+    end
+
+    @tag bhv: "authoauthtwotokenmgr955"
+    test "a scope set shares the token parameters and the listener and is restored and revoked with its scopes" do
+      fake_client = FakeApiClient.new([answer(200, ~s({"access_token":"tok1"})), answer(200, "")])
+      manager = manager_on(fake_client)
+      scoped = OAuth2TokenManager.for_scopes(manager, ["write", "read"])
+      OAuth2TokenManager.set_token_params(manager, %{"audience" => "a"})
+      :ok = listening(manager)
+
+      OAuth2TokenManager.get_access_token(scoped, @token_url, @grant)
+
+      assert_received {:saved, saved}
+      assert saved.scopes == ["read", "write"]
+      assert FakeApiClient.last_body(fake_client) == "grant_type=client_credentials&audience=a"
+
+      {:ok, later} = OAuth2TokenManager.start_link()
+      OAuth2TokenManager.restore_token(later, saved)
+      OAuth2TokenManager.set_api_client(later, fake_client)
+      restored = OAuth2TokenManager.for_scopes(later, ["read", "write"])
+      assert OAuth2TokenManager.get_access_token(restored, @token_url, @grant) == "tok1"
+      assert OAuth2TokenManager.revoke_token(later, @revocation_url, %{}) == :ok
+      assert FakeApiClient.last_body(fake_client) == "token=tok1&token_type_hint=access_token"
+    end
+  end
 {{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
 
   describe "OAuth2DeviceAuthorizationAuthenticator" do
@@ -2098,6 +2272,23 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
       OAuth2DeviceAuthorizationAuthenticator.poll_for_token(auth, device_authorization())
       assert OAuth2DeviceAuthorizationAuthenticator.auth_headers(auth) == %{"Authorization" => "Bearer device_tok"}
       assert inspect(auth) =~ ~s(client_id: "device_client")
+    end
+
+    @tag bhv: "authoauthtwodevice950"
+    test "a restored token needs no poll and a revoked one needs a new approval" do
+      fake_client = FakeApiClient.new([json_response(200, "")])
+      {auth, _pauses} = device_authenticator(fake_client)
+      saved = %{{moduleName}}.Auth.OAuth.OAuth2Token{access_token: {{moduleName}}.{{secretTypeName}}.new("saved")}
+      auth = OAuth2DeviceAuthorizationAuthenticator.restore_token(auth, saved)
+
+      assert OAuth2DeviceAuthorizationAuthenticator.auth_headers(auth) == %{"Authorization" => "Bearer saved"}
+      assert OAuth2DeviceAuthorizationAuthenticator.revoke_token(auth, "https://auth.example.com/revoke") == :ok
+
+      assert FakeApiClient.bodies(fake_client) == ["client_id=device_client&token=saved&token_type_hint=access_token"]
+
+      assert_raise RuntimeError, "Must call poll_for_token() before making API requests", fn ->
+        OAuth2DeviceAuthorizationAuthenticator.auth_headers(auth)
+      end
     end
 
     @tag bhv: "langelixir109"

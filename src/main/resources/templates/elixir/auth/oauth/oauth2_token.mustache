@@ -1,0 +1,38 @@
+{{>api_info}}
+
+defmodule {{moduleName}}.Auth.OAuth.OAuth2Token do
+  @moduledoc """
+  One token an OAuth2 or OpenID Connect authenticator holds, in a form that can be
+  saved and handed to `restore_token/2` in a later process.
+
+  Read the two secrets with `#{inspect({{moduleName}}.{{secretTypeName}})}.{{secretAccessor}}/1`; every
+  other form of them is redacted.
+
+  * `access_token` - The access token. An empty one makes the next call refresh.
+  * `refresh_token` - The refresh token, `nil` when the server sent none.
+  * `expires_at` - When the SDK asks for a new token, a little before the server ends
+    this one. `nil` means the server gave no lifetime.
+  * `scopes` - The scope set of an operation the token was requested for, empty for a
+    token of the scopes the authenticator was configured with.
+  """
+
+  @enforce_keys [:access_token]
+  defstruct [:access_token, :refresh_token, :expires_at, scopes: []]
+
+  @type t :: %__MODULE__{
+          access_token: {{moduleName}}.{{secretTypeName}}.t(),
+          refresh_token: {{moduleName}}.{{secretTypeName}}.t() | nil,
+          expires_at: DateTime.t() | nil,
+          scopes: [String.t()]
+        }
+
+  @typedoc """
+  Receives every token the SDK obtains, so that it can be saved.
+
+  It runs in the process of the token manager, so capture what it needs instead of
+  reading `self()` or the process dictionary. An exception it raises, or anything it
+  throws, fails the call that obtained the token; the token itself is kept and the
+  next call uses it. It must not call the authenticator.
+  """
+  @type listener :: (t() -> any())
+end
