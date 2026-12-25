@@ -1346,6 +1346,57 @@ test('token state set and read from several threads never shows a value that was
     );
 })->group('auth030');
 
+test('a token restored while a token request is in flight is the session that is kept', function (string $request): void {
+    /** @var \ArrayObject<int, string> $requests */
+    $requests = new \ArrayObject();
+    $manager = new OAuth2TokenManager();
+    $manager->setApiClient(inFlightTokenClient($requests));
+    $told = false;
+    $manager->setTokenListener(function (OAuth2Token $token) use (&$told): void {
+        $told = true;
+    });
+    $running = new \Fiber(static fn (): string => $request === 'exchange'
+        ? $manager->exchange('https://auth.example.com/token', ['grant_type' => 'authorization_code'])
+        : $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']));
+    $running->start();
+    expect($requests)->toHaveCount(1);
+
+    $manager->restoreToken(new OAuth2Token(new {{secretTypeName}}('restored')));
+    $running->resume();
+
+    expect($running->getReturn())->toBe('late');
+    expect($told)->toBeFalse();
+    expect($manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']))
+        ->toBe('restored');
+    expect($requests)->toHaveCount(1);
+})->group('authoauthtwotokenmgr956')->with(['grant', 'exchange']);
+
+test('a call that waited for a revocation does not refresh with the revoked token', function (): void {
+    /** @var \ArrayObject<int, string> $requests */
+    $requests = new \ArrayObject();
+    $manager = new OAuth2TokenManager();
+    $manager->setApiClient(inFlightTokenClient($requests));
+    $manager->restoreToken(new OAuth2Token(new {{secretTypeName}}(''), new {{secretTypeName}}('revoked')));
+    $signOut = new \Fiber(static function () use ($manager): void {
+        $manager->revokeToken('https://auth.example.com/revoke');
+    });
+    $signOut->start();
+    /* The call reads the refresh token, then waits for the sign-out of the other fiber. */
+    $call = new \Fiber(static function () use ($manager): string {
+        $params = ['grant_type' => 'refresh_token', 'refresh_token' => (string) $manager->getRefreshToken()];
+        \Fiber::suspend('waiting');
+
+        return $manager->getAccessToken('https://auth.example.com/token', $params);
+    });
+    $call->start();
+
+    $signOut->resume();
+
+    expect(fn () => $call->resume())
+        ->toThrow(OAuth2TokenException::class, 'The access token has expired and no refresh token is held');
+    expect($requests->getArrayCopy())->toBe(['https://auth.example.com/revoke']);
+})->group('authoauthtwotokenmgr957');
+
 test('the token parameters are sent with every token request and never replace a field of the grant', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('tok1', 0, 'ref1'));

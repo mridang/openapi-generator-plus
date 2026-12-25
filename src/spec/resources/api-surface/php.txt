@@ -1689,6 +1689,7 @@ PetstoreClient\Auth\OAuth\OAuth2Token::public readonly ?DateTimeImmutable $expir
 PetstoreClient\Auth\OAuth\OAuth2Token::public readonly ?PetstoreClient\SecretString $refreshToken
 PetstoreClient\Auth\OAuth\OAuth2Token::public readonly PetstoreClient\SecretString $accessToken
 PetstoreClient\Auth\OAuth\OAuth2Token::public readonly array $scopes
+PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function __debugInfo(): array [doc return array<string,mixed>]
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function exchange(string $tokenUrl, array $params, array $extraHeaders = [), ?Closure $idTokenCheck = NULL): string [doc $tokenUrl: string; $params: array<string,string>; $extraHeaders: array<string,string>; $idTokenCheck: callable|null; return string; throws LogicException; throws PetstoreClient\Errors\OpenAPIException]
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function forScopes(array $scopes): PetstoreClient\Auth\OAuth\OAuth2TokenManager [doc $scopes: array<array-key,string>]
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function getAccessToken(string $tokenUrl, array $params, array $extraHeaders = [), ?string $refreshUrl = NULL): string [doc $tokenUrl: string; $params: array<string,string>; $extraHeaders: array<string,string>; $refreshUrl: string|null; return string; throws LogicException; throws PetstoreClient\Errors\OpenAPIException]
