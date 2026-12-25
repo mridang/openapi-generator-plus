@@ -2240,7 +2240,7 @@ internal fun buildProxyAuthHeader(proxyUrl: String?): String? {
     if (rawUserInfo.isEmpty()) return null
     // URLDecoder is form decoding and turns a literal '+' into a space; in a
     // URI userinfo '+' is a plain sub-delim (RFC 3986 section 3.2.1).
-    val decoded = java.net.URLDecoder.decode(rawUserInfo.replace("+", "%2B"), Charsets.UTF_8)
+    val decoded = java.net.URLDecoder.decode(rawUserInfo.replace("+", "%2B"), "UTF-8")
     val encoded =
         java.util.Base64
             .getEncoder()

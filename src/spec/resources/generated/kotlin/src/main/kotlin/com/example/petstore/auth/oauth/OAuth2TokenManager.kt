@@ -23,7 +23,6 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import java.net.URLEncoder
-import java.nio.charset.StandardCharsets
 import kotlin.math.floor
 
 /**
@@ -355,7 +354,7 @@ class OAuth2TokenManager {
          * %7E -> '~') to emit byte-identical output across every SDK. */
         fun formEncode(s: String): String =
             URLEncoder
-                .encode(s, StandardCharsets.UTF_8)
+                .encode(s, "UTF-8")
                 .replace("*", "%2A")
                 .replace("%7E", "~")
 

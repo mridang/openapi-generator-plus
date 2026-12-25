@@ -1185,6 +1185,7 @@ langkotlin058 | An integer bound above 2 to the power 53 is compared with the in
 langkotlin059 | An anyOf value that matched several variants equals the value a factory builds from the same data
 langkotlin060 | An additional property named like an unset declared property is dropped, so a declared name is never written with an undeclared value
 langkotlin061 | A cleared user agent leaves the User-Agent header of the SDK out of the request it hands to the Ktor engine.
+langkotlin062 | The artifact ships shrinker rules for every member the serializer reads by name
 langnode001 | An HTTP date in Retry-After is read as the seconds left until that moment
 langnode002 | An error constructor accepts an optional cause
 langnode003 | Reading an error's message property returns the rendered text

@@ -8,6 +8,7 @@ The Kotlin generator (`kotlin-plus`, class `BetterKotlinCodegen`) produces a Gra
 |---|---|---|
 | Kotlin | 2.2.0 | `kotlin("multiplatform") version "2.2.0"` in `build.gradle.kts` |
 | JVM | 17 or newer | the generated README; detekt's `jvmTarget` is `17` |
+| Android | 8.0 (API level 26) or newer | `KotlinAndroidSpec` checks every call into the JDK against that level (D981) |
 | Gradle | 8.10 or newer, or 9.x | the generated README; the SDK ships no Gradle wrapper |
 | Ktor | 3.5.0 | `build.gradle.kts` |
 
@@ -127,6 +128,14 @@ The generated project also configures ktlint, detekt, Kover and Dokka, and tests
 - **Three states in a PATCH body (D460).** With `threeStateOptional` on, an optional nullable property of a JSON `PATCH` body is a `PatchValue<T>`: `PatchValue.absent()` (the default), `PatchValue.ofNull()` or `PatchValue.of(value)`. An absent one is not written, a null one is written as `null`, and no optional property of such a body takes its schema default.
 
 Ordered multipart bodies (OpenAPI 3.2, D287). A multipart request body whose schema is an array, or that declares `itemSchema`, takes one ordered `List` argument typed by the item schema, with no wrapper type. Part `i` is sent with the Content-Type and headers of `prefixEncoding[i]`, and every later part with `itemEncoding`. A part has no `name` in its Content-Disposition. An encoding one level inside a part is supported: the part is sent as a multipart body of its own, a named body as its JSON form with each property under its declared encoding and a positional body as an ordered list, and a binary property of a named nested body is sent as base64 text in that JSON form.
+
+## Android
+
+The SDK runs on Android 8.0 (API level 26) and newer ([D981](../decisions.md#d981-kotlin-supports-android-80-and-ships-its-shrinker-rules)). It is the jar of the `jvm()` target; there is no separate Android artifact. Below API level 26 the platform has no `java.time` and no `java.util.Base64`. An app needs the `INTERNET` permission, and nothing else for the SDK.
+
+The jar holds the rules for R8 and ProGuard in `META-INF/proguard/<invokerPackage>.pro`, and the Android Gradle plugin applies them to a minified build by itself. They keep the members that `ObjectSerializer` reads by name, the constructors of the optional `br` and `zstd` decoders when the app has those libraries, and they silence the warnings about OpenTelemetry, which is optional. Without them R8 refuses the build because of the missing OpenTelemetry classes, and once those are silenced the app loses the additional properties of its models with no error. Another build tool that shrinks a jar has to be pointed at the file.
+
+`KotlinAndroidSpec` tests this with a small app: it is shrunk with only the rules the jars ship, runs, and has to print what it prints unshrunk; the same app is built to DEX code for API level 26; and the jar is checked for calls that Android 8.0 lacks. The app does not run on a device or an emulator.
 
 ## Recipes
 

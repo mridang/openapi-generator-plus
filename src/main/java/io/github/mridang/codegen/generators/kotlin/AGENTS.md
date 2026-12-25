@@ -386,11 +386,13 @@ Still present: `BetterKotlinCodegen.markLongLine` and its `@Suppress("ktlint:sta
 - Gradle runs in the `gradle:9-jdk21` container with `GRADLE_USER_HOME=/root/.cache/kotlin/gradle`; a build that needs the network for the ktlint binary (the formatter step downloads ktlint 1.5.0 with retries) can flake locally, so rerun before treating it as a regression.
 - Regenerating the golden runs Docker-based formatters per language; commit all twelve goldens current, never a subset.
 
+- Android 8.0 (API level 26) is a supported target (D981). A JDK method newer than Java 8 is mostly missing there (`URLEncoder.encode(String, Charset)` is one), and `KotlinAndroidSpec` fails on it. A member that the SDK reads by reflection needs a rule in `proguard_rules.mustache`: without one a shrunk build loses data and reports nothing.
+
 ## Verify
 
 - `etc/ci-local.sh check Kotlin` runs spotless, spotbugs and the kotlin generator and specs (the argument is the spelling of the `GenerateKotlinClientTest` class).
 - One language end to end with Gradle: `./gradlew verify -Pgroups=kotlin`.
-- The kotlin specs individually: `KotlinBuildSpec` (`gradle assemble compileTestKotlinJvm`), `KotlinFormattingSpec` (`gradle ktlintCheck`), `KotlinLintingSpec` (`gradle detekt`), `KotlinReservedWordsSpec` (dumps the real keyword list in the Gradle container and compares it to `reserved-words/kotlin.txt`), `KotlinClientSpec` (generated client structure and the petstore run).
+- The kotlin specs individually: `KotlinBuildSpec` (`gradle assemble compileTestKotlinJvm`), `KotlinFormattingSpec` (`gradle ktlintCheck`), `KotlinLintingSpec` (`gradle detekt`), `KotlinReservedWordsSpec` (dumps the real keyword list in the Gradle container and compares it to `reserved-words/kotlin.txt`), `KotlinClientSpec` (generated client structure and the petstore run), `KotlinAndroidSpec` (an app in `src/spec/resources/android` shrunk with R8).
 - After any template change, regenerate the golden and review the diff in `src/spec/resources/generated/kotlin/`, then run the generated client's own `make` gates, not only the golden's tests.
 
 ## Decisions taken in batch 7
